@@ -134,7 +134,12 @@ class EvmRescuePacketsReplay115(unittest.TestCase):
                     self.assertEqual(len(found), 1, "extent registered once")
                     if r["start"] in CONTROLS:
                         continue
-                    self.assertIn(packet, found[0]["evidence"])
+                    ev_chain = []
+                    cur = found[0]
+                    while cur is not None:
+                        ev_chain.append(str(cur.get("evidence", "")))
+                        cur = cur.get("prior_candidate")
+                    self.assertTrue(any(packet in e for e in ev_chain), f"{packet} not in {ev_chain}")
 
     def test_control_flipped_byte_outside_fields(self):
         packet = "RE-011-i3918-evm-tx-write-2331bf0"

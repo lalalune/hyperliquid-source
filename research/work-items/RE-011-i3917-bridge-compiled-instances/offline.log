@@ -1,0 +1,63 @@
+# direct builds: build.sh OUT HARNESS UNITS, rustc 1.95.0, offline (second build from a clean copy)
+build.sh drops 2 rc=0 objects=      22
+capture pk-drops-2: 23 objects, 4 windows, 218 functions
+build.sh drops 4 rc=0 objects=      24
+capture pk-drops-4: 25 objects, 14 windows, 228 functions
+build.sh drops 6 rc=0 objects=      26
+capture pk-drops-6: 27 objects, 41 windows, 253 functions
+build.sh writers 16 rc=0 objects=     143
+capture pk-writers-16: 167 objects, 30 windows, 68 functions
+build.sh json 16 rc=0 objects=      70
+capture pk-json-16: 93 objects, 20 windows, 283 functions
+replaced bodies with the same code and relocation places in the second build: 18 of 18; all 236 kept functions of these builds again
+# python3 instances.py --check
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "counted functions": 424,
+ "with a compiled function here": 249,
+ "of these with an equal unwind record": 247,
+ "of these from a build of the kind": {
+  "edited library": 1,
+  "extra LLVM flags": 2,
+  "plain": 246
+ },
+ "compiled operands": {
+  "differs": 23,
+  "equal": 2305,
+  "name only": 152,
+  "other function body": 360,
+  "other path or line": 9,
+  "same file, line and column, other folder": 70
+ },
+ "fields that had only their type": {
+  "of these, also equal everywhere below": 1116,
+  "of these, from a build of the kind: plain": 1273,
+  "still only the type": 3946,
+  "the compiled operand means the same": 1273
+ },
+ "why the rest keeps only it": {
+  "differs": 2,
+  "name only": 30,
+  "other function body": 302,
+  "other path or line": 5,
+  "same file, line and column, other folder": 50,
+  "window not compiled here": 3557
+ },
+ "decisions": {
+  "edited library, not decided here": 7,
+  "not a bridge type": 2,
+  "right type": 51,
+  "wrong instance": 18
+ },
+ "replaced rows whose type the compiled body confirms": 13,
+ "replaced rows whose type is read from #115 only": [
+  "0x29209a0",
+  "0x367db10",
+  "0x367f830",
+  "0x3681470",
+  "0x44d4250"
+ ]
+}
+30 witnesses for 18 replaced rows, 7103 bytes
+# python3 instances.py --self-test
+self-test: {"moved operand refused": 236, "old instance refused where the right one is equal": 13, "old instance, not decided by the compiled bodies: the right body is not equal at any place that differs in #115 either": 5, "changed instruction refused": 6, "changed callee noticed": 188}

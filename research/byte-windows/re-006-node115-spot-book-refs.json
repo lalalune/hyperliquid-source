@@ -10,23 +10,16 @@
       "end": 37095475,
       "target_body_sha256": "b035bb9055e6a9f51a4411f1c6999ccdee13469649ee00c51ab678c47e846277",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 106992,
+        "offset": 307453,
         "length": 307,
-        "body_sha256": "efc38b8f7e85f7a35ffdb94b87c2e96d775f8fdff0c993227a0e7fad9b14c9dd"
+        "body_sha256": "b035bb9055e6a9f51a4411f1c6999ccdee13469649ee00c51ab678c47e846277"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild; all 8 relocated fields resolved in the node",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          36,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-re006-spot-book-refs-2360700",
         "label": "l1/books stored spot book indices collected into (index, &book) pairs (0x2360700)",
@@ -36,19 +29,46 @@
         "end": 37095475,
         "target_body_sha256": "b035bb9055e6a9f51a4411f1c6999ccdee13469649ee00c51ab678c47e846277",
         "source": {
-          "path": "research/work-items/RE-006-node115-spot-book-refs/body.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4"
+          "offset": 106992,
+          "length": 307,
+          "body_sha256": "efc38b8f7e85f7a35ffdb94b87c2e96d775f8fdff0c993227a0e7fad9b14c9dd"
         },
         "source_kind": "first-party rebuild",
         "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild; all 8 relocated fields resolved in the node",
-        "evidence": "research/work-items/RE-006-node115-spot-book-refs/README.md",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-006-node115-spot-book-refs/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
+            "records",
+            36,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-re006-spot-book-refs-2360700",
+          "label": "l1/books stored spot book indices collected into (index, &book) pairs (0x2360700)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 37095168,
+          "end": 37095475,
+          "target_body_sha256": "b035bb9055e6a9f51a4411f1c6999ccdee13469649ee00c51ab678c47e846277",
+          "source": {
+            "path": "research/work-items/RE-006-node115-spot-book-refs/body.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild; all 8 relocated fields resolved in the node",
+          "evidence": "research/work-items/RE-006-node115-spot-book-refs/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-006-node115-spot-book-refs/records.json",
+            "pointer": [
+              "relocations"
+            ]
+          }
         }
       }
     }

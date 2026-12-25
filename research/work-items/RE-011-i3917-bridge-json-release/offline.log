@@ -1,0 +1,78 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+main 59e3c79cff480d98db95f74faf5cd8278a17d845
+built action-ser-12: 14 listed functions equal #115 outside their relocation fields
+built action-ser-6: 18 listed functions equal #115 outside their relocation fields
+built batch-20: 29 listed functions equal #115 outside their relocation fields
+built batch-3: 1 listed functions equal #115 outside their relocation fields
+built batch-7: 2 listed functions equal #115 outside their relocation fields
+built bridge2-1: 52 listed functions equal #115 outside their relocation fields
+built bridge2-2: 90 listed functions equal #115 outside their relocation fields
+built dispatcher: 1 listed functions equal #115 outside their relocation fields
+built encoders-10: 66 listed functions equal #115 outside their relocation fields
+built encoders-16: 61 listed functions equal #115 outside their relocation fields
+built event-json: 4 listed functions equal #115 outside their relocation fields
+built fde-wave7: 18 listed functions equal #115 outside their relocation fields
+built lists-3: 10 listed functions equal #115 outside their relocation fields
+built overlay-reader: 7 listed functions equal #115 outside their relocation fields
+built pretty-6: 35 listed functions equal #115 outside their relocation fields
+built records-two: 2 listed functions equal #115 outside their relocation fields
+built state-1: 51 listed functions equal #115 outside their relocation fields
+built state-2: 51 listed functions equal #115 outside their relocation fields
+built state-writer: 1 listed functions equal #115 outside their relocation fields
+built structs-1: 45 listed functions equal #115 outside their relocation fields
+built structs-2: 39 listed functions equal #115 outside their relocation fields
+built third: 80 listed functions equal #115 outside their relocation fields
+built wave3: 3 listed functions equal #115 outside their relocation fields
+built wave5: 1 listed functions equal #115 outside their relocation fields
+$ python3 -B release.py --check
+serde_json 1.0.152: {"windows": 34, "bytes": 80874, "fields": 1815, "fields_by_result": {"compiled content equal": 1464, "name only": 76, "other code": 275}, "windows_with_an_equal_serde_json_location": 34, "callee_names": 303, "callee_names_that_lead_to_several_bodies": {"encoders-16 _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h2e6ac6eec058b7daE": ["0x1598e80", "0x2506050"], "state-writer _ZN10serde_core3ser12SerializeMap15serialize_entry17h9301b4ae3aecab20E": ["0x173e420", "0x258e660", "0x258f2f0", "0x258f6d0", "0x25a16e0", "0x25a2440", "0x4668a60"], "state-writer _ZN33hl_node115_serialize_wave5_census18k3_serialize_field17h67952830bcf639e6E": ["0x282c860", "0x282cc80", "0x282d2f0", "0x293af60", "0x293b240", "0x293b660", "0x293bb30"], "wave3 _ZN10serde_core3ser12SerializeMap15serialize_entry17hb544afd260a2c70bE": ["0x173e420", "0x258f0a0"], "wave5 _ZN10serde_core3ser12SerializeMap15serialize_entry17h9301b4ae3aecab20E": ["0x173e420", "0x258e660", "0x258f2f0", "0x258f6d0", "0x25a2440", "0x25b05c0"], "wave5 _ZN33hl_node115_serialize_wave5_census18k3_serialize_field17h67952830bcf639e6E": ["0x282c860", "0x282cc80", "0x282d2f0", "0x293af60", "0x293b240", "0x293b660", "0x293bb30"], "wave5 _ZN84_$LT$hl_node115_serialize_wave5_census..K2$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h9b778f3bc9bf9309E": ["0x1703950", "0x28a7090"]}}
+0x1e0da40   2077 structs-1      {'compiled content equal': 46, 'name only': 3, 'other code': 11}
+0x1e75780  16844 bridge2-1      {'compiled content equal': 227, 'name only': 17, 'other code': 56}
+0x1ea8d00   2806 structs-1      {'compiled content equal': 51, 'name only': 2, 'other code': 8}
+0x1ecde20   3546 state-1        {'compiled content equal': 72, 'name only': 3, 'other code': 6}
+0x1ee1880   2044 structs-1      {'compiled content equal': 40, 'name only': 2, 'other code': 7}
+0x1ee94c0   2297 structs-1      {'compiled content equal': 46, 'name only': 2, 'other code': 6}
+0x1f541b0   2357 structs-1      {'compiled content equal': 46, 'name only': 2, 'other code': 7}
+0x1f92800   2345 structs-1      {'compiled content equal': 46, 'name only': 2, 'other code': 6}
+0x291ea40    922 wave5          {'compiled content equal': 20, 'other code': 15}
+0x291f650    498 wave3          {'compiled content equal': 15, 'other code': 5}
+0x2920830    361 action-ser-12  {'compiled content equal': 12, 'other code': 2}
+0x29209a0    687 bridge2-1      {'compiled content equal': 17, 'other code': 2}
+0x2921010    707 encoders-16    {'compiled content equal': 18}
+0x2921360    820 encoders-16    {'compiled content equal': 23, 'other code': 1}
+0x2921d70    859 encoders-16    {'compiled content equal': 17}
+0x3f8fb30   2191 structs-2      {'compiled content equal': 46, 'name only': 6, 'other code': 11}
+0x3ff0460   2883 structs-2      {'compiled content equal': 51, 'name only': 3, 'other code': 8}
+0x40002b0   2421 structs-2      {'compiled content equal': 46, 'name only': 3, 'other code': 7}
+0x403bcf0   2230 structs-2      {'compiled content equal': 40, 'name only': 5, 'other code': 7}
+0x403eab0   2402 structs-2      {'compiled content equal': 46, 'name only': 3, 'other code': 6}
+0x4053540   2354 structs-2      {'compiled content equal': 46, 'name only': 3, 'other code': 6}
+0x40b5b20  16812 bridge2-2      {'compiled content equal': 226, 'name only': 17, 'other code': 56}
+0x41004d0   3474 state-2        {'compiled content equal': 72, 'name only': 3, 'other code': 8}
+0x44d27a0    814 state-writer   {'compiled content equal': 18, 'other code': 15}
+0x44d3100    498 wave3          {'compiled content equal': 15, 'other code': 5}
+0x44d40e0    361 action-ser-12  {'compiled content equal': 12, 'other code': 2}
+0x44d4250    687 bridge2-2      {'compiled content equal': 17, 'other code': 2}
+0x44d50e0    820 encoders-16    {'compiled content equal': 23, 'other code': 1}
+0x44d5790    859 encoders-16    {'compiled content equal': 17}
+0x5afb5a0    932 records-two    {'compiled content equal': 30, 'other code': 5}
+0x5afca70    501 pretty-6       {'compiled content equal': 18, 'other code': 1}
+0x5afd280    427 records-two    {'compiled content equal': 16, 'other code': 2}
+0x5afda20    597 pretty-6       {'compiled content equal': 17, 'other code': 1}
+0x5afe610    441 pretty-6       {'compiled content equal': 12}
+unwind records: 262 compared, 259 equal, 83 with an exception table
+    0x3676390 padding batch-7
+    0x3cecbf0 padding fde-wave7
+    0x4526e40 padding batch-3
+check passed
+exit 0
+$ python3 -B release.py --self-test
+refused    528 times: a changed bit in compiled data
+refused    102 times: a changed byte outside the fields
+refused     34 times: a field one byte off its operand
+refused    259 times: an unwind record with another cfa
+refused    259 times: an unwind record with another cie
+refused     80 times: an unwind record with another lsda
+refused     80 times: an unwind record with another personality
+refused    259 times: an unwind record with another range
+exit 0

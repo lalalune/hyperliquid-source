@@ -1174,7 +1174,7 @@ def main(argv=()):
         (0x63E9BED, "jmp", "63e96f6"),
     ]
     for _a, _m, _op in EXPECT:
-        check("expect %s %s %s" % (hex(_a), _m, _op),
+        check(("expect %s %s %s" % (hex(_a), _m, _op)).rstrip(),
               _a in by_addr and mnemonic_of(by_addr[_a]) == _m
               and _op in operands_of(by_addr[_a]),
               by_addr.get(_a, "MISSING"))

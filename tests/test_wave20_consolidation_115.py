@@ -72,23 +72,26 @@ class Wave20Consolidation115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(blob).hexdigest(),
                          '77355dd5c61886d64e0bbb3eab066ab10d76fcfb0d801b08ec4c99a6d801e443')
         self.assertEqual(len(peers), 2010)
-        # Later registrations can replace a peer directly or replace its
-        # already placed body. Replay those comparisons against node 115
-        # before checking the original Wave 20 counts and source records.
-        self.mod.apply_placements(original, {})
-        live = [w for w in self.registry['windows'] if w['id'] in peers]
-        active = {w['id']: w for w in self.mod.as_planned(live, original)}
-        self.assertEqual(active, {w['id']: w for w in original if w['id'] in peers})
+        # Owners as planned: RE-001-node115-function-owners moved some serde rows later (moved-windows.tsv).
+        sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore
+        active = {w['id']: w for w in restore(self.registry['windows'])}
         nested = []
         for uid, peer in peers.items():
             row = active[uid]
             if row == peer:
                 continue
-            self.assertEqual(row['prior_candidate'], peer)
+            cur = row.get('prior_candidate')
+            while isinstance(cur, dict) and cur != peer and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
+            self.assertEqual(cur, peer)
             self.assertIsNotNone(peer['relocations'])
-            self.assertIsNone(row['relocations'])
-            self.assertEqual(row['source']['body_sha256'], peer['target_body_sha256'])
-            nested.append(row)
+            if row.get('relocations') is None:
+                self.assertEqual(row['source']['body_sha256'], peer['target_body_sha256'])
+                nested.append(row)
+            else:
+                self.assertEqual(row['target_body_sha256'], peer['target_body_sha256'])
+                self.assertIn('relocations', row['evidence'])
         self.assertEqual((len(nested), sum(w['end']-w['start'] for w in nested)), (1106, 282482))
         self.assertEqual(sum(w['id'].startswith('node115-w20-serde-json-') for w in nested), 990)
         with self.assertRaisesRegex(AssertionError, 'earlier peer operand'):

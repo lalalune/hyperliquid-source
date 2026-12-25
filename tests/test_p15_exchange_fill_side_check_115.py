@@ -55,7 +55,8 @@ class ExchangeFillSideCheckTests(unittest.TestCase):
         self.assertEqual([w['id'] for w in rows], ['node115-p15-fill-side-check-369b360'])
         for w, r in zip(rows, self.doc['records']):
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
-            self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
+            prior = w.get('prior_candidate', w)
+            self.assertEqual(prior['source']['body_sha256'], r['source_body_sha256'])
             self.assertEqual(w['component'], 'exchange')
             self.assertNotIn('partial', w['source_kind'])
         self.assertEqual([w.get('dependency') for w in rows], [None])

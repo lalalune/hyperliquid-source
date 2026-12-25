@@ -59,8 +59,10 @@ class PerpHaltMatch(unittest.TestCase):
         self.refuse(doc)
 
     def test_registered(self):
+        from packet_files import as_registered
         reg = census.load_registry(ROOT)["windows"]
-        rows = {w["id"]: w for w in reg if w["id"].startswith(census.PREFIX)}
+        mine = [w for w in reg if w["id"].startswith(census.PREFIX)]
+        rows = {w["id"]: w for w in as_registered(mine, PKT.name)}
         self.assertEqual(rows, {w["id"]: w for w in self.doc["windows"]})
 
 

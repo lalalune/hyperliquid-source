@@ -20,6 +20,11 @@ Independent MIT Rust serializer ([emit.rs](emit.rs), `#![forbid(unsafe_code)]`, 
 | `.got` | 10,968 B | 18.08% (1,371 slots) | Explicit-addend RELA disk slots backed strictly by already-registered `.rela.dyn` windows in `source_shards.json` |
 | **Total** | **20,840 B** | **311 windows** | `plt_init_fini_got.bin` SHA-256 `4908b4895cb65bfa9ba36e0efbd526dda572c7a5dfb5eea3c335f6a5aa84800c` |
 
+**Not registered.** The shard is kept as this packet's window list, but `research/data-windows.json` does not name it, because
+`tools/byte_progress.py` refuses each window: `.plt` lies in an executable section; the `.init_array`, `.fini_array` and `.got`
+windows hold nothing but relocation slots, whose zero words give no byte to compare; and `node115-init-fini-relative-prefix`
+already registers the `.rela.dyn` range at `0x6be8` with the same bytes. The comparison below still holds.
+
 ## Anti-circularity and live toolchain verification
 
 - Zero Node `#115` `.rela.dyn`, `.plt`, `.init_array`, `.fini_array`, or `.got` bytes are read

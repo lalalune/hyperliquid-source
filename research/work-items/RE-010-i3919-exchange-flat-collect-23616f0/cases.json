@@ -1,0 +1,42 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Flat-map collector of 16-byte items over 0x510-byte records (0x23616f0, 0x22b4d20)",
+  "issues": "#3919",
+  "notes": ""
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_exchange_flat_collect(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters7flatten7FlatMapINtNtNtB4_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide6RecordEINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1O_4ItemENCNvB1O_7produce0EEB1Q_(\\.llvm\\.\\d+)?$": "0x2308610",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtBb_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide6RecordEINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1w_4ItemENCNvB1w_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB1y_(\\.llvm\\.\\d+)?$": "0x22b4d20",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x23616f0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide4ItemEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flatten7FlatMapINtNtNtB2C_5slice4iter4IterNtB13_6RecordEBR_NCNvB13_7produce0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<alloc::vec::Vec<wide::Item> as SpecFromIterNested<wide::Item, FlatMap<slice::Iter<wide::Record>, Vec<wide::Item>, _>>>::from_iter [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x22b4d20",
+   "build": "main",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtBb_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide6RecordEINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1w_4ItemENCNvB1w_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB1y_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<FlatMap<slice::Iter<wide::Record>, Vec<wide::Item>, _> as Iterator>::next [stand-in type arguments]",
+   "dependency": "rust-core"
+  }
+ ]
+}

@@ -28,7 +28,11 @@ class TwapStepBodiesTests(unittest.TestCase):
 
     def test_shard_describes_the_records(self):
         shard = json.loads((ROOT / "research/byte-windows/consensus-evm-alt-w3.json").read_text())
-        self.assertEqual([(w["start"], w["end"], w["target_body_sha256"], w["source"]["offset"]) for w in shard["windows"]],
+        def _orig(w):
+            while not str(w.get("source", {}).get("path", "")).startswith("research/work-items/RE-006-node115-twap-step-bodies-5a13910/") and "prior_candidate" in w:
+                w = w["prior_candidate"]
+            return w
+        self.assertEqual([(w["start"], w["end"], w["target_body_sha256"], _orig(w)["source"]["offset"]) for w in shard["windows"]],
                          [(r["start"], r["end"], r["target_body_sha256"], r["source_offset"]) for r in self.doc["records"]])
 
 

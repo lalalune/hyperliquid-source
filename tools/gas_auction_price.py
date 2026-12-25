@@ -529,6 +529,9 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, width)
@@ -574,6 +577,13 @@ def decode(read, va):
         if 0x80 <= two <= 0x8F:
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
+        if two == 0xC7:
+            # CMPXCHG8B (0F C7 /1 m64), CMPXCHG16B with REX.W; the
+            # 66 form is refused rather than guessed at.
+            reg, rm = modrm()
+            if reg & 7 != 1 or rm[0] != "m" or opsize:
+                raise EvidenceError("unsupported cmpxchg8b form at %#x" % va)
+            return finish("cmpxchg8b", rm, w=16 if wide else 8)
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
@@ -838,9 +848,9 @@ class Machine:
         elif op == "bt":
             if row.b[0] == "r" and row.a[0] == "m":
                 # BT m, reg: the register is a signed bit offset into
-                # memory, not masked to the operand width.
-                index = self.regs[row.b[1]]
-                index -= (index >> 63) << 64
+                # memory, read at the operand width and not reduced modulo it.
+                index = self.get(row.b, width)
+                index -= (index >> (8 * width - 1)) << (8 * width)
                 self.cf = bool(self.memory.read(self.address(row.a) + (index >> 3), 1) >> (index & 7) & 1)
             else:
                 index = self.regs[row.b[1]] if row.b[0] == "r" else row.b[1]
@@ -938,6 +948,27 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "cmpxchg8b":
+            addr = self.address(row.a)
+            if width == 16:
+                current = self.memory.read(addr, 16)
+                wanted = self.regs[RDX] << 64 | self.regs[RAX]
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 16, self.regs[RCX] << 64 | self.regs[RBX])
+                else:
+                    self.regs[RDX] = current >> 64
+                    self.regs[RAX] = current & MASK[8]
+            else:
+                current = self.memory.read(addr, 8)
+                wanted = (self.regs[RDX] & MASK[4]) << 32 | (self.regs[RAX] & MASK[4])
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 8,
+                                      (self.regs[RCX] & MASK[4]) << 32 | (self.regs[RBX] & MASK[4]))
+                else:
+                    self.regs[RDX] = current >> 32
+                    self.regs[RAX] = current & MASK[4]
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
@@ -974,10 +1005,12 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
+            # BSR defines ZF (set iff the source is zero); a zero
+            # source leaves the destination unchanged.
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width
@@ -1078,6 +1111,42 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
+        elif op in ("addss", "subss", "mulss", "divss", "minss", "maxss"):
+            # Scalar single precision: only the low dword of the
+            # destination changes; bits 127:32 are preserved.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+            left_bits = self.xmm[row.a[1]] & MASK[4]
+            nan_bits = None
+            for bits in (left_bits, src):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    nan_bits = bits | (1 << 22)
+                    break
+            if nan_bits is not None and op not in ("minss", "maxss"):
+                result_bits = nan_bits
+            elif op in ("minss", "maxss"):
+                # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
+                left, right = f32(left_bits), f32(src)
+                result_bits = left_bits if (left < right if op == "minss" else left > right) else src
+            else:
+                left, right = f32(left_bits), f32(src)
+                if op == "addss":
+                    result = left + right
+                elif op == "subss":
+                    result = left - right
+                elif op == "mulss":
+                    result = left * right
+                elif op == "divss":
+                    result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+                if result != result:
+                    result_bits = 0xFFC00000
+                else:
+                    try:
+                        result_bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                    except OverflowError:
+                        result_bits = 0xFF800000 if result < 0 else 0x7F800000
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right

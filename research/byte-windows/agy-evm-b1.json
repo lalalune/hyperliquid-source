@@ -8,24 +8,16 @@
       "start": 95287040,
       "end": 95287468,
       "label": "HyperEVM revm-inspector Inspector::log hook (handler.rs:296:51, opcode guard + last log clone/drop) (0x5adf700)",
-      "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "target_body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
-      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
       "source": {
-        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 135836,
+        "offset": 155,
         "length": 428,
-        "body_sha256": "8136b46b6fdaa981cff920d6fa46b435a80424bdfec4c47c7cba034b3f2d6a35"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          150,
-          "relocations"
-        ]
+        "body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95"
       },
       "prior_candidate": {
         "id": "node115-agy-evm-inspector-log-hook-5adf700",
@@ -36,22 +28,49 @@
         "label": "HyperEVM revm-inspector Inspector::log hook (handler.rs:296:51, opcode guard + last log clone/drop) (0x5adf700)",
         "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
         "target_body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
-        "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+        "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
         "source": {
-          "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+          "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 232,
+          "offset": 135836,
           "length": 428,
-          "body_sha256": "8cedafe9fb181a8a24212f72f02281e8a36a578b33c8ee2a388930c1347babaa"
+          "body_sha256": "8136b46b6fdaa981cff920d6fa46b435a80424bdfec4c47c7cba034b3f2d6a35"
         },
         "relocations": {
-          "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+          "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            150,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-evm-inspector-log-hook-5adf700",
+          "component": "evm",
+          "target": "node115",
+          "start": 95287040,
+          "end": 95287468,
+          "label": "HyperEVM revm-inspector Inspector::log hook (handler.rs:296:51, opcode guard + last log clone/drop) (0x5adf700)",
+          "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+          "target_body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
+          "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+          "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
+          "source": {
+            "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+            "encoding": "binary",
+            "offset": 232,
+            "length": 428,
+            "body_sha256": "8cedafe9fb181a8a24212f72f02281e8a36a578b33c8ee2a388930c1347babaa"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -62,24 +81,43 @@
       "start": 50544064,
       "end": 50544337,
       "label": "HyperEVM core::ptr::drop_in_place::<Result<TxEip1559Wire, rmp_serde::decode::Error>> (0x3033dc0)",
-      "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "target_body_sha256": "7caaa0de0046f384e330cb36df61e554a771fa9b4089bc000031a3f68cd8f9d7",
-      "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
       "source": {
-        "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 660,
+        "offset": 583,
         "length": 273,
-        "body_sha256": "e3fb9544300870f4c2ba3dabf69f236b4be3bcca5b9a97aa21edaec825fe3fd0"
+        "body_sha256": "7caaa0de0046f384e330cb36df61e554a771fa9b4089bc000031a3f68cd8f9d7"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-agy-evm-eip1559-rmp-result-drop-3033dc0",
+        "component": "evm",
+        "target": "node115",
+        "start": 50544064,
+        "end": 50544337,
+        "label": "HyperEVM core::ptr::drop_in_place::<Result<TxEip1559Wire, rmp_serde::decode::Error>> (0x3033dc0)",
+        "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+        "target_body_sha256": "7caaa0de0046f384e330cb36df61e554a771fa9b4089bc000031a3f68cd8f9d7",
+        "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+        "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
+        "source": {
+          "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+          "encoding": "binary",
+          "offset": 660,
+          "length": 273,
+          "body_sha256": "e3fb9544300870f4c2ba3dabf69f236b4be3bcca5b9a97aa21edaec825fe3fd0"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -89,24 +127,43 @@
       "start": 50544352,
       "end": 50544609,
       "label": "HyperEVM core::ptr::drop_in_place::<Result<TxEip2930Wire, rmp_serde::decode::Error>> (0x3033ee0)",
-      "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "target_body_sha256": "24276902049cdc6d4e5e0c77e74bafa8387c5bd6cfc4eb4b8bf29a60c27dd9d2",
-      "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
       "source": {
-        "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 933,
+        "offset": 856,
         "length": 257,
-        "body_sha256": "1f24e5bbf2c193517fd373cf1f780e3bdbd33c0b5c6096580aa169b84b752050"
+        "body_sha256": "24276902049cdc6d4e5e0c77e74bafa8387c5bd6cfc4eb4b8bf29a60c27dd9d2"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-agy-evm-eip2930-rmp-result-drop-3033ee0",
+        "component": "evm",
+        "target": "node115",
+        "start": 50544352,
+        "end": 50544609,
+        "label": "HyperEVM core::ptr::drop_in_place::<Result<TxEip2930Wire, rmp_serde::decode::Error>> (0x3033ee0)",
+        "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+        "target_body_sha256": "24276902049cdc6d4e5e0c77e74bafa8387c5bd6cfc4eb4b8bf29a60c27dd9d2",
+        "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+        "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
+        "source": {
+          "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+          "encoding": "binary",
+          "offset": 933,
+          "length": 257,
+          "body_sha256": "1f24e5bbf2c193517fd373cf1f780e3bdbd33c0b5c6096580aa169b84b752050"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     }
   ]

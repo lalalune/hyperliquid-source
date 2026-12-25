@@ -10,22 +10,41 @@
       "end": 44616804,
       "target_body_sha256": "1df75ca8dbd37b6af797e22f712c8987918826a82a3e5dae66d8837c964b2086",
       "source": {
-        "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 340740,
         "length": 164,
-        "body_sha256": "241dc37f2e906d439a7ed442896afdfc7afe70aded3262200d8d73d9fd569fb9"
+        "body_sha256": "1df75ca8dbd37b6af797e22f712c8987918826a82a3e5dae66d8837c964b2086"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-assets-im-entry-or-default-2a8cbc0",
+        "label": "assets IndexMap<20-byte key, V, std RandomState>::entry(k).or_default() wrapper: IndexMap::hash, RawTable::find and Entry::or_default out of line, IndexMapCore::entry inlined (0x2a8cbc0)",
+        "component": "assets",
+        "target": "node115",
+        "start": 44616640,
+        "end": 44616804,
+        "target_body_sha256": "1df75ca8dbd37b6af797e22f712c8987918826a82a3e5dae66d8837c964b2086",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 164,
+          "body_sha256": "241dc37f2e906d439a7ed442896afdfc7afe70aded3262200d8d73d9fd569fb9"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -64,22 +83,41 @@
       "end": 45825171,
       "target_body_sha256": "8f83f61ee2b15993e13aa51a657434e7c3b40cdd3df4932ef81dfa75c9eed245",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1951,
+        "offset": 750084,
         "length": 707,
-        "body_sha256": "da46523ded01f97a4bc77ad4ee4e662a1e7e35466035f2bf685ce524f7d09914"
+        "body_sha256": "8f83f61ee2b15993e13aa51a657434e7c3b40cdd3df4932ef81dfa75c9eed245"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          3,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-2bb39d0",
+        "label": "serde_json pretty JSON record writer, keys o, t (0x2bb39d0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 45824464,
+        "end": 45825171,
+        "target_body_sha256": "8f83f61ee2b15993e13aa51a657434e7c3b40cdd3df4932ef81dfa75c9eed245",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1951,
+          "length": 707,
+          "body_sha256": "da46523ded01f97a4bc77ad4ee4e662a1e7e35466035f2bf685ce524f7d09914"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            3,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -91,22 +129,41 @@
       "end": 45825769,
       "target_body_sha256": "64272a4b0c15813494003c2c1e18b52927d0bb15144126de7de4a3d6a653e9e7",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 750791,
         "length": 585,
-        "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+        "body_sha256": "64272a4b0c15813494003c2c1e18b52927d0bb15144126de7de4a3d6a653e9e7"
       },
       "source_kind": "clean-room rust reconstruction",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-locus-u-row-2bb3ca0",
+        "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x2bb3ca0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 45825184,
+        "end": 45825769,
+        "target_body_sha256": "64272a4b0c15813494003c2c1e18b52927d0bb15144126de7de4a3d6a653e9e7",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 585,
+          "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -118,22 +175,41 @@
       "end": 45856971,
       "target_body_sha256": "385547dfeb536b9023deceb4dc827617983e5e620fdb5955073f107312265f0a",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3373,
+        "offset": 752128,
         "length": 843,
-        "body_sha256": "9b57dac9682a638617636e6c62f30706252ee918a910ba93cfcd5ca1ff528e46"
+        "body_sha256": "385547dfeb536b9023deceb4dc827617983e5e620fdb5955073f107312265f0a"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          5,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-2bbb580",
+        "label": "serde_json pretty JSON record writer, keys e, er (0x2bbb580)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 45856128,
+        "end": 45856971,
+        "target_body_sha256": "385547dfeb536b9023deceb4dc827617983e5e620fdb5955073f107312265f0a",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 3373,
+          "length": 843,
+          "body_sha256": "9b57dac9682a638617636e6c62f30706252ee918a910ba93cfcd5ca1ff528e46"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            5,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -145,22 +221,41 @@
       "end": 47082206,
       "target_body_sha256": "46b6c4aa5bde24a4353c6a6559a5f647f02d4e76af47933079cbef7b2c0094ba",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 814247,
         "length": 334,
-        "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+        "body_sha256": "46b6c4aa5bde24a4353c6a6559a5f647f02d4e76af47933079cbef7b2c0094ba"
       },
       "source_kind": "clean-room rust reconstruction",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-locus-row-v-2ce6990",
+        "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x2ce6990)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 47081872,
+        "end": 47082206,
+        "target_body_sha256": "46b6c4aa5bde24a4353c6a6559a5f647f02d4e76af47933079cbef7b2c0094ba",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 334,
+          "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -172,22 +267,41 @@
       "end": 47094975,
       "target_body_sha256": "9d97f6863142afd19ddb2a53f4c9e901a824278a105a882258b89f4d6ba89933",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 814581,
         "length": 1151,
-        "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+        "body_sha256": "9d97f6863142afd19ddb2a53f4c9e901a824278a105a882258b89f4d6ba89933"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
-      "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-misc-rmp-2ce9840",
+        "label": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 1 (0x2ce9840)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 47093824,
+        "end": 47094975,
+        "target_body_sha256": "9d97f6863142afd19ddb2a53f4c9e901a824278a105a882258b89f4d6ba89933",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1151,
+          "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
+        "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -299,22 +413,41 @@
       "end": 47320813,
       "target_body_sha256": "83f8eb28e5072d0c6fd0941bb9295abad9f59ae93b755990d059250a580e83f7",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 613,
+        "offset": 816440,
         "length": 669,
-        "body_sha256": "b31db4c9391cd058c8d850e050cd63dc371d242c74776c14ad6c0f41f47d3c21"
+        "body_sha256": "83f8eb28e5072d0c6fd0941bb9295abad9f59ae93b755990d059250a580e83f7"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-2d20c50",
+        "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20c50)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 47320144,
+        "end": 47320813,
+        "target_body_sha256": "83f8eb28e5072d0c6fd0941bb9295abad9f59ae93b755990d059250a580e83f7",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 613,
+          "length": 669,
+          "body_sha256": "b31db4c9391cd058c8d850e050cd63dc371d242c74776c14ad6c0f41f47d3c21"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -467,21 +600,41 @@
       "end": 47413760,
       "target_body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e",
       "source": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        "offset": 464643,
+        "length": 944,
+        "body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-retracement-2d37650",
+        "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x2d37650)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47412816,
+        "end": 47413760,
+        "target_body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1279,23 +1432,15 @@
       "end": 57093549,
       "target_body_sha256": "ce5e1c3ffc6128a439e096f6c038734340c8c386f040db44d95f9dbf88dd0281",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 461828,
+        "offset": 1225038,
         "length": 669,
-        "body_sha256": "c352b3dea68970fc2ee913382eb6e376244fcba7b556000f51b5b229bdb379eb"
+        "body_sha256": "ce5e1c3ffc6128a439e096f6c038734340c8c386f040db44d95f9dbf88dd0281"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          95,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "abci-p02-json-writer-3672b10",
         "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672b10)",
@@ -1305,22 +1450,49 @@
         "end": 57093549,
         "target_body_sha256": "ce5e1c3ffc6128a439e096f6c038734340c8c386f040db44d95f9dbf88dd0281",
         "source": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 613,
+          "offset": 461828,
           "length": 669,
-          "body_sha256": "b31db4c9391cd058c8d850e050cd63dc371d242c74776c14ad6c0f41f47d3c21"
+          "body_sha256": "c352b3dea68970fc2ee913382eb6e376244fcba7b556000f51b5b229bdb379eb"
         },
         "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
         "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
-            "models",
-            1,
-            "fields"
+            "records",
+            95,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "abci-p02-json-writer-3672b10",
+          "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672b10)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 57092880,
+          "end": 57093549,
+          "target_body_sha256": "ce5e1c3ffc6128a439e096f6c038734340c8c386f040db44d95f9dbf88dd0281",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 613,
+            "length": 669,
+            "body_sha256": "b31db4c9391cd058c8d850e050cd63dc371d242c74776c14ad6c0f41f47d3c21"
+          },
+          "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+          "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+          "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+            "pointer": [
+              "models",
+              1,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -1378,22 +1550,41 @@
       "end": 57222649,
       "target_body_sha256": "21f3da75a633f1c75785ae7b8114be20cdbf91e9861607a18d99d41c1eb41dc3",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1227102,
         "length": 585,
-        "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+        "body_sha256": "21f3da75a633f1c75785ae7b8114be20cdbf91e9861607a18d99d41c1eb41dc3"
       },
       "source_kind": "clean-room rust reconstruction",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-locus-u-row-36923b0",
+        "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x36923b0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 57222064,
+        "end": 57222649,
+        "target_body_sha256": "21f3da75a633f1c75785ae7b8114be20cdbf91e9861607a18d99d41c1eb41dc3",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 585,
+          "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -1405,23 +1596,15 @@
       "end": 57223363,
       "target_body_sha256": "3043957dc391d6993653ddd8bd882065628bdfda1e603b476964f2c27ed28cde",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 462497,
+        "offset": 1227687,
         "length": 707,
-        "body_sha256": "7a3a28aa0f595d9b6571c50b48d098fbb0336741fd371abcc056c8bb3ae52304"
+        "body_sha256": "3043957dc391d6993653ddd8bd882065628bdfda1e603b476964f2c27ed28cde"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          96,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "abci-p02-json-writer-3692600",
         "label": "serde_json pretty JSON record writer, keys o, t (0x3692600)",
@@ -1431,22 +1614,49 @@
         "end": 57223363,
         "target_body_sha256": "3043957dc391d6993653ddd8bd882065628bdfda1e603b476964f2c27ed28cde",
         "source": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 1951,
+          "offset": 462497,
           "length": 707,
-          "body_sha256": "da46523ded01f97a4bc77ad4ee4e662a1e7e35466035f2bf685ce524f7d09914"
+          "body_sha256": "7a3a28aa0f595d9b6571c50b48d098fbb0336741fd371abcc056c8bb3ae52304"
         },
         "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
         "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
-            "models",
-            3,
-            "fields"
+            "records",
+            96,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "abci-p02-json-writer-3692600",
+          "label": "serde_json pretty JSON record writer, keys o, t (0x3692600)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 57222656,
+          "end": 57223363,
+          "target_body_sha256": "3043957dc391d6993653ddd8bd882065628bdfda1e603b476964f2c27ed28cde",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 1951,
+            "length": 707,
+            "body_sha256": "da46523ded01f97a4bc77ad4ee4e662a1e7e35466035f2bf685ce524f7d09914"
+          },
+          "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+          "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+          "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+            "pointer": [
+              "models",
+              3,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -1459,22 +1669,41 @@
       "end": 57235451,
       "target_body_sha256": "a2b5611d06552465f44bdc5997724bb95c396323dd0db0e3c7ec9cc64ed1876f",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2658,
+        "offset": 1231685,
         "length": 715,
-        "body_sha256": "2aecb83343b873c623e25544a61e2a63a0694599a5820e4118bb9e576cf70c37"
+        "body_sha256": "a2b5611d06552465f44bdc5997724bb95c396323dd0db0e3c7ec9cc64ed1876f"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          4,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-3695530",
+        "label": "serde_json pretty JSON record writer, keys e, er (0x3695530)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 57234736,
+        "end": 57235451,
+        "target_body_sha256": "a2b5611d06552465f44bdc5997724bb95c396323dd0db0e3c7ec9cc64ed1876f",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 2658,
+          "length": 715,
+          "body_sha256": "2aecb83343b873c623e25544a61e2a63a0694599a5820e4118bb9e576cf70c37"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            4,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -1486,22 +1715,41 @@
       "end": 58447678,
       "target_body_sha256": "9989e7cce6f828224a5c0bb7a3f72ddc5d716ad23a970e1c97797dca816be437",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1245547,
         "length": 334,
-        "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+        "body_sha256": "9989e7cce6f828224a5c0bb7a3f72ddc5d716ad23a970e1c97797dca816be437"
       },
       "source_kind": "clean-room rust reconstruction",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-locus-row-v-37bd5f0",
+        "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x37bd5f0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 58447344,
+        "end": 58447678,
+        "target_body_sha256": "9989e7cce6f828224a5c0bb7a3f72ddc5d716ad23a970e1c97797dca816be437",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 334,
+          "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -1568,23 +1816,16 @@
       "end": 59553248,
       "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 223318,
+        "offset": 560441,
         "length": 944,
-        "body_sha256": "598d130e2cdd9937e1391be59c336f1d539e40ab62898525357353deb0990ba8"
+        "body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          115,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3923-retracement-38cb230",
         "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x38cb230)",
@@ -1594,21 +1835,48 @@
         "end": 59553248,
         "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
         "source": {
-          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+          "offset": 223318,
+          "length": 944,
+          "body_sha256": "598d130e2cdd9937e1391be59c336f1d539e40ab62898525357353deb0990ba8"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            115,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3923-retracement-38cb230",
+          "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x38cb230)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 59552304,
+          "end": 59553248,
+          "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+          "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -6531,22 +6799,41 @@
       "end": 82014740,
       "target_body_sha256": "9e35e05f715fc823a23730f22288a5f015572fb2de5fc03ae3489b546b1fc6b0",
       "source": {
-        "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 956688,
         "length": 164,
-        "body_sha256": "241dc37f2e906d439a7ed442896afdfc7afe70aded3262200d8d73d9fd569fb9"
+        "body_sha256": "9e35e05f715fc823a23730f22288a5f015572fb2de5fc03ae3489b546b1fc6b0"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-assets-im-entry-or-default-4e37170",
+        "label": "assets IndexMap<20-byte key, V, std RandomState>::entry(k).or_default() wrapper: IndexMap::hash, RawTable::find and Entry::or_default out of line, IndexMapCore::entry inlined (0x4e37170)",
+        "component": "assets",
+        "target": "node115",
+        "start": 82014576,
+        "end": 82014740,
+        "target_body_sha256": "9e35e05f715fc823a23730f22288a5f015572fb2de5fc03ae3489b546b1fc6b0",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 164,
+          "body_sha256": "241dc37f2e906d439a7ed442896afdfc7afe70aded3262200d8d73d9fd569fb9"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -6895,23 +7182,15 @@
       "end": 87553499,
       "target_body_sha256": "a372f90055871a2a0847ba7d2de352f7948040738c57fd300b3c29997fe2661a",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 715620,
+        "offset": 1969158,
         "length": 843,
-        "body_sha256": "d058424633359b6f08008e57eac4d6e23fbb7fbacbd224ed37c45e2bd2fba3b6"
+        "body_sha256": "a372f90055871a2a0847ba7d2de352f7948040738c57fd300b3c29997fe2661a"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          190,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "abci-p02-json-writer-537f290",
         "label": "serde_json pretty JSON record writer, keys e, er (0x537f290)",
@@ -6921,22 +7200,49 @@
         "end": 87553499,
         "target_body_sha256": "a372f90055871a2a0847ba7d2de352f7948040738c57fd300b3c29997fe2661a",
         "source": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 3373,
+          "offset": 715620,
           "length": 843,
-          "body_sha256": "9b57dac9682a638617636e6c62f30706252ee918a910ba93cfcd5ca1ff528e46"
+          "body_sha256": "d058424633359b6f08008e57eac4d6e23fbb7fbacbd224ed37c45e2bd2fba3b6"
         },
         "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
         "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
-            "models",
-            5,
-            "fields"
+            "records",
+            190,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "abci-p02-json-writer-537f290",
+          "label": "serde_json pretty JSON record writer, keys e, er (0x537f290)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 87552656,
+          "end": 87553499,
+          "target_body_sha256": "a372f90055871a2a0847ba7d2de352f7948040738c57fd300b3c29997fe2661a",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 3373,
+            "length": 843,
+            "body_sha256": "9b57dac9682a638617636e6c62f30706252ee918a910ba93cfcd5ca1ff528e46"
+          },
+          "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+          "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+          "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+            "pointer": [
+              "models",
+              5,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -7097,22 +7403,41 @@
       "end": 88661801,
       "target_body_sha256": "2fe452625e5871cde49832135f68e633b80e45d8a2ba26e63d871c5d7fb6fa3b",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1982975,
         "length": 585,
-        "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+        "body_sha256": "2fe452625e5871cde49832135f68e633b80e45d8a2ba26e63d871c5d7fb6fa3b"
       },
       "source_kind": "clean-room rust reconstruction",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-locus-u-row-548dce0",
+        "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x548dce0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 88661216,
+        "end": 88661801,
+        "target_body_sha256": "2fe452625e5871cde49832135f68e633b80e45d8a2ba26e63d871c5d7fb6fa3b",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 585,
+          "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -7124,22 +7449,41 @@
       "end": 88662515,
       "target_body_sha256": "bcf852084d0b1782b18f94f6a8b1ad93959a050c4ef53b98575fae121572fcf9",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1951,
+        "offset": 1983560,
         "length": 707,
-        "body_sha256": "da46523ded01f97a4bc77ad4ee4e662a1e7e35466035f2bf685ce524f7d09914"
+        "body_sha256": "bcf852084d0b1782b18f94f6a8b1ad93959a050c4ef53b98575fae121572fcf9"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          3,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-548df30",
+        "label": "serde_json pretty JSON record writer, keys o, t (0x548df30)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 88661808,
+        "end": 88662515,
+        "target_body_sha256": "bcf852084d0b1782b18f94f6a8b1ad93959a050c4ef53b98575fae121572fcf9",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1951,
+          "length": 707,
+          "body_sha256": "da46523ded01f97a4bc77ad4ee4e662a1e7e35466035f2bf685ce524f7d09914"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            3,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -7151,22 +7495,41 @@
       "end": 90660047,
       "target_body_sha256": "c69d1ae9c3b5c8c7f468d27835bba286ad535da209ad29a2644b032012dfca00",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1151,
+        "offset": 2061000,
         "length": 1151,
-        "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+        "body_sha256": "c69d1ae9c3b5c8c7f468d27835bba286ad535da209ad29a2644b032012dfca00"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
-      "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-misc-rmp-5675850",
+        "label": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 2 (0x5675850)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90658896,
+        "end": 90660047,
+        "target_body_sha256": "c69d1ae9c3b5c8c7f468d27835bba286ad535da209ad29a2644b032012dfca00",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1151,
+          "length": 1151,
+          "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
+        "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -7205,22 +7568,41 @@
       "end": 94387181,
       "target_body_sha256": "9bf07740d5941a10e8df4365025ff121eec8e87c94fc2ec10285bc74927b8b46",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 613,
+        "offset": 2089602,
         "length": 669,
-        "body_sha256": "b31db4c9391cd058c8d850e050cd63dc371d242c74776c14ad6c0f41f47d3c21"
+        "body_sha256": "9bf07740d5941a10e8df4365025ff121eec8e87c94fc2ec10285bc74927b8b46"
       },
       "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-5a03950",
+        "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03950)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 94386512,
+        "end": 94387181,
+        "target_body_sha256": "9bf07740d5941a10e8df4365025ff121eec8e87c94fc2ec10285bc74927b8b46",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 613,
+          "length": 669,
+          "body_sha256": "b31db4c9391cd058c8d850e050cd63dc371d242c74776c14ad6c0f41f47d3c21"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -7279,21 +7661,41 @@
       "end": 94499344,
       "target_body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c",
       "source": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        "offset": 1136951,
+        "length": 944,
+        "body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-retracement-5a1ee60",
+        "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x5a1ee60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 94498400,
+        "end": 94499344,
+        "target_body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -7305,22 +7707,41 @@
       "end": 95094846,
       "target_body_sha256": "79bcc1370f5d21274e980baf04970795a7559d6bc994ada72222f42249117d3e",
       "source": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 2100120,
         "length": 334,
-        "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+        "body_sha256": "79bcc1370f5d21274e980baf04970795a7559d6bc994ada72222f42249117d3e"
       },
       "source_kind": "clean-room rust reconstruction",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3923-exchange-locus-row-v-5ab06f0",
+        "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x5ab06f0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 95094512,
+        "end": 95094846,
+        "target_body_sha256": "79bcc1370f5d21274e980baf04970795a7559d6bc994ada72222f42249117d3e",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 334,
+          "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {

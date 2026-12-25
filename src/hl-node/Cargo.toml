@@ -190,15 +190,15 @@ strip = "symbols"
 # Archive row codecs use the local Alloy sources from node115-db/archive-block.
 alloy-consensus = { path = "../node115-db/vendor/alloy-consensus-2.1.1" }
 alloy-eip2124 = { path = "../node115-db/vendor/alloy-eip2124-0.2.0" }
-alloy-eip2930 = { path = "../node115-db/vendor/alloy-eip2930-0.2.4" }
-alloy-eip7702 = { path = "../node115-db/vendor/alloy-eip7702-0.6.4" }
+alloy-eip2930 = { path = "vendor/alloy-eip2930-0.2.3" }
+alloy-eip7702 = { path = "vendor/alloy-eip7702-0.6.3" }
 alloy-eip7928 = { path = "../node115-db/vendor/alloy-eip7928-0.4.13" }
 alloy-eips = { path = "../node115-db/vendor/alloy-eips-2.1.1" }
 alloy-primitives = { path = "../node115-db/vendor/alloy-primitives-1.7.3" }
-alloy-rlp = { path = "../node115-db/vendor/alloy-rlp-0.3.17" }
-alloy-rlp-derive = { path = "../node115-db/vendor/alloy-rlp-derive-0.3.17" }
+alloy-rlp = { path = "vendor/alloy-rlp-0.3.16" }
+alloy-rlp-derive = { path = "vendor/alloy-rlp-derive-0.3.16" }
 alloy-serde = { path = "../node115-db/vendor/alloy-serde-2.6.1" }
-alloy-trie = { path = "../node115-db/vendor/alloy-trie-0.9.9" }
+alloy-trie = { path = "vendor/alloy-trie-0.9.8" }
 alloy-tx-macros = { path = "../node115-db/vendor/alloy-tx-macros-2.6.1" }
 auto_impl = { path = "../node115-db/vendor/auto_impl-1.4.0" }
 base64 = { path = "../node115-db/vendor/base64-0.20.0" }
@@ -221,7 +221,7 @@ derive_more = { path = "../node115-l1-block-number-precompile/vendor/derive_more
 derive_more-impl = { path = "../node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1" }
 digest-0-10-7 = { package = "digest", path = "../node115-db/vendor/digest-0.10.7" }
 digest-0-11-3 = { package = "digest", path = "../node115-l1-block-number-precompile/vendor/digest-0.11.3" }
-either = { path = "../node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+either = { path = "vendor/either-1.17.0" }
 equivalent = { path = "../node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
 foldhash = { path = "../node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }
 generic-array = { path = "../node115-db/vendor/generic-array-0.14.9" }
@@ -230,9 +230,9 @@ hybrid-array = { path = "../node115-db/vendor/hybrid-array-0.4.15" }
 ident_case = { path = "../node115-db/vendor/ident_case-1.0.1" }
 indexmap = { path = "../node115-db/vendor/indexmap-2.14.2" }
 keccak = { path = "../node115-db/vendor/keccak-0.2.2" }
-nybbles = { path = "../node115-db/vendor/nybbles-0.4.9" }
+nybbles = { path = "vendor/nybbles-0.4.8" }
 paste = { path = "../node115-l1-block-number-precompile/vendor/paste-1.0.15" }
-ruint = { path = "../node115-db/vendor/ruint-1.21.1" }
+ruint = { path = "vendor/ruint-1.20.0" }
 ruint-macro = { path = "../node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
 rustc_version = { path = "../node115-l1-block-number-precompile/vendor/rustc_version-0.4.1" }
 semver = { path = "../node115-l1-block-number-precompile/vendor/semver-1.0.28" }
@@ -241,8 +241,8 @@ serde_with_macros = { path = "../node115-db/vendor/serde_with_macros-3.25.0" }
 sha2 = { path = "../node115-db/vendor/sha2-0.10.9" }
 sha3 = { path = "../node115-l1-block-number-precompile/vendor/sha3-0.11.0" }
 strsim = { path = "../node115-db/vendor/strsim-0.11.1" }
-thiserror = { path = "../node115-db/vendor/thiserror-2.0.21" }
-thiserror-impl = { path = "../node115-db/vendor/thiserror-impl-2.0.21" }
+thiserror = { path = "vendor/thiserror-2.0.9" }
+thiserror-impl = { path = "vendor/thiserror-impl-2.0.9" }
 typenum = { path = "../node115-l1-block-number-precompile/vendor/typenum-1.20.1" }
 unicode-segmentation = { path = "../node115-db/vendor/unicode-segmentation-1.13.3" }
 unicode-xid = { path = "../node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }

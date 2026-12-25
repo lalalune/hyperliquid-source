@@ -43,7 +43,7 @@ STACK_TOP = 0x7ff0_0000_0000
 RETURN_MARK = 0x7e00_dead_0000
 SENTINEL = 0xa5a5a5a5a5a5a5a5
 IMPORT_BASE = 0x7c00_0000_0000
-SSE_OPS = frozenset((0x0f2a, 0x0f2c, 0x0f2e, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x0f62, 0x0f15,
+SSE_OPS = frozenset((0x0f2a, 0x0f2c, 0x0f2d, 0x0f2e, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x0f62, 0x0f15,
                      0x0f7e, 0x0fd6))
 
 
@@ -239,7 +239,7 @@ def decode(code, va):
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fc3, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56,
-                0x0f2a, 0x0f2c, 0x0f2e, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x0f62, 0x0f15, 0x0f7e, 0x0fd6) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f2a, 0x0f2c, 0x0f2d, 0x0f2e, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x0f62, 0x0f15, 0x0f7e, 0x0fd6) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fba):
         p = modrm(p)
@@ -1145,7 +1145,13 @@ class Machine:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                value = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if op == 0x0f28 and at % 16:  # movaps/movapd load needs 16-byte alignment
+                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
+                value = self.load(at, 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]
@@ -1345,16 +1351,23 @@ class Machine:
             else:
                 self.store(self.ea(rm, f, va), 8, self.xmm[dst] & M64)
         elif op == 0x0f2a and f["f2"]:  # cvtsi2sd xmm, r/m32/64
-            v = sext(self.get(rm, size, f, va), size)
+            # No r/m16 form exists: a 66 prefix before the F2 mandatory
+            # prefix is not an operand-size override here, so the
+            # source is r/m32, or r/m64 with REX.W (size would be 16).
+            w = 64 if f["rex"] & 8 else 32
+            v = sext(self.get(rm, w, f, va), w)
             self.xmm[dst] = (self.xmm[dst] & ~M64 & M128) | dbits(float(v))
-        elif op == 0x0f2c and f["f2"]:  # cvttsd2si r, xmm/m64
+        elif op == 0x0f2c and f["f2"]:  # cvttsd2si r32/64, xmm/m64
+            # As above, the destination is r32 (zero-extended), or r64
+            # with REX.W; 66 does not make it r16.
+            w = 64 if f["rex"] & 8 else 32
             d = bdouble(self.sse_src(f, va, 8))
-            lim = 1 << (size - 1)
+            lim = 1 << (w - 1)
             if d != d or not (-lim <= d < lim):
                 v = lim
             else:
                 v = int(d)
-            self.set_reg(dst, size, v, f)
+            self.set_reg(dst, w, v, f)
         elif op in (0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f) and f["f2"]:
             a, b = bdouble(self.xmm[dst] & M64), bdouble(self.sse_src(f, va, 8))
             if op == 0x0f58:
@@ -1374,6 +1387,17 @@ class Machine:
             b = self.sse_src(f, va, 16, True)
             a = self.xmm[dst]
             self.xmm[dst] = dbits(bdouble(a & M64) - bdouble(b & M64)) | dbits(bdouble(a >> 64) - bdouble(b >> 64)) << 64
+        elif op == 0x0f2d and f["f2"] and not f["p66"] and not f["rep"] and size in (32, 64):
+            # cvtsd2si r32/64, xmm/m64: like cvttsd2si above, but the
+            # low double rounds to nearest-even (MXCSR default; no
+            # rounding state is modelled) instead of truncating.
+            # NaN/infinity or a rounded result outside the signed
+            # destination width yields the indefinite integer.
+            d = bdouble(self.sse_src(f, va, 8))
+            lim = 1 << (size - 1)
+            rounded = round(d) if d == d and abs(d) != float("inf") else None
+            v = rounded if rounded is not None and -lim <= rounded < lim else lim
+            self.set_reg(dst, size, v, f)
         elif op == 0x0f2e and f["p66"]:  # ucomisd
             a, b = bdouble(self.xmm[dst] & M64), bdouble(self.sse_src(f, va, 8))
             self.of = False

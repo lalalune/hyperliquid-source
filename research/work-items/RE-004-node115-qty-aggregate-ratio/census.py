@@ -90,6 +90,7 @@ def registered_windows(doc, registry):
     hits = [w for w in registry['windows'] if w['target'] == 'node115' and (
         w['id'] in ids or any(w['start'] < r['end'] and r['start'] < w['end'] for r in (first, retired))
     )]
+    hits = [w.get('prior_candidate', w) for w in hits]
     hits.sort(key=lambda w: w['start'])
     if len(hits) != 2 or hits[0] != first or hits[1]['id'] != COPY_ID:
         raise ValueError('Missing, duplicate or competing quantity aggregate owner')

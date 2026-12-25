@@ -32,7 +32,11 @@ class DeployerTokenFilters(unittest.TestCase):
         self.assertEqual(names, files - {'MANIFEST.sha256'})
 
     def test_windows_name_the_records(self):
-        windows = {w['start']: w for w in json.loads(SHARD.read_text())['windows'] if str(PACKET.relative_to(ROOT)) in w['evidence']}
+        windows = {
+            w['start']: w.get('prior_candidate', w)
+            for w in json.loads(SHARD.read_text())['windows']
+            if str(PACKET.relative_to(ROOT)) in w.get('prior_candidate', w)['evidence']
+        }
         self.assertEqual(set(windows), {r['start'] for r in self.records})
         for i, r in enumerate(self.records):
             w = windows[r['start']]

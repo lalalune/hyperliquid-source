@@ -1,167 +1,289 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3908-listed-amounts-235e200",
-   "target": "node115",
-   "component": "assets",
-   "label": "Vec collector: token amounts of an L1Map that are in a set, as floats (0x235e200)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 37085696,
-   "end": 37086791,
-   "target_body_sha256": "80b82ca18b625884dff7a8537054e477d62733c453cebe36513177b96e93b27e",
-   "evidence": "research/work-items/RE-004-node115-token-amount-collects/census.json",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "source": {
-    "path": "research/work-items/RE-004-node115-token-amount-collects/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1095,
-    "body_sha256": "bcb90160fa692c2820fb09037e5591ead611cd7806b4199c8c82a951cb499a0d"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-token-amount-collects/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3908-side-amounts-5b753b0",
-   "target": "node115",
-   "component": "assets",
-   "label": "Vec collector: amounts per user of a consumed L1Map, as floats, 0 without a token or an amount (0x5b753b0)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 95900592,
-   "end": 95902108,
-   "target_body_sha256": "06fcaaf9fc489fb9b3364b082b1ce61ec7ada9121a467b9c6fe0ec93d96fb749",
-   "evidence": "research/work-items/RE-004-node115-token-amount-collects/census.json",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "source": {
-    "path": "research/work-items/RE-004-node115-token-amount-collects/bodies.bin",
-    "encoding": "binary",
-    "offset": 1095,
-    "length": 1516,
-    "body_sha256": "c1a706ec2a2ba3e241157db9639475de3b20ff7f57fe27b9d0fb51b4d5bd5faa"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-token-amount-collects/census.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3908-second-tokens-5b8f0e0",
-   "target": "node115",
-   "component": "assets",
-   "label": "Vec collector: tokens of a set whose deployer is the one of a user, second address set at +0x4a78 (0x5b8f0e0)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 96006368,
-   "end": 96007588,
-   "target_body_sha256": "80f75eec0d8aa40d588b7c77314008aaeff9cc2c3b179788d0ed5d8afb447fdc",
-   "evidence": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "source": {
-    "path": "research/work-items/RE-004-node115-deployer-token-filters/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1220,
-    "body_sha256": "c7038955a0d019c5b787e02b0c938a441bd11b7817f41335cf24d0b77297d755"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3908-first-tokens-5b96410",
-   "target": "node115",
-   "component": "assets",
-   "label": "Vec collector: tokens of a set whose deployer is the one of a user, first address set at +0x3f08 (0x5b96410)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 96035856,
-   "end": 96037076,
-   "target_body_sha256": "25e3e5c542dc8b40b019fb76153290082b0041f94d12bbe131e8223e3e35de47",
-   "evidence": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "source": {
-    "path": "research/work-items/RE-004-node115-deployer-token-filters/bodies.bin",
-    "encoding": "binary",
-    "offset": 1220,
-    "length": 1220,
-    "body_sha256": "3e5a609a4001a5ab9dbfd4aacd1e7174d33f4b8c748c4b23fd27dd89cf0f22bf"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3908-token-set-22c08f0",
-   "target": "node115",
-   "component": "assets",
-   "label": "BTreeSet::from_iter: tokens of a set whose deployer is the one of a user, first address set at +0x3f08 (0x22c08f0)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 36440304,
-   "end": 36441972,
-   "target_body_sha256": "9f910589d964ae4239ccf84235198fc292b0633ba917b6c5d9ce74a90dee6586",
-   "evidence": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "source": {
-    "path": "research/work-items/RE-004-node115-deployer-token-filters/bodies.bin",
-    "encoding": "binary",
-    "offset": 2440,
-    "length": 1668,
-    "body_sha256": "a1fbecf6ad030812a12a4919af9c74f42f19769f59646b0fa45e0e28f3cd0638"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3908-token-rows-2379dc0",
-   "target": "node115",
-   "component": "assets",
-   "label": "Vec collector: state rows of the tokens of a deployer (0x2379dc0)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 37199296,
-   "end": 37200311,
-   "target_body_sha256": "101be422b7fd07005c551fe1fe84efe6e50ab4910efeb0e2a01117d6d92d5a78",
-   "evidence": "research/work-items/RE-004-node115-deployed-token-rows/census.json",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "source": {
-    "path": "research/work-items/RE-004-node115-deployed-token-rows/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1015,
-    "body_sha256": "16cee35150005200cb3213d567007fecb65956b18f16a6abd0d8d21b54eab63a"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-deployed-token-rows/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3908-listed-amounts-235e200",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: token amounts of an L1Map that are in a set, as floats (0x235e200)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37085696,
+      "end": 37086791,
+      "target_body_sha256": "80b82ca18b625884dff7a8537054e477d62733c453cebe36513177b96e93b27e",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 259960,
+        "length": 1095,
+        "body_sha256": "80b82ca18b625884dff7a8537054e477d62733c453cebe36513177b96e93b27e"
+      },
+      "prior_candidate": {
+        "id": "node115-i3908-listed-amounts-235e200",
+        "target": "node115",
+        "component": "assets",
+        "label": "Vec collector: token amounts of an L1Map that are in a set, as floats (0x235e200)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 37085696,
+        "end": 37086791,
+        "target_body_sha256": "80b82ca18b625884dff7a8537054e477d62733c453cebe36513177b96e93b27e",
+        "evidence": "research/work-items/RE-004-node115-token-amount-collects/census.json",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "source": {
+          "path": "research/work-items/RE-004-node115-token-amount-collects/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1095,
+          "body_sha256": "bcb90160fa692c2820fb09037e5591ead611cd7806b4199c8c82a951cb499a0d"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-token-amount-collects/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3908-side-amounts-5b753b0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: amounts per user of a consumed L1Map, as floats, 0 without a token or an amount (0x5b753b0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 95900592,
+      "end": 95902108,
+      "target_body_sha256": "06fcaaf9fc489fb9b3364b082b1ce61ec7ada9121a467b9c6fe0ec93d96fb749",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1083881,
+        "length": 1516,
+        "body_sha256": "06fcaaf9fc489fb9b3364b082b1ce61ec7ada9121a467b9c6fe0ec93d96fb749"
+      },
+      "prior_candidate": {
+        "id": "node115-i3908-side-amounts-5b753b0",
+        "target": "node115",
+        "component": "assets",
+        "label": "Vec collector: amounts per user of a consumed L1Map, as floats, 0 without a token or an amount (0x5b753b0)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 95900592,
+        "end": 95902108,
+        "target_body_sha256": "06fcaaf9fc489fb9b3364b082b1ce61ec7ada9121a467b9c6fe0ec93d96fb749",
+        "evidence": "research/work-items/RE-004-node115-token-amount-collects/census.json",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "source": {
+          "path": "research/work-items/RE-004-node115-token-amount-collects/bodies.bin",
+          "encoding": "binary",
+          "offset": 1095,
+          "length": 1516,
+          "body_sha256": "c1a706ec2a2ba3e241157db9639475de3b20ff7f57fe27b9d0fb51b4d5bd5faa"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-token-amount-collects/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3908-second-tokens-5b8f0e0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: tokens of a set whose deployer is the one of a user, second address set at +0x4a78 (0x5b8f0e0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 96006368,
+      "end": 96007588,
+      "target_body_sha256": "80f75eec0d8aa40d588b7c77314008aaeff9cc2c3b179788d0ed5d8afb447fdc",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1086296,
+        "length": 1220,
+        "body_sha256": "80f75eec0d8aa40d588b7c77314008aaeff9cc2c3b179788d0ed5d8afb447fdc"
+      },
+      "prior_candidate": {
+        "id": "node115-i3908-second-tokens-5b8f0e0",
+        "target": "node115",
+        "component": "assets",
+        "label": "Vec collector: tokens of a set whose deployer is the one of a user, second address set at +0x4a78 (0x5b8f0e0)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 96006368,
+        "end": 96007588,
+        "target_body_sha256": "80f75eec0d8aa40d588b7c77314008aaeff9cc2c3b179788d0ed5d8afb447fdc",
+        "evidence": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "source": {
+          "path": "research/work-items/RE-004-node115-deployer-token-filters/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1220,
+          "body_sha256": "c7038955a0d019c5b787e02b0c938a441bd11b7817f41335cf24d0b77297d755"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3908-first-tokens-5b96410",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: tokens of a set whose deployer is the one of a user, first address set at +0x3f08 (0x5b96410)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 96035856,
+      "end": 96037076,
+      "target_body_sha256": "25e3e5c542dc8b40b019fb76153290082b0041f94d12bbe131e8223e3e35de47",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1087516,
+        "length": 1220,
+        "body_sha256": "25e3e5c542dc8b40b019fb76153290082b0041f94d12bbe131e8223e3e35de47"
+      },
+      "prior_candidate": {
+        "id": "node115-i3908-first-tokens-5b96410",
+        "target": "node115",
+        "component": "assets",
+        "label": "Vec collector: tokens of a set whose deployer is the one of a user, first address set at +0x3f08 (0x5b96410)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 96035856,
+        "end": 96037076,
+        "target_body_sha256": "25e3e5c542dc8b40b019fb76153290082b0041f94d12bbe131e8223e3e35de47",
+        "evidence": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "source": {
+          "path": "research/work-items/RE-004-node115-deployer-token-filters/bodies.bin",
+          "encoding": "binary",
+          "offset": 1220,
+          "length": 1220,
+          "body_sha256": "3e5a609a4001a5ab9dbfd4aacd1e7174d33f4b8c748c4b23fd27dd89cf0f22bf"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3908-token-set-22c08f0",
+      "target": "node115",
+      "component": "assets",
+      "label": "BTreeSet::from_iter: tokens of a set whose deployer is the one of a user, first address set at +0x3f08 (0x22c08f0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 36440304,
+      "end": 36441972,
+      "target_body_sha256": "9f910589d964ae4239ccf84235198fc292b0633ba917b6c5d9ce74a90dee6586",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 248163,
+        "length": 1668,
+        "body_sha256": "9f910589d964ae4239ccf84235198fc292b0633ba917b6c5d9ce74a90dee6586"
+      },
+      "prior_candidate": {
+        "id": "node115-i3908-token-set-22c08f0",
+        "target": "node115",
+        "component": "assets",
+        "label": "BTreeSet::from_iter: tokens of a set whose deployer is the one of a user, first address set at +0x3f08 (0x22c08f0)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 36440304,
+        "end": 36441972,
+        "target_body_sha256": "9f910589d964ae4239ccf84235198fc292b0633ba917b6c5d9ce74a90dee6586",
+        "evidence": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "source": {
+          "path": "research/work-items/RE-004-node115-deployer-token-filters/bodies.bin",
+          "encoding": "binary",
+          "offset": 2440,
+          "length": 1668,
+          "body_sha256": "a1fbecf6ad030812a12a4919af9c74f42f19769f59646b0fa45e0e28f3cd0638"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-deployer-token-filters/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3908-token-rows-2379dc0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: state rows of the tokens of a deployer (0x2379dc0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37199296,
+      "end": 37200311,
+      "target_body_sha256": "101be422b7fd07005c551fe1fe84efe6e50ab4910efeb0e2a01117d6d92d5a78",
+      "evidence": "research/work-items/RE-004-node115-deployed-token-rows/census.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-deployed-token-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1015,
+        "body_sha256": "16cee35150005200cb3213d567007fecb65956b18f16a6abd0d8d21b54eab63a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-deployed-token-rows/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-restart-rows-3d72dd0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: one row for each restarted gas auction (0x3d72dd0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 64433616,
+      "end": 64434989,
+      "target_body_sha256": "153ed8e80a3a7c47c7417ad1f9a9c8516cb209492d3cd67bb19d1842d70f39e8",
+      "evidence": "research/work-items/RE-004-node115-gas-restart-rows/census.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-gas-restart-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1373,
+        "body_sha256": "ff6043f2085f65ae55e2391f855e540901c743c56fca724da42e16afbaec8f8b"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-gas-restart-rows/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
 }

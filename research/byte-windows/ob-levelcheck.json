@@ -5,25 +5,18 @@
       "boundary_basis": "Complete #115 .text FDE, incoming calls, decoded CFG and full Rust STT_FUNC",
       "component": "orderbook",
       "end": 85522475,
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "id": "node115-re006-i3915-levelcheck-518f240",
       "label": "Level self-check, reverse priority map and signed cursor price (0x518f240)",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          200,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 385488,
+        "offset": 895887,
         "length": 1515,
-        "body_sha256": "426b39ab30512f99afaf40e0785220444825454d6878c4e99178f411fcf13579"
+        "body_sha256": "788e7db1972a3c7d73f9bb46444f92b99816cfd8642d82368f11f559b2e4af10"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "start": 85520960,
       "target": "node115",
       "target_body_sha256": "788e7db1972a3c7d73f9bb46444f92b99816cfd8642d82368f11f559b2e4af10",
@@ -31,28 +24,55 @@
         "boundary_basis": "Complete #115 .text FDE, incoming calls, decoded CFG and full Rust STT_FUNC",
         "component": "orderbook",
         "end": 85522475,
-        "evidence": "research/work-items/RE-006-i3915-levelcheck/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "id": "node115-re006-i3915-levelcheck-518f240",
         "label": "Level self-check, reverse priority map and signed cursor price (0x518f240)",
         "relocations": {
-          "path": "research/work-items/RE-006-i3915-levelcheck/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            200,
             "relocations"
           ]
         },
         "source": {
-          "body_sha256": "162902581b5f4d5acba71ab3711c28a14e3475dd2f696c634ca7aebba8a49983",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
+          "offset": 385488,
           "length": 1515,
-          "offset": 0,
-          "path": "research/work-items/RE-006-i3915-levelcheck/body.bin"
+          "body_sha256": "426b39ab30512f99afaf40e0785220444825454d6878c4e99178f411fcf13579"
         },
         "source_kind": "first-party clean-room rebuild",
         "start": 85520960,
         "target": "node115",
-        "target_body_sha256": "788e7db1972a3c7d73f9bb46444f92b99816cfd8642d82368f11f559b2e4af10"
+        "target_body_sha256": "788e7db1972a3c7d73f9bb46444f92b99816cfd8642d82368f11f559b2e4af10",
+        "prior_candidate": {
+          "boundary_basis": "Complete #115 .text FDE, incoming calls, decoded CFG and full Rust STT_FUNC",
+          "component": "orderbook",
+          "end": 85522475,
+          "evidence": "research/work-items/RE-006-i3915-levelcheck/records.json",
+          "id": "node115-re006-i3915-levelcheck-518f240",
+          "label": "Level self-check, reverse priority map and signed cursor price (0x518f240)",
+          "relocations": {
+            "path": "research/work-items/RE-006-i3915-levelcheck/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "162902581b5f4d5acba71ab3711c28a14e3475dd2f696c634ca7aebba8a49983",
+            "encoding": "binary",
+            "length": 1515,
+            "offset": 0,
+            "path": "research/work-items/RE-006-i3915-levelcheck/body.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 85520960,
+          "target": "node115",
+          "target_body_sha256": "788e7db1972a3c7d73f9bb46444f92b99816cfd8642d82368f11f559b2e4af10"
+        }
       }
     }
   ]
