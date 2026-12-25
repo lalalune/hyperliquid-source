@@ -1,0 +1,21 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w13-",
+ "data": {
+  "_ZN4base13static_config13STATIC_CONFIG": "0x64f06c0",
+  "_ZN4base10build_mode9ARGUMENTS": "0x64f01c0"
+ },
+ "cases": [
+  {
+   "name": "set_logs_aside",
+   "symbol": "base10production14set_logs_aside",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base/src/production.rs: rename today's non-empty error and warn logs before a start",
+   "starts": [
+    "0x1534810"
+   ]
+  }
+ ]
+}

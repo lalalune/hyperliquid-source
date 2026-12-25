@@ -1,0 +1,32 @@
+[package]
+name = "probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "root.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+base = { path = "base" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.base]
+codegen-units = 16
+
+
+
+# Every dependency comes from this repository.
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
