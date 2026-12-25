@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 .eh_frame FDE reached by direct E8 at 0x23d09a7, Rust 1.95.0 _ZN11book_unlink11detach_core17h2dd706df9f023091E, all 12 RELA destinations checked outside the peer windows.",
+      "component": "orderbook",
+      "end": 37568820,
+      "evidence": "research/work-items/RE-006-i3915-unlinks/comparison.json",
+      "id": "node115-node115-book-links-exchange-copy-23d3af0",
+      "label": "Spot reciprocal peer unlink (0x23d3af0)",
+      "source": {
+        "body_sha256": "7841785d04f48cc515ac247ac4fd2c79cdd1f0263932996db692fb78df855c10",
+        "encoding": "binary",
+        "length": 1604,
+        "offset": 1604,
+        "path": "research/work-items/RE-006-i3915-unlinks/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37567216,
+      "target": "node115",
+      "target_body_sha256": "7841785d04f48cc515ac247ac4fd2c79cdd1f0263932996db692fb78df855c10"
+    },
+    {
+      "boundary_basis": "Complete #115 .eh_frame FDE reached by direct E8 at 0x23ce773, Rust 1.95.0 _ZN11book_unlink11detach_core17h2dd706df9f023091E, all 12 RELA destinations checked outside the peer windows.",
+      "component": "orderbook",
+      "end": 37570436,
+      "evidence": "research/work-items/RE-006-i3915-unlinks/comparison.json",
+      "id": "node115-node115-book-links-exchange-copy-23d4140",
+      "label": "Perpetual reciprocal peer unlink (0x23d4140)",
+      "source": {
+        "body_sha256": "8f464e112ecf7b078609433d3844ca82cbf7066c0d863cc5b8d4a00dd91fcc1c",
+        "encoding": "binary",
+        "length": 1604,
+        "offset": 0,
+        "path": "research/work-items/RE-006-i3915-unlinks/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37568832,
+      "target": "node115",
+      "target_body_sha256": "8f464e112ecf7b078609433d3844ca82cbf7066c0d863cc5b8d4a00dd91fcc1c"
+    }
+  ]
+}
