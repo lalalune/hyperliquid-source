@@ -7,6 +7,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
+from replaced_rows import ReplacedRows
+
 PACKET = ROOT / "research/work-items/RE-008-alt-state-type-decoders"
 SHARD = ROOT / "research/byte-windows/alt-state-type-decoders.json"
 EXTRAS = ROOT / "research/byte-windows/alt-state-type-extras.json"
@@ -57,11 +62,18 @@ class StateTypeDecoders(unittest.TestCase):
                              cwd=ROOT, capture_output=True, text=True, check=False)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn(f"verified {doc['windows_total']} windows {doc['bytes_total']} bytes", run.stdout)
-        shard = json.loads(CALLEES.read_text(encoding="utf-8"))
-        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency"), w.get("comparison_mode"))
-                          for w in shard["windows"]],
-                         [(w["start"], w["end"], w["component"], w["dependency"],
-                           None if "relocations" in w else "extent-mismatch") for w in doc["windows"]])
+        windows = {w["start"]: w for w in json.loads(CALLEES.read_text(encoding="utf-8"))["windows"]}
+        self.assertFalse(windows.keys() - {w["start"] for w in doc["windows"]})
+        registry = load_registry(ROOT)
+        registered = {w["start"]: w for w in registry["windows"]}
+        rows = ReplacedRows(ROOT, registry)
+        for w in doc["windows"]:
+            expected = (w["start"], w["end"], w["component"], w["dependency"],
+                        None if "relocations" in w else "extent-mismatch")
+            # A later packet may own a window with a better body. It keeps this row.
+            row = windows.get(w["start"]) or registered[w["start"]]
+            rows.pinned(row, lambda r: (r["start"], r["end"], r["component"], r.get("dependency"),
+                                        r.get("comparison_mode")) == expected)
         named = {w["start"] for name in ("census.json", "extras.json")
                  for w in json.loads((PACKET / name).read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})
