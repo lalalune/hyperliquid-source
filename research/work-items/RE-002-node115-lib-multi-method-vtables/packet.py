@@ -284,6 +284,12 @@ def as_recorded(text, saved):
             for u, v in zip(f["users"], g["users"]):
                 if v["window"] is None:
                     u.update(window=None, component=None)
+            comps = sorted({u["component"] for u in f["users"] if u["component"]})
+            f["component"] = comps[0] if len(comps) == 1 else "foundation"
+    doc["summary"]["new_by_component"] = {
+        c: sum(f["component"] == c for f in doc["data"])
+        for c in sorted({f["component"] for f in doc["data"]})
+    }
     return json.dumps(doc, indent=1, sort_keys=True) + "\n"
 
 

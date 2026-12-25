@@ -13,9 +13,14 @@ REJECTED itoa 1.0.17 kept despite binary witness
 REJECTED range row missing resolution reason
 REJECTED want 0.3.0 kept despite binary witness
 REJECTED sec1 0.3.0 kept despite k256/elliptic-curve requirement
+REJECTED icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness
+REJECTED icu_collections 1.4.0 kept despite icu_normalizer 1.5.0 coupling
+REJECTED alloy-consensus 2.2.0 kept despite 2.3.0 fallback_decode witness
 REJECTED memchr 2.8.2 with every column shifted by one
 REJECTED impl-serde 0.4.0 with every column shifted by one
 REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)
 REJECTED want 0x5d0df80 flipped byte in Giver::poll_want
 REJECTED k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE
-PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 79, 'range': 52, 'range_proven_indistinguishable': 18, 'range_open_code_diff': 34, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE 3f467844f1039f3e282f83bdbc72440feb3d83ad2f64b0820ab7a094f0b5c22c
+REJECTED icu_normalizer_data 0x62b2ac flipped byte in uts46d_v1[0]
+REJECTED alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 82, 'range': 49, 'range_proven_indistinguishable': 20, 'range_open_code_diff': 29, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE 6e45101be36edac261dfa16f1f22f38af3482574540235bd0310f7a41d7930b6
