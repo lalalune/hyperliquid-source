@@ -339,7 +339,7 @@ pub fn write_ordinary_header<'a>(
         (0x6403fc0, 1, 0)
     } else {
         let ptr = allocation.get();
-        let table = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        let table = CopyTable::for_allocation(ptr).address();
         (table, ptr, ptr | 1)
     };
     out[..32].copy_from_slice(name);
@@ -471,7 +471,7 @@ pub fn write_named_header<'n, 'v>(
         None
     } else {
         let ptr = name_allocation.get();
-        let table: u64 = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        let table = CopyTable::for_allocation(ptr).address();
         scratch[..8].copy_from_slice(&table.to_le_bytes());
         scratch[8..16].copy_from_slice(&ptr.to_le_bytes());
         scratch[16..24].copy_from_slice(&(name.len() as u64).to_le_bytes());
@@ -482,4 +482,104 @@ pub fn write_named_header<'n, 'v>(
         copied,
         write_ordinary_header(Some(&scratch), value, value_allocation, out),
     )
+}
+
+/// Descriptor tables selected by the custom name and nonempty value copies.
+/// Addresses are linked VAs. Data and owner words are opaque address tokens.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CopyTable {
+    Even,
+    Odd,
+}
+
+/// Normal calls to 0x635de30 have a zero third argument. Pairs are
+/// (address, size), in call order. Failure variants stop at the error edge.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CopyRelease {
+    Direct(u64, u64),
+    Retained,
+    Last {
+        payload: (u64, u64),
+        control: (u64, u64),
+    },
+    LengthCarry,
+    NegativeSize,
+}
+
+/// Snapshot at an even owner token, before the locked decrement.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SharedCopy {
+    pub data: u64,
+    pub capacity: u64,
+    pub references: u64,
+}
+
+impl CopyTable {
+    fn for_allocation(ptr: u64) -> Self {
+        if ptr & 1 == 0 { Self::Even } else { Self::Odd }
+    }
+
+    pub fn address(self) -> u64 {
+        match self {
+            Self::Even => 0x64040e8,
+            Self::Odd => 0x64040c0,
+        }
+    }
+
+    /// Slot +32 at 0x161c4c0 / 0x161c3f0. Supply the corresponding
+    /// snapshot for an even owner, otherwise it is ignored. None means
+    /// missing shared state. Projects one transition without racing writers.
+    pub fn release(
+        self,
+        owner: u64,
+        data: u64,
+        length: u64,
+        shared: Option<&mut SharedCopy>,
+    ) -> Option<CopyRelease> {
+        use CopyRelease::*;
+        if owner & 1 == 0 {
+            let state = shared?;
+            state.references = state.references.wrapping_sub(1);
+            return Some(if state.references != 0 {
+                Retained
+            } else if state.capacity > i64::MAX as u64 {
+                NegativeSize
+            } else {
+                Last {
+                    payload: (state.data, state.capacity),
+                    control: (owner, 24),
+                }
+            });
+        }
+        let base = match self {
+            Self::Even => owner & !1,
+            Self::Odd => owner,
+        };
+        Some(match data.wrapping_sub(base).checked_add(length) {
+            None => LengthCarry,
+            Some(size) if size > i64::MAX as u64 => NegativeSize,
+            Some(size) => Direct(base, size),
+        })
+    }
+}
+
+impl OrdinaryResult<'_> {
+    /// Follow the call at 0x1798731 using the copy and name allocation
+    /// from the same write_named_header invocation. A fresh copy is unshared.
+    pub fn rejected_name_release(
+        &self,
+        copied: Option<&[u8]>,
+        allocation: core::num::NonZeroU64,
+    ) -> Option<CopyRelease> {
+        if !matches!(
+            self,
+            Self::Rejected {
+                release_parsed_name: true
+            }
+        ) {
+            return None;
+        }
+        let ptr = allocation.get();
+        CopyTable::for_allocation(ptr).release(ptr | 1, ptr, copied?.len() as u64, None)
+    }
 }
