@@ -1,0 +1,126 @@
+{
+ "builds": {
+  "eight": {
+   "manifest": "harness/Cargo.toml",
+   "package": "rdb",
+   "target": "rdb",
+   "cargo": [
+    "--config",
+    "profile.release.package.rd.codegen-units=8",
+    "--features",
+    "rd/r_spot,rd/s_opt,rd/s_vlmopt,rd/s_walkbal"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389 #3916: readers of the spot clearinghouse user state equal node #115",
+  "issues": "#11389, #3916",
+  "notes": "\n## What the functions do\n\nThey read one `UserState` of the spot clearinghouse from MessagePack. The record has three fields, all optional on the wire: `b`, balances by token;\n`D`, traded volume by date; `S`, scaled and raw volume.\n\n| Node | Bytes | Function |\n|---|---|---|\n| `0x19d31c0`, `0x497abe0` | 6,976 | `rmp_serde::decode::Deserializer::any_inner` for the derived visitor: the record as a map or as a sequence (first and third copy) |\n| `0x183efe0` | 1,095 | the derived `visit_seq` for a record stored as a byte sequence (first copy) |\n\nThe second copy of the large reader, `0x3208ad0` (7,692 bytes), was matched before by RE-008-alt-exchange-book-rmp. The copies differ in one drop: here\nthe drop of the date map is the complete 849-byte function `0x2470e10`, in the second copy it is a short function that calls `IntoIter::dying_next`.\nThat happens when nothing else in the crate walks the map by value, so this harness walks only the balance map (`s_walkbal`).\n\nThe packet replaces two rows that were registered as unequal near misses (RE-008-alt-state-type-decoders).\n\n## Build devices\n\n- The types are in a library crate below the program, as in the node: `any_num` is never inlined, so it is shared and called through the GOT. The same\n  source in one program crate gives a body that is two bytes shorter (two direct calls).\n- Unit count 8 for the library crate, found by `hlm`-style search over optional users and unit counts.\n- Optional users, switched by cargo features: `s_opt` and `s_vlmopt` read the record and the volume map behind an `Option`, `s_walkbal` iterates a balance\n  map by value. They only change what rustc and LLVM inline and say nothing about the node's own calls.\n- The other features and modules of the harness are not used by this build.\n\n## Observed and inferred\n\nObserved: bytes, field letters, sizes, call targets, panic locations. Inferred: the names of the fields' types. The type arguments of the library functions\nare examples that compile to the same bytes.\n"
+ },
+ "bindings": {
+  "^_ZN2rd4book1_83_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.book\\.\\.DailyScaledVlms\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2898bf0",
+  "^_ZN10serde_core2de7Visitor8visit_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x27284f0",
+  "^_ZN2rd4book1_83_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.book\\.\\.ScaledAndRawVlm\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2758ab0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2441210",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core3str8converts9from_utf8(\\.llvm\\.\\d+)?$": "0x16815e0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40"
+ },
+ "cases": [
+  {
+   "address": "0x183efe0",
+   "build": "eight",
+   "symbol": "^_ZN161_\\$LT\\$rd\\.\\.book\\.\\._\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.book\\.\\.SpotUserState\\$GT\\$\\.\\.deserialize\\.\\.__Visitor\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rd::book::_::<impl serde_core::de::Deserialize for rd::book::SpotUserState>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq [probe names]",
+   "bindings": {
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2470e10",
+    "^_ZN4core3ptr46drop_in_place\\$LT\\$rd\\.\\.book\\.\\.DailyScaledVlms\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18a3590",
+    "^_ZN4core3ptr76drop_in_place\\$LT\\$rd\\.\\.L1Map\\$LT\\$rd\\.\\.key\\.\\.Token\\$C\\$rd\\.\\.exch\\.\\.UserBalance\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x187e300"
+   }
+  },
+  {
+   "address": "0x19d31c0",
+   "build": "eight",
+   "symbol": "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rmp_serde::decode::Deserializer<R,C>::any_inner [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x2470e10",
+     "0x247a6c0"
+    ],
+    "^_ZN4core3ptr46drop_in_place\\$LT\\$rd\\.\\.book\\.\\.DailyScaledVlms\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18a3590",
+    "^_ZN4core3ptr76drop_in_place\\$LT\\$rd\\.\\.L1Map\\$LT\\$rd\\.\\.key\\.\\.Token\\$C\\$rd\\.\\.exch\\.\\.UserBalance\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x187e300",
+    "^_ZN9rmp_serde6decode7any_num17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x33fe530",
+     "0x3467280"
+    ],
+    "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x18d4f40",
+     "0x19ccaf0",
+     "0x1a8c7e0",
+     "0x1adf620"
+    ],
+    "^_ZN10serde_core2de7Visitor9visit_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x272c860",
+    "^_ZN10serde_core2de7Visitor9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x272db30",
+    "^_ZN10serde_core2de7Visitor20visit_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x2717ed0",
+     "0x2719de0"
+    ],
+    "^_ZN161_\\$LT\\$rd\\.\\.book\\.\\._\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.book\\.\\.SpotUserState\\$GT\\$\\.\\.deserialize\\.\\.__Visitor\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x183efe0",
+    "^_ZN4core3ptr44drop_in_place\\$LT\\$rd\\.\\.book\\.\\.SpotUserState\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18a3a20",
+    "^_ZN10serde_core2de7Visitor11visit_bytes17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x27133f0",
+    "^_ZN4core3ptr45drop_in_place\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x189f500",
+    "^_ZN10serde_core2de7Visitor9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2733f50",
+    "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24a7c50",
+    "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18be120",
+    "^_ZN4core3ptr99drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$rd\\.\\.book\\.\\.SpotUserState\\$C\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x187dfc0"
+   }
+  },
+  {
+   "address": "0x497abe0",
+   "build": "eight",
+   "symbol": "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rmp_serde::decode::Deserializer<R,C>::any_inner [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5244c40",
+     "0x5249010"
+    ],
+    "^_ZN4core3ptr46drop_in_place\\$LT\\$rd\\.\\.book\\.\\.DailyScaledVlms\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4877a40",
+    "^_ZN4core3ptr76drop_in_place\\$LT\\$rd\\.\\.L1Map\\$LT\\$rd\\.\\.key\\.\\.Token\\$C\\$rd\\.\\.exch\\.\\.UserBalance\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4852fa0",
+    "^_ZN9rmp_serde6decode7any_num17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x33fe530",
+     "0x3467280"
+    ],
+    "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x48c6cf0",
+     "0x48d8630",
+     "0x4a47c50",
+     "0x4b9e890"
+    ],
+    "^_ZN10serde_core2de7Visitor9visit_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4d4d7f0",
+    "^_ZN10serde_core2de7Visitor9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4d4e4b0",
+    "^_ZN10serde_core2de7Visitor20visit_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x4d492e0",
+     "0x4d49e10"
+    ],
+    "^_ZN161_\\$LT\\$rd\\.\\.book\\.\\._\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.book\\.\\.SpotUserState\\$GT\\$\\.\\.deserialize\\.\\.__Visitor\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4816a20",
+    "^_ZN4core3ptr44drop_in_place\\$LT\\$rd\\.\\.book\\.\\.SpotUserState\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4877de0",
+    "^_ZN10serde_core2de7Visitor11visit_bytes17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4d46540",
+    "^_ZN4core3ptr45drop_in_place\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x48736b0",
+    "^_ZN10serde_core2de7Visitor9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4d50620",
+    "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5616320",
+    "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4892290",
+    "^_ZN4core3ptr99drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$rd\\.\\.book\\.\\.SpotUserState\\$C\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4852c60"
+   }
+  }
+ ]
+}
