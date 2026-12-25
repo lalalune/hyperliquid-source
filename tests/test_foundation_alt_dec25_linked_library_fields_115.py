@@ -14,8 +14,8 @@ class AltDec25LinkedLibraryFields(unittest.TestCase):
     def test_prediction_comparison_and_controls(self):
         result, rejected = verify.verify(self_test=True)
         self.assertEqual({k: result[k] for k in ("windows", "bytes", "fields", "gain", "whole")},
-                         {"windows": 1437, "bytes": 1251033, "fields": 6336, "gain": 24417, "whole": 139})
-        self.assertEqual(sum(rejected.values()), 9212)
+                         {"windows": 1493, "bytes": 1270630, "fields": 7190, "gain": 27672, "whole": 148})
+        self.assertEqual(sum(rejected.values()), 10178)
 
 
 if __name__ == "__main__":

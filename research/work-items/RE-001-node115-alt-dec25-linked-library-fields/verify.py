@@ -20,7 +20,7 @@ sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'research/work-items/RE-001-node
 from byte_progress import compare  # noqa: E402
 import equiv  # noqa: E402
 
-GLOB_DAT, RELATIVE = 6, 8
+GLOB_DAT, JUMP_SLOT, RELATIVE = 6, 7, 8
 CALL, GOT = 4, (9, 41, 42)
 # The node allocates with jemalloc, so a harness that names the C allocator has another allocator than the node.
 C_ALLOCATOR = {'malloc', 'free', 'calloc', 'realloc', 'posix_memalign', 'aligned_alloc'}
@@ -40,7 +40,7 @@ def sha(data):
 
 
 class Metadata:
-    """The GOT as the dynamic relocations describe it. Holds no section contents of the node."""
+    """The GOT and the PLT as the dynamic relocations describe them. Holds no section contents of the node."""
     def __init__(self, path):
         from elftools.elf.elffile import ELFFile
         with open(path, 'rb') as f:
@@ -59,11 +59,23 @@ class Metadata:
                         imports[symbols.get_symbol(r['r_info_sym']).name].add(r['r_offset'])
                     elif r['r_info_type'] == RELATIVE:
                         functions[r['r_addend']].add(r['r_offset'])
+            # Entry 0 of the PLT is the resolver; entry i + 1 belongs to relocation i of .rela.plt.
+            plt, jumps = elf.get_section_by_name('.plt'), elf.get_section_by_name('.rela.plt')
+            need(plt['sh_size'] == 16 * (jumps.num_relocations() + 1), 'PLT layout')
+            self.stubs = {}
+            for i, r in enumerate(jumps.iter_relocations()):
+                need(r['r_info_type'] == JUMP_SLOT, 'PLT relocation')
+                name = elf.get_section(jumps['sh_link']).get_symbol(r['r_info_sym']).name
+                need(name not in self.stubs, 'two PLT entries for ' + name)
+                if name not in C_ALLOCATOR:
+                    self.stubs[name] = plt['sh_addr'] + 16 * (i + 1), r['r_offset']
         self.imports = {k: v for k, v in imports.items() if k and k not in C_ALLOCATOR}
         self.functions = functions
 
     def destination(self, kind, symbol, libraries):
-        """The address that the operand must reach: a function for a direct call, else its one GOT slot."""
+        """The address that the operand must reach: a function or PLT entry for a direct call, else its one GOT slot."""
+        if kind == CALL and symbol in self.stubs:
+            return self.stubs[symbol][0]
         if symbol in self.imports:
             need(kind in GOT, 'import %s with kind %d' % (symbol, kind))
             slots = self.imports[symbol]
@@ -108,6 +120,13 @@ def libraries_hold(image, libraries):
         need(image.frames.get(start) == end and sha(image.read(start, end - start)) == row['target_body_sha256'], symbol)
         code = image.refs(start)[0]
         need([s for s in sizes[end - start] if image.refs(s)[0] == code] == [start], 'copies of ' + symbol)
+
+
+def stubs_hold(image, meta, records):
+    """Each PLT entry used here starts with a jump through the slot of its own import."""
+    for symbol in {s for r in records for _, kind, s in r['named'] if kind == CALL and s in meta.stubs}:
+        entry, slot = meta.stubs[symbol]
+        need(image.read(entry, 6) == b'\xff\x25' + struct.pack('<i', slot - entry - 6), 'PLT entry of ' + symbol)
 
 
 def build(meta, data, bodies):
@@ -175,7 +194,7 @@ def controls(meta, image, document, linked):
         for offset in record['placed']:
             bad = bytearray(body)
             struct.pack_into('<i', bad, offset, struct.unpack_from('<i', body, offset)[0] + 8)
-            rejected('destination moved by one GOT slot', lambda: judge(image, record, prior, bytes(bad), record['placed']))
+            rejected('destination moved by 8 bytes', lambda: judge(image, record, prior, bytes(bad), record['placed']))
         fields = {i for r in record['relocations'] for i in range(r['offset'] - 4, r['offset'] + 12)}
         at = next((i for i in range(len(body)) if i not in fields), None)
         if at is not None:
@@ -204,6 +223,7 @@ def verify(self_test=False, sources=False):
     need([b for b, _ in predicted] == linked and [c for _, c in predicted] == [r['placed'] for r in records], 'prediction')
     image = equiv.Image()  # the text of the node, from here on
     libraries_hold(image, document['libraries'])
+    stubs_hold(image, meta, records)
     result = collections.Counter()
     for r, prior, body in zip(records, priors, linked):
         native, before, after, whole = judge(image, r, prior, body, r['placed'])

@@ -11,11 +11,11 @@ linker does it, from the symbol the compiler wrote, without reading the operand 
 
 | | |
 |---|---:|
-| Windows | 1,437 |
-| Bytes | 1,251,033 |
-| Operands placed / wrong | 6,336 / 0 |
-| Raw-equal bytes | 1,164,958 -> 1,189,375 (+24,417) |
-| Windows that become raw-equal | 139 |
+| Windows | 1,493 |
+| Bytes | 1,270,630 |
+| Operands placed / wrong | 7,190 / 0 |
+| Raw-equal bytes | 1,183,060 -> 1,210,732 (+27,672) |
+| Windows that become raw-equal | 148 |
 
 The windows are not registered here. This packet holds the linked bodies and their records; the rows in the registry still name the
 earlier bodies until they are promoted.
@@ -25,6 +25,7 @@ earlier bodies until they are promoted.
 1. **Symbol.** The compiler's symbol of the operand is in the records of the window, or in those of an earlier candidate of the same
    window (`prior_candidate`).
 2. **Import.** If the symbol is an import of the node, the operand must reach the GOT slot with the `GLOB_DAT` relocation of that name.
+   A direct call (`_Unwind_Resume`, 854 operands) must reach the PLT entry of that name: entry i + 1 for relocation i of `.rela.plt`.
 3. **Library function.** Otherwise there must be exactly one matched library window named by that symbol, and its code without operands
    must occur once in the node. A direct call reaches its start. A GOT operand reaches the slot whose `RELATIVE` relocation holds that start.
 4. A symbol with no slot, or more than one, is left out.
@@ -46,13 +47,14 @@ destinations (44 of 6,733); the counts are of the final run.
 ## What is checked
 
 `verify.py` rebuilds every body from the prior operand bytes and requires the digest of the compiled body. It computes all destinations
-from the dynamic relocations and the library table before it opens the text of the node, then compares. `--self-test` moves each placed
-destination by one slot, changes a code byte of each window, shifts each window, and uses an unknown symbol and a C allocator name; all
-9,212 are rejected. `--sources` also hashes the compiled bodies in their own packets.
+from the dynamic relocations and the library table before it opens the code of the node, then compares. It also checks that each PLT entry used jumps through the slot of its import. `--self-test` moves each placed
+destination by 8 bytes, changes a code byte of each window, shifts each window, and uses an unknown symbol and a C allocator name; all
+10,178 are rejected. `--sources` also hashes the compiled bodies in their own packets.
 
 ## Limits
 
-* Other operands of these windows stay as they were: 1,298 windows are not raw-equal yet. `_Unwind_Resume` has no matched body in the registry.
+* Other operands of these windows stay as they were: 1,345 windows are not raw-equal yet. Most relocation records name no symbol,
+  so this method cannot place them.
 * The library names come from the matched library windows. Their own evidence is in their packets.
 * Uniqueness of a library body is judged on decoded code with operands masked. That scan reads code of the node, but no operand.
 

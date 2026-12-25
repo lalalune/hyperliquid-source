@@ -102,6 +102,7 @@ def main():
         last = (r['label'].split() or [''])[-1]
         if (kind.startswith('rust-') or kind == 'native-libraries') and SYMBOL.fullmatch(last):
             windows[last].append(r)
+    known_imports = set(meta.imports) | set(meta.stubs)
     code = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     code.detail = True
     sites, skipped = [], collections.Counter()
@@ -111,7 +112,7 @@ def main():
             continue
         found = commit.relocations(r)
         symbols = names(commit, r, skipped) if found else {}
-        wanted = [x for x in found if symbols.get(x['offset']) in meta.imports or symbols.get(x['offset']) in windows]
+        wanted = [x for x in found if symbols.get(x['offset']) in known_imports or symbols.get(x['offset']) in windows]
         if not wanted:
             continue
         body, named = commit.body(r), []
@@ -121,7 +122,7 @@ def main():
         ends = operand_ends(code, body)
         for x in wanted:
             offset, kind, symbol = x['offset'], x.get('kind', x.get('type')), symbols[x['offset']]
-            if 'relaxation' in x or x.get('width', 4) != 4 or kind not in (V.CALL, *V.GOT) or symbol in meta.imports and kind == V.CALL:
+            if 'relaxation' in x or x.get('width', 4) != 4 or kind not in (V.CALL, *V.GOT) or symbol in meta.imports and symbol not in meta.stubs and kind == V.CALL:
                 skipped['field form'] += 1
             elif ends.get(offset) != offset - x['addend']:
                 skipped['addend is not the distance to the end of the instruction'] += 1
@@ -134,7 +135,7 @@ def main():
     sizes, libraries = collections.defaultdict(list), {}
     for start, end in image.frames.items():
         sizes[end - start].append(start)
-    for symbol in sorted({f[2] for s in sites for f in s['named']} - set(meta.imports)):
+    for symbol in sorted({f[2] for s in sites for f in s['named']} - known_imports):
         starts = {w['start'] for w in windows[symbol]}
         w = windows[symbol][0]
         shape = image.refs(w['start'])[0]
