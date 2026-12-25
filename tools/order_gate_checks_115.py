@@ -186,6 +186,47 @@ class Machine(cpu.Machine):
         return None
 
     def shift(self, kind, value, count, bits):
+        if kind in (0, 1, 2, 3, 6) and value is not None and count is not None:
+            # rol/ror/rcl/rcr and sal (kind 6, the shl alias): the shared
+            # evaluator only models shl/shr/sar and refuses these group-2
+            # forms outright. Count is masked to 5 bits (6 for 64-bit);
+            # a masked count of 0 changes neither value nor flags.
+            # Rotates leave ZF/SF alone; rcl/rcr rotate through CF, so
+            # their period is bits+1. OF is defined only at count 1.
+            count &= 63 if bits == 64 else 31
+            mask = (1 << bits) - 1
+            value &= mask
+            if count == 0:
+                return value
+            if kind == 6:                                        # sal == shl
+                res = (value << count) & mask
+                carry = bool((value >> (bits - count)) & 1) if count <= bits else False
+                of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
+                self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+                return res
+            if kind in (2, 3) and self.flags[0] is None:
+                self.flags = [None, self.flags[1], self.flags[2], None]
+                return None
+            res, carry = value, bool(self.flags[0])
+            for _ in range(count % (bits + 1) if kind in (2, 3) else count % bits):
+                if kind == 0:                                    # rol
+                    carry = bool(res >> (bits - 1))
+                    res = ((res << 1) | carry) & mask
+                elif kind == 1:                                  # ror
+                    carry = bool(res & 1)
+                    res = (res >> 1) | (carry << (bits - 1))
+                elif kind == 2:                                  # rcl
+                    res, carry = ((res << 1) | carry) & mask, bool(res >> (bits - 1))
+                else:                                            # rcr
+                    res, carry = (res >> 1) | (carry << (bits - 1)), bool(res & 1)
+            if kind in (0, 2):
+                carry = bool(res & 1) if kind == 0 else carry
+                of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
+            else:
+                carry = bool(res >> (bits - 1)) if kind == 1 else carry
+                of = bool(res >> (bits - 1)) ^ bool((res >> (bits - 2)) & 1) if count == 1 else None
+            self.flags = [carry, self.flags[1], self.flags[2], of]
+            return res
         res = super().shift(kind, value, count, bits)
         if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
             # OF is defined for a masked count of 1 (the shared evaluator
@@ -217,7 +258,8 @@ class Machine(cpu.Machine):
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
         if not count:
-            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            # Masked count 0 touches nothing: writing the value back
+            # would clear a 32-bit register destination's upper half.
             return
         mask = (1 << bits) - 1
         if two in (0xa4, 0xa5):
