@@ -2,7 +2,7 @@
 
 - Component: action-dispatch; dependencies: none. Issues: #3924.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `2256e4e141`.
+- Base: `origin/main` `5890523cbf`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -33,7 +33,7 @@ of the sixteen spot deploy actions. The error record has 0x70 bytes; an error is
 | 3 | 0x3bfa810, text of at most 100 bytes, a flag, the mode | 0x55c2db0 / 0x55c2510 |
 | 4 | two tokens; reply 9 with the new pair | 0x55caf60 / 0x55cae20 |
 | 5 | pair index below 10,000 and below the number of pairs (error 0x66), two texts of at most 100 bytes, two numbers; three numbers must stay below 0x0ccccccccccccccc (error 0x154); then 0x54c6a10 / 0x54c6c90 with 1 | 0x55cbcc0 / 0x55cc610 |
-| 6 | mode 3 needs the state byte +0x37d9 (long +0x4349), else error 0x91; token, address, flag | 0x55c5f40 / 0x55c6080 |
+| 6 | mode 3 needs the state byte +0x37d9 (long +0x4349), else error 0x91; token, address, EVM extra wei decimals (signed byte at action +0x24; the callee accepts -2 to 18, else the text "EVM extra wei decimals must be between -2 and 18" under error 0xee) | 0x55c5f40 / 0x55c6080 |
 | 7 | token, clone of a text of at most 100 bytes | 0x55c5da0 / 0x55c5e70 |
 | 8 | token, clone (0x542bad0) of an annotation record of 0x60 bytes | 0x55c6310 / 0x55c61c0 |
 | 9 | token, text of at most 100 bytes read by 0x421e240 | 0x55ced50 / 0x55cec80 |
@@ -55,7 +55,7 @@ decides about the kind; the texts of variant 5 and the pair test are small helpe
 A third copy, 0x2948700 (2,759 bytes), has the account lookup out of line. The same source gives it up to a few instructions around the test of the byte +0x7b9; it is not registered here.
 
 **Build devices**: size tests in small helpers that vanish once the types are known (macro `fat`) keep rustc's MIR inliner away from them; `#[inline(never)]` on the callees that the node calls out of line, whose
-bodies are stand-ins; `keep_all` takes the addresses of the callees, so that their constant arguments stay; the crate `lower` stands for the callees of other crates. The result is the same with 1, 2, 4, 8 and 16 codegen units.
+bodies are stand-ins; `keep_all` takes the addresses of the callees, so that their constant arguments stay; the crate `lower` stands for the callees of other crates. The result is the same with 2, 4, 8 and 16 codegen units; at 1 unit both functions come out at 2,830 bytes and are not equal.
 
 ## What is compared
 

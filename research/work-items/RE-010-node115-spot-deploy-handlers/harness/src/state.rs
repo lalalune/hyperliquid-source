@@ -25,10 +25,11 @@ impl Clone for Annotation { #[inline(never)] fn clone(&self) -> Self { Annotatio
 #[repr(C)] pub struct UserGenesis { pub users: Vec<(User, u64)>, pub existing: Vec<(usize, u64)>, pub blacklist: Option<Vec<(User, bool)>>, pub token: usize }
 #[repr(C)] pub struct Genesis { pub max_supply: String, pub token: usize, pub no_hyperliquidity: bool }
 #[repr(C)] pub struct Hyperliquidity { pub seeded: Option<usize>, pub start_px: String, pub order_sz: String, pub spot: usize, pub n_orders: usize }
-#[repr(C)] pub struct Contract { pub token: usize, pub address: User, pub flag: bool }
+#[repr(C)] pub struct EvmContract { pub token: usize, pub address: User, pub evm_extra_wei_decimals: i8 }
+#[repr(C)] pub struct Freeze { pub token: usize, pub address: User, pub flag: bool }
 #[repr(C)] pub struct Named { pub name: String, pub token: usize }
 #[repr(C)] pub struct Annotated { pub annotation: Annotation, pub token: usize }
-pub enum Action { A0(Spec), A1(Register), A2(UserGenesis), A3(Genesis), A4([usize; 2]), A5(Hyperliquidity), A6(Contract), A7(Named), A8(Annotated), A9(Named), A10(String), A11(usize), A12(Contract), A13(usize), A14(usize), A15(usize) }
+pub enum Action { A0(Spec), A1(Register), A2(UserGenesis), A3(Genesis), A4([usize; 2]), A5(Hyperliquidity), A6(EvmContract), A7(Named), A8(Annotated), A9(Named), A10(String), A11(usize), A12(Freeze), A13(usize), A14(usize), A15(usize) }
 const _: [(); 0x68] = [(); std::mem::size_of::<Action>()];
 /// Setting that decides for an account of kind K4; only the comparison with one of at least three values is observed.
 #[derive(Clone, Copy, PartialEq, Eq)] #[repr(u8)] pub enum Policy { P0, P1, P2 }
@@ -44,7 +45,7 @@ out! {
     genesis(mode: Mode, token: u64, max_supply: &str, no: bool) -> () = ();
     register_spot(user: &User, tokens: &[usize; 2]) -> usize = black_box(1);
     register_hyperliquidity(user: &User, spot: usize, start_px: &String, order_sz: &String, n_orders: usize, seeded: usize) -> () = ();
-    register_contract(token: usize, address: &User, flag: bool) -> () = ();
+    register_contract(token: usize, address: &User, evm_extra_wei_decimals: i8) -> () = ();
     set_full_name(token: usize, name: String) -> () = ();
     set_annotation(token: usize, annotation: Annotation) -> () = ();
     set_fee_share(token: usize, share: u64) -> () = ();
