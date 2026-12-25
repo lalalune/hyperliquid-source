@@ -1,0 +1,75 @@
+{
+ "builds": {
+  "mapped": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg",
+    "mapped"
+   ]
+  },
+  "tagged": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg",
+    "tagged"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Ordered sets of 20-byte keys rebuilt from other sets (0x22bd170, 0x22b9bf0, 0x22c0f80)",
+  "issues": "#3906 #3929",
+  "notes": "Three copies of `BTreeSet::<[u8; 20]>::from_iter` over the owning iterator of another tree (993, 993 and 1,025 bytes): collect into a vector, sort it (insertion sort up to 20 keys, else\n`driftsort_main`), then build a tree from the sorted rows with `bulk_push`. Direct callers: 0x22bd170: 0x2af0660 (at 0x2af12dd), 0x2cbbbe0 (at 0x2cbc9b2); 0x22b9bf0: none found; 0x22c0f80: none found.\n\nObserved: rows of 20 bytes with alignment 1; the source leaf has the keys at +8 with stride 0x14 (0x22bd170, 0x22b9bf0) or at the start with stride 0x30 (0x22c0f80). In the last one the first word of the\nkey is compared with 2, the value that marks a missing item, and the address is read at +0x18. The two 993-byte copies differ only in the copies of `bulk_push` (0x1cdcdb0, 0x1cf4750) and `driftsort_main`\n(0x4f3cef0, 0x36f6870) that they call. The key names, the closures and the other fields of the 48-byte key are examples with the same layout.\n\nWhat decided the match:\n- The allocation-failure branch stands in line when `RawVecInner::try_allocate_in` is private to the unit of `from_iter`, its only caller is `RawVecInner::with_capacity_in`, and that function is used with several\n  alignments in the unit. LLVM then inlines the former into the latter while the alignment is still an argument.\n- The vector's length is stored before the source iterator is drained when `Map::fold` with its closures is in another unit than `from_iter`, because the pointer to the length then escapes.\n- `BTreeMap::bulk_build_from_sorted_iter` is inlined when `btree::map`, `btree::node` and `btree::set` are in three units.\n- The sort is called through a slot because `driftsort_main` for this key is an instance of a lower crate; the harness has the key in the crate `keys` for that.\n\nBuild devices, no claim about the node: 4 codegen units; weights (`Weight` for four library types, `own_weight`); `Glue` and `Share`, methods that use the same inline items as the modules of the raw vector and of the\nset, so that rustc merges these modules into the unit of `alloc::vec`; collectors of three other row layouts; growth of two other layouts; the sort of a local key; the second crate; `#[inline(never)]`; one build per caller."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_20node115_address_keys7AddressNtNtB7_7set_val9SetValZSTE10dying_nextCs[0-9A-Za-z]+_28node115_address_set_rebuilds(\\.llvm\\.\\d+)?$": "0x2447f90",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_28node115_address_set_rebuilds(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvNtNtNtNtCs[0-9A-Za-z]+_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftNtCs[0-9A-Za-z]+_20node115_address_keys7AddressNvYB1m_NtNtBa_3cmp10PartialOrd2ltECs[0-9A-Za-z]+_28node115_address_set_rebuilds(\\.llvm\\.\\d+)?$": "0x26c8910",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_28node115_address_set_rebuilds6TaggedNtNtB7_7set_val9SetValZSTE10dying_nextB19_(\\.llvm\\.\\d+)?$": "0x2445ab0"
+ },
+ "cases": [
+  {
+   "address": "0x22b9bf0",
+   "build": "mapped",
+   "symbol": "^_RINvXsd_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB6_8BTreeSetNtCs[0-9A-Za-z]+_20node115_address_keys7AddressEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtNtNtB20_8adapters3map3MapINtB6_8IntoIterB18_ENCNvCs[0-9A-Za-z]+_28node115_address_set_rebuilds6mapped0EEB3Y_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<node115_address_keys::Address>>::from_iter::<core::i [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtCs[0-9A-Za-z]+_20node115_address_keys7AddressNtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B2i_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5D_8BTreeSetB1y_E16from_sorted_iterB4S_E0EENtNtB9_5alloc6GlobalECs[0-9A-Za-z]+_28node115_address_set_rebuilds(\\.llvm\\.\\d+)?$": "0x1cf4750",
+    "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36f6870"
+   }
+  },
+  {
+   "address": "0x22bd170",
+   "build": "mapped",
+   "symbol": "^_RINvXsd_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB6_8BTreeSetNtCs[0-9A-Za-z]+_20node115_address_keys7AddressEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtNtNtB20_8adapters3map3MapINtB6_8IntoIterB18_ENCNvCs[0-9A-Za-z]+_28node115_address_set_rebuilds6mapped0EEB3Y_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<node115_address_keys::Address>>::from_iter::<core::i [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtCs[0-9A-Za-z]+_20node115_address_keys7AddressNtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B2i_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5D_8BTreeSetB1y_E16from_sorted_iterB4S_E0EENtNtB9_5alloc6GlobalECs[0-9A-Za-z]+_28node115_address_set_rebuilds(\\.llvm\\.\\d+)?$": "0x1cdcdb0",
+    "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4f3cef0"
+   }
+  },
+  {
+   "address": "0x22c0f80",
+   "build": "tagged",
+   "symbol": "^_RINvXsd_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB6_8BTreeSetNtCs[0-9A-Za-z]+_20node115_address_keys7AddressEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtNtNtB20_8adapters3map3MapINtB6_8IntoIterNtCs[0-9A-Za-z]+_28node115_address_set_rebuilds6TaggedENCNvB3R_6tagged0EEB3R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<node115_address_keys::Address>>::from_iter::<core::i [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtCs[0-9A-Za-z]+_20node115_address_keys7AddressNtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B2i_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5D_8BTreeSetB1y_E16from_sorted_iterB4S_E0EENtNtB9_5alloc6GlobalECs[0-9A-Za-z]+_28node115_address_set_rebuilds(\\.llvm\\.\\d+)?$": "0x1cf4750",
+    "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36f6870"
+   }
+  }
+ ]
+}
