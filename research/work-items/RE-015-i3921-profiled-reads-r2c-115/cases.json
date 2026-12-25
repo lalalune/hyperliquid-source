@@ -1,0 +1,55 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2c5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]+_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_yEE16binary_search_by.*3get0": "0x24c65e0",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_NtNtCs[0-9A-Za-z]+_18profiled_reads_r2c5model9AllowanceEE16binary_search_by.*3get0": "0x4554610",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2c5model5vault(\\.llvm\\.\\d+)?$": "0x2b6e2b0",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2c8registry9answer_by(\\.llvm\\.\\d+)?$": "0x2b7ca30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^memcmp$": "memcmp",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_5alloc6string6StringNtCs[0-9A-Za-z]+_7sampler11ActionErrorEECs[0-9A-Za-z]+_18profiled_reads_r2c$": "0x29e2ec0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_5alloc6string6StringNtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEECs": "0x29e6d80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_18profiled_reads_r2c4lock5TimedTINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_5alloc6string6StringNtCs[0-9A-Za-z]+_7sampler11ActionErrorE": "0x29ea1b0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMap.*13clone_subtreeAhj14_NtNtBa_7set_val9SetValZST": "0x245e760",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapAhj14_NtNtB4_7set_val9SetValZSTENt.*4Drop4drop": "0x246e3a0"
+ },
+ "cases": [
+  {
+   "address": "0x2a43d70",
+   "symbol": "^_RNCINvM.*r_2a43d70",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: one number of a user in a row found by address, zero when absent"
+  },
+  {
+   "address": "0x2a44f40",
+   "symbol": "^_RNCINvM.*r_2a44f40",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: text or error reply to a request, built by an accessor of the chain"
+  },
+  {
+   "address": "0x2a4d0e0",
+   "symbol": "^_RNCINvM.*r_2a4d0e0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: copy of the optional address set and number of a user"
+  }
+ ]
+}
