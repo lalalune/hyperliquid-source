@@ -1,0 +1,17 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+external_crates: 0
+deterministic_double_build: True
+rust_unit_tests: 6 passed (tests::inlined_rec_capture_and_depth_offsets_match_node115, tests::inlined_timed_capture_and_depth_offsets_match_node115, tests::recording_state_layout_matches_node115_offsets, tests::recording_state_layout_matches_node115_offsets, tests::timed_state_layout_matches_node115_offsets, tests::timed_state_layout_matches_node115_offsets)
+total_windows: 4
+total_bytes: 6944
+total_raw_equal_bytes: 6515
+total_relocations: 132
+bodies_sha256: d472aabb5f57ac2320f2c3b52ef7df90c30aaf838c0a3d6d1ac4e85699f46a25
+  OK node115-dex-registry-abs-w3-nrl-rec-558ee20 0x558ee20..0x558f38b (1387 B, raw_eq=1282, relocs=33, diffs=0)
+  OK node115-dex-registry-abs-w3-nrl-timed-558fe10 0x558fe10..0x559037b (1387 B, raw_eq=1281, relocs=33, diffs=0)
+  OK node115-dex-registry-abs-w3-nrl-inlined-rec-558cc90 0x558cc90..0x558d4b5 (2085 B, raw_eq=1976, relocs=33, diffs=0)
+  OK node115-dex-registry-abs-w3-nrl-inlined-timed-5590380 0x5590380..0x5590ba5 (2085 B, raw_eq=1976, relocs=33, diffs=0)
+  NEG_CTL_REJECTED nrl_rec_dex_abs_offset_shift (node115-dex-registry-abs-w3-nrl-rec-558ee20): 2 non-reloc byte diffs
+  NEG_CTL_REJECTED nrl_timed_perp_dexs_offset_shift (node115-dex-registry-abs-w3-nrl-timed-558fe10): 9 non-reloc byte diffs
+  NEG_CTL_REJECTED inlined_rec_depth_offset_shift (node115-dex-registry-abs-w3-nrl-inlined-rec-558cc90): 23 non-reloc byte diffs
