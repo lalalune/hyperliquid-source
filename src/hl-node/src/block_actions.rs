@@ -1502,6 +1502,8 @@ impl Planned {
                     vaults: state.vaults,
                     native: *native_token,
                     chain: state.chain,
+                    venue: state.venue,
+                    unnamed_orders: state.has_twaps || !state.triggers.is_empty(),
                     now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid vote clock")?,
                 };
                 let votes = state.l1_votes.as_mut().ok_or("unknown votes of the L1")?;
@@ -1960,6 +1962,7 @@ mod tests {
     mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
+    mod halt_market;
     mod link_staking;
     mod linked_trades;
     mod register_referrer;
