@@ -182,6 +182,10 @@ def bucket_index(value):
     return lo
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact_int(value, name, mask=MASK64):
     # A native integer field: bool/float/str spellings (a lone
     # surrogate id/value included) never alias it, and bits
@@ -365,8 +369,9 @@ class StatisticsImpl:
                 "shard_bits must be an exact non-negative integer")
         if type(enabled) is not int:
             raise ValueError("enabled must be an exact integer")
-        if delegate is not None and not isinstance(
-                delegate, StatisticsImpl):
+        if _is_null_qword(delegate):
+            delegate = None
+        elif not isinstance(delegate, StatisticsImpl):
             raise ValueError(
                 "delegate must be a StatisticsImpl or None")
         self.enabled = enabled       # +0x20 byte; ctor writes 3
@@ -383,7 +388,7 @@ class StatisticsImpl:
 
     def delegate_ptr(self):
         """Slot 0x88 (0x606fa30): the delegate pointer, or None."""
-        return self.delegate
+        return None if _is_null_qword(self.delegate) else self.delegate
 
     @staticmethod
     def hist_id_valid(hist_id):
@@ -420,8 +425,9 @@ class StatisticsImpl:
     def _delegate(self):
         # A delegate mutated to a malformed spelling after
         # construction refuses before any local write forwards.
-        if self.delegate is not None and not isinstance(
-                self.delegate, StatisticsImpl):
+        if _is_null_qword(self.delegate):
+            return None
+        if not isinstance(self.delegate, StatisticsImpl):
             raise ValueError(
                 "delegate must be a StatisticsImpl or None")
         return self.delegate

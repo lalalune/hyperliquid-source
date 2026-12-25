@@ -1,0 +1,55 @@
+{
+ "activated": 45,
+ "activations": 130,
+ "below_minimum": 54,
+ "changes": [
+  {
+   "at": "0x5902979",
+   "new": "483d80969800",
+   "old": "483d7f969800",
+   "result": "differs",
+   "scenario": "sell_market_50000_200",
+   "what": "refuse a value of exactly 10,000,000"
+  },
+  {
+   "at": "0x590297f",
+   "new": "eb6e",
+   "old": "776e",
+   "result": "differs",
+   "scenario": "rest_199",
+   "what": "skip the minimum"
+  },
+  {
+   "at": "0x5902912",
+   "new": "eb33",
+   "old": "7733",
+   "result": "differs",
+   "scenario": "sell_market_50000_200",
+   "what": "value a crossing sell at its own price"
+  },
+  {
+   "at": "0x5902945",
+   "new": "9090",
+   "old": "7305",
+   "result": "differs",
+   "scenario": "buy_market_49000_204",
+   "what": "value a crossing buy at its own price"
+  },
+  {
+   "at": "0x5902858",
+   "new": "eb6f",
+   "old": "746f",
+   "result": "differs",
+   "scenario": "close_ro_market",
+   "what": "never exempt a full close"
+  }
+ ],
+ "engine": "0x5901dd0",
+ "entry": "0x58f1c20",
+ "functions": 271,
+ "instructions": 4688463,
+ "operations": 448,
+ "scenarios": 53,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors": "970cb1783d6ec30c8650d54bdde6258bafa8f6107262476944e25a3a9c220904"
+}

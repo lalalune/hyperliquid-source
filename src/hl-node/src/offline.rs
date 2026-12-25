@@ -8,7 +8,7 @@
 //! `POST /shutdown` stores the state and ends the process.
 
 use std::fs::{self, File, TryLockError};
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::{Arc, RwLock};
@@ -26,6 +26,7 @@ use crate::engine::NodeEngine;
 use crate::home_node;
 use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
+use crate::visor_state;
 
 const LOCK_FILE: &str = "hl-node.lock";
 /// The #115 thread that applies blocks, `0x5a6e1e0`. Here it also asks the peers.
@@ -69,6 +70,9 @@ impl OfflineNode {
             .map_err(|e| format!("checkpoint restore failed: {e}"))?;
         let (chain, height, root) =
             (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
+        if let Some(wallet) = self.signer {
+            home_node::check_wallet(&engine, wallet);
+        }
         let engine = Arc::new(RwLock::new(engine));
         // For the tasks and threads whose end is the end of the node.
         let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -79,13 +83,8 @@ impl OfflineNode {
         let _runtime = runtime.enter();
         // #115 launches this before its listeners and its block thread
         // (0x2aecd56, 0x2cb8376), in both modes.
-        let home_ip = self.loopback_listen.or(match self.bind_addr.ip() {
-            IpAddr::V4(ip) => Some(ip),
-            IpAddr::V6(_) => None,
-        });
-        if let Some(ip) = home_ip {
-            home_node::spawn_check(&engine, self.signer, ip);
-        }
+        let home_ip = self.loopback_listen.unwrap_or_else(|| home_node::ip_of(self.bind_addr.ip()));
+        home_node::spawn_check(&engine, self.signer, home_ip);
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
             let relay = loopback_sync::serve(ip, &engine)?;
@@ -104,6 +103,8 @@ impl OfflineNode {
                 follower.follow_live(ip, relay, config, self.subcommand == "run-non-validator");
             }
         }
+        // #115 starts it after its listeners and before its block thread.
+        visor_state::spawn_save_thread(&engine);
         let server = LocalHttpServer::start(
             Arc::clone(&engine),
             HttpServerConfig {

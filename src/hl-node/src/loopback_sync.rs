@@ -15,12 +15,12 @@
 //! replaying them gives that root. The replay runs beside the engine in use,
 //! which changes only after the new checkpoint is stored.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::RecvTimeoutError;
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -53,12 +53,112 @@ use crate::engine::{
 use crate::live_stream::{LiveStream, Relay, Subscription, block_on, sleep};
 use crate::nv_state;
 use crate::peer_loopback::block_ranges;
+use crate::visor_state;
 
 mod client_rpc;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// Longest silence accepted from either side of a connection.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
+/// Failure backoff after a slow/timed-out peer, matching `#115` `0x5a64aa0` (`5 s`).
+const PEER_FAILURE_BACKOFF: Duration = Duration::from_secs(5);
+/// Maximum window a single `poll()` waits for concurrent peer probes launched in
+/// that poll before moving on with ready peers, preventing a silent peer from
+/// imposing a 5-second head-of-line delay on healthy peers.
+const FAST_PROBE_WINDOW: Duration = Duration::from_millis(250);
+
+struct PeerProbe<P, R> {
+    peer: P,
+    elapsed: Duration,
+    result: Result<R, String>,
+}
+
+/// Non-blocking concurrent peer prober with per-peer in-flight deduplication and
+/// `#115`-aligned 5-second failure backoff for slow/timed-out peers.
+struct PeerProber<P, R> {
+    in_flight: BTreeSet<P>,
+    backoff: BTreeMap<P, Instant>,
+    tx: Sender<PeerProbe<P, R>>,
+    rx: Receiver<PeerProbe<P, R>>,
+}
+
+impl<P: Copy + Ord, R> PeerProber<P, R> {
+    fn new() -> Self {
+        let (tx, rx) = mpsc::channel();
+        Self {
+            in_flight: BTreeSet::new(),
+            backoff: BTreeMap::new(),
+            tx,
+            rx,
+        }
+    }
+
+    fn mark_slow_failure(&mut self, peer: P, elapsed: Duration) {
+        if elapsed >= FAST_PROBE_WINDOW {
+            self.backoff.insert(peer, Instant::now() + PEER_FAILURE_BACKOFF);
+        }
+    }
+
+    fn clear_backoff(&mut self, peer: &P) {
+        self.backoff.remove(peer);
+    }
+
+    /// Launch concurrent probes for all eligible peers (not currently in-flight
+    /// and not in failure backoff), then return probes that complete within
+    /// `FAST_PROBE_WINDOW` (plus any previously in-flight probes that finished).
+    fn probe_batch(
+        &mut self,
+        peers: &[P],
+        mut spawn_one: impl FnMut(P, Sender<PeerProbe<P, R>>),
+        mut stop_early: impl FnMut() -> bool,
+    ) -> Vec<PeerProbe<P, R>> {
+        let mut ready = Vec::new();
+        while let Ok(probe) = self.rx.try_recv() {
+            self.in_flight.remove(&probe.peer);
+            ready.push(probe);
+        }
+
+        let now = Instant::now();
+        let mut launched = BTreeSet::new();
+        for &peer in peers {
+            if self.in_flight.contains(&peer) {
+                continue;
+            }
+            if self.backoff.get(&peer).is_some_and(|&until| now < until) {
+                continue;
+            }
+            self.in_flight.insert(peer);
+            launched.insert(peer);
+            spawn_one(peer, self.tx.clone());
+        }
+
+        let deadline = Instant::now() + FAST_PROBE_WINDOW;
+        while !launched.is_empty() && !stop_early() {
+            let rem = deadline.saturating_duration_since(Instant::now());
+            if rem.is_zero() {
+                break;
+            }
+            match self.rx.recv_timeout(rem) {
+                Ok(probe) => {
+                    self.in_flight.remove(&probe.peer);
+                    launched.remove(&probe.peer);
+                    ready.push(probe);
+                }
+                Err(RecvTimeoutError::Timeout | RecvTimeoutError::Disconnected) => break,
+            }
+        }
+
+        for probe in &ready {
+            match &probe.result {
+                Ok(_) => self.clear_backoff(&probe.peer),
+                Err(_) => self.mark_slow_failure(probe.peer, probe.elapsed),
+            }
+        }
+        let rank: BTreeMap<P, usize> = peers.iter().enumerate().map(|(i, &p)| (p, i)).collect();
+        ready.sort_by_key(|probe| rank.get(&probe.peer).copied().unwrap_or(usize::MAX));
+        ready
+    }
+}
 const MAX_CONNECTIONS: usize = 16;
 /// Requests and greetings are fixed records far below this size.
 const SMALL_MESSAGE: u64 = 4096;
@@ -431,6 +531,8 @@ pub struct Follower {
     reported: BTreeMap<Ipv4Addr, String>,
     /// Last claim refused for each peer. Its blocks are not fetched again.
     refused: BTreeMap<Ipv4Addr, (Claim, String)>,
+    /// Non-blocking concurrent claim prober for non-quorum loopback peers.
+    prober: PeerProber<Ipv4Addr, Claim>,
     /// Follows `Client` records instead, when the state has stakes.
     quorum: Option<QcFollower>,
     relay: Option<Arc<Relay>>,
@@ -451,6 +553,7 @@ impl Follower {
             peers,
             reported: BTreeMap::new(),
             refused: BTreeMap::new(),
+            prober: PeerProber::new(),
             quorum,
             relay: None,
             live: None,
@@ -487,17 +590,11 @@ impl Follower {
     /// may be ahead when it opens.
     pub fn poll(&mut self) -> Result<(), String> {
         let (stream, live) = self.live.as_ref().map_or((0, None), LiveStream::current);
-        let peers = match live {
-            Some(_) if stream == self.asked => return Ok(()),
-            Some(ip) => vec![ip],
-            None => self.peers.clone(),
-        };
-        self.asked = if live.is_some() { stream } else { self.asked };
-        for ip in peers {
-            let opened = self.live.as_ref().is_some_and(|live| live.current().1.is_some());
-            if live.is_none() && opened {
-                break;
+        if let Some(ip) = live {
+            if stream == self.asked {
+                return Ok(());
             }
+            self.asked = stream;
             let state = match &mut self.quorum {
                 None => self.sync_from(ip)?,
                 Some(quorum) => {
@@ -506,12 +603,65 @@ impl Follower {
                     state
                 }
             };
-            if self.reported.get(&ip) != Some(&state) {
-                println!("loopback peer {ip}: {state}");
-                self.reported.insert(ip, state);
+            self.report_peer(ip, state);
+            return Ok(());
+        }
+
+        if self.quorum.is_some() {
+            let live_ref = self.live.as_ref();
+            let probes = self.quorum.as_mut().unwrap().probe_peers(|| {
+                live_ref.is_some_and(|l| l.current().1.is_some())
+            });
+            for probe in probes {
+                if self.live.as_ref().is_some_and(|l| l.current().1.is_some()) {
+                    break;
+                }
+                let ip = *probe.peer.gossip_rpc.ip();
+                let state = self.quorum.as_mut().unwrap().apply_probe(probe)?;
+                self.after_blocks(ip)?;
+                self.report_peer(ip, state);
             }
+            return Ok(());
+        }
+
+        let own_greeting = greeting(&self.engine.read().unwrap());
+        let peers = self.peers.clone();
+        let live_ref = self.live.as_ref();
+        let probes = self.prober.probe_batch(
+            &peers,
+            |ip, tx| {
+                let own_greeting = own_greeting.clone();
+                let _ = thread::Builder::new().spawn(move || {
+                    let started = Instant::now();
+                    let result = query_claim(ip, own_greeting);
+                    let _ = tx.send(PeerProbe {
+                        peer: ip,
+                        elapsed: started.elapsed(),
+                        result,
+                    });
+                });
+            },
+            || live_ref.is_some_and(|l| l.current().1.is_some()),
+        );
+        for probe in probes {
+            if self.live.as_ref().is_some_and(|l| l.current().1.is_some()) {
+                break;
+            }
+            let ip = probe.peer;
+            let state = match probe.result {
+                Ok(claim) => self.sync_from_claim(ip, claim)?,
+                Err(error) => format!("unavailable: {error}"),
+            };
+            self.report_peer(ip, state);
         }
         Ok(())
+    }
+
+    fn report_peer(&mut self, ip: Ipv4Addr, state: String) {
+        if self.reported.get(&ip) != Some(&state) {
+            println!("loopback peer {ip}: {state}");
+            self.reported.insert(ip, state);
+        }
     }
 
     /// Relay and report the blocks that were just applied, if any.
@@ -613,13 +763,18 @@ impl Follower {
     }
 
     fn sync_from(&mut self, ip: Ipv4Addr) -> Result<String, String> {
-        let (own_height, own_root, own_greeting) = {
-            let engine = self.engine.read().unwrap();
-            (engine.latest_height(), engine.abci_state_root(), greeting(&engine))
-        };
+        let own_greeting = greeting(&self.engine.read().unwrap());
         let claim = match query_claim(ip, own_greeting) {
             Ok(claim) => claim,
             Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        self.sync_from_claim(ip, claim)
+    }
+
+    fn sync_from_claim(&mut self, ip: Ipv4Addr, claim: Claim) -> Result<String, String> {
+        let (own_height, own_root) = {
+            let engine = self.engine.read().unwrap();
+            (engine.latest_height(), engine.abci_state_root())
         };
         let (height, root) = claim;
         if height < own_height {
@@ -634,9 +789,13 @@ impl Follower {
         {
             return Ok(state.clone());
         }
+        let fetch_started = Instant::now();
         let blocks = match fetch_blocks(ip, own_height, height) {
             Ok(blocks) => blocks,
-            Err(error) => return Ok(format!("unavailable: {error}")),
+            Err(error) => {
+                self.prober.mark_slow_failure(ip, fetch_started.elapsed());
+                return Ok(format!("unavailable: {error}"));
+            }
         };
         // Readers keep the old state until the new one is verified and stored.
         let detached = self.engine.read().unwrap().detached();
@@ -1070,6 +1229,8 @@ pub struct QcFollower {
     peers: Vec<ClientBlocksPeer>,
     reported: BTreeMap<ClientBlocksPeer, String>,
     refused: BTreeMap<ClientBlocksPeer, (QcClaim, String)>,
+    /// Non-blocking concurrent status+claim prober so a slow peer never blocks others.
+    prober: PeerProber<ClientBlocksPeer, (GossipStatus, Claim)>,
     /// Publishes each new state to `consensus`, when that was read from it.
     publisher: Option<NvExecutionPublisher>,
     /// Height and state root last switched to, until they are reported.
@@ -1088,6 +1249,7 @@ impl QcFollower {
             peers,
             reported: BTreeMap::new(),
             refused: BTreeMap::new(),
+            prober: PeerProber::new(),
             publisher: None,
             synced: None,
         }
@@ -1107,34 +1269,84 @@ impl QcFollower {
         &self.reported
     }
 
-    /// Ask every peer once. Hostile/unverified peers are refused fail-closed
-    /// without mutating engine state or blocking honest peers.
+    /// Ask eligible peers concurrently without waiting 5 s on silent/stalled
+    /// peers. Hostile/unverified peers are refused fail-closed without mutating
+    /// engine state or blocking honest peers.
     pub fn poll(&mut self) -> Result<(), String> {
-        for peer in self.peers.clone() {
-            let state = self.sync_from(peer)?;
+        let probes = self.probe_peers(|| false);
+        for probe in probes {
+            let peer = probe.peer;
+            let state = self.apply_probe(probe)?;
             self.reported.insert(peer, state);
         }
         Ok(())
     }
 
+    fn probe_peers(
+        &mut self,
+        stop_early: impl FnMut() -> bool,
+    ) -> Vec<PeerProbe<ClientBlocksPeer, (GossipStatus, Claim)>> {
+        let own_greeting = greeting(&self.engine.read().unwrap());
+        let peers = self.peers.clone();
+        self.prober.probe_batch(
+            &peers,
+            |peer, tx| {
+                let own_greeting = own_greeting.clone();
+                let _ = thread::Builder::new().spawn(move || {
+                    let started = Instant::now();
+                    let result = query_status_addr(peer.gossip_rpc)
+                        .and_then(|status| Ok((status, query_claim_addr(peer.abci_stream, own_greeting)?)));
+                    let _ = tx.send(PeerProbe {
+                        peer,
+                        elapsed: started.elapsed(),
+                        result,
+                    });
+                });
+            },
+            stop_early,
+        )
+    }
+
+    fn apply_probe(
+        &mut self,
+        probe: PeerProbe<ClientBlocksPeer, (GossipStatus, Claim)>,
+    ) -> Result<String, String> {
+        let peer = probe.peer;
+        let state = match probe.result {
+            Ok((status, claim)) => self.sync_from_probed(peer, status, claim)?,
+            Err(error) => format!("unavailable: {error}"),
+        };
+        self.reported.insert(peer, state.clone());
+        Ok(state)
+    }
+
     fn sync_from(&mut self, peer: ClientBlocksPeer) -> Result<String, String> {
-        let (own_height, own_round, own_root, own_digest, own_greeting) = {
+        let own_greeting = greeting(&self.engine.read().unwrap());
+        let status = match query_status_addr(peer.gossip_rpc) {
+            Ok(status) => status,
+            Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        let claim = match query_claim_addr(peer.abci_stream, own_greeting) {
+            Ok(claim) => claim,
+            Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        self.sync_from_probed(peer, status, claim)
+    }
+
+    fn sync_from_probed(
+        &mut self,
+        peer: ClientBlocksPeer,
+        status: GossipStatus,
+        (target_height, target_root): Claim,
+    ) -> Result<String, String> {
+        let (own_height, own_round, own_root, own_digest) = {
             let engine = self.engine.read().unwrap();
             (
                 engine.latest_height(),
                 engine.latest_round(),
                 engine.abci_state_root(),
                 engine.last_verified_block_digest(),
-                greeting(&engine),
             )
-        };
-        let status = match query_status_addr(peer.gossip_rpc) {
-            Ok(status) => status,
-            Err(error) => return Ok(format!("unavailable: {error}")),
-        };
-        let (target_height, target_root) = match query_claim_addr(peer.abci_stream, own_greeting) {
-            Ok(claim) => claim,
-            Err(error) => return Ok(format!("unavailable: {error}")),
         };
         let target_round = status
             .latest_consensus_round
@@ -1177,6 +1389,7 @@ impl QcFollower {
         // Pre-execution decode + full #115 QC & CommitProof verification runs
         // BEFORE constructing a detached engine or applying a single block.
         // The lock is not held while the peer is read: a live stream needs it.
+        let fetch_started = Instant::now();
         let consensus = &self.consensus;
         let fetched = fetch_client_blocks(
             peer.gossip_rpc,
@@ -1191,6 +1404,7 @@ impl QcFollower {
         let clients = match fetched {
             Ok(clients) => clients,
             Err(FetchClientBlocksError::Transport(error)) => {
+                self.prober.mark_slow_failure(peer, fetch_started.elapsed());
                 return Ok(format!("unavailable: {error}"));
             }
             Err(FetchClientBlocksError::Refused(error)) => {
@@ -1250,6 +1464,7 @@ impl QcFollower {
                 }
                 next.persist_checkpoint()
                     .map_err(|e| Refusal::Storage(e.to_string()))?;
+                visor_state::write(&next).map_err(Refusal::Storage)?;
                 if next.is_frozen() {
                     write_freeze_height(&next).map_err(Refusal::Storage)?;
                 }

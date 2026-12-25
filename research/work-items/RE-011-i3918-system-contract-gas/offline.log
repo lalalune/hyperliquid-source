@@ -1,0 +1,14 @@
+Rebased on origin/main 6f79356643. Rust 1.95.0, cargo --offline --locked, capstone 5.0.7. The target is never executed.
+
+$ python3 -B verify.py | diff - observations.txt
+(no output, calls.txt equal, 2 of 2 controls detected)
+
+$ cargo test --test system_contract_gas_115          (src/evm before the change, first 699 calls)
+657 of 699 differ
+
+$ cargo test --no-fail-fast                          (src/evm after the change)
+254 tests ok, 0 failed; system_contract_gas_115: 708 calls and 9 installations equal
+
+$ cargo test --no-fail-fast                          (src/hl-node)
+1 target failed: http_client, test head_and_body_have_separate_time_limits, which measures time on a loaded machine;
+run alone: 9 passed, 0 failed. All other targets ok.

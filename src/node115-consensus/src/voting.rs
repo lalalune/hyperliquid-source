@@ -10,6 +10,7 @@ pub mod batch_lookup;
 pub mod certified;
 pub mod commit_step;
 pub mod event;
+pub mod execution_state;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
@@ -1001,6 +1002,30 @@ impl HotStuffVoteState {
             |size| size,
             |_, _| {},
         )
+    }
+
+    /// The same with the request helper `0x2e20050` as `request(rounds, committed round, hash,
+    /// reason)`: 3 for a block with an unknown batch, 4 for a missing parent. No vote follows one.
+    fn try_vote_with<Q, P: BlockProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        mut request: impl FnMut(&mut RoundState<Q>, u64, [u8; 32], u8),
+    ) -> TryVoteOutcome<P::Error> {
+        let mut asked = None;
+        let outcome = self.vote_with_lookup(
+            round_state,
+            active_validators,
+            proposers,
+            |state, key| state.batch_size(key).copied(),
+            |size| size,
+            |hash, reason| asked = Some((hash, reason)),
+        );
+        if let Some((hash, reason)) = asked {
+            request(round_state, self.committed_round, hash, reason);
+        }
+        outcome
     }
 
     /// Use the physical batch collections instead of pre-resolved size maps.

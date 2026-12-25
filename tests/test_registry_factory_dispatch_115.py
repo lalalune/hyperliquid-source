@@ -533,5 +533,38 @@ class TestReleaseControl0x5d350c0(unittest.TestCase):
         self.assertTrue(cb.disposed and cb.destroyed)
 
 
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x5ff9e0f / 0x5ffa08e / 0x5ffa0f4 / 0x5ffa146 / 0x5ffa178:
+        # 64-bit zero pointer qwords (0 and 1<<64) act as null pointers.
+        for null_ptr in (0, 1 << 64):
+            slot = SharedSlot()
+            slot.control = null_ptr
+            self.assertEqual(slot.release(), null_ptr)
+            slot.control = null_ptr
+            cb = ControlBlock("c")
+            self.assertEqual(slot.store("c", cb), null_ptr)
+
+            reg = ObjectRegistry(parent=null_ptr)
+            self.assertIsNone(lookup(reg, "ROT13"))
+
+            def zero_raw_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return _np
+
+            st, _ = dispatch(registry_with_encryption(), "ROT13", SharedSlot(),
+                             {k: zero_raw_creator for k in DEFAULT_INVOKERS})
+            self.assertEqual(st.code, K_INVALID_ARGUMENT)
+            self.assertIn("Could not load BlockCipher", st.message)
+
+            def zero_slot_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return ("OrphanCipher", name)
+
+            st2, _ = dispatch(registry_with_encryption(), "ROT13", SharedSlot(),
+                              {k: zero_slot_creator for k in DEFAULT_INVOKERS})
+            self.assertEqual(st2.code, K_INVALID_ARGUMENT)
+            self.assertIn("Cannot make a shared BlockCipher from unguarded one ", st2.message)
+
+
 if __name__ == "__main__":
     unittest.main()

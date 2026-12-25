@@ -1,86 +1,167 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3911-dec24-metered-send-2ceda40",
-   "label": "Metered unbounded send, listener task, 64-byte item (0x2ceda40)",
-   "component": "transport",
-   "target": "node115",
-   "start": 47110720,
-   "end": 47111245,
-   "target_body_sha256": "fbf69c15d9324dd274c8d6c5fd3aebec2dd6cd625570ffc6e5941b54af7e41b2",
-   "source": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 525,
-    "body_sha256": "2cdca82894802243d6229fab4c7d71ef1a34902c0d913063a6e796dd15ae52cf"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
-   "evidence": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3911-dec24-metered-send-2cedc50",
-   "label": "Metered unbounded send, execution state view, 176-byte item (0x2cedc50)",
-   "component": "transport",
-   "target": "node115",
-   "start": 47111248,
-   "end": 47111672,
-   "target_body_sha256": "73e5a222a05e0c52da2a1ad1f2ba5faf572956ca69175581e517a5e0ee120707",
-   "source": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 525,
-    "length": 424,
-    "body_sha256": "a94cc57cdb7108c691c3ff60a94fefd8db2783306bb427d93459af61baed1f6f"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
-   "evidence": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3911-dec24-metered-send-2cedf60",
-   "label": "Metered unbounded send, mempool item, 48 bytes (0x2cedf60)",
-   "component": "transport",
-   "target": "node115",
-   "start": 47112032,
-   "end": 47112454,
-   "target_body_sha256": "e2052e53a309e67b4f7a5e73ebe5aa7d68076c87a6d502a020758d3cd83f6827",
-   "source": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 949,
-    "length": 422,
-    "body_sha256": "34480a48f45befaca89efedaa3d61777d64322e760809a26d426f3685e755d4d"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
-   "evidence": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3911-dec24-metered-send-2ceda40",
+      "label": "Metered unbounded send, listener task, 64-byte item (0x2ceda40)",
+      "component": "transport",
+      "target": "node115",
+      "start": 47110720,
+      "end": 47111245,
+      "target_body_sha256": "fbf69c15d9324dd274c8d6c5fd3aebec2dd6cd625570ffc6e5941b54af7e41b2",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 6142,
+        "length": 525,
+        "body_sha256": "adbf3042f68eaf3ab1a231c7ac553ee76a51b16fcf5fe66d67eed8f818ca9a39"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          4,
+          "surviving_relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3911-dec24-metered-send-2ceda40",
+        "label": "Metered unbounded send, listener task, 64-byte item (0x2ceda40)",
+        "component": "transport",
+        "target": "node115",
+        "start": 47110720,
+        "end": 47111245,
+        "target_body_sha256": "fbf69c15d9324dd274c8d6c5fd3aebec2dd6cd625570ffc6e5941b54af7e41b2",
+        "source": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 525,
+          "body_sha256": "2cdca82894802243d6229fab4c7d71ef1a34902c0d913063a6e796dd15ae52cf"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+        "evidence": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3911-dec24-metered-send-2cedc50",
+      "label": "Metered unbounded send, execution state view, 176-byte item (0x2cedc50)",
+      "component": "transport",
+      "target": "node115",
+      "start": 47111248,
+      "end": 47111672,
+      "target_body_sha256": "73e5a222a05e0c52da2a1ad1f2ba5faf572956ca69175581e517a5e0ee120707",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 6667,
+        "length": 424,
+        "body_sha256": "98d38ed8433a688733763b7bb048e2ea12b22004445b9022692c0e728800a734"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          5,
+          "surviving_relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3911-dec24-metered-send-2cedc50",
+        "label": "Metered unbounded send, execution state view, 176-byte item (0x2cedc50)",
+        "component": "transport",
+        "target": "node115",
+        "start": 47111248,
+        "end": 47111672,
+        "target_body_sha256": "73e5a222a05e0c52da2a1ad1f2ba5faf572956ca69175581e517a5e0ee120707",
+        "source": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 525,
+          "length": 424,
+          "body_sha256": "a94cc57cdb7108c691c3ff60a94fefd8db2783306bb427d93459af61baed1f6f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+        "evidence": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3911-dec24-metered-send-2cedf60",
+      "label": "Metered unbounded send, mempool item, 48 bytes (0x2cedf60)",
+      "component": "transport",
+      "target": "node115",
+      "start": 47112032,
+      "end": 47112454,
+      "target_body_sha256": "e2052e53a309e67b4f7a5e73ebe5aa7d68076c87a6d502a020758d3cd83f6827",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 7091,
+        "length": 422,
+        "body_sha256": "56908d8ca01fdfd74696895ea9280f71a8cdbfe97227034d7290e2a2aca0d664"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          6,
+          "surviving_relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3911-dec24-metered-send-2cedf60",
+        "label": "Metered unbounded send, mempool item, 48 bytes (0x2cedf60)",
+        "component": "transport",
+        "target": "node115",
+        "start": 47112032,
+        "end": 47112454,
+        "target_body_sha256": "e2052e53a309e67b4f7a5e73ebe5aa7d68076c87a6d502a020758d3cd83f6827",
+        "source": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 949,
+          "length": 422,
+          "body_sha256": "34480a48f45befaca89efedaa3d61777d64322e760809a26d426f3685e755d4d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+        "evidence": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

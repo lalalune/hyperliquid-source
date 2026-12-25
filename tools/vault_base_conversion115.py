@@ -418,10 +418,10 @@ def decode(read, va):
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, 8)
+            return finish("cvttsd2si", ("r", reg), rm, width)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, 8)
+            return finish("cvtsi2sd", ("x", reg), rm, width)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -792,7 +792,13 @@ class Machine:
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left, right = self.get(row.b, width), row.target & MASK[width]
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -803,7 +809,21 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif count <= bits:
+                    self.cf = bool(value >> (count - 1) & 1)
+                else:
+                    self.cf = op == "sar" and bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -842,13 +862,24 @@ class Machine:
             self.put(row.a, width, count)
         elif op in ("shld", "shrd", "shrdi"):
             bits = 8 * width
-            count = (self.regs[RCX] if op == "shrd" else row.target) & (bits - 1)
-            high, low = self.get(row.a, width), self.get(row.b, width)
-            if op == "shld":
-                value = (high << count | low >> (bits - count)) if count else high
-            else:
-                value = (high >> count | low << (bits - count)) if count else high
-            self.put(row.a, width, value)
+            count = (self.regs[RCX] if op == "shrd" else row.target) & (63 if width == 8 else 31)
+            if count:
+                high, low = self.get(row.a, width), self.get(row.b, width)
+                if op == "shld":
+                    pair = high << bits | low
+                    value = pair << count >> bits & MASK[width]
+                    self.cf = bool(pair >> (2 * bits - count) & 1) if count <= 2 * bits else False
+                else:
+                    pair = low << bits | high
+                    value = pair >> count & MASK[width]
+                    self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            else:  # a zero count still clears the upper half of a 32-bit register
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "ror":
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
@@ -927,13 +958,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            if value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
-                self.put(row.a, 8, 1 << 63)
+            bound = float(1 << (8 * row.width - 1))
+            if value != value or not -bound <= value < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, 8, int(value))
+                self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
-            value = self.get(row.b, 8)
-            self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+            value = self.get(row.b, row.width)
+            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":

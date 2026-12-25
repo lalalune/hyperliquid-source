@@ -1,8 +1,8 @@
 # RE-001 #3906: Rate vote of a validator and L1Map::insert with an optional vector
 
-- Component: foundation; dependencies: none. Issues: #3906.
+- Component: action-dispatch, foundation; dependencies: none. Issues: #3906.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `02876e3c73`.
+- Base: `origin/main` `404a61275f`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -19,7 +19,7 @@ Two functions that store into the hybrid map of base/src/l1_map (sorted ring up 
 
 Observed in the node code
 
-- 0x3c122f0 stores the rate vote of a validator. RDI is the result (112 bytes; tag 0x1a2 means success), RSI the record whose map starts at +0x10, RDX a
+- 0x3c122f0 stores the rate vote of a validator (action-dispatch: all three callers are instances of `Exchange::set_rate`; the map code is inlined into it). RDI is the result (112 bytes; tag 0x1a2 means success), RSI the record whose map starts at +0x10, RDX a
   12-byte time, RCX a 20-byte user, XMM0 the rate. It returns error 0x155 when the rate is a NaN, infinite, negative or above 1.0; negative zero passes the
   test. Then it stores {rate, time} under the user and drops the previous value. Rows are 0x30 bytes, the value is at +0x18. The size checks, the
   tree search and the replacement of a found value are part of this function; the ring search 0x4559e70, the ring insert 0x4547f60 and the tree insert 0x37080e0 are calls. It is called through the GOT from 0x2befe20, 0x54cc950 and 0x54ccc20 (validator dispatch, see
@@ -27,13 +27,13 @@ Observed in the node code
 - 0x3cd82a0 is `insert` for an 8-byte key and a 32-byte value: an optional vector of 24-byte elements and a word. Rows are 0x28 bytes. "No previous value" is the
   word (1 << 63) + 1 at +0, one above the niche of the absent vector. Its only direct caller is 0x38bc000.
 - On three unwind paths 0x3cd82a0 calls the cleanup of the value (0x3d11230, 34 bytes) instead of containing it. The only other reference to that cleanup is the vtable
-  at 0x6478038 (size 0x20, alignment 8, methods 0x45137f0, 0x450e0e0, 0x3cfc2e0).
+  at 0x6478038 (size 0x20, alignment 8, two methods 0x45137f0 and 0x450e0e0).
 
 What the source had to say for equal bytes
 
 - 0x3c122f0: the time is copied as one 12-byte value. With its words taken apart they are read before the search. The error type needs one variant whose payload starts at
   +2; otherwise rustc widens the tag to the alignment of the largest payload.
-- 0x3cd82a0: a second owner of the value's cleanup in the codegen unit of the map. The harness turns the value into an object of a three-method trait in a
+- 0x3cd82a0: a second owner of the value's cleanup in the codegen unit of the map. The harness turns the value into an object of a two-method trait in a
   method of the same map type; without it the three calls become one inlined copy (1,607 bytes instead of 1,632).
 
 Inferred: all names. The error variants other than 0x155 are placeholders that fix size and tags. The value type of 0x3cd82a0 is the one of RE-001-event-promote-388ce10.

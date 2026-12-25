@@ -26,6 +26,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  (windows moved between components since this packet was built)
 
 import capstone  # noqa: E402
 
@@ -212,7 +214,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = bp.load_registry(root, registry_path.resolve().relative_to(root.resolve()).as_posix())
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    wins = restore(registry["windows"])
 
     got_lo, got_hi = got["address"], got["address"] + got["size"]
     target_to_got: dict[int, list[int]] = {}
@@ -309,14 +311,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             if dest in fmt_esc_fdes and b4 is not None and is_format_escaped_str_unlinked(src, rels, idx):
                 fmt_esc_by_band.setdefault(b4, set()).add(dest)
 
-    # Windows added or moved into `risk` after this packet's 49-window snapshot.
-    LATER_RISK_IDS = frozenset({
-        "node115-fp-ser-risk-22e3810",
-        "node115-fp-ser-risk-22e3a20",
-        "node115-fp-ser3-dex-registry-2752560",
-        "node115-fp-ser3-dex-registry-4207c20",
-        "node115-fp-ser3-dex-registry-4d73520",
-    })
     # Phase 2: Freeze predictions for uncovered COMPONENT serialize windows
     raw_ser_windows = [
         load_original_window(w)
@@ -324,7 +318,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if w["component"] == COMPONENT
         and not w.get("dependency")
         and w["id"] not in excluded_ids
-        and w["id"] not in LATER_RISK_IDS
         and load_original_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
     ]
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}

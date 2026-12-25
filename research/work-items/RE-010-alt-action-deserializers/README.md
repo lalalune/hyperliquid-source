@@ -133,6 +133,8 @@ six visitors of `Mode` match (0x286d3a0, 0x286d8d0, 0x2878aa0, 0x2878d90, 0x534e
 and withdraws none. [RE-001](../RE-001-node115-vote-mode-visitors/) reached the same type independently and holds the
 other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these six extents are replaced by these windows. `register()` now applies the five owners reviewed in
 [RE-001](../RE-001-node115-chain-decoder-owners/README.md) (`REVIEWED_OWNERS`), which were hand edits of the shard before.
+Five more copies (`0x2674e40`, `0x467fc30`, `0x467fec0`, `0x57c23c0`, `0x57c2930`) read the names of Chain and follow
+[RE-015](../RE-015-node115-chain-awsname-decoders/README.md) to constants.
 
 ### Drop of `Box<Action>` (2026-12-19, fourth step)
 

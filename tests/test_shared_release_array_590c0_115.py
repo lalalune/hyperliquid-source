@@ -206,3 +206,17 @@ def test_undocumented_extra_keys_refuse():
             raise AssertionError("undocumented extra key accepted")
     assert ctrl.use == 2 and not ctrl.disposed
     assert release_array(_holder([], None)) == ["return_null_buffer"]
+
+
+def test_zero_control_qword():
+    # 0x5d59143: test %rbx,%rbx; je 0x5d591b8 skips zero 64-bit control pointers.
+    for zero_ctrl in (0, 1 << 64):
+        ops = release_array(_holder([_elem(zero_ctrl, ("short",))], 0x40))
+        assert ops == [(0, "skip_null_control"), (0, "skip_short_string"),
+                       ("free_buffer", 0x40)], ops
+    try:
+        release_array(_holder([_elem(1, ("short",))], 0x40))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-zero int control not refused")

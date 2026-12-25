@@ -1,0 +1,35 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-011: JoinHandle poll of the eth_estimateGas worker",
+  "issues": "#3922, #11389, #3929",
+  "notes": "`0x2e4af00` (524 bytes) is Tokio 1.53.1's `<JoinHandle<T> as Future>::poll` for the blocking task of `eth_estimateGas`: its only caller is the handler poll `0x2a225c0` (at `0x2a22a11`). [RE-011-i3922-simulation-joins](../RE-011-i3922-simulation-joins/README.md) matched the drop of the poll's result (`0x2deed90`) and left this poll open with 363 of 524 bytes; the open question there was why the node has the tag test and the release of the panic payload inline where the budget is used up.\n\nObserved:\n\n* The result is 96 bytes, moved with aligned 16-byte loads and stores, with a one-byte tag at `+0`: `0x27` pending, `0x26` a failed join with an optional boxed payload at `+0x10` and `+0x18`, `0x25` a value that owns nothing, everything else the API error, dropped by `0x2dfd080`.\n* Tokio's task budget is read from the thread-local block at `-0x1130` (`+0x44` constrained, `+0x45` remaining, `+0x48` state of the destructor). With no budget left the waker is deferred (`0x5cf3b90`, location `task/coop/mod.rs:397:13`), pending is stored, and the local result, still pending, is tested and dropped.\n\nTwo properties of the API error decide this function, and both were found with LLVM's inlining remarks:\n\n* The error's destructor must be a function of its own. When it has only one user in the unit, it is inlined into the drop of the result, whose cost is then 1,940 instead of 225 (limit 250), and that drop stays a call.\n* The test of a result that is known to be pending is kept only if its address may have escaped. The error has a nested enum of 38 variants (`0x2dffc10`), and variant 22 of it owns optional `bytes::Bytes`: their release passes the address of a field to a function pointer. With an error model that has no such variant LLVM removes the whole block (363 bytes).\n\nThe error model in `src/api.rs` has the variants of [RE-005-node115-error-drop-glue](../RE-005-node115-error-drop-glue/README.md), with `bytes` 1.11.1; the value is a `u128`, which gives size and alignment.\n\nBuild devices: 16 units, and two further users of the error's destructor in `main` (a function pointer to it, and the poll of a second join handle whose output contains the error). They say nothing about the node's own code.\n\nInferred: the names, and that the value of the task is a plain 128-bit number; the code only shows that it owns nothing."
+ },
+ "bindings": {
+  "^_ZN5tokio7runtime7context7CONTEXT29_\\$u7b\\$\\$u7b\\$constant\\$u7d\\$\\$u7d\\$28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$23__RUST_STD_INTERNAL_VAL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "tls:-4400",
+  "^_RINvNtNtNtNtCs[0-9A-Za-z]+_3std3sys12thread_local6native5eager7destroyNtNtNtCs[0-9A-Za-z]+_5tokio7runtime7context7ContextECs[0-9A-Za-z]+_13estimate_join(\\.llvm\\.\\d+)?$": "0x26a05f0",
+  "^_RNvNtNtNtNtCs[0-9A-Za-z]+_3std3sys12thread_local11destructors10linux_like8register(\\.llvm\\.\\d+)?$": "0x5ca0d20",
+  "^_ZN3std3sys12thread_local6native5eager7destroy17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdf410",
+  "^_ZN5tokio7runtime7context5defer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cf3b90",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_13estimate_join3api3ApiEBK_(\\.llvm\\.\\d+)?$": "0x2dfd080",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN77_\\$LT\\$tokio\\.\\.task\\.\\.coop\\.\\.RestoreOnPending\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cf2ff0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtB4_4task4poll4PollINtNtB4_6result6ResultIB16_oNtNtCs[0-9A-Za-z]+_13estimate_join3api13EstimateErrorENtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime4task5error9JoinErrorEEEB1B_(\\.llvm\\.\\d+)?$": "0x2deed90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x2e4af00",
+   "build": "main",
+   "symbol": "^_RNvXs4_NtNtNtCs[0-9A-Za-z]+_5tokio7runtime4task4joinINtB5_10JoinHandleINtNtCs[0-9A-Za-z]+_4core6result6ResultoNtNtCs[0-9A-Za-z]+_13estimate_join3api13EstimateErrorEENtNtNtB1a_6future6future6Future4pollB1M_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<tokio::runtime::task::join::JoinHandle<core::result::Result<u128, estimate_join::api::EstimateError>> as core::future::future::Future>::poll [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

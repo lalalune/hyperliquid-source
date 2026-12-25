@@ -82,9 +82,9 @@ impl<M: Market> From<BookUserState<M>> for UserStateSerde<M> {
 }
 
 /// Volume scaled by the exchange's smoothing factor, next to the raw volume.
-#[derive(Ser, Default, PartialEq)] pub struct AddCrossScaledVlm { #[serde(skip_serializing_if = "is_default")] pub a: ScaledVlm, #[serde(skip_serializing_if = "is_default")] pub c: ScaledVlm }
+#[cfg(not(volmod))] include!("volumes.rs");
+#[cfg(volmod)] pub use volumes::{AddCrossScaledVlm, DailyScaledVlms};
 #[derive(Ser, Default, PartialEq)] pub struct ScaledAndRawVlm { #[serde(skip_serializing_if = "is_default")] pub s: ScaledVlm, #[serde(skip_serializing_if = "is_default")] pub r: RawVlm }
-#[derive(Ser, Default, PartialEq)] pub struct DailyScaledVlms(pub L1Map<Date, AddCrossScaledVlm>);
 /// Volumes of the whole exchange by day: the rows have the keys `s` and `r`, those of one user `a` and `c`.
 #[derive(Ser, Default, PartialEq)] pub struct DailyScaledAndRawVlms(pub L1Map<Date, ScaledAndRawVlm>);
 pub use crate::positions::PositionMap;
@@ -94,7 +94,7 @@ pub use crate::positions::PositionMap;
 #[derive(Ser, PartialEq)] #[serde(rename = "UserState")] pub struct SpotUserState { #[serde(skip_serializing_if = "is_default")] pub b: L1Map<Token, UserBalance>, #[serde(skip_serializing_if = "is_default")] pub D: DailyScaledVlms, #[serde(skip_serializing_if = "is_default")] pub S: ScaledAndRawVlm }
 #[derive(Ser, PartialEq)] #[serde(rename = "UserState")] pub struct BoleUserState { #[serde(rename = "t")] pub token_to_state: L1Map<BoleToken, LegMap<UserTokenLegState>>, #[serde(skip_serializing_if = "is_default")] pub o: BucketCounter }
 #[derive(Ser, PartialEq)] #[serde(rename = "UserState")] pub struct FeeUserState {
-    #[serde(skip_serializing_if = "is_default")] pub r: Option<H160>, #[serde(skip_serializing_if = "is_default")] pub F: Option<UserFeeState>, #[serde(skip_serializing_if = "is_default")] pub m: L1Map<User, u64>, #[serde(skip_serializing_if = "is_default")] pub l: Option<Date>, #[serde(skip_serializing_if = "is_default")] pub T: L1Map<Token, UserTokenState>,
+    #[serde(skip_serializing_if = "is_default")] pub r: Option<Address>, #[serde(skip_serializing_if = "is_default")] pub F: Option<UserFeeState>, #[serde(skip_serializing_if = "is_default")] pub m: L1Map<User, u64>, #[serde(skip_serializing_if = "is_default")] pub l: Option<Date>, #[serde(skip_serializing_if = "is_default")] pub T: L1Map<Token, UserTokenState>,
 }
 #[derive(Ser, PartialEq)] pub struct PerpData { #[serde(rename = "n")] pub ntls: SideMap<Ntl>, #[serde(rename = "s")] pub szs: SideMap<Sz>, #[serde(rename = "P", skip_serializing_if = "is_default")] pub position: Szi, #[serde(rename = "p")] pub px: Px, #[serde(rename = "l")] pub leverage: exch::RawLeverage }
 #[derive(Ser, PartialEq)] pub struct UserData { #[serde(skip_serializing_if = "is_default")] pub a: SeqMap<Perp, PerpData>, #[serde(skip_serializing_if = "is_default")] pub e: Ntl }

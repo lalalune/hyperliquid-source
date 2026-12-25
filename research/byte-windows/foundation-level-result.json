@@ -1,1 +1,89 @@
-{"schema_version":1,"windows":[{"id":"node115-level-result-2dedc50","target":"node115","component":"foundation","dependency":"rust-core","label":"Result with 136-byte deque rows and a boxed error model, original type unknown","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":48159824,"end":48160132,"target_body_sha256":"e8899e315a22db1367342f6f7827c0cdcb8e213cc198126187a7c1104c03a111","evidence":"research/work-items/RE-001-i3906-level-result/records.json","boundary_basis":"Complete FDE and compiler function, checked callee and destinations","source":{"path":"research/work-items/RE-001-i3906-level-result/bodies.bin","encoding":"binary","offset":0,"length":308,"body_sha256":"cc2cfa8d5c93e984f2e10406da720e5d7c6fa4536834874c371cf62e69498c62"},"relocations":{"path":"research/work-items/RE-001-i3906-level-result/records.json","pointer":["records",0,"relocations"]}},{"id":"node115-level-result-2def020","target":"node115","component":"foundation","dependency":"rust-core","label":"Result with 136-byte deque rows and a boxed error model, original type unknown","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":48164896,"end":48165204,"target_body_sha256":"4b4977b110f66bfe6d030bbcb385c646964a6554da6e75d10850ad8d32b5480f","evidence":"research/work-items/RE-001-i3906-level-result/records.json","boundary_basis":"Complete FDE and compiler function, checked callee and destinations","source":{"path":"research/work-items/RE-001-i3906-level-result/bodies.bin","encoding":"binary","offset":308,"length":308,"body_sha256":"cc2cfa8d5c93e984f2e10406da720e5d7c6fa4536834874c371cf62e69498c62"},"relocations":{"path":"research/work-items/RE-001-i3906-level-result/records.json","pointer":["records",1,"relocations"]}}]}
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-level-result-2dedc50",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "Result with 136-byte deque rows and a boxed error model, original type unknown",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 48159824,
+      "end": 48160132,
+      "target_body_sha256": "e8899e315a22db1367342f6f7827c0cdcb8e213cc198126187a7c1104c03a111",
+      "evidence": "research/work-items/RE-001-i3906-level-result/records.json",
+      "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-level-result/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 308,
+        "body_sha256": "cc2cfa8d5c93e984f2e10406da720e5d7c6fa4536834874c371cf62e69498c62"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-level-result/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-level-result-2def020",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "Result with 136-byte deque rows and a boxed error model, original type unknown",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 48164896,
+      "end": 48165204,
+      "target_body_sha256": "4b4977b110f66bfe6d030bbcb385c646964a6554da6e75d10850ad8d32b5480f",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 334031,
+        "length": 308,
+        "body_sha256": "870eeff1c4e5cf688c83cfcee791410f79039dd7839d950e988e95921618b6f7"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          639,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-level-result-2def020",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Result with 136-byte deque rows and a boxed error model, original type unknown",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 48164896,
+        "end": 48165204,
+        "target_body_sha256": "4b4977b110f66bfe6d030bbcb385c646964a6554da6e75d10850ad8d32b5480f",
+        "evidence": "research/work-items/RE-001-i3906-level-result/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-level-result/bodies.bin",
+          "encoding": "binary",
+          "offset": 308,
+          "length": 308,
+          "body_sha256": "cc2cfa8d5c93e984f2e10406da720e5d7c6fa4536834874c371cf62e69498c62"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-level-result/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

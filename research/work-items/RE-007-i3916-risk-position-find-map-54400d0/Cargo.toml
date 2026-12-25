@@ -1,0 +1,17 @@
+[package]
+name = "node115_risk_position_find_map"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(ctl_include_zero_szi)"] }
+
+[workspace]

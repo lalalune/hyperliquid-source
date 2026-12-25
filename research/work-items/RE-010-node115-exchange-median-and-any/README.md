@@ -1,8 +1,8 @@
 # RE-010 node #115: scans of a user's reserve rows and the price median (three functions)
 
-- Component: exchange; dependencies: none. Issues: #3919, #3929.
+- Component: exchange, risk; dependencies: none. Issues: #3919, #3916, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `7c4ba7e254`.
+- Base: `origin/main` `97e772d72c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -29,7 +29,8 @@ What the words of a row mean is not shown by these functions; the names in the h
 * `harness/src/l1_map.rs` holds the part of the map model `src/node115-base/src/l1_map.rs` that is used here: the iterator is an enum of `vec_deque::Iter` and `btree_map::Iter`, and the scans are `values().any(..)`.
 * The node calls the tree iterator's `next` (`0x37c9030`) out of line and joins the two iterator forms in registers before the loop. That depends on the codegen units. `harness/src/users.rs` therefore has two more users of the iterators and two fillers, `reserves::weight` is a third filler, and the program is built with 7 units. This set was found with `hlm search` and says nothing about the node's own calls.
 * The median lives in the library crate `harness/l1`: the node reaches the sort through a GOT slot, and in the main crate the call would be direct.
-* `0x3693030` is attributed to exchange because of its callers; the owner table has it as a foundation lead.
+* `0x3693030` is attributed to exchange because of its callers; the owner table lists it as unknown.
+* `0x452aec0` has component risk, like the packet and the crate (`src/node115-risk-median` in `research/components.json`) from which the source comes. Three of its callers are registered as orderbook, `0x38b97a0` is the risk oracle price computation. An earlier version of this packet had it as exchange, which rested only on a lead in the owner table.
 
 ## What is compared
 

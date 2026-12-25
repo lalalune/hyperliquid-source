@@ -13,16 +13,14 @@ pub fn add(map: &mut L1Map<Key, Value>, k: Key, v: Value) -> Option<Value> {
 }
 
 
-/// Three-method visitor of the state tree; its vtable refers to the cleanup of the value.
+/// Two-method visitor of the state tree; its vtable refers to the cleanup of the value.
 pub trait Visit {
     fn children(&self) -> usize;
     fn child(&self, i: usize) -> u64;
-    fn name(&self) -> &'static str;
 }
 impl Visit for Payload {
     fn children(&self) -> usize { self.0.as_ref().map_or(0, |v| v.len()) }
     fn child(&self, i: usize) -> u64 { self.1 ^ i as u64 }
-    fn name(&self) -> &'static str { "payload" }
 }
 impl L1Map<Key, Value> {
     pub fn visit(&self, f: &mut dyn FnMut(&dyn Visit)) {

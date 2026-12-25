@@ -1903,6 +1903,12 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.disabled_nodes, get_mut: |l| &mut l.disabled_nodes }
     }
 
+    /// The votes of validators on the L1. Blocks take no `validatorL1Vote`
+    /// without a tracker, or while the period of the epochs is 0.
+    pub fn l1_votes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::L1Votes>> {
+        LedgerMut { engine: self, get: |l| &l.l1_votes, get_mut: |l| &mut l.l1_votes }
+    }
+
     pub fn disabled_nodes(&self) -> &DisabledNodes {
         &self.ledgers.disabled_nodes
     }
@@ -2336,6 +2342,40 @@ impl NodeEngine {
         self.record_executed_evm_block(height, timestamp, true, raw_base_fee_wei, &cfg, txs, &res);
         self.refresh_state_root();
         Ok(res)
+    }
+
+    /// Build the next EVM block of a lane from the transaction pools (`0x29a6b90`). The base fee follows from the
+    /// lane's own last block (`0x433dc40`), whatever the other lane did. Returns the output and the transactions that
+    /// ran, in order.
+    #[allow(clippy::too_many_arguments)]
+    pub fn build_evm_block_from_pools(
+        &mut self,
+        kind: EvmBlockKind,
+        timestamp: u64,
+        cfg: evm::ExecutorConfig,
+        pools: &mut evm::block_nonces::EvmPools<evm::Transaction>,
+        read_provider: Option<&dyn ReadPrecompileProvider>,
+        is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+        sink: &mut dyn evm::L1EffectSink,
+    ) -> Result<(evm::BlockOutput, Vec<evm::Transaction>), evm::ExecError> {
+        let height = self.evm_head().saturating_add(1);
+        let big = kind == EvmBlockKind::Big;
+        let base_fee = evm_rpc::gas_price::gas_price_quote(self.latest_evm_parent_gas(big))
+            .expect("the base fee of a lane stays far below u64::MAX");
+        let env =
+            HyperEvmBlockEnv::build(height, timestamp, kind, base_fee, HyperEvmSpecId::NODE_115, 0, height, 0);
+        let (output, ran) = evm::build_evm_block_from_pools(
+            &mut self.ledgers.evm,
+            env,
+            cfg.clone(),
+            pools,
+            read_provider,
+            is_core_writer_action_disabled,
+            sink,
+        )?;
+        self.record_executed_evm_block(height, timestamp, big, base_fee, &cfg, &ran, &output);
+        self.refresh_state_root();
+        Ok((output, ran))
     }
 
     #[allow(clippy::too_many_arguments)]

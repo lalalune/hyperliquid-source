@@ -470,4 +470,53 @@ check(cs.to_string(["\u00e9" * 120], []) == "\u00e9" * 99 + "\udcc3",
 check(cs.to_string([], ["\u00e9" * 70]) == "",
       "ToString drops a histogram line of >= 200 bytes (0x6070978)")
 
+# --- regression: IsInstanceOf 0x5d2e770 C-string strlen + NULL NickName + single call ---
+class _CustomStats(m.StatisticsImpl):
+    def __init__(self, name_val, nick_val):
+        super().__init__(shard_bits=0)
+        self._name_val = name_val
+        self._nick_val = nick_val
+        self.name_calls = 0
+        self.nick_calls = 0
+
+    def name(self):
+        self.name_calls += 1
+        return self._name_val
+
+    def nickname(self):
+        self.nick_calls += 1
+        return self._nick_val
+
+_is_nul = _CustomStats("BasicStatistics\x00extra", "Nick\x00tail")
+check(_is_nul.is_instance_of("BasicStatistics") is True,
+      "IsInstanceOf truncates Name() at NUL via strlen (0x5d2e79f)")
+check(_is_nul.name_calls == 1 and _is_nul.nick_calls == 0,
+      "IsInstanceOf calls Name() once and skips NickName() on match (0x5d2e7f7)")
+check(_is_nul.is_instance_of("BasicStatistics\x00extra") is False,
+      "IsInstanceOf compares candidate std::string length to strlen(Name())")
+check(_is_nul.is_instance_of("Nick") is True,
+      "IsInstanceOf truncates NickName() at NUL via strlen (0x5d2e7c5)")
+check(_is_nul.is_instance_of("Nick\x00tail") is False,
+      "IsInstanceOf compares candidate std::string length to strlen(NickName())")
+
+_is_null_nick = _CustomStats("BasicStatistics", None)
+check(_is_null_nick.is_instance_of("Other") is False,
+      "IsInstanceOf returns False when NickName() is NULL (0x5d2e7b9)")
+_is_zero_nick = _CustomStats("BasicStatistics", 0)
+check(_is_zero_nick.is_instance_of("Other") is False,
+      "IsInstanceOf returns False when NickName() is 0 qword (0x5d2e7b9)")
+
+# 0x606fbf9 / 0x6070dfb / 0x6070cc4 / 0x606ff5f: zero delegate qwords are null
+for _z in (0, 1 << 64):
+    _sv = m.StatisticsImpl(shard_bits=1, delegate=_z)
+    check(_sv.delegate_ptr() is None, "StatisticsImpl normalizes zero delegate qword %r" % (_z,))
+    _sv.delegate = _z
+    check(_sv.delegate_ptr() is None, "delegate_ptr treats mutated zero qword %r as null" % (_z,))
+    _sv.record_tick(0, 5, cpu=(1, 0))
+    _sv.set_ticker(0, 7)
+    check(_sv.get_and_reset_ticker(0) == 7, "write slots handle zero delegate qword %r" % (_z,))
+    _sv.record_histogram(0, 12, cpu=(1, 0))
+    check(_sv.shards[0].histograms[0].count == 1, "record_histogram handles zero delegate qword %r" % (_z,))
+check(not m._is_null_qword(False), "bool False is not a null pointer qword")
+
 print("%d checks passed" % CHECKS)

@@ -415,3 +415,33 @@ def test_status_byte_exactness_0x609e637_0x609e819_0x609e8a0():
 
 
 test_status_byte_exactness_0x609e637_0x609e819_0x609e8a0()
+
+
+def test_zero_pointer_qwords():
+    import options_map_host_e510_115 as mod
+    for z in (0, 1 << 64):
+        # 0x609e55e: null obj pointer qword routes to NULL_OBJECT
+        st, out_n, cmap, note = mod.configure_host(
+            "foo", {"delimiter": ","}, z, {}, "",
+            lambda o: (mod.OK, ""), lambda t: (mod.OK, {}, ""))
+        assert (st, out_n, cmap, note) == (mod.OK, "foo", {}, mod.NULL_OBJECT)
+        # 0x5d2e7b9 / 0x609e693: null nickname pointer qword does not match
+        assert mod.base_predicate("other", "Obj", z) is False
+        assert mod.base_predicate("Obj", "Obj", z) is True
+        assert mod.name_gate("other", "Obj", z) is False
+        assert mod.name_gate("Obj", "Obj", z) is True
+    # bool False must not alias a null pointer qword
+    for fn in (
+        lambda: mod.configure_host("foo", {}, False, {}, "", lambda o: (0, ""), lambda t: (0, {}, "")),
+        lambda: mod.base_predicate("other", "Obj", False),
+        lambda: mod.name_gate("other", "Obj", False),
+    ):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool False must be refused")
+
+
+test_zero_pointer_qwords()

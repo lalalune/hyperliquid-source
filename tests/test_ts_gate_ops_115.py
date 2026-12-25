@@ -509,6 +509,38 @@ def test_exact_shapes_0845():
         else:
             check(False, "subclass spelling refused 0845")
 
+def test_zero_pointer_qwords():
+    ts = Slice(b"\x01" * 8)
+    for z in (0, 1 << 64):
+        # 0x5e882d7: null factory pointer qword -> InvalidArgument
+        st = gate(z, ts, 0)
+        check(st.code == INVALID_ARGUMENT and st.message == NO_CF_HANDLE_MSG,
+              "gate treats zero factory qword %r as null" % (z,))
+        # 0x5fb6929: null cf_obj pointer qword -> InvalidArgument
+        st2 = resolve(z, ts)
+        check(st2.code == INVALID_ARGUMENT and st2.message == NO_CF_HANDLE_MSG,
+              "resolve treats zero cf_obj qword %r as null" % (z,))
+        # Status +0x08 message pointer qword in __init__ and copy()
+        s = Status(INVALID_ARGUMENT, 0, z)
+        check(s.message is None, "Status normalizes zero message qword %r" % (z,))
+        s.message = z
+        cp = s.copy()
+        check(cp.code == INVALID_ARGUMENT and cp.message is None,
+              "Status.copy treats mutated zero message qword %r as null" % (z,))
+    # bool False must not alias null pointer qwords
+    for fn, label in (
+        (lambda: gate(False, ts, 0), "gate refuses bool False factory"),
+        (lambda: resolve(False, ts), "resolve refuses bool False cf_obj"),
+        (lambda: Status(INVALID_ARGUMENT, 0, False), "Status refuses bool False message"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -528,6 +560,7 @@ def main():
     test_timestamp_size_uses_qword()
     test_destroyed_batch_refuses_reuse()
     test_exact_shapes_0845()
+    test_zero_pointer_qwords()
     # A multi-dimensional (or 0-d) C-contiguous memoryview must
     # refuse: cast("B") would flatten it into a byte string
     # nobody supplied flat.

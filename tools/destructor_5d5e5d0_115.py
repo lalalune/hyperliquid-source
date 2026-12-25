@@ -43,6 +43,15 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _is_null_qword(value):
+    """Null test for the node pointer qwords (list heads, +0x18
+    child, +0x10 next). The heads loaded at 0x5d5e641/0x5d5e64d go
+    straight to 0x5d4cfd0, whose `test %rdi,%rdi` (0x5d4cfd0) and
+    `test %rbp,%rbp` (0x5d4d031) treat any zero qword as null.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
 TREE_OFFSETS = (0x318, 0x2E8)
 STRINGS_AFTER_TREES = (0x2B8, 0x298, 0x278, 0x258, 0x238, 0x218,
@@ -106,7 +115,7 @@ def _check_list(head, seen, heap_seen=None):
     stack = [(head, False)]
     while stack:
         node, strings_checked = stack.pop()
-        if node is None:
+        if _is_null_qword(node):
             continue
         if strings_checked:
             _check_string(node.str_b, heap_seen)
@@ -133,7 +142,7 @@ def _destroy_list(head, deletes, seen):
     stack = [(head, False)]
     while stack:
         node, child_done = stack.pop()
-        if node is None:
+        if _is_null_qword(node):
             continue
         if child_done:
             size = node.str_b.delete_size()
@@ -158,7 +167,7 @@ def destroy_object(obj):
     """Return the ordered delete list for one destructor run.
 
     obj is a dict with keys "trees" (dict offset -> head Node or
-    None, required for 0x318 and 0x2e8) and "strings" (dict offset
+    None/zero qword, required for 0x318 and 0x2e8) and "strings" (dict offset
     -> StringField, required for all eighteen offsets). Shapes are read exactly
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.

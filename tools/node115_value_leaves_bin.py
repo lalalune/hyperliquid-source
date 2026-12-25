@@ -61,9 +61,20 @@ def va_to_off(va):
     return va - 0x1000
 
 
+def _bound(v):
+    # Prior records spell bounds as hex strings or plain ints (the
+    # sibling collectors accept both); int(v, 16) crashed on an int
+    # bound and the start/end arm silently dropped such a range.
+    if type(v) is int:
+        return v
+    if type(v) is str:
+        return int(v, 16)
+    raise ValueError("range bound requires exact int or hex str")
+
+
 def parse_range(s):
     if isinstance(s, (list, tuple)) and len(s) == 2:
-        return int(s[0], 16), int(s[1], 16)
+        return _bound(s[0]), _bound(s[1])
     if isinstance(s, str) and ".." in s:
         a, b = s.split("..")
         return int(a, 16), int(b, 16)
@@ -211,7 +222,7 @@ def main():
         if isinstance(obj, dict):
             if in_exhibits and "start" in obj and "end" in obj:
                 try:
-                    out.append((int(obj["start"], 16), int(obj["end"], 16)))
+                    out.append((_bound(obj["start"]), _bound(obj["end"])))
                 except (ValueError, TypeError):
                     pass
             for k, v in obj.items():

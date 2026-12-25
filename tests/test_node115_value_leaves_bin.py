@@ -227,5 +227,38 @@ class OkExactTests(_ut.TestCase):
         ns["fail"]("checked failure")
         self.assertEqual(ns["FAILURES"], ["checked failure"])
 
+
+class IntBoundRangeTests(_ut.TestCase):
+    def test_parse_range_int_bounds(self):
+        self.assertEqual(
+            TOOL_MOD.parse_range([0x63737C0, 0x6373846]),
+            (0x63737C0, 0x6373846))
+        self.assertEqual(
+            TOOL_MOD.parse_range(["0x63737c0", 0x6373846]),
+            (0x63737C0, 0x6373846))
+
+    def test_int_bound_prior_overlap_fails(self):
+        # A prior claimed range spelled with int bounds (list form
+        # and start/end form) must reach the disjointness check,
+        # not crash the collector or be silently dropped.
+        for fake in (
+                {"exhibits": [{"name": "x",
+                               "range": [0x63737C0, 0x6373846]}]},
+                {"exhibits": [{"name": "x", "start": 0x63737C0,
+                               "end": 0x6373846}]}):
+            tmp, pkt_dst, scan = make_temp_root()
+            try:
+                fake_dir = os.path.join(scan, "RE-001-node115-fake")
+                os.makedirs(fake_dir)
+                with open(os.path.join(fake_dir, "records.json"),
+                          "w") as fh:
+                    json.dump(fake, fh)
+                r = run_verifier(tmp, scan_roots=scan)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("overlap", r.stdout)
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

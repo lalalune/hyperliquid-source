@@ -19,7 +19,7 @@ use crate::{
     orchestrator::Exchange,
     perp_match_entry::PerpMatchEntry,
     perp_order_ids::{rejection_status, PerpBookOrder},
-    perp_pretrade::{PerpPretrade, PerpRiskOrder},
+    perp_pretrade::{check_minimum, PerpPretrade, PerpRiskOrder},
     perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
     perp_removal::PerpRemoval,
     perp_rest_risk::RestOverflow,
@@ -159,7 +159,13 @@ impl Exchange {
         let closed = removal.describe(meta, asset, context.now)?;
         let reject = |error: OrderError, removals, statuses| {
             let mut rejection = closed.clone();
-            rejection.status = rejection_status(error)?;
+            // 0x58f3664 reads the status from a table of its own (0x93867f).
+            // It differs from the placement's (0x93869a) for lack of margin
+            // (reasons 3 and 4), where it has the codes of a cancel.
+            rejection.status = match rejection_status(error)? {
+                status @ 19..=20 => status - 14,
+                status => status,
+            };
             Ok(PerpActivation::Rejected {
                 error,
                 closed: closed.clone(),
@@ -210,6 +216,16 @@ impl Exchange {
             return reject(asset.rejection(1 << 63), vec![], vec![]);
         }
         let crosses = would_cross(side, Px(price), opposite);
+        // The $10 minimum (0x5902858..0x59029e9) applies to an activated order
+        // as to a placed one. Only a reduce-only full close is exempt: a
+        // market trigger is not (RE-006-i3915-activation-minimum).
+        let full_close = order.reduce_only && lots == position.unsigned_abs();
+        if !full_close {
+            let matched = opposite.filter(|_| crosses);
+            if let Err(error) = check_minimum(asset, &user, lots, Px(price), matched) {
+                return reject(error, vec![], vec![]);
+            }
+        }
         let pending = PerpBookOrder {
             oid,
             order: PerpRiskOrder {
@@ -227,7 +243,10 @@ impl Exchange {
                 client_id: order.cloid,
                 bid: 0,
             },
-            builder: None,
+            // Both sides of a fill pay from the orders themselves, so the
+            // engine charges the stored order's builder
+            // (RE-006-i3915-builder-orders).
+            builder: order.builder.clone(),
         };
         let mut entry = PerpMatchEntry {
             pending,

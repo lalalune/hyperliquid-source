@@ -156,58 +156,89 @@ def copy_list(head, nodes, link, alloc):
     copies = {}
     active = set()
 
-    def chain(src_head, first_link):
-        head_copy = 0
-        try:
-            seen = set()
-            current = _exact(src_head, "head address") & MASK64
-            previous = 0
-            current_link = first_link
-            while current != 0:
-                if current in seen or current in active:
-                    raise ValueError("list-tree cycle through %#x" % current)
-                seen.add(current)
-                active.add(current)
-                word, tail, nxt, child = _check_source(nodes, current)
-                try:
-                    fresh = alloc()
-                except Exception:
-                    raise _AllocFailed()
-                fresh = _exact(fresh, "allocated address") & MASK64
-                # _Znwm hands back a fresh non-null block: a zero
-                # or repeated address is not a new node. Storing
-                # it would overwrite the earlier copy in the map
-                # (and a zero head copy reads as no copy at all),
-                # silently losing a node instead of refusing.
-                if fresh == 0 or fresh in copies:
-                    raise ValueError(
-                        "allocator returned a duplicate or null "
-                        "address %#x" % fresh)
-                copies[fresh] = {"w0": word, "tail": tail,
-                                 "prev": current_link, "next": 0, "child": 0}
-                if head_copy == 0:
-                    head_copy = fresh
-                if previous != 0:
-                    copies[previous]["next"] = fresh
-                if child != 0:
-                    copies[fresh]["child"] = chain(child, fresh)
+    # Explicit frame stack, not recursion on the child link: a
+    # child chain a few hundred deep raised RecursionError here
+    # (the same failure _destroy already avoids in the cleanup
+    # path), losing the copy -- or masking the CopyFailed an
+    # allocation failure deep in the chain was owed. Each frame
+    # is one chain() invocation of the recursive walk, so the
+    # allocation order, the per-list seen set, the active set
+    # (a node stays active until its child list returns), and
+    # the innermost-first teardown deletes on allocation
+    # failure are preserved exactly: a frame's head copy is
+    # torn down only after every frame inside it, and a parent
+    # copy's child link is filled only when the child frame
+    # returns, as the recursive assignment did.
+    # Frame: [current, seen, head_copy, previous, current_link,
+    #         return_to, return_src] -- return_to is the parent
+    # copy whose child link this frame's head copy fills (0 for
+    # the outermost frame), return_src the parent source node
+    # to drop from active when this frame returns.
+    frames = [[head, set(), 0, 0, link, 0, 0]]
+    head_copy = 0
+    try:
+        while frames:
+            frame = frames[-1]
+            current = frame[0]
+            if current == 0:
+                frames.pop()
+                if frame[5] != 0:
+                    copies[frame[5]]["child"] = frame[2]
+                    active.discard(frame[6])
+                else:
+                    head_copy = frame[2]
+                continue
+            if current in frame[1] or current in active:
+                raise ValueError("list-tree cycle through %#x" % current)
+            frame[1].add(current)
+            active.add(current)
+            word, tail, nxt, child = _check_source(nodes, current)
+            try:
+                fresh = alloc()
+            except Exception:
+                deletes = []
+                for inner in reversed(frames):
+                    if inner[2] != 0:
+                        _destroy(copies, inner[2], deletes)
+                raise CopyFailed(deletes)
+            fresh = _exact(fresh, "allocated address") & MASK64
+            # _Znwm hands back a fresh non-null block: a zero
+            # or repeated address is not a new node. Storing
+            # it would overwrite the earlier copy in the map
+            # (and a zero head copy reads as no copy at all),
+            # silently losing a node instead of refusing.
+            if fresh == 0 or fresh in copies:
+                raise ValueError(
+                    "allocator returned a duplicate or null "
+                    "address %#x" % fresh)
+            copies[fresh] = {"w0": word, "tail": tail,
+                             "prev": frame[4], "next": 0, "child": 0}
+            if frame[2] == 0:
+                frame[2] = fresh
+            if frame[3] != 0:
+                copies[frame[3]]["next"] = fresh
+            frame[0] = nxt
+            frame[3] = fresh
+            frame[4] = fresh
+            if child != 0:
+                frames.append([child, set(), 0, 0, fresh, fresh, current])
+            else:
                 active.discard(current)
-                previous = fresh
-                current_link = fresh
-                current = nxt
-            return head_copy
-        except CopyFailed as exc:
-            outer = []
-            if head_copy != 0:
-                _destroy(copies, head_copy, outer)
-            raise CopyFailed(exc.deletes + outer)
-        except _AllocFailed:
-            outer = []
-            if head_copy != 0:
-                _destroy(copies, head_copy, outer)
-            raise CopyFailed(outer)
-
-    head_copy = chain(head, link)
+    except BaseException as exc:
+        # An allocator (or source check) raising
+        # KeyboardInterrupt/SystemExit is not an allocation
+        # failure to convert into CopyFailed: the copies
+        # built so far are destroyed innermost-frame-first
+        # by the same pad, then the original unwind resumes
+        # by identity. Ordinary exceptions keep their
+        # existing paths above/below.
+        if isinstance(exc, Exception):
+            raise
+        deletes = []
+        for inner in reversed(frames):
+            if inner[2] != 0:
+                _destroy(copies, inner[2], deletes)
+        raise
     return head_copy, copies
 
 

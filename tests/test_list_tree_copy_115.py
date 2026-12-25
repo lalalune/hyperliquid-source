@@ -387,6 +387,50 @@ def main():
     _destroy(deep_copies, 1, deep_deletes)
     check("deep cleanup teardown deepest-first", deep_deletes,
           [(address, 0x30) for address in range(5000, 0, -1)])
+    # A deep child chain copies iteratively instead of raising
+    # RecursionError: the copy walk itself, not only the cleanup
+    # teardown above, must survive nesting past the interpreter
+    # recursion limit, and an allocation failure at the bottom
+    # must still surface as CopyFailed with innermost-first
+    # teardown deletes.
+    depth = 2000
+    deep_nodes = {
+        address: {"w0": address, "tail": bytes(16), "next": 0,
+                  "child": address + 1 if address < depth else 0}
+        for address in range(1, depth + 1)
+    }
+    alloc, _ = sequential_alloc()
+    deep_head, deep_copies = copy_list(1, deep_nodes, 0, alloc)
+    check("deep child chain copied", len(deep_copies), depth)
+    node = deep_head
+    for _ in range(depth - 1):
+        node = deep_copies[node]["child"]
+    check("deep child chain deepest w0", deep_copies[node]["w0"], depth)
+    alloc, _ = sequential_alloc(fail_after=depth - 1)
+    try:
+        copy_list(1, deep_nodes, 0, alloc)
+        raise AssertionError("deep failure: expected CopyFailed")
+    except CopyFailed as exc:
+        check("deep failure deletes innermost-first", exc.deletes,
+              [(0x1000 + i * 0x100, 0x30)
+               for i in range(depth - 2, -1, -1)])
+    # Allocator raising BaseException is not an allocation
+    # failure: it must not be converted into CopyFailed (which
+    # would swallow KeyboardInterrupt/SystemExit); the pad
+    # destroys the copies built so far and re-raises by identity.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        calls = {"count": 0}
+        def alloc(calls=calls, error=error):
+            calls["count"] += 1
+            if calls["count"] > 1:
+                raise error
+            return 0x9000
+        try:
+            copy_list(0x1000, worked_tree(), 0, alloc)
+        except BaseException as exc:
+            check("alloc BaseException identity", exc is error, True)
+        else:
+            raise AssertionError("alloc BaseException swallowed")
     print("%d checks passed" % len(CHECKS))
 
 

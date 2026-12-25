@@ -1,0 +1,12 @@
+[package]
+name = "messages"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "../../../RE-008-node115-consensus-identity-batch-17/source/messages.rs"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full"] }

@@ -1,8 +1,8 @@
 # Mempool step that sorts out transactions a proposer may no longer include (0x2e1f9b0 with collect, filter and check)
 
-- Component: consensus, foundation; dependencies: rust-alloc. Issues: #3926.
+- Component: consensus; dependencies: none. Issues: #3926.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `c2b20bac86`.
+- Base: `origin/main` `8e2f940238`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -63,12 +63,12 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `core::ptr::drop_in_place::<(admission::Hash, admission::Reason)>` | `0x22fa420` | Mempool drop glue for rejected batch (RE-008-node115-mempool-rejected-drops) | different body: 103 bytes built, 94 in the node |
 | `<node115_mempool_reclassify::entry::Entry<admission::Hash, admission::Batch>>::or_insert` | `0x2424a20` | foundation base/src/l1_map/entry.rs Entry::or_insert<[u64; 4], V72UnwindDrop> (RE-001-i3906-foundation-l1map-entry-wave1) | different body: 532 bytes built, 527 in the node |
 | `<node115_mempool_reclassify::pool::Mempool>::retain_carried` | `0x2e210f0` | Mempool retain batches referenced by pending blocks (RE-008-node115-mempool-prune) | different body: 121 bytes built, 1270 in the node |
-| `<alloc::vec::Vec<(admission::Hash, admission::Reason)> as alloc::vec::spec_from_iter_neste` | `0x23669d0` | nothing | different body: 1648 bytes built, 1095 in the node |
+| `<alloc::vec::Vec<(admission::Hash, admission::Reason)> as alloc::vec::spec_from_iter_neste` | `0x23669d0` | <Vec<(Hash, Reason)> as SpecFromIterNested<_, FilterMap<L1Map iter, F>>>::from_i (RE-008-node115-mempool-reclassify) | different body: 1648 bytes built, 1095 in the node |
 
 ## Limits
 
 - One compiled body can fit several element types, so the type arguments are only an example that compiles to these bytes.
-- That a library function is equal does not show which first-party code calls it.
+- The names are those of the harness, not of the node.
 
 ## Reproduce
 

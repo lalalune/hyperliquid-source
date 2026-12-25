@@ -409,5 +409,37 @@ class BufferSubclassTests(unittest.TestCase):
             b"\x00" * 16)
 
 
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x5fd3eb3 / 0x5fd3e57 / 0x5fd412a / 0x5fd417a / 0x5fd41cd / 0x5fd41ff:
+        # 64-bit zero pointer qwords (0 and 1<<64) behave as null pointers.
+        for null_ptr in (0, 1 << 64):
+            reg = ObjectRegistry(parent=null_ptr)
+            self.assertIsNone(lookup(reg, "TimeEmulatedSystemClock"))
+
+            slot = SharedSlot()
+            slot.store(null_ptr, null_ptr)
+            st_ok, _ = dispatch(registry_with_clock(), "TimeEmulatedSystemClock",
+                                slot, DEFAULT_INVOKERS)
+            self.assertEqual(st_ok.code, K_OK)
+
+            def zero_raw_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return _np
+
+            st_err, _ = dispatch(registry_with_clock(), "TimeEmulatedSystemClock",
+                                 SharedSlot(), {FIXTURE_INVOKER: zero_raw_creator})
+            self.assertEqual(st_err.code, K_INVALID_ARGUMENT)
+            self.assertIn("Could not load SystemClock", st_err.message)
+
+            def zero_slot_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return ("OrphanClock", name)
+
+            st_ung, _ = dispatch(registry_with_clock(), "TimeEmulatedSystemClock",
+                                 SharedSlot(), {FIXTURE_INVOKER: zero_slot_creator})
+            self.assertEqual(st_ung.code, K_INVALID_ARGUMENT)
+            self.assertIn("Cannot make a shared SystemClock from unguarded one ", st_ung.message)
+
+
 if __name__ == "__main__":
     unittest.main()

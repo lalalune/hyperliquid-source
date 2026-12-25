@@ -20,6 +20,7 @@ literals and the 16-byte abs mask). No captured code is executed.
 import argparse
 import hashlib
 import json
+import os
 import math
 from pathlib import Path
 import re
@@ -265,7 +266,43 @@ def _analyze(data):
             'limits': '0x36a58d0 (1,136-byte floor helper), 0x3c6d100/0x4504fe0 (map iterator) are opaque; normal-path ABI-preserving returns assumed. No panic/unwind/allocator-failure claims.'}
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('dataflow.json', 'frames.txt', 'records.json'))
     data = binary.read_bytes()
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     report = analyze(data)

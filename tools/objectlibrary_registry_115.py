@@ -135,6 +135,11 @@ def _hash_bytes(data, seed=HASH_SEED):
 
 # --- the map ------------------------------------------------------------
 
+def _is_null_qword(value):
+    # 0x5fd1cbe / 0x5fd1dfb / 0x5ff785b / 0x5fcc731 / 0x61f8726 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class MapNode:
     """One unordered_map node (0x48 bytes): next, key string,
     value vector of FactoryEntry pointers, stored hash."""
@@ -194,7 +199,7 @@ class UnorderedMap:
         new_buckets = [None] * new_count
         for head in _field(self, "buckets"):
             node = head
-            while node is not None:
+            while not _is_null_qword(node):
                 nxt = node.next
                 b = node.hash % new_count
                 node.next = new_buckets[b]
@@ -212,7 +217,7 @@ class UnorderedMap:
         h = _hash_bytes(key.encode())
         b = h % _field(self, "bucket_count")
         node = _field(self, "buckets")[b]
-        while node is not None:
+        while not _is_null_qword(node):
             if (node.hash == h and len(node.key) == len(key)
                     and node.key == key):
                 return node.values
@@ -232,7 +237,7 @@ class UnorderedMap:
         walk, no insertion."""
         h = _hash_bytes(key.encode())
         node = _field(self, "buckets")[h % _field(self, "bucket_count")]
-        while node is not None:
+        while not _is_null_qword(node):
             if (node.hash == h and len(node.key) == len(key)
                     and node.key == key):
                 return node.values
@@ -249,10 +254,10 @@ class UnorderedMap:
         the dispose's job (0x5ff7935..0x5ff7947)."""
         for head in list(_field(self, "buckets")):
             node = head
-            while node is not None:
+            while not _is_null_qword(node):
                 nxt = node.next
                 for entry in node.values:
-                    if entry is not None:  # 0x5ff785b
+                    if not _is_null_qword(entry):  # 0x5ff785b
                         entry.destroy()  # node vtable slot 1 (D0)
                 node.values = []
                 node = nxt
@@ -474,7 +479,7 @@ class FactoryEntry:
         std::function (manager op 3), then tail-jump to the
         entry's D0 unless the entry pointer is null (0x5fcc731). D0 (0x5fcd840 / 0x5fcd7f0) also deletes the
         0x30-byte node."""
-        if self.entry is not None:
+        if not _is_null_qword(self.entry):
             self.entry.destroy()
         self.destroyed = True
 
@@ -519,7 +524,7 @@ class ObjectLibrary:
             total = 0
             for head in _field(registry_map, "buckets"):
                 node = head
-                while node is not None:
+                while not _is_null_qword(node):
                     total += len(node.values)
                     node = node.next
             return keys, total

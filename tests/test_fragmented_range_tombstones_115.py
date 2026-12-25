@@ -474,6 +474,38 @@ def test_release_tree_deep_chains():
     check([t[1] for t in trace] == list(range(depth)),
           "deep sibling chain releases in order, in full")
 
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x61bd0e7 / 0x5f059c3 / 0x5f0a570 / 0x5f0a590 / 0x5f0a7a1:
+    # zero 64-bit pointer qwords (0 and 1<<64) act as null pointers.
+    for null_ptr in (0, 1 << 64):
+        c = m.Cleanable()
+        c.fn = null_ptr
+        c.chain = [(lambda a, b: (_ for _ in ()).throw(AssertionError("ran chain")), 1, 2)]
+        tr = []
+        c.do_cleanup(tr)
+        check(tr == [], "Cleanable.do_cleanup skips zero qword head fn")
+
+        tr2 = []
+        m.release_tree({"name": "root", "child": null_ptr, "sibling": null_ptr}, tr2)
+        check(tr2 == [("node", "root")], "release_tree treats zero qword child/sibling as null")
+
+        tc = m.TombstoneCache(index_entries=None, ready=True)
+        tc.index = null_ptr
+        tc.cleanable.fn = null_ptr
+        tc.tree_60 = null_ptr
+        tc.buffers = {"+0x00": null_ptr, "+0x18": null_ptr, "+0x30": null_ptr}
+        tr3 = []
+        tc.teardown({}, tr3)
+        check("free_index_array" not in tr3 and ("free_buffer", "+0x00") not in tr3,
+              "TombstoneCache.teardown skips zero qword index/cleanable/tree/buffers")
+
+        fields = {"+0x10": 1, "+0x31": 0, "+0x60": 2, "+0x6c": 3, "+0xa58": 4, "+0xc58": 5}
+        owner = m.Owner(fields, already_built=False, old_cache=null_ptr)
+        tr4, nc = m.construct_fragmented_range_tombstones(owner, lambda it: m.TombstoneCache(), {})
+        check("delete_cache" not in tr4 and isinstance(nc, m.TombstoneCache),
+              "construct skips teardown when old_cache is zero pointer qword")
+
+
 def main():
     test_deleted_module_fields()
     test_readopts()
@@ -494,6 +526,7 @@ def main():
     test_host()
     test_native_width()
     test_exact_entry_and_count()
+    test_zero_pointer_qwords_treated_as_null()
     print("%d tests passed" % CHECKS[0])
     return 0
 

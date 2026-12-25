@@ -32,8 +32,6 @@ fn state(name: &str) -> (ServerState, std::path::PathBuf) {
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router,
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-        started_at: Instant::now(),
     };
     (state, dir)
 }

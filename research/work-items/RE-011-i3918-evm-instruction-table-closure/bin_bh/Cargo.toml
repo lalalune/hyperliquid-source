@@ -1,0 +1,17 @@
+[package]
+name = "re11_evm_blockhash_2995350"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[features]
+default = []
+control_default_local = []
+
+[dependencies]
+up_bh = { path = "../up_bh" }
+revm-context = { version = "=41.0.0", features = ["serde", "optional_block_gas_limit", "optional_eip3607", "optional_no_base_fee"] }
+revm-database = "=41.0.0"
+revm-interpreter = { version = "=41.0.0", features = ["serde"] }
+tikv-jemallocator = "=0.6.0"

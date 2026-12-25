@@ -1,36 +1,52 @@
 //! Replays the event trace of node #115's own handler `0x2e098e0`
 //! (`research/work-items/RE-008-node115-consensus-event-trace/trace.tsv`) on one
 //! [`ConsensusMachine`] per trace: the same blocks, votes, timeouts, timeout certificates and
-//! timer events, then every reaction and every retained field after each event.
+//! timer events, then every reaction and every retained field after each event. The second trace
+//! (`RE-008-node115-consensus-sync-event-trace`) adds transactions, block requests and replies.
 use node115_consensus::{
     Address, AdmissionPrimitives, AdvanceRoundReport, BlockAdmissionError, BlockJustification,
     BlockProposerProvider, Certificate, ConsensusBlock, Context, HotStuffVoteState,
     OutboundMessageKind, ProcessQcOutcome, ProposerProvider, RoundState, SignedTimeoutInput,
-    StakeSetProvider, TcSignatureEntry, TimeoutAdmissionError, TryVoteOutcome,
-    VerifiableTimeoutCertificate, VoteSigningPayload,
+    TcSignatureEntry, TimeoutAdmissionError, TryVoteOutcome, VerifiableTimeoutCertificate,
+    VoteSigningPayload,
     admission::vote::{SignedVote, VoteAdmissionError},
     certificate_caller::{Block, Parent, TimeoutRow, Timestamp, serialize_variant_zero},
     nested_certificate::{
+        history::Rounds,
         sigmap::{SigMap, SigRow, Signature},
         signer::{SignaturePrimitives, VoteFrame},
         stake::{StakeMap, StakeSet},
     },
     round_progression::{CertifiedMark, PackedDateTime, packed_from_unix_nanos},
     voting::{
-        ProposalStep, StoredQc, TimeoutHandlerError, TimeoutHandlerOutcome, UnsignedProposal,
+        BatchMeta, ProposalStep, StoredQc, TimeoutHandlerError, TimeoutHandlerOutcome,
+        UnsignedProposal,
+        add_tx::{AddTxOutcome, DecodedTx, MAX_TX_BYTES, TxAction, keccak256},
         commit_step::CommitOutcome,
         event::{
-            BlockRefusal, ConsensusEvent, ConsensusMachine, EventContext, EventOutcome, EventReport,
+            BlockRefusal, ConsensusEvent, ConsensusMachine, EventContext, EventOutcome,
+            EventReport, ReplyItem,
         },
+        execution_state::{BroadcasterPolicy, ExecutionState, HeartbeatStep, ValidatorHistory},
         register::RegisterBlockResult,
+        request::state::RequestBook,
         vote_data,
     },
 };
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Votes, blocks, timeouts, certificates and timers.
 const TRACE: &str =
     include_str!("../../../research/work-items/RE-008-node115-consensus-event-trace/trace.tsv");
+/// Adds transactions, block requests and replies, and six columns.
+const SYNC_TRACE: &str = include_str!(
+    "../../../research/work-items/RE-008-node115-consensus-sync-event-trace/trace.tsv"
+);
+/// Adds execution states, and six columns more.
+const VALIDATOR_TRACE: &str = include_str!(
+    "../../../research/work-items/RE-008-node115-consensus-validator-history-trace/trace.tsv"
+);
 const PAIR: [u64; 2] = [0x73, 0];
 /// 2026-12-16 00:00:00 UTC, the day of every trace clock.
 const DAY: u64 = 20_803 * 86_400;
@@ -64,20 +80,111 @@ fn h(label: &str) -> [u8; 32] {
     std::array::from_fn(|i| ((i * 0x1d) as u8) ^ raw[i % raw.len()])
 }
 
+fn broadcaster(who: char) -> Address {
+    [who as u8; 20]
+}
+
+/// `p5`, `p5x`, `p5w`: see `tx_meaning` in the packet's verify.py.
+fn tx_bytes(label: &str) -> Vec<u8> {
+    let digits = label[1..].trim_end_matches(|c: char| c.is_ascii_lowercase() || c == 'L');
+    let size = if label.ends_with('L') {
+        MAX_TX_BYTES as usize + 1
+    } else {
+        100 + num(digits) as usize
+    };
+    let mut bytes = label.as_bytes().to_vec();
+    bytes.resize(size, b'/');
+    bytes
+}
+
+/// A long transaction is never hashed, so the trace gives it a stand-in hash.
+fn tx_hash(label: &str) -> [u8; 32] {
+    if label.ends_with('L') {
+        h(label)
+    } else {
+        keccak256(&tx_bytes(label))
+    }
+}
+
+/// The stand-in for the transaction decoder.
+fn decode(bytes: &[u8]) -> Option<DecodedTx> {
+    let label = std::str::from_utf8(bytes).unwrap().trim_end_matches('/');
+    let (digits, suffix) = match label.char_indices().last().unwrap() {
+        (at, suffix) if suffix.is_ascii_alphabetic() => (&label[1..at], suffix),
+        _ => (&label[1..], ' '),
+    };
+    let (kind, list_len) = match suffix {
+        'w' => (0x88, 3),
+        'd' => (0xdc, 0),
+        _ => (0x86, 0),
+    };
+    (suffix != 'x').then(|| DecodedTx {
+        nonce: num(digits),
+        broadcaster: broadcaster(label.chars().next().unwrap()),
+        actions: vec![TxAction {
+            kind,
+            subtype: 0,
+            list_len,
+            word_38: 0,
+        }],
+    })
+}
+
+fn addresses(ids: &str) -> BTreeSet<Address> {
+    ids.chars()
+        .map(|c| key(num(&c.to_string()) as usize))
+        .collect()
+}
+
+/// `signers[/validators]`: a signer has stake 25, after `^` 100.
+fn stake_set(text: &str) -> StakeSet {
+    let (who, active) = text.split_once('/').unwrap_or((text, ""));
+    let (mut stakes, mut weight) = (BTreeMap::new(), 25);
+    for c in who.chars() {
+        if c == '^' {
+            weight = 100;
+        } else {
+            stakes.insert(key(num(&c.to_string()) as usize), weight);
+            weight = 25;
+        }
+    }
+    let validators = if active.is_empty() {
+        stakes.keys().copied().collect()
+    } else {
+        addresses(active)
+    };
+    StakeSet {
+        stakes: StakeMap::tree(stakes),
+        validator_count: validators.len() as u64,
+        validators,
+    }
+}
+
+/// `round:cell,..` or `-`.
+fn rows<T>(text: &str, build: impl Fn(&str) -> T) -> Vec<(u64, T)> {
+    let rows = text.split(',').filter(|row| *row != "-");
+    rows.map(|row| row.split_once(':').unwrap())
+        .map(|(round, cell)| (num(round), build(cell)))
+        .collect()
+}
+
+fn letters(text: &str) -> BTreeSet<Address> {
+    text.chars()
+        .filter(|c| *c != '-')
+        .map(broadcaster)
+        .collect()
+}
+
 /// The harness side: block names, stakes, proposers and signatures.
 struct Harness {
     names: BTreeMap<[u8; 32], String>,
     hashes: RefCell<BTreeMap<Vec<u8>, [u8; 32]>>,
     blocks: BTreeMap<[u8; 32], ConsensusBlock>,
-    set: StakeSet,
     checked: RefCell<String>,
+    /// Hash and content name of each block and transaction of the current event.
+    bodies: BTreeMap<[u8; 32], String>,
 }
 
-impl StakeSetProvider for Harness {
-    fn stake_set(&self, _: &Context, _: u64) -> Option<&StakeSet> {
-        Some(&self.set)
-    }
-}
 impl SignaturePrimitives for Harness {
     fn digest(&self, _: u64, _: &VoteFrame) -> [u8; 32] {
         [0; 32]
@@ -134,12 +241,8 @@ impl Harness {
             names: BTreeMap::from([([0; 32], "-".to_string())]),
             hashes: RefCell::default(),
             blocks: BTreeMap::new(),
-            set: StakeSet {
-                stakes: StakeMap::tree((0..4).map(|i| (key(i), 25))),
-                validators: (0..4).map(key).collect(),
-                validator_count: 4,
-            },
             checked: RefCell::default(),
+            bodies: BTreeMap::new(),
         }
     }
 
@@ -197,7 +300,47 @@ impl Harness {
         }
     }
 
+    fn tx(&mut self, label: &str) -> [u8; 32] {
+        self.names.insert(tx_hash(label), label.to_string());
+        tx_hash(label)
+    }
+
+    /// `block [with tx ..] [as name]`; a transaction `p1:p2` is p2 in a row that says p1.
+    fn reply_item(&mut self, text: &str) -> ReplyItem {
+        let (text, other) = text.split_once(" as ").unwrap_or((text, ""));
+        let (text, given) = text.split_once(" with ").unwrap_or((text, ""));
+        let ConsensusEvent::Block { block, signature } = self.event(&format!("block {text}"))
+        else {
+            unreachable!()
+        };
+        let name = text.split([' ', '+']).next().unwrap();
+        let transactions = given.split_whitespace().map(|row| {
+            let (label, body) = row.split_once(':').unwrap_or((row, row));
+            let hash = self.tx(label);
+            self.bodies.insert(hash, body.to_string());
+            (hash, tx_bytes(body))
+        });
+        let transactions = transactions.collect();
+        let block_hash = self.hash(if other.is_empty() { name } else { other });
+        self.bodies.insert(block_hash, name.to_string());
+        ReplyItem {
+            block,
+            signature,
+            block_hash,
+            transactions,
+        }
+    }
+
     fn event(&mut self, text: &str) -> ConsensusEvent {
+        if let Some(text) = text.strip_prefix("reply ") {
+            let mut rows = text.split(" | ");
+            let (until, after) = rows.next().unwrap().split_once(' ').unwrap();
+            return ConsensusEvent::BlockReply {
+                until_hash: self.hash(until),
+                after_round: num(after),
+                items: rows.map(|row| self.reply_item(row)).collect(),
+            };
+        }
         let args: Vec<&str> = text.split(' ').collect();
         let signer = |by: &str| {
             let i = num(by.trim_end_matches('!')) as usize;
@@ -239,6 +382,21 @@ impl Harness {
                     high_qc: self.qc(args[3]),
                 })
             }
+            "tx" | "own_tx" => {
+                self.tx(args[1]);
+                ConsensusEvent::Transaction(tx_bytes(args[1]))
+            }
+            "execution" => ConsensusEvent::ExecutionState(ExecutionState {
+                round: num(args[1]),
+                jailed: rows(args[2], addresses),
+                stakes: rows(args[3], stake_set),
+                broadcasters: BroadcasterPolicy {
+                    allowed: letters(args[4]),
+                    restricted: letters(args[5]),
+                    fast_path: (args[6] != "-").then(|| num(args[6])),
+                },
+            }),
+            "failed" => ConsensusEvent::RequestFailed(self.hash(args[1])),
             "tc_message" => ConsensusEvent::TimeoutCertificate(self.tc(args[1], args[2], args[3])),
             "block" => {
                 let (address, signature) = signer(args[2]);
@@ -262,16 +420,19 @@ impl Harness {
                         optional: (args[7] != "-").then(|| self.qc(args[7])),
                     }
                 };
+                let mut names = args[1].split('+');
+                let name = names.next().unwrap();
                 let block = Block {
                     address,
-                    hashes: vec![],
+                    hashes: names.map(|label| self.tx(label)).collect(),
                     timestamp: Timestamp {
                         seconds: (time / 1_000_000_000) as i64,
                         nanos: (time % 1_000_000_000) as u32,
                     },
                     parent,
                 };
-                let hash = self.hash(args[1]);
+                let hash = self.hash(name);
+                self.bodies.insert(hash, name.to_string());
                 let message = serialize_variant_zero(&block);
                 self.hashes.borrow_mut().insert(message[1..].to_vec(), hash);
                 self.blocks.insert(hash, ConsensusBlock::from(&block));
@@ -307,7 +468,13 @@ impl Harness {
 
     fn show_block(&self, proposal: &UnsignedProposal) -> String {
         let (block, time) = (&proposal.block, proposal.time);
-        assert!(block.proposer == key(0) && block.tx_hashes.is_empty());
+        assert_eq!(block.proposer, key(0));
+        let names = block.tx_hashes.iter().map(|tx| self.names[tx].as_str());
+        let head = ["block"]
+            .into_iter()
+            .chain(names)
+            .collect::<Vec<_>>()
+            .join("+");
         let just = match &block.justification {
             BlockJustification::Qc(qc) => self.show_qc(qc),
             BlockJustification::Tc { tc, extra_qc } => format!(
@@ -316,7 +483,7 @@ impl Harness {
                 extra_qc.as_ref().map_or("-".into(), |qc| self.show_qc(qc))
             ),
         };
-        format!("block {}:{} {just}", time.1, time.2)
+        format!("{head} {}:{} {just}", time.1, time.2)
     }
 
     /// The columns `error` to `messages`. `before` is the machine before the event.
@@ -326,6 +493,7 @@ impl Harness {
         before: &ConsensusMachine,
         after: &ConsensusMachine,
         primary_timer: bool,
+        sync: bool,
     ) -> [String; 6] {
         let mut requests = Vec::new();
         let mut request = |reason: u32, hash: &[u8; 32]| {
@@ -357,6 +525,15 @@ impl Harness {
         }
 
         let mut conflicts = Vec::new();
+        if let EventOutcome::BlockReply(reply) = &report.outcome {
+            for alert in reply.blocks.iter().filter_map(|row| row.1) {
+                let [new, old] = [alert.conflicting_hash, alert.existing_hash];
+                conflicts.push(format!(
+                    "{}:{}:{}",
+                    alert.round, self.names[&new], self.names[&old]
+                ));
+            }
+        }
         let mut timers = Vec::new();
         if primary_timer {
             timers.push("primary".to_string());
@@ -404,7 +581,12 @@ impl Harness {
 
         // Messages precede the round advance of the same event.
         let high_qc = self.show_qc(after.votes.highest_certificate().unwrap());
-        let messages = after.rounds.outbound.iter().map(|kind| match kind {
+        let outbound = after
+            .rounds
+            .outbound
+            .iter()
+            .filter(|kind| sync || !matches!(kind, OutboundMessageKind::BlockRequest { .. }));
+        let messages = outbound.map(|kind| match kind {
             OutboundMessageKind::Vote => {
                 let Some(TryVoteOutcome::VoteEmitted {
                     block_round,
@@ -431,6 +613,10 @@ impl Harness {
                 let tc = before.rounds.last_tc.clone().unwrap();
                 format!("tc {}", self.show_tc(&tc.into()))
             }
+            OutboundMessageKind::BlockRequest {
+                until_hash,
+                after_round,
+            } => format!("request {} after {after_round}", self.names[until_hash]),
             OutboundMessageKind::CommittedBlock(hash) => format!("committed {}", self.names[hash]),
         });
         let messages = join(
@@ -439,7 +625,18 @@ impl Harness {
         );
         let checked = self.checked.take();
         [
-            tag(&report.outcome).map_or("-".into(), |tag| format!("{tag:#x}")),
+            // The event's own error, then the one the vote dropped.
+            join(
+                tag(&report.outcome)
+                    .into_iter()
+                    .chain(match vote {
+                        Some(TryVoteOutcome::UnexpectedBroadcaster { .. }) => Some(0x26),
+                        Some(TryVoteOutcome::DuplicateBroadcasterNonce { .. }) => Some(0x27),
+                        _ => None,
+                    })
+                    .map(|tag| format!("{tag:#x}")),
+                ",",
+            ),
             if checked.is_empty() {
                 "-".into()
             } else {
@@ -452,12 +649,112 @@ impl Harness {
         ]
     }
 
+    /// The columns the second trace adds. `sent` are the bodies passed on to the block and
+    /// transaction store.
+    fn show_sync(&self, report: &EventReport<()>, machine: &ConsensusMachine) -> [String; 7] {
+        let (mut alerts, mut sent) = (Vec::new(), Vec::new());
+        let ids = |set: &BTreeSet<Address>| -> String {
+            set.iter()
+                .map(|address| index(address).to_string())
+                .collect()
+        };
+        if let Some(commit) = report
+            .commit
+            .as_ref()
+            .filter(|commit| !commit.joined.is_empty())
+        {
+            alerts.push(format!("joined:{}", ids(&commit.joined)));
+        }
+        match &report.outcome {
+            EventOutcome::Block(Ok((_, stored))) => {
+                if let RegisterBlockResult::Registered { .. } = stored.result {
+                    sent.push(self.bodies.values().next().unwrap().clone());
+                }
+            }
+            EventOutcome::Transaction(AddTxOutcome::Accepted { tx_hash }) => {
+                sent.push(self.names[tx_hash].clone());
+            }
+            EventOutcome::BlockReply(reply) => {
+                sent.extend(reply.stored.iter().map(|hash| {
+                    let (name, body) = (&self.names[hash], &self.bodies[hash]);
+                    if name == body {
+                        name.clone()
+                    } else {
+                        format!("{name}({body})")
+                    }
+                }));
+                for (raised, name) in [(reply.partial, "partial"), (reply.large, "large")] {
+                    alerts.extend(raised.then(|| name.to_string()));
+                }
+            }
+            EventOutcome::ExecutionState(report) => match report.heartbeat {
+                HeartbeatStep::FarBehind => alerts.push("behind".into()),
+                HeartbeatStep::Due => alerts.push("heartbeat".into()),
+                HeartbeatStep::SameTen | HeartbeatStep::NotStaked => {}
+            },
+            _ => {}
+        }
+        let votes = &machine.votes;
+        let stamp = |time: PackedDateTime| format!("{}:{}", time.1, time.2);
+        let batch = |hash: &[u8; 32]| -> (&String, &BatchMeta) {
+            (&self.names[hash], &votes.batch_meta[hash])
+        };
+        let first = votes.local_tx_sizes.keys().map(|hash| {
+            let (name, meta) = batch(hash);
+            format!("{name}@{}*{}", stamp(meta.arrival.unwrap()), meta.weight)
+        });
+        let second = votes.fallback_tx_sizes.keys().map(|hash| {
+            let (name, meta) = batch(hash);
+            format!("{name}*{}", meta.weight)
+        });
+        let committed = votes
+            .committed_order
+            .iter()
+            .map(|hash| self.names[hash].clone());
+        let nonces = votes
+            .committed_nonces
+            .iter()
+            .map(|((who, nonce), hash)| format!("{}/{nonce}={}", who[0] as char, self.names[hash]));
+        [
+            join(alerts, ","),
+            join(sent, ","),
+            join(first, ","),
+            join(second, ","),
+            join(committed, ","),
+            join(nonces, ","),
+            self.show_book(&machine.requests),
+        ]
+    }
+
+    /// `block/after/reasons/requested/completed/state`.
+    fn show_book(&self, book: &RequestBook) -> String {
+        let mut rows: Vec<String> = book
+            .iter()
+            .map(|(hash, row)| {
+                let reasons: String = row.reasons.iter().map(u8::to_string).collect();
+                let at = row.requested_at;
+                let previous = row
+                    .previous
+                    .map_or("-".into(), |time| format!("{}:{}", time.1, time.2));
+                let state = if row.pending { "pending" } else { "done" };
+                let name = &self.names[hash];
+                format!(
+                    "{name}/{}/{reasons}/{}:{}/{previous}/{state}",
+                    row.word, at.1, at.2
+                )
+            })
+            .collect();
+        rows.sort();
+        join(rows, ",")
+    }
+
     /// The columns `round` to `votes`.
     fn show_state(&self, machine: &ConsensusMachine) -> [String; 15] {
         let ConsensusMachine {
             votes,
             rounds,
             last_proposed_round,
+            ..
         } = machine;
         let tc = rounds.last_tc.clone();
         let flags = [rounds.timed_out_this_round, rounds.secondary_timeout_flag].map(u8::from);
@@ -542,6 +839,67 @@ impl Harness {
     }
 }
 
+/// The columns the third trace adds.
+fn show_validators(machine: &ConsensusMachine) -> [String; 6] {
+    let ids = |set: &BTreeSet<Address>| -> String {
+        set.iter()
+            .map(|address| index(address).to_string())
+            .collect()
+    };
+    let names = |set: &BTreeSet<Address>| -> String {
+        join(
+            set.iter().map(|address| (address[0] as char).to_string()),
+            "",
+        )
+    };
+    let (votes, history) = (&machine.votes, &machine.validators);
+    let Rounds::Tree(stakes) = &history.stakes.rounds else {
+        panic!("the machine keeps its rows in a tree");
+    };
+    let stakes = stakes.iter().map(|(round, row)| {
+        let StakeMap::Tree(rows) = &row.stakes else {
+            panic!("stake rows in a tree");
+        };
+        let who: String = rows
+            .iter()
+            .map(|(address, stake)| {
+                format!("{}{}", if *stake == 100 { "^" } else { "" }, index(address))
+            })
+            .collect();
+        let active = ids(&row.validators);
+        if active == who.replace('^', "") {
+            format!("{round}:{who}")
+        } else {
+            format!("{round}:{who}/{active}")
+        }
+    });
+    [
+        machine
+            .last_heartbeat
+            .map_or("-".into(), |round| round.to_string()),
+        history.stakes.execution.to_string(),
+        machine
+            .last_execution_round
+            .map_or("-".into(), |round| round.to_string()),
+        join(stakes, ","),
+        join(
+            history
+                .jailed
+                .iter()
+                .map(|(round, who)| format!("{round}:{}", ids(who))),
+            ",",
+        ),
+        format!(
+            "{} {} {}",
+            names(&votes.allowed_broadcasters),
+            names(&votes.restricted_broadcasters),
+            votes
+                .broadcaster_fast_path
+                .map_or("-".into(), |word| word.to_string())
+        ),
+    ]
+}
+
 /// The target's ConsensusError tag of a refused event.
 fn tag(outcome: &EventOutcome<()>) -> Option<u8> {
     let stored = |result: &RegisterBlockResult| match result {
@@ -596,14 +954,43 @@ fn start(harness: &mut Harness) -> ConsensusMachine {
         votes,
         rounds,
         last_proposed_round: 0,
+        requests: RequestBook::new(),
+        last_sweep: None,
+        validators: ValidatorHistory::new(
+            BTreeMap::from([(0, stake_set("0123"))]),
+            BTreeMap::from([(0, BTreeSet::new())]),
+            0,
+        ),
+        last_heartbeat: None,
+        last_execution_round: None,
     }
 }
 
 #[test]
 fn target_event_trace_matches() {
-    let mut lines = TRACE.lines();
+    assert_eq!(replay(TRACE), 949);
+}
+
+#[test]
+fn target_sync_event_trace_matches() {
+    assert_eq!(replay(SYNC_TRACE), 1009);
+}
+
+#[test]
+fn target_validator_history_trace_matches() {
+    assert_eq!(replay(VALIDATOR_TRACE), 1567);
+}
+
+fn replay(trace_file: &str) -> usize {
+    let mut lines = trace_file.lines();
     let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
-    assert_eq!(header.len(), 24);
+    // The first trace names each call to the request book instead of running it.
+    let (sync, histories) = match header.len() {
+        24 => (false, false),
+        30 => (true, false),
+        width => (true, width == 36),
+    };
+    assert!(histories || header.len() < 36);
     let context = Context {
         pair: PAIR,
         quorum_fraction_bits: 0.6_f64.to_bits(),
@@ -618,22 +1005,39 @@ fn target_event_trace_matches() {
             trace = row[0];
             harness = Harness::new();
             machine = start(&mut harness);
+            if sync {
+                machine.votes.allowed_broadcasters = ['p', 'r'].map(broadcaster).into();
+            }
         }
+        harness.bodies.clear();
         let event = harness.event(row[2]);
         let before = machine.clone();
         machine.rounds.outbound.clear();
         let env = EventContext {
             context: &context,
-            stakes: &harness,
             primitives: &harness,
             proposers: &harness,
             now,
+            decode,
         };
         let clock = packed_from_unix_nanos(nanos(row[1]));
         let primary = matches!(event, ConsensusEvent::PrimaryTimer);
-        let report = machine.handle_event(clock, event, &env, vec![]);
-        let shown = harness.show_report(&report, &before, &machine, primary);
-        let shown = shown.into_iter().chain(harness.show_state(&machine));
+        let report = machine.handle_event(clock, event, &env);
+        let mut shown = harness.show_report(&report, &before, &machine, primary, sync);
+        let mut added = harness.show_sync(&report, &machine).into_iter();
+        if sync {
+            shown[2] = added.next().unwrap();
+        }
+        let shown = shown
+            .into_iter()
+            .chain(harness.show_state(&machine))
+            .chain(added)
+            .chain(
+                histories
+                    .then(|| show_validators(&machine))
+                    .into_iter()
+                    .flatten(),
+            );
         for ((name, want), got) in header[3..].iter().zip(&row[3..]).zip(shown) {
             // The target names a forged row's signer; a failed recovery cannot.
             let want = if *name == "checked" {
@@ -649,7 +1053,7 @@ fn target_event_trace_matches() {
         }
         events += 1;
     }
-    assert_eq!(events, 949);
+    events
 }
 
 fn hide_forged(checked: &str) -> String {

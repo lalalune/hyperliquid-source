@@ -1,0 +1,35 @@
+target: artifacts/node/115/hl-node
+target_size: 105896032
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+gas auction constructor rel[0x64e6b68]=0x3be5a00: 3 indirect callers (0x28d31c8 in 0x28cd7a0, 0x5392296 in 0x538cd30, 0x539d0b6 in 0x5397b50)
+OutcomeTracker.fs Exchange +0x248 movsd writers: 3 (0x28cd7a0 @ 0x28cebc0, 0x538cd30 @ 0x538e164, 0x5397b50 @ 0x5398f84)
+OutcomeTracker.fs struct +0x170 movsd writers: 3 deserializers (0x1866630 @ 0x18672da, 0x2fedf20 @ 0x2feebca, 0x483ae60 @ 0x483bc27)
+0x2a3b7e6 mov rcx, qword ptr [rax + 0x1a28] ; votes reads Exchange +0x1a28 governance map
+0x2a3b7f3 jno 0x2a3b95d ; votes branches between Ring and BTreeMap representation
+0x2b91f31 movsd xmm0, qword ptr [r14 + 0x248] ; OutcomeTracker::outcome_meta reads fs at Exchange +0x248
+0x2b91f52 movsd qword ptr [rbx + 0x48], xmm0 ; OutcomeTracker::outcome_meta stores fee_scale at OutcomeMeta +0x48
+0x2f16acf cmp r12, r15 ; outcomeMeta writer compares ordered fee_scale against +0.0 sentinel
+0x2f16ad2 je 0x2f16afd ; outcomeMeta writer omits feeScale when fee_scale is +0.0
+0x18667b4 xorpd xmm0, xmm0 ; OutcomeTracker deserializer defaults absent fs to +0.0
+0x18667b8 movsd qword ptr [rsp + 0x100], xmm0 ; OutcomeTracker deserializer stores default +0.0 fs
+0x2a56c75 mov esi, 0x45f0 ; spotPairDeployAuctionStatus selects Exchange +0x45f0
+0x2a56c7a cmp dword ptr [rax + rsi], 2 ; spotPairDeployAuctionStatus checks Option::None tag 2
+0x2a56c7e je 0x2a56dbe ; spotPairDeployAuctionStatus fast-returns None on tag 2
+0x2a56daf mov esi, 0x45b0 ; perpDeployAuctionStatus selects Exchange +0x45b0
+0x2a56db4 cmp dword ptr [rax + rsi], 2 ; perpDeployAuctionStatus checks Option::None tag 2
+0x2a56db8 jne 0x2a56c84 ; perpDeployAuctionStatus formats auction only when tag != 2
+0x2effc9c cmp dword ptr [r15], 2 ; deploy auction writer emits null on tag 2
+0x2a5baa5 cmp dword ptr [r13 + 0x4570], 2 ; spotDeployState checks register_token_gas_auction Option::None tag 2
+0x2a5bab4 je 0x2a5bb04 ; spotDeployState skips auction formatting when tag == 2
+0x2379e60 cmp byte ptr [rax + r14 - 1], 0 ; spotDeployState skips tokens without a deployer
+0x2379e9c jne 0x2379e20 ; spotDeployState skips tokens deployed by another address
+interpreted votes (empty_ring): 200 []
+interpreted votes (empty_btree): 200 []
+interpreted outcomeMeta (untouched_default_fs_zero): 200 {"outcomes":[],"questions":[],"deployers":[]}
+interpreted outcomeMeta (positive_control_fs_half): 200 {"outcomes":[],"questions":[],"deployers":[],"feeScale":"0.5"}
+interpreted perpDeployAuctionStatus (absent_none): 200 null
+interpreted spotPairDeployAuctionStatus (absent_none): 200 null
+interpreted spotDeployState (no_tokens_no_auction): 200 {"states":[],"gasAuction":null}
+interpreted spotDeployState (native_token_no_deployer): 200 {"states":[],"gasAuction":null}
+interpreted spotDeployState (other_deployer_token): 200 {"states":[],"gasAuction":null}
+negative controls: 5/5 single-byte #115 instruction mutations rejected (0x2eafbc6, 0x2f16ad2, 0x2a56db9, 0x2a56c7f, 0x2a5bab4)

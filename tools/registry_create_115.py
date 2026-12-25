@@ -414,13 +414,18 @@ class StatisticsImpl:
         self.shared_slot = None
 
 
+def _is_null_qword(value):
+    # 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb: test %reg,%reg; je.
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def delete_object(obj):
     """The translator tail (0x6076cfb) / creator (0x6071bec) disposal:
     when the object's vtable slot 1 (deleting destructor) is
     0x6071040, call dtor 0x6070ea0 then sized delete 0x70; else
     call the virtual deleting destructor. Either way the object
     is destroyed; the size is recorded for the fast path."""
-    if obj is None:
+    if _is_null_qword(obj):
         return
     if _field(obj, "vptr") == STATISTICS_IMPL_VPTR:
         obj.destroy()
@@ -474,7 +479,7 @@ class CountedPtr:
                 self.destroyed = True
 
     def dispose(self):
-        if _field(self, "obj") is not None \
+        if not _is_null_qword(_field(self, "obj")) \
                 and not _field(self, "disposed"):
             self.disposed = True
             delete_object(_field(self, "obj"))
@@ -584,7 +589,7 @@ class RegistryMap:
         hash-bucket walk (hash, length, memcmp)."""
         if self.element_count <= LINEAR_WALK_LIMIT:
             node = self.before_begin
-            while node is not None:
+            while not _is_null_qword(node):
                 if node["key_len"] == len(key) and node["key"] == key:
                     return node
                 node = node["next_list"]
@@ -592,7 +597,7 @@ class RegistryMap:
         h = hash_bytes(key)
         bucket = h % self.bucket_count
         node = self.buckets[bucket]
-        while node is not None:
+        while not _is_null_qword(node):
             if node["hash"] == h and node["key_len"] == len(key) \
                     and node["key"] == key:
                 return node

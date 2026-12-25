@@ -342,5 +342,22 @@ class TestExactSpecText(unittest.TestCase):
             create_provider_1_test([])
 
 
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x5ff30cd / 0x5ff68d4 / 0x5ff6b3d test 64-bit pointer qwords against 0.
+        for zero_ptr in (0, 1 << 64):
+            sp = SharedPtr(zero_ptr, zero_ptr)
+            self.assertTrue(sp.is_null())
+            cp = sp.copy()
+            self.assertEqual(cp.control, 0)
+            self.assertFalse(sp.release())
+            self.assertEqual(destroy_provider(zero_ptr), [])
+            p = init_provider(SharedPtr(zero_ptr, zero_ptr))
+            trace = destroy_provider(p)
+            self.assertNotIn(("release_cipher_shared_ptr", True), trace)
+            out = [zero_ptr]
+            installed = create_provider_1_test(out)
+            self.assertIs(out[0], installed)
+
+
 if __name__ == "__main__":
     unittest.main()

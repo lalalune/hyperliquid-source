@@ -7,6 +7,7 @@
 //! 0x800000000000000c (or the unused niche 0x8000000000000012); the others
 //! carry the niche word 0x800000000000000d + variant. Evidence:
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
+use crate::l1_vote_recheck::expired;
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
 use node115_staking::{ActiveValidatorStake, DelegationState, ValidatorLifecycleState};
@@ -204,12 +205,28 @@ pub const TRACKER_TIME_MAX: TrackerTime = TrackerTime {
 /// `TRACKER_EXPIRY_SECS`, or `TRACKER_TIME_MAX` when the sum is not a valid
 /// date. Leap-second times (nanos above 999,999,999) are not covered.
 pub fn tracker_expiry(time: TrackerTime) -> TrackerTime {
-    let days = time.days + TRACKER_EXPIRY_SECS / 86_400;
+    later(time, TRACKER_EXPIRY_SECS)
+}
+
+/// `time` plus whole days given in seconds, saturating at `TRACKER_TIME_MAX`.
+fn later(time: TrackerTime, secs: i64) -> TrackerTime {
+    let days = time.days + secs / 86_400;
     if days > TRACKER_TIME_MAX.days {
         TRACKER_TIME_MAX
     } else {
         TrackerTime { days, ..time }
     }
+}
+
+/// An undecided vote stays this long after its expiry (f64 at 0x459ac0).
+pub const TRACKER_PRUNE_SECS: i64 = 86_400;
+
+/// Whether the tracker drops `vote` at `now` (0x4550620 / 0x3877970): a
+/// finished one after its expiry, and another one from `TRACKER_PRUNE_SECS`
+/// after that. Evidence: research/work-items/RE-010-node115-l1-vote-block.
+pub fn prunable(vote: &TrackedVote, now: TrackerTime) -> bool {
+    expired(now, vote.expires)
+        && (vote.finished || !expired(later(vote.expires, TRACKER_PRUNE_SECS), now))
 }
 
 /// One tracked vote: the 0x80-byte value of the tracker map. Of the raw
@@ -628,6 +645,12 @@ impl<K: Ord> Default for VoteTracker<K> {
 }
 
 impl<K: Ord> VoteTracker<K> {
+    /// `validator_l1_vote_tracker_prune_expired` (0x3cea030), which the first
+    /// block of each period of the guard at +0x20 runs.
+    pub fn prune(&mut self, now: TrackerTime) {
+        self.tracked.retain(|_, vote| !prunable(vote, now));
+    }
+
     /// The whole tracker 0x3691520: `tracker_admission` with
     /// `entries_with_voter` (0x3691520..0x369189f), then `tracker_vote_live`
     /// (from 0x369189f). An admission error leaves the map unchanged.
@@ -707,24 +730,37 @@ pub fn vote_key(action: &ActionView<'_>) -> Result<Option<VoteKey>, DispatchErro
 
 /// Arm 21 after `check_entry`, through the tracker: the handler 0x2bef7b0
 /// records the vote under `voter(word, user, ..)` with the whole tracker.
-/// `Ok(Some(false))` is the reply tag 0x0a with byte 0 (nothing applied);
-/// `Ok(Some(true))` means the vote fired and the apply step 0x2913750 (not
-/// modelled) runs next; `Ok(None)` is an O vote, not recorded here.
+/// `Pending` is the reply tag 0x0a with byte 0 (nothing applied). `Fired`
+/// carries the vote for the apply step 0x2913750, which runs next (exchange
+/// `apply_l1_vote`). `Ok(None)` is an O vote, not recorded here.
 pub(crate) fn record_action(
     action: &ActionView<'_>,
     user: Address,
     context: &VoteContext,
-) -> Result<Option<bool>, DispatchError> {
+) -> Result<Option<Recorded>, DispatchError> {
     let Some(key) = vote_key(action)? else {
         return Ok(None);
     };
     let word = load(action.bytes, 8, 8)?;
     let voter = voter(word, user, &context.staking.validator_signers());
-    context
-        .tracker
-        .borrow_mut()
-        .vote(key, word, &voter, context.time, &context.staking)
-        .map(Some)
+    let fired = context.tracker.borrow_mut().vote(
+        key.clone(),
+        word,
+        &voter,
+        context.time,
+        &context.staking,
+    )?;
+    Ok(Some(if fired {
+        Recorded::Fired(key)
+    } else {
+        Recorded::Pending
+    }))
+}
+
+/// Result of `record_action`.
+pub(crate) enum Recorded {
+    Pending,
+    Fired(VoteKey),
 }
 
 /// A text field of a vote (Rust `String` in node #115; compared bytewise, then
@@ -760,6 +796,36 @@ pub enum VoteKey {
         treasury_evm_address: Address,
         evm_rebalance_contract: Address,
     },
+}
+
+impl VoteKey {
+    /// First word of the vote. `None` for O, which keeps its own.
+    pub fn word(&self) -> Option<u64> {
+        let index = match self {
+            Self::D(_) => 0,
+            Self::Q(..) => 1,
+            Self::C(..) => 2,
+            Self::P(..) => 3,
+            Self::G(..) => 4,
+            Self::E { .. } => 6,
+            Self::O(_) => return None,
+        };
+        Some(NICHE_BASE + index)
+    }
+
+    /// `check_entry` for a vote that is not read from the action bytes.
+    pub fn check_entry(&self) -> Result<(), DispatchError> {
+        let tag = match self {
+            Self::D(text) | Self::P(text, _) | Self::G(text, _) => match text.len() as u64 {
+                ..=TEXT_LIMIT => return Ok(()),
+                ..=LONG_TEXT_LIMIT => 0x155,
+                _ => 0x158,
+            },
+            Self::C(name, _) if !token_name_valid(name) => TOKEN_NAME_ERROR,
+            _ => return Ok(()),
+        };
+        Err(DispatchError::Rejected(tag))
+    }
 }
 
 /// `OutcomeArgs` (0x458b180): quote token at +0x60, then the four texts.

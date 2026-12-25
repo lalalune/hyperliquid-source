@@ -237,6 +237,14 @@ class ControlBlock:
                 f"object={_field(self, 'object')!r})")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5ff9e0f / 0x5ffa08e / 0x5ffa0f4 / 0x5ffa146 / 0x5ffa178 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
@@ -295,24 +303,24 @@ class SharedSlot:
         does. The old control block is returned for inspection.
         """
         old = _field(self, "control")
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous cipher.
             _check_control_counts(old)
         self.object = obj
         self.control = control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             _release_control(old)
         return old
 
     def release(self):
         """Empty the slot, releasing its control block."""
         old = _field(self, "control")
-        if old is not None:
+        if not _is_null_qword(old):
             _check_control_counts(old)
         self.object = None
         self.control = None
-        if old is not None:
+        if not _is_null_qword(old):
             _release_control(old)
         return old
 
@@ -410,7 +418,7 @@ def lookup(registry, name, type_name=TYPE_BLOCK_CIPHER):
     the out record is zeroed (None).
     """
     reg = registry
-    while reg is not None:
+    while not _is_null_qword(reg):
         for lib in reversed(_field(reg, "libraries")):
             candidates = lib.map_get(type_name)
             if not candidates:
@@ -458,18 +466,18 @@ def dispatch(registry, name, out_slot, invokers,
     # 0x5ffa0cd..0x5ffa0e2: manager op 3 runs on the null path as well,
     # which rejoins at 0x5ffa0af (from 0x5ffa3a2 and 0x5ffa3de).
     record.destroy()
-    if raw is None:
+    if _is_null_qword(raw):
         # 0x5ffa2f8/0x5ffa30a: a non-empty factory message is msg1
         # (0x5ffa3b0..0x5ffa3d9); otherwise msg1 is "Could not load <type>".
         message = message_slot[0] or "Could not load " + type_name
         # 0x5ffa173..0x5ffa180: an object left in the slot is destroyed
-        # through its vtable slot 1.
+        # through its vtable slot 1 unless null.
         leftover, raw_slot[0] = raw_slot[0], None
-        if hasattr(leftover, "destroy"):
+        if not _is_null_qword(leftover) and hasattr(leftover, "destroy"):
             leftover.destroy()
         return (Status(K_INVALID_ARGUMENT, status_message(message, name)),
                 out_slot)
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name
