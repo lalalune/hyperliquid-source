@@ -8,6 +8,7 @@ use node115_abci::abci_hash::{
     Blake3Hasher, CaptureSlot, ReductionNode, ReductionRow, blake3_hash, encode_reduction_node,
     signature_tracker::PackedDateTime,
 };
+use node115_abci::lt_hash::LtHashes;
 use node115_abci::state::{
     state_file::{StateFile, read_state_file},
     state_file_inputs::InputError,
@@ -17,8 +18,8 @@ use node115_abci::state::{
 const FILE: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
 
-const EXTENDED_EXCHANGE_SLOTS: [usize; 22] = [
-    1, 2, 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
+const EXTENDED_EXCHANGE_SLOTS: [usize; 23] = [
+    1, 2, 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 39, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
 const EXTENDED_LOCUS_CHILDREN: [usize; 10] = [1, 2, 3, 4, 7, 8, 10, 11, 12, 15];
 
@@ -354,10 +355,24 @@ fn empty_collections_emit_exact_node115_shapes() {
     const SCL_POP: &[u8] = include_bytes!(
         "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-populated-2.rmp"
     );
+    const V39_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-39.rmp"
+    );
+    const V39_ALT: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/alternate-39.rmp"
+    );
+    const HYPER_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-hyper-checkpoint/populated-31.rmp"
+    );
+    const HYPER_GENESIS: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-hyper-checkpoint/genesis-31.rmp"
+    );
     state.exchange.fields[1] = Some(PERP_POP);
     state.exchange.fields[2] = Some(SPOT_POP);
     state.exchange.fields[8] = Some(BRIDGE2_POP);
     state.exchange.fields[10] = Some(CSTAKING_POP);
+    state.exchange.fields[31] = Some(HYPER_POP);
+    state.exchange.fields[39] = Some(V39_POP);
     state.exchange.fields[58] = Some(&empty_emsc);
     state.locus.fields[1] = Some(CLS_POP);
     state.locus.fields[2] = Some(SCL_POP);
@@ -371,18 +386,37 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 55);
+    assert_eq!(out.slots.iter().flatten().count(), 56);
     assert!(out.slots[1].is_some());
     assert!(out.slots[2].is_some());
+    assert!(out.slots[31].is_none(), "slot 31 must stay absent without RocksDB LtHashes");
+    assert!(out.slots[39].is_some());
+    let mut lt_hashes = LtHashes::default();
+    lt_hashes.accounts_hash.n_elements = 7;
+    lt_hashes.accounts_hash.n_bytes = 256;
+    lt_hashes.accounts_hash.hash[0] = 0x42;
+    let out_evm = state
+        .root_inputs_extended_with_evm_lt_hashes(Some(&lt_hashes))
+        .unwrap();
+    assert_eq!(out_evm.slots.iter().flatten().count(), 57);
+    assert!(out_evm.slots[31].is_some());
     {
         let mut alt = state.clone();
         alt.exchange.fields[1] = Some(PERP_ALT);
         alt.exchange.fields[2] = Some(SPOT_VARIANTS);
-        let alt_out = alt.root_inputs_extended().unwrap();
+        alt.exchange.fields[31] = Some(HYPER_GENESIS);
+        alt.exchange.fields[39] = Some(V39_ALT);
+        let alt_out = alt
+            .root_inputs_extended_with_evm_lt_hashes(Some(&lt_hashes))
+            .unwrap();
         assert!(alt_out.slots[1].is_some());
         assert!(alt_out.slots[2].is_some());
-        assert_ne!(alt_out.slots[1], out.slots[1]);
-        assert_ne!(alt_out.slots[2], out.slots[2]);
+        assert!(alt_out.slots[31].is_some());
+        assert!(alt_out.slots[39].is_some());
+        assert_ne!(alt_out.slots[1], out_evm.slots[1]);
+        assert_ne!(alt_out.slots[2], out_evm.slots[2]);
+        assert_ne!(alt_out.slots[31], out_evm.slots[31]);
+        assert_ne!(alt_out.slots[39], out_evm.slots[39]);
     }
     assert_eq!(out.locus.iter().flatten().count(), 16);
     // All 16 Locus children are present, so Exchange slot 0 (`locus`) is assembled!
@@ -411,7 +445,7 @@ fn empty_collections_emit_exact_node115_shapes() {
     let mut state_alt = state.clone();
     state_alt.locus.fields[1] = Some(CLS_ALT);
     let out_alt = state_alt.root_inputs_extended().unwrap();
-    assert_eq!(out_alt.slots.iter().flatten().count(), 55);
+    assert_eq!(out_alt.slots.iter().flatten().count(), 56);
     assert_eq!(out_alt.locus.iter().flatten().count(), 16);
     assert_ne!(out_alt.locus[1], out.locus[1]);
     assert_ne!(out_alt.slots[0], out.slots[0]);
@@ -422,7 +456,7 @@ fn empty_collections_emit_exact_node115_shapes() {
         partial.locus.fields[omit] = None;
         let partial_out = partial.root_inputs_extended().unwrap();
         assert_eq!(partial_out.locus.iter().flatten().count(), 15);
-        assert_eq!(partial_out.slots.iter().flatten().count(), 54);
+        assert_eq!(partial_out.slots.iter().flatten().count(), 55);
         assert!(partial_out.slots[0].is_none());
     }
 
@@ -1060,6 +1094,7 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
         (9, "staking"),
         (10, "c_staking"),
         (18, "spot_twap_tracker"),
+        (39, "validator_l1_vote_tracker"),
         (48, "validator_l1_stream_tracker"),
         (53, "pt"),
         (56, "lhvt"),
@@ -1072,6 +1107,15 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
             s.root_inputs_extended(),
             Err(InputError::UnsupportedField(name)),
             "slot {slot} ({name}) must fail closed"
+        );
+    }
+    {
+        let mut s = base_state_without_extended();
+        s.exchange.fields[31] = Some(&bad_empty_map);
+        let lt = LtHashes::default();
+        assert_eq!(
+            s.root_inputs_extended_with_evm_lt_hashes(Some(&lt)),
+            Err(InputError::UnsupportedField("hyper_evm"))
         );
     }
 

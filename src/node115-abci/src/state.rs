@@ -27,6 +27,7 @@ pub mod state_file_inputs;
 mod state_file_inputs_books;
 mod state_file_inputs_exchange;
 mod state_file_inputs_locus;
+mod state_file_inputs_votes;
 pub mod state_gas_auctions;
 pub mod state_guards;
 pub mod state_maps;

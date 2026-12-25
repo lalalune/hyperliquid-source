@@ -20,18 +20,20 @@ use super::{
         },
         exchange_misc,
         fees::{BolePool, BucketLimits, FeeDate, FeeRates, FeeTracker},
+        hyper::HyperEvm,
         perp::PerpDexs,
         spot::Books,
         spot_clearing::SpotClearinghouse,
         stake::{CStaking, EpochState, Staking},
         timers::{NodeIp, PriorityTracker},
-        vote_trackers::{HashSignatureTracker, Quorum},
+        vote_trackers::{HashSignatureTracker, Quorum, ValidatorL1VoteTracker},
     },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
     state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Layout, StateFile},
     state_file_inputs_books::{project_perp_dexs, project_spot_books},
     state_file_inputs_exchange::{project_bridge2, project_c_staking},
     state_file_inputs_locus::{project_locus_cls, project_locus_scl},
+    state_file_inputs_votes::{project_hyper_evm, project_validator_l1_vote_tracker},
     state_gas_auctions::{EXCHANGE_GAS_AUCTIONS, GasAuction, read_gas_auctions},
     state_guards::{BucketGuard, EXCHANGE_BUCKET_GUARDS, EXCHANGE_ERR_DUR_GUARD, read_guards},
     state_maps::{
@@ -47,13 +49,16 @@ use super::{
     state_ust::{LOCUS_UST, Side, Ust},
     state_vaults::{VaultLockups, VaultRelationship, VaultStatus},
 };
-use crate::abci_hash::{
-    Blake3Hasher, CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode as Node, ReductionRow,
-    blake3_hash,
-    signature_tracker::{
-        HeightRecord, PackedDateTime, QuorumRecord, RecordState, SignatureSet,
-        SignatureTrackerRootInput, reduce_signature_tracker,
+use crate::{
+    abci_hash::{
+        Blake3Hasher, CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode as Node, ReductionRow,
+        blake3_hash,
+        signature_tracker::{
+            HeightRecord, PackedDateTime, QuorumRecord, RecordState, SignatureSet,
+            SignatureTrackerRootInput, reduce_signature_tracker,
+        },
     },
+    lt_hash::LtHashes,
 };
 use node115_checkpoint_clock_text::time_producer::DateTime;
 use std::collections::{BTreeMap, BTreeSet};
@@ -2035,17 +2040,33 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 23 additional
+    /// Extended projection covering the 32 base Exchange slots + 24 additional
     /// recovered Exchange slots (0 `locus` when all 16 Locus children are present,
     /// 1 `perp_dexs`, 2 `spot_books`, 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36,
-    /// 40, 48, 49, 52, 53, 56, 57, 58 => 55/59) and all 16/16 Locus children
-    /// (6 base + 10 extended: 1 `cls`, 2 `scl`, 3 `ftr`, 4 `ust`, 7 `uaR`,
-    /// 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc`).
+    /// 39 `validator_l1_vote_tracker`, 40, 48, 49, 52, 53, 56, 57, 58 => 56/59)
+    /// and all 16/16 Locus children (6 base + 10 extended: 1 `cls`, 2 `scl`,
+    /// 3 `ftr`, 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc`).
+    ///
+    /// Slot 31 (`hyper_evm`) requires paired RocksDB `evm_db` [`LtHashes`] because
+    /// the named MessagePack wire carries `NoEvmDb`; use
+    /// [`Self::root_inputs_extended_with_evm_lt_hashes`] to project slot 31 (57/59).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
     /// [`InputError::UnsupportedField`].
     pub fn root_inputs_extended(&self) -> Result<StateFileInputs, InputError> {
+        self.root_inputs_extended_with_evm_lt_hashes(None)
+    }
+
+    /// Extended projection that also projects Exchange slot 31 (`hyper_evm`,
+    /// reaching 57/59 Exchange slots & 16/16 Locus children) when both
+    /// `self.exchange.fields[31]` and the paired RocksDB `evm_db` [`LtHashes`]
+    /// are supplied. When `evm_lt_hashes` is `None`, slot 31 stays `None`
+    /// (never fabricating zero `LtHash` accumulators).
+    pub fn root_inputs_extended_with_evm_lt_hashes(
+        &self,
+        evm_lt_hashes: Option<&LtHashes>,
+    ) -> Result<StateFileInputs, InputError> {
         use InputError::UnsupportedField as unsupported;
         let mut out = self.root_inputs()?;
 
@@ -2134,6 +2155,17 @@ impl StateFile<'_> {
         }
         if let Some(map) = &trackers.reserve_accumulators {
             out.slots[36] = Some(CaptureSlot::Value(project_reserve_accumulators(map)));
+        }
+        if let (Some(bytes), Some(lt_hashes)) = (self.exchange.fields[31], evm_lt_hashes) {
+            let evm: HyperEvm = decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[31]))?;
+            out.slots[31] = Some(CaptureSlot::Value(project_hyper_evm(&evm, lt_hashes)));
+        }
+        if let Some(bytes) = self.exchange.fields[39] {
+            let tracker: ValidatorL1VoteTracker =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[39]))?;
+            let node = project_validator_l1_vote_tracker(&tracker)
+                .ok_or(unsupported(EXCHANGE_FIELDS[39]))?;
+            out.slots[39] = Some(CaptureSlot::Value(node));
         }
         if let Some(oh) = &trackers.oh {
             out.slots[52] = Some(CaptureSlot::Value(project_oh(oh)));
