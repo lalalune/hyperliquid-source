@@ -435,6 +435,12 @@ def decode(read, va):
         if two == 0xA3:
             reg, rm = modrm()
             return finish("btr", rm, ("r", reg), width)
+        if two == 0xB3:
+            reg, rm = modrm()
+            return finish("btrc", rm, ("r", reg), width)
+        if two == 0xBB:
+            reg, rm = modrm()
+            return finish("btc", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -442,10 +448,10 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsi", 6: "btrci", 7: "btci"}[reg & 7], rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -918,6 +924,16 @@ class Machine:
             self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
             self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+        elif op in ("btrc", "btc"):
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value & ~(1 << bit) if op == "btrc" else value ^ 1 << bit)
+        elif op in ("btsi", "btrci", "btci"):
+            bit = row.b[1] & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value | 1 << bit if op == "btsi" else value & ~(1 << bit) if op == "btrci" else value ^ 1 << bit)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
