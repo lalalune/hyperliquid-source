@@ -1,0 +1,687 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--offline",
+    "--locked",
+    "--release",
+    "-Ccodegen-units=2",
+    "-Ctarget-cpu=x86-64",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Csave-temps"
+  ],
+  "total_bytes": 5321,
+  "total_raw_equal_bytes": 4896,
+  "total_relocations": 107,
+  "deterministic_double_build": true,
+  "negative_controls": [
+    {
+      "name": "lru_tag_variants_5_to_4",
+      "target_id": "node115-i11389-w5-lru-capturing-put-24a5e80",
+      "min_non_reloc_diffs": 1,
+      "reason": "1 non-reloc byte diffs",
+      "rejected": true
+    },
+    {
+      "name": "indexmap_v64_size_32_to_40",
+      "target_id": "node115-i11389-w5-indexmap-or-default-v64-26f67f0",
+      "min_non_reloc_diffs": 1,
+      "reason": "symbol extent changed (no same-length match)",
+      "rejected": true
+    },
+    {
+      "name": "indexmap_v232_default_const_f6401a_to_f6401b",
+      "target_id": "node115-i11389-w5-indexmap-or-default-v232-26f6ff0",
+      "min_non_reloc_diffs": 2,
+      "reason": "2 non-reloc byte diffs",
+      "rejected": true
+    },
+    {
+      "name": "indexmap_vs2_extra_16_to_24",
+      "target_id": "node115-i11389-w5-indexmap-or-default-vs2-26f7480",
+      "min_non_reloc_diffs": 1,
+      "reason": "symbol extent changed (no same-length match)",
+      "rejected": true
+    },
+    {
+      "name": "indexmap_va162_l1_align_8_to_1",
+      "target_id": "node115-i11389-w5-indexmap-or-default-va162-26f6360",
+      "min_non_reloc_diffs": 1,
+      "reason": "1 non-reloc byte diffs",
+      "rejected": true
+    }
+  ],
+  "rust_unit_tests": [
+    "l_idx: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "l_idx: test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "b_lru: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "records": [
+    {
+      "id": "node115-i11389-w5-lru-capturing-put-24a5e80",
+      "label": "lru 0.16.3 LruCache<Addr, Val8, foldhash::fast::RandomState>::capturing_put (0x24a5e80, 796 B)",
+      "component": "foundation",
+      "dependency": "lru-0.16.3",
+      "source_kind": "published-crate rebuild",
+      "start": 38428288,
+      "end": 38429084,
+      "target_body_sha256": "08023b935c99763c549fbf0bc36d4beae769bad7d19e69d42b019bd84603f45f",
+      "source_body_sha256": "fe2e5021615ca081adac7b4d1ab800230bd7a25704e2511ff165afff30f5a50d",
+      "source_offset": 0,
+      "source_length": 796,
+      "raw_equal_bytes": 742,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN3lru25LruCache$LT$K$C$V$C$S$GT$13capturing_put17h5c2df728ba4d3af9E.llvm.3583859899604642345",
+      "relocations": [
+        {
+          "offset": 82,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 391,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 397,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 612,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 719,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 744,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 750,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 766,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 773,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 779,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 786,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 792,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w5-indexmap-or-default-va162-26f6360",
+      "label": "indexmap 2.7.1 Entry<[u8; 20], VA162>::or_default (0x26f6360, 1,168 B)",
+      "component": "foundation",
+      "dependency": "indexmap-2.7.1",
+      "source_kind": "published-crate rebuild",
+      "start": 40854368,
+      "end": 40855536,
+      "target_body_sha256": "d9f6618bb913046c62c545b4cdb8e8259333565a1f8e8afe17fc1812fbb18c19",
+      "source_body_sha256": "89678318d44e46d2fbf5867a13c87cc82a74f8754b020b7c3f1be37035428745",
+      "source_offset": 796,
+      "source_length": 1168,
+      "raw_equal_bytes": 1068,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h53f7a46bbde4506bE",
+      "relocations": [
+        {
+          "offset": 177,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 454,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 636,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 846,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 916,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 978,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1032,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1046,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1055,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1061,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1070,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1079,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1091,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1111,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1126,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1134,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1150,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1158,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1164,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w5-indexmap-or-default-v64-26f67f0",
+      "label": "indexmap 2.7.1 Entry<[u8; 20], V64>::or_default (0x26f67f0, 981 B)",
+      "component": "foundation",
+      "dependency": "indexmap-2.7.1",
+      "source_kind": "published-crate rebuild",
+      "start": 40855536,
+      "end": 40856517,
+      "target_body_sha256": "b3561f65a9ac34d6c83dfbcaf497b7166fba4d276d6e09dbda6e2f9ea8fd852c",
+      "source_body_sha256": "5564a7389c2ee8bdae9fe1ee42e50a4f2202dc7082a2323e838fedeba6f3a358",
+      "source_offset": 1964,
+      "source_length": 981,
+      "raw_equal_bytes": 893,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h519c5a960e9e48d2E",
+      "relocations": [
+        {
+          "offset": 120,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 402,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 612,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 777,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 783,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 829,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 892,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 898,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 905,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 911,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 918,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 924,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 931,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 937,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 944,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 953,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 977,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w5-indexmap-or-default-v232-26f6ff0",
+      "label": "indexmap 2.7.1 Entry<[u8; 20], V232>::or_default (0x26f6ff0, 1,158 B)",
+      "component": "foundation",
+      "dependency": "indexmap-2.7.1",
+      "source_kind": "published-crate rebuild",
+      "start": 40857584,
+      "end": 40858742,
+      "target_body_sha256": "ce9c16d74b20c5c68f1b3cbf0a525551ec9fb10e6caa8259d8630687879ce19b",
+      "source_body_sha256": "e6b3a0b458abd5461a22d5ab53879996f0664ce134496a1a4fd9c7143ead84dc",
+      "source_offset": 2945,
+      "source_length": 1158,
+      "raw_equal_bytes": 1066,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17hd8771a3bbb797fc4E",
+      "relocations": [
+        {
+          "offset": 200,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 503,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 657,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 866,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1049,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1056,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1062,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1075,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1082,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1088,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1095,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1101,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1108,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1117,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1124,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1130,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1146,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1154,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w5-indexmap-or-default-vs2-26f7480",
+      "label": "indexmap 2.7.1 Entry<[u8; 20], VS2>::or_default (0x26f7480, 1,218 B)",
+      "component": "foundation",
+      "dependency": "indexmap-2.7.1",
+      "source_kind": "published-crate rebuild",
+      "start": 40858752,
+      "end": 40859970,
+      "target_body_sha256": "bdc07db58170bbe01526bd9eb5199f8e9b5404984b96154c9b991d0e9174adb5",
+      "source_body_sha256": "f467bd9a6f710b6352654e50313d60fee87b01cfa567b834aca52d51fb802c9f",
+      "source_offset": 4103,
+      "source_length": 1218,
+      "raw_equal_bytes": 1127,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17he3712e485b0eafd6E",
+      "relocations": [
+        {
+          "offset": 155,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 413,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 634,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 967,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1029,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1099,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1108,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1114,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1123,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1141,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1161,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1176,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1184,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1200,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1208,
+          "width": 4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1214,
+          "width": 4,
+          "type": "R_X86_64_GOTPCREL"
+        }
+      ]
+    }
+  ]
+}

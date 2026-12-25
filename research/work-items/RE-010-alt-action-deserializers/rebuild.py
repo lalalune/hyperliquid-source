@@ -442,6 +442,12 @@ REVIEWED_OWNERS = {
     0x579e240: ('orderbook', 'Deserialize for Oid'),
     0x2690710: ('exchange', 'Deserialize for BoleOperation'),
     0x3c2a060: ('exchange', 'Deserialize for UserAbstraction'),
+    # RE-015-node115-chain-awsname-decoders
+    0x2674e40: ('constants', 'global_constants <Chain as Deserialize>::deserialize, serde_json StrRead (0x2674e40)'),
+    0x467fc30: ('constants', 'global_constants <Chain as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x467fc30)'),
+    0x467fec0: ('constants', 'global_constants <Chain as Deserialize>::deserialize::__Visitor::visit_enum, serde borrowed Content (0x467fec0)'),
+    0x57c23c0: ('constants', 'global_constants <Chain as Deserialize>::deserialize, serde_json StrRead (0x57c23c0)'),
+    0x57c2930: ('constants', 'global_constants <Chain as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x57c2930)'),
 }
 
 
