@@ -5332,56 +5332,102 @@
     },
     {
       "id": "alt-trading-json-1ea1a00",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe0e336c17ff5136 (0x1ea1a00) (node #115 instance: SubBuilder) [relabelled by RE-002-node115-data-objects: node has \"struct SubBuilder with 2 elements\"; \"struct BuilderShare with 2 elements\" of the labelled build is absent from the node]",
+      "label": "SubBuilder from JSON (0x1ea1a00)",
       "component": "orderbook",
       "target": "node115",
       "start": 32119296,
       "end": 32121494,
       "target_body_sha256": "3cf4df04f58a2ccaeec5f386e0bfbf9bb5f9f31410b5cc3abc865301487cac3c",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-right-names-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 62002,
+        "offset": 0,
         "length": 2198,
-        "body_sha256": "696c4f6bee94a7c7b395e2fe67276dfdba0f34c0b1052a23e9f05885e702778e"
+        "body_sha256": "3cf4df04f58a2ccaeec5f386e0bfbf9bb5f9f31410b5cc3abc865301487cac3c"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "rustc 1.95.0 harness with the type names of #115 and serde_json 1.0.152",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-right-names-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1ea1a00",
-        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe0e336c17ff5136 (0x1ea1a00) (node #115 instance: SubBuilder) [relabelled by RE-002-node115-data-objects: node has \"struct SubBuilder with 2 elements\"; \"struct BuilderShare with 2 elements\" of the labelled build is absent from the node]",
-        "component": "fees",
+        "label": "SubBuilder from JSON (0x1ea1a00)",
+        "component": "orderbook",
         "target": "node115",
         "start": 32119296,
         "end": 32121494,
         "target_body_sha256": "3cf4df04f58a2ccaeec5f386e0bfbf9bb5f9f31410b5cc3abc865301487cac3c",
         "source": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-right-names/bodies.bin",
           "encoding": "binary",
-          "offset": 150370,
+          "offset": 0,
           "length": 2198,
           "body_sha256": "85d30367630c6152361c1652a687558e8883f61078d0c2ee2054cf23b177b2c6"
         },
-        "source_kind": "sysroot and published-crate rebuild",
+        "source_kind": "rustc 1.95.0 harness with the type names of #115 and serde_json 1.0.152",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "evidence": "research/work-items/RE-004-i3913-fees-right-names/records.json",
+        "prior_candidate": {
+          "id": "alt-trading-json-1ea1a00",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe0e336c17ff5136 (0x1ea1a00) (node #115 instance: SubBuilder) [relabelled by RE-002-node115-data-objects: node has \"struct SubBuilder with 2 elements\"; \"struct BuilderShare with 2 elements\" of the labelled build is absent from the node]",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 32119296,
+          "end": 32121494,
+          "target_body_sha256": "3cf4df04f58a2ccaeec5f386e0bfbf9bb5f9f31410b5cc3abc865301487cac3c",
+          "source": {
+            "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 62002,
+            "length": 2198,
+            "body_sha256": "696c4f6bee94a7c7b395e2fe67276dfdba0f34c0b1052a23e9f05885e702778e"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "alt-trading-json-1ea1a00",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe0e336c17ff5136 (0x1ea1a00) (node #115 instance: SubBuilder) [relabelled by RE-002-node115-data-objects: node has \"struct SubBuilder with 2 elements\"; \"struct BuilderShare with 2 elements\" of the labelled build is absent from the node]",
+            "component": "fees",
+            "target": "node115",
+            "start": 32119296,
+            "end": 32121494,
+            "target_body_sha256": "3cf4df04f58a2ccaeec5f386e0bfbf9bb5f9f31410b5cc3abc865301487cac3c",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 150370,
+              "length": 2198,
+              "body_sha256": "85d30367630c6152361c1652a687558e8883f61078d0c2ee2054cf23b177b2c6"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                158,
+                "relocations"
+              ]
+            }
+          },
+          "relocations": {
+            "path": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+            "pointer": [
+              "records",
+              22,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "path": "research/work-items/RE-004-i3913-fees-right-names/records.json",
           "pointer": [
-            "windows",
-            158,
+            "records",
+            0,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          22,
-          "relocations"
-        ]
       }
     },
     {
