@@ -52,16 +52,18 @@ code. Status, decision and both sets agree after each. It reads the six arms, re
 each of 5 byte patches. The older [packet of global actions](../RE-010-node115-exchange-global-actions/README.md) still
 gives zero differences in 14,399 transitions.
 
-`home_node_disabled` starts five real processes: two that end, and three that go on past the second check. One of the
+`home_node_disabled` starts six real processes: three that end, one of them on IPv6 only, and three that go on past the
+second check. One of the
 three has the signer in the set instead of its validator. Unit tests cover the vote, the checkpoint and a node that is
 disabled while it runs.
 
 Still different:
 
 - #115 asks the network for its public address (`home_node_public_ip`, `0x26a1f70`). `hl-node` asks nobody. It takes the
-  address of `--loopback-listen`, or else that of `--http-bind`. Without an IPv4 address there is no check.
-- That `run-validator` gives the check a signer and `run-non-validator` does not is inferred from the wallet. The launch
-  reads a tag at `+0x9d0`, and its writer was not traced to the command line.
+  address of `--loopback-listen`, or else that of `--http-bind`. With only an IPv6 address it has no IP that a vote can name
+  (`0.0.0.0` stands in), and the validator is still checked. #115 panics at `node.rs:962` when it has no IP.
+- The tag at `+0x9d0` was traced later: `run-validator` gives the check a signer and `run-non-validator` does not
+  ([RE-012-i3927-validator-home-checks](../RE-012-i3927-validator-home-checks/README.md)).
 - The process tests start from a stored state. No test sends such a vote through a block, because one voter must be a
   listed address of the chain, and nobody here has its key.
 - The other choices of `VoteGlobalAction` that were not handled before still refuse the block.
@@ -75,8 +77,8 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --l
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-[offline.log](offline.log) has the output.
+[offline.log](offline.log) has the output at #19446, before the IPv6 case was added.
 
 ## Next
 
-Trace the byte at `+0x9d0` to the command line.
+How the #115 process ends after the 20 s of the supervisor.

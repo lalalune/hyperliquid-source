@@ -102,7 +102,6 @@ all eight predicates.
 
 This compares behaviour. It is no evidence of matching bytes for `0x44ad9e0`,
 `0x44af2f0` or `0x44a97b0`, which remain uncompared in the `identity` gate.
-`src/hl-node` refuses a block that moves money of a vault with positions or
-orders. Next question: which close order and balances does arm 44 leave when a
-vault with a position and resting orders cannot pay a withdrawal from free
-margin?
+Vaults with positions and orders are the subject of
+`RE-010-i3925-vaults-trading-whole-calls`. Next question: what does a withdrawal
+do with an isolated position, whose margin is not in the vault's balance?

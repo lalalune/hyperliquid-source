@@ -1,0 +1,16 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main 83abd07ac8
+$ python3 -B research/work-items/RE-005-i3907-block-size-emulation/verify.py
+OK: 2300 rows, 289 sized, 9248 counter-overflow runs over 13 values; outcomes {'ok': 289, 'OtherString': 48, 'UnexpectedEnd': 451, 'InvalidBytesLength': 254, 'LimitExceeded': 1247, 'noreturn': 11}; 16 of 16 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-block-size-emulation/rust_mutants.py
+de.rs: payload vector claims 40 bytes per element -> fails signed_block_row_matches_node115_decoder_and_size_pass
+de.rs: header read before the signature -> fails signed_block_row_matches_node115_decoder_and_size_pass
+block_rows.rs: payloads counted before the header -> fails signed_block_row_matches_node115_decoder_and_size_pass
+enc.rs: year 1 to 1970 is one day longer -> fails signed_block_row_matches_node115_decoder_and_size_pass
+killed 4 of 4 Rust mutants
+exit 0
+$ cargo test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --test block_size_emulation_115
+running 1 test
+test signed_block_row_matches_node115_decoder_and_size_pass ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+exit 0

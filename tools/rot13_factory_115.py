@@ -29,6 +29,10 @@ DEFAULT_BLOCK_SIZE = 32
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _qword(value):
     if type(value) is not int:
         raise ValueError("block_size must be an integer")
@@ -185,9 +189,10 @@ def create_cipher(spec: str, out_slot):
     # *out_slot (0x5ff72a9: mov 0x0(%rbp),%rbx) as the return value.
     old = out_slot[0]
     out_slot[0] = cipher
-    if old is not None:
-        destroy = getattr(old, "destroy", None)
-        if callable(destroy):
-            destroy()
-            return out_slot[0], old
+    if _is_null_qword(old):
+        return cipher, None
+    destroy = getattr(old, "destroy", None)
+    if callable(destroy):
+        destroy()
+        return out_slot[0], old
     return cipher, old

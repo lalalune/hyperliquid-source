@@ -13,7 +13,7 @@ line and column (library files must agree; for first-party files the record keep
 vtables by size and alignment. Thread-local fields are accepted only as the psABI relaxations that
 tools/byte_progress.py checks byte for byte.
 """
-import copy, glob, hashlib, json, os, re, struct, subprocess, sys
+import copy, glob, hashlib, json, os, re, shutil, struct, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -392,7 +392,9 @@ def rebuild(name, target_root=None):
     manifest = HERE / b.get('manifest', 'harness/Cargo.toml')
     t = Path(target_root or os.environ.get('HLM_TARGET', ROOT / 'work/hlm-target')) / HERE.name / name
     import tomllib
-    pkg = b.get('package') or tomllib.loads(manifest.read_text())['package']['name']
+    toml = tomllib.loads(manifest.read_text())
+    need(b.get('package') or 'package' in toml, 'the harness manifest is a workspace: name the final crate as "package" in the build entry of cases.json')
+    pkg = b.get('package') or toml['package']['name']
     stem = (b.get('target') or pkg).replace('-', '_')
     # Only the final crate keeps its temporary files, and this directory serves one build only, so every .rcgu.o in it is an object of the
     # final link.  The crate name cannot be relied on: rustc replaces a file name over 143 characters by a hash and the end of the name.
@@ -402,6 +404,8 @@ def rebuild(name, target_root=None):
         for x in files('*.rcgu.*', f'{stem}-*', f'{stem}.*'):
             if os.path.isfile(x):
                 os.remove(x)
+        for x in glob.glob(str(t / 'release/deps/rustc??????')):  # -Csave-temps keeps a copy of the static libraries in each
+            shutil.rmtree(x, ignore_errors=True)
     clean()
     env = dict(os.environ, CARGO_INCREMENTAL='0')
     if b.get('all_units'):  # the unit count of every crate; "units" sets it for the harness package alone
@@ -537,6 +541,16 @@ def pick(built, c):
     if len(hits) > 1:  # several compiled copies: the case is the one with the node's length
         want = int(c['bytes'])
         hits = {b: f for b, f in hits.items() if len(b) == want}
+    if len(hits) > 1:  # several instances of one generic have that length: the case is the one that equals the node
+        node = Node()
+
+        def fits(f):
+            try:
+                compare(node, c, f, loose=True)
+                return True
+            except SystemExit:
+                return False
+        hits = {b: f for b, f in hits.items() if fits(f)}
     need(len(hits) == 1, c['symbol'], len(hits), 'different bodies')
     return next(iter(hits.values()))
 
