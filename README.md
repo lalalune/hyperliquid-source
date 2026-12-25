@@ -79,22 +79,22 @@ masking linked addresses. Another 2.7 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **98%** | 485 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,914 of 5,933 | 9,245 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 387 of 388 | 498 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,552 of 6,611 | 5,008 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,561 of 6,613 | 5,011 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,011 of 1,031 | 1,184 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **91%** | 578 of 590 | 999 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,406 of 2,420 | 1,232 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **89%** | 726 of 729 | 1,278 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **87%** | 729 of 755 | 834 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 945 of 988 | 1,132 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **87%** | 730 of 756 | 834 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 946 of 989 | 1,132 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 605 of 635 | 1,228 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **85%** | 652 of 679 | 452 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **84%** | 190 of 195 | 303 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,678 of 1,753 | 2,676 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **81%** | 613 of 670 | 966 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,182 of 1,358 | 3,433 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **58%** | 767 of 804 | 644 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **50%** | 835 of 929 | 1,250 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **58%** | 768 of 804 | 644 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **50%** | 836 of 929 | 1,250 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
