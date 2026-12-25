@@ -289,6 +289,9 @@ def decode(image, va):
     elif two and op == 0x0fbc and rep:
         reg, rm, _ = modrm()
         kw.update(mn='tzcnt', a=('r', reg), b=rm)
+    elif two and op == 0x0fb8 and rep:
+        reg, rm, _ = modrm()
+        kw.update(mn='popcnt', a=('r', reg), b=rm)
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
     kw['length'] = i
@@ -583,6 +586,12 @@ class Machine:
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
                 self.pf = None  # PF is undefined after tzcnt
+                self.put(ins.a, r, size)
+            elif mn == 'popcnt':
+                v = self.get(ins.b, size)
+                r = bin(v).count('1')
+                self.flags(r, size, False, False)
+                self.pf = False  # popcnt clears CF/OF/SF/AF/PF; ZF marks a zero source
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
                 self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
