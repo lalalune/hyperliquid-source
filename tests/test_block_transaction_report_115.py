@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-008-i3926-block-transaction-report"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 sys.path.insert(0, str(HERE))
 import verify_groups as m
 import observe
@@ -119,7 +121,7 @@ class ReceivedBlockReport(unittest.TestCase):
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
         updated = "research/work-items/RE-008-i3926-transaction-lists/groups.json"
-        windows = [w for w in data["windows"] if w.get("evidence") in (path, updated)]
+        windows = [w for w in as_registered(data["windows"], HERE.name) if w.get("evidence") in (path, updated)]
         self.assertEqual([w["start"] for w in windows], [*m.NEW, m.WRITER])
         for w in windows:
             a, end = w["start"], w["end"]

@@ -216,7 +216,8 @@ def decode(body, start):
                          0x31: ('xor', False), 0x3b: ('cmp', True), 0x84: ('test', False)}
                 demand(op in pairs, f'unsupported opcode {op:02x} at {start + begin:#x}')
                 name, reverse = pairs[op]
-                rm, r, _, mod = modrm(8 if op == 0x84 else width, rex)
+                rm, r, group, mod = modrm(8 if op == 0x84 else width, rex)
+                demand(op != 0x84 or bool(rex) or group < 4, 'unsupported high-byte register')
                 demand(op != 0x8d or mod != 3, 'LEA requires memory operand')
                 operands = [r, rm] if reverse else [rm, r]
         row = {'va': start + begin, 'size': p - begin, 'hex': body[begin:p].hex(),

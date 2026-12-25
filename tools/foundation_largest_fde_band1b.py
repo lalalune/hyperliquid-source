@@ -424,10 +424,12 @@ def parse_fde(body, rec_start, body_start, sec_va, cie, cie_off):
                             applications=(0x00, 0x10, 0x20, 0x30))
             value, used = read_raw(aug_data, 0, lsda_encoding & 0x0F)
             assert used == aug_len, 'FDE augmentation data is not exactly the LSDA pointer'
-            if lsda_encoding & 0x70 == 0x10:
+            # A stored zero is the null pointer: it is never rebased and
+            # means the FDE has no LSDA.
+            if value != 0 and lsda_encoding & 0x70 == 0x10:
                 value += sec_va + body_start + pos
             assert 0 <= value <= _MASK64, 'LSDA pointer outside the address space'
-            lsda = value
+            lsda = value or None
     return {
         'start': start,
         'end': start + span,

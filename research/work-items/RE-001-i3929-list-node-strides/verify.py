@@ -18,6 +18,7 @@ import capstone
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import unchanged
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -191,15 +192,4 @@ for file, data in files.items():
     if emit:
         file.write_bytes(data)
     else:
-        live = file.read_bytes()
-        if file == shard:
-            # RE-001-i3906-foundation-relocations-wave4 may re-register a window; this packet's row is then its prior_candidate.
-            doc = json.loads(live)
-            for i, row in enumerate(doc["windows"]):
-                if "foundation-relocations-wave4" in row["evidence"]:
-                    prior = row["prior_candidate"]
-                    for field in ("id", "start", "end", "target", "target_body_sha256"):
-                        check(row[field] == prior[field], file)
-                    doc["windows"][i] = prior
-            live = encode(doc)
-        check(live == data, file)
+        check(unchanged(file, data), file)

@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-agent-expiry-partial"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 EXPECTED = dict(identical=152, instructions=160, other=0, rebuild_bytes=804, register_swap_only=8, target_bytes=804)
 
 
@@ -82,7 +84,7 @@ class AgentExpiryPartial115Tests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
         reg = load_registry(ROOT)
-        overlaps = [w for w in reg["windows"] if w.get("target") == "node115"
+        overlaps = [w for w in as_registered(reg["windows"], "RE-001-agent-expiry-3be8660") if w.get("target") == "node115"
                     and w["start"] < 0x3be8984 and w["end"] > 0x3be8660]
         self.assertEqual(len(overlaps), 1)
         row, = overlaps
@@ -95,7 +97,7 @@ class AgentExpiryPartial115Tests(unittest.TestCase):
         self.assertEqual(row["evidence"], prefix + "census.json")
         self.assertEqual(row["relocations"], dict(path=row["evidence"], pointer=["records", 0, "relocations"]))
         partial = verifier().digest((PACKET / "body.bin").read_bytes())
-        self.assertFalse([w for w in reg["windows"] if w.get("target") == "node115"
+        self.assertFalse([w for w in as_registered(reg["windows"], "RE-001-agent-expiry-3be8660") if w.get("target") == "node115"
                           and (w["source"]["body_sha256"] == partial
                                or PACKET.name in w["source"]["path"] + w["evidence"])])
 

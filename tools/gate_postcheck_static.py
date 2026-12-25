@@ -385,7 +385,7 @@ FINDINGS = [
 
 def read(va, data, size=None):
     for section in sections(data):
-        if section['type'] == 8:
+        if section['type'] == 8 or not (section['flags'] & 2):
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):

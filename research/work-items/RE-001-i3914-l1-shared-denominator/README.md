@@ -52,7 +52,7 @@ registered-claim-moved-out and leaves the first-party bounds.
 | owned-here-registered-elsewhere | 6 | 4,753 |
 | registered-claim-moved-out (not counted) | 27 | 14,417 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 38 | 27,071 |
-| registered-here-owned-elsewhere (not counted) | 48 | 40,690 |
+| registered-here-owned-elsewhere (not counted) | 49 | 41,353 |
 | registered-with-dependency-tag (not first-party credit) | 105 | 95,887 |
 
 First-party bounds: lower 516 functions (875,874 B: owner proved, or packet-proved);
@@ -68,10 +68,11 @@ only when the other user of the callee is. Since the last refresh three proved f
 sessions, and 0x3f0ed80 is registered here while the owner table calls it a foundation lead. The previous bounds were
 476 lower (839,437 B), 562 upper (910,850 B), 86 open (71,413 B).
 
-How this refresh was run: owners.tsv.gz was only a Git LFS pointer on the build box. build.py ran with the owner columns
-of the committed inventory.tsv, which came from the same table (the pointer oid equals owners_table_sha256), for its rows,
-and with a table rebuilt by owners.py for the rest; only the new row 0x3f0ed80 used the rebuilt one. Against the real file
-build.py has not been rerun.
+That refresh was first run with a rebuilt owner table, because owners.tsv.gz was only a Git LFS pointer on the build box.
+build.py has since been rerun against the real file (SHA-256 equal to owners_table_sha256) and gave the same inventory.tsv and
+summary.json byte for byte. A second run on main b2feeec38f adds one row, 0x430a340 (663 B, registered l1-shared by the
+bridge stake-test packet; the owner table has no rule for it), as registered-here-owned-elsewhere. The bounds do not change.
+All 10 proved-uncompared functions are still without a matched window there.
 
 Refresh of 2026-12-24 (l1-shared-lead): the residual-ownership seventh pass gives the agent sweep owner selection
 0x2a8ccc0 (1,653 B, the only lead-uncompared row; owner table rule inventory) to exchange: its caller is the exchange
