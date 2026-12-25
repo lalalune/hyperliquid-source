@@ -433,6 +433,8 @@ mod tests {
                 volumes: &Default::default(),
                 withdrawals: &Default::default(),
                 delegations: &Default::default(),
+                main: &Default::default(),
+                vaults: &Default::default(),
             };
             apply(
                 request,
