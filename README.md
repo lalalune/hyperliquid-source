@@ -79,9 +79,9 @@ masking linked addresses. Another 2.8 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **97%** | 434 of 437 | 482 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 370 of 371 | 416 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,857 of 4,878 | 5,634 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,570 of 6,638 | 5,125 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,572 of 6,640 | 5,129 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **92%** | 1,020 of 1,043 | 1,182 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,020 of 1,041 | 1,178 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **91%** | 585 of 597 | 1,009 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **89%** | 2,412 of 2,433 | 1,288 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **89%** | 736 of 740 | 1,285 KB |

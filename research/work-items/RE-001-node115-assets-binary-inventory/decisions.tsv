@@ -1,0 +1,31 @@
+starts	decision	needs	reason
+0x2f186b0	other:info-api	name:isDelisted name:maxLeverage	writer of the public answer about a perp asset (isDelisted, onlyIsolated), only used by the info server; the stored PerpAssetInfo has none of these names together
+0x2f18c00	other:info-api	name:isCanonical name:deployerTradingFeeShare	writer of the public answer about a spot token (isCanonical, deployerLabel), only used by the info server
+0x2f18e80	other:info-api	name:deployTime name:deployer	writer of the public answer about a token deployer, called by the row writer of the info server
+0x3c41550 0x2925130	other:dex-registry	run:	reader of GrowthMode; it stands in a run of assets, but the type table gives the type to dex-registry
+0x23ca650	other:action-wire	called-by:0x20599b0 named:SystemUsdClassTransferAction	ruling of 2026-12-25: field visitor of SystemUsdClassTransferAction, an action payload; its only caller is the decoder of that type
+0x23ca740	other:action-wire	called-by:0x209d8c0 named:SystemUsdClassTransferAction	ruling of 2026-12-25: field visitor of SystemUsdClassTransferAction, an action payload; its only caller is the decoder of that type
+0x288a2c0	other:action-wire	called-by:0x207e740 named:SystemSpotSendAction	ruling of 2026-12-25: field visitor of SystemSpotSendAction, an action payload; its only caller is the decoder of that type
+0x288a400	other:action-wire	called-by:0x211afb0 named:SystemSpotSendAction	ruling of 2026-12-25: field visitor of SystemSpotSendAction, an action payload; its only caller is the decoder of that type
+0x2890cd0	other:action-wire	called-by:0x202e560 named:DeployerSendToEvmForFrozenUserAction	ruling of 2026-12-25: field visitor of DeployerSendToEvmForFrozenUserAction, an action payload; its only caller is the decoder of that type
+0x2890de0	other:action-wire	called-by:0x2051690 named:DeployerSendToEvmForFrozenUserAction	ruling of 2026-12-25: field visitor of DeployerSendToEvmForFrozenUserAction, an action payload; its only caller is the decoder of that type
+0x299d8d0	other:action-wire	called-by:0x20d1090 named:CDepositAction2	ruling of 2026-12-25: field visitor of CDepositAction2, an action payload; its only caller is the decoder of that type
+0x299eff0	other:action-wire	called-by:0x2052080 named:AuthorizeAqav2RoleAction	ruling of 2026-12-25: field visitor of AuthorizeAqav2RoleAction, an action payload; its only caller is the decoder of that type
+0x299f0d0	other:action-wire	called-by:0x20dc5b0 named:AuthorizeAqav2RoleAction	ruling of 2026-12-25: field visitor of AuthorizeAqav2RoleAction, an action payload; its only caller is the decoder of that type
+0x44656e0	other:action-wire	called-by:0x3a71690 named:SystemUsdClassTransferAction	ruling of 2026-12-25: field visitor of SystemUsdClassTransferAction, an action payload; its only caller is the decoder of that type
+0x44657c0	other:action-wire	called-by:0x39b4b00 named:SystemUsdClassTransferAction	ruling of 2026-12-25: field visitor of SystemUsdClassTransferAction, an action payload; its only caller is the decoder of that type
+0x4467df0	other:action-wire	called-by:0x39d82d0 named:DeployerSendToEvmForFrozenUserAction	ruling of 2026-12-25: field visitor of DeployerSendToEvmForFrozenUserAction, an action payload; its only caller is the decoder of that type
+0x4467f00	other:action-wire	called-by:0x3a4d760 named:DeployerSendToEvmForFrozenUserAction	ruling of 2026-12-25: field visitor of DeployerSendToEvmForFrozenUserAction, an action payload; its only caller is the decoder of that type
+0x4695140	other:action-wire	called-by:0x3a6d690 named:SystemSpotSendAction	ruling of 2026-12-25: field visitor of SystemSpotSendAction, an action payload; its only caller is the decoder of that type
+0x4695280	other:action-wire	called-by:0x3a5b430 named:SystemSpotSendAction	ruling of 2026-12-25: field visitor of SystemSpotSendAction, an action payload; its only caller is the decoder of that type
+0x4696a10	other:action-wire	called-by:0x39e79c0 named:AuthorizeAqav2RoleAction	ruling of 2026-12-25: field visitor of AuthorizeAqav2RoleAction, an action payload; its only caller is the decoder of that type
+0x4696af0	other:action-wire	called-by:0x39ba360 named:AuthorizeAqav2RoleAction	ruling of 2026-12-25: field visitor of AuthorizeAqav2RoleAction, an action payload; its only caller is the decoder of that type
+0x50b9ee0	other:action-wire	called-by:0x56b0380 named:AuthorizeAqav2RoleAction	ruling of 2026-12-25: field visitor of AuthorizeAqav2RoleAction, an action payload; its only caller is the decoder of that type
+0x535ce00	other:action-wire	called-by:0x56c3120 named:SystemUsdClassTransferAction	ruling of 2026-12-25: field visitor of SystemUsdClassTransferAction, an action payload; its only caller is the decoder of that type
+0x535e610	other:action-wire	called-by:0x56d8c70 named:DeployerSendToEvmForFrozenUserAction	ruling of 2026-12-25: field visitor of DeployerSendToEvmForFrozenUserAction, an action payload; its only caller is the decoder of that type
+0x58d9720	other:action-wire	called-by:0x56b39c0 named:SystemSpotSendAction	ruling of 2026-12-25: field visitor of SystemSpotSendAction, an action payload; its only caller is the decoder of that type
+0x299d750 0x299d7f0 0x468bc30 0x468bce0 0x468bdb0 0x53541d0 0x5354280	other:action-wire	named:CDepositAction2	field visitor of the one field wei of CDepositAction2, an action payload; the same case as 0x299d8d0, for which the rulings of 2026-12-25 name action-wire
+0x2ba6750 0x2ba6860 0x4453740 0x4453850 0x58d7ec0	other:action-wire	named:DelayedAction	visitor of the variant toggleSpotDusting inside the readers of actions; variants of an action are action-wire
+0x287b3f0 0x287bf10 0x287ca20 0x287cd60 0x53565b0 0x53570d0	other:action-wire	named:DelayedAction	visitor of the sixteen variants of SpotDeployAction inside the readers of actions; variants of an action are action-wire
+0x2830320	undecided	name:tokenToState	serialize_field with the key tokenToState and a map of token rows; only the snapshot writer of the info server reaches it; the type with the field tokenToState decides it
+0x29296d0 0x3c46c50	assets	run: paths:assets	reader of an enum that only the readers of SpotMeta reach, in the runs of spot_meta.rs; the foundation inventory gives it to assets as well
