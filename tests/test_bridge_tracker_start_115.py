@@ -19,8 +19,16 @@ class BridgeTrackerStart115Tests(unittest.TestCase):
 
     def test_registry_rows(self):
         functions = json.loads((PACKET / "records.json").read_text())["functions"]
-        rows = {(w["start"], w["end"]) for w in load_registry(ROOT)["windows"]
-                if w["evidence"] == str((PACKET / "records.json").relative_to(ROOT))}
+        want_ev = str((PACKET / "records.json").relative_to(ROOT))
+        rows = set()
+        for w in load_registry(ROOT)["windows"]:
+            cur = w
+            while cur and cur.get("evidence") != want_ev:
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                rows.add((w["start"], w["end"]))
         self.assertEqual(rows, {(f["fde"]["start"], f["fde"]["end"]) for f in functions.values()})
 
 

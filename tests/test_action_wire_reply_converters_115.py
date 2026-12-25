@@ -67,7 +67,15 @@ class ReplyConverters(unittest.TestCase):
 
     def test_only_new_converters_registered(self):
         path = str(HERE.relative_to(ROOT))
-        rows = {va: w for va, w in self.reg.items() if w["evidence"] == path + "/comparison.json"}
+        rows = {}
+        for va, w in self.reg.items():
+            cur = w
+            while cur and cur.get("evidence") != path + "/comparison.json":
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                rows[va] = cur
         self.assertEqual(set(rows), set(c.prior.TWINS))
         body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
         self.assertEqual(body.hex(), self.rust["sources"]["describe"]["body"])

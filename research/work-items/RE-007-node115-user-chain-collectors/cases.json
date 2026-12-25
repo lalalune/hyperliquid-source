@@ -1,0 +1,43 @@
+{
+ "builds": {
+  "main-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "keys of the listed rows of a small-or-large map (two copies)",
+  "issues": "#3920, #3929",
+  "notes": "`0x22b2120` and `0x5aca0f0` (813 bytes each) are two copies of one collector: they walk an L1Map (a sorted ring while small, a B-tree when large),\nkeep the rows whose word at +0x48 of the value is not zero, and collect the `u64` keys into a `Vec`.\n\nObserved in the node: a ring row has 184 bytes (`lea rcx, [rax + 0xb8]`), so an 8-byte key and a 176-byte value; the ring paths test `[row + 0x50]`, the tree\npaths test `[value + 0x48]`; the first allocation holds four keys; the tree path calls `BTreeMap` `Iter::next` (`0x238aaf0`, `0x51380a0`). The code\ndiffers from the matched collector `0x3d71740` only in the row size, the offset and the direction of the test.\n\nInferred: the row is a stand-in of 22 words, and the test is written as `word != 0`; the real field can also be a length or an option. The map type is\nan independent model. The older packet RE-007-i3916-dex-registry-l1map-filter-keys had registered both ranges as unequal candidates.\n\nBuild device: 3 codegen units. The other collectors in the harness only take part in the partition into units; they are not matched here."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x22b2120",
+   "build": "main-u3",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB1z_6filter6FilterINtCs[0-9A-Za-z]+_29node115_user_chain_collectors4IteryAyj16_ENCNvB2I_6listed0ENCB3G_s_0EE9from_iterB2I_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "Vec<u64> of the keys of an L1Map<u64, 176-byte row> whose row word at +0x48 is not zero (0x22b2120)",
+   "bindings": {
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryAyj16_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x238aaf0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x5aca0f0",
+   "build": "main-u3",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB1z_6filter6FilterINtCs[0-9A-Za-z]+_29node115_user_chain_collectors4IteryAyj16_ENCNvB2I_6listed0ENCB3G_s_0EE9from_iterB2I_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "Vec<u64> of the keys of an L1Map<u64, 176-byte row> whose row word at +0x48 is not zero (0x5aca0f0)",
+   "bindings": {
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryAyj16_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x51380a0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  }
+ ]
+}
