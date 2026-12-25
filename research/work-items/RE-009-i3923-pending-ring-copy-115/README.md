@@ -58,7 +58,8 @@ is only a build-script helper.
 
 ## Limits
 
-* The collector 0x5b7a830 and the other opaque callees are bound to addresses, not compared here.
+* The opaque callees are bound to addresses, not compared here. The collector 0x5b7a830 is compared in
+  [RE-009-i3923-signer-remap-collectors-115](../RE-009-i3923-signer-remap-collectors-115/).
 * `Selection`, `Payload` and the field names are descriptive. The value of the 72-byte map rows is not interpreted.
 
 ## Reproduce
