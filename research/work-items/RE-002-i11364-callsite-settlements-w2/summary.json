@@ -1,0 +1,65 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "settled_count": 3,
+  "settled_code_bytes": 6494,
+  "settled_fde_bytes": 216,
+  "settled_lsda_bytes": 217,
+  "windows": [
+    {
+      "start": "0x18de720",
+      "code_bytes": 6235,
+      "verdict": "equal",
+      "record": "893a8e0df4144889",
+      "fde_bytes": 84,
+      "lsda_bytes": 189,
+      "reloc_fields": 87,
+      "non_reloc_equal_bytes": 5887,
+      "source": "RE-002-node115-deps-wave-alloy-serde@all64 (any_num may-unwind)",
+      "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h79a568c5c98e6d24E"
+    },
+    {
+      "start": "0x3f303b0",
+      "code_bytes": 127,
+      "verdict": "equal",
+      "record": "88aa096df1e62af5",
+      "fde_bytes": 60,
+      "lsda_bytes": 16,
+      "reloc_fields": 6,
+      "non_reloc_equal_bytes": 103,
+      "source": "RE-002-node115-serde-family-b second+content@16 (Annotation UnwZst)",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultTNtNtCsd3tdOYEBg21_8family_b4exch4PerpNtB15_10AnnotationENtNtCsktXKQy1Td68_10serde_json5error5ErrorEEB17_"
+    },
+    {
+      "start": "0x5a4e770",
+      "code_bytes": 132,
+      "verdict": "equal",
+      "record": "9961f09b43719124",
+      "fde_bytes": 72,
+      "lsda_bytes": 12,
+      "reloc_fields": 6,
+      "non_reloc_equal_bytes": 108,
+      "source": "box376_or_arc (zero-dep jem_abi + mylib cgu=1)",
+      "symbol": "_ZN4core3ptr39drop_in_place$LT$mylib..Box376OrArc$GT$17hcd7ba652928b7930E"
+    }
+  ],
+  "remaining_open_diagnostics": [
+    {
+      "start": "0x5a4c620",
+      "code_bytes": 188,
+      "status": "open",
+      "note": "EnumBoxArcVec (Class 2): same-CGU Arc::drop_slow nounwind removes the extra row, but separating <Vec<Elem432> as Drop>::drop without reloading vec.buf.cap (%r14) remains open (199 B in cgu=2 vs 188 B in #115)."
+    },
+    {
+      "start": "0x38907e0",
+      "code_bytes": 394,
+      "status": "open",
+      "note": "BTreeMap<Time, Vec<Withdrawal>>::from_iter (dex batch-9): import-instr-limit 72..85 preserves 394 B code match with call-site-ranges (pad 371 on 0x436df40 insertion_sort_shift_left); import-instr-limit >= 90 changes inlining so 394 B no longer appears."
+    },
+    {
+      "start": "0x1542210",
+      "code_bytes": 275,
+      "status": "open",
+      "note": "BTreeMap<String, V72>::drop (Class 3): both compiler-generated 6-variant enum V72Enum and Drop struct D72 match all 275 B code outside relocs with identical landing pads, but place invoke begin label at +0xbb instead of #115's +0xd1."
+    }
+  ]
+}

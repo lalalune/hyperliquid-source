@@ -1,0 +1,7 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild_verified: 3/3 settled call-site windows (0x18de720, 0x3f303b0, 0x5a4e770) -> equal
+  0x18de720  code=6235 B  non_reloc_eq=5887/5887  relocs=87  fde=84 B  lsda=189 B  verdict=equal  record=893a8e0df4144889  source=RE-002-node115-deps-wave-alloy-serde@all64 (any_num may-unwind)
+  0x3f303b0  code=127 B  non_reloc_eq=103/103  relocs=6  fde=60 B  lsda=16 B  verdict=equal  record=88aa096df1e62af5  source=RE-002-node115-serde-family-b second+content@16 (Annotation UnwZst)
+  0x5a4e770  code=132 B  non_reloc_eq=108/108  relocs=6  fde=72 B  lsda=12 B  verdict=equal  record=9961f09b43719124  source=box376_or_arc (zero-dep jem_abi + mylib cgu=1)
+self-test: 6/6 negative controls rejected as expected
+OK: verified 3 settled call-site windows (all equal to #115 a6e2897cd051213d)
