@@ -216,6 +216,12 @@ class Emu:
         else:
             self.wn(op[1], val, size)
 
+    def addflags(self, a, b, size):
+        mask = (1 << (8 * size)) - 1
+        total = (a & mask) + (b & mask)
+        self.cf = total > mask
+        self.zf = (total & mask) == 0
+
     def cmpflags(self, a, b, size):
         mask = (1 << (8 * size)) - 1
         a &= mask
@@ -282,6 +288,7 @@ class Emu:
             sub = reg & 7
             a = self.get(op, W)
             if sub == 0:
+                self.addflags(a, imm, W)
                 self.put(op, a + imm, W)
             elif sub == 5:
                 self.cmpflags(a, imm, W)
@@ -297,9 +304,13 @@ class Emu:
             elif b == 0x8b:
                 self.put(('r', reg), self.get(op, W), W)
             elif b == 0x8d:
+                if op[0] != 'm':
+                    raise EmuError('lea register operand')
                 self.put(('r', reg), op[1], W)
             elif b == 0x01:
-                self.put(op, self.get(op, W) + self.get(('r', reg), W), W)
+                a = self.get(op, W)
+                self.addflags(a, self.get(('r', reg), W), W)
+                self.put(op, a + self.get(('r', reg), W), W)
             elif b == 0x63:
                 v = self.get(op, 4)
                 if rex & 8:
@@ -308,6 +319,9 @@ class Emu:
                     # MOVSXD r32, r/m32 without REX.W zero-extends into bits 32..63.
                     self.put(('r', reg), v, 4)
             else:
+                if not rex and (reg in (4, 5, 6, 7) or
+                                (op[0] == 'r' and op[1] in (4, 5, 6, 7))):
+                    raise EmuError('high-byte register not modelled')
                 self.zf = (self.get(op, 1) & self.get(('r', reg), 1)) == 0
                 self.cf = False
         elif b == 0x3d or b == 0x2d:
@@ -330,6 +344,8 @@ class Emu:
             p += 1
             if b2 == 0xb6:
                 p, reg, op = self.modrm(p, rex)
+                if not rex and op[0] == 'r' and op[1] in (4, 5, 6, 7):
+                    raise EmuError('high-byte register not modelled')
                 self.put(('r', reg), self.get(op, 1), 4)
             elif b2 == 0x43:
                 p, reg, op = self.modrm(p, rex)
@@ -337,11 +353,21 @@ class Emu:
                 self.put(('r', reg), v, W)
             elif b2 == 0xa3:
                 p, reg, op = self.modrm(p, rex)
-                self.cf = bool((self.get(op, W) >> (self.get(('r', reg), W) % (8 * W))) & 1)
+                off = self.get(('r', reg), W)
+                if op[0] == 'm':
+                    # Memory BT addresses a bit string: the offset is not
+                    # masked to the operand width, it selects a byte too.
+                    if off >> (8 * W - 1):
+                        off -= 1 << (8 * W)
+                    self.cf = bool((self.rn(op[1] + off // 8, 1) >> (off % 8)) & 1)
+                else:
+                    self.cf = bool((self.get(op, W) >> (off % (8 * W))) & 1)
             elif b2 in (0x28, 0x29):
                 p, reg, op = self.modrm(p, rex)
                 if op[0] != 'm':
                     raise EmuError('movaps reg-reg')
+                if op[1] % 16:
+                    raise EmuError('movaps unaligned')
                 xmm = self.xmm.setdefault(reg, 0) if hasattr(self, 'xmm') else None
                 if not hasattr(self, 'xmm'):
                     self.xmm = {}
