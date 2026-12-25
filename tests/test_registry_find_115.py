@@ -811,7 +811,42 @@ def main():
     test_find_entry()
     test_fallback()
     test_respelled_link_and_slot_unread()
+    test_zero_pointer_qwords()
     print("ALL %d CHECKS PASSED" % PASSED)
+
+
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        vz = m.Value(0, 0, "n", 0, 0, 0, 0, z)
+        vzc = vz.copy()
+        check("Value.copy zero shared %r" % (z,), vzc.shared, None)
+        vz.destroy()
+        tn = m.TableNode("k", m.NodeObj(), kind=0, state=0, flags=0)
+        out_v = ["keep"]
+        check("matcher zero prefix %r" % (z,),
+              m.matcher(tn, vzc, "k", z, out_v).is_ok() and out_v[0] == "keep", True)
+        no15 = m.NameObject(slot_0x60="v")
+        no15.link = z
+        tn15 = m.TableNode("k", m.NodeObj(name_object=no15), kind=0x15, flags=0x200)
+        out15 = ["keep"]
+        check("matcher kind 0x15 zero link %r" % (z,),
+              m.matcher(tn15, vzc, "k", "p", out15).is_ok() and out15[0] == "keep", True)
+        no16 = m.NameObject(slot_0x60="v")
+        no16.link = z
+        tn16 = m.TableNode("k", m.NodeObj(name_object=no16), kind=0x16, flags=0x200)
+        out16 = ["keep"]
+        m.matcher(tn16, vzc, "k", "p", out16, default_name="DEF")
+        check("matcher kind 0x16 zero link %r" % (z,), out16[0], "DEF")
+        om = m.OptionsMap()
+        st_fe, res_fe = m.find_entry(vzc, z, "abc", [""], om)
+        check("find_entry zero delegate %r" % (z,), (st_fe.is_ok(), res_fe), (True, "abc"))
+        check("fallback zero delegate %r c_has_0x18=True" % (z,),
+              m.fallback(None, z, True).code, m.INVALID_ARGUMENT)
+        check("delegate_impl zero obj %r" % (z,), m.delegate_impl(z).is_ok(), True)
+        d_slot = m.Delegate()
+        d_slot.slot_0x48 = z
+        check("delegate_impl zero slot_0x48 %r" % (z,), m.delegate_impl(d_slot).is_ok(), True)
+    check("bool False is not null qword", m._is_null_qword(False), False)
 
 
 if __name__ == "__main__":
