@@ -83,6 +83,13 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _is_null_qword(value):
+    """Null test for a pointer-vector slot qword: phase 4 skips on
+    `test %rbp,%rbp` / `je` at 0x5d50f8c/0x5d50f8f for any zero qword.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact_name(name, label):
     if type(name) is not str or not name:
         raise DestructorError("%s name must be a non-empty string" % label)
@@ -181,7 +188,8 @@ class CompositeObject:
     first- and second-chunk element lists; ``elem_first_count``
     is the +0x68 count (phase 1 bound addend, drained by
     phase 2). ``ptr_first`` / ``ptr_second`` are the pointer
-    vector's chunk lists of tokens (or None for null slots);
+    vector's chunk lists of tokens (or None/zero qword for
+    null slots);
     ``ptr_first_count`` is the +0x00 qword (phase 4 bound
     addend, zeroed at the end).
     """
@@ -206,8 +214,8 @@ class CompositeObject:
         self.elem_first_count = elem_first_count
         self.ptr_first_count = ptr_first_count
         for token in self.ptr_first + self.ptr_second:
-            if token is not None and (type(token) is not str
-                                      or not token):
+            if not _is_null_qword(token) and (type(token) is not str
+                                              or not token):
                 raise DestructorError(
                     "pointer token must be a string or None")
         for element in self.elem_first + self.elem_second:
@@ -308,14 +316,14 @@ def destroy_composite(obj):
                            (_qword("capacity", capacity) + 1) & MASK64))
     phase4 = []
     for pointer in ptr_walk:
-        if pointer is not None and (type(pointer) is not str
-                                    or not pointer):
+        if _is_null_qword(pointer):
+            continue
+        if type(pointer) is not str or not pointer:
             raise DestructorError(
                 "pointer token must be a string or None")
-        if pointer is not None:
-            phase4.append(("destroy", pointer))
-            phase4.append(("delete_pointer", pointer,
-                           POINTER_DELETE_SIZE))
+        phase4.append(("destroy", pointer))
+        phase4.append(("delete_pointer", pointer,
+                       POINTER_DELETE_SIZE))
     return (calls + phase2 + [("reset_elem_count", 0)]
             + phase3 + [("reset_elem_end",)]
             + phase4 + [("clear_ptr_count", 0), ("reset_ptr_end",)])
