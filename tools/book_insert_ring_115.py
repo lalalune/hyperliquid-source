@@ -1060,6 +1060,13 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
+        elif op == "bsr":
+            # BSR defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, as in the sibling tools.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
