@@ -170,3 +170,67 @@ fn relocation_requires_full_append_and_sufficient_space() {
         assert_eq!((h, level, total), before);
     }
 }
+
+/// Full journal and full append-only slab, with both allocations supplied.
+/// The journal observes the pre-splice neighbors. A rejected input can
+/// modify slab scratch but leaves the live state and journal unchanged.
+pub fn insert_both_relocated(
+    book: crate::journal::Book,
+    journal: &[u8],
+    new_journal: &mut [u8],
+    old: &[Slot],
+    replacement: &mut [Slot],
+    header: &mut SlabHeader,
+    level: &mut Level,
+    order: Slot,
+    carry: (u64, u64),
+    context: u64,
+    total: &mut u64,
+) -> Option<(u64, crate::journal::JournalAppend)> {
+    let (mut h, mut l, mut t) = (*header, *level, *total);
+    let (index, event) = insert_relocated(
+        old,
+        replacement,
+        &mut h,
+        &mut l,
+        order,
+        carry,
+        context,
+        &mut t,
+    )?;
+    let appended = event.relocate_journal(book, journal, new_journal)?;
+    (*header, *level, *total) = (h, l, t);
+    Some((index, appended))
+}
+
+#[test]
+fn short_journal_does_not_commit_slab() {
+    let mut h = SlabHeader {
+        capacity: 0,
+        length: 0,
+        counter: 0,
+        head: 0,
+    };
+    let mut l = [0; 128];
+    let mut t = 1;
+    let before = (h, l, t);
+    let mut journal = [9; 4 * 696 - 1];
+    assert_eq!(
+        insert_both_relocated(
+            crate::journal::Book::A,
+            &[],
+            &mut journal,
+            &[],
+            &mut [[0; 272]; 4],
+            &mut h,
+            &mut l,
+            [1; 272],
+            (0, 0),
+            7,
+            &mut t
+        ),
+        None
+    );
+    assert_eq!((h, l, t), before);
+    assert!(journal.iter().all(|&b| b == 9));
+}

@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-node115-abci-call-target-closure"
 CURRENT = PACKET / "current"
+PREVIOUS = PACKET / "inventory-d2e7fc80"
 INVENTORY = PACKET.parent / "RE-009-node115-abci-function-inventory/inventory.tsv"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 COLS = ("target_va", "size", "counted_callers", "inventory_set", "how")
@@ -35,6 +36,7 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         cls.out = Path(cls.tmp.name)
         cls.rows = read_targets(cls.out)
         cls.committed = read_targets(CURRENT)
+        cls.previous = read_targets(PREVIOUS)
         cls.original = read_targets(PACKET)
 
     @classmethod
@@ -64,13 +66,13 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         self.assertEqual(hashlib.sha256(image).hexdigest(), TARGET)
         text, = (s for s in sections(image) if s["name"] == ".text")
-        required = {int(r["target_va"], 16) for r in self.original + self.committed if r["window_id"]}
+        required = {int(r["target_va"], 16) for r in self.original + self.previous + self.committed if r["window_id"]}
         owners = {}
         for w in load_registry(ROOT)["windows"]:
             if w["target"] == "node115" and w["start"] in required:
                 self.assertNotIn(w["start"], owners)
                 owners[w["start"]] = w
-        for snapshot in (self.original, self.committed):
+        for snapshot in (self.original, self.previous, self.committed):
             for r in snapshot:
                 if not r["window_id"]:
                     continue
@@ -91,7 +93,11 @@ class AbciCallTargetClosureTests(unittest.TestCase):
 
     def test_committed_summary_matches_committed_table(self):
         self.assertEqual(len(self.original), 2096)
-        for folder, table in ((PACKET, self.original), (CURRENT, self.committed)):
+        self.assertEqual(len(self.previous), 2190)
+        historic = json.loads((PREVIOUS / "summary.json").read_text())
+        self.assertEqual(historic["counted_functions"], 2423)
+        self.assertEqual(historic["inventory_sha256"], "d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02")
+        for folder, table in ((PACKET, self.original), (PREVIOUS, self.previous), (CURRENT, self.committed)):
             s = json.loads((folder / "summary.json").read_text())
             self.assertEqual(s["target_sha256"], TARGET)
             self.assertEqual(s["distinct_targets"], len(table))

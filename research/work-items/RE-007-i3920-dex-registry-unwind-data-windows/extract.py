@@ -39,7 +39,7 @@ TRIPLE = "x86_64-unknown-linux-gnu"
 OWN_SHARD = "research/data-windows/dex-registry-unwind-eh-frame.json"
 LIMIT70 = "-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=70"
 PLAIN = "-C save-temps -C symbol-mangling-version=v0"
-SH = []
+SH = [("RE-007-node115-container-drops", "objects/*.rcgu.o")]
 CARGO = [("RE-007-node115-dex-registry-identity-batch-9", ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"],
           dict(RUSTFLAGS=LIMIT70), "release/deps/*.rcgu.o"),
          ("RE-007-node115-dex-registry-identity-batch-10", ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"],
@@ -53,9 +53,23 @@ SFB_ENV = dict(CARGO_INCREMENTAL="0", CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16",
 CARGO += [("RE-002-node115-serde-family-b@" + f, ["cargo", "+1.95.0", "build", "-q", "--release", "--offline", "--locked",
            "--target", TRIPLE, "--features", f.replace("+", ",")], SFB_ENV, TRIPLE + "/release/deps/*.rcgu.o")
           for f in ("rmp+content", "json+content", "second+content")]
+CARGO += [("RE-004-i3908-p02g-order-core-pretty", ["cargo", "+1.95.0", "build", "--quiet", "--release", "--target", TRIPLE,
+           "--offline", "--locked"], dict(RUSTFLAGS="-C save-temps"), TRIPLE + "/release/deps/*.o")]
+ENGINE = ["RE-012-node115-state-encoders"]
 B4 = ["RE-007-node115-dex-registry-identity-batch-4", "RE-007-node115-dex-registry-identity-batch-7",
       "RE-007-node115-dex-registry-identity-batch-8"]
-BUILDS = [c[0] for c in CARGO] + [p for p, _ in SH] + B4
+BUILDS = [c[0] for c in CARGO] + [p for p, _ in SH] + B4 + ENGINE
+
+
+def engine_build(packet, out):
+    """Every configuration of an RE-012 engine packet (ENGINE), compiled by that engine into out/c."""
+    spec = importlib.util.spec_from_file_location("dexreg_engine", WI / packet / "engine.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not out.exists():
+        out.mkdir(parents=True)
+        mod.build(WI / packet, out / "c", json.loads((WI / packet / "packet.json").read_text()))
+    return sorted(p for p in out.glob("c/*/release/deps/*.rcgu.o") if ".rcgu.o.rcgu" not in p.name)
 
 
 def b4_build(packet, out):
@@ -129,6 +143,8 @@ def build(packet, out):
             return sorted(out.glob(pattern))
     if packet in B4:
         return b4_build(packet, out)
+    if packet in ENGINE:
+        return engine_build(packet, out)
     raise SystemExit("unknown build " + packet)
 
 

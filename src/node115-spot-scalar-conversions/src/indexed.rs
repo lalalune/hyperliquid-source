@@ -576,6 +576,16 @@ impl Tag200Status {
     }
 }
 
+// Both BBO arguments at 0x41c9e57 use the same nested default
+// format (0x44dbe80), with a reference to a single double.
+struct BboQuote<'a>(&'a f64);
+
+impl std::fmt::Display for BboQuote<'_> {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(out, "{}", *self.0)
+    }
+}
+
 impl std::fmt::Display for Tag200Status {
     fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let [word, first, second] = self.0;
@@ -588,8 +598,8 @@ impl std::fmt::Display for Tag200Status {
                 return write!(
                     out,
                     "Post only order would have immediately matched, bbo was {}@{}.",
-                    f64::from_bits(first),
-                    f64::from_bits(second)
+                    BboQuote(&f64::from_bits(first)),
+                    BboQuote(&f64::from_bits(second))
                 );
             }
             7 => "Post only order would have immediately matched.",

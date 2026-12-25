@@ -1,0 +1,174 @@
+Linux x86-64. Offline Cargo runs on a common integration checkout.
+Original log SHA256 7e860dd0f5320480b3295e7fdf4d415246f035cebc3fe2e796b02d28666aa6d5
+Excerpt includes the checkout, compiler, artifact, changed modules, selected test names and all test totals.
+Build chatter, dependency warnings, absolute paths and unrelated test names omitted.
+
+3ec973d625a1aced38545d4d46000651ed099323
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c2de0d45388ff463759401a6d0bb29d564b5f315168e57a0fbdc1eb350c1be66  src/hl-node/src/engine/deployment_tests.rs
+c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e  src/hl-node/src/perp_deploy.rs
+23091d63417d420e91047ac34aaf6ab068ac53b89b339b8adfb6d0ae20de7776  src/hl-node/src/perp_deploy/checkpoint.rs
+a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d  src/hl-node/src/spot_deployment.rs
+643000d3535e95bf432329c5947aa6152815bc6e7fab05934fada7705c6c658b  src/hl-node/src/spot_token_deployment.rs
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib
+Running unittests src/lib.rs
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve ... ok
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... ok
+test spot_deployment::tests::book_and_pair_errors_straddle_the_quote_write ... ok
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... ok
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... ok
+test spot_deployment::tests::market_checkpoint_preserves_reserve_bits_and_rejects_truncation ... ok
+test spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value ... ok
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... ok
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
+test spot_deployment::tests::wire_dispatch_selects_pair_fee_share_and_both_quote_arms ... ok
+test spot_token_deployment::tests::auction_price_cap_balance_then_registration ... ok
+test spot_token_deployment::tests::both_wire_forms_and_only_registration_arms ... ok
+test spot_token_deployment::tests::checkpoint_preserves_metadata_and_rejects_bad_time ... ok
+test spot_token_deployment::tests::main_asset_duplicate_name_and_imported_id_are_independent ... ok
+test spot_token_deployment::tests::payment_follows_index_owner_and_row_commit ... ok
+test spot_token_deployment::tests::switch_class_and_outer_spec_precede_auction ... ok
+test spot_token_deployment::tests::validator_still_pays_and_zero_sender_uses_native_fallback ... ok
+test spot_token_deployment::tests::zero_price_late_invalid_token_keeps_registration ... ok
+test result: ok. 394 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test block_actions
+Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/dex-registry/Cargo.toml
+Running unittests src/lib.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Running tests/adversarial.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/authorization_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Running tests/behavior_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+Running tests/deploy_account_gate_emulated.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/dex_creation_limits_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Running tests/dex_creation_success_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/dex_existing_asset_route_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Running tests/dex_metadata_reader_emulated.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+Running tests/dex_registration_commit_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/hip3_schema_field_emulated.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Running tests/hip3_schema_reader_emulated.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Running tests/integration.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/migrated_disabled_state_guard.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/oi_caps_apply_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/oi_caps_resolve_emulated.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/oi_state_emulated.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/quote_migration_state.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/register_asset_adapter_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/register_asset_charge_emulated.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/register_asset_dispatch_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/register_asset_handler_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Running tests/registration_pair.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/reload.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+Running tests/set_sub_deployers_action_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/sub_deployer_table_decode_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/sub_deployer_table_insert_emulated.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/table_keys.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Running tests/validator_disabled_state.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running tests/validator_unwind_115.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Doc-tests dex_registry
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Earlier failing synthetic expectations before fixture corrections.
+token01.log SHA256 1ca23b798644c4fab3aceac43a2db6c520daef14669d58eae09f9a6b82bbe723
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... FAILED
+assertion `left == right` failed
+  left: [Rejected(240)]
+ right: [Applied]
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 386 filtered out; finished in 0.10s
+
+caps01.log SHA256 5f1803b4399ed1921e6025fdfe7b1284e95b96b9a95701e5e15ad089f3502788
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... FAILED
+assertion `left == right` failed: deployment at ms 1735689600015
+  left: [Rejected(125)]
+ right: [Applied]
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 387 filtered out; finished in 0.13s

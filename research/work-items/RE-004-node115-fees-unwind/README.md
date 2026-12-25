@@ -24,11 +24,11 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 | Fees windows (set A, 420 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 263 | 253,576 |
-| This packet, unwind record equal | 146 | 177,725 |
+| This packet, unwind record equal | 148 | 178,455 |
 | This packet, equal except end-of-object padding | 8 | 13,225 |
-| Not bound to a compiled function | 3 | 2,050 |
+| Not bound to a compiled function | 1 | 1,320 |
 
-So 417 of 420 compared fees windows (409 equal, 8 padding-only) now have a compared unwind record. No bound window
+So 419 of 420 compared fees windows (411 equal, 8 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
 of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
@@ -89,22 +89,26 @@ The reward claim writer `0x3c17fc0` is bound by the two build steps of RE-004-no
 (its verify.py reads cargo JSON rows that have no `filenames` and stops): a release build of
 RE-004-node115-owned-fee-scaling for the tikv_jemallocator rlib, then its rustc command for `probe.rs`. Equal.
 
-The 3 open windows:
+Correction: `0x46a6860` (owned fill fee scaling) was listed as a near miss because the only build fed before had a
+different landing-pad tail. The verify.py build of RE-004-node115-owned-fee-scaling (its source packet), run with
+collect_rustc/rustc on PATH, binds it: equal.
+
+The open window:
 
 - `0x3c1ae50` (indexed distribution) is an extent mismatch in the catalogue with no compiled body.
-- `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
-- `0x5ab7f60` has a crate (`src/node115-fees/segments`), but the body of RE-004-i3913-b-segments is built with
-  `-Crelocation-model=static`. That build writes CIEs with absolute pointer encodings (the ledger refuses
-  personality encoding 0x3), while #115 uses encoding 0x1b (pcrel) for this FDE; the same crate built with the
-  default PIC model does not bind the body (its
-  `node115_fee_segments::sum` is 377 B; the #115 FDE is 363 B). So the registered body comes from a setting whose unwind records
-  cannot equal #115 (inference: #115 was not built with a static relocation model; the code match needs another
-  explanation). Commands in the last section of offline.log.
+
+`0x5ab7f60` (compact segmented volume fold) has a crate, `src/node115-fees/segments`. The body registered by
+RE-004-i3913-b-segments is built with `-Crelocation-model=static`; that build writes CIEs with absolute pointer
+encodings (the ledger refuses personality encoding 0x3), while #115 uses encoding 0x1b (pcrel) for this FDE. The
+default PIC build gives a 377-byte `node115_fee_segments::sum`, not 363. With `-Crelocation-model=pie` (and
+`-C save-temps`) the same crate binds `0x5ab7f60`: code equal outside relocation fields and unwind record equal.
+Inference: #115 code was generated with the PIE relocation model (as for an executable), and the static flag of that
+packet only approximated it. Commands in the last sections of offline.log.
 
 ## Limits
 
-Inference: a padding-only result means the FDE sits last in its object, as in the bulk packet. Unknown: whether the
-17 windows without a compiled source would bind once one exists. The ledger also binds windows of other components; they are not reported here.
+Inference: a padding-only result means the FDE sits last in its object, as in the bulk packet. Unknown: whether
+`0x3c1ae50` binds once a compiled body exists. The ledger also binds windows of other components; they are not reported here.
 
 ## Reproduce
 

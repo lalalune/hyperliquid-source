@@ -53,18 +53,30 @@ class AbciRootLeafLists115(unittest.TestCase):
     def test_descriptors(self):
         doc, kept = descriptors.verify()
         self.assertEqual(len(doc["records"]), 83)
-        self.assertEqual(len(kept), 75)
+        self.assertEqual(len(kept), 74)
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-descriptor-")]
         self.assertEqual(len(mine), 74)
         self.assertEqual(sum(r["bytes"] for r in mine), 2960)
-        # The kept record without a window here has one in another shard.
-        here = {r["start"] for r in mine}
-        other, = (int(r["address"], 16) for r in kept if int(r["address"], 16) not in here)
-        self.assertEqual([r["component"] for r in coverage["data_windows"] if r["start"] == other and r["bytes"] == 40], ["abci"])
         self.assertTrue(all(r["raw_equal"] and r["component"] == "abci" and not r.get("dependency") for r in mine))
 
+
+    def test_locus_descriptor_successor(self):
+        doc = json.loads((PACKET / "copies.json").read_text())
+        old = next(r for r in doc["records"] if r["address"] == "0x6473ff8")["code_references"]
+        rows = [("abci", None, r["window"] or descriptors.LOCUS_CODE, int(r["site"], 16)) for r in old]
+        descriptors.check_locus_sites(rows, old)
+        for bad in [("exchange", None, descriptors.LOCUS_CODE, 0x3b83024),
+                    ("abci", "rust-std", descriptors.LOCUS_CODE, 0x3b83024),
+                    ("abci", None, descriptors.LOCUS_DATA, 0x3b83024),
+                    ("abci", None, descriptors.LOCUS_CODE, 0x3b83025)]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                descriptors.check_locus_sites([bad, *rows[1:]], old)
+        with self.assertRaises(ValueError):
+            descriptors.check_locus_sites(rows[:-1], old)
+        with self.assertRaises(ValueError):
+            descriptors.check_locus_sites(rows, [old[0], old[0], *old[2:]])
 
     def test_u64_descriptor_copies(self):
         doc, kept = copies.verify()

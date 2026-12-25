@@ -8,8 +8,7 @@ Negative controls: dropping one counted function from the caller set, and moving
 be detected.
 Usage: python3 verify.py   (exit status 0 when everything agrees)
 """
-import collections, csv, gzip, hashlib, json, re, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor
+import collections, csv, gzip, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -18,35 +17,15 @@ ROOT = PACKET.parents[2]
 ELF = ROOT / 'artifacts/node/115/hl-node'
 OWNERS = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
 INVENTORY = ROOT / 'research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv'
-BR = re.compile(r'^\s*([0-9a-f]+):\s+(call|j[a-z]+)\s+0x([0-9a-f]+)$')
-sys.path.insert(0, str(ROOT / 'tools'))
-from elf_index import sections  # noqa: E402
-TEXT, = (s for s in sections(ELF.read_bytes()) if s['name'] == '.text')
-LEA = re.compile(r'^\s*([0-9a-f]+):\s+lea\s+[-0-9a-fx]+\(%rip\),%[a-z0-9]+\s+# 0x([0-9a-f]+)$')
-
-
-def text_bytes(start, end):
-    """File bytes of a .text extent; .text is one contiguous section."""
-    with ELF.open('rb') as f:
-        f.seek(TEXT['offset'] + start - TEXT['address'])
-        return f.read(end - start)
-
-
-def disassemble(extent):
-    # objdump loads all 84 MB of .text for one extent of the ELF, so it gets only the bytes of the function.
-    start, end = extent
-    with tempfile.NamedTemporaryFile() as f:
-        f.write(text_bytes(start, end))
-        f.flush()
-        return subprocess.run(['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64', '--no-show-raw-insn',
-                               '--adjust-vma=%#x' % start, f.name], capture_output=True, text=True, check=True).stdout
+BR = re.compile(r'^\s*([0-9a-f]+):\s+(call|j[a-z]+)\s+([0-9a-f]+) <')
+LEA = re.compile(r'^\s*([0-9a-f]+):\s+lea\s+[-0-9a-fx]+\(%rip\),%[a-z0-9]+\s+# ([0-9a-f]+)')
 
 
 def edges(fn, starts):
     out = []
-    with ThreadPoolExecutor(6) as pool:
-        listings = list(pool.map(disassemble, fn))
-    for (a, e), txt in zip(fn, listings):
+    for a, e in fn:
+        txt = subprocess.run(['objdump', '-d', '--no-show-raw-insn', '--start-address=%#x' % a,
+                              '--stop-address=%#x' % e, str(ELF)], capture_output=True, text=True, check=True).stdout
         for line in txt.splitlines():
             m = BR.match(line)
             if m:

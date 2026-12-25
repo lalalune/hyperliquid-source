@@ -1,0 +1,62 @@
+$ git rev-parse HEAD
+1ed4c4292b04400a61ca0e0b670c5605a311f8eb
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 research/work-items/RE-009-node115-abci-one-method-vtables/onemethod.py --scan
+1598 one-method objects with the method slot at an abci window start; {'covered': 1566, 'dropped': 28, 'kept': 4}
+dropped 0x63fe758 n_8_8 node115-fp-abci-quoted-duration-copy-15ea310 owners [('foundation', 'rust-alloc'), ('storage', 'rust-core')] inner [] tail False
+dropped 0x64333a0 n_8_8 node115-fp-abci-state-diagnostic-quoted-text-24a7460 owners [('foundation', 'rust-core')] inner [] tail False
+dropped 0x6433440 n_8_8 node115-fp-abci-state-diagnostic-quoted-duration-2772a90 owners [('foundation', 'rust-core')] inner [] tail False
+dropped 0x644a700 n_8_8 node115-fp-abci-state-diagnostic-quoted-2d48220 owners [('foundation', 'rust-core')] inner [] tail False
+dropped 0x644efc0 n_16_8 node115-fp-w4-2cd5190 owners [('node-runtime', None)] inner [] tail False
+dropped 0x6451280 d_56_8 node115-fp-abci-maintenance-thread-2dd4f10 owners [('abci', 'rust-std')] inner [] tail False
+dropped 0x64512a0 d_64_8 node115-fp-abci-state-decode-thread-2dd68b0 owners [('abci', 'rust-std')] inner [] tail False
+dropped 0x64512c0 d_48_8 node115-fp-abci-state-decode-thread-2dd5f80 owners [('abci', 'rust-std')] inner [] tail False
+dropped 0x64525c8 n_16_8 node115-fp-w4-2e33800 owners [('consensus', None)] inner [] tail False
+dropped 0x64526e0 n_8_8 node115-fp-w4-2772400 owners [('consensus', None)] inner [] tail False
+dropped 0x6452740 n_8_8 node115-fp-abci-state-diagnostic-quoted-2d48220 owners [('consensus', None)] inner [] tail False
+dropped 0x64aa768 d_64_8 node115-dcopy-561fcc0 owners [('abci', 'rust-std')] inner [] tail False
+dropped 0x64aa788 d_56_8 node115-fp-abci-maintenance-thread-561f970 owners [('abci', 'rust-std')] inner [] tail False
+dropped 0x64aa7c8 d_56_8 node115-fp-abci-maintenance-thread-5620120 owners [('abci', 'rust-std')] inner [] tail False
+dropped 0x64ab090 n_8_8 node115-fp-abci-state-diagnostic-quoted-4f0d8d0 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64ab130 n_32_1 node115-fp-w4-564b200 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64ab150 n_8_8 node115-fp-w5-abci-57d1030 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64ab170 n_32_1 node115-fp-w4-56599b0 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64ab190 n_8_8 node115-fp-w4-53d55c0 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64b0288 n_8_8 node115-fp-abci-state-diagnostic-quoted-4f0d8d0 owners [('foundation', 'vendored-crates')] inner [] tail False
+dropped 0x64b6a00 n_16_8 node115-fp-w4-59675e0 owners [('consensus', None)] inner [] tail False
+dropped 0x64b8418 n_8_8 node115-fp-w5-abci-57d1030 owners [('foundation', 'rust-core'), ('node-runtime', None)] inner [] tail False
+dropped 0x64b8498 n_8_8 node115-fp-w4-4d9ab80 owners [('consensus', None), ('foundation', 'rust-core')] inner [] tail False
+dropped 0x64b9348 n_8_8 node115-fp-abci-state-diagnostic-quoted-4f0d8d0 owners [('consensus', None), ('node-runtime', None)] inner [] tail False
+dropped 0x64b93c8 n_32_1 node115-fp-w4-5a8aed0 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64b93e8 n_32_1 node115-fp-w4-5aaa250 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64b9408 n_8_8 node115-fp-w4-53d55c0 owners [('node-runtime', None)] inner [] tail False
+dropped 0x64ba630 n_16_8 node115-fp-w4-5aa9630 owners [('consensus', None), ('node-runtime', None)] inner [] tail False
+kept 0x643b4c0 n_16_8 node115-fp-w4-2787940 refs 1
+kept 0x643b540 n_8_8 node115-fp-w4-2787580 refs 1
+kept 0x643ba40 n_32_1 node115-fp-w4-2787d20 refs 1
+kept 0x64bcc20 n_32_1 node115-fp-w4-5b555e0 refs 1
+4 kept, 128 B, in 3 layouts
+$ python3 research/work-items/RE-009-node115-abci-one-method-vtables/onemethod.py --build $TMPDIR/om
+rustc 1.95.0 (59807616e 2026-04-14)
+built model.o 7c7d3c0c9a3c4991f15a5fdc5e9f2c7bb60e41019938aa4fb82856086ad3305f
+$ python3 research/work-items/RE-009-node115-abci-one-method-vtables/onemethod.py --objects $TMPDIR/om
+3 model vtables, 96 B
+$ python3 research/work-items/RE-009-node115-abci-one-method-vtables/onemethod.py --verify
+4 kept vtables raw-equal to the model vtable of their layout, 128 B; all 1598 records match node 115
+$ python3 research/work-items/RE-009-node115-abci-one-method-vtables/onemethod.py --register
+4 kept vtables raw-equal to the model vtable of their layout, 128 B; all 1598 records match node 115
+registered 4 data windows 128 B
+$ python3 research/work-items/RE-009-node115-abci-one-method-vtables/onemethod.py --build $TMPDIR/om2
+rustc 1.95.0 (59807616e 2026-04-14)
+built model.o 7c7d3c0c9a3c4991f15a5fdc5e9f2c7bb60e41019938aa4fb82856086ad3305f
+$ cmp $TMPDIR/om/model.o $TMPDIR/om2/model.o
+identical objects
+$ overlaps.py
+275567 windows 0 overlaps

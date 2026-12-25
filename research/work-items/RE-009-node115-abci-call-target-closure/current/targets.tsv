@@ -9,13 +9,13 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x14bbf10	458	counted	inventory A	node115-fp-elf-root-group-14bbf10	call	2	2	A	component:abci	lead	registered-claim
 0x14c3950	354	registered	foundation	node115-fp-foundation-liner-14c3950	call	1	0		component:foundation	proved	registered-component
 0x14c4d00	209	registered	foundation/rust-core	node115-w20-unattributed-a-14c4d00	call	1	0		sysroot:core	proved	registered-symbol
-0x14cca10	31	registered	storage/vendored-crates	node115-vendored-crates-storage-restore-copy-14cca10	call	1	1			unknown	none
+0x14cca10	31	registered	storage/vendored-crates	node115-vendored-crates-storage-restore-copy-14cca10	call	1	0			unknown	none
 0x150bfd0	17	registered	abci/rust-std	node115-abci-apply-depth-key-150bfd0	call	3	0		sysroot:std	proved	registered-symbol
 0x150bff0	17	registered	abci/rust-std	node115-abci-apply-flag-key-150bff0	call	3	3		sysroot:std	lead	callers-dependency
 0x1533e80	346	registered	foundation/rust-std	node115-foundation-liner-1533e80	call	1	0		sysroot:std	proved	registered-symbol
 0x159fca0	321	registered	foundation/vendored-crates	node115-w4-thinlto-vendored-crates-159fca0	call	6	6		crate:mime	proved	registered-symbol
-0x15b0450	469	registered	node-runtime/vendored-crates	node115-i3927-startup-join-15b0450	call	1	1			unknown	none
-0x15b54d0	274	registered	foundation/rust-alloc	node115-end-height-helper-15b54d0	call	1	1		sysroot:alloc	proved	registered-symbol
+0x15b0450	469	registered	node-runtime/vendored-crates	node115-i3927-startup-join-15b0450	call	1	0			unknown	none
+0x15b54d0	274	registered	foundation/rust-alloc	node115-end-height-helper-15b54d0	call	1	0		sysroot:alloc	proved	registered-symbol
 0x160ab60	1401	registered	foundation/vendored-crates	node115-rust-tls-rt-vendored-crates-160ab60	call	1	1		crate:blake3	proved	registered-symbol
 0x167bc20	1049	registered	foundation/rust-core	node115-std-167bc20	call	3	3		sysroot:core	proved	registered-symbol
 0x167c040	798	registered	foundation/rust-core	node115-std-167c040	call	3	3		sysroot:core	proved	registered-symbol
@@ -801,7 +801,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x36908d0	679	registered	staking	node115-i3923-epoch-vote-36908d0	call	1	1		crate:rmp_serde	lead	callers-dependency
 0x3690ec0	897	counted	inventory A	node115-dcopy-3690ec0	jmp	1	1	A	component:abci	lead	registered-claim
 0x3699a90	1789	registered	exchange	node115-vc15-bookflags-3699a90	jmp	1	1		component:abci	lead	callers-first-party
-0x36a44d0	897	registered	fees	node115-fp-i3913-fees-rmp-w1-36a44d0	call	1	1		component:fees	proved	registered-component
+0x36a44d0	897	registered	fees	node115-fp-i3913-fees-rmp-w1-36a44d0	call	1	0		component:fees	proved	registered-component
 0x36c6550	767	counted	inventory A	node115-dcopy-36c6550	jmp	1	1	A	component:abci	lead	registered-claim
 0x36c6ba0	533	registered	staking	node115-fp-i3908-p02g-36c6ba0	call	1	1			unknown	none
 0x36cb410	276	counted	inventory A	node115-fp-abci-atomic-ptc-rmp-serialize-36cb410	jmp	1	1	A	component:abci	lead	registered-claim
@@ -814,8 +814,8 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x3709aa0	422	registered	foundation/rust-alloc	node115-fde-twin-3709aa0	call	1	1		sysroot:alloc	lead	registered-claim
 0x37136d0	685	registered	foundation/vendored-crates	node115-rust-vendor-w6-vendored-crates-37136d0	call	1	1		crate:tokio	proved	registered-symbol
 0x37bb490	96	counted	inventory A	node115-dcopy-37bb490	call	1	1	A	component:abci	lead	registered-claim
-0x37be6f0	20	registered	abci/rust-alloc	node115-abci-state-diagnostic-string-37be6f0	lea	7	6		sysroot:alloc	proved	registered-symbol
-0x37c0160	478	counted	inventory A	node115-abci-archive-heights-37c0160	call	1	1	A	component:abci	lead	callers-first-party
+0x37be6f0	20	registered	abci/rust-alloc	node115-abci-state-diagnostic-string-37be6f0	lea	7	5		sysroot:alloc	proved	registered-symbol
+0x37c0160	478	counted	inventory A	node115-abci-archive-heights-37c0160	call	1	0	A	component:abci	lead	callers-first-party
 0x37c2a90	556	registered	foundation/rust-alloc	node115-rsc-37c2a90	call	1	1		sysroot:alloc	proved	registered-symbol
 0x37c2cc0	554	registered	foundation/rust-alloc	node115-w20-sysroot-mono-37c2cc0	call	1	1		sysroot:core	proved	registered-symbol
 0x37c2ef0	552	registered	foundation/rust-alloc	node115-w20-sysroot-mono-37c2ef0	call	4	4		sysroot:core	proved	registered-symbol
@@ -903,14 +903,14 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x38c7bd0	766	registered	orderbook	node115-fp-i3915-ob-w2-twap-borr-38c7bd0	jmp	1	1		component:orderbook	proved	registered-component
 0x38dbd80	353	counted	inventory A	node115-fp-abci-state-data-path-38dbd80	call	1	1	A	component:abci	lead	registered-claim
 0x38dc2c0	727	counted	inventory A	node115-residual-funding-guard-38dc2c0	jmp	1	1	A		unknown	none
-0x38eb3a0	120	registered	foundation/rust-core	node115-w20-unattributed-b-38eb3a0	call	1	1		sysroot:core	proved	registered-symbol
+0x38eb3a0	120	registered	foundation/rust-core	node115-w20-unattributed-b-38eb3a0	call	1	0		sysroot:core	proved	registered-symbol
 0x38f92a0	1035	registered	foundation/rust-core	node115-core-engine-cleanup-38f92a0	call	1	1		sysroot:alloc	lead	library-location
-0x38fb3b0	124	registered	foundation/rust-core	node115-w20-unattributed-b-38fb3b0	call	1	1		sysroot:core	proved	registered-symbol
+0x38fb3b0	124	registered	foundation/rust-core	node115-w20-unattributed-b-38fb3b0	call	1	0		sysroot:core	proved	registered-symbol
 0x3904b80	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-3904b80	call	1	1		sysroot:alloc	proved	registered-symbol
 0x3905690	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-3905690	call	1	1		sysroot:alloc	proved	registered-symbol
 0x39094e0	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-39094e0	call	1	1		sysroot:alloc	proved	registered-symbol
-0x3909c40	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-3909c40	call	1	1		sysroot:alloc	proved	registered-symbol
-0x3915cf0	58	registered	abci/vendored-crates	node115-abci-archive-format-err-3915cf0	call	1	1		crate:anyhow	lead	masked-twin
+0x3909c40	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-3909c40	call	1	0		sysroot:alloc	proved	registered-symbol
+0x3915cf0	58	registered	abci/vendored-crates	node115-abci-archive-format-err-3915cf0	call	1	0		crate:anyhow	lead	masked-twin
 0x391c6a0	968	registered	foundation/rust-alloc	node115-coll-w12-391c6a0	call	1	1		sysroot:core	proved	registered-symbol
 0x3920a30	1029	registered	foundation/rust-alloc	node115-w4-thinlto-rust-alloc-3920a30	call	1	1		sysroot:core	proved	registered-symbol
 0x3926e50	968	registered	foundation/rust-alloc	node115-coll-w12-3926e50	call	1	1		sysroot:core	proved	registered-symbol
@@ -919,7 +919,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x392d9f0	849	registered	foundation/rust-core	node115-rsc-392d9f0	call	1	1		sysroot:core	proved	registered-symbol
 0x392ea10	845	registered	foundation/rust-core	node115-rsc-392ea10	call	6	6		sysroot:core	proved	registered-symbol
 0x392f720	96	registered	foundation/rust-alloc	node115-coll-w12-392f720	call	1	1		sysroot:core	proved	registered-symbol
-0x392f780	196	registered	foundation/rust-alloc	node115-coll-w12-392f780	call	1	1		sysroot:core	proved	registered-symbol
+0x392f780	196	registered	foundation/rust-alloc	node115-coll-w12-392f780	call	1	0		sysroot:core	proved	registered-symbol
 0x3931430	248	registered	foundation/rust-alloc	node115-coll-w12-3931430	jmp	1	1		sysroot:core	proved	registered-symbol
 0x3932230	214	registered	storage/rust-alloc	node115-rust-alloc-storage-restore-dispatch-3932230	call	1	1		sysroot:alloc	proved	registered-symbol
 0x3932c30	206	registered	foundation/rust-alloc	node115-alt-decode3-3932c30	call	1	1		sysroot:alloc	proved	registered-symbol
@@ -960,7 +960,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x3bfed80	1093	counted	inventory C	node115-vendored-p16-spot-user-state-3bfed80	call	1	1	C	crate:rmp_serde	lead	callers-dependency
 0x3bff1d0	1336	counted	inventory C		call	1	1	C	crate:rmp_serde	lead	callers-dependency
 0x3c136f0	613	counted	inventory A	abci-p02-json-writer-3c136f0	call	1	1	A	component:abci	lead	registered-claim
-0x3c13960	7009	counted	inventory C	node115-abci-exchange-writer-3c13960	call	1	1	C	component:abci	lead	callers-first-party
+0x3c13960	7009	counted	inventory C		call	1	1	C	component:abci	lead	callers-first-party
 0x3c29cc0	788	registered	action-wire	node115-alt-action-serialize-3c29cc0	jmp	1	1		component:action-wire	lead	registered-claim
 0x3c29fe0	127	registered	action-wire	node115-fp-i3912-abstraction-unit-enum-rmp-3c29fe0	jmp	1	1		component:action-wire	lead	registered-claim
 0x3c2be20	1220	registered	exchange	node115-node115-state-tree-writers-3c2be20	call	1	1			unknown	none
@@ -1048,109 +1048,109 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x3d22800	407	registered	foundation	node115-i3914-l1map-eq-3d22800	call	4	3		component:foundation	proved	registered-component
 0x3d23830	399	registered	foundation	node115-i3914-l1map-eq-3d23830	call	4	3		component:foundation	proved	registered-component
 0x3d2e6a0	333	counted	inventory A	node115-fp-i3923-abci-w12-3d2e6a0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2e7f0	289	counted	inventory A	node115-fp-abci-third-writer-copy-3d2e7f0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2e920	298	counted	inventory A	node115-fp-i3923-abci-w12-3d2e920	call	1	1	A	component:abci	lead	registered-claim
+0x3d2e7f0	289	counted	inventory A	node115-fp-abci-third-writer-copy-3d2e7f0	call	1	0	A	component:abci	lead	registered-claim
+0x3d2e920	298	counted	inventory A	node115-fp-i3923-abci-w12-3d2e920	call	1	0	A	component:abci	lead	registered-claim
 0x3d2ea50	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d2ea50	call	1	1	A	component:abci	lead	registered-claim
 0x3d2eab0	298	counted	inventory A	node115-fp-abci-rmp-l1map-user-states-serialize-field-3d2eab0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2ebe0	286	counted	inventory A	node115-fp-i3923-abci-w12-3d2ebe0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2ed00	138	counted	inventory A	node115-fp-i3923-abci-w12-3d2ed00	call	1	1	A	component:abci	lead	registered-claim
-0x3d2ed90	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d2ed90	call	1	1	A	component:abci	lead	registered-claim
-0x3d2edf0	192	counted	inventory A	node115-fp-abci-rmp-module-enum-serialize-field-3d2edf0	call	1	1	A	component:abci	lead	registered-claim
+0x3d2ebe0	286	counted	inventory A	node115-fp-i3923-abci-w12-3d2ebe0	call	1	0	A	component:abci	lead	registered-claim
+0x3d2ed00	138	counted	inventory A	node115-fp-i3923-abci-w12-3d2ed00	call	1	0	A	component:abci	lead	registered-claim
+0x3d2ed90	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d2ed90	call	1	0	A	component:abci	lead	registered-claim
+0x3d2edf0	192	counted	inventory A	node115-fp-abci-rmp-module-enum-serialize-field-3d2edf0	call	1	0	A	component:abci	lead	registered-claim
 0x3d2eeb0	286	counted	inventory A	node115-fp-i3923-abci-w12-3d2eeb0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2efd0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d2efd0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2f030	92	registered	foundation/vendored-crates	node115-deps-wave-codec-3d2f030	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x3d2f090	1111	counted	inventory A	node115-fp-i3923-abci-large-w11-3d2f090	call	1	1	A	component:abci	lead	registered-claim
-0x3d2f630	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f630	call	1	1	A	component:abci	lead	registered-claim
+0x3d2efd0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d2efd0	call	1	0	A	component:abci	lead	registered-claim
+0x3d2f030	92	registered	foundation/vendored-crates	node115-deps-wave-codec-3d2f030	call	1	0		crate:rmp_serde	proved	registered-symbol
+0x3d2f090	1111	counted	inventory A	node115-fp-i3923-abci-large-w11-3d2f090	call	1	0	A	component:abci	lead	registered-claim
+0x3d2f630	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f630	call	1	0	A	component:abci	lead	registered-claim
 0x3d2f690	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f690	call	1	1	A	component:abci	lead	registered-claim
-0x3d2f6f0	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f6f0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2f750	295	counted	inventory A	node115-fp-i3923-abci-w12-3d2f750	call	1	1	A	component:abci	lead	registered-claim
-0x3d2f9c0	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f9c0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2fa20	196	counted	inventory A	node115-fp-abci-rmp-module-enum-serialize-field-3d2fa20	call	1	1	A	component:abci	lead	registered-claim
+0x3d2f6f0	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f6f0	call	1	0	A	component:abci	lead	registered-claim
+0x3d2f750	295	counted	inventory A	node115-fp-i3923-abci-w12-3d2f750	call	1	0	A	component:abci	lead	registered-claim
+0x3d2f9c0	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d2f9c0	call	1	0	A	component:abci	lead	registered-claim
+0x3d2fa20	196	counted	inventory A	node115-fp-abci-rmp-module-enum-serialize-field-3d2fa20	call	1	0	A	component:abci	lead	registered-claim
 0x3d2faf0	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d2faf0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2fd30	133	registered	foundation/vendored-crates	node115-rmp-json-w13-3d2fd30	call	3	3		crate:rmp_serde	proved	registered-symbol
+0x3d2fd30	133	registered	foundation/vendored-crates	node115-rmp-json-w13-3d2fd30	call	3	2		crate:rmp_serde	proved	registered-symbol
 0x3d2fdc0	316	counted	inventory A	node115-fp-abci-third-writer-copy-3d2fdc0	call	1	1	A	component:abci	lead	registered-claim
-0x3d2ff00	333	counted	inventory A	node115-fp-i3923-abci-w12-3d2ff00	call	1	1	A	component:abci	lead	registered-claim
-0x3d30050	1030	counted	inventory A	node115-fp-abci-msc-field-3d30050	call	1	1	A	component:abci	lead	inventory
-0x3d30460	131	counted	inventory A	node115-fp-abci-third-writer-copy-3d30460	call	1	1	A	component:abci	lead	registered-claim
+0x3d2ff00	333	counted	inventory A	node115-fp-i3923-abci-w12-3d2ff00	call	1	0	A	component:abci	lead	registered-claim
+0x3d30050	1030	counted	inventory A	node115-fp-abci-msc-field-3d30050	call	1	0	A	component:abci	lead	inventory
+0x3d30460	131	counted	inventory A	node115-fp-abci-third-writer-copy-3d30460	call	1	0	A	component:abci	lead	registered-claim
 0x3d30630	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d30630	call	1	1	A	component:abci	lead	registered-claim
-0x3d30690	324	registered	foundation/vendored-crates	node115-alt-action-serialize-3d30690	call	1	1		crate:rmp_serde	proved	registered-symbol
+0x3d30690	324	registered	foundation/vendored-crates	node115-alt-action-serialize-3d30690	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x3d30970	280	counted	inventory A	node115-fp-abci-third-writer-copy-3d30970	call	1	1	A	component:abci	lead	registered-claim
 0x3d30a90	298	counted	inventory A	node115-fp-abci-rmp-l1map-proposals-serialize-field-3d30a90	call	1	1	A	component:abci	lead	registered-claim
 0x3d30c60	289	counted	inventory A	node115-fp-abci-aqav2-map-3d30c60	call	1	1	A	crate:rmp_serde	lead	callers-dependency
-0x3d30d90	1726	counted	inventory A	node115-fp-i3923-abci-w12-3d30d90	call	1	1	A	component:abci	lead	registered-claim
-0x3d316f0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d316f0	call	1	1	A	component:abci	lead	registered-claim
-0x3d31f50	469	counted	inventory A	node115-fp-i3923-abci-large-w11-3d31f50	call	1	1	A	component:abci	lead	registered-claim
+0x3d30d90	1726	counted	inventory A	node115-fp-i3923-abci-w12-3d30d90	call	1	0	A	component:abci	lead	registered-claim
+0x3d316f0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d316f0	call	1	0	A	component:abci	lead	registered-claim
+0x3d31f50	469	counted	inventory A	node115-fp-i3923-abci-large-w11-3d31f50	call	1	0	A	component:abci	lead	registered-claim
 0x3d32130	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d32130	call	1	1	A	component:abci	lead	registered-claim
 0x3d32190	271	counted	inventory A	node115-fp-abci-rmp-l1map-address-time-serialize-field-3d32190	call	1	1	A	component:abci	lead	registered-claim
-0x3d322a0	333	counted	inventory A	node115-fp-i3923-abci-w12-3d322a0	call	1	1	A	component:abci	lead	registered-claim
-0x3d32ba0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d32ba0	call	1	1	A	component:abci	lead	registered-claim
+0x3d322a0	333	counted	inventory A	node115-fp-i3923-abci-w12-3d322a0	call	1	0	A	component:abci	lead	registered-claim
+0x3d32ba0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d32ba0	call	1	0	A	component:abci	lead	registered-claim
 0x3d32c00	286	counted	inventory A	node115-fp-abci-rmp-l1map-retired-signers-serialize-field-3d32c00	call	1	1	A	component:abci	lead	registered-claim
-0x3d32d20	90	counted	inventory A	node115-fp-abci-required-f64-3d32d20	call	2	2	A	component:abci	lead	inventory
-0x3d32d80	280	counted	inventory A	node115-fp-abci-third-writer-copy-3d32d80	call	1	1	A	component:abci	lead	registered-claim
+0x3d32d20	90	counted	inventory A	node115-fp-abci-required-f64-3d32d20	call	2	1	A	component:abci	lead	inventory
+0x3d32d80	280	counted	inventory A	node115-fp-abci-third-writer-copy-3d32d80	call	1	0	A	component:abci	lead	registered-claim
 0x3d32fa0	96	registered	foundation/vendored-crates	node115-deps-wave-alloy-serde-3d32fa0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x3d33000	92	counted	inventory A	node115-fp-i3923-abci-w12-3d33000	call	1	1	A	component:abci	lead	registered-claim
+0x3d33000	92	counted	inventory A	node115-fp-i3923-abci-w12-3d33000	call	1	0	A	component:abci	lead	registered-claim
 0x3d33060	145	counted	inventory A	node115-fp-i3923-abci-w12-3d33060	call	1	1	A	component:abci	lead	registered-claim
 0x3d33100	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33100	call	1	1	A	component:abci	lead	registered-claim
 0x3d33160	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d33160	call	1	1	A	component:abci	lead	registered-claim
-0x3d331c0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d331c0	call	1	1	A	component:abci	lead	registered-claim
+0x3d331c0	92	counted	inventory A	node115-fp-i3923-abci-w12-3d331c0	call	1	0	A	component:abci	lead	registered-claim
 0x3d33220	280	counted	inventory A	node115-fp-i3923-abci-w12-3d33220	call	1	1	A	component:abci	lead	registered-claim
-0x3d33340	552	counted	inventory A	node115-fp-i3923-abci-large-w11-3d33340	call	1	1	A	component:abci	lead	registered-claim
-0x3d33570	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33570	call	1	1	A	component:abci	lead	registered-claim
+0x3d33340	552	counted	inventory A	node115-fp-i3923-abci-large-w11-3d33340	call	1	0	A	component:abci	lead	registered-claim
+0x3d33570	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33570	call	1	0	A	component:abci	lead	registered-claim
 0x3d335d0	96	registered	foundation/vendored-crates	node115-deps-wave-alloy-serde-3d335d0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x3d33630	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33630	call	1	1	A	component:abci	lead	registered-claim
+0x3d33630	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33630	call	1	0	A	component:abci	lead	registered-claim
 0x3d33690	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33690	call	1	1	A	component:abci	lead	registered-claim
 0x3d336f0	95	counted	inventory A	node115-fp-abci-required-f64-3d336f0	call	1	1	A	component:abci	lead	inventory
-0x3d33750	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33750	call	1	1	A	component:abci	lead	registered-claim
-0x3d33870	298	counted	inventory A	node115-fp-i3923-abci-w12-3d33870	call	1	1	A	component:abci	lead	registered-claim
-0x3d339a0	280	counted	inventory A	node115-fp-abci-rmp-l1map-quote-token-status-serialize-field-3d339a0	call	1	1	A	component:abci	lead	registered-claim
-0x3d33bc0	145	registered	fees	node115-fp-i3923-abci-w12-3d33bc0	call	1	1		component:fees	proved	registered-component
-0x3d33c60	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33c60	call	1	1	A	component:abci	lead	registered-claim
-0x3d33cc0	1245	counted	inventory A	node115-fp-i3923-abci-large-w11-3d33cc0	call	1	1	A	component:abci	lead	registered-claim
-0x3d342e0	86	counted	inventory A	node115-fp-i3923-abci-w12-3d342e0	call	1	1	A	component:abci	lead	registered-claim
-0x3d34340	298	counted	inventory A	node115-fp-i3923-abci-w12-3d34340	call	1	1	A	component:abci	lead	registered-claim
-0x3d34470	285	registered	foundation/vendored-crates	node115-ser-w14-3d34470	call	4	4		crate:rmp_serde	proved	registered-symbol
-0x3d34590	272	counted	inventory A	node115-fp-i3923-abci-large-w11-3d34590	call	1	1	A	component:abci	lead	registered-claim
-0x3d347d0	96	registered	foundation/vendored-crates	node115-rmp-json-w13-3d347d0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x3d34830	145	registered	fees	node115-fp-i3923-abci-w12-3d34830	call	1	1		component:fees	proved	registered-component
-0x3d348d0	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d348d0	call	1	1	A	component:abci	lead	registered-claim
+0x3d33750	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33750	call	1	0	A	component:abci	lead	registered-claim
+0x3d33870	298	counted	inventory A	node115-fp-i3923-abci-w12-3d33870	call	1	0	A	component:abci	lead	registered-claim
+0x3d339a0	280	counted	inventory A	node115-fp-abci-rmp-l1map-quote-token-status-serialize-field-3d339a0	call	1	0	A	component:abci	lead	registered-claim
+0x3d33bc0	145	registered	fees	node115-fp-i3923-abci-w12-3d33bc0	call	1	0		component:fees	proved	registered-component
+0x3d33c60	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d33c60	call	1	0	A	component:abci	lead	registered-claim
+0x3d33cc0	1245	counted	inventory A	node115-fp-i3923-abci-large-w11-3d33cc0	call	1	0	A	component:abci	lead	registered-claim
+0x3d342e0	86	counted	inventory A	node115-fp-i3923-abci-w12-3d342e0	call	1	0	A	component:abci	lead	registered-claim
+0x3d34340	298	counted	inventory A	node115-fp-i3923-abci-w12-3d34340	call	1	0	A	component:abci	lead	registered-claim
+0x3d34470	285	registered	foundation/vendored-crates	node115-ser-w14-3d34470	call	4	3		crate:rmp_serde	proved	registered-symbol
+0x3d34590	272	counted	inventory A	node115-fp-i3923-abci-large-w11-3d34590	call	1	0	A	component:abci	lead	registered-claim
+0x3d347d0	96	registered	foundation/vendored-crates	node115-rmp-json-w13-3d347d0	call	1	0		crate:rmp_serde	proved	registered-symbol
+0x3d34830	145	registered	fees	node115-fp-i3923-abci-w12-3d34830	call	1	0		component:fees	proved	registered-component
+0x3d348d0	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d348d0	call	1	0	A	component:abci	lead	registered-claim
 0x3d34a30	286	registered	risk	node115-fp-i3908-assets-rmp-w4-3d34a30	call	1	1		component:assets	lead	registered-claim
-0x3d34b50	286	registered	risk	node115-fp-i3908-assets-rmp-w4-3d34b50	call	1	1		component:assets	lead	registered-claim
-0x3d34c70	352	counted	inventory A	node115-fp-abci-third-writer-copy-3d34c70	call	1	1	A	component:abci	lead	registered-claim
-0x3d34dd0	316	counted	inventory A	node115-fp-abci-option-f64-field-3d34dd0	call	2	2	A	component:abci	lead	callers-first-party
-0x3d34f10	304	counted	inventory A	node115-fp-i3923-abci-w12-3d34f10	call	1	1	A	component:abci	lead	registered-claim
-0x3d35040	133	registered	foundation/vendored-crates	node115-rmp-json-w13-3d35040	call	3	3		crate:rmp_serde	proved	registered-symbol
-0x3d350d0	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d350d0	call	1	1	A	component:abci	lead	registered-claim
-0x3d35130	280	counted	inventory A	node115-fp-abci-third-writer-copy-3d35130	call	1	1	A	component:abci	lead	registered-claim
+0x3d34b50	286	registered	risk	node115-fp-i3908-assets-rmp-w4-3d34b50	call	1	0		component:assets	lead	registered-claim
+0x3d34c70	352	counted	inventory A	node115-fp-abci-third-writer-copy-3d34c70	call	1	0	A	component:abci	lead	registered-claim
+0x3d34dd0	316	counted	inventory A	node115-fp-abci-option-f64-field-3d34dd0	call	2	1	A	component:abci	lead	callers-first-party
+0x3d34f10	304	counted	inventory A	node115-fp-i3923-abci-w12-3d34f10	call	1	0	A	component:abci	lead	registered-claim
+0x3d35040	133	registered	foundation/vendored-crates	node115-rmp-json-w13-3d35040	call	3	2		crate:rmp_serde	proved	registered-symbol
+0x3d350d0	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d350d0	call	1	0	A	component:abci	lead	registered-claim
+0x3d35130	280	counted	inventory A	node115-fp-abci-third-writer-copy-3d35130	call	1	0	A	component:abci	lead	registered-claim
 0x3d35250	280	counted	inventory A	node115-fp-abci-aqav2-map-3d35250	call	1	1	A	component:abci	lead	inventory
-0x3d35370	86	counted	inventory A	node115-fp-i3923-abci-w12-3d35370	call	2	2	A	component:abci	lead	registered-claim
-0x3d35430	280	counted	inventory A	node115-fp-abci-rmp-l1map-token-pxs-serialize-field-3d35430	call	1	1	A	component:abci	lead	registered-claim
-0x3d35550	1437	counted	inventory A	node115-fp-abci-priority-tracker-field-3d35550	call	1	1	A	component:abci	lead	inventory
-0x3d35af0	325	counted	inventory A	node115-fp-abci-third-writer-copy-3d35af0	call	1	1	A	component:abci	lead	registered-claim
-0x3d35c40	286	registered	fees	node115-fp-i3913-fees-rmp-w2-3d35c40	call	1	1		component:fees	lead	registered-claim
-0x3d35d60	295	counted	inventory A	node115-fp-i3923-abci-w12-3d35d60	call	1	1	A	component:abci	lead	registered-claim
-0x3d35e90	86	counted	inventory A	node115-fp-i3923-abci-w12-3d35e90	call	2	2	A	component:abci	lead	registered-claim
+0x3d35370	86	counted	inventory A	node115-fp-i3923-abci-w12-3d35370	call	2	1	A	component:abci	lead	registered-claim
+0x3d35430	280	counted	inventory A	node115-fp-abci-rmp-l1map-token-pxs-serialize-field-3d35430	call	1	0	A	component:abci	lead	registered-claim
+0x3d35550	1437	counted	inventory A	node115-fp-abci-priority-tracker-field-3d35550	call	1	0	A	component:abci	lead	inventory
+0x3d35af0	325	counted	inventory A	node115-fp-abci-third-writer-copy-3d35af0	call	1	0	A	component:abci	lead	registered-claim
+0x3d35c40	286	registered	fees	node115-fp-i3913-fees-rmp-w2-3d35c40	call	1	0		component:fees	lead	registered-claim
+0x3d35d60	295	counted	inventory A	node115-fp-i3923-abci-w12-3d35d60	call	1	0	A	component:abci	lead	registered-claim
+0x3d35e90	86	counted	inventory A	node115-fp-i3923-abci-w12-3d35e90	call	2	1	A	component:abci	lead	registered-claim
 0x3d35ef0	298	counted	inventory A	node115-fp-abci-rmp-l1map-validator-to-state-serialize-field-3d35ef0	call	1	1	A	component:abci	lead	registered-claim
-0x3d36020	1110	counted	inventory A	node115-fp-i3923-abci-large-w11-3d36020	call	1	1	A	component:abci	lead	registered-claim
+0x3d36020	1110	counted	inventory A	node115-fp-i3923-abci-large-w11-3d36020	call	1	0	A	component:abci	lead	registered-claim
 0x3d36480	92	counted	inventory A	node115-fp-abci-third-writer-copy-3d36480	call	1	1	A	component:abci	lead	registered-claim
-0x3d364e0	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d364e0	call	1	1	A	component:abci	lead	registered-claim
-0x3d36540	298	counted	inventory A	node115-fp-i3923-abci-w12-3d36540	call	1	1	A	component:abci	lead	registered-claim
-0x3d367e0	93	registered	foundation/vendored-crates	node115-i3929-spw1-3d367e0	call	3	3		component:abci	lead	callers-first-party
-0x3d36910	92	counted	inventory A	node115-fp-i3923-abci-w12-3d36910	call	1	1	A	component:abci	lead	registered-claim
-0x3d36a40	298	counted	inventory A	node115-fp-i3923-abci-w12-3d36a40	call	1	1	A	component:abci	lead	registered-claim
-0x3d36b70	1027	counted	inventory A	node115-fp-i3923-abci-large-w11-3d36b70	call	1	1	A	component:abci	lead	registered-claim
-0x3d36f80	298	counted	inventory A	node115-fp-i3923-abci-w12-3d36f80	call	1	1	A	component:abci	lead	registered-claim
-0x3d375a0	86	counted	inventory A	node115-fp-i3923-abci-w12-3d375a0	call	2	2	A	component:abci	lead	registered-claim
-0x3d376b0	92	registered	foundation/vendored-crates	node115-deps-wave-codec-3d376b0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x3d37710	280	registered	risk	node115-fp-i3908-assets-rmp-w4-3d37710	call	1	1		component:assets	lead	registered-claim
+0x3d364e0	96	counted	inventory A	node115-fp-abci-third-writer-copy-3d364e0	call	1	0	A	component:abci	lead	registered-claim
+0x3d36540	298	counted	inventory A	node115-fp-i3923-abci-w12-3d36540	call	1	0	A	component:abci	lead	registered-claim
+0x3d367e0	93	registered	foundation/vendored-crates	node115-i3929-spw1-3d367e0	call	3	2		component:abci	lead	callers-first-party
+0x3d36910	92	counted	inventory A	node115-fp-i3923-abci-w12-3d36910	call	1	0	A	component:abci	lead	registered-claim
+0x3d36a40	298	counted	inventory A	node115-fp-i3923-abci-w12-3d36a40	call	1	0	A	component:abci	lead	registered-claim
+0x3d36b70	1027	counted	inventory A	node115-fp-i3923-abci-large-w11-3d36b70	call	1	0	A	component:abci	lead	registered-claim
+0x3d36f80	298	counted	inventory A	node115-fp-i3923-abci-w12-3d36f80	call	1	0	A	component:abci	lead	registered-claim
+0x3d375a0	86	counted	inventory A	node115-fp-i3923-abci-w12-3d375a0	call	2	1	A	component:abci	lead	registered-claim
+0x3d376b0	92	registered	foundation/vendored-crates	node115-deps-wave-codec-3d376b0	call	1	0		crate:rmp_serde	proved	registered-symbol
+0x3d37710	280	registered	risk	node115-fp-i3908-assets-rmp-w4-3d37710	call	1	0		component:assets	lead	registered-claim
 0x3d3fa20	285	registered	foundation/vendored-crates	node115-evm-fixed-rmp-3d3fa20	jmp	1	1			unknown	none
 0x3d40000	795	registered	foundation/vendored-crates	node115-evm-fixed-rmp-3d40000	call	1	1			unknown	none
 0x3d40b30	290	registered	foundation/vendored-crates	node115-evm-fixed-rmp-3d40b30	jmp	1	1		crate:rmp_serde	lead	callers-dependency
 0x3d4a640	1700	registered	storage	node115-storage-checkpoint-scan-3d4a640	call	1	1		crate:rocksdb	lead	library-location
 0x3d4acf0	1820	registered	storage	node115-storage-checkpoint-scan-3d4acf0	call	1	1		crate:rocksdb	lead	library-location
 0x3d4b410	1918	registered	storage	node115-storage-checkpoint-scan-3d4b410	call	1	1		crate:rocksdb	lead	library-location
-0x3d4f6d0	713	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-3d4f6d0	call	40	39		crate:rmp	proved	registered-symbol
+0x3d4f6d0	713	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-3d4f6d0	call	40	38		crate:rmp	proved	registered-symbol
 0x3d4f9a0	291	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-3d4f9a0	call	4	3		crate:rmp	proved	registered-symbol
-0x3d50270	713	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-3d50270	call	57	56		crate:rmp	proved	registered-symbol
+0x3d50270	713	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-3d50270	call	57	55		crate:rmp	proved	registered-symbol
 0x3d50540	291	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-3d50540	call	16	15		crate:rmp	proved	registered-symbol
 0x3d50670	2216	registered	foundation/vendored-crates	node115-vendored-p16-rmp-write-sint-3d50670	call	2	1			unknown	none
 0x3d50f20	1127	registered	foundation/vendored-crates	node115-w4-thinlto-vendored-crates-3d50f20	call	2	2		crate:rmp	proved	registered-symbol
@@ -1186,10 +1186,10 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x3d6b280	403	counted	inventory A	node115-fp-i3923-root-list-w2-3d6b280	jmp	1	1	A	component:abci	lead	registered-claim
 0x3d6b420	402	counted	inventory A	node115-fp-elf-root-list-3d6b420	call	2	2	A	component:abci	lead	registered-claim
 0x3d6b5c0	408	counted	inventory A	node115-fp-i3923-root-list-w2-3d6b5c0	jmp	1	1	A	component:abci	lead	registered-claim
-0x3d71420	444	registered	abci/rust-alloc	node115-abci-archive-collector-3d71420	call	1	1		component:abci	lead	callers-first-party
-0x3d71a60	920	registered	abci/rust-alloc	node115-abci-daily-archive-words-3d71a60	call	1	1	open	sysroot:alloc	lead	library-location
+0x3d71420	444	registered	abci/rust-alloc	node115-abci-archive-collector-3d71420	call	1	0		component:abci	lead	callers-first-party
+0x3d71a60	920	unregistered			call	1	0	open	sysroot:alloc	lead	library-location
 0x3d838a0	159	registered	foundation/rust-core	node115-alt-decode3-3d838a0	call	4	4		sysroot:core	proved	registered-symbol
-0x3d92cc0	124	registered	foundation/rust-core	node115-w20-unattributed-b-3d92cc0	call	1	1		sysroot:core	proved	registered-symbol
+0x3d92cc0	124	registered	foundation/rust-core	node115-w20-unattributed-b-3d92cc0	call	1	0		sysroot:core	proved	registered-symbol
 0x3d95c80	397	registered	fees/rust-core	node115-xcopy-3d95c80	call	1	1		sysroot:core	proved	copy
 0x3da47a0	116	registered	foundation/rust-alloc	node115-w20-unattributed-b-3da47a0	call	2	2		sysroot:core	proved	registered-symbol
 0x3db01e0	722	unregistered			call	1	1		component:foundation	lead	callers-first-party
@@ -1237,46 +1237,46 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x412c6c0	2120	registered	foundation/vendored-crates	node115-l1seq-412c6c0	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x412cf10	486	registered	foundation/vendored-crates	node115-i3929-rmp-pair-element-412cf10	jmp	1	1		component:abci	lead	callers-first-party
 0x412d100	1840	registered	risk/vendored-crates	node115-risk-question-pairs-412d100	call	1	1		crate:rmp_serde	lead	library-location
-0x412eff0	2120	registered	foundation/vendored-crates	node115-l1seq-412eff0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x412f840	1131	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-412f840	call	2	2		crate:rmp_serde	proved	registered-symbol
+0x412eff0	2120	registered	foundation/vendored-crates	node115-l1seq-412eff0	call	1	0		crate:rmp_serde	proved	registered-symbol
+0x412f840	1131	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-412f840	call	2	1		crate:rmp_serde	proved	registered-symbol
 0x412fcb0	1445	counted	inventory A	node115-state-sequence-writers-412fcb0	call	1	1	A	crate:rmp_serde	lead	library-location
 0x4130b40	2104	registered	foundation/vendored-crates	node115-l1seq-4130b40	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4133340	589	registered	foundation/vendored-crates	node115-i3929-rmp-seq-layouts-4133340	call,jmp	2	2		crate:rmp_serde	proved	registered-symbol
 0x41338d0	2839	counted	inventory A	node115-state-sequence-writers-41338d0	call	1	1	A	crate:rmp_serde	lead	library-location
 0x4136dc0	2120	registered	foundation/vendored-crates	node115-l1seq-4136dc0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x4138c30	767	registered	foundation/vendored-crates	node115-i3929-rmp-seq-layouts-4138c30	call	1	1		crate:rmp_serde	proved	registered-symbol
+0x4138c30	767	registered	foundation/vendored-crates	node115-i3929-rmp-seq-layouts-4138c30	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x413a030	723	unregistered			jmp	1	1	library	crate:rmp_serde	lead	library-location
 0x413cce0	2120	registered	foundation/vendored-crates	node115-l1seq-413cce0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x413d530	1445	registered	fees	node115-fp-fees-referral-sequence-413d530	call	1	1		crate:rmp_serde	lead	library-location
-0x413dae0	1971	counted	inventory A	node115-fp-abci-nonce-set-sequence-413dae0	call	1	1	A	crate:rmp_serde	lead	library-location
+0x413d530	1445	registered	fees	node115-fp-fees-referral-sequence-413d530	call	1	0		crate:rmp_serde	lead	library-location
+0x413dae0	1971	counted	inventory A	node115-fp-abci-nonce-set-sequence-413dae0	call	1	0	A	crate:rmp_serde	lead	library-location
 0x413e790	1243	registered	risk/vendored-crates	node115-risk-question-pairs-413e790	call	1	1		crate:rmp_serde	lead	library-location
 0x413f570	1976	registered	risk/vendored-crates	node115-risk-outcome-pairs-413f570	jmp	1	1		crate:rmp_serde	lead	library-location
 0x4140b70	3510	registered	foundation/vendored-crates	node115-node115-state-tree-writers-4140b70	call	1	1		crate:rmp_serde	lead	library-location
 0x4142870	1131	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-4142870	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4142fe0	1131	registered	foundation/vendored-crates	node115-l1seq-4142fe0	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x41444a0	638	registered	foundation/vendored-crates	node115-i3929-rmp-seq-layouts-41444a0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x4145620	1887	registered	abci/vendored-crates	node115-fp-abci-token-index-sequence-4145620	call	1	1		crate:rmp_serde	lead	library-location
+0x4145620	1887	registered	abci/vendored-crates	node115-fp-abci-token-index-sequence-4145620	call	1	0		crate:rmp_serde	lead	library-location
 0x4145d80	1451	registered	foundation/vendored-crates	node115-l1seq-4145d80	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x4147640	3663	counted	inventory A	node115-agent-rmp-sequences-4147640	call	1	1	A	crate:rmp_serde	lead	library-location
+0x4147640	3663	counted	inventory A	node115-agent-rmp-sequences-4147640	call	1	0	A	crate:rmp_serde	lead	library-location
 0x4148e50	1293	registered	foundation/vendored-crates	node115-i3929-indexmap-serde-seq-4148e50	jmp	1	1		crate:rmp_serde	lead	library-location
-0x41496a0	1955	counted	inventory A	node115-dcopy-41496a0	call	1	1	A	crate:rmp_serde	lead	library-location
+0x41496a0	1955	counted	inventory A	node115-dcopy-41496a0	call	1	0	A	crate:rmp_serde	lead	library-location
 0x414df50	831	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-414df50	call	1	0		crate:rmp_serde	proved	registered-symbol
-0x414f2d0	2271	registered	fees/vendored-crates	node115-fees-referrer-states-414f2d0	call	1	1		crate:rmp_serde	lead	library-location
+0x414f2d0	2271	registered	fees/vendored-crates	node115-fees-referrer-states-414f2d0	call	1	0		crate:rmp_serde	lead	library-location
 0x4150830	1424	registered	foundation/vendored-crates	node115-i3929-rmp-map-seqs-4150830	call	1	1		crate:rmp_serde	lead	library-location
-0x4152840	1270	counted	inventory A	node115-fp-abci-agent-user-sequence-4152840	call	1	1	A	crate:rmp_serde	lead	library-location
+0x4152840	1270	counted	inventory A	node115-fp-abci-agent-user-sequence-4152840	call	1	0	A	crate:rmp_serde	lead	library-location
 0x41534e0	1435	registered	foundation/vendored-crates	node115-unit-sweep-41534e0	call	1	1		crate:rmp_serde	lead	library-location
 0x4153a80	2093	counted	inventory A	node115-state-sequence-writers-4153a80	call	1	1	A	crate:rmp_serde	lead	library-location
 0x4155df0	1131	registered	foundation/vendored-crates	node115-l1seq-4155df0	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x41567f0	2413	registered	foundation/vendored-crates	node115-node115-state-tree-writers-41567f0	call	1	1		crate:rmp_serde	lead	library-location
 0x41577f0	3348	registered	foundation/vendored-crates	node115-node115-state-tree-writers-41577f0	call	1	1		crate:rmp_serde	lead	library-location
-0x4158dc0	844	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-4158dc0	call	1	1		crate:rmp_serde	proved	registered-symbol
+0x4158dc0	844	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-4158dc0	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x415a7e0	692	registered	abci	node115-xcopy-415a7e0	call	1	1	library	crate:rmp_serde	lead	library-location
 0x415b170	1976	registered	risk/vendored-crates	node115-risk-outcome-pairs-415b170	call	1	1		crate:rmp_serde	lead	library-location
-0x415c1d0	3687	counted	inventory A	node115-agent-rmp-sequences-415c1d0	call	1	1	A	crate:rmp_serde	lead	library-location
+0x415c1d0	3687	counted	inventory A	node115-agent-rmp-sequences-415c1d0	call	1	0	A	crate:rmp_serde	lead	library-location
 0x415d840	492	registered	foundation/vendored-crates	node115-i3929-rmp-seq-layouts-415d840	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x415e620	1957	registered	risk/vendored-crates	node115-risk-question-pairs-415e620	jmp	1	1		crate:rmp_serde	lead	library-location
 0x415fbd0	2120	registered	foundation/vendored-crates	node115-l1seq-415fbd0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x4161f60	692	registered	staking	node115-xcopy-4161f60	call,jmp	2	2		crate:rmp_serde	lead	library-location
+0x4161f60	692	registered	staking	node115-xcopy-4161f60	call,jmp	2	1		crate:rmp_serde	lead	library-location
 0x41646f0	1733	counted	inventory A	node115-state-sequence-writers-b-41646f0	call	1	1	A	crate:rmp_serde	lead	library-location
 0x4167a50	2120	registered	foundation/vendored-crates	node115-l1seq-4167a50	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4168e30	2120	registered	foundation/vendored-crates	node115-l1seq-4168e30	call	1	1		crate:rmp_serde	proved	registered-symbol
@@ -1287,15 +1287,15 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4171970	1955	counted	inventory A	node115-fp-abci-priority-paid-sequence-4171970	call	1	1	A	crate:rmp_serde	lead	library-location
 0x41730d0	692	registered	staking	node115-staking-write-set-borrowed-41730d0	call	1	1		crate:rmp_serde	lead	library-location
 0x4173390	922	registered	foundation/vendored-crates	node115-harness-rematch-map-writers-4173390	call	1	1		crate:rmp_serde	lead	library-location
-0x4177860	1451	registered	foundation/vendored-crates	node115-l1seq-4177860	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x417a2c0	2240	counted	inventory A	node115-state-sequence-writers-417a2c0	call	1	1	A	crate:rmp_serde	lead	library-location
+0x4177860	1451	registered	foundation/vendored-crates	node115-l1seq-4177860	call	1	0		crate:rmp_serde	proved	registered-symbol
+0x417a2c0	2240	counted	inventory A	node115-state-sequence-writers-417a2c0	call	1	0	A	crate:rmp_serde	lead	library-location
 0x417ab80	486	registered	foundation/vendored-crates	node115-i3929-rmp-pair-element-417ab80	jmp	1	1		component:abci	lead	callers-first-party
 0x417ad70	2120	registered	foundation/vendored-crates	node115-l1seq-417ad70	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x417d5a0	1468	unregistered			call	1	1	library	crate:rmp_serde	lead	library-location
 0x417ed50	1384	counted	inventory A	node115-state-sequence-writers-417ed50	call	1	1	A	crate:rmp_serde	lead	library-location
 0x417fd60	1270	registered	foundation/vendored-crates	node115-i3929-rmp-open-order-tracker-417fd60	jmp	1	1		crate:rmp_serde	lead	library-location
 0x4180260	2120	registered	foundation/vendored-crates	node115-l1seq-4180260	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x4180ab0	1957	counted	inventory A	node115-fp-abci-ust-sequence-4180ab0	call	1	1	A	crate:rmp_serde	lead	library-location
+0x4180ab0	1957	counted	inventory A	node115-fp-abci-ust-sequence-4180ab0	call	1	0	A	crate:rmp_serde	lead	library-location
 0x4182530	2042	counted	inventory A	node115-state-sequence-writers-4182530	call	1	1	A	crate:rmp_serde	lead	library-location
 0x4183630	3962	registered	foundation/vendored-crates	node115-i3929-rmp-map-seqs-4183630	call	1	1		crate:rmp_serde	lead	library-location
 0x4186d30	660	counted	inventory A	node115-fp-abci-display-names-4186d30	call	1	1	A	component:abci	lead	callers-first-party
@@ -1311,27 +1311,27 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4194940	799	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-4194940	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x4194e50	2120	registered	foundation/vendored-crates	node115-l1seq-4194e50	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4196220	667	registered	foundation/vendored-crates	node115-i3929-rmp-seq-layouts-4196220	jmp	1	1		crate:rmp_serde	proved	registered-symbol
-0x4196d10	2324	registered	fees/vendored-crates	node115-i3913-fees-users-seq-4196d10	call	1	1		crate:rmp_serde	lead	library-location
+0x4196d10	2324	registered	fees/vendored-crates	node115-i3913-fees-users-seq-4196d10	call	1	0		crate:rmp_serde	lead	library-location
 0x4197a90	2120	registered	foundation/vendored-crates	node115-l1seq-4197a90	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4198940	2120	registered	foundation/vendored-crates	node115-l1seq-4198940	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4199450	486	registered	risk/vendored-crates	node115-risk-borrowed-f64-4199450	call,jmp	13	13			unknown	none
-0x4199640	242	registered	foundation/vendored-crates	node115-zforks-w4-vendored-crates-4199640	call	6	6		crate:rmp_serde	proved	registered-symbol
+0x4199640	242	registered	foundation/vendored-crates	node115-zforks-w4-vendored-crates-4199640	call	6	5		crate:rmp_serde	proved	registered-symbol
 0x41997b0	98	registered	foundation/vendored-crates	node115-rmp-json-w13-41997b0	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4199820	232	registered	foundation/vendored-crates	node115-w4-thinlto-vendored-crates-4199820	call	4	4		crate:rmp_serde	proved	registered-symbol
 0x4199910	701	registered	abci/vendored-crates	node115-abci-optional-fields-4199910	jmp	1	1		component:abci	lead	callers-first-party
 0x4199e30	332	registered	foundation/vendored-crates	node115-w3-thinlto-vendored-crates-4199e30	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x419a000	118	registered	foundation/vendored-crates	node115-rmp-json-w13-419a000	call	2	2		crate:rmp_serde	proved	registered-symbol
+0x419a000	118	registered	foundation/vendored-crates	node115-rmp-json-w13-419a000	call	2	1		crate:rmp_serde	proved	registered-symbol
 0x419a5c0	172	registered	foundation/vendored-crates	node115-i3912-direct-ser-419a5c0	call	7	7		crate:serde_core	lead	masked-twin
 0x419b780	2011	registered	risk/vendored-crates	node115-risk-codecs-419b780	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x419d4f0	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-419d4f0	call	1	1		crate:rmp_serde	proved	registered-symbol
-0x419e240	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-419e240	call	1	1		crate:rmp_serde	proved	registered-symbol
+0x419d4f0	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-419d4f0	call	1	0		crate:rmp_serde	proved	registered-symbol
+0x419e240	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-419e240	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x41a0380	172	registered	foundation/vendored-crates	node115-i3912-direct-ser-41a0380	call	5	4		crate:serde_core	lead	masked-twin
-0x41a0430	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-41a0430	call	1	1		crate:rmp_serde	proved	registered-symbol
+0x41a0430	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-41a0430	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x41a1a90	370	registered	foundation/vendored-crates	node115-harness-rematch-map-writers-41a1a90	call	1	1		crate:rmp_serde	lead	callers-dependency
 0x41a2600	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-41a2600	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x41a3a60	556	counted	inventory A	node115-fp-abci-nonce-deque-41a3a60	call	1	1	A	crate:rmp_serde	lead	callers-dependency
 0x41a4c70	556	counted	inventory A	node115-fp-abci-nonce-deque-41a4c70	call	1	1	A	crate:rmp_serde	lead	callers-dependency
-0x41a4ea0	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-41a4ea0	call	1	1		crate:rmp_serde	proved	registered-symbol
+0x41a4ea0	935	registered	foundation/vendored-crates	node115-w20-rmp-serde-b-41a4ea0	call	1	0		crate:rmp_serde	proved	registered-symbol
 0x41ac410	653	registered	foundation/vendored-crates	node115-i3929-p20-rmp-pairs-41ac410	call	1	1		crate:rmp_serde	lead	library-location
 0x41acd70	298	registered	foundation/vendored-crates	node115-w4-thinlto-vendored-crates-41acd70	call	4	4		crate:rmp_serde	proved	registered-symbol
 0x41acea0	446	registered	foundation/vendored-crates	node115-w4-thinlto-vendored-crates-41acea0	call	16	16		crate:rmp_serde	proved	registered-symbol
@@ -1355,13 +1355,13 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x41b0a80	337	registered	dex-registry/vendored-crates	node115-i3920-hip3-serde5-41b0a80	call	1	1		crate:serde_core	proved	registered-symbol
 0x41b0e20	337	registered	dex-registry/vendored-crates	node115-i3920-hip3-serde5-41b0e20	call	1	1		crate:serde_core	proved	registered-symbol
 0x41b97d0	455	counted	inventory A	node115-agent-rmp-sequences-41b97d0	call	1	1	A	crate:rmp_serde	lead	callers-dependency
-0x41c6110	1270	registered	foundation/vendored-crates	node115-rmp-encode-41c6110	call	120	119		crate:rmp	proved	registered-symbol
+0x41c6110	1270	registered	foundation/vendored-crates	node115-rmp-encode-41c6110	call	120	118		crate:rmp	proved	registered-symbol
 0x41c6610	532	registered	foundation/vendored-crates	node115-w20-rmp-serde-a-41c6610	call	5	5		crate:rmp	proved	registered-symbol
 0x41c6ff0	209	registered	foundation/rust-core	node115-w20-unattributed-b-41c6ff0	call	1	1		sysroot:core	proved	registered-symbol
 0x41c70d0	316	registered	abci/rust-core	node115-fp-abci-root-node-drop-41c70d0	call	99	99		sysroot:core	proved	copy
-0x41ca800	120	counted	inventory A	node115-fp-abci-evm-checkpoint-directory-41ca800	lea	2	2	A	component:abci	lead	registered-claim
-0x41ca900	120	counted	inventory A	node115-fp-abci-evm-checkpoint-message-41ca900	lea	2	2	A	component:abci	lead	registered-claim
-0x41cae90	14641	registered	foundation/vendored-crates	node115-i3929-cdf-41cae90	lea	1	1		crate:chrono	proved	registered-symbol
+0x41ca800	120	counted	inventory A	node115-fp-abci-evm-checkpoint-directory-41ca800	lea	2	1	A	component:abci	lead	registered-claim
+0x41ca900	120	counted	inventory A	node115-fp-abci-evm-checkpoint-message-41ca900	lea	2	1	A	component:abci	lead	registered-claim
+0x41cae90	14641	registered	foundation/vendored-crates	node115-i3929-cdf-41cae90	lea	1	0		crate:chrono	proved	registered-symbol
 0x41ce7d0	316	registered	foundation/vendored-crates	node115-i3912-direct-ser-41ce7d0	call	3	3		crate:rmp_serde	lead	masked-twin
 0x41ce910	357	registered	foundation/vendored-crates	node115-deps-wave-copies-41ce910	call	9	9			unknown	none
 0x41cf6c0	357	registered	foundation/vendored-crates	node115-deps-wave-copies-41cf6c0	call	9	9			unknown	none
@@ -1385,7 +1385,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x420ccf0	312	registered	bridge	node115-i3917-bridge-vote-tracker-hsc-ser-420ccf0	call	1	1		component:bridge	proved	registered-component
 0x4215050	121	registered	foundation/vendored-crates	node115-rmp-json-w13-4215050	call	1	1		crate:serde_core	proved	registered-symbol
 0x42150d0	121	registered	foundation/vendored-crates	node115-rmp-json-w13-42150d0	call	1	1		crate:serde_core	proved	registered-symbol
-0x421d2c0	1129	counted	inventory A	node115-fp-abci-checkpoint-context-421d2c0	call	1	1	A	component:abci	lead	callers-first-party
+0x421d2c0	1129	counted	inventory A	node115-fp-abci-checkpoint-context-421d2c0	call	1	0	A	component:abci	lead	callers-first-party
 0x421f360	1306	counted	inventory C		call	1	1	C	crate:rmp_serde	lead	callers-dependency
 0x421f880	1810	counted	inventory A	node115-abci-ust-fields-421f880	call	1	1	A	crate:rmp_serde	lead	callers-dependency
 0x4223490	663	registered	staking	node115-staking-delegations-writer-4223490	jmp	1	1		component:abci	lead	callers-first-party
@@ -1393,7 +1393,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x42261b0	800	registered	staking	node115-staking-record-writers-42261b0	call	1	1		component:staking	proved	registered-component
 0x42288a0	61	registered	foundation/rust-core	node115-fdup-42288a0	call	1	1		sysroot:core	proved	registered-symbol
 0x4228ac0	296	registered	assets	node115-fp-w4-4228ac0	lea	1	1		component:assets	proved	registered-component
-0x4229ed0	271	counted	inventory A	node115-fp-abci-bucket-guard-rmp-4229ed0	call,jmp	6	6	A	component:abci	lead	registered-claim
+0x4229ed0	271	counted	inventory A	node115-fp-abci-bucket-guard-rmp-4229ed0	call,jmp	6	5	A	component:abci	lead	registered-claim
 0x422e410	796	registered	foundation	node115-fp-base-file-reader-422e410	call	2	2		component:abci	lead	inventory
 0x422f670	197	registered	storage	node115-fp-storage-savep-422f670	call	1	1		component:storage	lead	registered-claim
 0x422f740	185	registered	foundation	node115-fp-storage-savep-422f740	call	1	1		component:foundation	lead	registered-claim
@@ -1422,14 +1422,14 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4356460	316	registered	evm/rust-core	node115-dcopy-4356460	call	1	1		component:abci	lead	callers-first-party
 0x4357ef0	270	registered	foundation/rust-core	node115-alt-decode4-4357ef0	call	1	1		sysroot:core	proved	registered-symbol
 0x4358000	171	registered	foundation/rust-core	node115-alt-decode4-4358000	call	1	1		sysroot:core	proved	registered-symbol
-0x4373cf0	178	registered	foundation/rust-core	node115-rust-vendor-w7-rust-core-4373cf0	call	1	1		sysroot:core	proved	registered-symbol
+0x4373cf0	178	registered	foundation/rust-core	node115-rust-vendor-w7-rust-core-4373cf0	call	1	0		sysroot:core	proved	registered-symbol
 0x43bd550	233	registered	foundation/rust-alloc	node115-w20-unattributed-b-43bd550	call	18	17		sysroot:alloc	proved	registered-symbol
 0x43bd910	142	registered	foundation/rust-alloc	node115-coll-w12-43bd910	call	53	51		sysroot:alloc	proved	registered-symbol
 0x43ccd70	71	registered	foundation/vendored-crates	node115-unmined-w19-43ccd70	call	1	1		crate:once_cell	proved	registered-symbol
 0x44681e0	2434	registered	storage	node115-fp-storage-restore-dispatch-44681e0	call	1	1		component:storage	proved	own-location
-0x4468b70	167	registered	foundation	node115-fp-foundation-tar-marker-4468b70	call	1	1		component:foundation	lead	registered-claim
+0x4468b70	167	registered	foundation	node115-fp-foundation-tar-marker-4468b70	call	1	0		component:foundation	lead	registered-claim
 0x4468c20	518	registered	storage	node115-fp-storage-checkpoint-list-4468c20	call	1	1		component:storage	lead	registered-claim
-0x4468e30	2960	registered	storage	node115-fp-storage-home-scan-4468e30	call	1	1		component:storage	proved	own-location
+0x4468e30	2960	registered	storage	node115-fp-storage-home-scan-4468e30	call	1	0		component:storage	proved	own-location
 0x448d600	131	registered	foundation/vendored-crates	node115-serde-core-vis2-448d600	call	1	1		crate:serde_core	proved	registered-symbol
 0x448d690	131	registered	foundation/vendored-crates	node115-serde-core-vis2-448d690	call	1	1		crate:serde_core	proved	registered-symbol
 0x4491230	431	counted	inventory A	node115-dcopy-4491230	jmp	1	1	A	component:abci	lead	registered-claim
@@ -1439,7 +1439,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x44a38a0	804	registered	dex-registry	node115-fp-vaults-rmp-backstop-liquidator-params-44a38a0	jmp	1	1		component:vaults	lead	registered-claim
 0x44d2370	1066	registered	bridge	node115-i3917-bridge-state-serializer-44d2370	jmp	1	1		component:bridge	proved	registered-component
 0x44dbc00	20	registered	action-wire/rust-core	node115-action-wire-entry-44dbc00	lea	1	1		sysroot:core	proved	registered-symbol
-0x44dbed0	61	registered	storage	node115-fp-storage-checkpoint-44dbed0	lea	1	1		component:storage	lead	registered-claim
+0x44dbed0	61	registered	storage	node115-fp-storage-checkpoint-44dbed0	lea	1	0		component:storage	lead	registered-claim
 0x44e4f90	48	registered	foundation/rust-core	node115-fde-twin-44e4f90	call	1	1		sysroot:core	proved	drop-slot
 0x4507060	6	counted	inventory A	node115-abci-leaf-forward2-4507060	call	2	2	A	component:abci	lead	inventory
 0x4507070	35	counted	inventory A	node115-xcopy-4507070	call	2	2	A	component:abci	lead	registered-claim
@@ -1464,14 +1464,14 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x454ac30	308	registered	foundation/rust-alloc	node115-rsc-454ac30	call	1	1		sysroot:alloc	proved	registered-symbol
 0x4555c40	311	registered	foundation/rust-alloc	node115-foundation-map-search-4555c40	call	1	1		sysroot:alloc	proved	registered-symbol
 0x45584b0	289	registered	foundation/rust-alloc	node115-foundation-map-search-45584b0	call	3	3		sysroot:alloc	proved	registered-symbol
-0x4561bd0	102	registered	foundation/rust-alloc	node115-i3929-sw1-4561bd0	call	1	1		sysroot:alloc	proved	registered-symbol
-0x4561c40	108	registered	foundation/rust-alloc	node115-i3929-sw1-4561c40	call	1	1		sysroot:alloc	proved	registered-symbol
-0x4561cb0	102	registered	foundation/rust-alloc	node115-i3929-sw1-4561cb0	call	1	1		sysroot:alloc	proved	registered-symbol
-0x4561d20	114	registered	foundation/rust-alloc	node115-i3929-sw1-4561d20	call	1	1		sysroot:alloc	proved	registered-symbol
+0x4561bd0	102	registered	foundation/rust-alloc	node115-i3929-sw1-4561bd0	call	1	0		sysroot:alloc	proved	registered-symbol
+0x4561c40	108	registered	foundation/rust-alloc	node115-i3929-sw1-4561c40	call	1	0		sysroot:alloc	proved	registered-symbol
+0x4561cb0	102	registered	foundation/rust-alloc	node115-i3929-sw1-4561cb0	call	1	0		sysroot:alloc	proved	registered-symbol
+0x4561d20	114	registered	foundation/rust-alloc	node115-i3929-sw1-4561d20	call	1	0		sysroot:alloc	proved	registered-symbol
 0x4561da0	102	registered	foundation/rust-alloc	node115-w2-thinlto-4561da0	call	1	1		sysroot:alloc	proved	registered-symbol
 0x4561e10	102	registered	foundation/rust-alloc	node115-i3929-sw1-4561e10	call	1	1		sysroot:alloc	proved	registered-symbol
-0x4561e80	114	registered	foundation/rust-alloc	node115-i3929-sw1-4561e80	call	1	1		sysroot:alloc	proved	registered-symbol
-0x4561fe0	108	registered	foundation/rust-alloc	node115-i3929-sw1-4561fe0	call	1	1		sysroot:alloc	proved	registered-symbol
+0x4561e80	114	registered	foundation/rust-alloc	node115-i3929-sw1-4561e80	call	1	0		sysroot:alloc	proved	registered-symbol
+0x4561fe0	108	registered	foundation/rust-alloc	node115-i3929-sw1-4561fe0	call	1	0		sysroot:alloc	proved	registered-symbol
 0x457cf60	1295	unregistered			call	1	1	open	component:abci	lead	inventory
 0x457f2f0	920	registered	foundation/rust-alloc	node115-rsc-457f2f0	call	1	1		sysroot:alloc	proved	registered-symbol
 0x458b4f0	262	registered	foundation/rust-alloc	node115-alt-l1map-ops-458b4f0	call	1	1		sysroot:alloc	proved	registered-symbol
@@ -1510,7 +1510,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x46dcc40	199	registered	assets	node115-perp-quantity-fmt-46dcc40	lea	1	1		component:abci	lead	callers-first-party
 0x46dcd10	199	registered	assets	node115-perp-quantity-fmt-46dcd10	lea	1	1		component:abci	lead	callers-first-party
 0x46dd3a0	575	counted	inventory A	node115-fp-abci-quoted-duration-copy-46dd3a0	lea	1	1	A	component:abci	lead	registered-claim
-0x46dd7f0	19	registered	action-wire/rust-core	node115-action-wire-entry-46dd7f0	lea	14	13		sysroot:core	proved	registered-symbol
+0x46dd7f0	19	registered	action-wire/rust-core	node115-action-wire-entry-46dd7f0	lea	14	12		sysroot:core	proved	registered-symbol
 0x46f3240	123	registered	foundation/vendored-crates	node115-ser-w14-46f3240	call	2	2		crate:serde_json	proved	registered-symbol
 0x46f32c0	134	registered	foundation/vendored-crates	node115-rmp-json-w13-46f32c0	call	3	3		crate:serde_json	proved	registered-symbol
 0x46f3e00	169	registered	foundation	node115-harness-rematch-01-46f3e00	call	2	2		component:foundation	lead	registered-claim
@@ -2275,7 +2275,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x5b6a7a0	716	counted	inventory A	node115-fp-i3923-abci-w10-5b6a7a0	call	2	2	A	component:abci	lead	registered-claim
 0x5b6ee00	2529	registered	abci/rust-alloc	node115-abci-batch-priority-5b6ee00	call	1	1		component:abci	lead	callers-first-party
 0x5b75fb0	1858	registered	foundation/rust-alloc	node115-abci-signer-lists-5b75fb0	call	2	0		sysroot:alloc	lead	library-location
-0x5b785d0	2156	registered	abci/rust-alloc	node115-abci-ordered-replies-5b785d0	call	2	0	open	sysroot:core	lead	library-location
+0x5b785d0	2156	unregistered			call	2	0	open	sysroot:core	lead	library-location
 0x5b86860	641	registered	foundation/rust-alloc	node115-alt-l1map-rows-5b86860	call	2	2		sysroot:alloc	proved	registered-symbol
 0x5bb77e0	163	registered	foundation/rust-core	node115-w3-thinlto-rust-core-5bb77e0	lea	1	1		sysroot:core	proved	registered-symbol
 0x5bbd780	17	registered	foundation/rust-core	node115-rayon-5bbd780	call	1	1		sysroot:core	proved	registered-symbol

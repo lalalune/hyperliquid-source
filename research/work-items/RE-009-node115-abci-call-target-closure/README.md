@@ -9,29 +9,29 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
-## Current inventory (2026-12-24, 2,392 functions)
+## RE-009 #3923 direct calls from the revised inventory
 
-The [inventory reruns](../RE-009-node115-abci-function-inventory/README.md) of 2026-12-24 (now `ba2a04ef…`) changed the counted
-set of 2026-12-23: 51 functions joined and 82 left. This packet was not rerun with them, so its tests failed until this refresh.
+The [ABCI inventory](../RE-009-node115-abci-function-inventory/inventory.tsv)
+at `094b568c5bef2108e9023ec4404817bcd19fcde1` has SHA-256
+`ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18`.
+The previous 2,423-caller expectation failed the binary-column check.
+Recomputing sets A, B, C and M gives 2,392 callers. Capstone and GNU
+objdump agree on 8,111 edge sites and 2,286 distinct target starts.
+The independent check rejected both removed callers and the one-byte
+shift. See the [Linux replay](current/offline.log).
 
-| Class | Targets | Bytes |
-| --- | ---: | ---: |
-| counted | 651 | 407,218 |
-| registered | 1,599 | 1,188,925 |
-| unregistered | 36 | 107,982 |
-| **distinct targets, from 8,111 call, jump and lea sites** | **2,286** | |
+Of the [targets](current/targets.tsv), 2,066 also occur in the previous
+table. There are 220 additions and 124 removals. The [new snapshot](current/summary.json)
+counts 651 inventory targets, 1,597 registered targets outside the counted
+set and 38 unregistered targets totaling 111,058 bytes. Of these 38,
+32 have a caller with a comparison window. The inventory labels 14 as
+library, leaves 10 open and omits the other 14. These labels alone do
+not establish ownership. The comparison tests recheck all recorded
+window extents and ELF digests across the three snapshots, including
+the 2,234 targets with a window in this run. No new comparison credit
+or gate change follows from identifying an edge.
 
-- Unregistered targets went from 71 to 36. 32 of them have a registered caller. The largest are `0x54897e0` (12,544 B) and
-  `0x5486720` (12,480 B), the two `exchange_end_block` candidates below.
-- 220 targets are new and 124 are gone. In the 2,066 common ones, 105 caller counts changed and no extent did.
-- All 2,108 registered rows of the 2,190-target table that this one replaces still have a window with the same extent and a matching
-  #115 body digest (checked once, at this refresh). That table is in git history before this change.
-- verify.py now gives objdump the bytes of one function at a time, six at once. Before, each call loaded all of `.text`. On every 40th
-  function (60) of the 2,388-function inventory the edges of both ways are equal.
-
-[Current targets](current/targets.tsv), [summary](current/summary.json), [verification](current/offline.log).
-
-## #17906 replay of the 2,423-function inventory (2026-12-23)
+## #17906 replay of the previous inventory
 
 At `2bcb8cb9001e4f5cfea52860f5d14341c9bb8465`, comparing 2,423 callers with
 the historical table produced 77 GNU objdump disagreements. The original
@@ -41,7 +41,7 @@ The two input hashes below are SHA-256 of `inventory.tsv`.
 | Inventory source | SHA-256 | Callers | Direct call, jump and lea sites | Distinct targets |
 | --- | --- | ---: | ---: | ---: |
 | Original run at `5c2f6a5e060e13fc61456b93c251302e12211a3d` | `74bdc98be96fa82a97b6859d07072433ed9134eb2c3487835bd62e26ead11294` | 2,394 | 7,203 | 2,096 |
-| Inventory of 2026-12-23 | `d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02` | 2,423 | 7,661 | 2,190 |
+| Inventory at `2bcb8cb900` | `d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02` | 2,423 | 7,661 | 2,190 |
 
 The counted set gained 47 functions and lost 18. All 131 new targets come
 from added callers, and all 37 removed targets were reached only from removed
@@ -50,14 +50,16 @@ extent stayed fixed. For example, adding `0x141a250` brings in the single
 caller of `0x141aa00`. Dropping `0x2754580` removes the only counted caller
 of `0x21fe880`.
 
-The table of that run had 676 counted, 1,443 registered and 71 unregistered
+[Previous targets](inventory-d2e7fc80/targets.tsv), [summary](inventory-d2e7fc80/summary.json) and
+[verification](inventory-d2e7fc80/offline.log) are separate from the historical files
+below. The previous table has 676 counted, 1,443 registered and 71 unregistered
 targets. Of the last group, 63 have a registered caller. The independent
 objdump check binds both the inventory and #115 ELF digests. It detects
 dropping either single caller at `0x14c3950` or `0x141aa00`, and a one-byte
 shift at `0x141a8c0`.
 
 The tests separately check that all 1,901 previously registered addresses
-and all 2,108 registered addresses in the current table still have the
+and all 2,108 registered addresses in the previous table still have the
 recorded extent and a matching #115 body digest. This includes the three
 [EVM writers](../RE-011-node115-i17906-evm-writers/README.md), now counted
 in C. Their `counted` classification alone cannot establish registration.

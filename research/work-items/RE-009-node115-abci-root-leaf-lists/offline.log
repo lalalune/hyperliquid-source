@@ -523,8 +523,3 @@ $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --ve
 24 of 33 copies kept, 960 B; all records match #115
 $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --register
 registered 24 data windows 960 B
-# 2026-12-24 rerun
-$ (cd research/work-items/RE-009-node115-abci-root-leaf-lists && python3 -c "import descriptors; descriptors.verify(write=True)") | tail -3
-outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, False, True) 8
-outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 75
-75 of 83 descriptors kept, 3000 B
