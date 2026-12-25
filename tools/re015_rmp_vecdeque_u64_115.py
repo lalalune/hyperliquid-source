@@ -740,8 +740,10 @@ class Machine:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
         elif op == 0x0f57:
             rm = f["rm"]
-            other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
-            self.xmm[f["reg"]] ^= other
+            at = None if rm[0] == "r" else self.ea(rm, f, va)
+            if at is not None and at % 16:
+                fail(f"xorps from unaligned {at:#x} at {va:#x}")
+            self.xmm[f["reg"]] ^= self.xmm[rm[1]] if at is None else self.load(at, 16)
         elif op == 0x0f0b:
             fail(f"ud2 reached at {va:#x}")
         elif op == 0x0c:
@@ -807,8 +809,10 @@ class Machine:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
-            self.xmm[f["reg"]] = value
+            at = None if rm[0] == "r" else self.ea(rm, f, va)
+            if op == 0x0f28 and at is not None and at % 16:
+                fail(f"movaps from unaligned {at:#x} at {va:#x}")
+            self.xmm[f["reg"]] = self.xmm[rm[1]] if at is None else self.load(at, 16)
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]
             at = None if rm[0] == "r" else self.ea(rm, f, va)

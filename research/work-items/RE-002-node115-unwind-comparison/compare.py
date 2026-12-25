@@ -200,15 +200,21 @@ def stubs():
 
 
 def cargo(crate, env, *words):
-    """Run cargo in a harness; return the first error line, or ''."""
+    """Run cargo in a harness without network access; return the first error line, or ''."""
     command = ['nice', CARGO, '+1.95.0', *(w for item in CONFIG for w in ('--config', item)), *words]
     try:
-        run = subprocess.run(command, cwd=crate, env=env, capture_output=True, text=True, timeout=1200)
+        run = subprocess.run(command, cwd=crate, env=dict(env, CARGO_NET_OFFLINE='true'), capture_output=True, text=True, timeout=1200)
     except subprocess.TimeoutExpired:
         return 'timeout'
     lines = [line.strip() for line in run.stderr.splitlines()]
     errors = [line for line in lines if line.startswith('error') or 'panicked' in line]
     return '' if run.returncode == 0 else (errors or ['failed'])[0].replace(str(ROOT) + '/', '')[:160]
+
+
+def absent(note):
+    """Name a build error that comes from a package outside the local cache. Nothing is downloaded."""
+    words = ('no matching package', 'failed to download', 'failed to get', 'failed to load source', 'unable to update')
+    return f'not on the boxes: {note}'[:200] if any(word in note for word in words) else note
 
 
 def build(ledger, crate, jobs, after=None):
@@ -222,8 +228,8 @@ def build(ledger, crate, jobs, after=None):
     began, name = time.time(), str(crate.resolve().relative_to(ROOT))
     note = cargo(crate, env, *words)
     if 'no matching package' in note or 'failed to' in note or 'unable to' in note:
-        cargo(crate, env, 'fetch', '--locked')  # Locked crates.io archives that are not cached yet.
-        note = cargo(crate, env, *words)
+        cargo(crate, env, 'fetch', '--offline', '--locked')  # Unpacks cached archives; downloads nothing.
+        note = absent(cargo(crate, env, *words))
     result = ledger.add_objects(name, list(objects(out / TRIPLE)), note, time.time() - began)
     if after:
         after(out / TRIPLE, name, note)

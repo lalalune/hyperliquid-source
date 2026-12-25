@@ -1,0 +1,30 @@
+== model src/node115-abci/src/hash_signature_tracker.rs: exit 0
+test record_vote_matches_the_115_insert_body ... ok
+test open_vote_bound_matches_the_115_insert_body ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+== model src/action-dispatch/src/digest_vote.rs: exit 0
+test digest_vote::tests::repeated_vote_replaces_signatures_like_the_115_insert_body ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.02s
+== address_first: exit 101
+test record_vote_matches_the_115_insert_body ... ok
+test open_vote_bound_matches_the_115_insert_body ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+== eligibility_ignored: exit 101
+test record_vote_matches_the_115_insert_body ... FAILED
+test open_vote_bound_matches_the_115_insert_body ... ok
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+== selected_not_checked_before: exit 101
+test record_vote_matches_the_115_insert_body ... FAILED
+test open_vote_bound_matches_the_115_insert_body ... ok
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+== only_new_candidates_admitted: exit 101
+test record_vote_matches_the_115_insert_body ... FAILED
+test open_vote_bound_matches_the_115_insert_body ... FAILED
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+== keep_old_key_signature: exit 101
+test digest_vote::tests::repeated_vote_replaces_signatures_like_the_115_insert_body ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.01s
+== keep_old_address_signature: exit 101
+test digest_vote::tests::repeated_vote_replaces_signatures_like_the_115_insert_body ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+RESULT ok

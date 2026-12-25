@@ -157,8 +157,8 @@ def cargo_build(crate, env):
     words = ('build', f'-j{JOBS}', '--release', '--offline', '--locked', '--target', TRIPLE)
     note = compare.cargo(crate, env, *words)
     if 'no matching package' in note or 'failed to' in note or 'unable to' in note:
-        compare.cargo(crate, env, 'fetch', '--locked')
-        note = compare.cargo(crate, env, *words)
+        compare.cargo(crate, env, 'fetch', '--offline', '--locked')
+        note = compare.absent(compare.cargo(crate, env, *words))
     return note
 
 

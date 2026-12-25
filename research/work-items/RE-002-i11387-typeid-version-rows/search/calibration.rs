@@ -11,6 +11,8 @@ pub mod error {
     pub struct ErrorImpl<E = ()> { vtable: &'static V, backtrace: Option<V>, _object: E }
     #[repr(C)]
     pub struct ContextError<C, E> { pub context: C, pub error: E }
+    pub struct Borrowed<'a> { pub code: i32, text: &'a str }
+    pub struct Both<'a, T> { pub text: &'a str, pub value: T }
 }
 #[cfg(stub)]
 pub mod wrapper {
@@ -29,4 +31,6 @@ fn main() {
     show::<ErrorImpl<Probe>>("error::ErrorImpl");
     show::<ContextError<Probe, Probe>>("error::ContextError");
     show::<MessageError<Probe>>("wrapper::MessageError");
+    show::<Borrowed<'static>>("error::Borrowed");
+    show::<Both<'static, Probe>>("error::Both");
 }

@@ -1,0 +1,71 @@
+$ python3 research/work-items/RE-007-node115-i3916-risk-step-whole/verify.py --controls
+(The controls of the last three ranges ran in a second process that calls the same functions, to save time.)
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x2bf2ed0..0x2bf8ad4 (23556 B)
+ok   FDE 0x276e270..0x276e8b2 (1602 B)
+ok   FDE 0x294e1d0..0x294e4bd (749 B)
+ok   631 calls equal vectors.txt: {'all four': 8, 'deleveraged': 159, 'early': 2, 'panic': 68, 'returned': 561, 'with market orders': 376, 'with positions taken over': 78, 'with sales': 203}
+0x2bf2ed0: 2840 of 4091 instructions reached
+0x2bf2ed0..0x2bf33a5: 196 of 217 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 11, 'none': 3, 'stopped': 1}, without effect ['0x2bf323f', '0x2bf325e', '0x2bf3284']
+0x2bf3fac..0x2bf58f1: 928 of 1111 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 31, 'none': 21, 'stopped': 24}, without effect ['0x2bf3fd7', '0x2bf3ff0', '0x2bf4007', '0x2bf405b', '0x2bf42ec', '0x2bf4bc7', '0x2bf4e66', '0x2bf4f8c', '0x2bf50d3', '0x2bf51bd', '0x2bf537f', '0x2bf548a', '0x2bf54a4', '0x2bf54a9', '0x2bf54c6', '0x2bf54f8', '0x2bf54fd', '0x2bf5516', '0x2bf5543', '0x2bf55eb', '0x2bf5698']
+0x2bf73e0..0x2bf8ad4: 246 of 1035 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 7, 'none': 4, 'stopped': 10}, without effect ['0x2bf7441', '0x2bf7462', '0x2bf78d1', '0x2bf78ea']
+0x276e270: 220 of 317 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 12, 'none': 12, 'stopped': 1}, without effect ['0x276e3c5', '0x276e3db', '0x276e3f1', '0x276e429', '0x276e437', '0x276e4a6', '0x276e4c4', '0x276e4de', '0x276e64d', '0x276e658', '0x276e7c4', '0x276e7cb']
+0x294e1d0: 156 of 200 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 9, 'none': 1, 'stopped': 2}, without effect ['0x294e1fb']
+
+$ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test risk_step_whole_115
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+Single edits of risk_triggers.rs, dex_risk.rs and house_sale.rs, and how many of the 631 calls then differ
+("panics": the replay stops at the first such call):
+0 45 of 631 differ: | 4 if four => Way::Direct, ->
+1 39 of 631 differ: | _ if others => Way::Direct, ->
+2 68 of 631 differ: | 0 | 1 => Way::Direct, -> 0 => Way::Direct,
+3 9 of 631 differ: | at.dex.0 == 0 || ->
+4 4 of 631 differ: | (token == 0).then_some(0) -> Some(0)
+5 3 of 631 differ: | if at.exchange.global_settings.dex_abstraction_enabled { -> if true {
+6 33 of 631 differ: | if class == 4 { -> if class >= 4 {
+7 84 of 631 differ: | host.gather(at, &user, token, class == 4); -> host.gather(at, &user, token, true);
+8 138 of 631 differ: | own.accepted = own.accepted.saturating_add(1); ->
+9 1 of 631 differ: | windows.accepted.saturating_add(1) -> windows.accepted.wrapping_add(1)
+10 226 of 631 differ: | executed.extend(fills.map(|fills| (scan.asset, fills))); -> if let Some(fills) = fills { host.settle(at, scan.asset, fil
+11 panics | if !quiet { -> if quiet {
+12 panics | row.risk.stepped = now; -> row.risk.stepped = row.risk.updated;
+13 96 of 631 differ: | if main || row.fee_scales.is_none() -> if row.fee_scales.is_none()
+14 panics | std::mem::replace(&mut ch.oracle_rows, before) -> std::mem::replace(&mut ch.oracle_rows, before.clone()); let
+15 2 of 631 differ: | market(at, &mut ch, &step.left, -> market(at, &mut ch, &step.scanned,
+16 237 of 631 differ: | *ch = self.load()?; Ok(result) -> Ok(result)
+17 294 of 631 differ: | self.swap(state); let result -> let result
+18 pass | *words = self::words(at)?; ->
+19 81 of 631 differ: | at.row()?.risk.adl_shortfall_remaining = words.adl_shortfall ->
+20 65 of 631 differ: | for index in [&row.funding.leverage_users, &row.margin.lever -> for index in [&row.margin.leverage_index]
+21 1 of 631 differ: | row.risk.entry_ntl.insert(key, p.entry_ntl); -> row.risk.entry_ntl.entry(key).or_insert(0);
+22 1 of 631 differ: | row.margin.terms.insert(key, PositionTerms -> row.margin.terms.entry(key).or_insert(PositionTerms
+23 561 of 631 differ: | host.twaps(at); host.drain(at); -> host.drain(at); host.twaps(at);
+24 22 of 631 differ: | only_isolated: row.risk.only_isolated.contains(&asset) -> only_isolated: false
+25 7 of 631 differ: | unwrap_or(schema.deployer) -> unwrap_or([0; 20])
+26 26 of 631 differ: | let elapsed = seconds(now - row.risk.stepped); -> let elapsed = seconds(now - row.risk.updated);
+27 6 of 631 differ: | (nanos % SECOND) as f64 / 1e9 + ->
+28 23 of 631 differ: | params.mode > 1 -> params.mode > 0
+29 1 of 631 differ: | half_life >= elapsed -> half_life > elapsed
+30 11 of 631 differ: | x * x * 0.5 -> x * x
+31 2 of 631 differ: | if share.is_nan() { 1.0 } -> if share.is_nan() { 0.0 }
+32 162 of 631 differ: | .div_ceil(px) -> / px
+33 149 of 631 differ: | u64::from(sells) -> 0
+34 1 of 631 differ: | if rounded.is_finite() -> if !rounded.is_nan()
+35 103 of 631 differ: | -slippage } else -> slippage } else
+36 12 of 631 differ: | most.min(part.max(0) as u64) -> (part.max(0) as u64)
+37 1 of 631 differ: | .saturating_mul(tick) -> .wrapping_mul(tick)
+38 160 of 631 differ: | if position.szi == 0 { -> if false {
+39 192 of 631 differ: | LEAST_NOTIONAL: u64 = 12_000_000 -> LEAST_NOTIONAL: u64 = 10_000_000

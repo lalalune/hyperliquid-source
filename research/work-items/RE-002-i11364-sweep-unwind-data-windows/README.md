@@ -20,25 +20,24 @@ commands that only a packet's README gives.
 
 | Section | Records | Windows | Bytes | Filled link-field bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 2,210 | 1,761 | 143,896 | 22,420 |
-| `.gcc_except_table` | 1,185 | 919 | 63,820 | 0 |
-| `.eh_frame_hdr` | 2,210 | 1,786 | 17,680 | 17,680 (all computed) |
+| `.eh_frame` | 2,414 | 1,905 | 162,420 | 24,776 |
+| `.gcc_except_table` | 1,366 | 1,043 | 79,312 | 0 |
+| `.eh_frame_hdr` | 2,414 | 1,933 | 19,312 | 19,312 (all computed) |
 
-225,396 bytes in all. The import kept 2,462 functions; 252 of them were dropped when this packet was merged, because
-other packets on main had registered their records in the meantime. The build counts below are those of the import. They come from 253 builds ([builds.tsv](builds.tsv)); the largest:
+261,044 bytes in all. They come from 256 builds ([builds.tsv](builds.tsv)); the largest:
 
 | Build | FDEs registered here |
 | --- | ---: |
 | `RE-002-node115-elf-root-constructors@cgu4-thin` | 393 |
-| `research/work-items/RE-002-node115-state-sequence-writers-c (README commands, 400 s)` | 137 |
+| `research/work-items/RE-002-node115-state-sequence-writers-c (README commands, 400 s)` | 100 |
+| `research/work-items/RE-002-hyper-partition-search (README commands)` | 81 |
 | `research/work-items/RE-010-node115-action-signer-entry (README commands)` | 81 |
 | `research/work-items/RE-001-node115-foundation-content-text-entries (README commands)` | 67 |
 | `research/work-items/RE-001-node115-foundation-l1map-iter-cmp (README commands)` | 59 |
 | `research/work-items/RE-005-i3912-eip712-type-builders (README commands)` | 47 |
 | `research/work-items/RE-001-node115-foundation-l1map-iter-eq (README commands)` | 39 |
-| `research/work-items/RE-002-node115-alloc-ring-row-units (README commands)` | 36 |
 
-3,767 rebuilt functions are left out, because another packet had registered their bytes: 3,515 at the import, 252 at the merge.
+3,899 rebuilt functions are left out, because another packet had registered their bytes by the time of the import.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts the filled bytes
 as equal non-relocation bytes, as for the other unwind shards.
@@ -49,6 +48,8 @@ as equal non-relocation bytes, as for the other unwind shards.
    [RE-002-node115-unwind-data-windows](../RE-002-node115-unwind-data-windows/README.md). A compiled function counts when its
    record has the window's hash, its size is the window's, its code is equal outside relocation fields, and at least 8 code
    bytes lie outside them. The FDE, its CIE and its table are kept as they are in the object, with their relocations.
+   Nothing is downloaded. [copied-crates.tsv](copied-crates.tsv) lists 288 crate archives that this box lacked and that came from
+   the caches of the project's other build boxes; each has the checksum that a committed Cargo.lock names.
 2. [register.py](register.py) runs that packet's `register.py` unchanged. It computes the CIE pointer (P − C), pc_begin
    (S − P), the LSDA pointer (L − P) and type entries (D − P), and requires the node's bytes. L is read from the node FDE,
    so that field only repeats the node; the table at L is compared byte for byte.
