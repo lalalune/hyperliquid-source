@@ -2489,7 +2489,7 @@ fn settled_outcome_and_question_edge_cases() {
 
 #[test]
 fn borrow_lend_user_and_reserve_edge_cases() {
-    // Missing user defaults to empty tokenToState and null health / healthFactor.
+    // A user without a row is healthy: #115 `0x2a47db0`, RE-012-i11361-empty-reserve-replies.
     let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
     let missing_user = InfoApiServer::new(snap.clone()).handle_post(
         Ipv4Addr::LOCALHOST.into(),
@@ -2499,7 +2499,7 @@ fn borrow_lend_user_and_reserve_edge_cases() {
     assert_eq!(missing_user.status, 200);
     assert_eq!(
         missing_user.body,
-        r#"{"tokenToState":[],"health":null,"healthFactor":null}"#
+        r#"{"tokenToState":[],"health":"healthy","healthFactor":null}"#
     );
 
     // Arm 39: Option<BorrowLendAmount> nulls, u64 tokens > u32::MAX, ring order preserved,

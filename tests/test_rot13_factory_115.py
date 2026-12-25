@@ -256,5 +256,16 @@ class TestSubclassSpellingsRefused(unittest.TestCase):
         self.assertIs(returned_old, old_obj)
 
 
+    def test_zero_old_slot_qword_treated_as_null(self):
+        from rot13_factory_115 import _is_null_qword
+        for z in (0, 1 << 64):
+            slot = [z]
+            cipher, old = create_cipher("ROT13:16", slot)
+            self.assertIs(slot[0], cipher)
+            self.assertEqual(cipher.block_size, 16)
+            self.assertIsNone(old)
+        self.assertFalse(_is_null_qword(False))
+
+
 if __name__ == "__main__":
     unittest.main()

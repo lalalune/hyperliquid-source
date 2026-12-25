@@ -1,0 +1,44 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange::with_abstraction, the account wrapper of a perp order (0x2c3a010)",
+  "issues": "#3919, #3929",
+  "notes": "The same generic function as 0x2c39ab0 and 0x2c3bd50 (packet RE-010-node115-abstraction-wrappers, which lists its steps), here for one order in a perp book. The callers are 0x2c26ca0 (at 0x2c2780f) and 0x2c6a640 (at 0x2c6a905).\n\nObserved differences from those two instances:\n\n- The closure is passed by pointer. It is called at three places as 0x2c3cb80 and owns 0x48 bytes, 0x60 bytes and two references.\n- When the rate check 0x239e390 fails, the closure is dropped here: a vector of 72-byte rows at +0x48 and an optional vector of 32-byte rows at +0x60. On unwinding 0x2c83470 does the same.\n- The result has 0x80 bytes: a 128-bit tag and 0x70 bytes. The error of the rate check is stored with tag 1; otherwise the result of the closure is returned.\n\nInferred: that the closure places an order and that the owned data are its parts (see the callers and the older packet RE-006-node115-orderbook-perp-place-closures), and all names.\n\nWhat decides the code, beyond the points of the first packet: the two moves of a HIP-3 DEX go through a method that drops the error (`move_all`). With `if let Err(e) = .. { drop(e) }` written in place, the drop is an `invoke` in this instance, its continuation is laid out before the second move, and the test of +0x42af is `cmp 0; je` instead of `cmp 1; jne` (2 bytes). For the closures without owned data both forms give the same code.\n\n4, 8, 16 and 32 units give the same code; 2 units do not. Build devices: `weight` functions keep the modules in codegen units of their own; the closure body is a stand-in that is large enough to stay a function. The instance for 0x2c39ab0 is kept as a control and is equal too, but it is registered by the first packet."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus3row(\\.llvm\\.\\d+)?$": "0x2a8a770",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction5state10check_rate(\\.llvm\\.\\d+)?$": "0x239e390",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus7prepare(\\.llvm\\.\\d+)?$": "0x2a88af0",
+  "^_RNCNvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB6_5state8Exchange10place_perp0B6_(\\.llvm\\.\\d+)?$": "0x2c3cb80",
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus7refresh(\\.llvm\\.\\d+)?$": "0x2a88380",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMs_Cs[0-9A-Za-z]+_7base_l1NtB4_4Dexs2at(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus6update(\\.llvm\\.\\d+)?$": "0x2a83ef0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultIBH_NtNtCs[0-9A-Za-z]+_11abstraction5state6PlacedNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEB1O_EEB1a_(\\.llvm\\.\\d+)?$": "0x2c91f80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11abstraction5state10OrderExtraEBK_(\\.llvm\\.\\d+)?$": "0x2c83470",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c3a010",
+   "build": "main-u16",
+   "symbol": "^_RINvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB5_5state8Exchange16with_abstractionINtNtCs[0-9A-Za-z]+_4core6result6ResultNtBL_6PlacedNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrENCNvB2_10place_perp0EB5_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange::with_abstraction for a perp order: account class, flag gates, DEX collateral moves around the closure 0x2c3cb80, nested result",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  }
+ ]
+}
