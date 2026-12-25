@@ -1,0 +1,158 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2933d10",
+   "end": "0x2933eab",
+   "label": "Release of an optional vote record, layout-equivalent type (0x2933d10) [rustc flag -Cllvm-args=-import-instr-limit=50]",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_3app7release(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 411,
+   "raw_equal": 359,
+   "fields": [
+    {
+     "offset": 121,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 141,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapuNtCscpAG1FtVybr_3app5VotesENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "target": "0x2478840"
+    },
+    {
+     "offset": 223,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTuNtCscpAG1FtVybr_3app5VotesEEBL_.llvm.1409521129640922826",
+     "target": "0x24af0b0"
+    },
+    {
+     "offset": 234,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTuNtCscpAG1FtVybr_3app5VotesEEBL_.llvm.1409521129640922826",
+     "target": "0x24af0b0"
+    },
+    {
+     "offset": 265,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 285,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj14_yENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCscpAG1FtVybr_3app",
+     "target": "0x2474d20"
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 341,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTuNtCscpAG1FtVybr_3app5VotesEEBL_.llvm.1409521129640922826",
+     "target": "0x24af0b0"
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 380,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    },
+    {
+     "offset": 393,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs81PliXosSB2_4base5L1MapAhj14_yEECscpAG1FtVybr_3app",
+     "place": true,
+     "target": "0x2932d80"
+    },
+    {
+     "offset": 401,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 407,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "420e10420e18410e20470ea00183048e038f020334010e20410e18420e10420e08410ea001",
+   "lsda": "ff9b2d01288c0105800300de0105cb0200e3010bc60200ee01600000ce020bfa02018803059503018d030e00007f000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "d6daf5a090b9104be26aa16f9e42aa6082cefce68c00ab81d7bd4ac944fcb1a9",
+   "body_sha256": "8187f59faa3d45e82c177a43b4dfe644df3554977be256871bc1662e2d764def",
+   "dependency": "rust-core",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs81PliXosSB2_4base5L1MapAhj14_yEECscpAG1FtVybr_3app",
+   "target": "0x2932d80",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTuNtCscpAG1FtVybr_3app5VotesEEBL_.llvm.1409521129640922826",
+   "target": "0x24af0b0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj14_yENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCscpAG1FtVybr_3app",
+   "target": "0x2474d20",
+   "basis": "different body: 695 bytes built, 845 in the node"
+  },
+  {
+   "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapuNtCscpAG1FtVybr_3app5VotesENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+   "target": "0x2478840",
+   "basis": "different body: 194 bytes built, 206 in the node"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

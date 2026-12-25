@@ -10,22 +10,14 @@
       "target_body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578",
       "label": "System address equality and token index range (0x421a680)",
       "source_kind": "first-party clean-room rebuild",
-      "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
       "boundary_basis": "Complete node #115 .text FDE and rustc 1.95.0 function symbol",
       "source": {
-        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 113074,
+        "offset": 619229,
         "length": 178,
-        "body_sha256": "28c9b63ecf0a92652ab2337333c44877bce1a5f87503e33259d7f4dd0e72c7e3"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          64,
-          "relocations"
-        ]
+        "body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578"
       },
       "prior_candidate": {
         "id": "node115-l1-shared-system-address-421a680",
@@ -36,20 +28,47 @@
         "target_body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578",
         "label": "System address equality and token index range (0x421a680)",
         "source_kind": "first-party clean-room rebuild",
-        "evidence": "research/work-items/RE-010-node115-m-l1-shared-a/records.json",
+        "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
         "boundary_basis": "Complete node #115 .text FDE and rustc 1.95.0 function symbol",
         "source": {
-          "path": "research/work-items/RE-010-node115-m-l1-shared-a/body.bin",
+          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 113074,
           "length": 178,
-          "body_sha256": "597b6ad1a375eba88e4c7c6fefce3f8aa70299304c6e17f437bc46683c976abc"
+          "body_sha256": "28c9b63ecf0a92652ab2337333c44877bce1a5f87503e33259d7f4dd0e72c7e3"
         },
         "relocations": {
-          "path": "research/work-items/RE-010-node115-m-l1-shared-a/records.json",
+          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
           "pointer": [
+            "records",
+            64,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1-shared-system-address-421a680",
+          "component": "l1-shared",
+          "target": "node115",
+          "start": 69314176,
+          "end": 69314354,
+          "target_body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578",
+          "label": "System address equality and token index range (0x421a680)",
+          "source_kind": "first-party clean-room rebuild",
+          "evidence": "research/work-items/RE-010-node115-m-l1-shared-a/records.json",
+          "boundary_basis": "Complete node #115 .text FDE and rustc 1.95.0 function symbol",
+          "source": {
+            "path": "research/work-items/RE-010-node115-m-l1-shared-a/body.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 178,
+            "body_sha256": "597b6ad1a375eba88e4c7c6fefce3f8aa70299304c6e17f437bc46683c976abc"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-m-l1-shared-a/records.json",
+            "pointer": [
+              "relocations"
+            ]
+          }
         }
       }
     }

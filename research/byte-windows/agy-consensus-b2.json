@@ -10,22 +10,41 @@
       "end": 93742955,
       "target_body_sha256": "8739dec87b382bdd276d19f41a918d2da4096136b9823cfa51508349a5806bf4",
       "source": {
-        "path": "research/work-items/RE-008-node115-agy-consensus-b2/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 276594,
         "length": 683,
-        "body_sha256": "c5fc6217a7825e16859edd7d590c945ac5c46d9b587d977bbc629bd8a0c6fb6f"
+        "body_sha256": "8739dec87b382bdd276d19f41a918d2da4096136b9823cfa51508349a5806bf4"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
-      "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-      "evidence": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 15 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-agy-consensus-config-clone-59664c0",
+        "label": "consensus config struct Clone::clone implementation (0x59664c0) [ConfigA/Cv layout stand-ins]",
+        "component": "consensus",
+        "target": "node115",
+        "start": 93742272,
+        "end": 93742955,
+        "target_body_sha256": "8739dec87b382bdd276d19f41a918d2da4096136b9823cfa51508349a5806bf4",
+        "source": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b2/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 683,
+          "body_sha256": "c5fc6217a7825e16859edd7d590c945ac5c46d9b587d977bbc629bd8a0c6fb6f"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+        "evidence": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,23 +56,15 @@
       "end": 94945512,
       "target_body_sha256": "f5ff2c10973a543d5aa96ba27eeb3f1ad10865cc61ac12ab1437266038d62b4d",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 204164,
+        "offset": 324303,
         "length": 552,
-        "body_sha256": "7c4c3c6b3b6aa98410bd9d7b69e98144a4b827d598102acf87b0917614aa6302"
+        "body_sha256": "f5ff2c10973a543d5aa96ba27eeb3f1ad10865cc61ac12ab1437266038d62b4d"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored hashbrown 0.14.5)",
-      "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          320,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 22 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-agy-consensus-arc-drop-slow-5a8bec0",
         "label": "consensus Arc::drop_slow for 0x1498-byte shared state with LruCache RawTable, HashMap/Duration option, and dual cleanup pads (0x5a8bec0) [Big5a8 layout stand-in]",
@@ -63,22 +74,49 @@
         "end": 94945512,
         "target_body_sha256": "f5ff2c10973a543d5aa96ba27eeb3f1ad10865cc61ac12ab1437266038d62b4d",
         "source": {
-          "path": "research/work-items/RE-008-node115-agy-consensus-b2/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 683,
+          "offset": 204164,
           "length": 552,
-          "body_sha256": "9df99e712c923020f3538ad3355bae8565539764fb1847f2361243177c23eccc"
+          "body_sha256": "7c4c3c6b3b6aa98410bd9d7b69e98144a4b827d598102acf87b0917614aa6302"
         },
         "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored hashbrown 0.14.5)",
         "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-        "evidence": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            1,
+            320,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-consensus-arc-drop-slow-5a8bec0",
+          "label": "consensus Arc::drop_slow for 0x1498-byte shared state with LruCache RawTable, HashMap/Duration option, and dual cleanup pads (0x5a8bec0) [Big5a8 layout stand-in]",
+          "component": "consensus",
+          "target": "node115",
+          "start": 94944960,
+          "end": 94945512,
+          "target_body_sha256": "f5ff2c10973a543d5aa96ba27eeb3f1ad10865cc61ac12ab1437266038d62b4d",
+          "source": {
+            "path": "research/work-items/RE-008-node115-agy-consensus-b2/bodies.bin",
+            "encoding": "binary",
+            "offset": 683,
+            "length": 552,
+            "body_sha256": "9df99e712c923020f3538ad3355bae8565539764fb1847f2361243177c23eccc"
+          },
+          "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored hashbrown 0.14.5)",
+          "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+          "evidence": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-agy-consensus-b2/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

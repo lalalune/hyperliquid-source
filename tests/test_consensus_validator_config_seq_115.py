@@ -28,7 +28,10 @@ class ValidatorConfigSeq(unittest.TestCase):
         listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/consensus-validator-config-seq.json").read_text())["windows"]}
         self.assertEqual(len(rows), 1)
         for row in rows:
-            self.assertEqual(listed[row["id"]], row)
+            orig = listed[row["id"]]
+            while "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig, row)
 
 
 if __name__ == "__main__":

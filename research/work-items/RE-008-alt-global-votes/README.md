@@ -74,6 +74,12 @@ that matches is tagged as a dependency.
 * Dependency-tagged windows do not identify the node's type arguments.
 * Relocation fields stay masked. No gate changes.
 
+## Correction of 2026-12-25
+
+`SetUsdcEvmContract` named its variants in the order `d b l L i o` here. The name table in #115 reads `l L i d b o`, and the
+two JSON writers of the type agree. `harness/l/src/votes.rs` now has the node's order; the code of all 593 windows in
+`census.json` is unchanged. Evidence: `research/work-items/RE-010-i3912-usdc-contract-variant-order`.
+
 ## Replay from the repository root
 
 ```sh

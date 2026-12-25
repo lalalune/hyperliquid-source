@@ -64,22 +64,42 @@
       "end": 67156451,
       "target_body_sha256": "efbed461188ad3ec3c879b41ab6fee81819e574159205d6c0d293def659c7ce9",
       "source": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-staking-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 51098,
+        "offset": 545667,
         "length": 7955,
-        "body_sha256": "58d12aa2f4eb685b61ed33768324aa1eea4537b75eafa8486563fc1fbeedf10b"
+        "body_sha256": "efbed461188ad3ec3c879b41ab6fee81819e574159205d6c0d293def659c7ce9"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-        "pointer": [
-          "models",
-          33,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-008-node115-agy-staking-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p16-json-struct-reader-4009ad0",
+        "label": "JSON reader of struct Proposal (0x4009ad0)",
+        "component": "staking",
+        "target": "node115",
+        "start": 67148496,
+        "end": 67156451,
+        "target_body_sha256": "efbed461188ad3ec3c879b41ab6fee81819e574159205d6c0d293def659c7ce9",
+        "source": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 51098,
+          "length": 7955,
+          "body_sha256": "58d12aa2f4eb685b61ed33768324aa1eea4537b75eafa8486563fc1fbeedf10b"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+          "pointer": [
+            "models",
+            33,
+            "fields"
+          ]
+        }
       }
     },
     {

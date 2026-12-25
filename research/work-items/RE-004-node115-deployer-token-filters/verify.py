@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-004 #3908. Rebuild two token filters by deployer and compare them with node #115. MIT.
+"""RE-004 #3908. Rebuild three token filters by deployer and compare them with node #115. MIT.
 
 verify.py           rebuild twice, run the tests, compare, and require the saved packet files to be reproduced
 verify.py --write   write bodies.bin and census.json (maintainer step)
@@ -22,6 +22,7 @@ TARGET = ['--target', 'x86_64-unknown-linux-gnu', '-Copt-level=3', '-Coverflow-c
 WINDOWS = [
     (0x5b8f0e0, 'second_tokens', 'deployer_tokens', 16, [], 'from_iter'),
     (0x5b96410, 'first_tokens', 'deployer_tokens', 16, [], 'from_iter'),
+    (0x22c08f0, 'token_set', 'token_set', 4, [], 'from_iter'),
 ]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 

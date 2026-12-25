@@ -73,6 +73,12 @@ impl State {
         if self.first.has(user) || user == Address::zero() { None } else { Some(user) }
     }
 
+    /// The same as `first_deployer`, with a reference to the user in the set lookup.
+    #[inline]
+    pub fn deployer_of(&self, user: Address) -> Option<Address> {
+        if self.first.contains(&user) || user == Address::zero() { None } else { Some(user) }
+    }
+
     /// The same with the second set.
     #[inline]
     pub fn second_deployer(&self, user: Address) -> Option<Address> {

@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w40-5a81650",
-   "label": "node/src/nv_stream.rs: apply a batch of client blocks (0x5a81650)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94901840,
-   "end": 94904008,
-   "target_body_sha256": "469c04e09bb3b3dda000707457092910caf225bf8e0365c2d21a5c1953b64214",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave40/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2168,
-    "body_sha256": "1166d1ebfaf83d6152a42ad6f8193f94c2913f78503f45a0022073b193c79641"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave40/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave40/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w40-5a81650",
+      "label": "node/src/nv_stream.rs: apply a batch of client blocks (0x5a81650)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94901840,
+      "end": 94904008,
+      "target_body_sha256": "469c04e09bb3b3dda000707457092910caf225bf8e0365c2d21a5c1953b64214",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 587962,
+        "length": 2168,
+        "body_sha256": "469c04e09bb3b3dda000707457092910caf225bf8e0365c2d21a5c1953b64214"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w40-5a81650",
+        "label": "node/src/nv_stream.rs: apply a batch of client blocks (0x5a81650)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94901840,
+        "end": 94904008,
+        "target_body_sha256": "469c04e09bb3b3dda000707457092910caf225bf8e0365c2d21a5c1953b64214",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave40/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2168,
+          "body_sha256": "1166d1ebfaf83d6152a42ad6f8193f94c2913f78503f45a0022073b193c79641"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave40/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave40/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

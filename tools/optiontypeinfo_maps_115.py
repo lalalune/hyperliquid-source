@@ -42,10 +42,6 @@ serialize case 0x60bb1c0 looks the stored byte up in reverse.
 """
 
 import math
-import re
-
-_DOUBLE_RE = re.compile(
-    r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?')
 
 if __package__:
     from . import enum_registries_115 as enum_registries
@@ -298,15 +294,15 @@ def _parse_scalar(type_, value):
     if type_ == 9:  # string
         return value
     if type_ == 10:  # double
-        # float() also accepts 'nan', 'inf', '1_0', unicode digits
-        # and overflow-to-inf ('1e999'): none is a finite option
-        # double, matching the cfoptions type-10 parse guard.
-        if type(value) is not str or not _DOUBLE_RE.fullmatch(value):
+        # 0x60bf3d9 calls stod 0x61d1e30: strtod with only the
+        # no-digits and ERANGE checks, so nan, inf and trailing
+        # text pass and "1e999" does not.
+        if type(value) is not str:
             raise ValueError(f"bad type 10 value: {value!r}")
-        parsed = float(value)
-        if not math.isfinite(parsed):
-            raise ValueError(f"bad type 10 value: {value!r}")
-        return parsed
+        try:
+            return parsers.stod_parse(value)
+        except parsers.ParseError as exc:
+            raise ValueError(f"bad type 10 value: {value!r}") from exc
     raise ValueError(f"type {type_} has no built-in scalar parse")
 
 

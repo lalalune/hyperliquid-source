@@ -762,6 +762,33 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-evm-raw-tx-recovery-22def80",
+      "label": "recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x22def80)",
+      "component": "evm",
+      "target": "node115",
+      "start": 36564864,
+      "end": 36570125,
+      "target_body_sha256": "25bf45fd257133350194013445e822d7e7a49e71bc89a2a6b75e51cf39c7cbca",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-recovery/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 5261,
+        "body_sha256": "eadb276083e45b5f2abca1c4d6394825edd45a0a9258653bd7bf376316bf6b13"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-raw-tx-recovery/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-recovery/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

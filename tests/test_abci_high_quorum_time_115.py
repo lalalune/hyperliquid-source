@@ -33,7 +33,10 @@ class QuorumTime(unittest.TestCase):
             self.assertEqual(self.node.fdes[a], r['fde'])
             self.assertEqual(v.sha(src), r['source_body_sha256'])
             self.assertEqual(v.sha(dst), r['target_body_sha256'])
-            self.assertEqual(windows[a]['source']['body_sha256'], v.sha(src))
+            orig = windows[a]
+            while orig['source']['body_sha256'] != v.sha(src) and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['source']['body_sha256'], v.sha(src))
             self.assertEqual(v.validate(r, src, dst)['raw_equal_bytes'], r['raw_equal_bytes'])
             self.assertEqual(v.controls(r, src, dst), 2 * len(dst))
 

@@ -10,22 +10,42 @@
       "label": "Profiled RwLock read closure querying clearinghouse account balance (0x2a50930)",
       "target_body_sha256": "64b09bcc1517a92cca12c6e901b7193aab2d4576e6781ea063801469e1e18be0",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch5/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 119862,
         "length": 2855,
-        "body_sha256": "3d7cee0732621b2e1a3c6d10a8027044ffd1232ce303b0a82815014312593608"
+        "body_sha256": "64b09bcc1517a92cca12c6e901b7193aab2d4576e6781ea063801469e1e18be0"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 55 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch5-2a50930",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 44370224,
+        "end": 44373079,
+        "label": "Profiled RwLock read closure querying clearinghouse account balance (0x2a50930)",
+        "target_body_sha256": "64b09bcc1517a92cca12c6e901b7193aab2d4576e6781ea063801469e1e18be0",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch5/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2855,
+          "body_sha256": "3d7cee0732621b2e1a3c6d10a8027044ffd1232ce303b0a82815014312593608"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 55 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "PeerRules IPv4 allow lookup in L1Map with private-to-public LazyLock fallback (0x4d56a00)",
       "target_body_sha256": "7cddce78c3798702a40635d0951e8979c0245876fe26a6635bdc542b9cda0fe4",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch5/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2855,
+        "offset": 312272,
         "length": 781,
-        "body_sha256": "ff8ac02635369e5c7d89fee9ef213e078d695f286f0390a3549e109d632d222e"
+        "body_sha256": "7cddce78c3798702a40635d0951e8979c0245876fe26a6635bdc542b9cda0fe4"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 11 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch5-4d56a00",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 81095168,
+        "end": 81095949,
+        "label": "PeerRules IPv4 allow lookup in L1Map with private-to-public LazyLock fallback (0x4d56a00)",
+        "target_body_sha256": "7cddce78c3798702a40635d0951e8979c0245876fe26a6635bdc542b9cda0fe4",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch5/bodies.bin",
+          "encoding": "binary",
+          "offset": 2855,
+          "length": 781,
+          "body_sha256": "ff8ac02635369e5c7d89fee9ef213e078d695f286f0390a3549e109d632d222e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 11 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "label": "PeerRules IPv4 block lookup in L1Map with private-to-public LazyLock fallback (0x4d566f0)",
       "target_body_sha256": "1359ae5b51107b77163ad2683592b8060bb8dddfb2514dcc5a610ce4aabd0b2c",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch5/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3636,
+        "offset": 311503,
         "length": 769,
-        "body_sha256": "04239baf118d3a4ac5fb59ef5e3279a3e5cd33326a41035168d5536f23c1e114"
+        "body_sha256": "1359ae5b51107b77163ad2683592b8060bb8dddfb2514dcc5a610ce4aabd0b2c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 11 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
-        "pointer": [
-          "models",
-          2,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch5-4d566f0",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 81094384,
+        "end": 81095153,
+        "label": "PeerRules IPv4 block lookup in L1Map with private-to-public LazyLock fallback (0x4d566f0)",
+        "target_body_sha256": "1359ae5b51107b77163ad2683592b8060bb8dddfb2514dcc5a610ce4aabd0b2c",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch5/bodies.bin",
+          "encoding": "binary",
+          "offset": 3636,
+          "length": 769,
+          "body_sha256": "04239baf118d3a4ac5fb59ef5e3279a3e5cd33326a41035168d5536f23c1e114"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 11 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch5/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
       }
     }
   ]

@@ -11,6 +11,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / 'research/work-items/RE-009-i3910-storage-integration'
+sys.path.insert(0, str(HERE))
+import edges as EDGES  # noqa: E402
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
@@ -161,6 +163,9 @@ class StorageIdentity(unittest.TestCase):
         rows = table('profiles')
         inventory = table('../RE-009-i3910-storage-function-inventory/inventory')
         sizes = {r['start_va']: int(r['size']) for r in inventory if r['set'] == 'A'}
+        # 12 functions moved to foundation and abci later (RE-009-i3910-disputed-owners); this packet keeps its scope.
+        self.assertEqual(len(sizes), 130)
+        sizes |= {r['start']: int(r['bytes']) for r in rows if int(r['start'], 16) in EDGES.FORMER}
         self.assertEqual(len(sizes), 142)
         self.assertNotIn('0x51eb190', sizes)
         self.assertEqual(len(rows), len(sizes) + 1)

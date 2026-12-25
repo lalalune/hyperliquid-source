@@ -1,54 +1,54 @@
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/audit.py --check
-audit: 7022 windows, 75566 data operands, {"judged again": 39514, "nothing stored": 35995, "stored content without a verdict": 57}
+audit: 7024 windows, 75755 data operands, {"judged again": 59956, "nothing stored": 15740, "stored content without a verdict": 59}
 {
  "action-wire": {
   "differs": {
-   "fields": 3,
-   "windows": 3
+   "fields": 332,
+   "windows": 181
   },
   "equal": {
-   "fields": 32922,
-   "windows": 3584
+   "fields": 50973,
+   "windows": 4552
   },
   "not recorded in the evidence": {
-   "fields": 33138,
-   "windows": 2780
+   "fields": 14160,
+   "windows": 1683
   },
   "only a path or line difference": {
-   "fields": 1587,
-   "windows": 257
+   "fields": 2367,
+   "windows": 733
   }
  },
  "bridge": {
   "equal": {
-   "fields": 1496,
-   "windows": 157
+   "fields": 1697,
+   "windows": 169
   },
   "not recorded in the evidence": {
-   "fields": 953,
-   "windows": 155
+   "fields": 726,
+   "windows": 145
   },
   "only a path or line difference": {
-   "fields": 18,
-   "windows": 16
+   "fields": 51,
+   "windows": 20
   }
  },
  "fees": {
   "differs": {
-   "fields": 4,
-   "windows": 1
+   "fields": 34,
+   "windows": 9
   },
   "equal": {
-   "fields": 1957,
-   "windows": 261
+   "fields": 2862,
+   "windows": 329
   },
   "not recorded in the evidence": {
-   "fields": 1961,
-   "windows": 239
+   "fields": 913,
+   "windows": 182
   },
   "only a path or line difference": {
-   "fields": 256,
-   "windows": 52
+   "fields": 369,
+   "windows": 73
   }
  },
  "transport": {
@@ -66,13 +66,13 @@ audit: 7022 windows, 75566 data operands, {"judged again": 39514, "nothing store
   }
  }
 }
-controls refused: {"Location line changed": 1001, "address moved by one": 17091, "flipped byte": 25740, "jump table entry moved": 2500, "run of one letter": 17176, "text behind a pointer changed": 4819, "word of an object changed (lengths, lines, sizes)": 4884}
+controls refused: {"Location line changed": 1119, "address moved by one": 20858, "flipped byte": 34611, "jump table entry moved": 3920, "run of one letter": 20979, "text behind a pointer changed": 10016, "word of an object changed (lengths, lines, sizes)": 13703}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/locations.py --check
-locations: 170 addresses, 2163 fields
-   1736  the harness compiled this library source: same file, line and column  {'action-wire': 1478, 'fees': 182, 'transport': 76}
-    235  probe only: open  {'action-wire': 4, 'bridge': 2, 'fees': 38, 'transport': 191}
-    161  the unmodified library source has the panic there  {'action-wire': 105, 'bridge': 16, 'fees': 36, 'transport': 4}
+locations: 173 addresses, 3089 fields
+   2560  the harness compiled this library source: same file, line and column  {'action-wire': 2172, 'bridge': 31, 'fees': 281, 'transport': 76}
+    310  probe only: open  {'action-wire': 84, 'bridge': 2, 'fees': 33, 'transport': 191}
+    188  the unmodified library source has the panic there  {'action-wire': 111, 'bridge': 18, 'fees': 55, 'transport': 4}
      25  compiled from bincode 2.0.1 with one line split to reach line 171: open  {'transport': 25}
       6  compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open  {'transport': 6}
 

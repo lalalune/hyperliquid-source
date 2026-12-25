@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w6-4d6d450",
-   "label": "derived Serialize of the replica message's resps enum (Full, Hash) for a rmp-serde serializer (0x4d6d450)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 81187920,
-   "end": 81188274,
-   "target_body_sha256": "47617c9e2b84ecdfb22666d0a07f9f4296687142a82671404baa72de823b7396",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 354,
-    "body_sha256": "19190b5eaf8447e755b4363f65ce873a98c062d4caca1960a79514d7a201b0ee"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w6-4d6d890",
-   "label": "derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 81189008,
-   "end": 81189836,
-   "target_body_sha256": "d5377347f6624575e789b85523e266a9a0be8336c83c1b2e4f02f563d5d21c88",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/bodies.bin",
-    "encoding": "binary",
-    "offset": 354,
-    "length": 828,
-    "body_sha256": "7d45138d6f5d6b4da365aef0f45a0f0548615e3bb386bf7c5face865b28e7669"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w6-4d6d450",
+      "label": "derived Serialize of the replica message's resps enum (Full, Hash) for a rmp-serde serializer (0x4d6d450)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 81187920,
+      "end": 81188274,
+      "target_body_sha256": "47617c9e2b84ecdfb22666d0a07f9f4296687142a82671404baa72de823b7396",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 315051,
+        "length": 354,
+        "body_sha256": "47617c9e2b84ecdfb22666d0a07f9f4296687142a82671404baa72de823b7396"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w6-4d6d450",
+        "label": "derived Serialize of the replica message's resps enum (Full, Hash) for a rmp-serde serializer (0x4d6d450)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 81187920,
+        "end": 81188274,
+        "target_body_sha256": "47617c9e2b84ecdfb22666d0a07f9f4296687142a82671404baa72de823b7396",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 354,
+          "body_sha256": "19190b5eaf8447e755b4363f65ce873a98c062d4caca1960a79514d7a201b0ee"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w6-4d6d890",
+      "label": "derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 81189008,
+      "end": 81189836,
+      "target_body_sha256": "d5377347f6624575e789b85523e266a9a0be8336c83c1b2e4f02f563d5d21c88",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 315731,
+        "length": 828,
+        "body_sha256": "d5377347f6624575e789b85523e266a9a0be8336c83c1b2e4f02f563d5d21c88"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w6-4d6d890",
+        "label": "derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 81189008,
+        "end": 81189836,
+        "target_body_sha256": "d5377347f6624575e789b85523e266a9a0be8336c83c1b2e4f02f563d5d21c88",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/bodies.bin",
+          "encoding": "binary",
+          "offset": 354,
+          "length": 828,
+          "body_sha256": "7d45138d6f5d6b4da365aef0f45a0f0548615e3bb386bf7c5face865b28e7669"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }
