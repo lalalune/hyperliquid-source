@@ -18,8 +18,6 @@ compiled object fills each of the 417 addresses below 0x7dbb96 (all in `.rodata`
    entry of `.rodata.str1.1`, or one entry of a merge-constant section. The build that agrees on the most objects is kept.
 4. Jump tables are PC32 cells in the object. They are linked as label offset in the compiled function + function address -
    table address. [verify.py](verify.py) also requires each label to be an instruction start.
-   The object of the step `error-display` came from the agent working on the upper half, whose script runs the commands of
-   [display.sh](display.sh) with the target flag written out; it was not built a second time with this packet's tools.
 5. [seal.py](seal.py) writes [objects.json](objects.json) (extents, relocations, labels, digests of the compiled functions
    with zeroed fields) and [compiled.bin](compiled.bin) (the bytes as rustc wrote them). `linked.bin` is the same with linked
    table cells and is the source of the [data shard](../../data-windows/action-wire-rodata-low.json).

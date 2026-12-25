@@ -30,7 +30,9 @@ def archived(registry):
 
 
 def stale(registry, tables, bodies):
-    """Archived rows whose numeric record index or body slice no longer belongs to their function."""
+    """Archived rows whose numeric record index or body slice no longer belongs to their function.
+
+    A rerun can also put a record for another body of the function at the same index, so the body digests must agree."""
     bad = []
     for window, row in archived(registry):
         ref = row.get("relocations")
@@ -39,7 +41,8 @@ def stale(registry, tables, bodies):
         records, index = tables(ref["path"]), ref["pointer"][1]
         source = row["source"]
         size = row["end"] - row["start"]
-        ok = index < len(records) and (records[index]["start"], records[index]["end"]) == (row["start"], row["end"])
+        ok = index < len(records) and all(records[index][k] == row[k] for k in ("start", "end"))
+        ok = ok and records[index]["source_body_sha256"] == source["body_sha256"]
         if ok and source["encoding"] == "binary":
             ok = sha(bodies(source["path"])[source["offset"]:source["offset"] + size]) == source["body_sha256"]
         if not ok:
@@ -58,6 +61,9 @@ def check(node, blob, doc):
         code = node[r["start"] + shift:r["end"] + shift]
         if (sha(body), sha(code)) != (r["source_body_sha256"], r["target_body_sha256"]):
             raise ValueError(f"{r['id']}: body digest")
+        # A field marked filled_in_source has the operand of the source window; an empty one belongs to another body's record.
+        if any(x.get("filled_in_source") and not any(body[x["offset"]:x["offset"] + 4]) for x in r["relocations"]):
+            raise ValueError(f"{r['id']}: empty field marked filled_in_source")
         result = compare(body, code, r["relocations"])
         if not result["relocation_qualified"] or result["raw_equal_bytes"] != r["raw_equal_bytes"]:
             raise ValueError(f"{r['id']}: comparison")

@@ -1,32 +1,32 @@
-$ git rev-parse HEAD  (working tree: this commit plus the packet)
-0b5f178f3a7ba3b4f90f0099476e81cb0bdd766a
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+10aff042f75a2c24e366a69ada44e4cae45e6e16
 $ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 429,
-   "bytes": 458815,
-   "compared": 428,
+   "functions": 432,
+   "bytes": 465704,
+   "compared": 432,
    "raw_equal": 77,
-   "compared_bytes": 456541
+   "compared_bytes": 465704
   }
  },
  "total_function_windows": {
-  "functions": 429,
-  "bytes": 458815,
-  "compared": 428,
+  "functions": 432,
+  "bytes": 465704,
+  "compared": 432,
   "raw_equal": 77,
-  "normalized_only": 351,
-  "compared_bytes": 456541
+  "normalized_only": 355,
+  "compared_bytes": 465704
  }
 }
 [rc 0]
 $ python3 -B verify.py
 {
- "rows": 429,
+ "rows": 432,
  "counted": {
-  "functions": 429,
-  "bytes": 458815
+  "functions": 432,
+  "bytes": 465704
  },
  "failures": [],
  "failure_count": 0,
@@ -44,21 +44,21 @@ owner-inventory rows by class and place now
   fees-direct registered:fees:vendored-crates 12
   fees-direct registered:foundation:vendored-crates 9
   fees-exclusive A 60
-  fees-exclusive absent 2
+  fees-exclusive absent 1
   fees-exclusive registered:abci 1
   fees-exclusive registered:assets 1
   fees-exclusive registered:fees:rust-alloc 3
   fees-exclusive registered:fees:rust-core 13
   fees-exclusive registered:fees:vendored-crates 37
-  fees-exclusive registered:foundation 28
+  fees-exclusive registered:foundation 29
   fees-exclusive registered:foundation:rust-alloc 11
   fees-exclusive registered:foundation:rust-core 15
   fees-exclusive registered:foundation:vendored-crates 32
   fees-field-root A 1
   fees-field-root registered:fees:vendored-crates 4
   fees-struct-writer A 1
-  open A 6
-  open absent 10
+  open A 7
+  open absent 9
   open registered:abci 1
   open registered:action-dispatch:rust-core 2
   open registered:action-wire 1
@@ -84,21 +84,21 @@ issue 3913 items
   0x180e2c0 A registered | registered fees
   0x47e5be0 A registered | registered fees
   0x2f8e920 A registered | registered fees
-A windows whose owners.tsv owner is not fees 101 87987
+A windows whose owners.tsv owner is not fees 104 94876
   22 30699 ('lead', 'crate:rmp_serde')
   20 18257 ('lead', 'crate:serde_json')
   12 11015 ('lead', 'crate:serde_core')
   6 1944 ('lead', 'component:foundation')
+  5 2579 ('lead', 'sysroot:alloc')
   5 2607 ('lead', 'component:abci')
+  5 14525 ('lead', 'component:assets')
   4 1594 ('unknown', '')
   4 68 ('lead', 'component:serialization')
   4 4740 ('lead', 'crate:hashbrown')
-  4 1824 ('lead', 'sysroot:alloc')
   4 3580 ('proved', 'sysroot:core')
   3 51 ('lead', 'component:risk')
   3 450 ('lead', 'component:exchange')
   3 75 ('lead', 'component:action-wire')
-  3 8391 ('lead', 'component:assets')
   1 252 ('lead', 'crate:indexmap')
   1 1034 ('lead', 'component:action-dispatch')
   1 1185 ('lead', 'crate:rayon')
