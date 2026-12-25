@@ -530,6 +530,22 @@ def decode(read, va):
         if two == 0xBD:
             reg, rm = modrm()
             return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
+        if two == 0xC7:
+            # CMPXCHG8B (0F C7 /1 m64), CMPXCHG16B with REX.W; the
+            # 66 form is refused rather than guessed at.
+            reg, rm = modrm()
+            if reg & 7 != 1 or rm[0] != "m" or opsize:
+                raise EvidenceError("unsupported cmpxchg8b form at %#x" % va)
+            return finish("cmpxchg8b", rm, w=16 if wide else 8)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
+        if 0xC8 <= two <= 0xCF:
+            if opsize:
+                # BSWAP r16 (66 0F C8+rw) is undefined; only the
+                # 32-bit and REX.W 64-bit forms exist.
+                raise EvidenceError("undefined bswap r16 at %#x" % va)
+            return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -839,6 +855,34 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op == "cmpxchg8b":
+            addr = self.address(row.a)
+            if width == 16:
+                current = self.memory.read(addr, 16)
+                wanted = self.regs[RDX] << 64 | self.regs[RAX]
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 16, self.regs[RCX] << 64 | self.regs[RBX])
+                else:
+                    self.regs[RDX] = current >> 64
+                    self.regs[RAX] = current & MASK[8]
+            else:
+                current = self.memory.read(addr, 8)
+                wanted = (self.regs[RDX] & MASK[4]) << 32 | (self.regs[RAX] & MASK[4])
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 8,
+                                      (self.regs[RCX] & MASK[4]) << 32 | (self.regs[RBX] & MASK[4]))
+                else:
+                    self.regs[RDX] = current >> 32
+                    self.regs[RAX] = current & MASK[4]
+        elif op == "popcnt":
+            source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = False
+            self.zf = source == 0
+            self.put(row.a, width, bin(source).count("1"))
+        elif op == "bswap":
+            self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
