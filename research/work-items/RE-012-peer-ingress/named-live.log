@@ -1,0 +1,60 @@
+hl-node --chain Testnet run-non-validator --observe-gossip status
+Fri Dec 25 06:56:02 UTC 2026
+work/observe/hl-node-named-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=c1f34981c6abd4c59255f9cd7fbf00fa8e2dab00, not stripped
+722af0b9c12081ebd0d5348512d0bf5e8844cddcbb4c47fdb257a0888f458c3b  work/observe/hl-node-named-linux-amd64
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010927926,"latest_height":827308950,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+exit=0
+hl-node --chain Testnet run-non-validator --observe-gossip status
+Fri Dec 25 06:58:51 UTC 2026
+work/observe/hl-node-discovery-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=5331824796efb398ae3912e50e27bd67868104af, not stripped
+f26d38c6a4632729d2693e64900cd92e98069ced49c68453a3efabfc3c7fafba  work/observe/hl-node-discovery-linux-amd64
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010930592,"latest_height":827311461,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+exit=0
+hl-node --chain Testnet run-non-validator --observe-gossip 1 --discover-gossip
+Fri Dec 25 06:58:52 UTC 2026
+work/observe/hl-node-discovery-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=5331824796efb398ae3912e50e27bd67868104af, not stripped
+f26d38c6a4632729d2693e64900cd92e98069ced49c68453a3efabfc3c7fafba  work/observe/hl-node-discovery-linux-amd64
+read-only gossip: requested_chain=Testnet roots=2 discovery=one-hop verified=false
+testnet-b TCP connected, awaiting live greeting
+testnet-b Peers: decoded=7 queued=4
+testnet-b greeting: Timed out connecting to peer
+candidate-1 TCP connected, awaiting live greeting
+candidate-1 greeting: Timed out connecting to peer
+candidate-2 TCP connected, awaiting live greeting
+candidate-2 greeting: Timed out connecting to peer
+testnet-a TCP connected, awaiting live greeting
+testnet-a greeting: Timed out connecting to peer
+candidate-3 TCP connected, awaiting live greeting
+candidate-3 greeting: Timed out connecting to peer
+candidate-4 TCP connected, awaiting live greeting
+candidate-4 greeting: Timed out connecting to peer
+gossip observation failed: no eligible peer accepted the live greeting
+exit=4
+linux-watch-prior-sync with --observe-gossip watch, timestamps in UTC
+2026-12-25T01:18:58.224199550Z read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+2026-12-25T04:43:54.917555837Z testnet-a status: Gossip error: TcpClient read Resource temporarily unavailable (os error 11)
+2026-12-25T04:44:05.143331384Z testnet-b status: Gossip error: TcpClient read Resource temporarily unavailable (os error 11)
+2026-12-25T06:51:50.644099792Z testnet-a status: Gossip error: connection timed out
+2026-12-25T06:52:00.663359713Z testnet-b status: Gossip error: connection timed out
+669 rows, strictly increasing heights and rounds = True, first and last
+2026-12-25T01:18:58.706072800Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010602991,"latest_height":827004011,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T06:59:44.778224053Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010931428,"latest_height":827312243,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+linux-watch-prior-discovery with --observe-gossip watch, timestamps in UTC
+2026-12-25T07:00:09.728999843Z read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+15 rows, strictly increasing heights and rounds = True, first and last
+2026-12-25T07:00:11.784376344Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010931867,"latest_height":827312652,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T07:07:32.105724464Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010938941,"latest_height":827319297,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+hl-node --chain Testnet run-non-validator --observe-gossip status
+Fri Dec 25 07:07:25 UTC 2026
+work/observe/hl-node-root-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=5bc6b6c35c490c4b049e500d0f211169716b5c44, not stripped
+a2560dc05af9b15e96ca5e1898fc1966019691c84797f8146246581707a53d0e  work/observe/hl-node-root-linux-amd64
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010938854,"latest_height":827319212,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+exit=0
+linux-watch with --observe-gossip watch, timestamps in UTC
+2026-12-25T07:07:34.234644798Z read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+6 rows, strictly increasing heights and rounds = True, first and last
+2026-12-25T07:07:36.147285508Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010939010,"latest_height":827319364,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T07:10:10.493940843Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010941585,"latest_height":827321816,"peer":"testnet-a","requested_chain":"Testnet","verified":false}

@@ -156,7 +156,9 @@ def decode(image, va):
         elif low == 4:
             kw.update(mn=name, size=1, a=('r', 0), b=('i', imm(1)))
         else:
-            kw.update(mn=name, size=osz, a=('r', 0), b=('i', sx(imm(4), 32) if w else imm(4)))
+            # 66-prefixed accumulator forms take an imm16, not an imm32.
+            kw.update(mn=name, size=osz, a=('r', 0),
+                      b=('i', sx(imm(4), 32) if w else imm(2 if osz == 2 else 4)))
     elif not two and op in (0x80, 0x81, 0x83):
         _, rm, sub = modrm()
         if sub == 2 or sub == 1 and False:
@@ -165,8 +167,10 @@ def decode(image, va):
             byte_reg_ok(rm)
             kw.update(mn=ALU[sub], size=1, a=rm, b=('i', imm(1)))
         else:
-            v = sx(imm(1), 8) if op == 0x83 else (sx(imm(4), 32) if w else imm(4))
-            kw.update(mn=ALU[sub], a=rm, b=('i', v & MASK if w else v & 0xffffffff))
+            # 66 81 takes an imm16; the immediate is masked to operand size
+            # (so 66 83 sign-extends into 16 bits, not 32).
+            v = sx(imm(1), 8) if op == 0x83 else (sx(imm(4), 32) if w else imm(2 if osz == 2 else 4))
+            kw.update(mn=ALU[sub], a=rm, b=('i', v & ((1 << (8 * osz)) - 1)))
     elif not two and op in (0x84, 0x85):
         reg, rm, _ = modrm()
         if op == 0x84:
@@ -191,7 +195,8 @@ def decode(image, va):
         kw.update(mn='movsxd', a=('r', reg), b=rm)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rb << 3)
-        kw.update(mn='mov', a=('r', r), b=('i', imm(8) if w else imm(4)))
+        # 66 b8+rd is mov r16, imm16 (two immediate bytes).
+        kw.update(mn='mov', a=('r', r), b=('i', imm(8 if w else 2 if osz == 2 else 4)))
     elif not two and op in (0xc6, 0xc7):
         _, rm, sub = modrm()
         if sub != 0:
@@ -200,7 +205,8 @@ def decode(image, va):
             byte_reg_ok(rm)
             kw.update(mn='mov', size=1, a=rm, b=('i', imm(1)))
         else:
-            v = imm(2 if p66 else 4)
+            # REX.W overrides the 66 prefix: 66 48 c7 still takes an imm32.
+            v = imm(2 if osz == 2 else 4)
             kw.update(mn='mov', a=rm, b=('i', (sx(v, 32) & MASK) if w else v))
     elif not two and op == 0xc1:
         _, rm, sub = modrm()
@@ -513,9 +519,13 @@ class Machine:
                 self.flags(r, size, a != 0, a == 1 << (8 * size - 1))
                 self.put(ins.a, r, size)
             elif mn == 'mul':
-                r = self.regs[0] * self.get(ins.a, 8)
-                self.regs[0], self.regs[2] = r & MASK, r >> 64
-                self.cf = self.of = bool(r >> 64)
+                # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
+                # bits preserved), plain f7 is EDX:EAX (upper halves zeroed),
+                # REX.W f7 is RDX:RAX.  put() applies exactly those rules.
+                r = (self.regs[0] & mask(size)) * self.get(ins.a, size)
+                self.put(('r', 0), r, size)
+                self.put(('r', 2), r >> (8 * size), size)
+                self.cf = self.of = bool(r >> (8 * size))
                 self.zf = self.sf = self.pf = None
             elif mn in ('inc', 'dec'):
                 a = self.get(ins.a, size)

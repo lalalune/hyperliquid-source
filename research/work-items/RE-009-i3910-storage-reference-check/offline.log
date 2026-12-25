@@ -1,5 +1,5 @@
 $ verify.py --self-test
-PASS 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
+PASS 126 windows, 104014 B, 2977 fields: 1090 code, 327 data, 15 table, 927 symbol, 111 location, 151 cell, 37 position, 11 callees, 308 other; every reference equal in 53 windows, 18896 B
 11 damaged records refused
 
 $ block-join (probe.rs check_messages; allocator and RocksDB symbols are stubs, so it stops at line 190, the home argument)

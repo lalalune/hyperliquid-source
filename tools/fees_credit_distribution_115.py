@@ -770,11 +770,14 @@ class Machine:
             elif op == 'nop':
                 pass
             elif op == 'mul':
+                # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
+                # bits preserved), plain f7 is EDX:EAX (upper halves zeroed),
+                # REX.W f7 is RDX:RAX.  wr() applies exactly those rules.
                 bits = ins.width
                 full = self.rd(ops[0]) * (self.regs[0] & ((1 << bits) - 1))
-                self.regs[0] = full & U64
-                self.regs[2] = full >> 64
-                self.cf = self.of = self.regs[2] != 0
+                self.wr(('r', 0, bits), full)
+                self.wr(('r', 2, bits), full >> bits)
+                self.cf = self.of = (full >> bits) != 0
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)

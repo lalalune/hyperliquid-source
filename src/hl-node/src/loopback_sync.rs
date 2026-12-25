@@ -56,6 +56,9 @@ use crate::peer_loopback::block_ranges;
 use crate::visor_state;
 
 mod client_rpc;
+// INFERRED #115 RE-012-peer-ingress. Reuse detached replay and adoption.
+#[cfg(unix)]
+pub mod ingress;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// Longest silence accepted from either side of a connection.
@@ -185,6 +188,10 @@ pub fn parse_loopback_ips(text: &str) -> Result<Vec<Ipv4Addr>, String> {
 
 fn framed(stream: TcpStream, limit: u64) -> std::io::Result<FramedTcpStream> {
     stream.set_read_timeout(Some(READ_TIMEOUT))?;
+    // #115 0x2b7a290 / 0x2ad43da uses tag 0 (20.0 s) as the chunk write deadline.
+    stream.set_write_timeout(Some(Duration::from_secs_f64(
+        net_utils::tcp::DEFAULT_WRITE_TIMEOUT_SECS,
+    )))?;
     FramedTcpStream::new(stream, limit, limit)
 }
 
@@ -363,6 +370,18 @@ fn still_open(stream: &TcpStream) -> bool {
 /// Serve this node's blocks and state root on the #115 ports of `ip`. The
 /// streams of 4001 get what the result is given.
 pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<Arc<Relay>, String> {
+    serve_with_gossip(ip, engine, None)
+}
+
+/// Serve this node's blocks and state root on the #115 ports of `ip`, applying
+/// `gossip_startup` (`override_gossip_config.json` `n_gossip_peers`,
+/// `reserved_peer_ips`, and live reload as in #115 `0x5645ad7` / `0x5a62925`)
+/// to the 4001 gossip listener's [`ConnectionRegistry`].
+pub fn serve_with_gossip(
+    ip: Ipv4Addr,
+    engine: &SharedEngine,
+    gossip_startup: Option<GossipStartup>,
+) -> Result<Arc<Relay>, String> {
     if !ip.is_loopback() {
         return Err(format!("{ip} is not an IPv4 loopback address"));
     }
@@ -370,7 +389,11 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<Arc<Relay>, String> 
         let engine = engine.read().unwrap();
         (nv_state::has_stakes(&engine), Relay::new(engine.latest_round()))
     };
-    let connections = ConnectionRegistry::for_gossip(false);
+    let mut connections = ConnectionRegistry::for_gossip(false);
+    #[cfg(unix)]
+    if let Some(startup) = gossip_startup {
+        connections.set_gossip_startup(startup);
+    }
     // The peers of 4001 are the ones that 4002 lists and knows.
     let peers = Arc::new(connections.gossip_rpc());
     let connections = Arc::new(Mutex::new(connections));

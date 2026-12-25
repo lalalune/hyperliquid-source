@@ -3060,22 +3060,49 @@
       "end": 50420406,
       "target_body_sha256": "1d49638366547140f542f806bf8c9ae8ca89f3a5e91d1efd833adae82a4a978c",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-l1map-drops-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12406,
+        "offset": 1072691,
         "length": 102,
-        "body_sha256": "aae33bb9307a903345c66b75186f12401ccadbcca6ff73c1df11e1c056d84597"
+        "body_sha256": "6938febd5b3e3c90ed802777ff3ab95e16bf3a0ddc1eab735893c032b7977a29"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          66,
+          1167,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fdup-3015a50",
+        "label": "same-destination duplicate of node115-foundation-l1map-drop-w1-3cfb4f0: foundation node115-foundation-l1map-drop-w1-3cfb4f0 (0x3cfb4f0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 50420304,
+        "end": 50420406,
+        "target_body_sha256": "1d49638366547140f542f806bf8c9ae8ca89f3a5e91d1efd833adae82a4a978c",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-l1map-drops-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 12406,
+          "length": 102,
+          "body_sha256": "aae33bb9307a903345c66b75186f12401ccadbcca6ff73c1df11e1c056d84597"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            66,
+            "relocations"
+          ]
+        }
       }
     },
     {

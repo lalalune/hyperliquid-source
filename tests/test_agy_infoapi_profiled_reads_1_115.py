@@ -36,11 +36,18 @@ class TestAgyInfoApiProfiledReads1(unittest.TestCase):
         bodies = (PACKET / "bodies.bin").read_bytes()
         records = json.loads((PACKET / "records.json").read_text())
         total = 0
+        pkt_bin = str((PACKET / "bodies.bin").relative_to(ROOT))
         for idx, w in enumerate(shard["windows"]):
             self.assertIn(w["id"], by_id)
+            orig = w
+            while orig["source"]["path"] != pkt_bin and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["path"], pkt_bin)
+            self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                             (orig["start"], orig["end"], orig["target_body_sha256"]))
             start, end = w["start"], w["end"]
             sz = end - start
-            src_off = w["source"]["offset"]
+            src_off = orig["source"]["offset"]
             src_code = bodies[src_off:src_off + sz]
             sec = next(s for s in secs if s["address"] and s["address"] <= start and end <= s["address"] + s["size"])
             tgt_off = start - sec["address"] + sec["offset"]

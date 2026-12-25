@@ -1,27 +1,18 @@
-$ git rev-parse HEAD
-ff11645bf7c6935b696135ae4fbc7125e3cd263a
-$ git log -1 --format=%H -- research/catalogue/byte-coverage.json
-ff11645bf7c6935b696135ae4fbc7125e3cd263a
-$ python3 inventory.py --write
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+f64066e84624aa14be005a9265030022b48b8ba1
+$ python3 -B inventory.py
 {
  "by_rule": {
   "A registered": {
-   "functions": 2373,
-   "bytes": 1051243,
-   "compared": 2372,
-   "raw_equal": 532,
-   "compared_bytes": 1050210
+   "functions": 2405,
+   "bytes": 1117704,
+   "compared": 2404,
+   "raw_equal": 533,
+   "compared_bytes": 1116671
   },
   "B lead-decision": {
    "functions": 1,
    "bytes": 8099,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
-  },
-  "B own-location": {
-   "functions": 1,
-   "bytes": 4350,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -34,15 +25,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 14,
-   "bytes": 31740,
+   "functions": 1,
+   "bytes": 5,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-abci-callers": {
-   "functions": 15,
-   "bytes": 31008,
+   "functions": 12,
+   "bytes": 24963,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -55,66 +46,62 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "open only-abci-callers": {
-   "functions": 10,
-   "bytes": 26974,
+   "functions": 3,
+   "bytes": 14367,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 2392,
-  "bytes": 1116034,
-  "compared": 2372,
-  "raw_equal": 532,
-  "normalized_only": 1840,
-  "compared_bytes": 1050210
+  "functions": 2410,
+  "bytes": 1146410,
+  "compared": 2404,
+  "raw_equal": 533,
+  "normalized_only": 1871,
+  "compared_bytes": 1116671
  }
 }
-exit 0
-$ python3 verify.py
+$ python3 -B verify.py
 {
- "rows": 2419,
+ "rows": 2427,
  "counted": {
-  "functions": 2392,
-  "bytes": 1116034
+  "functions": 2410,
+  "bytes": 1146410
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
   "drop_one_B_seed_breaks_C": true,
-  "dropped_seed": "0x2253210",
+  "dropped_seed": "0x2456840",
   "shift_C_start_rejected": true
  }
 }
-exit 0
-$ python3 checks.py
+$ python3 -B checks.py
 inventory v2 rows 2639 by (basis, registered, set here)
   192 149715 ('owner', 'elsewhere', 'absent')
-  123 148755 ('owner', 'none', 'A')
-  4 24952 ('owner', 'none', 'B')
-  5 17485 ('owner', 'none', 'C')
-  137 204491 ('owner', 'none', 'absent')
-  4 15596 ('owner', 'none', 'open')
-  1985 694270 ('owner+registry', 'abci', 'A')
-  71 20109 ('owner+registry', 'abci', 'absent')
-  102 97096 ('registry', 'abci', 'A')
-  16 10779 ('registry', 'abci', 'absent')
-counted here but not in inventory v2 173 133476 {'A': 163, 'C': 9, 'B': 1}
-A windows whose owners.tsv owner is not abci 265 208218
+  132 176157 ('owner', 'none', 'A')
+  3 20602 ('owner', 'none', 'B')
+  136 202278 ('owner', 'none', 'absent')
+  2 12242 ('owner', 'none', 'open')
+  1984 694178 ('owner+registry', 'abci', 'A')
+  72 20201 ('owner+registry', 'abci', 'absent')
+  99 96402 ('registry', 'abci', 'A')
+  19 11473 ('registry', 'abci', 'absent')
+counted here but not in inventory v2 192 159071 {'A': 190, 'C': 1, 'B': 1}
+A windows whose owners.tsv owner is not abci 289 247369
   98 21181 ('unknown', '')
-  79 94602 ('lead', 'crate:rmp_serde')
+  90 114244 ('lead', 'crate:rmp_serde')
   24 8922 ('proved', 'sysroot:core')
+  18 20431 ('lead', 'sysroot:std')
   17 50941 ('lead', 'component:action-wire')
-  16 10637 ('lead', 'crate:serde_json')
-  10 5502 ('lead', 'sysroot:std')
+  17 11898 ('lead', 'crate:serde_json')
   6 5457 ('lead', 'component:foundation')
+  4 1936 ('lead', 'component:l1-shared')
   2 654 ('lead', 'component:dex-registry')
   2 887 ('lead', 'component:exchange')
   2 1352 ('lead', 'component:fees')
   2 650 ('lead', 'component:staking')
   1 281 ('proved', 'crate:alloy_eip2930')
   1 4668 ('lead', 'component:info-api')
-  1 516 ('lead', 'component:evm')
   1 967 ('lead', 'component:bridge')
-exit 0

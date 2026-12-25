@@ -1,0 +1,18 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde 0x2c767d0..0x2c774c0 (3312 bytes)
+cases 1193, all equal to the model
+  result 0x15: 150
+  result 0x17f: 450
+  result 0x181: 321
+  result 0x1a2: 104
+  result transition: 168
+distinct hook traces 10
+instructions reached 314
+vector rows 130
+control detected: mode bound before the deployer checks (cmp bpl,2 -> 3) (byte 0x02 at 0x2c76913 -> 0x03)
+control detected: allowed class mask 0x1a -> 0x1b (byte 0x1a at 0x2c76d30 -> 0x1b)
+control detected: agent target class 3 -> 4 (byte 0x03 at 0x2c76d3c -> 0x04)
+control detected: user mode mask 0xfd -> 0xfc (byte 0xfd at 0x2c76d80 -> 0xfc)
+control detected: vault reply 0x15 -> 0x16 (byte 0x15 at 0x2c76924 -> 0x16)
+control detected: outcome success word 0x1a2 -> 0x1a3 (byte 0xa2 at 0x2c76ccc -> 0xa3)
+vectors sha256 81721a8085561f6e0e2701e261fa09a82a71c4937b26f3a0ee2ac3b8aa082e21

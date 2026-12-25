@@ -63,31 +63,24 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
         delta = mod["build_delta"](comp["records"], previous, placed_sha, comp_sha)
 
         reg["evidence_sha256"].update(delta["evidence_sha256"])
-        by_id = {w["id"]: i for i, w in enumerate(reg["windows"])}
+        # Placed by address: a later packet may have replaced one of these rows under another id.
+        places = {w["start"]: i for i, w in enumerate(reg["windows"]) if w["target"] == "node115"}
         for w in delta["windows"]:
-            self.assertIn(w["id"], by_id)
-            reg["windows"][by_id[w["id"]]] = w
+            self.assertIn(w["start"], places)
+            reg["windows"][places[w["start"]]] = w
 
         staged = REPO / "work/i3926/_tmp_test_b3_staged.json"
         staged.parent.mkdir(parents=True, exist_ok=True)
         try:
-            staged.write_text(json.dumps(reg))
+            # Coverage over the windows of this packet only: any other consensus window, for example
+            # the partial same-extent candidate 0x2e32e60, is not a claim of this packet.
+            staged.write_text(json.dumps(dict(reg, windows=delta["windows"])))
             cov = byte_progress.load_coverage(REPO, staged.relative_to(REPO).as_posix(), components)
+            staged.write_text(json.dumps(reg))
             cons = cov["components"]["consensus"]
-            self.assertGreaterEqual(cons["raw_equal_windows"], 18)
-            cons_partials = [
-                w for w in cov["windows"]
-                if w["component"] == "consensus" and not w["relocation_qualified"]
-            ]
-            self.assertLessEqual(
-                {w["id"] for w in cons_partials},
-                {"node115-re008-block-clone-2e32e60"},
-            )
-            partial_diffs = sum(len(w["non_relocation_difference_offsets"]) for w in cons_partials)
-            self.assertEqual(
-                cons["equal_non_relocation_bytes"],
-                cons["non_relocation_bytes"] - partial_diffs,
-            )
+            self.assertEqual((cons["windows"], cons["relocation_qualified_windows"], cons["raw_equal_windows"]),
+                             (116, 116, 18))
+            self.assertEqual(cons["equal_non_relocation_bytes"], cons["non_relocation_bytes"])
             # Post-merge idempotency: running reconstruction on the already-upgraded registry matches byte-for-byte
             p2, r2, c2, _ = mod["run_reconstruction"](staged)
             self.assertEqual(p2, (PACKET / "placed.bin").read_bytes())

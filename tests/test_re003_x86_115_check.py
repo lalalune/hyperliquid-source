@@ -537,10 +537,11 @@ class UnsupportedSemanticsTests(unittest.TestCase):
             self.assertEqual(run_code(code, {x86.RDI: 1, x86.RSI: 2})[1], 1)
 
     def test_undefined_rotate_and_double_shift_flags_are_refused(self):
-        # OF is undefined for a rotate count above 1; SHRD flags are not modeled.
+        # OF is undefined for a rotate or double-shift count above 1.
         for prefix, setcc in (([0xC0, 0xC0, 8], 0x90), ([0x66, 0xC1, 0xC8, 16], 0x90),
                               ([0x48, 0xC1, 0xC7, 4], 0x90),
-                              ([0x48, 0x0F, 0xAC, 0xF7, 4], 0x92)):
+                              ([0x48, 0x0F, 0xAC, 0xF7, 4], 0x90),
+                              ([0x48, 0x0F, 0xA4, 0xF7, 4], 0x90)):
             with self.subTest(prefix=prefix), self.assertRaisesRegex(x86.Halt, "flag read"):
                 run_code(prefix + [0x0F, setcc, 0xC0, 0xC3], {x86.RDI: 1, x86.RSI: 2})
         code = [0x48, 0xD1, 0xFF, 0x0F, 0x90, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
@@ -559,6 +560,13 @@ class UnsupportedSemanticsTests(unittest.TestCase):
                 with self.subTest(prefix=prefix, rdi=rdi, setcc=setcc):
                     code = prefix + [0x0F, setcc, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
                     self.assertEqual(run_code(code, {x86.RDI: rdi})[1], want)
+
+    def test_double_shifts_supply_their_defined_carry(self):
+        # CF is the last bit shifted out of the destination, for every count from 1 to the width.
+        for opcode, rdi, want in ((0xAC, 1 << 3, 1), (0xAC, 1 << 4, 0), (0xA4, 1 << 60, 1), (0xA4, 1 << 59, 0)):
+            with self.subTest(opcode=opcode, rdi=rdi):
+                code = [0x48, 0x0F, opcode, 0xF7, 4, 0x0F, 0x92, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
+                self.assertEqual(run_code(code, {x86.RDI: rdi, x86.RSI: 2})[1], want)
 
     def test_narrow_multiply_and_divide_split_at_the_operand_width(self):
         high = 0xABCD << 48

@@ -307,8 +307,12 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
@@ -331,7 +335,7 @@ def decode(read, va):
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
     if byte == 0x69:
         reg, rm = modrm()
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("imul3", ("r", reg), rm, width, target=value)
     if byte == 0x6B:
         reg, rm = modrm()
@@ -359,6 +363,8 @@ def decode(read, va):
         return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -376,7 +382,7 @@ def decode(read, va):
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
         if kind == 0:
-            value = immediate(1 if w == 1 else 4)
+            value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
@@ -435,6 +441,8 @@ def decode(read, va):
             return finish("btr", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
@@ -558,6 +566,8 @@ def decode(read, va):
             return finish("shrd", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
@@ -1025,6 +1035,7 @@ class Machine:
                 self.put(row.a, width, value)
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
+                self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register

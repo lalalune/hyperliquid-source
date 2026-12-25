@@ -368,7 +368,7 @@ def decode(img, va):
             ins.op, ins.a, ins.b = 'j', op2 & 15, sx(imm(4), 32)
         elif op2 in (0xb6, 0xb7):
             reg, rm = modrm()
-            ins.op, ins.a, ins.b = 'movzx', ('r', reg), rm
+            ins.op, ins.a, ins.b = 'movzx', ('r', reg), (rm, width)
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
@@ -516,7 +516,7 @@ class Machine:
         self.x = [bytes(16)] * 16
         self.r[7], self.r[6], self.r[2] = OUT_BASE, VIS_BASE, ACC_BASE
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.calls, self.trace, self.edges = [], [], set()
         self.frame_lo = None
         pc = self.f.start
@@ -595,6 +595,7 @@ class Machine:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -607,7 +608,7 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
@@ -631,8 +632,15 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'shl':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            self.put(ins.a, w, self.setf(w, v << n), nxt)
+            v, n = self.get(ins.a, w, nxt), ins.b & (63 if w == 64 else 31)
+            if n:
+                r = self.setf(w, v << n)
+                cf = bool(v >> (w - n) & 1) if n <= w else False
+                self.flags['c'] = int(cf)
+                if n == 1:
+                    self.flags['o'] = int(bool(r >> (w - 1) & 1) != cf)
+            # A zero count preserves flags and still writes at operand width.
+            self.put(ins.a, w, r if n else v, nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
@@ -641,7 +649,8 @@ class Machine:
             v = self.get(ins.b, w, nxt)
             self.put(ins.a, w, v if self.cond(ins.cc) else self.get(ins.a, w, nxt), nxt)
         elif op == 'movzx':
-            self.put(ins.a, 32, self.get(ins.b, w, nxt), nxt)
+            src, dw = ins.b
+            self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
             self.r[4] -= 8
             self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))

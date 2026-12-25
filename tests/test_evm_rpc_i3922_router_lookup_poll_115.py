@@ -32,19 +32,24 @@ class RouterLookupPoll115(unittest.TestCase):
         }
         self.assertEqual(len(bodies), 4113)
         win, = json.loads(SHARD.read_text())["windows"]
+        pkt_ev = (PACKET / "records.json").relative_to(ROOT).as_posix()
+        orig = win
+        while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual(orig["evidence"], pkt_ev)
         self.assertEqual(win["start"], 0x2E38640)
         self.assertNotIn("dependency", win)
-        self.assertEqual(win["relocations"]["pointer"], ["records", 0, "relocations"])
+        self.assertEqual(orig["relocations"]["pointer"], ["records", 0, "relocations"])
         for index, r in enumerate(self.doc["records"]):
             off, size = r["source_offset"], r["end"] - r["start"]
             score = r["comparison"]
             self.assertEqual((size, score["raw_equal_bytes"], len(r["relocations"])),
                              expected.pop(r["start"]))
             if index == 0:
-                self.assertEqual((off, size), (win["source"]["offset"], win["source"]["length"]))
+                self.assertEqual((off, size), (orig["source"]["offset"], orig["source"]["length"]))
                 self.assertEqual((r["start"], r["end"]), (win["start"], win["end"]))
                 self.assertEqual(win["target_body_sha256"], r["target_body_sha256"])
-                self.assertEqual(win["source"]["body_sha256"], r["source_body_sha256"])
+                self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(hashlib.sha256(bodies[off:off+size]).hexdigest(), r["source_body_sha256"])
             self.assertEqual(score["equal_non_relocation_bytes"], size - 4*len(r["relocations"]))
             self.assertEqual(r["target_fde"]["cfi"], r["source_fde"]["cfi"])

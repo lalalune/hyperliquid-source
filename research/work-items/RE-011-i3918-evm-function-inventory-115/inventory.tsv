@@ -125,7 +125,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x22f5c00	0x22f5c19	25	A	registered	node115-fp-w3-exp-146-struct-txeip4844wire-22f5c00	component:evm	proved	own-type
 0x22f5c20	0x22f5c39	25	A	registered	node115-fp-w3-exp-014-enum-transactionwire-22f5c20	component:evm	proved	own-type
 0x22f5c40	0x22f5c59	25	A	registered	node115-fp-w3-exp-044-struct-evmtxlookup-22f5c40	component:evm	proved	own-type
-0x232dff0	0x232e7c5	2005	V	ownership-verdict	intrinsic str:system_txs	component:evm-rpc	proved	own-location
 0x2331bf0	0x2331e5f	623	A	registered	node115-evm-tx-write-2331bf0	component:evm	lead	registered-claim
 0x2331e60	0x23322e1	1153	A	registered	node115-evm-vec-price-2331e60	component:evm	lead	registered-claim
 0x23322f0	0x233242f	319	A	registered	node115-harness-units-23322f0	crate:serde_json	lead	library-location
@@ -139,7 +138,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2333c30	0x2333f02	722	A	registered	node115-evm-tx-write-2333c30	component:evm	lead	registered-claim
 0x2333f10	0x2334200	752	A	registered	node115-evm-reth-block-2333f10	component:evm	lead	registered-claim
 0x2335b90	0x233608c	1276	A	registered	node115-evm-json-tx-2335b90	crate:serde_json	lead	library-location
-0x2336090	0x2336266	470	library	only-evm-callers;call	serde_json	crate:serde_json	lead	library-location
+0x2336090	0x2336266	470	A	registered	node115-i11389-evm-sealed-header-json-2336090	crate:serde_json	lead	library-location
 0x2336410	0x2336a72	1634	A	registered	node115-evm-vec-envelope-2336410	component:evm	lead	registered-claim
 0x2336a80	0x2336d51	721	A	registered	node115-evm-envelope-2336a80	component:evm	lead	registered-claim
 0x2337060	0x23372b4	596	A	registered	node115-evm-authorization-2337060	component:evm	lead	registered-claim
@@ -147,7 +146,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x233a4f0	0x233a5a2	178	A	registered	node115-evm-vec-fields-233a4f0	component:evm	lead	registered-claim
 0x233aa80	0x233ab96	278	A	registered	node115-fp-i3918-evm-send-to-evm-data-field-233aa80	component:evm	proved	registered-component
 0x233b630	0x233b6fc	204	A	registered	node115-evm-vec-fields-233b630	component:evm	lead	registered-claim
-0x2384b20	0x2384cfa	474	C	private-callee;call	22eb000 22eb100	component:evm	lead	callers-first-party
+0x23759e0	0x2375be4	516	C	private-callee;call	29aa110	component:assets	lead	callers-first-party
 0x240eed0	0x240eee1	17	A	registered	node115-p11-newtype-rmp-shim-240eed0	component:evm	lead	callers-first-party
 0x25adba0	0x25adc87	231	A	registered	node115-evm-db-entry-25adba0	crate:serde_json	lead	library-location
 0x25cf130	0x25cf1f8	200	A	registered	node115-fp-serde2-evm-25cf130	component:evm	lead	registered-claim
@@ -157,28 +156,35 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2692850	0x2692a14	452	A	registered	node115-fp-dbg-w2-evm-2692850	component:evm	proved	registered-component
 0x2692a20	0x2692ac1	161	A	registered	node115-fp-evm-precompile-outcome-rmp-2692a20	component:evm	lead	registered-claim
 0x2699f40	0x269a139	505	A	registered	node115-evm-json-header-2699f40	crate:serde_json	lead	library-location
+0x269f5c0	0x269f84d	653	A	registered	node115-dcopy-269f5c0	component:evm	lead	callers-first-party
 0x26a17c0	0x26a17d9	25	A	registered	node115-fp-w3-exp-099-struct-readprecompileinput-26a17c0	component:evm	proved	own-type
 0x26a1950	0x26a1969	25	A	registered	node115-fp-w3-exp-220-struct-variant-readprecompileresult-ok-26a1950	component:evm	proved	own-type
 0x26a1c20	0x26a1c39	25	A	registered	node115-fp-w3-exp-010-enum-readprecompileresult-26a1c20	component:evm	proved	own-type
-0x26a4e10	0x26a50f4	740	A	registered	node115-dcopy-26a4e10	component:storage	lead	registered-claim
 0x275d490	0x275d6cd	573	A	registered	node115-fp-ser2-evm-275d490	component:evm	lead	registered-claim
 0x275d970	0x275dbbd	589	A	registered	node115-fp-ser2-evm-275d970	component:evm	proved	registered-component
 0x275dbc0	0x275ddf4	564	A	registered	node115-evm-state-write-rmp-275dbc0	component:abci	lead	callers-first-party
 0x2773790	0x27737a9	25	A	registered	node115-fp-w3-exp-043-struct-evmstate-2773790	component:evm	proved	own-type
+0x2780d80	0x2781107	903	A	registered	node115-xcopy-2780d80	sysroot:alloc	lead	callers-dependency
 0x28864a0	0x2886592	242	A	registered	node115-fp-serde2-evm-28864a0	component:evm	lead	registered-claim
 0x28865a0	0x2886678	216	A	registered	node115-fp-serde3-evm-28865a0	component:evm	lead	registered-claim
 0x288cc50	0x288ce62	530	A	registered	node115-fp-serde2-evm-288cc50	component:evm	lead	registered-claim
 0x288ce70	0x288d074	516	A	registered	node115-fp-serde3-evm-288ce70	component:evm	lead	registered-claim
 0x292c7f0	0x292c809	25	A	registered	node115-fp-dbg-w1-evm-292c7f0	component:evm	proved	own-type
+0x29620e0	0x29624b8	984	A	registered	node115-xcopy-29620e0	component:assets	lead	callers-first-party
+0x2993bd0	0x2993fe2	1042	A	registered	node115-i3918-evm-host-sload-2993bd0	component:evm	lead	inventory
+0x2993ff0	0x2994402	1042	A	registered	node115-i3918-evm-host-sload-2993ff0	component:evm	lead	inventory
 0x299c930	0x299d068	1848	A	registered	node115-fp-w4-299c930	component:evm	proved	registered-component
 0x299d070	0x299d2e5	629	A	registered	node115-fp-w4-299d070	component:evm	proved	registered-component
 0x299d2f0	0x299d565	629	A	registered	node115-fp-w4-299d2f0	component:evm	proved	registered-component
 0x299d570	0x299d60c	156	A	registered	node115-fp-dbg-w2-evm-299d570	component:evm	lead	registered-claim
 0x299d610	0x299d6c6	182	A	registered	node115-fp-dbg-w2-evm-299d610	component:evm	lead	registered-claim
 0x29a0a50	0x29a0d3c	748	A	registered	node115-fp-ser3-evm-29a0a50	component:evm	lead	registered-claim
+0x29a1290	0x29a5fca	19770	library	only-evm-callers;call	revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-interpreter	component:evm	lead	inventory
 0x29a5fd0	0x29a62cb	763	A	registered	node115-fp-ser3-evm-29a5fd0	component:evm	lead	registered-claim
 0x29a6350	0x29a67be	1134	A	registered	node115-fp-ser5-evm-29a6350	component:evm	lead	registered-claim
 0x29a6b90	0x29a9e57	12999	B	own-location-travelling		component:evm	lead	inlined-location
+0x29a9e60	0x29aa108	680	A	registered	node115-node115-evm-query-pair-29a9e60	component:assets	lead	callers-first-party
+0x29aa110	0x29aa521	1041	A	registered	node115-node115-evm-query-pair-29aa110	component:assets	lead	callers-first-party
 0x29b0470	0x29b0489	25	A	registered	node115-fp-w3-exp-065-struct-hyperevm-29b0470	component:evm	proved	own-type
 0x29e94b0	0x29e958a	218	A	registered	node115-fp-l1map-owned-iter-drop-29e94b0	component:evm	lead	callers-first-party
 0x29ede50	0x29edff3	419	A	registered	node115-p01-probe-29ede50	component:evm	lead	callers-first-party
@@ -244,10 +250,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x366c510	0x366c7fc	748	A	registered	node115-fp-ser3-evm-366c510	component:evm	lead	registered-claim
 0x36c5cf0	0x36c5f1b	555	A	registered	node115-fp-ser3-evm-36c5cf0	component:evm	lead	registered-claim
 0x36c6060	0x36c6071	17	A	registered	node115-dcopy-36c6060	component:abci	lead	registered-claim
-0x3704210	0x3704873	1635	library	only-evm-callers;call	rocksdb	crate:rocksdb	lead	library-location
-0x3704880	0x3704e73	1523	library	only-evm-callers;call	rocksdb	crate:rocksdb	lead	library-location
-0x3704e80	0x3705487	1543	library	only-evm-callers;call	rocksdb	crate:rocksdb	lead	library-location
-0x37be710	0x37be78e	126	library	only-evm-callers;call	alloy-sol-types	crate:alloy_sol_types	lead	library-location
 0x3879900	0x3879d1e	1054	A	registered	node115-fp-alt-evm-change-spec-3879900	component:evm	lead	registered-claim
 0x3899400	0x38994c8	200	A	registered	node115-fp-serde2-evm-3899400	component:evm	lead	registered-claim
 0x38994d0	0x389950b	59	A	registered	node115-fp-serde2-evm-38994d0	component:evm	lead	registered-claim
@@ -270,8 +272,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x38c2230	0x38c257b	843	A	registered	node115-fp-ser3-evm-38c2230	component:evm	lead	registered-claim
 0x38c2580	0x38c268f	271	A	registered	node115-fp-storage-current-38c2580	component:evm	proved	own-location
 0x38c2690	0x38c2a3e	942	A	registered	node115-evm-tables-load-38c2690	component:evm	proved	own-location
-0x38c2a40	0x38c2df9	953	V	ownership-verdict	inferred got:0x64e9530@0x38c3240 | callee:0x3c27ba0 | callee:0x3c28d80 | callee:0x3c28a90		unknown	none
-0x38c3240	0x38c3a91	2129	V	ownership-verdict	inferred got:0x64e9538@0x433e7a0 | callee:0x3c27d10 | callee:0x3c287d0 | callee:0x3c27a20	component:storage	lead	inventory
+0x38c2a40	0x38c2df9	953	A	registered	node115-evm-account-put-38c2a40		unknown	none
+0x38c3240	0x38c3a91	2129	A	registered	node115-storage-3910-dec24-38c3240	component:storage	lead	inventory
 0x38c3aa0	0x38c3e6e	974	A	registered	node115-residual-evm-empty-38c3aa0	component:storage	lead	inventory
 0x38c3e70	0x38c40e7	631	A	registered	node115-residual-evm-account-38c3e70	component:storage	lead	inventory
 0x38db780	0x38db799	25	A	registered	node115-fp-w3-exp-003-enum-evmdbserde-38db780	component:evm	proved	own-type
@@ -303,13 +305,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x38ec870	0x38ec909	153	A	registered	node115-dcopy-38ec870	component:evm	lead	registered-claim
 0x3915d30	0x391601f	751	A	registered	node115-fp-storage-exact-3915d30	component:evm	proved	own-location
 0x391ae30	0x391af46	278	A	registered	node115-fp-i3918-evm-send-to-evm-data-field-391ae30	component:evm	proved	registered-component
-0x3bca9b0	0x3bcad45	917	C	private-callee;call	4344040	component:evm	lead	callers-first-party
+0x3bca9b0	0x3bcad45	917	A	registered	node115-evm-call-cache-merge-3bca9b0	component:evm	lead	callers-first-party
 0x3c27a20	0x3c27b98	376	A	registered	node115-fp-abci-lthash-erase-3c27a20	component:abci	lead	inventory
 0x3c27ba0	0x3c27d08	360	A	registered	node115-fp-abci-lthash-erase-3c27ba0	component:abci	lead	inventory
 0x3c27d10	0x3c27f22	530	A	registered	node115-fp-abci-lthash-erase-3c27d10	component:abci	lead	inventory
-0x3c27f30	0x3c28210	736	open	only-evm-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	inventory
-0x3c28210	0x3c284f0	736	open	only-evm-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	inventory
-0x3c284f0	0x3c287d0	736	open	only-evm-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	inventory
 0x3c287d0	0x3c28a81	689	A	registered	node115-fp-abci-lthash-update-3c287d0		unknown	none
 0x3c28a90	0x3c28d79	745	A	registered	node115-fp-abci-lthash-bytecode-3c28a90	crate:revm_bytecode	lead	library-location
 0x3c28d80	0x3c29085	773	A	registered	node115-fp-abci-lthash-account-3c28d80		unknown	none
@@ -321,20 +320,20 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3d48180	0x3d48321	417	A	registered	node115-evm-table-decode-u256-3d48180	component:evm	lead	registered-claim
 0x3d48330	0x3d484e5	437	A	registered	node115-evm-table-decode-account-3d48330	component:evm	lead	registered-claim
 0x3d484f0	0x3d48679	393	A	registered	node115-evm-table-decode-bytecode-3d484f0	component:evm	lead	registered-claim
+0x3d48680	0x3d486f9	121	A	registered	node115-xcopy-3d48680	component:storage	lead	registered-claim
 0x3d48700	0x3d4882d	301	A	registered	node115-evm-table-get-slot-u256-3d48700	component:evm	lead	inventory
 0x3d48830	0x3d48969	313	A	registered	node115-evm-table-get-code-3d48830	component:evm	lead	inventory
 0x3d48970	0x3d48ae2	370	A	registered	node115-evm-table-get-account-3d48970	component:evm	lead	inventory
 0x3d48af0	0x3d4926c	1916	A	registered	node115-fp-abci-lthash-store-3d48af0	crate:revm_bytecode	lead	callers-dependency
-0x3d49270	0x3d49a55	2021	A	registered	node115-fp-abci-lthash-store-3d49270		unknown	none
+0x3d49270	0x3d49a55	2021	A	registered	node115-node115-evm-slot-store-3d49270		unknown	none
 0x3d49a60	0x3d4a1e5	1925	A	registered	node115-fp-abci-lthash-store-3d49a60		unknown	none
 0x3d4eb60	0x3d4ebb4	84	A	registered	node115-evm-node-error-to-halt-3d4eb60	component:evm	lead	registered-claim
-0x3d6bc30	0x3d6c08a	1114	C	private-callee;call	434bda0	component:evm	lead	callers-first-party
-0x3d6ff90	0x3d70455	1221	C	private-callee;call	38e1760	component:staking	lead	inventory
-0x3d72360	0x3d724d4	372	C	private-callee;call	38e81a0	component:evm	lead	callers-first-party
+0x3d6bc30	0x3d6c08a	1114	A	registered	node115-evm-filtered-rows-3d6bc30	component:evm	lead	callers-first-party
+0x3d6ff90	0x3d70455	1221	A	registered	node115-evm-stamped-rows-3d6ff90	component:staking	lead	inventory
+0x3d72360	0x3d724d4	372	A	registered	node115-evm-address-amount-tokens-3d72360	component:evm	lead	callers-first-party
 0x3ec4290	0x3ec43cf	319	A	registered	node115-i3912-evm-set-record-clone-3ec4290	sysroot:hashbrown	lead	library-location
 0x3ef3d40	0x3ef45a1	2145	open	only-evm-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
 0x3f23530	0x3f235ca	154	A	registered	serde-family-b-3f23530	component:evm	proved	registered-component
-0x3f865a0	0x3f86756	438	library	only-evm-callers;call	serde_json	crate:serde_json	lead	library-location
 0x3fdcc90	0x3fdedd6	8518	A	registered	node115-evm-json-tx-3fdcc90	component:evm	proved	own-type
 0x3ff4fb0	0x3ff673f	6031	A	registered	node115-evm-json-tx-3ff4fb0	component:evm	proved	own-type
 0x401bb80	0x401c76f	3055	A	registered	node115-p16-json-struct-reader-401bb80	component:evm	proved	own-type
@@ -354,8 +353,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x40ea0d0	0x40ead8e	3262	A	registered	node115-evm-hyper-json-40ea0d0	component:evm	proved	own-type
 0x411f770	0x412031d	2989	A	registered	alt-state-type-411f770	component:abci	lead	type-unsettled
 0x41219e0	0x4124328	10568	A	registered	node115-evm-json-tx-41219e0	component:evm	proved	own-type
-0x41f9d50	0x41fa0a7	855	C	private-callee;call	433dc40	crate:alloy_evm	lead	callers-dependency
 0x42106a0	0x42107f9	345	A	registered	node115-evm-pool-filter-42106a0	component:evm	lead	inventory
+0x4210800	0x4210a04	516	A	registered	node115-dcopy-4210800	component:evm	lead	registered-claim
 0x4210a10	0x4210c4d	573	A	registered	node115-fp-ser2-evm-4210a10	component:evm	lead	registered-claim
 0x4210ce0	0x4210dfe	286	A	registered	node115-evm-pool-replace-4210ce0		unknown	none
 0x4210e00	0x4210f91	401	A	registered	node115-evm-pool-lookup-4210e00		unknown	none
@@ -366,15 +365,15 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4212780	0x4212b48	968	A	registered	node115-evm-pretty-block-4212780	crate:serde_json	lead	library-location
 0x4212b50	0x4212c4d	253	A	registered	node115-evm-blockwrap-4212b50		unknown	none
 0x4212c50	0x4212d5a	266	A	registered	node115-evm-seqvis-4212c50	component:evm	lead	registered-claim
-0x4212d60	0x421315c	1020	V	ownership-verdict	intrinsic str:SealedBlockWireheader	crate:serde_json	lead	library-location
+0x4212d60	0x421315c	1020	A	registered	node115-evm-block-json-4212d60	crate:serde_json	lead	library-location
 0x4213160	0x42131d2	114	A	registered	node115-evm-seqvis-4213160	component:evm	lead	registered-claim
 0x42131e0	0x4213225	69	A	registered	node115-evm-next-base-fee-42131e0	component:evm	lead	registered-claim
+0x4221260	0x422140b	427	A	registered	node115-xcopy-4221260	crate:itoa	lead	library-location
 0x422e730	0x422eab5	901	A	registered	node115-p07-lthashes-422e730	component:abci	lead	inventory
 0x422f030	0x422f314	740	A	registered	node115-fp-storage-savep-422f030	component:storage	lead	registered-claim
 0x4230dc0	0x4230e1a	90	A	registered	node115-xcopy-4230dc0	component:consensus	lead	registered-claim
 0x430aad0	0x430b287	1975	C	private-callee;call	4212780 4212b50		unknown	none
 0x4325990	0x4325c33	675	A	registered	node115-harness-rematch-06-4325990	crate:serde_json	lead	library-location
-0x432a680	0x432a7ed	365	library	only-evm-callers;call	alloy-eips	crate:alloy_eips	lead	library-location
 0x4339e20	0x433a558	1848	A	registered	node115-fp-w4-4339e20	component:evm	proved	registered-component
 0x433a560	0x433a7d5	629	A	registered	node115-fp-w4-433a560	component:evm	proved	registered-component
 0x433a7e0	0x433aa55	629	A	registered	node115-fp-w4-433a7e0	component:evm	proved	registered-component
@@ -403,8 +402,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4354550	0x435455a	10	A	registered	node115-evm-chain-spec-getter-4354550		unknown	none
 0x4354560	0x435456a	10	A	registered	node115-evm-chain-spec-getter-4354560		unknown	none
 0x4355680	0x435575a	218	A	registered	node115-fp-l1map-owned-iter-drop-4355680	component:evm	lead	callers-first-party
-0x43566c0	0x4356a47	903	C	private-callee;call	434bda0	component:evm	lead	callers-first-party
-0x4357650	0x43578d2	642	C	private-callee;call	4345010		unknown	none
+0x43566c0	0x4356a47	903	A	registered	node115-evm-tx-logs-drop-43566c0	component:evm	lead	callers-first-party
 0x43c89a0	0x43c8b17	375	A	registered	node115-evm-query-reader-43c89a0	component:evm	lead	inventory
 0x43c8b20	0x43c8eb8	920	A	registered	node115-evm-block-hash-43c8b20	component:evm	lead	inventory
 0x43c8ec0	0x43c8f71	177	A	registered	node115-evm-code-by-hash-43c8ec0	component:evm	lead	registered-claim
@@ -413,7 +411,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x43cb920	0x43cbacf	431	A	registered	node115-dcopy-43cb920	component:evm	proved	registered-component
 0x43cbbf0	0x43cbc50	96	A	registered	node115-dcopy-43cbbf0	component:evm	proved	registered-component
 0x43cc010	0x43cc128	280	A	registered	node115-dcopy-43cc010	component:evm	lead	registered-claim
-0x43cc2d0	0x43cc326	86	A	registered	node115-dcopy-43cc2d0	component:abci	lead	registered-claim
 0x43cc390	0x43cc3f0	96	A	registered	node115-dcopy-43cc390	component:evm	proved	registered-component
 0x43cc910	0x43cc970	96	A	registered	node115-dcopy-43cc910	component:evm	proved	registered-component
 0x4440a70	0x4440b38	200	A	registered	node115-fp-serde2-evm-4440a70	component:evm	lead	registered-claim
@@ -471,10 +468,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x44f2240	0x44f24e5	677	A	registered	node115-harness-rematch-06-44f2240	crate:serde_json	lead	library-location
 0x44f2580	0x44f27d4	596	A	registered	node115-evm-wire-encode-44f2580	crate:rmp_serde	lead	callers-dependency
 0x44f27e0	0x44f2b85	933	A	registered	node115-dcopy-44f27e0	crate:rmp_serde	lead	callers-dependency
-0x44fa5c0	0x44fa616	86	A	registered	node115-dcopy-44fa5c0	component:abci	lead	registered-claim
+0x44f2b90	0x44f2e6b	731	A	registered	node115-p18-evm-auth-pretty-44f2b90	crate:serde_json	lead	library-location
 0x44fa6c0	0x44fa71c	92	A	registered	node115-dcopy-44fa6c0	component:abci	lead	registered-claim
 0x44fbeb0	0x44fbf0c	92	A	registered	node115-dcopy-44fbeb0	component:abci	lead	registered-claim
-0x44fc880	0x44fc94c	204	A	registered	node115-dcopy-44fc880		unknown	none
 0x4693b00	0x4693bd8	216	A	registered	node115-fp-serde3-evm-4693b00	component:evm	lead	registered-claim
 0x4693be0	0x4693cd2	242	A	registered	node115-fp-serde2-evm-4693be0	component:evm	lead	registered-claim
 0x4696f10	0x4697114	516	A	registered	node115-fp-serde3-evm-4696f10	component:evm	lead	registered-claim
@@ -485,7 +481,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x46e8790	0x46e879e	14	A	registered	node115-evm-bn254-istanbul-run-add-46e8790	component:l1-shared	lead	inventory
 0x46e87a0	0x46e87b4	20	A	registered	node115-evm-bn254-istanbul-run-pair-46e87a0	component:l1-shared	lead	inventory
 0x46f3eb0	0x46f3fbe	270	A	registered	node115-evm-chain-spec-getter-46f3eb0	sysroot:std	lead	library-location
-0x47354f0	0x4735898	936	C	private-callee;call	433dc40	crate:alloy_evm	lead	callers-dependency
 0x47d4f60	0x47d53e2	1154	A	registered	node115-deps-wave-alloy-serde-47d4f60	component:evm	proved	own-type
 0x47d53f0	0x47d5846	1110	A	registered	node115-evm-seqvis-47d53f0	component:evm	proved	own-type
 0x47d5850	0x47d5e7d	1581	A	registered	node115-deps-wave-alloy-serde-47d5850	component:evm	proved	own-type
@@ -528,7 +523,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4b7fd10	0x4b813a3	5779	A	registered	node115-alt-decode4-4b7fd10	component:evm	proved	own-type
 0x4bf7ee0	0x4bfc08b	16811	A	registered	node115-evm-hyper-rmp-4bf7ee0	component:evm	proved	own-type
 0x4c14dd0	0x4c16bab	7643	A	registered	node115-alt-decode4-4c14dd0	component:evm	proved	own-type
-0x4e36d20	0x4e36fad	653	C	private-callee;call	547e630	component:assets	lead	callers-first-party
+0x4e36d20	0x4e36fad	653	A	registered	node115-evm-address-decoder-4e36d20	component:assets	lead	callers-first-party
 0x4f08090	0x4f08146	182	A	registered	node115-fp-dbg-w2-evm-4f08090	component:evm	lead	registered-claim
 0x4fb7b60	0x4fb8981	3617	V	ownership-verdict	inferred caller:0x54fa100 | callee:0x5ae6250	component:action-dispatch	lead	callers-first-party
 0x4fb8990	0x4fb97b1	3617	V	ownership-verdict	inferred caller:0x554fa40 | callee:0x5ae6250	component:action-dispatch	lead	callers-first-party
@@ -538,8 +533,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x50b9fd0	0x50ba1e2	530	A	registered	node115-fp-serde2-evm-50b9fd0	component:evm	lead	registered-claim
 0x50d93e0	0x50d93f9	25	A	registered	node115-fp-w3-exp-003-enum-evmdbserde-50d93e0	component:evm	proved	own-type
 0x50d95e0	0x50d95f9	25	A	registered	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-50d95e0	component:evm	proved	own-type
-0x50dd6e0	0x50dd9c4	740	A	registered	node115-dcopy-50dd6e0	component:storage	lead	registered-claim
-0x50df110	0x50df3f4	740	A	registered	node115-dcopy-50df110	component:storage	lead	registered-claim
 0x517ed90	0x517f07c	748	A	registered	node115-fp-ser3-evm-517ed90	component:evm	lead	registered-claim
 0x518ce70	0x518d0ad	573	A	registered	node115-fp-ser2-evm-518ce70	component:evm	lead	registered-claim
 0x518d140	0x518d271	305	A	registered	node115-evm-db-pair-clone-518d140	sysroot:alloc	lead	library-location
@@ -568,7 +561,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x56166f0	0x5616709	25	A	registered	node115-fp-dbg-w1-evm-56166f0	component:evm	proved	own-type
 0x563a360	0x563a526	454	C	private-callee;call	547e630	component:assets	lead	callers-first-party
 0x592afa0	0x592afb1	17	A	registered	node115-p11-newtype-rmp-shim-592afa0	component:evm	lead	callers-first-party
-0x5ace330	0x5ace708	984	C	private-callee;call	5480200 5480650	component:assets	lead	callers-first-party
+0x5ace330	0x5ace708	984	A	registered	node115-evm-checked-balance-5ace330	component:assets	lead	callers-first-party
 0x5adf1e0	0x5adf358	376	A	registered	node115-harness-rematch-06-5adf1e0	crate:serde_json	lead	library-location
 0x5adf700	0x5adf8ac	428	A	registered	node115-agy-evm-inspector-log-hook-5adf700	component:evm	lead	inventory
 0x5ae1da0	0x5ae1e68	200	A	registered	node115-fp-serde2-evm-5ae1da0	component:evm	lead	registered-claim
@@ -631,6 +624,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5b097f0	0x5b09809	25	A	registered	node115-fp-w3-exp-025-struct-blockbodywire-5b097f0	component:evm	proved	own-type
 0x5b09810	0x5b09829	25	A	registered	node115-fp-w3-exp-014-enum-transactionwire-5b09810	component:evm	proved	own-type
 0x5b09870	0x5b09889	25	A	registered	node115-fp-w3-exp-145-struct-txeip2930wire-5b09870	component:evm	proved	own-type
+0x5b5de10	0x5b5dfde	462	A	registered	node115-i3918-evm-tx-type-ser-5b5de10	crate:serde_core	lead	callers-dependency
 0x5b5dfe0	0x5b5e2d7	759	A	registered	node115-evm-receipt-mp-5b5dfe0	crate:rmp_serde	lead	callers-dependency
 0x5b5e2e0	0x5b5e934	1620	A	registered	node115-evm-receipt-mp-5b5e2e0	crate:rmp_serde	lead	callers-dependency
 0x5b5e940	0x5b5ea62	290	A	registered	node115-evm-blockw-5b5e940	component:evm	lead	registered-claim
@@ -660,6 +654,5 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5b64ad0	0x5b64c47	375	A	registered	node115-evm-auth-item-5b64ad0	crate:serde_core	lead	callers-dependency
 0x5b64c50	0x5b64ff5	933	A	registered	node115-xcopy-5b64c50	crate:rmp_serde	lead	callers-dependency
 0x5b688a0	0x5b689b6	278	A	registered	node115-fp-i3918-evm-send-to-evm-data-field-5b688a0	component:evm	proved	registered-component
-0x5b691e0	0x5b692ac	204	A	registered	node115-xcopy-5b691e0		unknown	none
 0x5b69620	0x5b696d2	178	A	registered	node115-xcopy-5b69620		unknown	none
 0x5b6bf30	0x5b6c069	313	A	registered	node115-optional-target-5b6bf30	crate:rmp_serde	lead	callers-dependency

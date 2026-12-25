@@ -21,7 +21,7 @@ def fixture():
     # These reports were captured on traces A..I, the header and first 321 steps
     # of the file. Trace J (91 later steps) is outside this packet's observations.
     trace = b"".join(TRACE.read_bytes().splitlines(keepends=True)[:322])
-    if digest(source) != "9e7612a8536c93d521a79af44dca1a56b2eb1313dfa829f756d62c102a9231f0":
+    if digest(source) != "1675f556badf2e340dad37703b31e5341acd39a6e2bc7018154df77988902282":
         raise ValueError("integration test drift")
     if digest(trace) != "b6e290278c6f049e2b47ceba4d8f6977168055c9572d78510cdee146fdf3bb8c":
         raise ValueError("trace drift")

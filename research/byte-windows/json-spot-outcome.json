@@ -39,22 +39,50 @@
       "end": 31074543,
       "target_body_sha256": "a8d87a84909b5a0ed4e71abbf9a50d6d6786a466f965da8a9ccd646308f34a65",
       "source": {
-        "path": "research/work-items/RE-008-node115-json-spot-outcome/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 363226,
         "length": 255,
-        "body_sha256": "3660c3ac902f5101b444914fbd07cd7c4f3ffe675d763a525524868f0ed993fa"
+        "body_sha256": "2c56966dd0e937bf260694f482bb2bd980cbc852445beb7c2fffd7ee51f41c06"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          1,
+          "records",
+          315,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-json-spot-outcome-1da27f0",
+        "label": "core::ptr::drop_in_place::<core::result::Result<p05_json::book::Half<p05_json::book::PerpMarket>, serde_json::error::Error>> (0x1da27f0)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 31074288,
+        "end": 31074543,
+        "target_body_sha256": "a8d87a84909b5a0ed4e71abbf9a50d6d6786a466f965da8a9ccd646308f34a65",
+        "source": {
+          "path": "research/work-items/RE-008-node115-json-spot-outcome/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 255,
+          "body_sha256": "3660c3ac902f5101b444914fbd07cd7c4f3ffe675d763a525524868f0ed993fa"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+          "pointer": [
+            "windows",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

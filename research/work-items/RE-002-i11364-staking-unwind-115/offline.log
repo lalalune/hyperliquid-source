@@ -561,3 +561,43 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 709 rows; 524 mutated-record controls rejected; {"-:not-a-compared-complete-fde-window": 4, "bulk:equal": 381, "bulk:padding": 4, "this-packet:equal": 262, "this-packet:padding": 27, "variants:equal": 31}
+
+Twelfth pass (2026-12-25), after make catalogue in this checkout
+$ python3 -B PACKET/capture/capture.py CHECKOUT RE-008-node115-staking-reward-distribution-identity
+{"name": "capture:RE-008-node115-staking-reward-distribution-identity", "functions": 32276, "bound": 10871, "new_windows": 3245, "new_equal": 3209, "seconds": 57, "note": "exit 0; 1080 objects"}
+
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:not-a-compared-complete-fde-window": 3,
+ "bulk:equal": 381,
+ "bulk:padding": 4,
+ "this-packet:equal": 263,
+ "this-packet:padding": 27,
+ "variants:equal": 31
+}
+
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 709 rows; 526 mutated-record controls rejected; {"-:not-a-compared-complete-fde-window": 3, "bulk:equal": 381, "bulk:padding": 4, "this-packet:equal": 263, "this-packet:padding": 27, "variants:equal": 31}
+
+Thirteenth pass (2026-12-25), after make catalogue in this checkout
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py CHECKOUT RE-007-i3916-clearinghouse-pretty RE-008-i3928-staking-newest-epoch-115 RE-008-node115-staking-address-set-writers RE-008-node115-staking-history-row-identity RE-008-node115-staking-state-json-copy RE-008-node115-token-delegate-record RE-008-node115-withdrawal-queue-split-off
+{"name": "capture:RE-007-i3916-clearinghouse-pretty", "functions": 96520, "bound": 18348, "new_windows": 2184, "new_equal": 2144, "seconds": 81, "note": "exit 0; 2136 objects"}
+{"name": "capture:RE-008-i3928-staking-newest-epoch-115", "functions": 95, "bound": 10, "new_windows": 4, "new_equal": 3, "seconds": 8, "note": "exit 0; 16 objects"}
+{"name": "capture:RE-008-node115-staking-history-row-identity", "functions": 7472, "bound": 5252, "new_windows": 2, "new_equal": 2, "seconds": 49, "note": "exit 0; 368 objects"}
+{"name": "capture:RE-008-node115-staking-address-set-writers", "functions": 93139, "bound": 13156, "new_windows": 1004, "new_equal": 993, "seconds": 369, "note": "exit 0; 1012 objects"}
+{"name": "capture:RE-008-node115-token-delegate-record", "functions": 24, "bound": 12, "new_windows": 1, "new_equal": 0, "seconds": 2, "note": "exit 0; 8 objects"}
+{"name": "capture:RE-008-node115-withdrawal-queue-split-off", "functions": 21502, "bound": 13505, "new_windows": 32, "new_equal": 31, "seconds": 162, "note": "exit 0; 1055 objects"}
+{"name": "capture:RE-008-node115-staking-state-json-copy", "functions": 28515, "bound": 14205, "new_windows": 358, "new_equal": 363, "seconds": 144, "note": "exit 0; 1422 objects"}
+
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:not-a-compared-complete-fde-window": 3,
+ "bulk:equal": 391,
+ "bulk:padding": 4,
+ "this-packet:equal": 273,
+ "this-packet:padding": 29,
+ "variants:equal": 31
+}
+
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 731 rows; 546 mutated-record controls rejected; {"-:not-a-compared-complete-fde-window": 3, "bulk:equal": 391, "bulk:padding": 4, "this-packet:equal": 273, "this-packet:padding": 29, "variants:equal": 31}

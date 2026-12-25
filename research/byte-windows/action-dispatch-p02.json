@@ -10,22 +10,49 @@
       "end": 81222610,
       "target_body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52",
       "source": {
-        "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 865,
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 2233058,
         "length": 930,
-        "body_sha256": "db7857f0aa4467886a70ef183252282d980fb27fe36077c01ebad5b372d5f833"
+        "body_sha256": "44b0beebd094dbd4914f7eac81c1cc4d082b1a2b80e76da1c5b05e4fd71723b4"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          1087,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-delayed-action-rmp-4d75830",
+        "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<Vec<u8>> (unknown-length seq buffer) (0x4d75830)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 81221680,
+        "end": 81222610,
+        "target_body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 865,
+          "length": 930,
+          "body_sha256": "db7857f0aa4467886a70ef183252282d980fb27fe36077c01ebad5b372d5f833"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +64,49 @@
       "end": 81223489,
       "target_body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c",
       "source": {
-        "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 2233988,
         "length": 865,
-        "body_sha256": "ddc83f9f74e13971c06469564133f7d17033b8db349fbf22b7c5c2e344f3bd7c"
+        "body_sha256": "5cf0cfbae071fe0b4821ab77b8565d39f0df3bfa20c0246e4e09645069abdfd7"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          1088,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-delayed-action-rmp-4d75be0",
+        "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<FallibleWriter> (rmp_serde::to_vec) (0x4d75be0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 81222624,
+        "end": 81223489,
+        "target_body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 865,
+          "body_sha256": "ddc83f9f74e13971c06469564133f7d17033b8db349fbf22b7c5c2e344f3bd7c"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -422,22 +476,49 @@
       "end": 89098258,
       "target_body_sha256": "8a2ef1e9a7b4331c587ffc7c55b77c96dccf16c21dffa32e2d50a7d628f1f561",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 26894,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 46402,
         "length": 1906,
-        "body_sha256": "b62366af5b7a0e0c4cb22b1af61163113b6c5b5be72d9b5d302140af655ccd66"
+        "body_sha256": "c9c2e1fa01864b0ecb81d77a6eea0ef491b53b5c3456e59ee7a4d81d3d78ea42"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          26,
+          57,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-recording-wrapper-86-54f80a0",
+        "label": "Action dispatch recording wrapper [86:vote_l1_hash] at 0x54f80a0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89096352,
+        "end": 89098258,
+        "target_body_sha256": "8a2ef1e9a7b4331c587ffc7c55b77c96dccf16c21dffa32e2d50a7d628f1f561",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 26894,
+          "length": 1906,
+          "body_sha256": "b62366af5b7a0e0c4cb22b1af61163113b6c5b5be72d9b5d302140af655ccd66"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            26,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -449,22 +530,49 @@
       "end": 89102438,
       "target_body_sha256": "a536e0886333b4fb8d65fd3e5055935f8aa70224d7b07d1530f3410301dbd593",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3715,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 48308,
         "length": 2070,
-        "body_sha256": "225345a9d998a175996adf557cc3e0772c58b7fd568ebf591365496250d0bd03"
+        "body_sha256": "acd6784e02d2bbcf5a325418290c678438d9ca8a5ca2c27007607b83e77c5fe9"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          8,
+          58,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-timed-wrapper-10-54f9050",
+        "label": "Action dispatch timed wrapper [10:liquidate] at 0x54f9050",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89100368,
+        "end": 89102438,
+        "target_body_sha256": "a536e0886333b4fb8d65fd3e5055935f8aa70224d7b07d1530f3410301dbd593",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3715,
+          "length": 2070,
+          "body_sha256": "225345a9d998a175996adf557cc3e0772c58b7fd568ebf591365496250d0bd03"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1070,22 +1178,49 @@
       "end": 89164646,
       "target_body_sha256": "4d6d420f5a1caa44fed98dcd0f6f1ce2f0d7293ed3d103fc8ed1bda32bb9a815",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 28800,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 58553,
         "length": 2070,
-        "body_sha256": "45e56f708157e5b3ae265489e66657305c1603bc6174e38a6524a5ba8d792e95"
+        "body_sha256": "2ba2e9a86297e46eab72c87a04d1bdd8b3db00cfcbb177434c0a16373c39024c"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          28,
+          63,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-recording-wrapper-10-5508350",
+        "label": "Action dispatch recording wrapper [10:liquidate] at 0x5508350",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89162576,
+        "end": 89164646,
+        "target_body_sha256": "4d6d420f5a1caa44fed98dcd0f6f1ce2f0d7293ed3d103fc8ed1bda32bb9a815",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 28800,
+          "length": 2070,
+          "body_sha256": "45e56f708157e5b3ae265489e66657305c1603bc6174e38a6524a5ba8d792e95"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            28,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1259,22 +1394,49 @@
       "end": 89190018,
       "target_body_sha256": "eb588b9802dd813cfdb5cae4f4bfe2e0c25111ab7bd6b8021d89305577036f12",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1809,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 64786,
         "length": 1906,
-        "body_sha256": "433c14e6bc3b43d259e561e7edf9fa61b8ff095521204f8fbe1e48bc0df16eab"
+        "body_sha256": "8e262d4ee227665eb6e1fad53d104c29467f77272d5fd90e35d823ac0ae7fdb4"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          6,
+          66,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-timed-wrapper-86-550e710",
+        "label": "Action dispatch timed wrapper [86:vote_l1_hash] at 0x550e710",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89188112,
+        "end": 89190018,
+        "target_body_sha256": "eb588b9802dd813cfdb5cae4f4bfe2e0c25111ab7bd6b8021d89305577036f12",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1809,
+          "length": 1906,
+          "body_sha256": "433c14e6bc3b43d259e561e7edf9fa61b8ff095521204f8fbe1e48bc0df16eab"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1934,22 +2096,49 @@
       "end": 89296598,
       "target_body_sha256": "559bc831d198f7a9581e9ec05670f3fe9c5dafa58b07b3b8d677b5c682a91845",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3715,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 68702,
         "length": 2070,
-        "body_sha256": "225345a9d998a175996adf557cc3e0772c58b7fd568ebf591365496250d0bd03"
+        "body_sha256": "ab52adf241971f98df1c35ead5434dfcbc55eccd70a18cc499ffee6c2f685d7d"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          10,
+          68,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-timed-wrapper-59-55286c0",
+        "label": "Action dispatch timed wrapper [59:system_usd_class_transfer] at 0x55286c0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89294528,
+        "end": 89296598,
+        "target_body_sha256": "559bc831d198f7a9581e9ec05670f3fe9c5dafa58b07b3b8d677b5c682a91845",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3715,
+          "length": 2070,
+          "body_sha256": "225345a9d998a175996adf557cc3e0772c58b7fd568ebf591365496250d0bd03"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3203,22 +3392,49 @@
       "end": 89445318,
       "target_body_sha256": "17efd4e0a93853a33f31204919017e035520d66f3cebfde335ad8e131a3ec617",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 28800,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 74732,
         "length": 2070,
-        "body_sha256": "45e56f708157e5b3ae265489e66657305c1603bc6174e38a6524a5ba8d792e95"
+        "body_sha256": "85f4091cde82e402b2a295e56582672ac4289a77b3af31292b4db10e0fb5e0f0"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          29,
+          71,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-recording-wrapper-32-554cbb0",
+        "label": "Action dispatch recording wrapper [32:sub_account_transfer] at 0x554cbb0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89443248,
+        "end": 89445318,
+        "target_body_sha256": "17efd4e0a93853a33f31204919017e035520d66f3cebfde335ad8e131a3ec617",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 28800,
+          "length": 2070,
+          "body_sha256": "45e56f708157e5b3ae265489e66657305c1603bc6174e38a6524a5ba8d792e95"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3338,22 +3554,49 @@
       "end": 89455154,
       "target_body_sha256": "812b6a2792cbd2547597163b55284f00aca3a0b8d0d8b9c37f30c81131d13a9d",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 26894,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 76802,
         "length": 1906,
-        "body_sha256": "b62366af5b7a0e0c4cb22b1af61163113b6c5b5be72d9b5d302140af655ccd66"
+        "body_sha256": "b04998da033ecbe2a32d0a6cb4f0fad380cac6b26d5883338f07e7a7f014d700"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          21,
+          72,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-recording-wrapper-09-554f2c0",
+        "label": "Action dispatch recording wrapper [9:force_increase_epoch] at 0x554f2c0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89453248,
+        "end": 89455154,
+        "target_body_sha256": "812b6a2792cbd2547597163b55284f00aca3a0b8d0d8b9c37f30c81131d13a9d",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 26894,
+          "length": 1906,
+          "body_sha256": "b62366af5b7a0e0c4cb22b1af61163113b6c5b5be72d9b5d302140af655ccd66"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3365,22 +3608,49 @@
       "end": 89461042,
       "target_body_sha256": "a1a85f59a5522e9fab5734b5b5fefd0e706dee450cba461939ef90d03e238b90",
       "source": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1809,
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 82668,
         "length": 1906,
-        "body_sha256": "433c14e6bc3b43d259e561e7edf9fa61b8ff095521204f8fbe1e48bc0df16eab"
+        "body_sha256": "510f7a1331163cccc11d793029b5e66db60cd1e6dc008e8ea52e2dcb4ca87be7"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          3,
+          75,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-timed-wrapper-49-55509c0",
+        "label": "Action dispatch timed wrapper [49:gov_propose] at 0x55509c0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89459136,
+        "end": 89461042,
+        "target_body_sha256": "a1a85f59a5522e9fab5734b5b5fefd0e706dee450cba461939ef90d03e238b90",
+        "source": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1809,
+          "length": 1906,
+          "body_sha256": "433c14e6bc3b43d259e561e7edf9fa61b8ff095521204f8fbe1e48bc0df16eab"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-timed-recording-wrappers-wave3/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3419,22 +3689,49 @@
       "end": 90164719,
       "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
       "source": {
-        "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 728479,
         "length": 2719,
-        "body_sha256": "e939197ed44eed3d45c14eb4b3246dbdfd2053b35ff34243bd79afb158c14044"
+        "body_sha256": "7773ada5b7e9e88b0ed93dbbdcb9fcf3e017687068fbd42afa5cceef3168e04b"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          209,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-exchange-state-pretty-55fc350",
+        "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90162000,
+        "end": 90164719,
+        "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 2719,
+          "body_sha256": "e939197ed44eed3d45c14eb4b3246dbdfd2053b35ff34243bd79afb158c14044"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3446,22 +3743,49 @@
       "end": 90167439,
       "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
       "source": {
-        "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2719,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 731198,
         "length": 2719,
-        "body_sha256": "80fd61e0c22d3e801e6b5e31105a1a380c302c361dd7b4dfebc8a6d7a1cef83c"
+        "body_sha256": "a55727f2c54e5d69fb314ed4c31625e361dbf1dc466e8dd75775785663d531a4"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          210,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-exchange-state-pretty-55fcdf0",
+        "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90164720,
+        "end": 90167439,
+        "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2719,
+          "length": 2719,
+          "body_sha256": "80fd61e0c22d3e801e6b5e31105a1a380c302c361dd7b4dfebc8a6d7a1cef83c"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3473,22 +3797,49 @@
       "end": 90172293,
       "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
       "source": {
-        "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 734034,
         "length": 117,
-        "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+        "body_sha256": "2c328d8899e549a9080bb29a861984970a38a301d065eb673ee51b4a207852bd"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          212,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-user-info-55feb10",
+        "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90172176,
+        "end": 90172293,
+        "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 117,
+          "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3663,22 +4014,49 @@
       "end": 93071263,
       "target_body_sha256": "4897d58fe6efd9cddab4fc564fde79492d7124e17be541b624291e5a677a2504",
       "source": {
-        "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 431,
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 417478,
         "length": 431,
-        "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+        "body_sha256": "f25fbb9d60a5c3e941539d479876f6a6ef54b1b4a019ef2e5d468ea3253bc615"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          229,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-book-user-state-from-58c25f0",
+        "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with SpotMarket by address order only; payload types are layout stand-ins] (0x58c25f0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 93070832,
+        "end": 93071263,
+        "target_body_sha256": "4897d58fe6efd9cddab4fc564fde79492d7124e17be541b624291e5a677a2504",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 431,
+          "length": 431,
+          "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+        "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3941,22 +4319,49 @@
       "end": 89049741,
       "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
       "source": {
-        "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 893,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 720181,
         "length": 893,
-        "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+        "body_sha256": "c1f7ffc98d009360b6848290634c362c26116eb89bfa50197035415f3f7c8a30"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          198,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-spot-submit-54ec710",
+        "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, timed-router copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x54ec710)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 89048848,
+        "end": 89049741,
+        "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 893,
+          "length": 893,
+          "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+        "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3968,22 +4373,49 @@
       "end": 89050637,
       "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
       "source": {
-        "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1786,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 721074,
         "length": 893,
-        "body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124"
+        "body_sha256": "2b030f00136867b4d262ba28ae55a05222bf30c86c2d8b60ab92468be08fb16c"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          199,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-spot-submit-54eca90",
+        "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, recording-router copy (halted flag +0x4e1c) [callees are stand-ins; the error enum, request and state are layout models] (0x54eca90)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 89049744,
+        "end": 89050637,
+        "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1786,
+          "length": 893,
+          "body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+        "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {

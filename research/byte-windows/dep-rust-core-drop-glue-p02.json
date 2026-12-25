@@ -179,22 +179,50 @@
       "end": 75961219,
       "target_body_sha256": "7aa87a0fa64ee7c2516877ba4817a0445768ad053445f4e7f97b16d8b0f21b7f",
       "source": {
-        "path": "research/work-items/RE-001-node115-l1map-result-drops-p02/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 375,
+        "offset": 3707432,
         "length": 387,
-        "body_sha256": "0c44b5bb46e30777bb0563243e53383db43766ea5f3140dbfd543cede6592c1b"
+        "body_sha256": "60660fa1aa2377c9bb21548f66eb10ddeea6ba5fa3293d2eb9ea894286a13762"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and whole compiled function",
-      "evidence": "research/work-items/RE-001-node115-l1map-result-drops-p02/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-l1map-result-drops-p02/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          4,
+          3022,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-l1map-result-p02-4871200",
+        "label": "core (rustc 1.95.0) drop_in_place::<Result<L1Map<i64,Droppable<[u64; 9]>>,rmp_serde Error>> [layout-equivalent type; payload types and owner not identified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 75960832,
+        "end": 75961219,
+        "target_body_sha256": "7aa87a0fa64ee7c2516877ba4817a0445768ad053445f4e7f97b16d8b0f21b7f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-l1map-result-drops-p02/bodies.bin",
+          "encoding": "binary",
+          "offset": 375,
+          "length": 387,
+          "body_sha256": "0c44b5bb46e30777bb0563243e53383db43766ea5f3140dbfd543cede6592c1b"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and whole compiled function",
+        "evidence": "research/work-items/RE-001-node115-l1map-result-drops-p02/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-l1map-result-drops-p02/windows.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     }
   ]

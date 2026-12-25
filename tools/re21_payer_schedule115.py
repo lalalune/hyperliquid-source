@@ -386,34 +386,42 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         return res
 
     def flags_add(self, a, b, size):
         res = a + b
-        self.cf, self.of = res >> size != 0, None
+        self.cf = res >> size != 0
         res &= (1 << size) - 1
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_adc(self, a, b, size):
         res = a + b + (1 if self.cf else 0)
-        self.cf, self.of = res >> size != 0, None
+        self.cf = res >> size != 0
         res &= (1 << size) - 1
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
-        self.cf, self.of = a < b + cin, None
+        self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_sub(self, a, b, size):
-        self.cf, self.of = a < b, None
+        self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def cond(self, code, va):
@@ -575,14 +583,25 @@ class Machine:
         elif op in (0xc1, 0xd1):
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            if kind == 0:  # rol: rotate modulo the width; only CF and OF change
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+            elif kind in (4, 5):
+                res = (a << count) & mask if kind == 4 else a >> count
+                if count:  # a zero count leaves every flag unchanged
+                    self.flags_logic(res, size)
+                    if kind == 4:
+                        self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    else:
+                        self.cf = bool(a >> (count - 1) & 1)
+                    self.of = (
+                        (bool(res >> (size - 1)) != self.cf if kind == 4
+                         else bool(a >> (size - 1)))
+                        if count == 1 else None  # undefined above count 1
+                    )
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)

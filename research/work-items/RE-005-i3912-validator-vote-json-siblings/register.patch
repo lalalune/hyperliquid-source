@@ -1,0 +1,24 @@
+--- a/action/src/unvalidated.rs
++++ b/action/src/unvalidated.rs
+@@ -10,2 +10 @@
+-#[derive(Serialize)]
+-pub struct Unvalidated<T>(pub T);
++pub use crate::vote_global::Unvalidated;
+--- a/action/src/vote_global.rs
++++ b/action/src/vote_global.rs
+@@ -9 +9 @@
+-    Unvalidated, UnvalidatedCollection, UnvalidatedMap, UnvalidatedString, UnvalidatedVec,
++    UnvalidatedCollection, UnvalidatedMap, UnvalidatedString, UnvalidatedVec,
+@@ -232 +232 @@
+-        token: VoteToken<Token>,
++        token: Unvalidated<Token>,
+@@ -629,0 +630,3 @@
++
++#[derive(Serialize)]
++pub struct Unvalidated<T>(pub T);
+--- a/harness/src/separate.rs
++++ b/harness/src/separate.rs
+@@ -67 +66,0 @@
+-        std::hint::black_box(S::serialize_tuple_variant as fn(_, _, _, _, _) -> _);
+@@ -69 +67,0 @@
+-        std::hint::black_box(S::serialize_newtype_variant::<node115_alt_trading_action_serialize::outcome::OutcomeDeployOperation> as fn(_,_,_,_,&_)->_);

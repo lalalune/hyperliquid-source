@@ -199,22 +199,49 @@
       "end": 94087640,
       "target_body_sha256": "3fbbd4a98c6724e83840bdd381bd6771107dbedf4ca9d8ffa3d046700a2bc53b",
       "source": {
-        "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 5538104,
         "length": 760,
-        "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+        "body_sha256": "1da70e458f18ad9dc0a1c40f35b8850f7aa904c4e2b67f984738dd0dde6bf6bf"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          4,
+          "records",
+          4665,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-l1map-nested-u64-59ba6e0",
+        "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59ba6e0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94086880,
+        "end": 94087640,
+        "target_body_sha256": "3fbbd4a98c6724e83840bdd381bd6771107dbedf4ca9d8ffa3d046700a2bc53b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 760,
+          "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "pointer": [
+            "windows",
+            4,
+            "relocations"
+          ]
+        }
       }
     }
   ]

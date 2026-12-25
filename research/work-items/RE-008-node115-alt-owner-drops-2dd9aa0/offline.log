@@ -1,0 +1,7 @@
+two fresh offline builds agree; the source control differs
+0x2dd9aa0 1160 bytes, 1006 raw-equal, 44 fields: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }
+0x2a96f10 1160 bytes, 1009 raw-equal, 44 fields: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }, second copy
+0x2324ec0 359 bytes, 333 raw-equal, 7 fields: <Vec<T> as Drop>::drop, T = { optional tree, large value } of 0xe0 bytes
+0x3d3a500 595 bytes, 558 raw-equal, 10 fields: <vec::IntoIter<(M, M)> as Iterator>::fold of a Vec<()> extend that drops each pair, M = tree or 20-byte rows
+0x5a59b10 455 bytes, 418 raw-equal, 12 fields: drop_in_place of a rayon StackJob { input vectors, JobResult of an optional named handle }
+PASS 5 FDEs, 3729 bytes, 3324 raw-equal, 0 non-relocation differences, 3261 byte flips rejected

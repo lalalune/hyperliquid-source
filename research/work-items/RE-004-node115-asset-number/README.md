@@ -2,7 +2,7 @@
 
 - Component: assets; dependencies: none. Issues: #3908.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `c7809235a2`.
+- Base: `origin/main` `a2b5583a3a`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -29,9 +29,10 @@ The split, as in 0x46aac00: from 100,000,000 on spot (unshifted), below 10,000 p
 from a caller of a checked conversion.
 
 **What closed the open difference.** [RE-004-node115-m-assets-a](../RE-004-node115-m-assets-a/README.md) had 508 of 526 bytes. The node keeps tests that a direct model loses,
-such as `number < 10,000` after `+ 10,000`. That needs three things in the source: the split sits behind a second function that returns a `Result` or `Option` although it
-never fails, its callers take the value out before they compare it (`from_number(n).ok().unwrap() == asset`; comparing with `Some(asset)` gives other code), and the checked
-conversion takes the asset by reference. The pair was found by a search over 700 combinations of source spellings; five of them gave the node's code.
+such as `number < 10,000` after `+ 10,000`. One property is needed: the split sits behind a second function that returns a `Result` or
+`Option` although it never fails (returning the asset itself gives 438 bytes). In addition at least one of these two must hold: the callers take the value out before they compare it
+(`from_number(n).ok().unwrap() == asset`), or the checked conversion takes the asset by reference (438 bytes without both). Comparing with `Some(asset)` alone does not change the code;
+comparing the `Result` with `Ok(asset)` does (486 bytes). The pair was found by a search over 700 combinations of source spellings; five of them gave the node's code.
 
 **Build devices**: the split is in a crate of its own, so that only ThinLTO inlines it; the rest is a library crate; `#[inline(never)]` on the compared function and on the outcome
 lookup, whose body is a stand-in. The result is the same with 1, 4 and 16 codegen units.

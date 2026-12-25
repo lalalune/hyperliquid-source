@@ -336,8 +336,12 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x98 and wide:
         return finish("cdqe")
@@ -380,6 +384,8 @@ def decode(read, va):
         return finish("ret")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -479,6 +485,8 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
@@ -849,6 +857,10 @@ class Machine:
             self.put(row.a, width, product)
         elif op == "nop":
             pass
+        elif op == "xchg":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, second)
+            self.put(row.b, width, first)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

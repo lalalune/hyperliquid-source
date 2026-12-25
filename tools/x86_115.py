@@ -182,7 +182,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -308,12 +308,37 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
-    if byte == 0x90:
+    if byte == 0x90 and not rex & 1:
         return finish("nop")
+    if 0x90 <= byte <= 0x97:
+        return finish("xchg", ("r", (byte & 7) | ((rex & 1) << 3)), ("r", RAX), width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
+    if byte == 0x68:
+        value = immediate(2 if opsize else 4)
+        return finish("pushi", ("i", value), w=2 if opsize else 8)
+    if byte == 0xC2:
+        return finish("ret", target=immediate(2) & 0xFFFF)
+    if byte == 0xC9:
+        return finish("leave")
+    if byte == 0xC8:
+        alloc = immediate(2) & 0xFFFF
+        level = window[pos] & 31
+        pos += 1
+        return finish("enter", ("i", alloc), ("i", level), w=8)
+    if 0xE0 <= byte <= 0xE3:
+        rel = immediate(1)
+        return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
+                      target=va + pos + rel)
+    if byte == 0x8F:
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("unsupported group 1a opcode at %#x" % va)
+        return finish("popm", rm, w=8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -362,6 +387,8 @@ def decode(read, va):
         return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -381,8 +408,8 @@ def decode(read, va):
         if kind == 0:
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 5, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -400,6 +427,28 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF):
+        name = {0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
+                0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
+                0xAE: "scas", 0xAF: "scas"}[byte]
+        if repne and name not in ("cmps", "scas"):
+            raise EvidenceError("repne string opcode at %#x" % va)
+        # target carries the repeat mode: 0 none, 1 rep/repe, 2 repne.
+        repeat = 2 if repne else 1 if rep else 0
+        return finish(name, w=1 if not byte & 1 else width, target=repeat)
+    if byte in (0xA0, 0xA1, 0xA2, 0xA3):
+        # moffs64: the address is a full 64-bit immediate (no 0x67
+        # address-size prefix is decoded anywhere in this module).
+        mem = ("m", None, None, 1, immediate(8) & MASK[8], False)
+        w = 1 if byte in (0xA0, 0xA2) else width
+        if byte in (0xA0, 0xA1):
+            return finish("mov", ("r", RAX), mem, w)
+        return finish("mov", mem, ("r", RAX), w)
+    if byte == 0xD7:
+        return finish("xlat", w=1)
+    if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
+                       0xFC: "cld", 0xFD: "std"}[byte], w=1)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -454,6 +503,8 @@ def decode(read, va):
             return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
@@ -680,6 +731,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.df = False
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -796,6 +848,7 @@ class Machine:
         self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf"))
 
     def run(self, entry, args, stack=()):
+        self.df = False  # the ABI requires DF clear at entry
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -835,6 +888,17 @@ class Machine:
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
+        elif op in ("loop", "loope", "loopne", "jrcxz"):
+            if op in ("loope", "loopne"):
+                self.require_flags(("zf",))
+            if op != "jrcxz":
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            taken = self.regs[RCX] == 0 if op == "jrcxz" else self.regs[RCX] != 0
+            if op == "loope":
+                taken = taken and self.zf
+            elif op == "loopne":
+                taken = taken and not self.zf
+            return row.target if taken else row.next
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
@@ -893,7 +957,25 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, row.a[1])
+            else:
+                self.push(row.a[1] & MASK[8])
+        elif op == "leave":
+            self.regs[RSP] = self.regs[RBP]
+            self.regs[RBP] = self.pop()
+        elif op == "popm":
+            # The destination address is computed after RSP is incremented,
+            # so pop [rsp] writes above the popped slot, not into it.
+            value = self.pop()
+            self.put(row.a, 8, value)
+        elif op == "enter":
+            if row.b[1]:
+                raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
+            self.push(self.regs[RBP])
+            self.regs[RBP] = self.regs[RSP]
+            self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op in ("bt", "btsr", "btr", "btc"):
             if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
                 raise Halt("unmodeled memory bit-string offset")
@@ -914,10 +996,37 @@ class Machine:
                 raise Halt("unmodeled high-byte sign-extension source")
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op in ("rol", "ror"):
+        elif op in ("rol", "ror", "rcl", "rcr"):
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
+            if op in ("rcl", "rcr"):
+                if count:
+                    self.require_flags(("cf",))
+                # Rotate the operand and CF as one bits+1 ring; the count
+                # is reduced modulo bits+1 (9/17 for byte/word forms).
+                rotate = count % (bits + 1)
+                ring = value | int(self.cf) << bits
+                if rotate:
+                    if op == "rcl":
+                        ring = (ring << rotate | ring >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                    else:
+                        ring = (ring >> rotate | ring << (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                result = ring & MASK[width]
+                self.put(row.a, width, result)
+                if count:
+                    self.cf = bool(ring >> bits & 1)
+                    self.unsupported_flags.discard("cf")
+                    if count == 1:
+                        if op == "rcl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                        self.unsupported_flags.discard("of")
+                    else:
+                        # OF is undefined for counts above 1.
+                        self.unsupported_flags.add("of")
+                return row.next
             rotate = count % bits
             if op == "rol":
                 result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
@@ -951,7 +1060,10 @@ class Machine:
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            if row.target:
+                self.regs[RSP] += row.target
+            return target
         elif op == "movzx":
             if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
                 raise Halt("unmodeled high-byte zero-extension source")
@@ -1057,6 +1169,64 @@ class Machine:
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf"))
             self.put(row.a, width, product)
+        elif op in ("clc", "stc", "cmc"):
+            if op == "cmc":
+                self.require_flags(("cf",))
+                self.cf = not self.cf
+            else:
+                self.cf = op == "stc"
+                self.unsupported_flags.discard("cf")
+        elif op in ("cld", "std"):
+            self.df = op == "std"
+        elif op == "xlat":
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
+        elif op in ("movs", "cmps", "stos", "lods", "scas"):
+            # One element per iteration; DF picks the direction and a
+            # repeat prefix re-checks RCX (and ZF for cmps/scas) between
+            # elements, exactly as the hardware loop does. RCX == 0 up
+            # front touches neither memory nor flags.
+            step = -width if self.df else width
+            done = 0
+            while True:
+                if row.target:
+                    if self.regs[RCX] == 0:
+                        break
+                    self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if op == "movs":
+                    self.memory.write(self.regs[RDI], width,
+                                      self.memory.read(self.regs[RSI], width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "cmps":
+                    self.add_sub(self.memory.read(self.regs[RSI], width),
+                                 self.memory.read(self.regs[RDI], width),
+                                 0, width, True)
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "stos":
+                    self.memory.write(self.regs[RDI], width,
+                                      self.regs[RAX] & MASK[width])
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "lods":
+                    self.put(("r", RAX), width,
+                             self.memory.read(self.regs[RSI], width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                else:  # scas
+                    self.add_sub(self.regs[RAX] & MASK[width],
+                                 self.memory.read(self.regs[RDI], width),
+                                 0, width, True)
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                done += 1
+                if done > STEP_LIMIT:
+                    raise Halt("step limit")
+                if not row.target:
+                    break
+                if op in ("cmps", "scas"):
+                    if row.target == 1 and not self.zf:
+                        break
+                    if row.target == 2 and self.zf:
+                        break
         elif op == "nop":
             pass
         elif op == "bswap":
@@ -1086,18 +1256,40 @@ class Machine:
             self.unsupported_flags.update(("of", "sf", "pf"))
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
-            if width not in (4, 8):
+            if width not in (2, 4, 8):
                 raise Halt("unmodeled double-shift width")
             bits = 8 * width
-            count = (row.target if row.target is not None else self.regs[RCX]) & (bits - 1)
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             high, low = self.get(row.a, width), self.get(row.b, width)
-            if op == "shld":
-                value = (high << count | low >> (bits - count)) if count else high
-            else:
-                value = (high >> count | low << (bits - count)) if count else high
-            self.put(row.a, width, value)
             if count:
-                self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+                if op == "shld":
+                    if count <= bits:
+                        value = ((high << count) | (low >> (bits - count))) & MASK[width]
+                        self.cf = bool((high >> (bits - count)) & 1)
+                    else:
+                        shift = count - bits
+                        value = ((low << shift) | (high >> (bits - shift))) & MASK[width]
+                        self.cf = bool((low >> (bits - shift)) & 1)
+                else:
+                    if count <= bits:
+                        value = ((high >> count) | (low << (bits - count))) & MASK[width]
+                        self.cf = bool((high >> (count - 1)) & 1)
+                    else:
+                        shift = count - bits
+                        value = ((low >> shift) | (high << (bits - shift))) & MASK[width]
+                        self.cf = bool((low >> (shift - 1)) & 1)
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                self.unsupported_flags.difference_update(("cf", "sf", "zf", "pf"))
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                    self.unsupported_flags.discard("of")
+                else:
+                    self.unsupported_flags.add("of")
+            elif width == 4 and row.a[0] == "r":
+                self.put(row.a, 4, high)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
@@ -1112,6 +1304,31 @@ class Machine:
                 raise Halt("division overflow at %#x" % row.va)
             if width == 1:
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
+            self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+        elif op == "idiv":
+            bits = 8 * width
+            raw_divisor = self.get(row.a, width)
+            divisor = raw_divisor - (1 << bits) if raw_divisor & SIGN[width] else raw_divisor
+            if divisor == 0:
+                raise Halt("division by zero at %#x" % row.va)
+            if width == 1:
+                # Byte idiv is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+                dividend -= (1 << 16) if dividend & SIGN[2] else 0
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << bits | (self.regs[RAX] & MASK[width])
+                dividend -= (1 << (2 * bits)) if dividend >> (2 * bits - 1) & 1 else 0
+            quotient = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                quotient = -quotient
+            remainder = dividend - quotient * divisor
+            if not -SIGN[width] <= quotient < SIGN[width]:
+                raise Halt("division overflow at %#x" % row.va)
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder & MASK[1]) << 8 | quotient & MASK[1]
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)

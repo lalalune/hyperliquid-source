@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Registration of a validator (0x36c8a10)",
+  "issues": "#3928",
+  "notes": "The function behind action arm 16 (register_validator). It takes the staking state, the calling user, the action and the chain, and returns a 112-byte error enum through a pointer.\n\nObserved in the node code:\n- action: +0x00 64-byte Ed25519 signature, +0x40 32-byte validator key, +0x60 r, +0x80 s, +0xa0 v, +0xa8 nonce, +0xb0 20-byte address of the signer. State: +0x20 the validator map, +0x68 a BTreeSet of 32-byte keys.\n- order: key not in the set, or not a curve point: 0x98. The Ed25519 signature over the text VALIDATOR_JOIN + nonce does not verify: 0x9a. Then Keccak-256 of the ABI encoding of (key, \"VALIDATOR_JOIN\", nonce) is the connection id of a typed Agent message (source \"a\" on chain 3, else \"b\"; chain id 1337). Digest or recovery fails: 0x7e with the boxed error. Recovered address differs from the one in the action: 0x12e. Key already in the map: 0x97. Else a new 72-byte row {map with the one entry user -> 1, user, signer} is inserted; 0x1a2 is the tag of Ok.\n- the error enum: tags as stated; the size of 112 bytes is modelled by one more variant (0x1a1).\n\nWhat the exact body needed (each is a statement about this model, not proof of the original source):\n- `match` for the parsed key and a `let` for the hash (stack slots), `into_bytes()` on the signed text (its capacity is kept in a register), a `bool` result of the map match (one store of the error tag for both ends), a block expression for the inner BTreeMap.\n- the comparison with a copy of the address in the action. The copy is optimized away, but its 20-byte slot stays: the frame of the node is 16 bytes larger than without it.\n\nBuild devices: codegen-units = 1 for ed25519-consensus (else `VerificationKey::verify` is inlined) and for tiny-keccak (else the generic sponge is called instead of the `Hasher` methods); `#[inline(never)]` on the map's entry, insert_entry, into_mut and the conversion from BTreeMap, on the typed digest and on the recovery. The map is a copy of src/node115-base/src/l1_map.rs with those attributes and the conversion added. `recover::curve` is a stand-in with the signature of 0x1536a90; its body is not a claim. The library callees are matched in other packets. Behaviour was described before by RE-008-i3928-register-validator-emulation-115."
+ },
+ "bindings": {
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_ZN19curve25519_dalek_ng7edwards18CompressedEdwardsY10decompress17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1690c60",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement516negate17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x168d120",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB[0-9A-Za-z]*_7Display3fmtCs[0-9A-Za-z]+_26node115_register_validator(\\.llvm\\.\\d+)?$": "0x46dd7f0",
+  "^_RNvXsd_NtNtNtCs[0-9A-Za-z]+_4core3fmt3num3impyNtB[0-9A-Za-z]*_7Display3fmt(\\.llvm\\.\\d+)?$": "0x44e61c0",
+  "^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$": "0x141e3a0",
+  "^_ZN17ed25519_consensus16verification_key15VerificationKey6verify17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x169bd50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXsP_NtNtCs[0-9A-Za-z]+_11ethers_core3abi5codecTAhj20_NtNtCs[0-9A-Za-z]+_5alloc6string6StringyENtB[0-9A-Za-z]*_9AbiEncode6encodeCs[0-9A-Za-z]+_26node115_register_validator(\\.llvm\\.\\d+)?$": "0x44e67b0",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cda910",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdad40",
+  "^_RNvYNtNtCs[0-9A-Za-z]+_26node115_register_validator5agent5AgentNtB[0-9A-Za-z]*_5Typed6digestB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x46e1cb0",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_6anyhow5errorNtB[0-9A-Za-z]*_5ErrorINtNtCs[0-9A-Za-z]+_4core7convert4FromNtNtNtNtCs[0-9A-Za-z]+_11ethers_core5types11transaction6eip71211Eip712ErrorE4fromCs[0-9A-Za-z]+_26node115_register_validator(\\.llvm\\.\\d+)?$": "0x4303490",
+  "^_ZN7recover5curve17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1536a90",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_26node115_register_validator6l1_mapINtB[0-9A-Za-z]*_5L1MapNtNtB[0-9A-Za-z]*_7staking12ValidatorKeyNtB[0-9A-Za-z]*_14ValidatorStateE5entryB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3cc8af0",
+  "^_RNvMsi_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB[0-9A-Za-z]*_8BTreeMapNtCs[0-9A-Za-z]+_15primitive_types4H160yE6insertCs[0-9A-Za-z]+_26node115_register_validator(\\.llvm\\.\\d+)?$": "0x39013b0",
+  "^_RNvXs9_NtCs[0-9A-Za-z]+_26node115_register_validator6l1_mapINtB[0-9A-Za-z]*_5L1MapNtCs[0-9A-Za-z]+_15primitive_types4H160yEINtNtCs[0-9A-Za-z]+_4core7convert4FromINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map8BTreeMapB[0-9A-Za-z]*_yEE4fromB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3bcbde0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_26node115_register_validator6l1_mapINtB[0-9A-Za-z]*_11VacantEntryNtNtB[0-9A-Za-z]*_7staking12ValidatorKeyNtB[0-9A-Za-z]*_14ValidatorStateE12insert_entryB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3f1a200",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_26node115_register_validator6l1_mapINtB[0-9A-Za-z]*_13OccupiedEntryNtNtB[0-9A-Za-z]*_7staking12ValidatorKeyNtB[0-9A-Za-z]*_14ValidatorStateE8into_mutB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3f1a830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB[0-9A-Za-z]*_8BTreeMapNtCs[0-9A-Za-z]+_15primitive_types4H160yENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_26node115_register_validator(\\.llvm\\.\\d+)?$": "0x392d0b0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x36c8a10",
+   "build": "main-u16",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_26node115_register_validator7stakingNtB[0-9A-Za-z]*_7Staking18register_validator(\\.llvm\\.\\d+)?$",
+   "component": "staking",
+   "label": "staking register_validator: key signature, typed signature of the signer, new row of the validator map (0x36c8a10)"
+  }
+ ]
+}

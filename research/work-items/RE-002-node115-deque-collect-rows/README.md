@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: rust-alloc. Issues: #11390, #3906.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `03254d7c0b`.
+- Base: `origin/main` `c40be66039`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -43,7 +43,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `core::ptr::drop_in_place::<alloc::vec::Vec<(deque_collect_rows::UserNonce, deque_collect_r` | `0x2303cb0` | core (rustc-1.95.0-sysroot) _ZN4core3ptr87drop_in_place$LT$alloc..vec..Vec$LT$hl (RE-001-node115-foundation-fde-twins) | different body: 219 bytes built, 86 in the node |
+| `core::ptr::drop_in_place::<alloc::vec::Vec<(deque_collect_rows::UserNonce, deque_collect_r` | `0x2303cb0` | core (rustc-1.95.0-sysroot) _ZN4core3ptr87drop_in_place$LT$alloc..vec..Vec$LT$hl (RE-001-i3906-foundation-relocations-wave5) | different body: 219 bytes built, 86 in the node |
 | `core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, deque_collect_rows::Tai` | `0x23009a0` | core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layo (RE-002-node115-sysroot-imports-link) | different body: 150 bytes built, 270 in the node |
 | `<alloc::collections::vec_deque::VecDeque<(deque_collect_rows::UserNonce, deque_collect_row` | `0x24fb270` | alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node  (RE-002-node115-alloc-p03-unit-splits) | different body: 402 bytes built, 278 in the node |
 | `<alloc::collections::vec_deque::VecDeque<(alloc::string::String, deque_collect_rows::Tail<` | `0x24ff480` | exact copy of node115-info-api-i3921-reply-2ee1800; every callee and data refere (RE-001-node115-exact-copy-registration) | different body: 278 bytes built, 478 in the node |

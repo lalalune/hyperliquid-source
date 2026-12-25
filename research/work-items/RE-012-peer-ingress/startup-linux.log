@@ -1,0 +1,177 @@
+Target #115 Linux x86-64 ELF read as data only
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Source-built Linux x86-64 cross build, offline Cargo and temporary Debian sysroot
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+QEMU emulator version 11.1.0
+Zig 0.14.1
+Filename: pool/main/o/openssl/libssl-dev_3.0.20-1~deb12u2_amd64.deb
+SHA256: 43ef5c109056b1507a0972631ee8292e727029aeda1516b4672cb041730ae3af
+Filename: pool/main/o/openssl/libssl3_3.0.20-1~deb12u2_amd64.deb
+SHA256: 89be24b41bff568ee6e7caf5680a3d808e80315ed92e407056ce0fa7a5bda025
+Filename: pool/main/l/linux-signed-amd64/linux-image-6.1.0-50-cloud-amd64_6.1.176-1_amd64.deb
+SHA256: efe19f605b6f54a8352e68d85a629abb2d30b72a085faef603a9152590baa791
+Filename: pool/main/g/glibc/libc6_2.36-9+deb12u14_amd64.deb
+SHA256: ba4f88f73dbc3ae9055f3c20f4523bfdbaf1ad13ff95e258924f77d20b4fbedf
+Filename: pool/main/b/busybox/busybox-static_1.35.0-4+deb12u1+b1_amd64.deb
+SHA256: 3d3fdbe91d4660c873e14b092c213fe81c1da6362daa236eb25d0171eb108744
+../startup-cross4.log:    Finished `dev` profile [unoptimized] target(s) in 4.97s
+../startup-crosstest.log:    Finished `test` profile [unoptimized] target(s) in 3.30s
+../startup-crosstest.log:  Executable unittests src/main.rs (<RAM>/target/x86_64-unknown-linux-gnu/debug/deps/hl_node-8e5640938ee239dc)
+../startup-crosstest.log:  Executable tests/bootstrap_gossip.rs (<RAM>/target/x86_64-unknown-linux-gnu/debug/deps/bootstrap_gossip-88111c5c2be20c1a)
+../startup-cross-live.log:    Finished `test` profile [unoptimized] target(s) in 4.60s
+../startup-cross-live.log:  Executable unittests src/main.rs (<RAM>/target/x86_64-unknown-linux-gnu/debug/deps/hl_node-8e5640938ee239dc)
+../startup-cross-live.log:  Executable tests/observe_gossip.rs (<RAM>/target/x86_64-unknown-linux-gnu/debug/deps/observe_gossip-8cdaf6afa925e025)
+../startup-cross-live.log:  Executable tests/sync_gossip.rs (<RAM>/target/x86_64-unknown-linux-gnu/debug/deps/sync_gossip-3cd7b2420f09e213)
+work/observe/hl-node-startup-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.0.0, stripped
+3eeff937a4f16c8174410698b5930b2a380f7b1d65d07ed67557ce7f3e5840ba  work/observe/hl-node-startup-linux-amd64
+Linux guest, ../startup-guest.log (public root addresses masked)
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 1536M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd initrd.cpio -netdev user,id=n0,ipv6=off -device virtio-net-pci,netdev=n0 -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+2: eth0    inet 10.0.2.15/24 scope global eth0\       valid_lft forever preferred_lft forever
+3eeff937a4f16c8174410698b5930b2a380f7b1d65d07ed67557ce7f3e5840ba  /bin/hl-node
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true
+dry-run exit=0
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010968874,"latest_height":827347838,"peer":"root-A","requested_chain":"Testnet","verified":false}
+status exit=0
+
+running 4 tests
+test observe::bootstrap::tests::bad_height_chain_missing_page_and_mismatched_root_publish_nothing ... ok
+test observe::bootstrap::tests::joined_snapshot_reopens_the_marked_db_and_publishes_the_checked_pair_once ... 127.0.0.1:<ephemeral> TCP connected, awaiting state greeting
+post-admission synthetic {"abci_digest":"0xfe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c","chain":"Testnet","evm_bytes":55,"executed":false,"height":14,"kind":"startup_checkpoint","l1_hash":"0x7f60b237d4d0769c7ce214450cd029f011bb184f33909f38d0f0b6b50246a738","state_bytes":36144}
+ok
+test observe::bootstrap::tests::page_budget_rejects_skipped_rows_repeat_keys_and_overflow_before_write ... ok
+test observe::discovery::tests::referrals_are_bounded_and_cannot_change_network_scope ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.96s
+
+unit exit=0
+
+running 2 tests
+test split_roots_receive_state_default_live_and_unauthenticated_replies_never_publish ... startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Peer inconsistent greeting
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Peer no quorum l1 hash
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Peer full
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Rate limited by peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: L1 hash no quorum
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+map quorum requires signed node_artifact_2.json
+state request failed: L1 hash no quorum
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+ok
+test startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+process exit=0
+guest tests finished
+[   14.809511] reboot: Power down
+Linux guest, ../startup-guest-live.log (public root addresses masked)
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 1536M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd initrd.cpio -netdev user,id=n0,ipv6=off -device virtio-net-pci,netdev=n0 -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+2: eth0    inet 10.0.2.15/24 scope global eth0\       valid_lft forever preferred_lft forever
+3eeff937a4f16c8174410698b5930b2a380f7b1d65d07ed67557ce7f3e5840ba  /bin/hl-node
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true
+dry-run exit=0
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010969383,"latest_height":827348329,"peer":"root-A","requested_chain":"Testnet","verified":false}
+status exit=0
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=false
+root-A:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+root-B:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+bootstrap exit=4
+no snapshot written
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010969600,"latest_height":827348541,"peer":"root-A","requested_chain":"Testnet","verified":false}
+final status exit=0
+guest tests finished
+[   19.551415] reboot: Power down
+Linux guest, ../startup-guest-local.log (public root addresses masked)
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 1536M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd initrd.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+3eeff937a4f16c8174410698b5930b2a380f7b1d65d07ed67557ce7f3e5840ba  /bin/hl-node
+897c1b1789413ea97d516783042288c75d8e7f6b0fa6e869c06d9f763fead090  /bin/observe-gossip
+44f118c45c759549dcdc5768bea125f546c981fa138bbbad004c1158a9dc72e4  /bin/sync-gossip
+
+running 7 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test only_opted_in_streams_use_one_hop_after_a_failed_greeting ... read-only gossip: requested_chain=Local roots=1 discovery=one-hop verified=false
+127.128.94.21 TCP connected, awaiting live greeting
+127.128.94.21 Peers: decoded=4 queued=1
+127.128.94.21 greeting: Peer full
+127.128.94.22 TCP connected, awaiting live greeting
+127.128.94.22 live greeting accepted
+
+ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_falls_back_to_the_next_configured_root ... ok
+test status_rejects_empty_and_other_variants ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.14s
+
+observe tests exit=0
+
+running 4 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xd40149a5a8bbbd54338e49144f50b2045f19a9541457561ad05c9b2c30589731","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xbb2949ce57cd161f19d2b1ad9478a79c2466db6550a22c42469a57d3730b7514","network_root_verified":false,"peer":"127.128.188.10","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x554b651d449d31311c8a45a2999dd8f99ea7e2b004af2ec39caee982ba30971b","network_root_verified":false,"peer":"127.128.188.10","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0xce87b45d157b1f59bd8f5ae0ac922e22a4f5f7e89f708a1a7333feb23f430c01","network_root_verified":false,"peer":"127.128.188.10","requested_chain":"Testnet","round":4}
+ok
+test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.36s
+
+sync tests exit=0
+guest tests finished
+[   37.077008] reboot: Power down

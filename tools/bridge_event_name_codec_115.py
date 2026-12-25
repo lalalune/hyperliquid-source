@@ -248,8 +248,9 @@ def decode(image, va):
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        # 66h without REX.W makes this mov r16, imm16 (two immediate bytes).
+        n = 8 if w else 2 if opsize16 else 4
+        kw.update(op='movimm', reg=r, imm=imm(n), size=n)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -277,7 +278,7 @@ def decode(image, va):
         kw.update(op='movups_load', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='movd', reg=reg, rm=rm, size=4)
+        kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
     elif two and op in (0x0f74, 0x0fdb) and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
@@ -447,9 +448,9 @@ class Machine:
             elif op == 'movsxd':
                 self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
@@ -458,7 +459,7 @@ class Machine:
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'movd':
-                self.xmm[ins.reg] = self.get(ins.rm, 4)
+                self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0

@@ -1,4 +1,6 @@
-"""RE-015 (issue 3909): node 115 base shell s3 mv 0x154a8a0, unmatched same-extent candidate."""
+"""RE-015 (issue 3909): node 115 base shell s3 mv 0x154a8a0, the earlier candidate with 14 differing bytes.
+
+The registered window now uses RE-015-node115-base-s3-mv-result-retry."""
 import hashlib
 import importlib.util
 import json
@@ -37,15 +39,16 @@ class BaseS3MvTests(unittest.TestCase):
         c = self.rec["functions"][1]
         self.assertEqual((c["start"], c["size"], c["relocation_qualified"]), ("0x1535d50", 256, True))
 
-    def test_registered_once_as_unmatched(self):
+    def test_registered_once_from_the_exact_rebuild(self):
         f = self.rec["functions"][0]
         rows = [w for p in sorted((ROOT / "research/byte-windows").glob("*.json"))
                 for w in json.loads(p.read_text())["windows"] if w["start"] == int(f["start"], 16)]
         self.assertEqual(len(rows), 1)
         w, = rows
         self.assertEqual((w["end"], w["component"], w["target_body_sha256"]), (int(f["end"], 16), "foundation", f["node_sha256"]))
-        self.assertEqual(w["source"]["body_sha256"], f["ours_sha256"])
-        self.assertIn("unmatched", w["label"])
+        self.assertNotEqual(w["source"]["body_sha256"], f["ours_sha256"])
+        self.assertTrue(w["source"]["path"].startswith("research/work-items/RE-015-node115-base-s3-mv-result-retry/"))
+        self.assertNotIn("unmatched", w["label"])
 
 
 if __name__ == "__main__":

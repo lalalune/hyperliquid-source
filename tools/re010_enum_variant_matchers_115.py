@@ -348,7 +348,7 @@ def decode(img, va):
             ins.op, ins.a, ins.b, ins.w = 'setcc', low8(rm), op2 & 15, 8
         elif op2 in (0xb6, 0xb7):
             reg, rm = modrm()
-            ins.op, ins.a, ins.b = 'movzx', ('r', reg), rm
+            ins.op, ins.a, ins.b = 'movzx', ('r', reg), (rm, width)
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
@@ -398,7 +398,7 @@ class Machine:
         self.x = [bytes(16)] * 16
         self.r[7], self.r[6], self.r[2] = OUT_BASE, IN_BASE, len(value)
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.calls, self.trace = [], []
         self.err_text, self.freed = None, []
         self.unwind, self.unwinding = unwind, False
@@ -484,6 +484,7 @@ class Machine:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -497,7 +498,7 @@ class Machine:
     def cond(self, cc):
         f = self.flags
         base = cc >> 1
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][base]
         if v is None:
             raise Fault('parity flag not modelled')
@@ -522,9 +523,13 @@ class Machine:
         elif op == 'lea':
             self.put(ins.a, w, self.addr(ins.b, nxt), nxt)
         elif op == 'movsxd':
-            self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
+            if w == 64:
+                self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
+            else:
+                self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'movzx':
-            self.put(ins.a, 32, self.get(ins.b, w, nxt), nxt)
+            src, dw = ins.b
+            self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
             self.r[4] -= 8
             self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))

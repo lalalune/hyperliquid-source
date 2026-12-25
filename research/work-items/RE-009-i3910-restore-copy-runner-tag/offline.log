@@ -1,0 +1,29 @@
+# target
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+# python3 research/work-items/RE-009-i3910-restore-copy-runner-tag/check.py
+14 instruction anchors, 5 slots and 4 FDEs match
+controls: 14 one-bit changes and 5 moved slots each reported once
+
+# CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml (suites below)
+rustc 1.95.0 (59807616e 2026-04-14)
+     Running unittests src/lib.rs (work/target/debug/deps/node115_db-5642da0b2e724eb1)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/db_home_maintenance_restore_emulation_115.rs (work/target/debug/deps/db_home_maintenance_restore_emulation_115-acaf4d7bfc81272a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/file_publication.rs (work/target/debug/deps/file_publication-3c14f810537bd68c)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/restore.rs (work/target/debug/deps/restore-715d53ec7c93f2ea)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/restore_publication.rs (work/target/debug/deps/restore_publication-d58e8a48b5a7e299)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/restore_runner.rs (work/target/debug/deps/restore_runner-fe67026c0f360cc4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/shell_runner.rs (work/target/debug/deps/shell_runner-7c34b7baf1aa0e46)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/shell_runner_capture.rs (work/target/debug/deps/shell_runner_capture-380f2f1b44d2fd9f)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+# source mutants of run_evm_checkpoint_restore, each against --test restore_runner
+M1 copies use OutputTag::Discard: 2 failed (a_failed_copy_keeps_its_output..., an_unquoted_output_path...), exit 101
+M2 moves use publish::execute instead of run_discarding: 1 failed (a_failed_height_move_reports_the_tag_0_text...), exit 101
+M3 copies bypass the runner (publish::execute): 3 failed (a_failed_copy..., zero_mode..., an_unquoted_output_path...), exit 101

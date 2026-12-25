@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
 
+// INFERRED #115 RE-012-peer-ingress. Explicit modes outside the captured CLI.
+#[cfg(unix)]
+mod observe;
+
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -54,6 +58,13 @@ fn main() -> ExitCode {
                 wallet = Some(address);
             }
             let health = workspace_health(cmd.chain);
+            // INFERRED #115 RE-012-peer-ingress. Only the explicit sync mode
+            // can publish batches verified against a local checkpoint.
+            #[cfg(unix)]
+            if ["observe-gossip", "sync-gossip", "verify-gossip", "bootstrap-gossip"]
+                .iter().any(|key| cmd.values.contains_key(*key)) {
+                return observe::run(&cmd);
+            }
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
                 #[cfg(unix)]
@@ -144,16 +155,43 @@ fn main() -> ExitCode {
                         .expect("required abci-state-fln");
                     if Path::new(path).is_file() {
                         // A #115 state file rather than a local data directory.
-                        match hl_node::abci_state_file::frame(Path::new(path)) {
-                            Ok(line) => {
-                                println!("hl-node {} check-reachability: {line}", hl_node::cli::VERSION);
+                        use hl_node::abci_state_file::ReachabilityReport;
+                        return match hl_node::abci_state_file::check_reachability(Path::new(path)) {
+                            Ok(ReachabilityReport::Complete {
+                                chain,
+                                height,
+                                round,
+                                abci_root_hex,
+                                evm_source,
+                                ..
+                            }) => {
+                                println!(
+                                    // INFERRED #115 RE-012-peer-ingress. A local reduction supplies no network attestation.
+                                    "hl-node {} check-reachability ok: chain={chain} height={height} round={round} extended_inputs=59/59 locus_inputs=16/16 evm_lt_hashes={} abci_root={abci_root_hex} network_root_verified=false",
+                                    hl_node::cli::VERSION,
+                                    evm_source.as_str(),
+                                );
+                                ExitCode::SUCCESS
+                            }
+                            Ok(ReachabilityReport::MissingEvmLtHashes { summary, .. }) => {
+                                println!("hl-node {} check-reachability: {summary}", hl_node::cli::VERSION);
+                                eprintln!(
+                                    "error: check-reachability: slot 31 (hyper_evm) requires paired lt_hashes.json or EvmState RocksDB; reachability was not checked"
+                                );
+                                ExitCode::from(4)
+                            }
+                            Ok(ReachabilityReport::Incomplete { summary }) => {
+                                println!("hl-node {} check-reachability: {summary}", hl_node::cli::VERSION);
                                 eprintln!(
                                     "error: check-reachability: the #115 Exchange value codecs are not reconstructed; reachability was not checked"
                                 );
+                                ExitCode::from(4)
                             }
-                            Err(err) => eprintln!("error: check-reachability failed: {err}"),
-                        }
-                        return ExitCode::from(4);
+                            Err(err) => {
+                                eprintln!("error: check-reachability failed: {err}");
+                                ExitCode::from(4)
+                            }
+                        };
                     }
                     if !Path::new(path).is_dir() {
                         // inspect() builds a genesis engine when no checkpoint
@@ -164,7 +202,15 @@ fn main() -> ExitCode {
                         );
                         return ExitCode::from(4);
                     }
-                    match NodeEngine::inspect(cmd.chain, Path::new(path)) {
+                    // INFERRED #115 RE-012-peer-ingress. Check saved sync state
+                    // against the same signed version, without opening a writer.
+                    #[cfg(unix)]
+                    let inspection = hl_node::loopback_sync::ingress::CheckpointSync::inspect(
+                        cmd.chain, Path::new(path),
+                    );
+                    #[cfg(not(unix))]
+                    let inspection = NodeEngine::inspect(cmd.chain, Path::new(path));
+                    match inspection {
                         Ok(eng) => {
                             println!(
                                 "hl-node {} check-reachability ok: chain={} height={} round={} committed_round={} evm_kvs={} abci_root={}",
@@ -187,10 +233,32 @@ fn main() -> ExitCode {
                 Subcommand::TranslateAbciState => {
                     let in_fln = cmd.values.get("in-fln").expect("required in-fln");
                     let out_fln = cmd.values.get("out-fln").expect("required out-fln");
+                    if Path::new(in_fln).is_file() {
+                        // Complete canonical #115 `.rmp` state file translation;
+                        // invalid/incomplete/non-rmp files fail closed without writing output.
+                        return match hl_node::abci_state_file::translate(Path::new(in_fln)) {
+                            Ok((meta, summary)) => {
+                                if let Err(err) = std::fs::write(out_fln, summary) {
+                                    eprintln!("error: failed writing {out_fln}: {err}");
+                                    return ExitCode::from(4);
+                                }
+                                println!(
+                                    "hl-node {} translate-abci-state ok: chain={} height={} out={out_fln}",
+                                    hl_node::cli::VERSION,
+                                    meta.chain,
+                                    meta.height,
+                                );
+                                ExitCode::SUCCESS
+                            }
+                            Err(err) => {
+                                eprintln!("error: translate-abci-state failed: {err}");
+                                ExitCode::from(4)
+                            }
+                        };
+                    }
                     if !Path::new(in_fln).is_dir() {
-                        // A missing path or a state file is not a local data
-                        // directory; inspect() would silently substitute a
-                        // genesis engine and write its summary instead.
+                        // A missing path is not a local data directory;
+                        // inspect() would silently substitute a genesis engine.
                         eprintln!(
                             "error: translate-abci-state failed: {in_fln}: not a local data directory"
                         );

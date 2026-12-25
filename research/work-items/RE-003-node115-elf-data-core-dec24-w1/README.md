@@ -11,14 +11,14 @@
 
 ## Result
 
-8,095 records in 7,924 windows, 494,861 bytes; 233,663 bytes belong to first-party functions.
+8,723 records in 8,546 windows, 509,912 bytes; 240,086 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 4,087 | 269,305 | as compiled |
-| Jump tables (`.rodata`) | 536 | 157,408 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 307 | 4,604 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,165 | 63,544 | as compiled; 6,248 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 4,251 | 278,644 | as compiled |
+| Jump tables (`.rodata`) | 540 | 157,508 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 355 | 5,351 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,577 | 68,409 | as compiled; 6,608 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -181,12 +181,54 @@
 | `RE-008-node115-agy-consensus-b2/source/config_clone/main.rs` | 16 | 24 | 1,387 | 1 | 49 |
 | `RE-008-i3926-action-wire-try-collect-l1map/probe.rs` | 16 | 35 | 2,247 | 1 | 29 |
 | `RE-001-node115-snapshot-slice-2315b70/main.rs` | 16 | 9 | 199 | 1 | 29 |
+| `RE-002-node115-state-tree-writers-c/harness` | - | 268 | 9,405 | 294 | 5,694 |
+| `RE-002-node115-base-json-value-readers/harness` | - | 249 | 16,595 | 10 | 1,334 |
+| `RE-002-node115-p11-l4-rmp-field-writers/harness` | - | 248 | 2,760 | 13 | 113 |
+| `RE-001-node115-p06-rmp-pair-vec-visitor/probe` | - | 98 | 25,921 | 9 | 541 |
+| `RE-009-node115-file-utils` | - | 392 | 15,814 | 33 | 816 |
+| `RE-009-node115-abci-collection-state-writers/probe` | - | 324 | 2,809 | 9 | 456 |
+| `RE-002-node115-btree-once-wave2-census/harness` | - | 225 | 5,258 | 4 | 139 |
+| `RE-002-node115-p07-half-row-map-fold` | - | 222 | 2,054 | 4 | 108 |
+| `RE-002-node115-p07-book-user-states/harness` | - | 267 | 7,095 | 7 | 310 |
+| `RE-002-node115-vendored-p16-indexmap-retain/harness` | - | 228 | 2,309 | 3 | 106 |
+| `RE-001-node115-l1map-rmp-visitors-evm/harness` | - | 234 | 41,769 | 3 | 131 |
+| `RE-002-node115-render-children-fold/harness` | - | 224 | 2,096 | 4 | 130 |
+| `RE-002-i3920-p01-half-row-fold-plain` | - | 222 | 2,024 | 2 | 54 |
+| `RE-001-node115-foundation-tracker-load-paths/harness` | - | 320 | 29,732 | 16 | 515 |
+| `RE-011-i3921-info-api-json-serializers-wave2-115` | - | 280 | 2,261 | 48 | 564 |
+| `RE-004-i3908-p02l-journal-writer/harness` | - | 316 | 2,564 | 4 | 164 |
+| `RE-005-node115-wave20-serde-core-census/harness` | - | 223 | 30,892 | 3 | 147 |
+| `RE-005-i3907-serialization-drops-and-decoders-wave2` | - | 210 | 1,975 | 0 | 0 |
+| `RE-001-node115-foundation-remove-dir-if-dir` | - | 227 | 2,330 | 3 | 110 |
+| `RE-001-node115-lu-boxed-spawn/probe` | - | 218 | 1,979 | 5 | 205 |
+| `RE-002-node115-l1map-wrap-collect` | - | 232 | 2,163 | 4 | 452 |
+| `RE-006-i3915-orderbook-vecdeque-btree-wave6` | - | 250 | 2,135 | 4 | 180 |
+| `RE-001-i3906-foundation-core-logic-wave2/harness` | - | 210 | 2,061 | 8 | 217 |
+| `RE-001-node115-foundation-boxed-file-reader/probe` | - | 322 | 27,636 | 6 | 90 |
+| `RE-009-node115-orderbook-user-order-filter/probe` | - | 227 | 2,062 | 4 | 80 |
+| `RE-009-node115-abci-checkpoint-fields/probe` | - | 345 | 3,042 | 26 | 105 |
+| `RE-001-i3917-bridge-request-dispatcher/probe` | - | 221 | 1,944 | 7 | 307 |
+| `RE-004-node115-address-ntl-totals/harness` | - | 239 | 2,133 | 0 | 0 |
+| `RE-010-i3924-action-dispatch-perp-dex-limits-wave3` | - | 223 | 1,979 | 3 | 48 |
+| `RE-001-i3925-p01-deposit-shares-narrow2/harness` | - | 213 | 2,606 | 3 | 127 |
+| `RE-001-bridge-vote-finish-53758a0/harness` | - | 215 | 2,434 | 4 | 212 |
+| `RE-011-i3922-permit-wait/harness` | - | 265 | 3,098 | 4 | 256 |
+| `RE-002-node115-l1map-row208-collect` | - | 232 | 2,140 | 3 | 81 |
+| `RE-010-node115-nonce-admit-wrapper-identity/probe` | - | 35 | 712 | 6 | 96 |
+| `RE-001-node115-exchange-l1map-retain-reset/probe` | - | 54 | 2,082 | 5 | 149 |
+| `RE-001-node115-l1map-json-readers/harness` | - | 283 | 3,786 | 2 | 86 |
+| `RE-001-i3917-bridge2-rmp-state-serialize/harness` | - | 228 | 2,764 | 15 | 162 |
+| `RE-004-fees-referrer-stage/harness` | - | 227 | 2,112 | 8 | 139 |
+| `RE-010-i3919-approve-agent/probe` | - | 246 | 2,091 | 4 | 124 |
+| `RE-004-i3908-p02n-history-window/harness` | - | 305 | 2,115 | 3 | 117 |
+| `RE-001-i3925-vaults-deposit-core-narrow/harness` | - | 225 | 2,089 | 12 | 157 |
+| `RE-001-node115-first-party-ws-thinlto-wave1-census/harness` | - | 246 | 29,220 | 23 | 229 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 157,408 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 157,508 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
@@ -199,7 +241,10 @@ Harnesses are added in waves with `register.py --add`; `--all` takes the results
 ## Method
 
 [harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository, and single `.rs` files of its packets that
-need only the standard library. No `Cargo.lock` has a `registry+` entry. A single file is compiled by `rustc` alone with
+need only the standard library. No build uses the registry. Some of the committed `Cargo.lock` files name it: such a harness is
+built in a scratch copy of its work item, where every registry crate is patched to the copy of the same version vendored below
+`src/`, and the lock file is made again offline. That file must name no source and no version that the committed one lacks.
+The committed files are not changed. That a vendored copy equals the published crate is not checked here. A single file is compiled by `rustc` alone with
 `opt-level=3`, `overflow-checks` and the listed codegen units: with ThinLTO if it has a `main`, else as a library object.
 These flags are the same for every file and need not be those of its packet.
 Its last column is the build: `UNITS[@FEATURE,...]`, where `-` keeps the units of the profile and `no-default` turns the default

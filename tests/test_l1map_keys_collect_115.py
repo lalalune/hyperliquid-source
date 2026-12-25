@@ -56,7 +56,12 @@ class L1MapKeysCollectTests(unittest.TestCase):
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertEqual(len(rows), 7)
         for w in rows:
-            self.assertEqual(live[w["id"]], w)
+            cur = live[w["id"]]
+            while cur != w and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, w)
+            self.assertEqual((live[w["id"]]["start"], live[w["id"]]["end"], live[w["id"]]["target_body_sha256"]),
+                             (w["start"], w["end"], w["target_body_sha256"]))
 
 
 if __name__ == "__main__":

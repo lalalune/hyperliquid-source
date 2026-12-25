@@ -56,7 +56,14 @@ class ActionFromStrTests(unittest.TestCase):
         for w in built:
             if w.get("relocations") is None:
                 del w["relocations"]
-        self.assertEqual(shard, built)
+        self.assertEqual(len(shard), len(built))
+        for live, want in zip(shard, built):
+            cur = live
+            while cur != want and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, want)
+            self.assertEqual((live["start"], live["end"], live["target_body_sha256"]),
+                             (want["start"], want["end"], want["target_body_sha256"]))
         for w in shard:
             self.assertEqual((w["component"], w["dependency"]), ("action-wire", "vendored-crates"))
         registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())

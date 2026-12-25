@@ -1475,7 +1475,7 @@ impl EvmRpcServer {
     /// - Required fields: `chainId` (ruint U256, `0x1fd2600 -> 0x29fe3b0`),
     ///   `address` (exact 20B hex or 20B array, `0x1fd60f0`), `nonce` (ruint u64,
     ///   `0x1fe7720`), `r` & `s` (ruint U256, `0x1e254e6`/`0x1e2554f -> 0x29ff420`),
-    ///   and at least one non-null `yParity` or `v` (ruint u64, `0x22a7090 ->
+    ///   and at least one non-null `yParity` or `v` (ruint U8, `0x22a7090 ->
     ///   0x29fee40`; `0x268769c..0x26876ad` prefers `yParity` and errors
     ///   `"missing yParity or v"` at `0x26877e7` if both are absent/null).
     /// - Duplicate known fields are rejected (`0x2e31fb0` / `0x26fb6d8`);
@@ -1535,13 +1535,13 @@ impl EvmRpcServer {
                     }
                     "yParity" => {
                         if !matches!(value, JsonVal::Null) {
-                            Self::validate_quantity(value, 64)?;
+                            Self::validate_quantity(value, 8)?;
                             has_y_parity = true;
                         }
                     }
                     "v" => {
                         if !matches!(value, JsonVal::Null) {
-                            Self::validate_quantity(value, 64)?;
+                            Self::validate_quantity(value, 8)?;
                             has_v = true;
                         }
                     }
@@ -3159,8 +3159,12 @@ fn parse_address_val(value: &JsonVal) -> Option<[u8; 20]> {
 }
 
 fn parse_address_param(val: Option<&JsonVal>) -> Result<[u8; 20], RpcError> {
-    val.and_then(JsonVal::as_str)
-        .and_then(parse_address_str)
+    // The account/storage/usingBigBlocks address is the same #115
+    // Address::deserialize (0x298d2f0) as the call-request `from`/`to`:
+    // the 20-byte array form is accepted, not only the hex string
+    // (research/work-items/RE-011-balance-read-115,
+    // RE-011-i3922-using-big-blocks).
+    val.and_then(parse_address_val)
         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
 }
 

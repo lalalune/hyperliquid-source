@@ -37,14 +37,15 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertIn("REJECTED anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30", proc.stdout)
         self.assertIn("REJECTED serde_json 0x158f635 flipped quote check in next_key_seed", proc.stdout)
         self.assertIn("REJECTED alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi", proc.stdout)
+        self.assertIn("REJECTED alloy-primitives 0x144c50a flipped B256 quicksort mov $0x20,%edx", proc.stdout)
         self.assertIn("131/131 directories", proc.stdout)
 
     def test_table_invariants_and_manifest(self):
         table = json.loads((WORK / "table.json").read_text())
         self.assertEqual(table["directories"], 131)
         self.assertEqual(table["summary"]["unknown"], 0)
-        self.assertEqual(table["summary"]["exact"], 100)
-        self.assertEqual(table["summary"]["range"], 31)
+        self.assertEqual(table["summary"]["exact"], 101)
+        self.assertEqual(table["summary"]["range"], 30)
         self.assertGreaterEqual(table["summary"]["total_published_releases_scored"], 7269)
 
         by_dir = {r["directory"]: r for r in table["rows"]}
@@ -79,7 +80,7 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertEqual(by_dir["tokio"]["versions"], ["1.53.1"])
         self.assertEqual(by_dir["alloy-sol-types"]["versions"], ["1.6.1"])
         self.assertNotIn("1.6.0", by_dir["alloy-primitives"]["versions"])
-        self.assertEqual(by_dir["alloy-primitives"]["versions"], ["1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3"])
+        self.assertEqual(by_dir["alloy-primitives"]["versions"], ["1.6.1"])
         self.assertEqual(by_dir["futures-core"]["versions"], ["0.3.31"])
         self.assertEqual(by_dir["serde_path_to_error"]["versions"], ["0.1.16", "0.1.17", "0.1.18", "0.1.19"])
         self.assertEqual(by_dir["httparse"]["versions"], ["1.9.4"])
@@ -92,7 +93,7 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         for ind_dir in ("serde_path_to_error", "secp256k1", "httpdate", "memchr", "crossbeam-epoch", "primitive-types", "sha2", "alloy-trie", "lru", "arc-swap", "alloy-eips", "const-oid", "jsonrpsee-core", "alloy-evm", "arrayvec", "alloy-rpc-types-eth", "axum-extra", "serde_json"):
             self.assertEqual(by_dir[ind_dir]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64", ind_dir)
         self.assertEqual(table["summary"]["range_proven_indistinguishable"], 29)
-        self.assertEqual(table["summary"]["range_open_code_diff"], 2)
+        self.assertEqual(table["summary"]["range_open_code_diff"], 1)
         # h2 and serde_json declare the witnessed module with and without the feature.
         self.assertEqual(by_dir["h2"]["features"]["evidenced"], [])
         self.assertEqual(list(by_dir["h2"]["features"]["withdrawn"]), ["unstable"])

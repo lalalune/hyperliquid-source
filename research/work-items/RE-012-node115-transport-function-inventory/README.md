@@ -29,16 +29,19 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 85 | 49,727 |
-| Compared, equal outside relocation fields | 156 | 94,002 |
-| Registered, not yet in the committed catalogue | 1 | 852 |
-| Uncompared, owner proved | 1 | 2,760 |
-| **Total** | **243** | **147,341** |
+| Compared, equal outside relocation fields | 160 | 100,189 |
+| Registered, not yet in the committed catalogue | 0 | 0 |
+| Uncompared, owner proved | 0 | 0 |
+| **Total** | **245** | **149,916** |
 
-The registered-not-in-catalogue row is the rate charge 0x59db3a0 (node115-fp-transport-rate-charge-59db3a0).
+Refresh 2026-12-25 on main f64066e846: every counted function is compared. `0x477dea0` and `0x4784130` are newly registered.
+`0x154f790` (182 B) leaves: it was corrected to foundation on 2026-12-24 (below), the hourly copy registration then gave it the owner of
+its source window again, and the move is now recorded, so that job keeps it.
+
 No extent mismatch and no uncompared lead is left: the dec24 packets registered 0x5ab4390, 0x2b788e0, 0x5ab2e60,
 0x5ab2680, 0x4772530 and the three channel sends 0x2ceda40, 0x2cedc50, 0x2cedf60.
 
-66 owner-table rows (82,120 B) are registered under another component or as dependency code and are excluded.
+65 owner-table rows (81,938 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
 and `GossipPriorityGasAuctionChange` windows that
 [RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
@@ -59,8 +62,7 @@ callers disagree. They are left for that registration to re-place (see review_re
 Owner corrections of 2026-12-24 (registry component field only, byte evidence unchanged): 0x1548bb0, 0x154c700,
 0x154ce40 and the copy 0x154f790 are foundation code reached through GOT slots, and 0x5649680 is abci (commits
 b83158f658 and 9a0d67eb67); 0x2b69d20, 0x5a6a640 and 0x2c8a330, gossip RPC exchange code, are node-runtime
-([RE-012-node115-gossip-exchange-owner](../RE-012-node115-gossip-exchange-owner/README.md)). The proved
-uncompared function is `0x5a35480` (`net_utils/src/channel.rs:117`). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
+([RE-012-node115-gossip-exchange-owner](../RE-012-node115-gossip-exchange-owner/README.md)). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
 decoder whose sole callers are action-wire windows, is reassigned to action-wire.
 
 ## Lead review

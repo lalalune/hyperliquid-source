@@ -113,7 +113,7 @@ def encode(data):
     return (json.dumps(data, indent=2) + "\n").encode()
 
 outputs = {"body.bin": body, "records.json": encode(records),
-           "candidate.json": encode(dict(schema_version=1, windows=[row])),
+           "generated-candidate.json": encode(dict(schema_version=1, windows=[row])),
            "comparison.log": ("\n".join(log) + "\n").encode()}
 print(*log, sep="\n")
 for name, data in outputs.items():

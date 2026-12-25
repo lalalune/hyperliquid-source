@@ -1,0 +1,122 @@
+RE-005 #3912 offline, Linux x86-64, upstream 7f21f18d2f99514a8d8d5c84635931ecb883bada
+26d3dcdabc611c3f6c12d6b9e41a60ed6761d13b
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] capstone 5.0.7 pyelftools 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+export CARGO_TARGET_DIR="$PWD/work/trailing-a/deps"
+bash research/work-items/RE-005-i3912-trailing-helpers/build.sh work/helpers-a
+RE-005 #3912 trailing helpers work/helpers-a
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+414fe801d75f5f13d59cf7c4c3e8dce2508de1b66dde818af52465c78fe27d2e  research/work-items/RE-010-alt-action-serializers/harness/src/main.rs
+afb330a91ff0be295fd095566003f5f4182fcb5b2e9b09e40de740c142020516  research/work-items/RE-005-i3912-trailing-helpers/probe.rs
+rustc entry, ThinLTO, 1 codegen units
+rustc shared, ThinLTO, 16 codegen units
+panic 18 1 1 ['panic_fmt']
+add 25 2 1 ['add_message', 'panic_fmt']
+sub 25 2 1 ['panic_fmt', 'sub_message']
+digits 321 7 8 ['add', 'digits_location', 'pairs', 'sub']
+end 330 6 11 ['end_location', 'memcpy', 'reserve', 'sub']
+escape 552 10 1 ['escape_table', 'hex_digits', 'memcpy', 'reserve']
+key 520 10 1 ['escape', 'key_location', 'memcpy', 'panic', 'reserve', 'unreachable']
+variant 977 17 1 ['add', 'escape', 'memcpy', 'open_location', 'reserve']
+reserve 142 3 1 ['grow', 'reserve_error']
+grow 233 4 1 ['malloc', 'mallocx', 'rallocx', 'realloc']
+syntax 121 5 1 ['alloc_error', 'cleanup', 'drop_error', 'malloc', 'resume']
+tagged 784 20 1 ['add', 'escape', 'key', 'map_location', 'memcpy', 'open_location', 'panic', 'raw_prefix', 'raw_suffix', 'reserve', 'syntax', 'tag_location', 'unreachable']
+
+running 2 tests
+test tests::full_trailing_action ... full trailingStop outputs 2268
+ok
+test tests::sample_entry ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+bash research/work-items/RE-005-i3912-trailing-helpers/build.sh work/helpers-b
+RE-005 #3912 trailing helpers work/helpers-b
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+414fe801d75f5f13d59cf7c4c3e8dce2508de1b66dde818af52465c78fe27d2e  research/work-items/RE-010-alt-action-serializers/harness/src/main.rs
+afb330a91ff0be295fd095566003f5f4182fcb5b2e9b09e40de740c142020516  research/work-items/RE-005-i3912-trailing-helpers/probe.rs
+rustc entry, ThinLTO, 1 codegen units
+rustc shared, ThinLTO, 16 codegen units
+panic 18 1 1 ['panic_fmt']
+add 25 2 1 ['add_message', 'panic_fmt']
+sub 25 2 1 ['panic_fmt', 'sub_message']
+digits 321 7 8 ['add', 'digits_location', 'pairs', 'sub']
+end 330 6 11 ['end_location', 'memcpy', 'reserve', 'sub']
+escape 552 10 1 ['escape_table', 'hex_digits', 'memcpy', 'reserve']
+key 520 10 1 ['escape', 'key_location', 'memcpy', 'panic', 'reserve', 'unreachable']
+variant 977 17 1 ['add', 'escape', 'memcpy', 'open_location', 'reserve']
+reserve 142 3 1 ['grow', 'reserve_error']
+grow 233 4 1 ['malloc', 'mallocx', 'rallocx', 'realloc']
+syntax 121 5 1 ['alloc_error', 'cleanup', 'drop_error', 'malloc', 'resume']
+tagged 784 20 1 ['add', 'escape', 'key', 'map_location', 'memcpy', 'open_location', 'panic', 'raw_prefix', 'raw_suffix', 'reserve', 'syntax', 'tag_location', 'unreachable']
+
+running 2 tests
+test tests::full_trailing_action ... full trailingStop outputs 2268
+ok
+test tests::sample_entry ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-005-i3912-trailing-helpers/compare.py --builds work/helpers-a work/helpers-b --write --candidates
+RE-005-i3912-trailing-helpers node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Withheld 12 ranges. Witnesses 35 xrefs + two unique literals
+The two clean builds agree on all object, linked and placed bodies and metadata
+Verified {'windows': 12, 'bytes': 4048, 'relocations': 87, 'kinds': {'9': 32, '2': 19, '4': 36}, 'fixed': 3700, 'writer_links': 45, 'destinations': 37}
+Rejected {'destination_shifts': 87, 'omitted_fields': 87, 'fixed_flips': 3700, 'displacement_flips': 348}
+Unlinked writer candidate only. No additional helper coverage.
+python3 -B research/work-items/RE-005-i3912-trailing-helpers/compare.py --builds work/helpers-a work/helpers-b --candidates
+python3 -B research/work-items/RE-005-i3912-trailing-helpers/compare.py
+python3 -B tests/test_action_wire_trailing_helpers_115.py -v
+python3 -B tests/test_action_wire_trailing_json_115.py -v
+(cd research/work-items/RE-005-i3912-trailing-json && sha256sum -c MANIFEST.sha256)
+rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-005-i3912-trailing-helpers/probe.rs
+bash -n research/work-items/RE-005-i3912-trailing-helpers/build.sh
+sha256sum work/candidate-unlinked.json work/helpers-candidate.json
+git diff --exit-code -- research/work-items/RE-005-i3912-trailing-json research/byte-windows
+RE-005-i3912-trailing-helpers node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Withheld 12 ranges. Witnesses 35 xrefs + two unique literals
+The two clean builds agree on all object, linked and placed bodies and metadata
+Verified {'windows': 12, 'bytes': 4048, 'relocations': 87, 'kinds': {'9': 32, '2': 19, '4': 36}, 'fixed': 3700, 'writer_links': 45, 'destinations': 37}
+Rejected {'destination_shifts': 87, 'omitted_fields': 87, 'fixed_flips': 3700, 'displacement_flips': 348}
+Unlinked writer candidate only. No additional helper coverage.
+RE-005-i3912-trailing-helpers node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Withheld 12 ranges. Witnesses 35 xrefs + two unique literals
+Verified {'windows': 12, 'bytes': 4048, 'relocations': 87, 'kinds': {'9': 32, '2': 19, '4': 36}, 'fixed': 3700, 'writer_links': 45, 'destinations': 37}
+Rejected {'destination_shifts': 87, 'omitted_fields': 87, 'fixed_flips': 3700, 'displacement_flips': 348}
+test_complete_elf_fields_and_negative_controls (__main__.TrailingHelpers.test_complete_elf_fields_and_negative_controls) ... ok
+test_digest_extents_and_unwind (__main__.TrailingHelpers.test_digest_extents_and_unwind) ... ok
+test_disjoint_destinations_and_literal_bytes (__main__.TrailingHelpers.test_disjoint_destinations_and_literal_bytes) ... ok
+test_first_probe_controls_and_profile_limits (__main__.TrailingHelpers.test_first_probe_controls_and_profile_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.403s
+
+OK
+test_compiler_bytes_and_placement (__main__.TrailingJson.test_compiler_bytes_and_placement) ... ok
+test_controls (__main__.TrailingJson.test_controls) ... ok
+test_digest_frame_and_caller (__main__.TrailingJson.test_digest_frame_and_caller) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.416s
+
+OK
+README.md: OK
+build.sh: OK
+compare.py: OK
+comparison.json: OK
+driver.rs: OK
+link.sh: OK
+object.bin: OK
+offline.log: OK
+placed.bin: OK
+pre.bin: OK
+witness.py: OK
+dbad493573da17042a705503977967b2c37df4e8e57fdb16ab4eed9619211b43  work/candidate-unlinked.json
+98e2a3b69b0c17d774bb87d515483d0794460144c198841634b350aff3a0c295  work/helpers-candidate.json
+Validation exit 0

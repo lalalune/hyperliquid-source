@@ -24,7 +24,11 @@ class Hip3DeployClone(unittest.TestCase):
             self.assertEqual(hashlib.sha256((P / name).read_bytes()).hexdigest(), digest, name)
 
     def test_window(self):
-        (w,) = json.loads(SHARD.read_text())["windows"]
+        (live,) = json.loads(SHARD.read_text())["windows"]
+        w = live
+        while "prior_candidate" in w:
+            w = w["prior_candidate"]
+        self.assertEqual((w["id"], w["target_body_sha256"]), (live["id"], live["target_body_sha256"]))
         body = (P / "bodies.bin").read_bytes()
         self.assertEqual((w["start"], w["end"], w["comparison_mode"]), (0x5201F30, 0x52037D0, "extent-mismatch"))
         self.assertEqual((w["source"]["length"], w["source"]["body_sha256"]), (len(body), hashlib.sha256(body).hexdigest()))
