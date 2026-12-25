@@ -213,6 +213,7 @@ class Machine:
         self.zf = 0
         self.sf = 0
         self.cf = 0
+        self.pf = 0
         self.events = []
         self.heap = HEAP_BASE
         self.allocs = 0
@@ -330,6 +331,7 @@ class Machine:
         self.zf = int(result == 0)
         self.sf = result >> (bits - 1)
         self.cf = carry
+        self.pf = 1 - bin(result & 0xFF).count('1') % 2  # PF: even parity of low byte
 
     def alu(self, op, a, b, size):
         bits = 8 * size
@@ -367,6 +369,10 @@ class Machine:
             return self.zf == 1
         if cc == 5:
             return self.zf == 0
+        if cc == 10:
+            return self.pf == 1
+        if cc == 11:
+            return self.pf == 0
         raise Unsupported('condition %d' % cc)
 
     # one instruction ------------------------------------------------------
