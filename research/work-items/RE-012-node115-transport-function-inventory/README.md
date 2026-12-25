@@ -32,11 +32,14 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 85 | 49,727 |
-| Compared, equal outside relocation fields | 160 | 100,189 |
+| Compared, raw-equal | 246 | 149,919 |
+| Compared, equal outside relocation fields | 0 | 0 |
 | Registered, not yet in the committed catalogue | 0 | 0 |
 | Uncompared, owner proved | 0 | 0 |
-| **Total** | **245** | **149,916** |
+| **Total** | **246** | **149,919** |
+
+Refresh for the [identity closure](../RE-012-i3911-transport-identity-closure/README.md), 2026-12-25: `0x4783530` (3 B) is newly registered. The states are those of the
+committed catalogue.
 
 Refresh 2026-12-25 on main f64066e846: every counted function is compared. `0x477dea0` and `0x4784130` are newly registered.
 `0x154f790` (182 B) leaves: it was corrected to foundation on 2026-12-24 (below), the hourly copy registration then gave it the owner of

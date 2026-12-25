@@ -1,14 +1,14 @@
-$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
-f64066e84624aa14be005a9265030022b48b8ba1
+$ git rev-parse HEAD  (working tree: this commit plus the packet; committed catalogue)
+7c44c6c233cdf2f0a41f58e4a84d782af7c482e3
 $ python3 -B inventory.py
-compared-raw	85	49727
-compared-relocation	160	100189
+compared-raw	246	149919
+compared-relocation	0	0
 compared-differs	0	0
 extent-mismatch	0	0
 registered-not-in-catalogue	0	0
 uncompared-proved	0	0
 uncompared-lead	0	0
-total	245	149916
+total	246	149919
 excluded-registered-elsewhere	66	82120
 excluded-reassigned-reviewed	13	24970
 $ python3 -B inventory.py --check

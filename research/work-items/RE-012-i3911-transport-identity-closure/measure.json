@@ -1,0 +1,83 @@
+{
+ "functions": 248,
+ "bytes": 150540,
+ "raw_equal": 248,
+ "equal_outside_fields": 0,
+ "fields recorded only for another function with the same code": 17,
+ "fields with a compiled relocation record": 4537,
+ "of these with a compiled relocation record": 4445,
+ "of these without its type": 351,
+ "operands that leave their function": 4445,
+ "compiled_names": {
+  "code operands with one": 1237,
+  "names": 217,
+  "names that reach one body": 205,
+  "generic names that reach several": [
+   "GOT _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "_ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize",
+   "_ZN30transport_limited_decode_wave212decode_value",
+   "_ZN4core3ptr35drop_in_place$LT$messages..Task$GT$",
+   "_ZN4core3ptr90drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..Task$GT$$GT$",
+   "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$10find_block",
+   "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push",
+   "_ZN5tokio7runtime7context14with_scheduler",
+   "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from",
+   "_ZN8lz4_flex5block8compress17compress_internal",
+   "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter"
+  ]
+ },
+ "support_of_these_operands": {
+  "placed blind": 1911,
+  "placed by its own packet": 1646,
+  "predicted": 93,
+  "read": 713,
+  "read, body": 9,
+  "read, constant": 33,
+  "read, constant of another release": 1,
+  "read, peer": 34,
+  "read, table": 5
+ },
+ "destinations": {
+  ".bss, named": 1,
+  ".data, equal": 26,
+  ".data.rel.ro, equal": 190,
+  ".data.rel.ro, pointers only, compared there": 1,
+  ".rodata, equal": 259,
+  "function, equal outside fields": 189,
+  "function, raw-equal": 444,
+  "import, named": 8
+ },
+ "points": {
+  "1": {
+   "name": "extents",
+   "passes": true,
+   "open": {}
+  },
+  "2": {
+   "name": "raw-equal",
+   "passes": true,
+   "open": {}
+  },
+  "3": {
+   "name": "relocation operands",
+   "passes": true,
+   "open": {}
+  },
+  "4": {
+   "name": "code destinations",
+   "passes": true,
+   "open": {}
+  },
+  "5": {
+   "name": "data destinations",
+   "passes": true,
+   "open": {}
+  },
+  "6": {
+   "name": "unwind records",
+   "passes": true,
+   "open": {}
+  }
+ }
+}
