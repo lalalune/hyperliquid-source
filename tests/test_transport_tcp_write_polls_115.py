@@ -8,6 +8,8 @@ import struct
 import unittest
 from pathlib import Path
 
+from tests.replaced_rows import ReplacedRows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-tcp-write-polls"
 NODE = ROOT / "artifacts/node/115/hl-node"
@@ -100,14 +102,17 @@ class TcpWritePolls(unittest.TestCase):
 
     def test_registry_uses_the_placed_bodies_once(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-transport.json").read_text())
+        rows = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
         for key, wid in WINDOWS.items():
             rec, _, placed = self.load(key)
             start = int(rec["start"], 16)
             found = [w for w in shard["windows"] if w["start"] < start + rec["size"] and w["end"] > start]
             self.assertEqual([w["id"] for w in found], [wid])
-            w = found[0]
+            # A later packet may replace the row; the replaced row stays as prior_candidate.
+            path = f"research/work-items/RE-012-node115-tcp-write-polls/{key}.placed.hex"
+            w = rows.pinned(found[0], lambda row: row["source"]["path"] == path)
             self.assertEqual((w["start"], w["end"]), (start, start + rec["size"]))
-            self.assertEqual(w["source"]["path"], f"research/work-items/RE-012-node115-tcp-write-polls/{key}.placed.hex")
+            self.assertEqual(w["source"]["path"], path)
             self.assertEqual(w["source"]["body_sha256"], sha(placed))
             self.assertEqual(w["target_body_sha256"], sha(placed))
             self.assertNotIn("comparison_mode", w)
