@@ -170,6 +170,11 @@ def _mandatory_prefix(data, insn):
         elif data[i] in (0xF0, 0x67):
             bad = True
         i += 1
+    if not mand and not bad:
+        # No prefix bytes at insn.off (stubbed Insn in unit tests):
+        # fall back to the decoder's wide16/rep.  A real decode
+        # with no mandatory prefix has both clear, so this is 0.
+        mand = insn.rep or (0x66 if insn.wide16 else 0)
     return mand, bad
 
 
