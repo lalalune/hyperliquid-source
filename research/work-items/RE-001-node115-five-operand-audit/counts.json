@@ -1,9 +1,27 @@
 {
  "windows": {
+  "assets": 1203,
+  "foundation": 6617,
+  "l1-shared": 783,
   "staking": 997,
   "vaults": 295
  },
  "whole": {
+  "assets": {
+   "windows": 1203,
+   "no data operand": 107,
+   "all equal": 214
+  },
+  "foundation": {
+   "windows": 6617,
+   "no data operand": 2082,
+   "all equal": 1639
+  },
+  "l1-shared": {
+   "windows": 783,
+   "no data operand": 110,
+   "all equal": 81
+  },
   "staking": {
    "windows": 997,
    "no data operand": 127,
@@ -16,6 +34,68 @@
   }
  },
  "fields": {
+  "assets": {
+   "differs": {
+    "fields": 4,
+    "windows": 2
+   },
+   "equal": {
+    "fields": 1608,
+    "windows": 324
+   },
+   "never compiled": {
+    "fields": 36,
+    "windows": 36
+   },
+   "not recorded in the evidence": {
+    "fields": 6197,
+    "windows": 829
+   },
+   "only a path or line difference": {
+    "fields": 69,
+    "windows": 33
+   }
+  },
+  "foundation": {
+   "differs": {
+    "fields": 3,
+    "windows": 3
+   },
+   "equal": {
+    "fields": 8128,
+    "windows": 2740
+   },
+   "not recorded in the evidence": {
+    "fields": 9039,
+    "windows": 2836
+   },
+   "only a path or line difference": {
+    "fields": 175,
+    "windows": 120
+   }
+  },
+  "l1-shared": {
+   "differs": {
+    "fields": 294,
+    "windows": 90
+   },
+   "equal": {
+    "fields": 1731,
+    "windows": 198
+   },
+   "never compiled": {
+    "fields": 18,
+    "windows": 18
+   },
+   "not recorded in the evidence": {
+    "fields": 5161,
+    "windows": 574
+   },
+   "only a path or line difference": {
+    "fields": 8,
+    "windows": 7
+   }
+  },
   "staking": {
    "differs": {
     "fields": 77,
@@ -63,6 +143,60 @@
  },
  "fields_by_scope": {
   "registered": {
+   "assets": {
+    "equal": {
+     "fields": 1467,
+     "windows": 278
+    },
+    "never compiled": {
+     "fields": 36,
+     "windows": 36
+    },
+    "not recorded in the evidence": {
+     "fields": 5220,
+     "windows": 686
+    },
+    "only a path or line difference": {
+     "fields": 68,
+     "windows": 32
+    }
+   },
+   "foundation": {
+    "equal": {
+     "fields": 7996,
+     "windows": 2718
+    },
+    "not recorded in the evidence": {
+     "fields": 8767,
+     "windows": 2807
+    },
+    "only a path or line difference": {
+     "fields": 174,
+     "windows": 119
+    }
+   },
+   "l1-shared": {
+    "differs": {
+     "fields": 258,
+     "windows": 72
+    },
+    "equal": {
+     "fields": 1146,
+     "windows": 114
+    },
+    "never compiled": {
+     "fields": 18,
+     "windows": 18
+    },
+    "not recorded in the evidence": {
+     "fields": 3289,
+     "windows": 401
+    },
+    "only a path or line difference": {
+     "fields": 6,
+     "windows": 5
+    }
+   },
    "staking": {
     "differs": {
      "fields": 26,
@@ -105,6 +239,60 @@
    }
   },
   "inventory": {
+   "assets": {
+    "differs": {
+     "fields": 4,
+     "windows": 2
+    },
+    "equal": {
+     "fields": 141,
+     "windows": 46
+    },
+    "not recorded in the evidence": {
+     "fields": 977,
+     "windows": 143
+    },
+    "only a path or line difference": {
+     "fields": 1,
+     "windows": 1
+    }
+   },
+   "foundation": {
+    "differs": {
+     "fields": 3,
+     "windows": 3
+    },
+    "equal": {
+     "fields": 132,
+     "windows": 22
+    },
+    "not recorded in the evidence": {
+     "fields": 272,
+     "windows": 29
+    },
+    "only a path or line difference": {
+     "fields": 1,
+     "windows": 1
+    }
+   },
+   "l1-shared": {
+    "differs": {
+     "fields": 36,
+     "windows": 18
+    },
+    "equal": {
+     "fields": 585,
+     "windows": 84
+    },
+    "not recorded in the evidence": {
+     "fields": 1872,
+     "windows": 173
+    },
+    "only a path or line difference": {
+     "fields": 2,
+     "windows": 2
+    }
+   },
    "staking": {
     "differs": {
      "fields": 51,
@@ -149,15 +337,48 @@
  },
  "windows_by_scope": {
   "registered": {
+   "assets": 1021,
+   "foundation": 6572,
+   "l1-shared": 585,
    "staking": 736,
    "vaults": 236
   },
   "inventory": {
+   "assets": 182,
+   "foundation": 45,
+   "l1-shared": 198,
    "staking": 261,
    "vaults": 59
   }
  },
  "reused_bodies": {
+  "assets": {
+   "a specific callee agrees": 9,
+   "a specific callee agrees, another differs": 2,
+   "a text or constant agrees": 71,
+   "callees differ, no text or specific callee agrees": 7,
+   "only general callees agree": 1,
+   "some texts agree, some differ": 23,
+   "texts or data differ, none agrees": 40,
+   "the row's own compiled content agrees": 2
+  },
+  "foundation": {
+   "a specific callee agrees": 117,
+   "a specific callee agrees, another differs": 66,
+   "a text or constant agrees": 188,
+   "callees differ, no text or specific callee agrees": 36,
+   "no witness: only shape": 6,
+   "only general callees agree": 3,
+   "some texts agree, some differ": 2,
+   "texts or data differ, none agrees": 72
+  },
+  "l1-shared": {
+   "a specific callee agrees": 10,
+   "a specific callee agrees, another differs": 8,
+   "a text or constant agrees": 89,
+   "callees differ, no text or specific callee agrees": 27,
+   "texts or data differ, none agrees": 3
+  },
   "staking": {
    "a specific callee agrees": 18,
    "a specific callee agrees, another differs": 2,
@@ -177,68 +398,256 @@
  },
  "not_recorded_by_origin": [
   [
-   "RE-008-alt-staking-decoders",
-   779
-  ],
-  [
    "RE-008-alt-vote-trackers",
-   577
+   1526
   ],
   [
-   "RE-008-alt-state-type-decoders",
-   484
+   "RE-002-node115-elf-json-small-map",
+   1463
   ],
   [
    "RE-010-alt-trading-state-json-decoders",
-   443
+   1119
+  ],
+  [
+   "RE-008-alt-staking-decoders",
+   856
+  ],
+  [
+   "RE-008-alt-state-type-decoders",
+   643
+  ],
+  [
+   "RE-002-node115-harness-rematch-01",
+   609
+  ],
+  [
+   "RE-008-alt-global-votes",
+   537
   ],
   [
    "RE-008-alt-epoch-records",
-   384
+   527
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave3-census",
+   506
   ],
   [
    "RE-008-alt-oracle-hip3-template",
-   194
+   505
+  ],
+  [
+   "RE-001-node115-first-party-wave4-consolidation",
+   473
+  ],
+  [
+   "RE-008-alt-exchange-book-records",
+   471
+  ],
+  [
+   "RE-002-node115-deps-wave-operations",
+   410
+  ],
+  [
+   "RE-010-i3919-exchange-state-readers",
+   395
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave2-census",
+   354
+  ],
+  [
+   "RE-002-node115-serde-family-b",
+   305
+  ],
+  [
+   "RE-001-node115-foundation-small-map-json-wave4",
+   276
+  ],
+  [
+   "RE-001-node115-first-party-wave5-consolidation",
+   263
+  ],
+  [
+   "RE-008-alt-token-info-decoders",
+   261
+  ],
+  [
+   "RE-001-node115-foundation-p07-json-second-band",
+   219
+  ],
+  [
+   "RE-001-node115-state-json-readers",
+   214
+  ],
+  [
+   "RE-008-alt-spot-evm-outcome",
+   212
+  ],
+  [
+   "RE-001-node115-foundation-p07-seqmap-rmp-readers",
+   206
+  ],
+  [
+   "RE-001-node115-foundation-l1-map-serde-visitors",
+   195
   ],
   [
    "RE-008-staking-buffered-profile",
    190
   ],
   [
+   "RE-002-node115-config-median-user-state-readers",
+   189
+  ],
+  [
+   "RE-010-node115-signature-tracker-json",
+   176
+  ],
+  [
+   "RE-001-node115-alt-indexmap-dupkey-visitors",
+   172
+  ],
+  [
+   "RE-002-node115-deps-wave-requests",
+   170
+  ],
+  [
+   "RE-008-alt-vault-oracle-meta",
+   169
+  ],
+  [
+   "RE-001-node115-l1-quantity-json",
+   168
+  ],
+  [
    "RE-001-node115-staking-epoch-default",
    165
   ],
   [
-   "RE-002-node115-harness-rematch-01",
-   134
+   "RE-001-node115-foundation-smallmap-content-wave5",
+   163
+  ],
+  [
+   "RE-001-node115-agent-map-default",
+   156
+  ],
+  [
+   "RE-008-node115-vendored-p02-decoders",
+   149
+  ],
+  [
+   "RE-001-node115-first-party-byte-census",
+   146
+  ],
+  [
+   "RE-004-i3908-assets-json-struct-readers-wave2c",
+   144
+  ],
+  [
+   "RE-001-node115-foundation-seqmap-bin-visitors",
+   143
+  ],
+  [
+   "RE-002-i3929-p01-api-secrets-readers",
+   140
+  ],
+  [
+   "RE-005-node115-wave20-serde-core-census",
+   138
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave4-census",
+   132
+  ],
+  [
+   "RE-008-node115-consensus-identity-batch-31",
+   122
+  ],
+  [
+   "RE-002-node115-harness-rematch-03",
+   121
+  ],
+  [
+   "RE-002-node115-elf-json-struct-readers",
+   121
+  ],
+  [
+   "RE-004-i3908-assets-json-struct-readers-wave2a",
+   120
+  ],
+  [
+   "RE-012-node115-wave20-fp-base-node-forks-census",
+   120
+  ],
+  [
+   "RE-008-alt-state-decoders",
+   119
+  ],
+  [
+   "RE-001-json-agent-1ed1180",
+   116
   ],
   [
    "RE-002-node115-serde-monomorph-census",
    116
   ],
   [
-   "RE-002-node115-serde-family-b",
+   "RE-001-foundation-value-seq",
    115
   ],
   [
-   "RE-001-node115-state-json-readers",
-   106
+   "RE-001-agent-seq-180fd00",
+   114
   ],
   [
-   "RE-001-node115-first-party-serialize-wave2-census",
-   105
+   "RE-001-node115-foundation-p07-json-second-band-b",
+   114
+  ],
+  [
+   "RE-001-hyperliquidity-1a5d780",
+   102
+  ],
+  [
+   "RE-001-node115-state-rmp-readers",
+   102
   ],
   [
    "RE-001-node115-l1-vault-json",
    101
   ],
   [
-   "RE-001-node115-foundation-p07-json-second-band",
+   "RE-008-alt-top-state-trackers",
+   97
+  ],
+  [
+   "RE-001-i3906-foundation-relocations-wave4",
    93
+  ],
+  [
+   "RE-008-node115-visitor-seq-names",
+   93
+  ],
+  [
+   "RE-001-node115-foundation-small-map-json-wave2",
+   91
   ],
   [
    "RE-002-node115-serde-monomorph-wave2-census",
    90
+  ],
+  [
+   "RE-001-node115-foundation-occurrences",
+   89
+  ],
+  [
+   "RE-008-node115-json-spot-outcome",
+   89
+  ],
+  [
+   "RE-004-node115-spot-json-readers",
+   88
   ],
   [
    "RE-001-node115-l1-vault-twin",
@@ -249,15 +658,59 @@
    87
   ],
   [
+   "RE-011-alt-evm-decoders",
+   86
+  ],
+  [
+   "RE-002-i3929-p12-trading-state-rematch",
+   86
+  ],
+  [
+   "RE-001-node115-alt-l1map-insert",
+   86
+  ],
+  [
+   "RE-008-alt-pair-contexts",
+   84
+  ],
+  [
+   "RE-001-node115-first-party-wave8-consolidation",
+   84
+  ],
+  [
+   "RE-002-node115-deps-wave-content",
+   78
+  ],
+  [
    "RE-008-node115-json-second-band",
    77
+  ],
+  [
+   "RE-009-node115-abci-tracker-json",
+   76
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave5-census",
+   76
+  ],
+  [
+   "RE-005-node115-serialization-keyed-map-visitors",
+   75
+  ],
+  [
+   "RE-001-node115-foundation-vote-pair",
+   75
   ],
   [
    "RE-010-i3925-vaults-json-second-band",
    75
   ],
   [
-   "RE-005-node115-wave20-serde-core-census",
+   "RE-005-i3912-l1map-rmp-visitors-2",
+   73
+  ],
+  [
+   "RE-007-i3920-register-asset-request2-json-readers-115",
    72
   ],
   [
@@ -265,31 +718,79 @@
    71
   ],
   [
+   "RE-004-i3908-assets-rmp-serializers-wave3",
+   70
+  ],
+  [
    "RE-008-staking-json-state",
    68
   ],
   [
-   "RE-001-node115-first-party-byte-census",
-   67
+   "RE-001-i3917-bridge-retain-predicates",
+   68
   ],
   [
-   "RE-008-alt-state-decoders",
+   "RE-005-node115-seqmap-cautious-readers",
+   66
+  ],
+  [
+   "RE-001-node115-market-quantity-debug",
+   65
+  ],
+  [
+   "RE-001-node115-nested-blocking-captures",
+   63
+  ],
+  [
+   "RE-001-node115-first-party-ws-thinlto-wave1-census",
+   61
+  ],
+  [
+   "RE-001-i3906-foundation-l1map-iter-wave1",
    60
   ],
   [
-   "RE-001-node115-first-party-serialize-wave3-census",
+   "RE-001-node115-wallet-result",
+   60
+  ],
+  [
+   "RE-001-node115-foundation-tracker-load-or-default",
    59
+  ],
+  [
+   "RE-012-i3912-signed-indexed-download",
+   56
+  ],
+  [
+   "RE-001-i3906-foundation-l1map-drops-wave3",
+   56
+  ],
+  [
+   "RE-006-node115-transport-4of4-dec24-lock-scopes",
+   56
+  ],
+  [
+   "RE-009-i3923-abci-rmp-serde-wave9",
+   55
+  ],
+  [
+   "RE-004-node115-token-info-rmp-decoders",
+   54
+  ],
+  [
+   "RE-001-node115-l1map-debug",
+   54
+  ],
+  [
+   "RE-001-i3906-foundation-l1map-drops-wave2",
+   53
   ],
   [
    "RE-001-node115-staking-map-closure",
    53
   ],
   [
-   "RE-009-i3923-abci-rmp-serde-wave9",
-   53
-  ],
-  [
-   "RE-001-i3917-bridge-retain-predicates",
+   "RE-004-node115-perp-meta-readers",
    53
   ],
   [
@@ -297,16 +798,84 @@
    51
   ],
   [
+   "RE-009-node115-owned-tree-map-readers",
+   50
+  ],
+  [
+   "RE-011-i3917-short-string",
+   49
+  ],
+  [
+   "RE-007-risk-usdc-scale-decoder",
+   48
+  ],
+  [
+   "RE-002-node115-elf-rmp-action-readers",
+   48
+  ],
+  [
+   "RE-001-node115-first-party-debug-wave1-census",
+   48
+  ],
+  [
    "RE-008-staking-delegation-json",
    48
+  ],
+  [
+   "RE-001-node115-foundation-json-harness-neighbours",
+   47
+  ],
+  [
+   "RE-001-node115-foundation-lock-edges",
+   46
+  ],
+  [
+   "RE-001-node115-vendored-p05-json-access",
+   46
+  ],
+  [
+   "RE-001-node115-median-tracker-readers",
+   46
+  ],
+  [
+   "RE-004-i3908-assets-json-struct-readers-wave2b",
+   46
+  ],
+  [
+   "RE-001-node115-alt-dec24-seqmap-pair-visitors",
+   46
+  ],
+  [
+   "RE-001-node115-overflow-event-identity",
+   46
+  ],
+  [
+   "RE-004-node115-spot-claim-and-moves",
+   46
   ],
   [
    "RE-008-node115-staking-reward-distribution-identity",
    45
   ],
   [
-   "RE-008-alt-exchange-book-records",
+   "RE-004-node115-spot-twap-placement",
+   44
+  ],
+  [
+   "RE-001-node115-first-party-serde-thinlto-census",
+   43
+  ],
+  [
+   "RE-001-node115-first-party-serde-wave3-census",
    42
+  ],
+  [
+   "RE-010-i3917-block-event-drain",
+   42
+  ],
+  [
+   "RE-001-node115-foundation-slack-alert-block-on",
+   41
   ],
   [
    "RE-008-staking-cstaking-bytes",
@@ -317,27 +886,111 @@
    40
   ],
   [
-   "RE-002-node115-elf-json-struct-readers",
+   "RE-004-i3908-b7-withdraw-and-burn",
+   40
+  ],
+  [
+   "RE-001-node115-first-party-wave7-consolidation",
+   38
+  ],
+  [
+   "RE-010-alt-action-deserializers",
    36
   ],
   [
-   "RE-002-i3929-p12-trading-state-rematch",
+   "RE-001-i3917-bridge-vote-tracker-serializers",
    36
+  ],
+  [
+   "RE-009-i3923-abci-struct-and-prim-serializers-wave3",
+   36
+  ],
+  [
+   "RE-001-node115-foundation-p07-dupkey-json",
+   36
+  ],
+  [
+   "RE-001-node115-foundation-fxhash-seqmap-visitors",
+   36
+  ],
+  [
+   "RE-012-node115-profiled-locks-02",
+   36
+  ],
+  [
+   "RE-010-node115-hyperliquidity-json",
+   34
+  ],
+  [
+   "RE-004-i3908-spot-meta-and-px-diff",
+   34
+  ],
+  [
+   "RE-006-i3911-transport-dec24-observer-record",
+   33
   ],
   [
    "RE-009-i3923-abci-rmp-serde-wave10",
    33
   ],
   [
+   "RE-001-node115-foundation-map-price",
+   33
+  ],
+  [
+   "RE-002-node115-harness-rematch-05",
+   32
+  ],
+  [
+   "RE-001-node115-foundation-value-state-visit-seq",
+   32
+  ],
+  [
+   "RE-004-node115-perp-meta-rmp-decoders",
+   32
+  ],
+  [
+   "RE-001-node115-lock-registry",
+   31
+  ],
+  [
+   "RE-001-node115-foundation-slack-alert-request",
+   31
+  ],
+  [
+   "RE-002-node115-state-sequence-writers",
+   31
+  ],
+  [
    "RE-008-staking-tracker-writers",
    31
   ],
   [
-   "RE-001-node115-first-party-ws-thinlto-wave1-census",
+   "RE-001-i3906-foundation-dec24-wave14",
    30
   ],
   [
-   "RE-010-alt-action-deserializers",
+   "RE-001-node115-foundation-crit-msg-trackers",
+   30
+  ],
+  [
+   "RE-001-node115-lu-boxed-spawn",
+   30
+  ],
+  [
+   "RE-002-i3929-p12-aqav2-record-json",
+   30
+  ],
+  [
+   "RE-004-i3908-b6-user-totals",
+   30
+  ],
+  [
+   "RE-009-i3923-abci-field-serializers-wave1",
+   29
+  ],
+  [
+   "RE-001-node115-foundation-seqmap-json-visitors",
    29
   ],
   [
@@ -345,12 +998,48 @@
    29
   ],
   [
-   "RE-001-node115-first-party-serde-thinlto-census",
+   "RE-004-i3908-settled-rows-retain",
+   28
+  ],
+  [
+   "RE-001-i3906-foundation-l1map-entry-wave1",
+   28
+  ],
+  [
+   "RE-009-i3923-abci-checkpoint-context",
+   28
+  ],
+  [
+   "RE-001-i3914-vote-quorums",
+   28
+  ],
+  [
+   "RE-012-i3912-upload-signer-quorum",
+   27
+  ],
+  [
+   "RE-001-node115-first-party-serde-wave2-census",
    27
   ],
   [
    "RE-007-node115-vaults-identity-batch-8",
    27
+  ],
+  [
+   "RE-007-node115-dex-registry-identity-batch-9",
+   27
+  ],
+  [
+   "RE-012-node115-listen-bind",
+   27
+  ],
+  [
+   "RE-004-i3908-b8-conversions-and-errors",
+   27
+  ],
+  [
+   "RE-002-node115-harness-rematch-06",
+   26
   ],
   [
    "RE-008-staking-byte-sequences",
@@ -365,7 +1054,23 @@
    25
   ],
   [
+   "RE-001-i3906-foundation-dec24-wave24",
+   24
+  ],
+  [
+   "RE-002-node115-elf-timer-link",
+   24
+  ],
+  [
    "RE-002-node115-deps-wave-deployments",
+   24
+  ],
+  [
+   "RE-002-i3929-elf-price-readers",
+   24
+  ],
+  [
+   "RE-004-i3908-p02g-order-core-pretty",
    24
   ],
   [
@@ -373,15 +1078,47 @@
    24
   ],
   [
-   "RE-001-node115-first-party-serialize-wave4-census",
+   "RE-010-node115-begin-block-identity",
    24
   ],
   [
-   "RE-001-node115-first-party-serde-wave3-census",
+   "RE-001-i3906-foundation-core-logic-wave2",
+   23
+  ],
+  [
+   "RE-001-node115-p06-l1map-readers",
+   23
+  ],
+  [
+   "RE-001-node115-residual-time-votes",
+   23
+  ],
+  [
+   "RE-004-i3908-b3-balance-and-spend-values",
+   23
+  ],
+  [
+   "RE-004-node115-median-stream-tracker-json",
+   23
+  ],
+  [
+   "RE-004-node115-spot-amount-linked",
    22
   ],
   [
-   "RE-001-node115-first-party-serialize-wave5-census",
+   "RE-004-i3908-assets-priv-qty-serde-errors",
+   22
+  ],
+  [
+   "RE-004-i3908-b12-event-log-amount-and-collect",
+   22
+  ],
+  [
+   "RE-009-i3923-abci-struct-serializers-wave4",
+   22
+  ],
+  [
+   "RE-001-foundation-map-json",
    22
   ],
   [
@@ -389,11 +1126,39 @@
    22
   ],
   [
-   "RE-008-alt-global-votes",
+   "RE-010-node115-l1-shared-hash-byte-matches",
+   22
+  ],
+  [
+   "RE-010-node115-l1-shared-abi-decode",
+   22
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave9",
    21
   ],
   [
-   "RE-001-node115-foundation-json-harness-neighbours",
+   "RE-006-i3911-transport-dec24-lock-id-constructor",
+   21
+  ],
+  [
+   "RE-001-node115-foundation-map-drop-visit-seq",
+   21
+  ],
+  [
+   "RE-002-i3914-due-users-join",
+   21
+  ],
+  [
+   "RE-005-i3912-l1map-rmp-visitors",
+   21
+  ],
+  [
+   "RE-001-node115-foundation-registration",
+   20
+  ],
+  [
+   "RE-002-node115-harness-rematch-features",
    20
   ],
   [
@@ -401,7 +1166,23 @@
    20
   ],
   [
+   "RE-001-foundation-key-json",
+   20
+  ],
+  [
+   "RE-009-i3923-abci-large-structs-wave5",
+   20
+  ],
+  [
    "RE-001-node115-first-party-serialize-census",
+   20
+  ],
+  [
+   "RE-001-node115-alt-dec24-seqmap-visitors",
+   20
+  ],
+  [
+   "RE-001-node115-hyperliquidity-seed-38bc000",
    20
   ],
   [
@@ -409,7 +1190,23 @@
    20
   ],
   [
+   "RE-001-node115-trailing-retracement-debug",
+   20
+  ],
+  [
+   "RE-001-foundation-value-json",
+   19
+  ],
+  [
    "RE-008-staking-vote-stakes-json",
+   19
+  ],
+  [
+   "RE-004-i3908-b5-prices-at-precision",
+   19
+  ],
+  [
+   "RE-007-i3920-p05-second-rematch",
    19
   ],
   [
@@ -417,7 +1214,19 @@
    19
   ],
   [
+   "RE-008-alt-exchange-book-rmp",
+   18
+  ],
+  [
    "RE-011-i3917-bridge-withdrawal-json",
+   18
+  ],
+  [
+   "RE-004-register-asset-content-115",
+   18
+  ],
+  [
+   "RE-009-i3923-abci-aqav2-token",
    18
   ],
   [
@@ -429,7 +1238,35 @@
    18
   ],
   [
-   "RE-009-i3923-abci-field-serializers-wave1",
+   "RE-001-node115-l1map-payload-inserts",
+   18
+  ],
+  [
+   "RE-001-node115-foundation-registration-retry",
+   17
+  ],
+  [
+   "RE-001-node115-foundation-build-mode",
+   17
+  ],
+  [
+   "RE-001-node115-foundation-stream-rows",
+   17
+  ],
+  [
+   "RE-004-node115-wave20-fp-l1-census",
+   17
+  ],
+  [
+   "RE-004-i3908-b11-spendable-freeze-and-collect",
+   17
+  ],
+  [
+   "RE-004-i3908-b9-price-band-and-average",
+   17
+  ],
+  [
+   "RE-009-i3923-abci-rmp-serde-wave12",
    17
   ],
   [
@@ -437,11 +1274,63 @@
    17
   ],
   [
+   "RE-002-node115-struct-readers-value-unit",
+   17
+  ],
+  [
+   "RE-009-node115-file-utils",
+   16
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave8",
+   16
+  ],
+  [
+   "RE-001-i3906-foundation-address-set-and-build-mode-debug",
+   16
+  ],
+  [
    "RE-001-node115-l1-tracker-bytes",
    16
   ],
   [
-   "RE-005-node115-serialization-keyed-map-visitors",
+   "RE-001-node115-state-map-27d0310",
+   16
+  ],
+  [
+   "RE-001-node115-foundation-dupkey-visitors-p05",
+   16
+  ],
+  [
+   "RE-001-node115-first-party-wave9-consolidation",
+   16
+  ],
+  [
+   "RE-001-node115-foundation-bucket-run",
+   16
+  ],
+  [
+   "RE-001-node115-alt-l1map-rows",
+   16
+  ],
+  [
+   "RE-001-node115-foundation-l1map-insert-wave4",
+   16
+  ],
+  [
+   "RE-001-node115-foundation-l1map-insert-calls",
+   16
+  ],
+  [
+   "RE-001-node115-residual-map-debug",
+   16
+  ],
+  [
+   "RE-001-node115-l1map-account-default-entry",
+   16
+  ],
+  [
+   "RE-008-node115-json-size-readers",
    16
   ],
   [
@@ -453,11 +1342,15 @@
    16
   ],
   [
-   "RE-001-node115-first-party-wave5-consolidation",
-   16
+   "RE-001-i3906-foundation-core-logic-wave1",
+   15
   ],
   [
-   "RE-001-node115-foundation-map-drop-visit-seq",
+   "RE-001-node115-bytes-visit-seq-perpmeta",
+   15
+  ],
+  [
+   "RE-001-node115-foundation-aqav2-visit-seq",
    15
   ],
   [
@@ -465,19 +1358,131 @@
    15
   ],
   [
+   "RE-012-i3911-admission-address-reports",
+   15
+  ],
+  [
+   "RE-002-node115-harness-rematch-02",
+   15
+  ],
+  [
+   "RE-001-node115-foundation-dupkey-hint-order",
+   15
+  ],
+  [
+   "RE-002-node115-part-vendored-crates-14-state-encoders",
+   15
+  ],
+  [
+   "RE-004-i3908-b15-token-credit-events",
+   15
+  ],
+  [
+   "RE-004-node115-frozen-user-transfer",
+   15
+  ],
+  [
    "RE-008-i3928-staking-validator-borrowed-115",
    15
   ],
   [
-   "RE-009-i3923-abci-rmp-serde-wave12",
+   "RE-004-i3908-perp-quantity-fmt",
    15
+  ],
+  [
+   "RE-010-i3919-exchange-context-serialize",
+   15
+  ],
+  [
+   "RE-004-route-amounts-115",
+   15
+  ],
+  [
+   "RE-001-node115-l1-settled-fields",
+   15
+  ],
+  [
+   "RE-012-node115-file-mod-time-tracker",
+   15
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave11",
+   14
+  ],
+  [
+   "RE-001-node115-lock-name",
+   14
+  ],
+  [
+   "RE-001-node115-precompile-map-27fb8e0",
+   14
+  ],
+  [
+   "RE-010-node115-agent-serialize-borrowed-identity",
+   14
+  ],
+  [
+   "RE-009-i3923-abci-relocations-wave2-115",
+   14
+  ],
+  [
+   "RE-004-node115-perp-twap-trigger",
+   14
+  ],
+  [
+   "RE-004-i3908-b10-cap-count-scan-and-amount",
+   14
+  ],
+  [
+   "RE-001-foundation-insert-2dc2a60",
+   14
+  ],
+  [
+   "RE-004-spot-recipient-115",
+   14
   ],
   [
    "RE-002-i11389-p18-staking-link",
    14
   ],
   [
-   "RE-004-i3908-p02g-order-core-pretty",
+   "RE-001-node115-foundation-rpc-store-lock",
+   14
+  ],
+  [
+   "RE-001-node115-foundation-lock-sender-scope",
+   14
+  ],
+  [
+   "RE-012-node115-profiled-reads-01",
+   14
+  ],
+  [
+   "RE-004-i3908-p02n-history-window",
+   14
+  ],
+  [
+   "RE-001-i3917-bridge-arbitrum-contract-registry",
+   13
+  ],
+  [
+   "RE-001-node115-foundation-disk",
+   13
+  ],
+  [
+   "RE-001-node115-unit-sweep",
+   13
+  ],
+  [
+   "RE-004-i3908-b4-order-and-position-values",
+   13
+  ],
+  [
+   "RE-004-node115-book-ratio-size",
+   13
+  ],
+  [
+   "RE-001-main-agent-json-3be9170",
    13
   ],
   [
@@ -489,7 +1494,59 @@
    13
   ],
   [
-   "RE-001-node115-first-party-serde-wave2-census",
+   "RE-004-position-ratio-115",
+   13
+  ],
+  [
+   "RE-004-i3908-qtys-finite-clamp-scale",
+   13
+  ],
+  [
+   "RE-004-node115-token-info-seq-third",
+   13
+  ],
+  [
+   "RE-002-i3929-p01-crit-msg-encoders",
+   12
+  ],
+  [
+   "RE-001-node115-foundation-curl",
+   12
+  ],
+  [
+   "RE-009-node115-checkpoint-retries",
+   12
+  ],
+  [
+   "RE-004-node115-qty-aggregate-ratio",
+   12
+  ],
+  [
+   "RE-004-node115-spot-minimum",
+   12
+  ],
+  [
+   "RE-010-node115-exchange-state-serializers",
+   12
+  ],
+  [
+   "RE-001-node115-foundation-rmp-hint-staking",
+   12
+  ],
+  [
+   "RE-001-node115-foundation-small-map-json-wave3",
+   12
+  ],
+  [
+   "RE-001-node115-token-info-writers-dual",
+   12
+  ],
+  [
+   "RE-004-i3908-assets-token-info-serializers-wave1",
+   12
+  ],
+  [
+   "RE-004-bole-summary-115",
    12
   ],
   [
@@ -501,8 +1558,92 @@
    12
   ],
   [
+   "RE-001-node115-l1map-ref-debug-entries",
+   12
+  ],
+  [
+   "RE-001-foundation-state-maps-2d7ac80",
+   12
+  ],
+  [
+   "RE-001-foundation-insert-2dc17f0",
+   12
+  ],
+  [
+   "RE-001-node115-foundation-l1map-insert-inlined",
+   12
+  ],
+  [
    "RE-002-node115-vendored-p16-epoch-values",
    12
+  ],
+  [
+   "RE-004-i3908-b18-leg-market-and-totals",
+   12
+  ],
+  [
+   "RE-007-i3920-deploy-check",
+   12
+  ],
+  [
+   "RE-001-map-void-3c98000",
+   12
+  ],
+  [
+   "RE-001-node115-l1map-owned-row-inserts",
+   12
+  ],
+  [
+   "RE-002-node115-vendored-p16-json-readers",
+   12
+  ],
+  [
+   "RE-004-pair-available-115",
+   12
+  ],
+  [
+   "RE-005-i3912-branch-port",
+   12
+  ],
+  [
+   "RE-001-node115-l1shared-high-rates",
+   12
+  ],
+  [
+   "RE-010-i3914-block-start-tip-5483f50",
+   12
+  ],
+  [
+   "RE-004-node115-address-ntl-totals",
+   12
+  ],
+  [
+   "RE-001-node115-foundation-start-grace",
+   11
+  ],
+  [
+   "RE-015-node115-binary-path",
+   11
+  ],
+  [
+   "RE-002-i3929-harness-same-extent-census",
+   11
+  ],
+  [
+   "RE-009-i3923-abci-l1map-serializers-wave2",
+   11
+  ],
+  [
+   "RE-001-foundation-shell-wait-2c7fa40",
+   11
+  ],
+  [
+   "RE-004-i3908-lending-sides-shown",
+   11
+  ],
+  [
+   "RE-001-map-pair-cleanup-37b5d20",
+   11
   ],
   [
    "RE-008-node115-staking-identity-batch-15",
@@ -513,11 +1654,47 @@
    11
   ],
   [
+   "RE-001-node115-l1shared-high-tag3",
+   11
+  ],
+  [
    "RE-001-i3929-user-state-reader",
    11
   ],
   [
-   "RE-002-node115-state-sequence-writers",
+   "RE-008-node115-abci-context-rmp",
+   11
+  ],
+  [
+   "RE-002-node115-contract-address-overlay-reader",
+   10
+  ],
+  [
+   "RE-001-node115-foundation-record-writer",
+   10
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave13",
+   10
+  ],
+  [
+   "RE-001-node115-foundation-handoff",
+   10
+  ],
+  [
+   "RE-001-node115-foundation-worker",
+   10
+  ],
+  [
+   "RE-004-node115-perp-amount-linked",
+   10
+  ],
+  [
+   "RE-001-node115-foundation-map-removal",
+   10
+  ],
+  [
+   "RE-008-node115-newtype-deserialize-forwarders",
    10
   ],
   [
@@ -525,8 +1702,92 @@
    10
   ],
   [
+   "RE-004-i3908-b17-balance-row-and-token-extras",
+   10
+  ],
+  [
+   "RE-001-foundation-shell-poll-2b1d460",
+   10
+  ],
+  [
+   "RE-001-foundation-marker-poll-2b27960",
+   10
+  ],
+  [
+   "RE-001-foundation-discard-2b2b3f0",
+   10
+  ],
+  [
+   "RE-004-i3908-spot-fee-quote",
+   10
+  ],
+  [
    "RE-008-i3928-stake-writers-115",
    10
+  ],
+  [
+   "RE-001-node115-foundation-tracker-reload-ring",
+   10
+  ],
+  [
+   "RE-004-i3908-spot-slipped-price",
+   10
+  ],
+  [
+   "RE-001-node115-foundation-map-layouts",
+   10
+  ],
+  [
+   "RE-015-node115-par-filter-map-warning",
+   10
+  ],
+  [
+   "RE-004-node115-ntl-available-balance",
+   10
+  ],
+  [
+   "RE-004-interest-limit-115",
+   10
+  ],
+  [
+   "RE-001-node115-l1-history-asset",
+   10
+  ],
+  [
+   "RE-004-spot-scale-115",
+   10
+  ],
+  [
+   "RE-004-token-deduction-115",
+   10
+  ],
+  [
+   "RE-004-i3908-p02v-assets-near-miss-extents",
+   10
+  ],
+  [
+   "RE-001-node115-foundation-hardfork-read",
+   10
+  ],
+  [
+   "RE-001-node115-alt-dec24-bounded-map",
+   10
+  ],
+  [
+   "RE-001-node115-nested-user-map-readers",
+   10
+  ],
+  [
+   "RE-009-i3910-storage-relocations-wave4",
+   9
+  ],
+  [
+   "RE-002-i3929-p01-lock-site-name",
+   9
+  ],
+  [
+   "RE-001-node115-foundation-signature-visit-seq",
+   9
   ],
   [
    "RE-002-i3929-harness-same-extent-wave3",
@@ -537,7 +1798,19 @@
    9
   ],
   [
+   "RE-001-foundation-option-string",
+   9
+  ],
+  [
    "RE-001-i3925-p01-relationship-pretty-json",
+   9
+  ],
+  [
+   "RE-008-node115-vote-tracker-rmp-serialize",
+   9
+  ],
+  [
+   "RE-001-node115-residual-tracker-splits",
    9
   ],
   [
@@ -549,11 +1822,47 @@
    9
   ],
   [
+   "RE-011-i3917-bridge-signature-trackers",
+   9
+  ],
+  [
+   "RE-004-i3908-b2-asset-lookups",
+   9
+  ],
+  [
+   "RE-004-i3908-spot-meta-px-check",
+   9
+  ],
+  [
    "RE-008-node115-staking-identity-batch-13",
    9
   ],
   [
+   "RE-015-node115-limited-display-primitives",
+   9
+  ],
+  [
+   "RE-004-node115-spot-quote-lookup",
+   9
+  ],
+  [
    "RE-008-node115-staking-identity-batch-11",
+   9
+  ],
+  [
+   "RE-004-account-credits-115",
+   9
+  ],
+  [
+   "RE-010-node115-chain-ext-address-sets",
+   9
+  ],
+  [
+   "RE-001-node115-foundation-p07-dupkey-abstraction-counters",
+   9
+  ],
+  [
+   "RE-001-node115-foundation-p07-dupkey-rmp-hip3",
    9
   ],
   [
@@ -565,11 +1874,87 @@
    9
   ],
   [
+   "RE-001-node115-l1map-formatted-entries",
+   9
+  ],
+  [
+   "RE-008-node115-c3926-expiry-entry",
+   9
+  ],
+  [
+   "RE-012-node115-profiled-peers-snapshot",
+   9
+  ],
+  [
+   "RE-012-node115-node-checkpoint-worker",
+   8
+  ],
+  [
+   "RE-002-i3929-p01-crit-msg-ignore-check",
+   8
+  ],
+  [
+   "RE-009-node115-abci-line-count-watch",
+   8
+  ],
+  [
+   "RE-015-node115-name-gated-cleanup-gate",
+   8
+  ],
+  [
+   "RE-004-node115-token-amount-collects",
+   8
+  ],
+  [
+   "RE-001-node115-foundation-book-user-rows",
+   8
+  ],
+  [
+   "RE-001-foundation-perp-untriggered-object",
+   8
+  ],
+  [
    "RE-010-i3912-direct-action-decoders-wave2",
    8
   ],
   [
+   "RE-010-node115-l1-shared-quorum-and-get-twins",
+   8
+  ],
+  [
+   "RE-001-node115-first-party-debug-wave2-census",
+   8
+  ],
+  [
+   "RE-004-fees-user-collection",
+   8
+  ],
+  [
+   "RE-001-node115-l1-ust-row",
+   8
+  ],
+  [
+   "RE-004-i3908-b13-asset-display-names",
+   8
+  ],
+  [
    "RE-008-node115-staking-record-writers",
+   8
+  ],
+  [
+   "RE-001-node115-foundation-tracker-load-paths",
+   8
+  ],
+  [
+   "RE-004-node115-spot-trigger-removal",
+   8
+  ],
+  [
+   "RE-001-foundation-insert-2dc7250",
+   8
+  ],
+  [
+   "RE-001-node115-l1map-debug-entries",
    8
   ],
   [
@@ -581,7 +1966,11 @@
    8
   ],
   [
-   "RE-008-alt-spot-evm-outcome",
+   "RE-010-node115-ladder-identity",
+   8
+  ],
+  [
+   "RE-004-i3908-user-spot-total",
    8
   ],
   [
@@ -597,15 +1986,119 @@
    8
   ],
   [
+   "RE-001-node115-l1map-level-defaults",
+   8
+  ],
+  [
    "RE-005-i3912-node-ip-owned",
    8
+  ],
+  [
+   "RE-001-node115-median-rate-bucket-run",
+   8
+  ],
+  [
+   "RE-004-i3908-p02p-perp-price-candidate",
+   8
+  ],
+  [
+   "RE-004-i3908-p02a-small-readers",
+   8
+  ],
+  [
+   "RE-001-node115-pretty-leg-maps",
+   8
+  ],
+  [
+   "RE-004-fees-user-insertion",
+   8
+  ],
+  [
+   "RE-001-node115-foundation-l1map-exchange",
+   8
+  ],
+  [
+   "RE-001-node115-foundation-vector-insert",
+   8
+  ],
+  [
+   "RE-009-node115-foundation-state-writer-inline-values",
+   8
+  ],
+  [
+   "RE-001-node115-spot-info-dual",
+   8
+  ],
+  [
+   "RE-001-node115-foundation-file-age",
+   7
+  ],
+  [
+   "RE-001-node115-foundation-daily-liner",
+   7
+  ],
+  [
+   "RE-015-node115-base-aws-profile",
+   7
+  ],
+  [
+   "RE-001-node115-calendar-hour-identity",
+   7
+  ],
+  [
+   "RE-002-node115-elf-rmp-message-readers",
+   7
+  ],
+  [
+   "RE-001-node115-harness-units",
+   7
+  ],
+  [
+   "RE-001-node115-vault-map-27db300",
+   7
+  ],
+  [
+   "RE-004-node115-direct-spot-flows",
+   7
+  ],
+  [
+   "RE-001-foundation-rmp-maps-37293f0",
+   7
+  ],
+  [
+   "RE-001-node115-foundation-rmp-row-cleanup",
+   7
+  ],
+  [
+   "RE-004-node115-spot-lot-remainder",
+   7
+  ],
+  [
+   "RE-005-i3912-indexmap-clones",
+   7
+  ],
+  [
+   "RE-004-genesis-existing-115",
+   7
   ],
   [
    "RE-008-node115-staking-jailing-identity",
    7
   ],
   [
+   "RE-007-node115-margin-resolver",
+   7
+  ],
+  [
+   "RE-004-first-spot-115",
+   7
+  ],
+  [
    "RE-008-node115-staking-address-set-writers",
+   7
+  ],
+  [
+   "RE-004-node115-wire-qty-decimal-string",
    7
   ],
   [
@@ -625,7 +2118,55 @@
    7
   ],
   [
+   "RE-009-node115-abci-high-state-maps",
+   7
+  ],
+  [
+   "RE-002-node115-harness-rematch-07",
+   7
+  ],
+  [
+   "RE-001-node115-foundation-spawn-wrapper",
+   7
+  ],
+  [
+   "RE-001-node115-foundation-spawn-wrapper-w2",
+   7
+  ],
+  [
+   "RE-002-i3929-p01-crit-msg-rmp-encoders",
+   6
+  ],
+  [
+   "RE-011-i3917-address-text",
+   6
+  ],
+  [
+   "RE-001-node115-foundation-publisher-role-path",
+   6
+  ],
+  [
+   "RE-001-node115-foundation-pool",
+   6
+  ],
+  [
+   "RE-001-node115-foundation-scheduled",
+   6
+  ],
+  [
    "RE-008-staking-epoch-bytes",
+   6
+  ],
+  [
+   "RE-004-node115-pdi-collectors",
+   6
+  ],
+  [
+   "RE-010-i3912-direct-action-decoders",
+   6
+  ],
+  [
+   "RE-004-node115-priv-qty-visitors",
    6
   ],
   [
@@ -637,7 +2178,15 @@
    6
   ],
   [
+   "RE-012-i3911-gossip-flag-writers",
+   6
+  ],
+  [
    "RE-008-staking-node-ip",
+   6
+  ],
+  [
+   "RE-009-node115-abci-multisig-signers-json",
    6
   ],
   [
@@ -645,7 +2194,19 @@
    6
   ],
   [
+   "RE-004-i3908-b-notional",
+   6
+  ],
+  [
    "RE-009-node115-abci-atomic-ptc-rmp-serialize",
+   6
+  ],
+  [
+   "RE-001-foundation-kind-json",
+   6
+  ],
+  [
+   "RE-001-foundation-twap-trackers",
    6
   ],
   [
@@ -653,11 +2214,39 @@
    6
   ],
   [
+   "RE-010-node115-l1-shared-nonce-set-byte-matches",
+   6
+  ],
+  [
+   "RE-001-node115-residual-spot-json",
+   6
+  ],
+  [
+   "RE-004-i3908-b16-token-flag-maps",
+   6
+  ],
+  [
    "RE-007-node115-dex-registry-vault-lookup",
    6
   ],
   [
-   "RE-009-i3923-abci-l1map-serializers-wave2",
+   "RE-001-foundation-empty-2de2820",
+   6
+  ],
+  [
+   "RE-001-foundation-insert-2dc83f0",
+   6
+  ],
+  [
+   "RE-009-node115-abci-history-split-off",
+   6
+  ],
+  [
+   "RE-001-node115-foundation-split-off-u256",
+   6
+  ],
+  [
+   "RE-007-i3916-clearinghouse-pretty",
    6
   ],
   [
@@ -681,7 +2270,39 @@
    6
   ],
   [
+   "RE-007-risk-margin-115",
+   6
+  ],
+  [
+   "RE-001-node115-residual-pretty-pairs",
+   6
+  ],
+  [
+   "RE-004-token-annotation-115",
+   6
+  ],
+  [
+   "RE-001-node115-l1map-handoff-inserts",
+   6
+  ],
+  [
+   "RE-010-dex-key-decay",
+   6
+  ],
+  [
    "RE-008-node115-staking-identity-batch-7",
+   6
+  ],
+  [
+   "RE-010-node115-nonce-admit-wrapper-identity",
+   6
+  ],
+  [
+   "RE-001-node115-reset-recent-ois-run",
+   6
+  ],
+  [
+   "RE-004-gas-restart-115",
    6
   ],
   [
@@ -689,7 +2310,31 @@
    6
   ],
   [
-   "RE-009-node115-abci-high-state-maps",
+   "RE-001-node115-l1map-keyed-inserts",
+   6
+  ],
+  [
+   "RE-001-i3914-tracker-pending-count-4e40990",
+   6
+  ],
+  [
+   "RE-005-i3912-seqmap-userstate-readers",
+   6
+  ],
+  [
+   "RE-001-i3914-global-vote-add-5378220",
+   6
+  ],
+  [
+   "RE-001-i3914-hash-signature-add-537b870",
+   6
+  ],
+  [
+   "RE-001-node115-l1map-rmp-visitors-vote-actions",
+   6
+  ],
+  [
+   "RE-001-bole-reserve-update-5a0b300",
    6
   ],
   [
@@ -697,7 +2342,79 @@
    6
   ],
   [
+   "RE-001-node115-foundation-bucket-timestamp",
+   5
+  ],
+  [
+   "RE-009-node115-db-hub-ownership",
+   5
+  ],
+  [
+   "RE-009-node115-checkpoint-home-selection",
+   5
+  ],
+  [
+   "RE-009-i3910-storage-dec24-file-line-count",
+   5
+  ],
+  [
+   "RE-025-i3924-yyyymmdd-date",
+   5
+  ],
+  [
+   "RE-001-i3906-dec25-log-state-cguard",
+   5
+  ],
+  [
+   "RE-015-node115-constants-lazy-selectors",
+   5
+  ],
+  [
+   "RE-001-node115-foundation-elapsed-seconds",
+   5
+  ],
+  [
+   "RE-009-node115-url-origin",
+   5
+  ],
+  [
+   "RE-001-node115-foundation-log-handle",
+   5
+  ],
+  [
+   "RE-001-node115-foundation-cadence",
+   5
+  ],
+  [
+   "RE-001-foundation-spot-range",
+   5
+  ],
+  [
+   "RE-001-foundation-user-sets",
+   5
+  ],
+  [
+   "RE-001-node115-round-twap-vote-27ca2b0",
+   5
+  ],
+  [
+   "RE-004-node115-tick-divisors",
+   5
+  ],
+  [
+   "RE-007-node115-dex-registry-identity-batch-10",
+   5
+  ],
+  [
    "RE-001-i3928-core-logic-wave1",
+   5
+  ],
+  [
+   "RE-001-foundation-ticker-2cf08b0",
+   5
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave25",
    5
   ],
   [
@@ -709,11 +2426,39 @@
    5
   ],
   [
+   "RE-004-i3908-spot-product-units",
+   5
+  ],
+  [
+   "RE-001-map-evm-state-378eb40",
+   5
+  ],
+  [
+   "RE-001-node115-l1-market-band",
+   5
+  ],
+  [
+   "RE-010-node115-agent-erase-identity",
+   5
+  ],
+  [
+   "RE-010-node115-admission-spot-classes",
+   5
+  ],
+  [
    "RE-008-staking-restore-3c374e0",
    5
   ],
   [
-   "RE-002-node115-vendored-p16-json-readers",
+   "RE-007-node115-dex-registry-identity-batch-11",
+   5
+  ],
+  [
+   "RE-004-spot-price-115",
+   5
+  ],
+  [
+   "RE-004-aggregate-update-115",
    5
   ],
   [
@@ -721,11 +2466,115 @@
    5
   ],
   [
+   "RE-004-outcome-token-guard-115",
+   5
+  ],
+  [
+   "RE-002-i3929-rust-core-p07-drops",
+   5
+  ],
+  [
+   "RE-012-node115-admission-diagnostics",
+   5
+  ],
+  [
    "RE-008-staking-cstaking-bin-48099b0",
    5
   ],
   [
+   "RE-007-i3916-account-state-reports",
+   5
+  ],
+  [
+   "RE-004-size-crossing-115",
+   5
+  ],
+  [
+   "RE-009-node115-foundation-k-json-p01",
+   5
+  ],
+  [
+   "RE-015-node115-file-tracker-load-config",
+   5
+  ],
+  [
+   "RE-004-i3908-b-ticks",
+   5
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave7",
+   4
+  ],
+  [
+   "RE-009-node115-checkpoint-publication",
+   4
+  ],
+  [
+   "RE-001-i3929-crit-ignores",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-listing",
+   4
+  ],
+  [
+   "RE-015-node115-replica-bucket-lookup",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-api-url",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-lazy-scope",
+   4
+  ],
+  [
+   "RE-001-node115-held-identity",
+   4
+  ],
+  [
+   "RE-001-node115-held-lifecycle",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-production-periodic",
+   4
+  ],
+  [
+   "RE-002-node115-elf-rmp-struct-readers",
+   4
+  ],
+  [
+   "RE-006-node115-side-size-walks",
+   4
+  ],
+  [
    "RE-002-i3929-harness-same-extent-wave2",
+   4
+  ],
+  [
+   "RE-004-i3908-token-row-entry",
+   4
+  ],
+  [
+   "RE-001-node115-l1map-lazy-constructors",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-l1map-entry-wave2",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-lock-release",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-lock-acquire",
+   4
+  ],
+  [
+   "RE-008-node115-l1map-range-k20-v56-next",
    4
   ],
   [
@@ -733,7 +2582,51 @@
    4
   ],
   [
-   "RE-009-i3923-abci-large-structs-wave5",
+   "RE-001-foundation-delayed-actions-object",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-json-date-wei",
+   4
+  ],
+  [
+   "RE-001-foundation-vote-integer-json",
+   4
+  ],
+  [
+   "RE-001-node115-perp-levels-27dd7b0",
+   4
+  ],
+  [
+   "RE-001-foundation-map-seq-281aa80",
+   4
+  ],
+  [
+   "RE-004-i3908-assets-rmp-serializers-wave4",
+   4
+  ],
+  [
+   "RE-001-node115-residual-spot-infos",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-dupkey-visitors-p02",
+   4
+  ],
+  [
+   "RE-002-node115-core-debug-partials",
+   4
+  ],
+  [
+   "RE-001-foundation-insert-2dbe480",
+   4
+  ],
+  [
+   "RE-001-foundation-insert-2dc6610",
+   4
+  ],
+  [
+   "RE-001-foundation-insert-2dc8e90",
    4
   ],
   [
@@ -749,7 +2642,11 @@
    4
   ],
   [
-   "RE-007-i3916-clearinghouse-pretty",
+   "RE-001-node115-p06-vote-split",
+   4
+  ],
+  [
+   "RE-011-i3917-bridge-tracker-start",
    4
   ],
   [
@@ -757,7 +2654,35 @@
    4
   ],
   [
+   "RE-001-foundation-deployer-sets-3728550",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-json-user-quantities",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-json-integer-votes",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-unvalidated-integer-rows",
+   4
+  ],
+  [
+   "RE-001-map-action-set-3799ac0",
+   4
+  ],
+  [
+   "RE-010-node115-tick-size-identity",
+   4
+  ],
+  [
    "RE-008-i3928-epoch-local",
+   4
+  ],
+  [
+   "RE-004-i3908-b19-wire-asset-and-scaled-product",
    4
   ],
   [
@@ -765,11 +2690,75 @@
    4
   ],
   [
+   "RE-004-quote-install-115",
+   4
+  ],
+  [
+   "RE-004-i3908-b14-token-users-and-pairs",
+   4
+  ],
+  [
+   "RE-001-node115-l1map-identifier-inserts",
+   4
+  ],
+  [
+   "RE-001-node115-l1map-insert-cleanup",
+   4
+  ],
+  [
+   "RE-001-i3906-a-vector-insert",
+   4
+  ],
+  [
+   "RE-004-node115-perp-notional-cap",
+   4
+  ],
+  [
    "RE-008-alt-serializer-abi",
    4
   ],
   [
-   "RE-001-node115-unit-sweep",
+   "RE-010-node115-claim-settlement",
+   4
+  ],
+  [
+   "RE-010-node115-l1-shared-wrappers-identity",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-p07-dupkey-rmp-nonceset",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-p07-json-state-readers",
+   4
+  ],
+  [
+   "RE-001-node115-l1map-priority-insert",
+   4
+  ],
+  [
+   "RE-009-node115-abci-outcome-map-conversions",
+   4
+  ],
+  [
+   "RE-001-node115-foundation-subscriber-insert",
+   4
+  ],
+  [
+   "RE-012-node115-client-cache-map",
+   4
+  ],
+  [
+   "RE-005-node115-seqmap-oid-visitors",
+   4
+  ],
+  [
+   "RE-005-i3912-fx-keyed-map-visitors",
+   4
+  ],
+  [
+   "RE-004-i3908-p02i-perp-scale",
    4
   ],
   [
@@ -781,11 +2770,95 @@
    4
   ],
   [
+   "RE-001-node115-foundation-io-diagnostics",
+   3
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-7",
+   3
+  ],
+  [
+   "RE-001-round-14cf1d0",
+   3
+  ],
+  [
+   "RE-015-node115-tilde-expander",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-message-init",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-production",
+   3
+  ],
+  [
+   "RE-012-node115-startup-output-1536720",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-panic-message",
+   3
+  ],
+  [
+   "RE-012-node115-timed-attempt-placement",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-wallet-result",
+   3
+  ],
+  [
+   "RE-009-node115-http-client-new",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-supervision",
+   3
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave22",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-user-state-visit-seq",
+   3
+  ],
+  [
    "RE-011-alt-wire-fields",
    3
   ],
   [
+   "RE-004-node115-spot-iterator-compiled",
+   3
+  ],
+  [
+   "RE-004-node115-spot-slot-collection",
+   3
+  ],
+  [
    "RE-001-node115-first-party-wave6-consolidation",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-map-timestamps",
+   3
+  ],
+  [
+   "RE-001-node115-p11-newtype-rmp-shims",
+   3
+  ],
+  [
+   "RE-001-i3906-time-key-json",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-sleep-retry-ipv4",
+   3
+  ],
+  [
+   "RE-002-node115-harness-rematch-map-writers",
    3
   ],
   [
@@ -797,6 +2870,18 @@
    3
   ],
   [
+   "RE-001-foundation-oracle-scalar",
+   3
+  ],
+  [
+   "RE-001-foundation-vote-map",
+   3
+  ],
+  [
+   "RE-001-foundation-optional-text-281be30",
+   3
+  ],
+  [
    "RE-010-i3912-direct-action-serializers",
    3
   ],
@@ -805,7 +2890,7 @@
    3
   ],
   [
-   "RE-001-node115-foundation-file-age",
+   "RE-007-node115-dex-registry-identity-batch-5",
    3
   ],
   [
@@ -817,11 +2902,67 @@
    3
   ],
   [
+   "RE-004-i3908-account-creation-fee",
+   3
+  ],
+  [
    "RE-008-i3928-staking-user-state-115",
    3
   ],
   [
-   "RE-009-i3923-abci-relocations-wave2-115",
+   "RE-001-node115-l1map-json-readers",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-map-float",
+   3
+  ],
+  [
+   "RE-009-node115-abci-history-split-search",
+   3
+  ],
+  [
+   "RE-004-node115-token-enumerate-collect",
+   3
+  ],
+  [
+   "RE-006-node115-twap-state-reader-196e3a0",
+   3
+  ],
+  [
+   "RE-011-i3917-bridge-withdrawal-final-votes",
+   3
+  ],
+  [
+   "RE-001-i3914-deposit-vote-add-368d380",
+   3
+  ],
+  [
+   "RE-010-node115-signature-tracker-pair-add",
+   3
+  ],
+  [
+   "RE-010-node115-signature-tracker-add",
+   3
+  ],
+  [
+   "RE-001-foundation-epoch-vault-3725250",
+   3
+  ],
+  [
+   "RE-001-foundation-coin-decimal-3726020",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-json-signer-proposal",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-margin-table-rows",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-rmp-user-sets",
    3
   ],
   [
@@ -829,11 +2970,51 @@
    3
   ],
   [
+   "RE-010-node115-token-freeze-identity",
+   3
+  ],
+  [
+   "RE-004-paired-response-115",
+   3
+  ],
+  [
    "RE-009-node115-abci-diagnostic-placement",
    3
   ],
   [
+   "RE-004-i3908-set-leverage",
+   3
+  ],
+  [
+   "RE-002-i11389-qty-debug-fmt",
+   3
+  ],
+  [
+   "RE-004-node115-asset-name-index",
+   3
+  ],
+  [
    "RE-008-node115-staking-identity-batch-2",
+   3
+  ],
+  [
+   "RE-001-node115-l1map-sampler",
+   3
+  ],
+  [
+   "RE-001-node115-history-range-4dce320",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-l1map-address-inserts",
+   3
+  ],
+  [
+   "RE-009-node115-i3923-step2-a",
+   3
+  ],
+  [
+   "RE-001-node115-annotation-pretty",
    3
   ],
   [
@@ -849,7 +3030,31 @@
    3
   ],
   [
+   "RE-001-node115-foundation-file-value",
+   3
+  ],
+  [
    "RE-008-alt-exchange-book-multi",
+   3
+  ],
+  [
+   "RE-012-node115-priority-map-5975d60",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-deployer-sets-hinted",
+   3
+  ],
+  [
+   "RE-001-node115-l1map-rmp-visitors-node-ip",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-latency-status",
+   3
+  ],
+  [
+   "RE-008-i3926-user-usd",
    3
   ],
   [
@@ -857,7 +3062,183 @@
    3
   ],
   [
+   "RE-001-node115-foundation-critical-counts",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-accumulator",
+   2
+  ],
+  [
+   "RE-006-i3911-transport-dec24-observer-constructor",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-lock-worker",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-lazy-count",
+   2
+  ],
+  [
+   "RE-001-i3917-foundation-lazy-lock-map-init",
+   2
+  ],
+  [
+   "RE-009-i3910-storage-relocations-raw-equal",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-run-client",
+   2
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave23",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-utc-time",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-settings",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-observer",
+   2
+  ],
+  [
+   "RE-001-i3906-foundation-dec24-wave21",
+   2
+  ],
+  [
+   "RE-011-i3922-evmrpc-config-write",
+   2
+  ],
+  [
    "RE-001-node115-agent-rmp-sequences",
+   2
+  ],
+  [
+   "RE-002-node115-state-sequence-writers-b",
+   2
+  ],
+  [
+   "RE-004-node115-i3908-pair-a",
+   2
+  ],
+  [
+   "RE-004-node115-spot-pair-books",
+   2
+  ],
+  [
+   "RE-004-node115-pair-indices",
+   2
+  ],
+  [
+   "RE-001-foundation-vote-entry",
+   2
+  ],
+  [
+   "RE-001-node115-l1map-entries",
+   2
+  ],
+  [
+   "RE-001-agent-vote-57d5580",
+   2
+  ],
+  [
+   "RE-008-i3926-commit-batch-reports",
+   2
+  ],
+  [
+   "RE-008-i3926-transaction-lists",
+   2
+  ],
+  [
+   "RE-001-foundation-link-json",
+   2
+  ],
+  [
+   "RE-001-foundation-oracle-objects",
+   2
+  ],
+  [
+   "RE-001-foundation-mempool-object",
+   2
+  ],
+  [
+   "RE-001-foundation-margin-rmp",
+   2
+  ],
+  [
+   "RE-001-foundation-book-json",
+   2
+  ],
+  [
+   "RE-001-foundation-delegations-json",
+   2
+  ],
+  [
+   "RE-001-foundation-uta-json",
+   2
+  ],
+  [
+   "RE-001-foundation-annotation-maps",
+   2
+  ],
+  [
+   "RE-001-foundation-perp-level-map",
+   2
+  ],
+  [
+   "RE-001-foundation-spot-token-json",
+   2
+  ],
+  [
+   "RE-001-foundation-cross-proposal-json",
+   2
+  ],
+  [
+   "RE-001-node115-proposal-map-27fdf10",
+   2
+  ],
+  [
+   "RE-001-node115-nonzero-map-27cd1a0",
+   2
+  ],
+  [
+   "RE-001-node115-evm-user-map-27c94d0",
+   2
+  ],
+  [
+   "RE-001-node115-untriggered-map-27ffea0",
+   2
+  ],
+  [
+   "RE-010-node115-main-agent-serialize-identity",
+   2
+  ],
+  [
+   "RE-001-node115-l1shared-low-extra-agent-map",
+   2
+  ],
+  [
+   "RE-001-node115-token-info-pretty-2926800",
+   2
+  ],
+  [
+   "RE-008-node115-deploy-action-content",
+   2
+  ],
+  [
+   "RE-004-node115-wei-two-leg-settle",
+   2
+  ],
+  [
+   "RE-010-node115-wei-pair-closure-sum",
    2
   ],
   [
@@ -865,7 +3246,103 @@
    2
   ],
   [
+   "RE-010-i3919-exchange-perp-meta-clone",
+   2
+  ],
+  [
    "RE-009-i3923-abci-rmp-serde-wave8",
+   2
+  ],
+  [
+   "RE-001-node115-range-2dbd7c0",
+   2
+  ],
+  [
+   "RE-001-foundation-range-2dbda10",
+   2
+  ],
+  [
+   "RE-012-i3921-spot-event-record-2f145c0",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-usd-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-stake-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-validator-reports",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-address-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-spot-level-map",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-delayed-action-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-rmp-bole-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-level-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-block-hashes",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-mempool-rows",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-json-withdrawal-queue",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-rmp-epoch-rows",
+   2
+  ],
+  [
+   "RE-001-map-tagged-ring-37b8f50",
+   2
+  ],
+  [
+   "RE-004-i3908-a-perp-amounts",
+   2
+  ],
+  [
+   "RE-004-node115-book-amount-extend",
+   2
+  ],
+  [
+   "RE-010-node115-l1-shared-hard-link-byte-match",
+   2
+  ],
+  [
+   "RE-001-node115-l1shared-low-nonce-entry",
+   2
+  ],
+  [
+   "RE-001-agent-drop-3be847a",
+   2
+  ],
+  [
+   "RE-001-agent-approve-3be8990",
+   2
+  ],
+  [
+   "RE-004-spot-fee-request-115",
    2
   ],
   [
@@ -873,7 +3350,35 @@
    2
   ],
   [
+   "RE-004-perp-price-record-115",
+   2
+  ],
+  [
+   "RE-010-node115-dispatch-admission",
+   2
+  ],
+  [
+   "RE-001-node115-l1map-byte-put",
+   2
+  ],
+  [
+   "RE-004-spot-route-115",
+   2
+  ],
+  [
+   "RE-009-i3923-abci-large-structs-wave11",
+   2
+  ],
+  [
    "RE-002-node115-deps-wave-alloy-serde",
+   2
+  ],
+  [
+   "RE-009-node115-debug-forwarders",
+   2
+  ],
+  [
+   "RE-004-token-collect-115",
    2
   ],
   [
@@ -881,7 +3386,27 @@
    2
   ],
   [
+   "RE-001-i3906-a-comparison-entry",
+   2
+  ],
+  [
    "RE-008-node115-staking-address-map-writer",
+   2
+  ],
+  [
+   "RE-001-node115-json-unit-enum-reader",
+   2
+  ],
+  [
+   "RE-010-node115-exchange-leg",
+   2
+  ],
+  [
+   "RE-010-node115-m-l1-shared-a",
+   2
+  ],
+  [
+   "RE-007-node115-risk-newtype-de",
    2
   ],
   [
@@ -893,7 +3418,59 @@
    2
   ],
   [
+   "RE-008-node115-decimal-from-f64",
+   2
+  ],
+  [
+   "RE-010-node115-l1-shared-decimal-fallback-byte-match",
+   2
+  ],
+  [
+   "RE-011-i3917-bridge-stake-quorum",
+   2
+  ],
+  [
+   "RE-001-i3914-open-pair-votes-4351a50",
+   2
+  ],
+  [
+   "RE-011-i3917-bridge-open-vote-counts",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-tar-marker",
+   2
+  ],
+  [
    "RE-007-node115-vaults-identity-batch-2",
+   2
+  ],
+  [
+   "RE-001-node115-l1map-vote-order",
+   2
+  ],
+  [
+   "RE-001-node115-l1map-range-k8-v16-next",
+   2
+  ],
+  [
+   "RE-001-node115-p05-state-drops-units",
+   2
+  ],
+  [
+   "RE-005-i3912-seqmap-fee-readers",
+   2
+  ],
+  [
+   "RE-008-i3926-rpc-statistics-writer",
+   2
+  ],
+  [
+   "RE-008-i3926-incoming-stream-writer",
+   2
+  ],
+  [
+   "RE-008-i3926-rpc-timeout-record",
    2
   ],
   [
@@ -901,11 +3478,167 @@
    2
   ],
   [
+   "RE-004-event-route-115",
+   2
+  ],
+  [
    "RE-008-node115-staking-link-enum-pretty",
    2
   ],
   [
+   "RE-001-node115-foundation-cache-path",
+   2
+  ],
+  [
+   "RE-010-i3914-assets-collect-5960e20",
+   2
+  ],
+  [
+   "RE-001-node115-liquidate-map-27cba90",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-level-maps-hinted-5980c10",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-p07-fam-a-bytes-rows",
+   2
+  ],
+  [
+   "RE-001-node115-token-info-pretty",
+   2
+  ],
+  [
+   "RE-001-node115-list-writers",
+   2
+  ],
+  [
+   "RE-004-node115-token-index-collect",
+   2
+  ],
+  [
+   "RE-004-node115-token-pair-filter-collect",
+   2
+  ],
+  [
+   "RE-001-node115-foundation-stream-period",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-remove-dir-if-dir",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-modified-time",
+   1
+  ],
+  [
+   "RE-001-node115-p06-zip-inner",
+   1
+  ],
+  [
+   "RE-001-i3906-dec24-crit-msg-payload",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-critical-operation",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-restart",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-paths",
+   1
+  ],
+  [
+   "RE-012-node115-wallet-key-loader",
+   1
+  ],
+  [
+   "RE-004-node115-signed-side-collect",
+   1
+  ],
+  [
    "RE-009-node115-abci-rmp-pairs",
+   1
+  ],
+  [
+   "RE-001-foundation-margin-json",
+   1
+  ],
+  [
+   "RE-001-foundation-precompile-outer",
+   1
+  ],
+  [
+   "RE-001-foundation-report-json",
+   1
+  ],
+  [
+   "RE-001-foundation-annotation-json",
+   1
+  ],
+  [
+   "RE-001-foundation-vote-json",
+   1
+  ],
+  [
+   "RE-001-foundation-ktm-object",
+   1
+  ],
+  [
+   "RE-001-node115-global-vote-map-27cc670",
+   1
+  ],
+  [
+   "RE-001-node115-spot-levels-27ccc70",
+   1
+  ],
+  [
+   "RE-001-node115-mempool-map-27cb670",
+   1
+  ],
+  [
+   "RE-001-node115-action-delayer-27e3bc0",
+   1
+  ],
+  [
+   "RE-001-node115-firewall-ext-27e5f40",
+   1
+  ],
+  [
+   "RE-001-node115-spot-orders-27f5810",
+   1
+  ],
+  [
+   "RE-001-node115-vote-text-rmp-27f8dd0",
+   1
+  ],
+  [
+   "RE-001-node115-perp-annotation-27fe5b0",
+   1
+  ],
+  [
+   "RE-001-node115-vote-tracker-map-28023d0",
+   1
+  ],
+  [
+   "RE-001-node115-spot-range-27f36d0",
+   1
+  ],
+  [
+   "RE-001-foundation-spot-bytes-28199c0",
+   1
+  ],
+  [
+   "RE-001-foundation-members-seq-281a470",
+   1
+  ],
+  [
+   "RE-001-foundation-oracle-rows-281e590",
    1
   ],
   [
@@ -913,7 +3646,55 @@
    1
   ],
   [
-   "RE-001-node115-first-party-wave7-consolidation",
+   "RE-001-foundation-vote-object-3727290",
+   1
+  ],
+  [
+   "RE-001-foundation-proposal-object-372d060",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-vault-rows",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-global-vote-rows",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-token-genesis-rows",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-numeric-rows",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-no-voter",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-evm-user-rows",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-no-voter-time",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-unique-key-state",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-json-validator-action-rows",
+   1
+  ],
+  [
+   "RE-001-map-empty-key-3793bf0",
+   1
+  ],
+  [
+   "RE-001-map-vote-state-37aabf0",
    1
   ],
   [
@@ -925,11 +3706,27 @@
    1
   ],
   [
+   "RE-004-i3908-perp-and-spot-meta-wave2",
+   1
+  ],
+  [
    "RE-008-staking-jailed-history-420bba0",
    1
   ],
   [
-   "RE-001-node115-first-party-wave9-consolidation",
+   "RE-010-node115-l1-shared-decimal-scaler-byte-match",
+   1
+  ],
+  [
+   "RE-009-node115-checkpoint-savep",
+   1
+  ],
+  [
+   "RE-004-capped-spot-order-115",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-map-lookup",
    1
   ],
   [
@@ -938,6 +3735,18 @@
   ],
   [
    "RE-009-node115-abci-rmp-l1map-staged-rewards-serialize-field",
+   1
+  ],
+  [
+   "RE-001-node115-l1map-hinted-optional-rows",
+   1
+  ],
+  [
+   "RE-001-node115-foundation-ema-lookup",
+   1
+  ],
+  [
+   "RE-006-node115-user-side-flatmap-next",
    1
   ]
  ]

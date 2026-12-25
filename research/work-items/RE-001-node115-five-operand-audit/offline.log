@@ -1,6 +1,68 @@
 $ python3 -B research/work-items/RE-001-node115-five-operand-audit/audit.py --check
-audit: 1292 windows, 10449 data operands, {"nothing stored": 6666, "judged again": 3717, "stored content without a verdict": 66}
+audit: 9895 windows, 42920 data operands, {"nothing stored": 26813, "judged again": 15791, "stored content without a verdict": 316}
 {
+ "assets": {
+  "differs": {
+   "fields": 4,
+   "windows": 2
+  },
+  "equal": {
+   "fields": 1608,
+   "windows": 324
+  },
+  "never compiled": {
+   "fields": 36,
+   "windows": 36
+  },
+  "not recorded in the evidence": {
+   "fields": 6197,
+   "windows": 829
+  },
+  "only a path or line difference": {
+   "fields": 69,
+   "windows": 33
+  }
+ },
+ "foundation": {
+  "differs": {
+   "fields": 3,
+   "windows": 3
+  },
+  "equal": {
+   "fields": 8128,
+   "windows": 2740
+  },
+  "not recorded in the evidence": {
+   "fields": 9039,
+   "windows": 2836
+  },
+  "only a path or line difference": {
+   "fields": 175,
+   "windows": 120
+  }
+ },
+ "l1-shared": {
+  "differs": {
+   "fields": 294,
+   "windows": 90
+  },
+  "equal": {
+   "fields": 1731,
+   "windows": 198
+  },
+  "never compiled": {
+   "fields": 18,
+   "windows": 18
+  },
+  "not recorded in the evidence": {
+   "fields": 5161,
+   "windows": 574
+  },
+  "only a path or line difference": {
+   "fields": 8,
+   "windows": 7
+  }
+ },
  "staking": {
   "differs": {
    "fields": 77,
@@ -46,10 +108,31 @@ audit: 1292 windows, 10449 data operands, {"nothing stored": 6666, "judged again
   }
  }
 }
-controls refused: {"Location line changed": 264, "address moved by one": 1045, "flipped byte": 1837, "jump table entry moved": 133, "run of one letter": 1057, "text behind a pointer changed": 183, "word of an object changed (lengths, lines, sizes)": 256}
+controls refused: {"Location line changed": 2522, "address moved by one": 2927, "flipped byte": 5738, "jump table entry moved": 891, "run of one letter": 2965, "text behind a pointer changed": 993, "word of an object changed (lengths, lines, sizes)": 1384}
 
 $ python3 -B research/work-items/RE-001-node115-five-operand-audit/reuse.py
-reuse: 167 rows that carry the body of another window
+reuse: 949 rows that carry the body of another window
+  assets       a specific callee agrees                             9
+  assets       a specific callee agrees, another differs            2
+  assets       a text or constant agrees                            71
+  assets       callees differ, no text or specific callee agrees    7
+  assets       only general callees agree                           1
+  assets       some texts agree, some differ                        23
+  assets       texts or data differ, none agrees                    40
+  assets       the row's own compiled content agrees                2
+  foundation   a specific callee agrees                             117
+  foundation   a specific callee agrees, another differs            66
+  foundation   a text or constant agrees                            188
+  foundation   callees differ, no text or specific callee agrees    36
+  foundation   no witness: only shape                               6
+  foundation   only general callees agree                           3
+  foundation   some texts agree, some differ                        2
+  foundation   texts or data differ, none agrees                    72
+  l1-shared    a specific callee agrees                             10
+  l1-shared    a specific callee agrees, another differs            8
+  l1-shared    a text or constant agrees                            89
+  l1-shared    callees differ, no text or specific callee agrees    27
+  l1-shared    texts or data differ, none agrees                    3
   staking      a specific callee agrees                             18
   staking      a specific callee agrees, another differs            2
   staking      a text or constant agrees                            104
