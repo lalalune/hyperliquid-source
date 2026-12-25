@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,269,215 | 1,189 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,173,253 | 1,678 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 986,449 | 947 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,093,271 | 1,005 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,098,057 | 1,011 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 723,548 | 485 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 362,055 | 236 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 481,470 | 386 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16904 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16908 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 78,303,418/83,719,936 | 93.53019% |
-| Target .text bytes raw-equal | 75,868,359/83,719,936 | 90.62162% |
-| Target .text bytes relocation-qualified | 78,255,235/83,719,936 | 93.47264% |
+| Target .text bytes compared | 78,308,204/83,719,936 | 93.53591% |
+| Target .text bytes raw-equal | 75,872,757/83,719,936 | 90.62687% |
+| Target .text bytes relocation-qualified | 78,260,021/83,719,936 | 93.47836% |
 | Non-.text file-backed bytes compared | 19,806,320/22,176,096 | 89.31383% |
 | Non-.text file-backed bytes raw-equal | 19,806,320/22,176,096 | 89.31383% |
-| Whole-ELF bytes compared | 98,109,738/105,896,032 | 92.64723% |
-| Whole-ELF bytes raw-equal | 95,674,679/105,896,032 | 90.34775% |
-| First-party .text bytes compared | 29,624,006/83,719,936 | 35.38465% |
-| Indexed unwind starts with a comparison window at the same address | 134,071/135,313 | 99.08213% |
+| Whole-ELF bytes compared | 98,114,524/105,896,032 | 92.65175% |
+| Whole-ELF bytes raw-equal | 95,679,077/105,896,032 | 90.35190% |
+| First-party .text bytes compared | 29,628,792/83,719,936 | 35.39037% |
+| Indexed unwind starts with a comparison window at the same address | 134,077/135,313 | 99.08656% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,802/16,904 | 99.40% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,806/16,908 | 99.40% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -133,11 +133,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,303,418/83,719,936 bytes (93.53019%). Raw-equal positions: 75,868,359/83,719,936 (90.62162%). Whole ELF reproduced: no.
+Compared .text: 78,308,204/83,719,936 bytes (93.53591%). Raw-equal positions: 75,872,757/83,719,936 (90.62687%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 19,806,320/22,176,096 bytes (89.31383%). Raw-equal positions: 19,806,320/22,176,096 (89.31383%).
 
-Of 135,313 node #115 unwind-index entries, 134,071 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,077 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2758,6 +2758,12 @@ Of 135,313 node #115 unwind-index entries, 134,071 start at the address of a com
 | [Set the margin table and the leverage of a position, which is made if missing; an isolated one that stays isolated keeps its raw amount (0x4203000)](../research/work-items/RE-004-i3908-set-leverage/windows.json) | `0x4203000..0x420331e` | first-party clean-room rebuild | 760/798 (95.24%) |
 | [Price units from the product of two floats at a token's first pair quoted in token 0: Decimal from f64, quote wei minus base size decimals, mode-2 scale, 0 on any refusal (0x369f730)](../research/work-items/RE-004-i3908-spot-product-units/windows.json) | `0x369f730..0x369f950` | first-party clean-room rebuild | 498/544 (91.54%) |
 | [Total value of a user's spot balances: amount / 100 for token 0, else price times amount, capped at 1e16 unless token 1 or HYPE; saturating sum with an overflow alert (0x3bf4cb0)](../research/work-items/RE-004-i3908-user-spot-total/windows.json) | `0x3bf4cb0..0x3bf4f9f` | first-party clean-room rebuild | 692/751 (92.14%) |
+| [Perp price text as non-zero units: length limit 100, decimal parse, 6 - size decimals digits (0x28b5a70)](../research/work-items/RE-004-i3908-perp-price-text/windows.json) | `0x28b5a70..0x28b5d8e` | first-party clean-room rebuild | 746/798 (93.48%) |
+| [Perp price text as non-zero units: length limit 100, decimal parse, 6 - size decimals digits (0x518e370)](../research/work-items/RE-004-i3908-perp-price-text/windows.json) | `0x518e370..0x518e68e` | first-party clean-room rebuild | 748/798 (93.73%) |
+| [Perp order status: total size and average price of the fills, or resting (0x2d3abc0)](../research/work-items/RE-004-i3908-order-status-fills/windows.json) | `0x2d3abc0..0x2d3aea7` | first-party clean-room rebuild | 687/743 (92.46%) |
+| [Spot order status: total size and average price of the fills, or resting (0x2d3aeb0)](../research/work-items/RE-004-i3908-order-status-fills/windows.json) | `0x2d3aeb0..0x2d3b1ab` | first-party clean-room rebuild | 699/763 (91.61%) |
+| [A user's spot balance less hold for modes 1 and 2, no amount for modes 0 and 3 (0x57cbe30)](../research/work-items/RE-004-i3908-spot-available-by-mode/windows.json) | `0x57cbe30..0x57cc17a` | first-party clean-room rebuild | 768/842 (91.21%) |
+| [A user's spot balance less hold for modes 1 and 2, no amount for modes 0 and 3 (0x269b140)](../research/work-items/RE-004-i3908-spot-available-by-mode/windows.json) | `0x269b140..0x269b48a` | first-party clean-room rebuild | 750/842 (89.07%) |
 | [Perpetual name and signed size fold with zero fast path and full u8 scale (0x37bf640)](../research/work-items/RE-004-i3908-a-perp-amounts/README.md) | `0x37bf640..0x37bf82b` | first-party clean-room rebuild | 465/491 (94.70%) |
 | [Vec collector for the perpetual name and signed size fold (0x3d6edd0)](../research/work-items/RE-004-i3908-a-perp-amounts/README.md) | `0x3d6edd0..0x3d6eed1` | first-party clean-room rebuild | 234/257 (91.05%) |
 | [assets IndexMap<20-byte key, 80-byte V, std RandomState>::entry(k).or_default() helper, map at +0x3f0 of the caller state (IndexMap::entry and Entry::or_default out of line) (0x4e37220)](../research/work-items/RE-010-node115-address-row-entry/records.json) | `0x4e37220..0x4e37244` | rustc 1.95.0 ThinLTO rebuild from the packet probe | 30/36 (83.33%) |
