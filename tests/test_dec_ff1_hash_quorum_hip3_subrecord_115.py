@@ -71,6 +71,16 @@ def check(mod):
     m = run(mod, b'\xff\x08', {0: SCRATCH}, mem=[(SCRATCH, 1, 4)])
     assert m.load(SCRATCH, 4) == 0 and m.zf, name
 
+    # OF is defined on the signed boundary in both tools (and only
+    # there): DEC 0x80000000 -> 0x7fffffff and INC 0x7fffffff ->
+    # 0x80000000 set OF; DEC 1 -> 0 does not.
+    m = run(mod, b'\xff\xc8', {0: 0x8000_0000})
+    assert m.regs[0] == 0x7fff_ffff and m.of, name
+    m = run(mod, b'\xff\xc0', {0: 0x7fff_ffff})
+    assert m.regs[0] == 0x8000_0000 and m.of, name
+    m = run(mod, b'\xff\xc8', {0: 1})
+    assert m.regs[0] == 0 and not m.of, name
+
     # Decode shape: op/size/length for the plain and REX.W forms.
     ins = mod.decode(StubImage(b'\xff\xc8'), ENTRY)
     assert (ins.op, ins.size, ins.length) == ('dec', 4, 2), name
