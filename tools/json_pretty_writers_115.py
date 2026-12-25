@@ -225,7 +225,7 @@ class Emu(Machine):
         for reg in core.CALLER_SAVED:
             self.put(reg, 64, None)
         self.set_reg(core.RAX, rax)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
 
     def push_marker(self, writer, text):
         cap, ptr, length = (self.load(writer + 8 * i, 8) for i in range(3))

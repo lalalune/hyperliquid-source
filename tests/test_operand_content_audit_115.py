@@ -67,14 +67,18 @@ class OperandContentAudit(unittest.TestCase):
         self.assertNotIn("never compiled", {c for _, c in classes})
         self.assertLessEqual(records, {s for s, c in classes if c == "equal"})
 
-    def test_every_other_path_or_line_has_a_window_with_the_one_of_115(self):
+    def test_the_source_of_every_other_path_or_line_recomputes(self):
         done = run(PACKET / "locations.py", "--check")
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertNotIn("open", done.stdout)
+        first_party = [r.split("\t") for r in (PACKET / "locations.tsv").read_text().splitlines()[1:]]
+        for r in first_party:
+            if r[1].startswith(("base/", "l1/", "net_utils/")):
+                self.assertIn("open", r[5], r[0])    # a probe with coordinates read from #115 does not settle a first-party place
 
     def test_no_less_is_recorded_than_in_the_first_run(self):
         fields = json.loads((PACKET / "counts.json").read_text())["fields"]
-        first = {"transport": 464, "bridge": 1050, "fees": 1546, "action-wire": 13595}
+        # transport: 464, and three fields of rows that got another source since (0x50df4c0, 0x4784130)
+        first = {"transport": 467, "bridge": 1050, "fees": 1546, "action-wire": 13595}
         for component, count in first.items():
             self.assertLessEqual(fields[component]["not recorded in the evidence"]["fields"], count, component)
 

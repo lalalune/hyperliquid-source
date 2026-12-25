@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,905,769 | 6,577 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,908,133 | 6,578 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 115,773 | 145 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 149,919 | 246 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16859 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16864 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 78,219,562/83,719,936 | 93.43003% |
-| Target .text bytes raw-equal | 75,789,836/83,719,936 | 90.52782% |
-| Target .text bytes relocation-qualified | 78,170,251/83,719,936 | 93.37113% |
+| Target .text bytes compared | 78,221,926/83,719,936 | 93.43285% |
+| Target .text bytes raw-equal | 75,792,245/83,719,936 | 90.53070% |
+| Target .text bytes relocation-qualified | 78,172,615/83,719,936 | 93.37395% |
 | Non-.text file-backed bytes compared | 19,478,049/22,176,096 | 87.83353% |
 | Non-.text file-backed bytes raw-equal | 19,478,049/22,176,096 | 87.83353% |
-| Whole-ELF bytes compared | 97,697,611/105,896,032 | 92.25805% |
-| Whole-ELF bytes raw-equal | 95,267,885/105,896,032 | 89.96360% |
-| First-party .text bytes compared | 25,858,450/83,719,936 | 30.88685% |
-| Indexed unwind starts with a comparison window at the same address | 134,024/135,313 | 99.04739% |
+| Whole-ELF bytes compared | 97,699,975/105,896,032 | 92.26028% |
+| Whole-ELF bytes raw-equal | 95,270,294/105,896,032 | 89.96588% |
+| First-party .text bytes compared | 25,860,814/83,719,936 | 30.88967% |
+| Indexed unwind starts with a comparison window at the same address | 134,025/135,313 | 99.04813% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,754/16,859 | 99.38% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,759/16,864 | 99.38% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -103,7 +103,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Nested release loop, stride 648, differing guards | rust-alloc | 361 | 296 | Unmatched; no aligned-byte comparison |
 | node115: Nested release loop, stride 632, differing guards | rust-alloc | 358 | 309 | Unmatched; no aligned-byte comparison |
 | node115: Return distance: entry 0x5a4a630 | rust-core | 186 | 188 | Unmatched; no aligned-byte comparison |
-| node115: base build_mode argument summary (LazyLock initializer, base/src/build_mode.rs), unmatched extent-mismatch candidate (0x1568de0) | foundation | 2,364 | 2,399 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,429 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,429 | Unmatched; no aligned-byte comparison |
 | node115: serde_core (1.0.229) VecVisitor<Validator>::visit_seq over rmp_serde SeqAccess (20-byte newtype, size hint 0xcccc); unequal-extent candidate, partial: build 756 B vs 778 B, 135 of 182 instructions equal with registers masked (0x58cfdd0) | vendored-crates | 778 | 756 | Unmatched; no aligned-byte comparison |
@@ -137,11 +136,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,219,562/83,719,936 bytes (93.43003%). Raw-equal positions: 75,789,836/83,719,936 (90.52782%). Whole ELF reproduced: no.
+Compared .text: 78,221,926/83,719,936 bytes (93.43285%). Raw-equal positions: 75,792,245/83,719,936 (90.53070%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 19,478,049/22,176,096 bytes (87.83353%). Raw-equal positions: 19,478,049/22,176,096 (87.83353%).
 
-Of 135,313 node #115 unwind-index entries, 134,024 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -93016,7 +93015,7 @@ Of 135,313 node #115 unwind-index entries, 134,024 start at the address of a com
 | [same compiled body as node115-foundation-json-book-values-3f48840 (0x3f48840), but 3 of 5 callee/data referents differ: +0x6e 0x3ef1a90->0x1d75420, +0x97 0x403fd60->0x1f3ff10, +0xcf 0x3877250->0x2399cf0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x1dbd810..0x1dbd90a` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 236/250 (94.40%) |
 | [same compiled body as node115-i3919-exchange-spot-collect-50f90b0 (0x50f90b0), but 1 of 5 callee/data referents differ: +0x38 0x5b8b400->0x2345cf0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x2784bd0..0x2784cca` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 242/250 (96.80%) |
 | [same compiled body as node115-i3912-direct-ser-26a7700 (0x26a7700), but 1 of 4 callee/data referents differ: +0x52 0x25bdb00->0x466f920. Owner from this copy's own callers. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x422fee0..0x422ffda` | compiled body of the source window, reused for a copy whose callees or data differ | 238/250 (95.20%) |
-| [same compiled body as node115-i3912-direct-ser-26a7700 (0x26a7700), but 1 of 4 callee/data referents differ: +0x52 0x25bdb00->0x50a2c50. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x5a2fe40..0x5a2ff3a` | compiled body of the source window, reused for a copy whose callees or data differ | 234/250 (93.60%) |
+| [NodeIp owned named MessagePack (0x5a2fe40)](../research/work-items/RE-010-i3912-action-wire-right-callees-relocations-final/comparison.json) | `0x5a2fe40..0x5a2ff3a` | fresh Rust object section before placement, complete compiler RELA fields | 250/250 (100.00%) |
 | [same compiled body as node115-paired-entry-slice-2307f50 (0x2307f50), but 3 of 10 callee/data referents differ: +0x2e 0x2776f90->0x5948190, +0x6a 0x2776f90->0x5948190, +0xe7 0x2826700->0x59cf3f0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x5b1aa80..0x5b1ab79` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 237/249 (95.18%) |
 | [same compiled body as node115-foundation-margin-value-seed-3f4a540 (0x3f4a540), but 2 of 5 callee/data referents differ: +0x6b 0x3ef1a90->0x1d75420, +0x94 0x40ff620->0x1f14120. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x1dbbaf0..0x1dbbbe2` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 231/242 (95.45%) |
 | [same compiled body as node115-alt-action-deserialize-22a79f0 (0x22a79f0), but 1 of 4 callee/data referents differ: +0xbb 0x17b4db0->0x2f34960. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4515ea0..0x4515f92` | compiled body of the source window, reused for a copy whose callees or data differ | 226/242 (93.39%) |
@@ -108292,7 +108291,7 @@ Of 135,313 node #115 unwind-index entries, 134,024 start at the address of a com
 | [Serialize for RegisterReferrerAction](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x53c9410..0x53c94fc` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 236/236 (100.00%) |
 | [Serialize for RegisterReferrerAction](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x53c9500..0x53c96f6` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 502/502 (100.00%) |
 | [Serialize for CreateSubAccountAction](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x53c9700..0x53c97ec` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 236/236 (100.00%) |
-| [Serialize for CreateSubAccountAction](../research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json) | `0x53c9970..0x53c9b66` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 473/502 (94.22%) |
+| [CreateSubAccountAction pretty JSON, tagged (0x53c9970)](../research/work-items/RE-010-i3912-action-wire-right-callees-relocations-final/comparison.json) | `0x53c9970..0x53c9b66` | Rust 1.95.0 object code of a struct with the type and field name of #115, complete compiler relocations | 502/502 (100.00%) |
 | [Serialize for GossipPriorityBidAction](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x53c9c90..0x53c9db7` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 295/295 (100.00%) |
 | [Serialize for GossipPriorityBidAction](../research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json) | `0x53ca100..0x53ca2dd` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 477/477 (100.00%) |
 | [Serialize for ForceIncreaseEpochAction](../research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json) | `0x53ca540..0x53ca86a` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 810/810 (100.00%) |
@@ -128965,6 +128964,7 @@ Of 135,313 node #115 unwind-index entries, 134,024 start at the address of a com
 | [Triggers and price limits of all spot TWAPs (0x2d33e50)](../research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json) | `0x2d33e50..0x2d34a56` | first-party clean-room rebuild | 2,978/3,078 (96.75%) |
 | [Triggers and price limits of all perpetual TWAPs (0x2d331a0)](../research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json) | `0x2d331a0..0x2d33e4c` | first-party clean-room rebuild | 3,115/3,244 (96.02%) |
 | [Cancels every order in status 10, open or waiting (0x23fd480)](../research/work-items/RE-001-i3906-foundation-dec24-wave27/records.json) | `0x23fd480..0x23fdb51` | first-party clean-room rebuild | 1,682/1,745 (96.39%) |
+| [base build mode text: initializer of the LazyLock 0x64f01c0, base/src/build_mode.rs (0x1568de0)](../research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/records.json) | `0x1568de0..0x156971c` | first-party clean-room rebuild | 2,364/2,364 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 426/472 (90.25%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 483/517 (93.42%) |

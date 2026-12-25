@@ -73,7 +73,12 @@ audit: 5910 windows, 48232 data operands, {"judged again": 31575, "nothing store
 controls refused: {"Location line changed": 753, "address moved by one": 15224, "flipped byte": 21553, "jump table entry moved": 1870, "run of one letter": 15287, "text behind a pointer changed": 4041, "word of an object changed (lengths, lines, sizes)": 3438}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/locations.py --check
-locations: 109 addresses, fields by the state of the path: {'recorded': 1737, 'only its length': 6}
+locations: 109 addresses, 1743 fields
+   1406  the harness compiled this library source: same file, line and column  {'action-wire': 1341, 'fees': 27, 'transport': 38}
+    178  probe only: open  {'bridge': 2, 'fees': 38, 'transport': 138}
+    131  the unmodified library source has the panic there  {'action-wire': 82, 'bridge': 12, 'fees': 36, 'transport': 1}
+     22  compiled from bincode 2.0.1 with one line split to reach line 171: open  {'transport': 22}
+      6  compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open  {'transport': 6}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/reuse.py
 reuse: 1328 rows that carry the body of another window

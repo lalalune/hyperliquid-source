@@ -848,7 +848,7 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
-                self.put(row.a, width, result)
+            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
