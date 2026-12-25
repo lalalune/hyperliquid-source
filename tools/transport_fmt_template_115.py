@@ -331,6 +331,12 @@ class Decoder:
             if p66 and op2 == 0xc4:
                 pos, reg, rm, _ = self.modrm(pos, rex, 2, 0)
                 return done('pinsrw', [('x', reg), rm, ('i', c[pos])], pos + 1)
+            if p66 and op2 == 0xf2:
+                # PSLLD xmm, xmm/m128 (66 0F F2): packed dword shift
+                # left by the low 64 bits of the source; the bare
+                # MMX form and F2/F3 forms stay undecodable.
+                pos, reg, rm, mod = self.modrm(pos, rex, 16, 0)
+                return done('pslld', [('x', reg), ('x', rm[1]) if mod == 3 else rm], pos)
             if op2 in (0xb6, 0xb7, 0xbe, 0xbf):
                 pos, reg, rm, _ = self.modrm(pos, rex, 1 if op2 in (0xb6, 0xbe) else 2, 0)
                 if op2 in (0xb6, 0xbe) and rm[0] == 'r':
@@ -506,6 +512,28 @@ class Machine(eng.Machine):
         if old is None:
             raise eng.Unmodelled(f'read of unset xmm at {self.pc:#x}')
         self.xmm[dst[1]] = (old & ~(0xffff << shift)) | ((self.rd(src) & 0xffff) << shift)
+
+    def i_pslld(self, ops):
+        # PSLLD: each dword lane shifts left by the source count
+        # (low 64 bits, captured before the write so a self-source
+        # is exact); a count over 31 zeroes every lane.  The m128
+        # form needs 16-byte alignment and EFLAGS are untouched.
+        dst, src = ops
+        old = self.xmm[dst[1]]
+        if old is None:
+            raise eng.Unmodelled(f'read of unset xmm at {self.pc:#x}')
+        if src[0] == 'x':
+            if self.xmm[src[1]] is None:
+                raise eng.Unmodelled(f'read of unset xmm at {self.pc:#x}')
+            count = self.xmm[src[1]] & MASK
+        else:
+            at = self.ea(src) if src[0] == 'm' else src[2]
+            if at % 16:
+                raise eng.Unmodelled(f'unaligned 16-byte operand {at:#x} at {self.pc:#x}')
+            count = self.rd(src) & MASK
+        self.xmm[dst[1]] = 0 if count > 31 else sum(
+            ((((old >> (32 * i)) & 0xffffffff) << count) & 0xffffffff) << (32 * i)
+            for i in range(4))
 
     def i_bswap(self, ops):
         # Byte-reverse the operand; wr() zero-extends the 32-bit

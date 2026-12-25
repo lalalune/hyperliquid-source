@@ -355,6 +355,12 @@ def decode(code, base, va):
         if second == 0x57:
             reg, rm = modrm()
             return done("xorps", a=("x", reg), b=("x", rm[1]))
+        if second == 0xF2 and opsize and not lock:
+            # PSLLD xmm, xmm/m128 (66 0F F2): packed dword shift
+            # left by the low 64 bits of the source; the bare MMX
+            # form (no 66h) stays outside the subset.
+            reg, rm = modrm()
+            return done("pslld", a=("x", reg), b=("x", rm[1]) if rm[0] == "r" else rm)
         if 0x40 <= second <= 0x4F:
             reg, rm = modrm()
             return done("cmov", a=("r", reg), b=rm, width=width, cc=CC[second & 15])
@@ -780,6 +786,21 @@ class Machine:
                 self.mem.put(self.addr(i.a, i), self.xmm[i.b[1]], 16)
         elif op == "xorps":
             self.xmm[i.a[1]] ^= self.xmm[i.b[1]]
+        elif op == "pslld":
+            # Count is the source low 64 bits, captured before the
+            # write so a self-source is exact; over 31 zeroes every
+            # dword lane.  m128 needs 16-byte alignment; flags stay.
+            if i.b[0] == "x":
+                count = self.xmm[i.b[1]] & MASK[8]
+            else:
+                at = self.addr(i.b, i)
+                if at % 16:
+                    raise Fault("unaligned 16-byte operand %#x" % at)
+                count = self.mem.u(at, 16) & MASK[8]
+            old = self.xmm[i.a[1]]
+            self.xmm[i.a[1]] = 0 if count > 31 else sum(
+                ((((old >> (32 * k)) & 0xFFFFFFFF) << count) & 0xFFFFFFFF) << (32 * k)
+                for k in range(4))
         elif op == "jmp":
             return i.target
         elif op in ("loop", "loope", "loopne", "jrcxz"):
