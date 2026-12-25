@@ -155,6 +155,15 @@ DIRECT_CALLS = (
     (0x2ad0683, 0x2d4e730),     # event record
 )
 
+# Private snapshots taken at import: bind() iterates these, so
+# rebinding or deleting the public table names above cannot
+# shrink or redirect the byte checks bind() performs.
+_STRINGS = tuple(STRINGS.items())
+_SLOTS = tuple(SLOTS.items())
+_FIXED = tuple(FIXED.items())
+_RIP_REFS = RIP_REFS
+_DIRECT_CALLS = DIRECT_CALLS
+
 
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size < 0:
@@ -174,7 +183,8 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
+        if sec['size'] % 24 or sec['offset'] < 0 \
+                or sec['offset'] + sec['size'] > len(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
@@ -185,7 +195,11 @@ def relative_relocations(data):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int or not 0 <= target < (1 << 64):
         raise ValueError('call census requires exact bytes data and a qword int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = next((s for s in sections(data) if s['name'] == '.text'),
+               None)
+    if sec is None or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('call census requires a file-backed .text section')
     code = data[sec['offset']:sec['offset'] + sec['size']]
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -198,34 +212,34 @@ def direct_calls(data, target):
 def bind(data):
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
-    for va, expect in FIXED.items():
+    for va, expect in _FIXED:
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
-    for va, prefix, length, target in RIP_REFS:
+    for va, prefix, length, target in _RIP_REFS:
         raw = read_va(data, va, length)
         if raw[:len(prefix)] != prefix or va + length + struct.unpack_from('<i', raw, len(prefix))[0] != target:
             raise ValueError(f'reference at {va:#x} changed')
-    for va, target in DIRECT_CALLS:
+    for va, target in _DIRECT_CALLS:
         raw = read_va(data, va, 5)
         if raw[0] != 0xe8 or va + 5 + struct.unpack_from('<i', raw, 1)[0] != target:
             raise ValueError(f'call at {va:#x} changed')
     rel = relative_relocations(data)
-    for slot, target in SLOTS.items():
+    for slot, target in _SLOTS:
         if rel.get(slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
-    for va, text in STRINGS.items():
+    for va, text in _STRINGS:
         if read_va(data, va, len(text)) != text:
             raise ValueError(f'string at {va:#x} changed')
-    table = read_va(data, RESUME_TABLE, 4 * len(RESUME_TARGETS))
-    targets = tuple(RESUME_TABLE + struct.unpack_from('<i', table, 4 * i)[0] for i in range(len(RESUME_TARGETS)))
-    if targets != RESUME_TARGETS:
+    table = read_va(data, 0x604058, 4 * 5)
+    targets = tuple(0x604058 + struct.unpack_from('<i', table, 4 * i)[0] for i in range(5))
+    if targets != (0x2ae094d, 0x2ae11ae, 0x2ae11bb, 0x2ae096d, 0x2ae099d):
         raise ValueError('resume table changed')
-    five = struct.unpack('<d', read_va(data, FIVE, 8))[0]
+    five = struct.unpack('<d', read_va(data, 0x4593d0, 8))[0]
     if five != 5.0:
         raise ValueError('timeout constant changed')
-    verify_calls = direct_calls(data, VERIFY)
-    gossip_calls = direct_calls(data, GOSSIP_RPC)
-    mark_calls = direct_calls(data, MARK_VERIFIED)
+    verify_calls = direct_calls(data, 0x2ae0920)
+    gossip_calls = direct_calls(data, 0x2ae0100)
+    mark_calls = direct_calls(data, 0x4fac470)
     # The census is part of the binding, not decoration: an extra
     # direct caller of the future, the gossip request or the
     # mark-verified helper is a writer this packet does not describe,
@@ -236,14 +250,14 @@ def bind(data):
         raise ValueError('direct-call census changed')
 
     return {
-        'target': RELATIVE,
-        'sha256': SHA256,
+        'target': 'artifacts/node/115/hl-node',
+        'sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301',
         'task': 'RE-008',
         'component': 'transport',
-        'resume_table': {'table': hex(RESUME_TABLE), 'targets': [hex(t) for t in targets]},
+        'resume_table': {'table': hex(0x604058), 'targets': [hex(t) for t in targets]},
         'start_state': {
             'copies': '+0x1 dword -> +0x5 and +0x9; +0x10 = 1; +0x28 = &+0x9',
-            'awaits': hex(GOSSIP_RPC) + ' (name gossip_rpc_request, 18 bytes; 10.0 at +0x470)',
+            'awaits': hex(0x2ae0100) + ' (name gossip_rpc_request, 18 bytes; 10.0 at +0x470)',
             'pending_tag': '0x45',
             'continue_tag': '0x44; any other tag is returned as is',
         },
@@ -340,9 +354,9 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
+    identity = manifest_item(ROOT, 'artifacts/node/115/hl-node')
     check(binary, identity)
-    if identity['sha256'] != SHA256:
+    if identity['sha256'] != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
         raise ValueError('pinned node #115 digest changed')
     result = bind(binary.read_bytes())
     output.mkdir(parents=True, exist_ok=True)

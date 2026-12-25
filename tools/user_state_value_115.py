@@ -24,6 +24,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -43,7 +44,7 @@ L_WRITER = 0x4592eb0
 L_DISPLAY = 0x46dd720
 
 # (va, name bytes) for each field-name load: lea rsi,[rip+d] then mov edx,1
-NAMES = {
+NAMES = MappingProxyType({
     0x3bead84: (0x7ba759, b'u'),
     0x3beae25: (0x7b9bbb, b'p'),
     0x3beaec0: (0x7bad69, b'D'),
@@ -54,9 +55,9 @@ NAMES = {
     0x4206a37: (0x7c89f4, b'n'),
     0x367531e: (0x79cc47, b's'),
     0x367545b: (0x79c5d3, b'r'),
-}
+})
 # direct calls: (call va, target)
-CALLS = {
+CALLS = MappingProxyType({
     0x3beaddf: I64_WRITER,   # u
     0x3beae7e: P_STRUCT,     # p
     0x3beaed4: D_SEQ,        # D
@@ -72,14 +73,14 @@ CALLS = {
     0x4654e2f: U64_FORMAT,   # S.r value
     0x4664aab: 0x4634470,    # p.p sequence
     0x464d19b: 0x45fa240,    # D sequence
-}
+})
 # rip-relative loads: (va, prefix, length, target)
 RIP = (
     (0x4592f05, b'\x48\x8d\x05', 7, L_DISPLAY),
     (0x4592f27, b'\xff\x15', 6, 0x64df6f0),
     (0x46dd733, b'\xff\x15', 6, 0x64e1158),
 )
-FIXED = {
+FIXED = MappingProxyType({
     0x3beac14: '488b4748',          # mov rax,[rdi+0x48]         u
     0x3bead75: '4885ff',            # test rdi,rdi               skip u when 0
     0x3beac5b: '498d7d28',          # lea rdi,[r13+0x28]         D
@@ -99,7 +100,15 @@ FIXED = {
     0x464d148: '488d3cca',          # lea rdi,[rdx+rcx*8]
     0x3675457: '4883c308',          # add rbx,0x8                S.r
     0x46dd744: 'be54000000',        # mov esi,'T'
-}
+})
+
+# Private snapshots taken at import: bind() iterates these, so
+# rebinding or deleting the public table names above cannot
+# shrink or redirect the byte checks bind() performs.
+_NAMES = tuple(NAMES.items())
+_CALLS = tuple(CALLS.items())
+_FIXED = tuple(FIXED.items())
+_RIP = RIP
 
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias, and
@@ -162,34 +171,34 @@ def rip_target(data, va, prefix, length):
 
 
 def bind(data):
-    for va, expect in FIXED.items():
+    for va, expect in _FIXED:
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
-    for va, (target, name) in NAMES.items():
+    for va, (target, name) in _NAMES:
         if rip_target(data, va, b'\x48\x8d\x35', 7) != target:
             raise ValueError(f'name load at {va:#x} changed')
         if read_va(data, target, 1) != name:
             raise ValueError(f'field name at {target:#x} changed')
-    for va, target in CALLS.items():
+    for va, target in _CALLS:
         if rip_target(data, va, b'\xe8', 5) != target:
             raise ValueError(f'call at {va:#x} changed')
-    for va, prefix, length, target in RIP:
+    for va, prefix, length, target in _RIP:
         if rip_target(data, va, prefix, length) != target:
             raise ValueError(f'reference at {va:#x} changed')
-    if b'\xf7' in read_va(data, U64_FORMAT, 0x10):
+    if b'\xf7' in read_va(data, 0x46ef580, 0x10):
         raise ValueError('unsigned formatter gained a negate')
     return {
-        'target': RELATIVE,
-        'sha256': SHA256,
+        'target': 'artifacts/node/115/hl-node',
+        'sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301',
         'task': 'RE-008',
         'component': 'abci',
-        'value_serializer': hex(VALUE),
+        'value_serializer': hex(0x3beac00),
         'fields': {
-            'u': {'offset': '+0x48', 'type': 'i64', 'writer': hex(I64_WRITER), 'skip': 'value == 0'},
-            'p': {'offset': '+0x0', 'type': 'struct {p, n}', 'writer': hex(P_STRUCT), 'skip': 'p.p empty and n == 0'},
-            'D': {'offset': '+0x28', 'type': 'two-slice sequence of 0x18-byte items', 'writer': hex(D_SEQ), 'skip': 'empty'},
-            'l': {'offset': '+0x68', 'type': 'date-time (date, then T, then time)', 'writer': hex(L_WRITER), 'skip': 'date 0xf6401a and +0x6c == 0 and +0x70 == 0'},
-            'S': {'offset': '+0x50', 'type': 'struct {s: u64 +0x0, r: u64 +0x8}', 'writer': hex(S_STRUCT), 'skip': 'both words 0'},
+            'u': {'offset': '+0x48', 'type': 'i64', 'writer': hex(0x41d5380), 'skip': 'value == 0'},
+            'p': {'offset': '+0x0', 'type': 'struct {p, n}', 'writer': hex(0x4206910), 'skip': 'p.p empty and n == 0'},
+            'D': {'offset': '+0x28', 'type': 'two-slice sequence of 0x18-byte items', 'writer': hex(0x464d090), 'skip': 'empty'},
+            'l': {'offset': '+0x68', 'type': 'date-time (date, then T, then time)', 'writer': hex(0x4592eb0), 'skip': 'date 0xf6401a and +0x6c == 0 and +0x70 == 0'},
+            'S': {'offset': '+0x50', 'type': 'struct {s: u64 +0x0, r: u64 +0x8}', 'writer': hex(0x36752b0), 'skip': 'both words 0'},
             'r': {'offset': '+0x60', 'type': 'u64', 'writer': '0x465f980', 'skip': 'value == 0'},
         },
         'p_struct': {
@@ -197,10 +206,10 @@ def bind(data):
             'n': {'offset': '+0x20', 'type': 'u64', 'writer': '0x4648c20 -> 0x46ef580'},
         },
         'integer_writers': {
-            hex(I64_WRITER): 'signed: neg rcx / cmovs at 0x41d5391',
-            hex(U64_FORMAT): 'unsigned: no neg in the first 0x10 bytes',
+            hex(0x41d5380): 'signed: neg rcx / cmovs at 0x41d5391',
+            hex(0x46ef580): 'unsigned: no neg in the first 0x10 bytes',
         },
-        'l_display': hex(L_DISPLAY) + ': date slot 0x64e1158, then mov esi,0x54 (T)',
+        'l_display': hex(0x46dd720) + ': date slot 0x64e1158, then mov esi,0x54 (T)',
         'gates_changed': False,
     }
 
@@ -215,7 +224,13 @@ def render(result):
         # refusing with ValueError. Track only the containers on
         # the current path; a shared acyclic sub-record still
         # renders in each place it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             if id(value) in active:
@@ -229,6 +244,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check(key, active)
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
@@ -238,9 +254,9 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
+    identity = manifest_item(ROOT, 'artifacts/node/115/hl-node')
     check(binary, identity)
-    if identity['sha256'] != SHA256:
+    if identity['sha256'] != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
         raise ValueError('pinned node #115 digest changed')
     result = bind(binary.read_bytes())
     output.mkdir(parents=True, exist_ok=True)
