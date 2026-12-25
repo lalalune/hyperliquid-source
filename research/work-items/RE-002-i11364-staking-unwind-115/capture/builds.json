@@ -557,5 +557,148 @@
    "--build",
    "{out}/pw"
   ]
+ ],
+ "RE-001-node115-agent-rmp-sequences": [
+  [
+   "bash",
+   "research/work-items/RE-001-node115-agent-rmp-sequences/build.sh",
+   "{out}/a",
+   "12",
+   "epochs"
+  ]
+ ],
+ "RE-005-node115-serialization-keyed-map-visitors": [
+  [
+   "bash",
+   "research/work-items/RE-005-node115-serialization-keyed-map-visitors/build.sh",
+   "work/kmv",
+   "links8"
+  ]
+ ],
+ "RE-005-node115-serialization-unit-partitions": [
+  [
+   "bash",
+   "research/work-items/RE-005-node115-serialization-unit-partitions/build.sh",
+   "work/sup",
+   "exch6"
+  ]
+ ],
+ "RE-008-i3928-staking-snapshot-step-115": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-i3928-staking-snapshot-step-115/verify.py"
+  ]
+ ],
+ "RE-008-staking-json-newtype-readers": [
+  [
+   "bash",
+   "research/work-items/RE-008-staking-json-newtype-readers/build.sh",
+   "{out}/n"
+  ]
+ ],
+ "RE-007-i3916-clearinghouse-pretty": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-007-i3916-clearinghouse-pretty/verify.py",
+   "--rebuild"
+  ]
+ ],
+ "RE-002-i11389-p18-staking-link": [
+  [
+   "sh",
+   "research/work-items/RE-002-i11389-p18-staking-link/build.sh",
+   "{out}/s"
+  ]
+ ],
+ "RE-002-node115-state-sequence-writers": [
+  [
+   "bash",
+   "research/work-items/RE-002-node115-state-sequence-writers/build.sh",
+   "{out}/st",
+   "state",
+   "6"
+  ],
+  [
+   "bash",
+   "research/work-items/RE-002-node115-state-sequence-writers/build.sh",
+   "{out}/ag",
+   "agents",
+   "10"
+  ]
+ ],
+ "RE-008-node115-staking-link-enum-pretty": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-link-enum-pretty/verify.py"
+  ]
+ ],
+ "RE-002-node115-json-state-records": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-002-node115-json-state-records/verify.py",
+   "--rebuild"
+  ]
+ ],
+ "RE-008-node115-staking-take-votes-identity": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-take-votes-identity/verify.py"
+  ]
+ ],
+ "RE-011-i3917-bridge-remove-staking-votes": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-011-i3917-bridge-remove-staking-votes/verify.py"
+  ]
+ ],
+ "RE-008-i3928-staking-retire-signer-115": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-i3928-staking-retire-signer-115/verify.py"
+  ]
+ ],
+ "RE-008-node115-staking-signer-gate-identity": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-signer-gate-identity/verify.py"
+  ]
+ ],
+ "RE-008-node115-staking-eligibility-identity": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-eligibility-identity/verify.py"
+  ]
+ ],
+ "RE-008-node115-staking-lock-and-debit-identity": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-lock-and-debit-identity/verify.py"
+  ]
+ ],
+ "RE-008-i3928-retired-compact": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-i3928-retired-compact/verify.py"
+  ]
+ ],
+ "RE-017-node115-voted-stake-sum": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-017-node115-voted-stake-sum/census.py",
+   "--verify",
+   "--rebuild"
+  ]
  ]
 }

@@ -69,6 +69,27 @@
   only for kind and range, not against named functions, so a kept descriptor shows that the visitor and the model agree on
   the item's size, alignment and drop presence, not which item type it is (the model's type names are stand-ins).
 
+## RE-009 #3923 follow-up on the last previously unowned u64 reference
+
+After registration of the [Locus enum visitor](../RE-009-node115-abci-locus-enum-map/README.md),
+the original owner replay rejected `0x6473ff8`. The [Linux check](locus-successor.log)
+compares the live instruction sites with the independent list in
+[copies.json](copies.json). Just one of the 154 sites lacked an owner in
+that list. In the #115 visitor at `[0x3b82f10, 0x3b83126)`, the seven bytes
+at `0x3b83024` decode as a RIP-relative load of the descriptor address.
+The next PC plus `0x28f0fcd` gives `0x6473ff8`. The model has its PC32
+relocation at byte 279. Both descriptor words at offsets 24 and 32 carry
+RELATIVE relocations to `0x14199b0` and `0x14196d0` respectively.
+
+The live scan accounts for all 154 sites in ABCI windows and finds no
+incoming data references. The verifier checks the recorded and active
+owners separately, including the exact visitor, its operand and both
+registration digests. It still reproduces the 74 selections recorded in
+[descriptors.json](descriptors.json). The Locus packet already owns the
+40 bytes, so this replay adds no window. Controls reject a changed owner,
+a dependency label, a different successor, a one-byte shift and lost or
+duplicated sites.
+
 ## Limits
 
 - The list bodies are 16 zero bytes on both sides (every word is a RELATIVE placeholder), so their raw equality on its

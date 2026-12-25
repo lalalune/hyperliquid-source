@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-001-node115-p13-drop-layouts/rebuild.py --check
+rebuilt bodies and records are identical to the committed ones
+3 functions, 1008 bytes: 834 raw-equal, the other 174 are inside 48 relocation fields
+fields: 24 GOT to a complete function, 3 call, 21 call to a complete function
+negative controls rejected: 3 bit flips, 3 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-p13-drop-layouts/rebuild.py --recorded
+3 functions, 1008 bytes: 834 raw-equal, the other 174 are inside 48 relocation fields
+fields: 24 GOT to a complete function, 3 call, 21 call to a complete function
+negative controls rejected: 3 bit flips, 3 one-byte shifts
+exit 0

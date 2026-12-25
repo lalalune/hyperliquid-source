@@ -2,6 +2,7 @@
 //! matching node #115 `z_forks/reth-ethereum-forks/src/hardforks/mod.rs` (`0x5bd51a0`).
 
 use std::cmp::Ordering;
+use std::collections::BTreeMap;
 use std::fmt;
 
 /// Hardfork set string observed in `#115` `.rodata` at `0x45a5af` (paired with `reth-chainspec`).
@@ -220,15 +221,16 @@ pub trait EthereumHardforks {
 ///
 /// Mirrors `#115` `z_forks/reth-ethereum-forks/src/hardforks/mod.rs:150:20` (`0x5bd51a0`):
 /// entries are deduplicated by `Hardfork::name()` and maintained in sorted order by
-/// `(ForkCondition, name)`.
+/// condition. Equal conditions retain insertion order.
 #[derive(Debug, Default)]
 pub struct ChainHardforks {
     forks: Vec<(Box<dyn Hardfork>, ForkCondition)>,
+    by_name: BTreeMap<&'static str, ForkCondition>,
 }
 
 impl ChainHardforks {
     pub fn new(forks: Vec<(Box<dyn Hardfork>, ForkCondition)>) -> Self {
-        let mut out = Self { forks: Vec::new() };
+        let mut out = Self::default();
         for (fork, condition) in forks {
             out.insert_boxed(fork, condition);
         }
@@ -236,7 +238,7 @@ impl ChainHardforks {
     }
 
     /// Inserts or replaces a hardfork condition, keeping `self.forks` sorted by condition
-    /// and name (matching `#115` `0x5bd51a0`).
+    /// with replacements placed after existing ties.
     pub fn insert<H: Hardfork + 'static>(&mut self, fork: H, condition: ForkCondition) {
         self.insert_boxed(Box::new(fork), condition);
     }
@@ -244,17 +246,16 @@ impl ChainHardforks {
     /// Boxed variant of [`Self::insert`].
     pub fn insert_boxed(&mut self, fork: Box<dyn Hardfork>, condition: ForkCondition) {
         let name = fork.name();
-        if let Some(pos) = self.forks.iter().position(|(f, _)| f.name() == name) {
-            self.forks.remove(pos);
-        }
+        self.forks.retain(|(existing, _)| existing.name() != name);
+        self.by_name.remove(name);
+        // The unsigned JA exits at 0x5bd5270 and 0x5bd53a8 skip equal
+        // blocks and timestamps. Names identify replacements only.
         let idx = self
             .forks
-            .binary_search_by(|(existing_fork, existing_cond)| {
-                existing_cond
-                    .cmp(&condition)
-                    .then_with(|| existing_fork.name().cmp(name))
-            })
-            .unwrap_or_else(|idx| idx);
+            .iter()
+            .position(|(_, existing)| *existing > condition)
+            .unwrap_or(self.forks.len());
+        self.by_name.insert(name, condition);
         self.forks.insert(idx, (fork, condition));
     }
 
@@ -265,10 +266,7 @@ impl ChainHardforks {
 
     /// Looks up a hardfork condition by exact fork name string.
     pub fn get_by_name(&self, name: &str) -> Option<ForkCondition> {
-        self.forks
-            .iter()
-            .find(|(f, _)| f.name() == name)
-            .map(|(_, cond)| *cond)
+        self.by_name.get(name).copied()
     }
 
     /// Returns `ForkCondition::Never` when absent.
@@ -348,6 +346,53 @@ mod tests {
         assert!(forks.is_amsterdam_active_at_timestamp(2000));
         assert!(!forks.is_amsterdam_active_at_timestamp(1999));
         assert_eq!(forks.fork(EthereumHardfork::Cancun), ForkCondition::Never);
+    }
+
+    #[test]
+    fn equal_conditions_append_and_replacement_reindexes() {
+        use EthereumHardfork::{Cancun, Dao, Frontier, Shanghai};
+        use ForkCondition::{Block, Never, Timestamp, TTD};
+
+        for condition in [
+            Block(0),
+            Block(u64::MAX),
+            TTD {
+                activation_block_number: 0,
+                fork_block: None,
+                total_difficulty: U256::ZERO,
+            },
+            TTD {
+                activation_block_number: 1,
+                fork_block: Some(0),
+                total_difficulty: U256::from_u64(42),
+            },
+            Timestamp(0),
+            Timestamp(u64::MAX),
+            Never,
+        ] {
+            let mut forks = ChainHardforks::new(vec![
+                (Box::new(Frontier), condition),
+                (Box::new(Dao), condition),
+            ]);
+            let names = |f: &ChainHardforks| {
+                f.forks_iter().map(|(k, _)| k.name()).collect::<Vec<_>>()
+            };
+            assert_eq!(names(&forks), ["Frontier", "Dao"]);
+            forks.insert(Frontier, condition);
+            assert_eq!(names(&forks), ["Dao", "Frontier"]);
+            forks.insert(Dao, Timestamp(1));
+            assert_eq!(forks.get(Dao), Some(Timestamp(1)));
+            assert_eq!(forks.get(Frontier), Some(condition));
+            assert_eq!(forks.len(), 2);
+        }
+
+        let mut forks = ChainHardforks::default();
+        forks.insert(Shanghai, Timestamp(0));
+        forks.insert(Cancun, Timestamp(0));
+        assert_eq!(forks.forks_iter().next().unwrap().0.name(), "Shanghai");
+        forks.insert(Shanghai, Timestamp(1));
+        assert!(!forks.is_shanghai_active_at_timestamp(0));
+        assert!(forks.is_cancun_active_at_timestamp(0));
     }
 
     #[test]
