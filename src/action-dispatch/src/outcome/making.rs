@@ -326,14 +326,10 @@ impl State {
         is_unissued(exchange, tokens)?;
         let row = self.questions.get_mut(&question).unwrap();
         let holders = exchange.holders(self.outcomes[&row.fallback].tokens[0] as u64);
-        // 0x3bf47e4..0x3bf481d saturates and goes on: each addition that is
-        // over 2^64 - 1 has its own report.
-        let mut sum = 0u64;
-        for (_, amount) in &holders {
-            sum = sum.checked_add(*amount).unwrap_or_else(|| {
-                exchange.alert(Alert::HolderSum);
-                u64::MAX
-            });
+        // 0x3bf4950 only reports it.
+        let sum = |sum: u64, (_, amount): &(Address, u64)| sum.checked_add(*amount);
+        if holders.iter().try_fold(0, sum).is_none() {
+            exchange.alert(Alert::HolderSum);
         }
         row.remaining.insert(outcome);
         self.associations.insert(outcome, question);

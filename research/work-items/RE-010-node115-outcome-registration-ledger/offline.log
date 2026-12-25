@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-010-node115-outcome-registration-ledger/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+central: apply 0x2913750, 256 callees interpreted, with register_token, user_genesis, genesis, register_pair, liquidity, send
+timed: apply 0x50d3f40, 257 callees interpreted, with register_token, user_genesis, genesis, register_pair, liquidity, send
+recording: apply 0x50d3530, 257 callees interpreted, with register_token, user_genesis, genesis, register_pair, liquidity, send
+100 scenarios with 182 votes, identical in the three copies
+26 pairs of days, identical in the three copies
+conditional jumps: 83, killed 22, unreached 58, survived 3
+PASS
+
+$ (cd src/hl-node && cargo test --offline --lib)   # the vote tests of 470, and the total
+test engine::deployment_tests::l1_votes::a_block_is_refused_where_the_change_is_not_known ... ok
+test engine::deployment_tests::l1_votes::a_vote_for_new_outcome_tokens_is_not_decided_without_the_counters ... ok
+test engine::deployment_tests::l1_votes::old_votes_leave_in_the_first_block_of_an_hour ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::l1_votes::votes_restrict_a_user_and_keep_a_token_name ... ok
+test engine::deployment_tests::l1_votes::votes_make_outcomes_with_their_tokens_and_pairs ... ok
+test l1_votes::outcomes::tests::a_keyword_map_is_kept_by_key_and_has_each_once ... ok
+test l1_votes::outcomes::tests::a_vote_on_what_is_not_kept_is_no_reply ... ok
+test l1_votes::outcomes::tests::outcomes_have_one_encoding ... ok
+test l1_votes::tests::a_vote_key_has_one_encoding ... ok
+test l1_votes::tests::every_vote_decodes ... ok
+test l1_votes::tests::the_prune_guard_matches_the_interpreted_begin_block ... ok
+test l1_votes::registration::tests::a_decided_vote_leaves_the_ledgers_of_the_interpreted_code ... ok
+test engine::deployment_tests::l1_votes::votes_register_templates_and_describe_outcomes ... ok
+test result: ok. 470 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.63s

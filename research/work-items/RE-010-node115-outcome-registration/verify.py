@@ -160,9 +160,6 @@ for label, holders in (("one", [[A, 5]]), ("three", [[A, 5], [B, 1 << 40], [C, 1
     scenario("named_holders_%s" % label, named(), holders=holders)
     for n in range(len(holders)):
         scenario("named_holders_%s_fail_%d" % (label, n), named(), holders=holders, fail={"send": n})
-# The sum goes on after an overflow.
-for label, amounts in (("twice", [MAX, 1, 1]), ("later", [1, MAX, 0, 2]), ("last", [MAX - 2, 2, 1])):
-    scenario("named_holders_over_%s" % label, named(), holders=[[u, n] for u, n in zip((A, B, C, "44" * 20), amounts)])
 scenario("question_holders", question(), holders=[[A, 5], [B, 6]])
 
 

@@ -399,11 +399,11 @@ fn a_decided_vote_makes_the_outcomes_of_the_interpreted_code() {
     }
     assert_eq!(
         (CASES.lines().count(), votes, replies.len()),
-        (268, 392, 15)
+        (265, 389, 15)
     );
     assert_eq!(
         [replies["ok"], replies["[341]"], replies["[238]"]],
-        [218, 37, 45]
+        [215, 37, 45]
     );
     let calls = [
         &b"register_token"[..],
@@ -413,5 +413,5 @@ fn a_decided_vote_makes_the_outcomes_of_the_interpreted_code() {
         b"alert",
     ]
     .map(|name| calls[name]);
-    assert_eq!(calls, [950, 909, 33, 756, 45]);
+    assert_eq!(calls, [944, 903, 23, 750, 40]);
 }

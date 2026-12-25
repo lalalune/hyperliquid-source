@@ -66,13 +66,12 @@ error the outcomes that were made stay, without a question.
 
 `0x2c21ec0` tests the supply of both new tokens in the same way. It adds the outcome to the set of the question and to the map
 `+0x120`. Each holder of the first token of the fallback then gets the same amount of the first token of the new outcome
-from its system address, and the event has the whole question. A failed send stops the outcomes as in step 7. `0x3bf4430`
-first adds up the amounts and saturates at 2^64 - 1. Each addition that is over it raises the alert of `qtys/mod.rs:835`
-(`0x3bf47e7`), also after the first one, and nothing else changes: the holders `named_holders_over_twice` give two alerts.
+from its system address, and the event has the whole question. A failed send stops the outcomes as in step 7. When the sum of
+the amounts is over 2^64 - 1 there is only the alert of `qtys/mod.rs:835`.
 
 An outcome of a question takes the number at `+0x70` from the fallback; all others get 0.
 
-`cases.jsonl` has 268 states with 392 votes: replies, calls, events, alerts and the state after each vote. The three copies give
+`cases.jsonl` has 265 states with 389 votes: replies, calls, events, alerts and the state after each vote. The three copies give
 the same bytes. After each vote the live allocations are those of the state.
 
 `mutants.tsv` has each conditional jump of 20 functions with the opposite condition: 417 jumps, 317 killed, 88 not reached by
@@ -99,7 +98,8 @@ This compares behaviour. No Rust function was compared with the bytes of the nod
   total that is not zero, and that total, is read from the disassembly of `0x3914b40`.
 - The second set of a question (`+0x50`) is empty in all runs.
 - `State::register` leaves out tests of `0x3c07de0`, `0x3c08a60` and `0x3c09590` that a vote cannot fail after the earlier checks.
-- hl-node does not use it: it does not have the limits, counters and free tokens, and still refuses such a block.
+- hl-node uses it with the ledgers that [RE-010-node115-outcome-registration-ledger](../RE-010-node115-outcome-registration-ledger)
+  compares.
 - No progress gate is requested.
 
-Next question: which rows do the seven callees leave for these arguments, and which reader of a state file has `+0xd8` to `+0x2a8`?
+Next question: which reader of a state file has `+0xd8` to `+0x2a8`?
