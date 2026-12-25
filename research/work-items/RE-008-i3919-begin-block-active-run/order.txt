@@ -1,0 +1,18 @@
+quiet: 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+funding: distribute_funding 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+funding, negative: distribute_funding 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+funding, no samples: distribute_funding 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+sample: update_funding_rates 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+sample, low oracle: update_funding_rates 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, not reached: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, bids: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, asks: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, bids at 1%: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, asks at 1%: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, users: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+cap, triggers: 0 1 cancel_aggressive_orders_at_oi_cap 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+deadlines: 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+deadline, triggers: 0 1 2 3 4 5 6 7 8 9 10 11 12 15 16 17 18 19; returns
+recent interest: 0 1 2 3 4 5 6 7 8 9 10 11 reset_recent_ois 12 15 16 17 18 19; returns
+all: distribute_funding update_funding_rates 0 1 cancel_aggressive_orders_at_oi_cap 2 prune_book_empty_user_states 3 4 5 6 7 8 9 10 hyperliquidity_ensure_orders 11 validator_l1_vote_tracker_prune_expired reset_recent_ois 12 median_risk_free_rate refresh_main_perp_dex_stale_oracle refresh_hip3_stale_mark_pxs 15 apply_bole_liquidations 16 17 18 19; returns
+all, triggers: distribute_funding update_funding_rates 0 1 cancel_aggressive_orders_at_oi_cap 2 prune_book_empty_user_states 3 4 5 6 7 8 9 10 hyperliquidity_ensure_orders 11 validator_l1_vote_tracker_prune_expired reset_recent_ois 12 median_risk_free_rate refresh_main_perp_dex_stale_oracle refresh_hip3_stale_mark_pxs 15 apply_bole_liquidations 16 17 18 19; returns

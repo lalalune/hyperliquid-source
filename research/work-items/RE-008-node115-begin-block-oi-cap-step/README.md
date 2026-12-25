@@ -8,9 +8,12 @@
 - Claim status: the guard, the scan order, the asset arithmetic, the dex and
   book lookups, the price source, the call arguments and the panic sites are
   observations from running the target's instructions. The step name comes
-  from the `lea` of `0x929e54` (34 bytes) at `0x54ab5d7`. That `0x58f73d0`
-  collects the book's aggressive orders and `0x593b2f0` cancels them is
-  inferred from the step name only; neither is run here.
+  from the `lea` of `0x929e54` (34 bytes) at `0x54ab5d7`. Neither
+  `0x58f73d0` nor `0x593b2f0` is run here. In
+  [RE-008-i3919-begin-block-active-run](../RE-008-i3919-begin-block-active-run/)
+  the first selects and cancels the orders, and the second publishes the
+  records. An earlier version inferred from the step name that they collect
+  and cancel.
 - Scope included: in begin_block `0x54a9c70`, the step
   `0x54ab437..0x54abc85` (dex-count check, bucket guard at `+0x4ce8/+0x4cf0`,
   candidate scan, per-candidate lookups and the two order calls, the step

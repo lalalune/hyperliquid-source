@@ -5,9 +5,14 @@
 use crate::bole_liquidation::BeginBlockPhase;
 use crate::clock::ExchangeTime;
 use crate::orchestrator::{Exchange, PerpDexClearinghouse};
+use crate::perp_batch::CancelledPerpOrder;
+use crate::perp_rest_risk::RestOverflow;
+use crate::trading::OrderError;
+use crate::Address;
 use dex_registry::registry::Pdi;
-use node115_assets::{Pdi as AssetGroup, PDI_STRIDE};
+use node115_assets::{OverflowSink, Pdi as AssetGroup, PerpAsset, Side, PDI_STRIDE};
 use node115_funding_rate::{rate, Config};
+use node115_orderbook::OrderRecord;
 use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU64;
 use std::time::Duration;
@@ -442,13 +447,54 @@ pub enum OiCapStop {
 }
 
 /// The step's external calls. The at-cap test (RE-006-oi-cap-at-cap-test-115)
-/// and the order calls belong to other components.
+/// belongs to another component.
 pub trait OiCapHost {
+    /// What the cancels of one book leave for the publisher.
+    type Events;
     fn at_cap(&mut self, row: usize, asset: u64) -> bool;
     /// Zero means no price; the step then reads the dex's price row.
     fn price(&mut self, dex: usize, asset: u64) -> u64;
-    fn collect(&mut self, dex: usize, book: u64, price: u64) -> Vec<u64>;
-    fn cancel(&mut self, dex: usize, orders: Vec<u64>);
+    /// 0x58f73d0: [`Exchange::cancel_aggressive_perp_orders`].
+    fn cancel(&mut self, dex: usize, book: u64, price: u64) -> Self::Events;
+    /// 0x593b2f0
+    fn publish(&mut self, dex: usize, events: Self::Events);
+}
+
+/// The status of an order that the step cancels (the last argument of
+/// 0x58e0fa0 at its call in 0x58f73d0).
+pub const OI_CAP_CANCEL_CODE: u8 = 8;
+
+impl Exchange {
+    /// The resting orders more than 1% beyond `price` on the side of the
+    /// taker: bids above it and asks below it. By user, then by order ID.
+    /// 0x58f73d0 also goes over the stored orders of each user, but it looks
+    /// every ID up in the book and so finds none of them.
+    pub fn aggressive_perp_orders(&self, asset: PerpAsset, price: u64) -> Vec<(Address, u64)> {
+        let orders = self.perp_books.get(&asset).map_or(vec![], |book| book.open_orders());
+        let aggressive = |order: &&OrderRecord| {
+            let above = order.limit_px.0 as f64 / price as f64 - 1.0;
+            (if order.side == Side::Ask { -above } else { above }) > 0.01
+        };
+        let mut out: Vec<_> = orders.into_iter().filter(aggressive).map(|o| (o.user, o.oid)).collect();
+        out.sort_unstable();
+        out
+    }
+
+    /// 0x58f73d0. All orders are selected before the first cancel. One that
+    /// went with the links of an earlier one is passed over.
+    pub fn cancel_aggressive_perp_orders(
+        &mut self,
+        asset: PerpAsset,
+        price: u64,
+        sink: &mut impl OverflowSink,
+        mut report: impl FnMut(RestOverflow),
+    ) -> Result<Vec<CancelledPerpOrder>, OrderError> {
+        let mut out = vec![];
+        for (user, oid) in self.aggressive_perp_orders(asset, price) {
+            out.extend(self.cancel_perp_order(asset, &user, oid, sink, &mut report)?);
+        }
+        Ok(out)
+    }
 }
 
 /// The step `cancel_aggressive_orders_at_oi_cap` of begin_block 0x54a9c70
@@ -456,7 +502,7 @@ pub trait OiCapHost {
 /// `book_rows[d]` is the book count of book row `d` (owner +0x4638, 0x200-byte
 /// rows, count at +0x10). Returns whether the guard admitted the step; the
 /// bucket is stored before the scan, so it stays advanced after a later stop.
-/// All candidates are collected before the first order call.
+/// All markets at their cap are collected before the first cancel.
 pub fn cancel_aggressive_orders_at_oi_cap(
     bucket: &mut Bucket,
     exchange_ms: u64,
@@ -503,8 +549,8 @@ pub fn cancel_aggressive_orders_at_oi_cap(
         if price == 0 {
             price = *dex.prices.get(book as usize).ok_or(OiCapStop::Price)?;
         }
-        let orders = host.collect(d, book, price);
-        host.cancel(d, orders);
+        let events = host.cancel(d, book, price);
+        host.publish(d, events);
     }
     Ok(true)
 }

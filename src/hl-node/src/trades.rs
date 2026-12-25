@@ -141,6 +141,11 @@ impl Trading {
     }
 
     #[cfg(test)]
+    pub(crate) fn recent_oi(&self, asset: u64) -> i64 {
+        self.recent_oi.get(&asset).copied().unwrap_or(0)
+    }
+
+    #[cfg(test)]
     pub(crate) fn hold(&mut self, user: Address, asset: u32, held: Held) {
         self.positions.insert((user, asset.into()), held);
     }

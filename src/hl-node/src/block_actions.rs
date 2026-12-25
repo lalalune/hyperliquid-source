@@ -1630,6 +1630,7 @@ impl ReplayLedger {
 
 #[cfg(test)]
 mod tests {
+    mod begin_block_active;
     mod claim_rewards;
     mod disable_trader;
     mod link_staking;
