@@ -1,0 +1,35 @@
+$ record.py --out DIR (second run, compares with the saved files)
+$ observations 0x29ae560 854 9419adc6a92303e86dffa042f685ca60ca7e10599d0885d0184170d62ecf5f2a
+  29ae5c7: call qword ptr [rip + 0x3b3691b]
+  29ae5dc: xor eax, eax
+  29ae62d: xor r15d, r15d
+  29ae63d: call 0x296cfa0
+  29ae664: call r13
+  29ae67a: call r13
+  29ae68d: call r13
+  29ae6a0: call r13
+  29ae6b1: call 0x296cfa0
+  29ae6ce: call r13
+  29ae6e4: call r13
+  29ae6f7: call r13
+  29ae70a: call r13
+  29ae722: call r13
+  29ae79b: call qword ptr [rip + 0x3b37c87]
+  29ae7a1: cmp dword ptr [rsp + 0x2d8], 1
+  29ae7ea: call qword ptr [rip + 0x3b30d18]
+  29ae7fd: xor dl, 1
+  29ae811: pshufd xmm0, xmm0, 0x4e
+  29ae8a9: call 0x29e5650
+  29ae8b1: call 0x63f0a50
+  called at 0x22f2349 in 0x22f22a0
+$ comparison
+raw 823 / 854 fields 8 placed 854 / 854
+unwind {"cie_equal": true, "lsda_length": 32, "lsda_differing_offsets": []}
+rejected 822 byte mutations and 8 shifted destinations
+(negative) codegen-units-1 550 bytes
+(negative) let-else-instead-of-match 854 bytes
+(negative) no-closure 857 bytes
+(negative) price-and-index-not-exchanged 845 bytes
+(negative) side-not-flipped 851 bytes
+bodies.bin 14c85e5dacf02eeff28b4b4967c92b5c5849c74da30938273a0e307f82514acb
+compiled.json f58eb70eb112bc702ef9866941dc5b3264f11d058237c2a3c5d24dd852052c24

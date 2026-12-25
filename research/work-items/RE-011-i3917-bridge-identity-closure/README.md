@@ -2,7 +2,7 @@
 
 - Component: `bridge`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read as data, never run.
-- **Four of the seven points are not met.** This packet does not claim the identity gate and changes no gate, owner or registry row.
+- **Three of the seven points are not met.** This packet does not claim the identity gate and changes no gate, owner or registry row.
 
 ## Question
 
@@ -26,7 +26,7 @@ add or remove functions, so the function list is not complete and every total he
 | 3. Relocation operands | met | all 8,923 operands that leave their function have a recorded relocation, on an operand that can hold it |
 | 4. Code destinations | **not met** | 1,201 functions and 3 named imports; 0x3968880 and 0x396d0a0 have no window |
 | 5. Data destinations | **not met** | 774 addresses, all in a registered data window whose bytes equal #115, as is everything reached through pointers in that data. For 15 panic Locations of the project's own source the line and column were read from #115 |
-| 6. Unwind | **not met** | 412 of 424 have a verdict "equal" for the record, CIE, personality and exception table of #115. For 7 the ledger did not compare the personality routine and the types; 5 are equal but for the padding bytes at the end of the record |
+| 6. Unwind | met | all 424 have a verdict "equal" for the record, CIE, personality and exception table of #115; the last twelve are in [last records](../RE-002-i11364-unwind-sweep-bridge-last-records/README.md) |
 | 7. Limits | stated | below |
 
 [functions.tsv](functions.tsv) and [destinations.tsv](destinations.tsv) have one row per function and per destination.
@@ -37,8 +37,6 @@ add or remove functions, so the function list is not complete and every total he
 | Address | What is missing | Next step |
 | --- | --- | --- |
 | 0x3968880 (897 bytes), 0x396d0a0 (1,035 bytes) | callees of 0x3a346d0 and 0x3a8a1f0 without a window: `ContentDeserializer::deserialize_seq` for the set of profiles. The harness of [reader-types](../RE-011-i3917-bridge-reader-types/README.md) gives 898/1,020 or 884/1,045 bytes, depending on the units: #115 passes the `String` to `try_from` straight from the result slot, the builds copy it first | another form of the conversion of a profile |
-| 0x155ca60, 0x368a570, 0x44d6680, 0x44d69f0, 0x44d7210 | the compiled record has four more `DW_CFA_nop` bytes at its end; [the sweep](../RE-002-i11364-unwind-sweep-bridge-storage/README.md) found everything else equal. The compiler pads the last record of an object to 8 bytes and the others to 4 | the same builds with another function after this one |
-| 0x3675e90, 0x3676390, 0x3cecbf0, 0x3f0e670, 0x44d7f10, 0x44d83f0, 0x4526e40 | [unwind-objects](../RE-011-i3917-bridge-unwind-objects/README.md) compared the CIE, the call frame program, the call sites and the action bytes, but not which personality routine and types they name | the same builds, with every relocation of the record followed |
 | 0x413b390, 0x420ccf0, 0x5305ca0, 0x53067a0, 0x5afe9a0 | bodies from an edited library, see below | the same bytes from unedited rmp-serde |
 | 0x5afebd0 | body from serde_json 1.0.154, see below | an equal body with 1.0.152 |
 | 15 first-party panic Locations | see below | a source whose statements stand there without having been placed |

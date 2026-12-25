@@ -21,8 +21,9 @@ def counted(r):
 
 def totals(table):
     own = [r for r in table if counted(r)]
-    return {"functions": len(own), "bytes": sum(int(r["bytes"]) for r in own),
-            "states": dict(sorted(collections.Counter(r["compare_state"] for r in own).items())),
+    part = lambda x: {"functions": len(x), "bytes": sum(int(r["bytes"]) for r in x)}  # noqa: E731
+    return {**part(own), "states": dict(sorted(collections.Counter(r["compare_state"] for r in own).items())),
+            "strength": {k: part([r for r in own if r["strength"] == k]) for k in ("strong", "probable", "weak")},
             "undecided_among_them": [r["start"] for r in own if r["decision"] == "undecided"]}
 
 
@@ -52,21 +53,32 @@ class StakingBinaryInventory115Test(unittest.TestCase):
                          {r["start"] for r in self.owned if r["compare_state"] not in ("raw-equal", "relocation-qualified")})
 
     def test_every_registered_window_is_decided(self) -> None:
-        mine = [r for r in self.rows if r["owner_on_main"].split("/")[0] == "staking"]
+        mine = [r for r in self.rows if r["owner_on_main"] == "staking"]
         self.assertEqual(len(mine), self.summary["registered_under_staking"]["functions"])
         moved = {r["start"] for r in rows("moves.tsv")}
         for r in mine:
             self.assertTrue(r["evidence"], r["start"])
             if not counted(r):
                 self.assertIn(r["start"], moved)
-                self.assertTrue(r["paths"] != "staking" or r["decision"] in ("library", "other:foundation"), r["start"])
+                self.assertTrue(r["paths"] != "staking" or r["rule"] in ("R2", "R3"), r["start"])
+
+    def test_a_weak_row_changes_no_owner(self) -> None:
+        weak = {r["start"] for r in self.owned if r["strength"] == "weak"}
+        self.assertEqual({r["start"] for r in rows("weak.tsv")}, weak)
+        self.assertEqual({r["start"] for r in self.owned if r["decision"] == "undecided"}, weak)
+        self.assertTrue(all(r["owner_on_main"] == "staking" for r in self.owned if r["strength"] == "weak"))
+        peer = {"action-wire", "bridge", "fees", "transport"}
+        for r in rows("moves.tsv"):
+            self.assertIn(r["strength"], ("strong", "probable"), r["start"])
+            touches = {r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & peer
+            self.assertEqual(r["scope"] == "peer", bool(touches), r["start"])
 
     def test_function_without_a_window_is_an_owned_function(self) -> None:
-        """The four open functions are decided by evidence of their own, not by the owner on main."""
-        self.assertEqual({r["start"] for r in rows("open.tsv")}, {"0x3c3d480", "0x3691520", "0x25d9810", "0x3c322c0"})
+        """The open functions are decided by evidence of their own, not by the owner on main."""
+        self.assertEqual({r["start"] for r in rows("open.tsv")}, {"0x3691520", "0x469fe90"})
         for r in self.owned:
             if r["compare_state"] == "none":
-                self.assertEqual((r["decision"], r["owner_on_main"]), ("staking", ""), r["start"])
+                self.assertEqual((r["decision"], r["strength"], r["owner_on_main"]), ("staking", "strong", ""), r["start"])
 
     def test_measured_tables_add_up(self) -> None:
         unwind = rows("unwind.tsv")
@@ -80,15 +92,47 @@ class StakingBinaryInventory115Test(unittest.TestCase):
         self.assertEqual([r["target"] for r in called if r["compare_state"] == "none"], self.measure["call_targets"]["without_a_window"])
 
     def test_corrupted_rows_are_noticed(self) -> None:
-        for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "none")):
+        for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "none"), ("strength", "none")):
             changed = [dict(r) for r in self.rows]
             next(r for r in changed if counted(r))[key] = value
             self.assertNotEqual(totals(changed), self.summary["owned"], key)
 
+    def test_one_fixstr_header_introduces_one_written_key(self) -> None:
+        """A 0xa1 header is a one-character MessagePack string: it cannot also introduce later letter stores."""
+        import types
+
+        sys.path.insert(0, str(PKT))
+        old_modules = {n: sys.modules.pop(n) for n in ("bodykeys", "capstone", "capstone.x86") if n in sys.modules}
+        try:
+            import bodykeys
+
+            x86 = types.SimpleNamespace(X86_INS_MOV=1, X86_INS_PUSH=2, X86_INS_LEA=3,
+                                        X86_OP_MEM=4, X86_OP_IMM=5, X86_OP_REG=6, X86_REG_RIP=7)
+            sys.modules["capstone"] = types.SimpleNamespace(x86=x86)
+            sys.modules["capstone.x86"] = x86
+
+            def store(byte):
+                mem = types.SimpleNamespace(type=x86.X86_OP_MEM, size=1)
+                imm = types.SimpleNamespace(type=x86.X86_OP_IMM, imm=byte)
+                return types.SimpleNamespace(id=x86.X86_INS_MOV, operands=[mem, imm])
+
+            for stored, want in (([0xA1, ord("n"), ord("s"), ord("x")], {"n"}),
+                                 ([0xA1, ord("n"), 0xA1, ord("s")], {"n", "s"}),
+                                 ([0xA1, 0xA1, ord("n"), ord("s")], {"n", "s"}),
+                                 ([0xA1, ord("1"), ord("n")], set()),
+                                 ([0xA1, 0x00, ord("n")], set())):
+                bodykeys.decode = lambda b, a, stored=stored: [store(byte) for byte in stored]
+                self.assertEqual(bodykeys.written(None, 0), want, stored)
+        finally:
+            sys.path.remove(str(PKT))
+            for n in ("bodykeys", "capstone", "capstone.x86"):
+                sys.modules.pop(n, None)
+            sys.modules.update(old_modules)
+
     def test_hand_decision_needs_its_call_graph(self) -> None:
         """A decision made by reading is refused when the call graph no longer shows what decisions.tsv states."""
         sys.path.insert(0, str(PKT))
-        names = ("inventory", "features", "rules", "spec", "scan")
+        names = ("inventory", "bodykeys", "features", "rules", "spec", "scan")
         old = {n: sys.modules.pop(n) for n in names if n in sys.modules}
         try:
             import inventory

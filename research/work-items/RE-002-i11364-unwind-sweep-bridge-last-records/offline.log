@@ -1,0 +1,9 @@
+$ python3 -B verify.py --check
+check: 12 unwind records equal in every part
+exit 0
+$ python3 -B verify.py --self-test
+self-test: 61 corrupted inputs refused
+exit 0
+$ python3 -B build.py OUT; python3 -B verify.py --objects OUT    (second clean build)
+objects: 12 functions, all as in compiled.json
+exit 0

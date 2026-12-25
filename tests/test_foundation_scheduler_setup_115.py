@@ -10,9 +10,10 @@ import unittest
 import capstone as cs
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from bole_rate115 import load_image
 from byte_progress import compare, load_registry
+from replaced_rows import placed_rows
 
 HERE = Path("research/work-items/RE-002-node115-foundation-scheduler-setup")
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -43,6 +44,8 @@ class SchedulerSetup(unittest.TestCase):
         cls.addresses = {r["start"] for r in cls.setups}
         db = load_registry(ROOT)
         cls.windows = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        rows = [cls.windows[r["start"]] for r in cls.doc["records"]]
+        cls.windows.update((w["start"], w) for w in placed_rows(ROOT, rows, HERE.name))
 
     def body(self, a):
         _, b = self.im.exact_fde(a)

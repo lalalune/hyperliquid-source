@@ -1125,6 +1125,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-pool-trim-42119d0",
+      "label": "evm_pool::trim: rebuild a pool from its best 5,000 transactions (0x42119d0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 69278160,
+      "end": 69280354,
+      "target_body_sha256": "22ef65cfd39ecd092d020c4a388b7e21a5b1fd31d97b014c1110daaac68ffb6f",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-pool-trim/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2194,
+        "body_sha256": "8e91fd546e415bab1e3fc8e11c4f3929635ff981304975bd56836c6a3f181025"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-pool-trim/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-pool-trim/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,97 @@
+step	command	edited libraries	records	functions
+pretty-bole	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-bole/build.sh $O	serde_json 1.0.154	1	0x46abb80
+pretty-create-vault	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-create-vault/build.sh $O	serde_json 1.0.154	1	0x46c8cb0
+pretty-finalize	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-finalize/build.sh $O	serde_json 1.0.154	2	0x46d6ae0 0x50d5760
+pretty-force-epoch	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-force-epoch/build.sh $O	serde_json 1.0.154	1	0x421c5b0
+pretty-hip3	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-hip3/build.sh $O	serde_json 1.0.154	1	0x46d7390
+pretty-liquidate	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-liquidate/build.sh $O	serde_json 1.0.154	1	0x46dae30
+pretty-signature	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-signature/build.sh $O	serde_json 1.0.154	1	0x46e1120
+pretty-spot-send	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-spot-send/build.sh $O	serde_json 1.0.154	1	0x46cb840
+pretty-sub-transfer	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-sub-transfer/build.sh $O	serde_json 1.0.154	1	0x46d5bf0
+pretty-vote-deposit	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-vote-deposit/build.sh $O	serde_json 1.0.154	2	0x46ab040 0x46cc1a0
+pretty-gas-change	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-pretty-gas-change/build.sh $O	serde 1.0.229	1	0x4675050
+raw-margin-table	CARGO_TARGET_DIR=$T/sd-rmp bash $W/RE-005-i3912-raw-margin-table/build.sh $O	serde 1.0.229	1	0x469c820
+pretty-sets	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-i3912-pretty-sets/build.sh $O	serde_json 1.0.154	1	0x46d7e00
+pretty-sends	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-i3912-pretty-sends/build.sh $O	-	1	0x44cb110
+tagged-order-arms	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-i3912-tagged-order-arms/build.sh $O	-	1	0x46db740
+hip3-proxy-content	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-node115-hip3-proxy-content/build.sh $O	serde 1.0.229	1	0x28c1180
+owned	mkdir -p $O/gov $T/sd-rmp; ln -sfn $T/sd-rmp $O/gov/deps; bash $W/RE-005-i3912-owned-gov/build.sh $O/gov; bash $W/RE-005-i3912-owned-send/build.sh $O/send $O/gov; bash $W/RE-005-i3912-owned-trailing-stop/build.sh $O/ts $O/gov $O/send; bash $W/RE-005-i3912-owned-liquidate/build.sh $O/liq $O/gov; bash $W/RE-005-i3912-owned-create-vault/build.sh $O/cv $O/gov $O/liq	-	5	0x2915ec0 0x46c9110 0x46d3950 0x46db320 0x51a1970
+action-cancel-25e56a0	CARGO_TARGET_DIR=$T/sd-map bash $W/RE-005-action-cancel-25e56a0/build.sh $O	serde_json 1.0.154	1	0x25e56a0
+action-cloid-25e1f40	CARGO_TARGET_DIR=$T/sd-map bash $W/RE-005-action-cloid-25e1f40/build.sh $O	serde_json 1.0.154	1	0x25e1f40
+action-margin-25e3850	CARGO_TARGET_DIR=$T/sd-map bash $W/RE-005-action-margin-25e3850/build.sh $O	serde_json 1.0.154	2	0x25e3850 0x25e4fe0
+action-compact-25e68b0	CARGO_TARGET_DIR=$T/sd-map bash $W/RE-005-action-compact-25e68b0/build.sh $O	serde_json 1.0.154	1	0x25e68b0
+action-liquidate-25e63d0	CARGO_TARGET_DIR=$T/sd-map bash $W/RE-005-action-liquidate-25e63d0/build.sh $O	serde_json 1.0.154	1	0x25e63d0
+action-liquidate-25e6f90	mkdir -p $O $T/sd-m16; ln -sfn $T/sd-m16 $O/deps; bash $W/RE-005-action-liquidate-25e6f90/build.sh $O	-	1	0x25e6f90
+order-type-25dad80	mkdir -p $O $T/sd-m16; ln -sfn $T/sd-m16 $O/deps; bash $W/RE-005-order-type-25dad80/build.sh $O	rmp-serde 1.3.0	1	0x25db0d0
+eip712-field-tokens	bash $W/RE-005-i3912-eip712-field-tokens/build.sh $O	-	2	0x3b83c80 0x4527580
+tagged-arm-grouping	bash $W/RE-005-i3912-tagged-arm-grouping/build.sh $O	-	2	0x241b550 0x4220900
+cloid-clone	bash $W/RE-005-i3912-cloid-clone/build.sh $O	-	1	0x5b5c430
+grouping-pretty-json	bash $W/RE-005-i3912-grouping-pretty-json/build.sh $O	-	1	0x4220c60
+validator-set-pretty-json	bash $W/RE-005-i3912-validator-set-pretty-json/build.sh $O	-	1	0x3676430
+buffered-deployer-fee	bash $W/RE-005-i3912-buffered-deployer-fee/build.sh $O	-	1	0x3a54680
+compact-template-50c2320	bash $W/RE-005-compact-template-50c2320/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	1	0x50c2320
+compact-settlement-50bfdd0	bash $W/RE-005-compact-settlement-50bfdd0/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	1	0x50bfdd0
+compact-operation-50c5a90	bash $W/RE-005-compact-operation-50c5a90/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	1	0x50c5a90
+outcome-inputs-50c9a90	bash $W/RE-005-outcome-inputs-50c9a90/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	2	0x50c1800 0x50ca430
+priced-instance-50c9430	bash $W/RE-005-priced-instance-50c9430/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	1	0x50c9430
+template-instance-50cb970	bash $W/RE-005-template-instance-50cb970/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	1	0x50cb970
+pretty-validator-vote-50cc490	bash $W/RE-005-pretty-validator-vote-50cc490/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	1	0x50cc490
+recursive-multisig-4d920b0	bash $W/RE-005-recursive-multisig-4d920b0/build.sh $O	rmp-serde 1.3.0	1	0x4d920b0
+boxed-action-4d3f940	bash $W/RE-005-boxed-action-4d3f940/build.sh $O	serde_derive 1.0.229	1	0x4d3f940
+validator-pretty	bash $W/RE-005-i3912-validator-pretty/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	2	0x28bff90 0x53846e0
+vote-mode-compact	bash $W/RE-005-i3912-vote-mode-compact/build.sh $O	serde_json 1.0.154; serde_core 1.0.229	2	0x28dc6d0 0x53a6400
+vote-limit-pair	bash $W/RE-005-i3912-vote-limit-pair/build.sh $O	-	1	0x53a43c0
+priced-template	bash $W/RE-005-i3912-priced-template/build.sh $O	-	5	0x2907e80 0x2908140 0x44beb10 0x44beca0 0x50c9fd0
+withdrawal-pretty	bash $W/RE-005-i3912-withdrawal-pretty/build.sh $O	serde_json 1.0.154	1	0x291b170
+registration-template-short	bash $W/RE-005-i3912-registration-template-short/build.sh $O	-	4	0x29000d0 0x2900d90 0x44b8d10 0x44b9e90
+multisig-owned-rmp	bash $W/RE-005-i3912-multisig-owned-rmp/build.sh $O	rmp-serde 1.3.0	2	0x2d452c0 0x3c26dd0
+twap-json-motion	bash $W/RE-005-i3912-twap-json-motion/build.sh $O	-	1	0x3c4b540
+multisig-outer-writers	bash $W/RE-005-i3912-multisig-outer-writers/build.sh $O	-	2	0x2d45780 0x4d91dd0
+trigger-writers	bash $W/RE-005-i3912-vote-text-maps/build.sh $O; bash $W/RE-005-i3912-trigger-writers/build.sh $O $O-b	rmp-serde 1.3.0	3	0x2763760 0x4215940 0x518e0e0
+delayed-json	bash $W/RE-001-delayed-json-38aeb70/build.sh ${O#work/}	-	2	0x2675fd0 0x38aeb70
+modify-referrer	bash $W/RE-002-node115-vendored-p16-modify-referrer/build.sh $O	-	1	0x3f9f670
+wire-low-modify	for r in 1 2; do mkdir -p $O/$r $T/sd-rmp; ln -sfn $T/sd-rmp $O/$r/target; done; bash $W/RE-005-node115-wire-low-modify/build.sh $O	-	3	0x291dcc0 0x3c25d80 0x51a5510
+global-vote	bash $W/RE-008-i3926-global-vote-53b2db0/build.sh $O	-	2	0x53b2db0 0x53b52a0
+action-drop	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; bash $W/RE-005-i3912-action-drop/build.sh $O $d	-	1	0x36db930
+inline-action-drop	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; for m in decimal plain shared; do bash $W/RE-005-i3912-inline-action-drop/build.sh $O-$m $d $m; done; mkdir -p $O	-	3	0x30277e0 0x3d58190 0x3f3a380
+action-drop-units	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; bash $W/RE-005-i3912-action-u8/build.sh $O $d; bash $W/RE-005-i3912-action-drop-units-3/run.sh $O-a $d; bash $W/RE-005-i3927-action-drop-vote-inlined/run.sh $O-v $d	-	1	0x2ab23d0
+create-vault-content	bash $W/RE-005-i3912-create-vault-content/build.sh $O $T/sd-cvc	-	5	0x2080ee0 0x20f9610 0x3a08700 0x3a88d40 0x56aa8a0
+buffered-vault-modification	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; bash $W/RE-005-i3912-buffered-vault-modification/build.sh $O $d	-	1	0x3a6f630
+json-delayed-action	bash $W/RE-005-i3912-json-delayed-action/build.sh $O $O-deps	-	1	0x3fd7b40
+vote-global-json	d=$T/sd-vg; [ -d $d ] || cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; mkdir -p $O; bash $W/RE-001-node115-vote-global-json/build.sh $PWD/$O $d	-	1	0x28f20d0
+vote-global-rmp	d=$T/sd-vg; [ -d $d ] || cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; mkdir -p $O; bash $W/RE-001-node115-vote-global-rmp-pair/build.sh $PWD/$O $d	-	4	0x28e7450 0x28e9920 0x46bf3a0 0x46c1870
+vote-pretty	d=$T/sd-v16; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d -p node115-alt-trading-action-serialize -p serde_json -p serde -p tikv-jemallocator --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; mkdir -p $O; bash $W/RE-005-i3912-vote-pretty/build.sh $PWD/$O $d	-	1	0x53bda70
+vote-mode	d=$T/sd-v16; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d -p node115-alt-trading-action-serialize -p serde_json -p serde -p tikv-jemallocator --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; bash $W/RE-005-i3912-vote-mode/build.sh $d $PWD/$O	serde_json 1.0.154	2	0x28dc570 0x53a6710
+set-bole-compact	d=$T/sd-v16; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d -p node115-alt-trading-action-serialize -p serde_json -p serde -p tikv-jemallocator --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; bash $W/RE-005-i3912-set-bole-compact/build.sh $d $PWD/$O	serde_json 1.0.154	2	0x28e1580 0x53ac3c0
+set-bole-pretty	d=$T/sd-v16; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d -p node115-alt-trading-action-serialize -p serde_json -p serde -p tikv-jemallocator --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; bash $W/RE-005-i3912-set-bole-pretty/build.sh $d $PWD/$O	serde_json 1.0.154	1	0x53abbf0
+liquidate-rmp	python3 -B $W/RE-005-i3912-liquidate-rmp/liquidate.py $O --build	rmp-serde 1.3.0	2	0x51a6310 0x51a6ad0
+retracement-json	python3 -B $W/RE-005-i3912-retracement-json/compare.py $O --build	-	3	0x2915c50 0x51a0c40 0x51a0eb0
+set-bole-content	cargo rustc --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-001-node115-set-bole-content/probe/Cargo.toml -- -Ccodegen-units=2 -Cllvm-args=-import-instr-limit=38	-	5	0x286b370 0x286c000 0x46805a0 0x4681230 0x534cb30
+l1-vote-pretty	for c in "" "--cfg second"; do cargo rustc --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-005-node115-l1-vote-pretty-json/Cargo.toml -- $c; done	-	1	0x46cf1e0
+template-keyword	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-010-node115-template-keyword/harness/Cargo.toml -	-	1	0x44b8050
+reason-display	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-005-node115-action-wire-reason-display/probe/Cargo.toml -	-	1	0x46dd780
+signer	mkdir -p $O; sed "s|/work/action-wire-115|/$O|" $W/RE-010-node115-action-signer-entry/build.sh > $O/b.sh; bash $O/b.sh; sed "s|/work/action-wire-115|/$O|" $W/RE-010-node115-action-struct-hash/build.sh > $O/c.sh; bash $O/c.sh	-	1	0x421bb70
+multisig-selector	mkdir -p $O; python3 -B -c "import sys; sys.path[:0] = ['$W/RE-005-node115-action-multisig']; import selector; open('$O/selector.rs', 'w').write(selector.source())"; rustc --edition=2024 -Copt-level=3 -Coverflow-checks=yes --crate-name binding --crate-type rlib src/node115-action-admission-binding/lib.rs -o $O/libbinding.rlib; cd $O; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-name wire --crate-type lib --emit=obj --extern binding=libbinding.rlib selector.rs	-	1	0x36c2030
+outcome-eq-units	m=$W/RE-005-node115-outcome-eq-units/harness/Cargo.toml; cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $m -- -Ccodegen-units=16; cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $m --features names-unit -- -Ccodegen-units=16	-	1	0x2e46010
+vote-action-clone	cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-005-node115-vote-action-clone-two-units/harness/Cargo.toml -- -Ccodegen-units=2	-	2	0x3d21090 0x5130b00
+onlybytes	CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --bin alt-action-harness --features inline-maps --manifest-path $W/RE-010-i3912-action-onlybytes/harness/Cargo.toml	-	1	0x36b1570
+compact-order	cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t -p app --bin app --manifest-path $W/RE-010-i3912-compact-order-decoder/probe/Cargo.toml	-	1	0x36ac420
+order-row-writer	cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t -p app --bin app --manifest-path $W/RE-010-i3912-order-row-writer/probe/Cargo.toml	-	1	0x3be5030
+px-array	for b in $(cd $W/RE-010-i3912-set-global-px-array/probe/app; ls src/bin 2>/dev/null | sed "s/.rs//"); do cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t -p app --bin $b --manifest-path $W/RE-010-i3912-set-global-px-array/probe/Cargo.toml; done; cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-010-i3912-set-global-px-array/probe/Cargo.toml	-	1	0x5b49490
+preset-votes	cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-010-i3912-vote-global-preset-votes/Cargo.toml	-	1	0x55e7dc0
+ordertype-rmp	cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-010-i3912-ordertype-rmp/harness/Cargo.toml	-	1	0x4497bc0
+reply-converters	python3 -B $W/RE-010-i3912-action-reply-converters/build.py $O	-	4	0x25f77a0 0x46de430 0x46f3210 0x4e4c690
+retracement-shared	python3 -B $W/RE-005-i3912-retracement-pretty-shared/compare.py $O --build	-	1	0x2915860
+alt-layouts	python3 -B $W/RE-005-i3912-alt-serializers-layouts/rebuild.py --build $O	-	1	0x36ada30
+alt-deserializers	for u in 1 6 7 8; do bash $P/hb.sh RE-010-alt-action-deserializers/harness/Cargo.toml $u; done	-	1	0x1c52b00
+payload-recovery	cargo build --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $T/pr --manifest-path $W/RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.toml -p ethers-core -p tikv-jemallocator -p anyhow -p hex -p serde_json; python3 $P/wallet.py $T/pr $O	-	20	0x46e4f20 0x46e5170 0x46e53c0 0x46e5610 0x46e5860 0x46e5ab0 0x46e5d00 0x46e5f50 0x46e61a0 0x46e63f0 0x46e6640 0x46e6890 0x46e6ae0 0x46e6d30 0x46e6f80 0x46e71d0 0x46e7420 0x46e7670 0x46e78c0 0x46e7b10
+vote-direct-json	bash $W/RE-005-i3912-vote-direct-json/build.sh $O	serde 1.0.229; rmp 0.8.14	1	0x46b9320
+borrowed-liquidate-25e5fe0-b	. $P/asof.sh 5f580dfaee; mkdir -p $O $T/sd-m16; ln -sfn $T/sd-m16 $O/deps; bash $W/RE-005-borrowed-liquidate-25e5fe0/build.sh $O	serde 1.0.229; rmp-serde 1.3.0; rmp 0.8.14	1	0x25e5fe0
+user-abstraction-240dc20-b	. $P/asof.sh 5f580dfaee; mkdir -p $O $T/sd-m16; ln -sfn $T/sd-m16 $O/deps; bash $W/RE-005-user-abstraction-240dc20/build.sh $O	serde 1.0.229; rmp-serde 1.3.0	1	0x240dc20
+user-owned-240dec0-b	. $P/asof.sh 5f580dfaee; mkdir -p $O $T/sd-m16; ln -sfn $T/sd-m16 $O/deps; bash $W/RE-005-user-owned-240dec0/build.sh $O	serde 1.0.229; rmp-serde 1.3.0	1	0x240dec0
+user-sign-b	mkdir -p $O; cp -R $W/RE-010-i3912-action-user-sign/harness $O/h; sed -i "s|/tmp/node115-i3912-action-user-sign|$PWD|" $(find $O/h -name Cargo.toml); cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $O/h/Cargo.toml	-	1	0x36c5350
+trailing-stop-plain-b	bash -c "$(sed "s/ -Clinker=true//; /^mv /d" $W/RE-005-i3912-trailing-stop-plain-rustc/build.sh)" $W/RE-005-i3912-trailing-stop-plain-rustc/build.sh $O	-	1	0x46d4190
+dex-role-b	python3 -B $H/cfgfirst.py $W/RE-010-dex-role/census.py	-	1	0x44be0a0
+l1-ownership	mkdir -p $O; F="--edition=2021 -O -Coverflow-checks=yes"; L=$W/RE-001-node115-l1-ownership; for n in order:$L/order:order.rs:oref.rs outcome:$L/arguments:outcome.rs:dispatch.rs; do IFS=: read lib d a b <<< "$n"; rustc +1.95.0 $F -Cembed-bitcode=yes --crate-type=rlib $d/$a -o $O/lib$lib.rlib; rustc +1.95.0 $F -Ccodegen-units=1 --extern $lib=$O/lib$lib.rlib --crate-type=staticlib -Clto=thin $d/$b -o $O/$lib.a; mkdir $O/$lib; (cd $O/$lib; ar x ../$lib.a); done	-	2	0x41c9b70 0x41cad80
+l1-envelope-b	bash $W/RE-001-node115-l1-envelope/build.sh; for x in first/12 first/16; do mkdir -p $O/$x; (cd $O/$x; ar x $OLDPWD/work/l1-envelope/$x.a); done; rm -rf work/l1-envelope	-	2	0x59230d0 0x5923510
+usd-corrected-b	bash $P/hb.sh RE-010-i3912-action-wire-unwind-records/usd/Cargo.toml -	-	1	0x44c83f0
