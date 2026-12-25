@@ -469,6 +469,8 @@ impl NodeEngine {
             let staking_chain = chain_to_staking_chain(chain);
             let Ledgers {
                 books,
+                claims,
+                coverage,
                 perps,
                 builder_approvals,
                 withdrawals,
@@ -496,10 +498,12 @@ impl NodeEngine {
                                 let vault = read_addr(words[0])?;
                                 let is_deposit = read_bool(words[1])?;
                                 let usd = read_u64_be(words[2])?;
-                                match vaults.run(
+                                let mut moves = Vec::new();
+                                let result = vaults.run(
                                     venue,
                                     perps,
                                     spot,
+                                    &mut moves,
                                     chain,
                                     user,
                                     time_ms,
@@ -508,7 +512,12 @@ impl NodeEngine {
                                         is_deposit,
                                         usd,
                                     },
-                                )? {
+                                )?;
+                                // Count the vault cents in `cumLedger`, as the
+                                // signed-action path does (`State::count`); vault
+                                // moves are cents only, never spot-token moves.
+                                coverage.apply(claims, spot, |_| false, moves);
+                                match result {
                                     Ok(_) => EvmL1EffectOutcome::Applied,
                                     Err(tag) => EvmL1EffectOutcome::Rejected(tag),
                                 }
