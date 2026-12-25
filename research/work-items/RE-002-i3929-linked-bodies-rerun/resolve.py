@@ -41,6 +41,14 @@ and addend, and RELATIVE slots name corresponding destinations (function pair, i
 equal .rodata constant, or a corresponding object; cycles are assumed to correspond). .bss keeps the
 section rule. data='section' keeps the original rule for all of them.
 
+With got='compare', a .got slot that holds an address stays distinct from that address. An operand that
+names a slot corresponds only to an operand that names a slot (a load of a slot and a load of the
+object itself have the same masked bytes), and a slot whose RELATIVE addend lands in .rodata is compared
+as that constant, under the constant rule above. got='ignore' keeps the original treatment: the slot counts
+as its destination, and a constant reached through one is compared by section name only. Function
+destinations are not checked for the mix: a direct reference to code is a call, a jump or a lea, whose
+opcodes differ from those that read a slot.
+
 The imported module is patched in place; linked_bodies.py and its records.json stay unchanged. Like the
 original rules, these only keep or remove pairs.
 """
@@ -220,6 +228,13 @@ def short_extent(lb, ours, va, target, vb):
     return n if vb + n in ends else None
 
 
+def got_target(elf, va):
+    """The address that the .got slot at va holds, or None when va is not such a slot."""
+    if elf.section_of(va) == '.got' and va in elf.slot and elf.slot[va][0] == 'address':
+        return elf.slot[va][1]
+    return None
+
+
 def padded_extent(lb, ours, va, target, vb, n):
     """m when #115's next referenced .rodata address is 4 <= m < n bytes after vb and our n-byte extent
     holds a nonzero byte before m and only zero bytes from m on; else None."""
@@ -241,14 +256,17 @@ def same_rodata(lb, ours, va, target, vb, constants):
     return ours.bytes_at(va, n) == target.bytes_at(vb, n)
 
 
-def install(lb, constants='full', data='relocs'):
-    if constants not in ('full', 'short', 'full4', 'prefix') or data not in ('relocs', 'section'):
-        raise ValueError((constants, data))
+def install(lb, constants='full', data='relocs', got='compare'):
+    if (constants not in ('full', 'short', 'full4', 'prefix') or data not in ('relocs', 'section')
+            or got not in ('compare', 'ignore')):
+        raise ValueError((constants, data, got))
     original_names, original_same, original_constant = lb.Elf.names, lb.same_reference, lb.same_constant
     original_match = lb.match
 
     def names(self, va):
         found = original_names(self, va)
+        if found[0] == 'object':        # va is a .got slot: the original recursed into its destination
+            return (*found, 'got')
         if found[0] == 'data' and data == 'relocs' and found[1] in DATA:
             return ('object', self, va)
         if found[0] != 'unresolved':
@@ -269,6 +287,8 @@ def install(lb, constants='full', data='relocs'):
             size = sized_symbols(a[1]).get(a[2]) or sized_symbols(b[1]).get(b[2])
             return bool(size) and a[1].bytes_at(a[2], size) == b[1].bytes_at(b[2], size)
         if a[0] == 'object':
+            if got == 'compare' and len(a) != len(b):    # one names a .got slot, the other the object
+                return False
             return same_object(a[1], a[2], b[1], b[2], pairs, set())
         return original_same(a, b, pairs)
 
@@ -307,6 +327,12 @@ def install(lb, constants='full', data='relocs'):
         return same_reference(x, y, pairs)
 
     def same_constant(ours, a, va, target, b, vb):
+        if got == 'compare':
+            xa, xb = got_target(ours, va), got_target(target, vb)
+            if (xa is None) != (xb is None):
+                return False
+            if xa is not None:
+                return ours.section_of(xa) != '.rodata' or same_rodata(lb, ours, xa, target, xb, constants)
         if ours.section_of(va) != '.rodata' or lb.jump_table(ours, a, va):
             return original_constant(ours, a, va, target, b, vb)
         if constants == 'full4' and not original_constant(ours, a, va, target, b, vb):

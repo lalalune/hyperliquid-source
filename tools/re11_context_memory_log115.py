@@ -633,16 +633,23 @@ class Machine:
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
             if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+                res = ((a - (1 << size) if a >> (size - 1) else a) >> count) & mask
+                if count:
+                    self.flags_logic(res, size)
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else bool(a >> (size - 1))
+                    self.of = False if count == 1 else None
+            elif kind in (4, 5):
+                res = ((a << count) & mask) if kind == 4 else (a >> count)
+                if count:
+                    self.flags_logic(res, size)
+                    self.cf = (bool(a >> (size - count) & 1) if kind == 4 else bool(a >> (count - 1) & 1)) if count <= size else False
+                    self.of = (bool(res >> (size - 1)) != self.cf if kind == 4 else bool(a >> (size - 1))) if count == 1 else None
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -746,8 +753,11 @@ class Machine:
             a = self.get(f["rm"], size, f, va)
             a = a - (1 << size) if a >> (size - 1) else a
             prod = a * f["imm"]
-            self.set_reg(f["reg"], size, prod & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            # CF/OF are set when the product does not fit the truncated
+            # sign-extended result (SF/ZF/PF are undefined for imul).
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -871,11 +881,16 @@ class Machine:
             if not f["p66"]:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 64 if f["rex"] & 8 else 32, f, va)
-        elif op == 0x0faf:  # imul r, r/m: low half only; its flags are not modelled
+        elif op == 0x0faf:  # imul r, r/m: CF=OF set iff the signed product overflows the width
             if f["p66"] or f["rep"]:
                 fail(f"unsupported 0faf form at {va:#x}")
-            self.set_reg(f["reg"], size, self.reg(f["reg"], size, f) * self.get(f["rm"], size, f, va), f)
-            self.of = self.cf = None
+            a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
+            sa = a - (1 << size) if a >> (size - 1) else a
+            sb = b - (1 << size) if b >> (size - 1) else b
+            prod = sa * sb
+            res = prod & ((1 << size) - 1)
+            self.set_reg(f["reg"], size, res, f)
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op == 0x0f6c:  # punpcklqdq
             if not f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f6c form at {va:#x}")

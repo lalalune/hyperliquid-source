@@ -1,0 +1,40 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_5daily3vip10FeeRateMapEB2Q_(\\.llvm\\.\\d+)?$": "0x4667920",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_5daily(\\.llvm\\.\\d+)?$": "0x4713ba0",
+  "^_RINvXNtCs[0-9A-Za-z]+_5daily3vipNtB3_3DayNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1y_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x46f3a10",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_5daily(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40"
+ },
+ "cases": [
+  {
+   "address": "0x3c1ba40",
+   "build": "main",
+   "symbol": "^_RINvX.*5daily3vip.*8DayRatesNt.*9serialize",
+   "component": "fees",
+   "label": "<daily::vip::DayRates as serde::Serialize>::serialize, pretty JSON [probe names]"
+  }
+ ],
+ "auto_readme": {
+  "title": "RE-004 #3913: the third pretty JSON writer of DayRates (0x3c1ba40)",
+  "issues": "#3913",
+  "dependencies": "serde 1.0.229, serde_json 1.0.154, chrono 0.4.38 (vendored in this repository)",
+  "notes": "**Question.** The review of fees (packet RE-004-node115-fees-independent-review, PR #20781) lists 0x3c1ba40 without an owner. It had no window in the registry.\n\n**Observed.** The function writes an object with the one-letter keys `b`, `n` and `e`: `b` and `n` are four rates each and are left out when all four are zero (a NaN or any other value is written), `e` at +0x40 is a date. The two sibling copies 0x5497eb0 and 0x28b6160 (821 bytes, packet RE-004-node115-fees-day-rates) have chrono's `collect_str` call in the body. This copy is 32 bytes shorter: it calls `<NaiveDate as Serialize>::serialize` at 0x46f3a10 instead. Its caller is the DayParent entry writer 0x465f420.\n\n**Inferred.** All names. The source is `daily.rs` of RE-004-node115-fees-day-rates with one change, described below.\n\n**Build devices.** The date is a newtype `Day` whose `serialize` is `#[inline(never)]` and forwards to `NaiveDate`. The node has a call to the chrono function at that place because its inliner decided so; the newtype forces the same call. The harness function behind that call is therefore not the node's 343-byte function, it is bound by address only. 16 codegen units, ThinLTO, overflow checks and the module boundary of the zero test are carried over from the earlier packet.",
+  "limits": [
+   "The harness function behind 0x46f3a10 is a forwarder; the real one is registered by its own packet.",
+   "0x35c2420 (the rate array writer, called through 0x4667920) compiles here with four direct calls where the node calls through the GOT. It is registered by another packet and not claimed here."
+  ],
+  "names": {
+   "0x46f3a10": "<daily::vip::Day as serde::Serialize>::serialize"
+  }
+ }
+}

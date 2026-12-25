@@ -208,6 +208,8 @@ def decode(image, va):
         if op == 0x63:
             if not w:
                 raise Reject('movsxd without REX.W at 0x%x' % va)
+        if op == 0x8d and rm[0] != 'mem':
+            raise Reject('lea with a register operand at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81):
         reg, rm, sub = modrm()

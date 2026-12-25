@@ -1,0 +1,76 @@
+$ python3 census.py --self-test
+CheckoutIsClosedError table 0x63f92b8: type_id slot 0x63f92f0 -> 0x14c5980 loads 0x4559e0
+CheckoutIsClosedError table 0x640e7b0: type_id slot 0x640e7e8 -> 0x1741570 loads 0x4559e0
+CheckoutIsClosedError table 0x644e870: type_id slot 0x644e8a8 -> 0x2cac700 loads 0x4559e0
+0x15b1340 -> 0x14e22f0 ours _ZN5tokio4sync4mpsc4chan7channel17h1cf196ce9b879a40E | window tokio (1.45.1) _ZN5tokio4sync4mpsc4chan7channel17h3a36469cfd149254E
+0x15b1340 -> 0x5cffdc0 ours _ZN7tracing15__macro_support12__is_enabled17he63bf66db0544742E | window tracing 0.1.41 and std _ZN7tracing15__macro_support12__is_enabled
+0x15b1340 -> 0x15d26e0 ours _ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17h0c010f53dda1bcf8E | window tokio-native-tls (0.3.1) _ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17hf8d4aaa13678af79E
+0x15b1340 -> 0x5cdfc90 ours _ZN5tokio2io12poll_evented20PollEvented$LT$E$GT$10poll_write17h200dd2e076c0889dE | window tokio (1.44.2) _ZN5tokio3net3tcp6stream9TcpStream15poll_write_priv17h12e127ae8bc6c1b6E
+0x15b1340 -> 0x151c940 ours _ZN2h25codec18Codec$LT$T$C$B$GT$24with_max_recv_frame_size17h9a4143a50c11fbdcE | window h2 (0.3.26) _ZN2h25codec18Codec$LT$T$C$B$GT$24with_max_recv_frame_size17hbc9a661a385671eaE
+0x15b1340 -> 0x14e5f80 ours _ZN2h25codec12framed_write16Encoder$LT$B$GT$6buffer17hf556967a763ba0a4E | window h2 (0.3.26) _ZN2h25codec12framed_write16Encoder$LT$B$GT$6buffer17h75de7ba220f52175E
+0x15b1340 -> 0x15d2250 ours _ZN15futures_channel4mpsc7channel17h503dcc1c0f95b3abE | window none
+0x15b1340 -> 0x15aa120 ours .text._ZN4core3ptr171drop_in_place$LT$hyper..client..dispatch..Sender$LT$http..request..Re | window hyper relocation-qualified match: _ZN4core3ptr171drop_in_place$LT$hyper..client..dispatch..Sender$LT$http..req
+0x15b1340 -> 0x15e2020 ours _ZN5hyper6common4exec4Exec7execute17ha31ef24f1f488503E | window Hyper 0.14.16 Exec::execute for a TLS client connection
+0x15b1340 -> 0x15ad8e0 ours .text._ZN4core3ptr85drop_in_place$LT$futures_channel..mpsc..Sender$LT$hyper..common..never | window futures_channel::mpsc::Sender<Infallible> drop
+0x15b1340 -> 0x15aab40 ours .text._ZN4core3ptr228drop_in_place$LT$h2..codec..Codec$LT$hyper_tls..stream..MaybeHttpsStr | window h2 relocation-qualified match: _ZN4core3ptr228drop_in_place$LT$h2..codec..Codec$LT$hyper_tls..stream..MaybeHtt
+0x15b1340 -> 0x15aaaf0 ours .text._ZN4core3ptr226drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$hyp | window rustc 1.95.0 _ZN4core3ptr115drop_in_place$LT$tokio..sync..mpsc..bounded..Receiver$LT$alloc..boxed..Box$LT$serd
+0x15c5390 -> 0x1530360 ours _ZN98_$LT$futures_util..future..select..Select$LT$A$C$B$GT$$u20$as$u20$core..future..futur | window futures-util 0.3.31 instance for hyper _<futures_util::future::select::Select<A,B> as core::future::future::Fu
+0x15c5390 -> 0x1604e40 ours _ZN87_$LT$hyper..client..pool..Checkout$LT$T$GT$$u20$as$u20$core..future..future..Future$G | window hyper 0.14 _<hyper::client::pool::Checkout<T> as core::future::future::Future>::poll [callee size differs at +
+0x15c5390 -> 0x15e83a0 ours _ZN87_$LT$hyper..common..lazy..Lazy$LT$F$C$R$GT$$u20$as$u20$core..future..future..Future$G | window hyper relocation-qualified match: _ZN87_$LT$hyper..common..lazy..Lazy$LT$F$C$R$GT$$u20$as$u20$core..future..fu
+0x15c5390 -> 0x5cffdc0 ours _ZN7tracing15__macro_support12__is_enabled17he63bf66db0544742E | window tracing 0.1.41 and std _ZN7tracing15__macro_support12__is_enabled
+0x15c5390 -> 0x15be2e0 ours _ZN4core3ptr44drop_in_place$LT$hyper..body..body..Body$GT$17h520cbf955e9debc8E.llvm.890120 | window Hyper Body drop, unplaced ThinLTO compiler section _ZN4core3ptr44drop_in_place$LT$hyper..body..body..Body$GT$1
+0x15c5390 -> 0x1799030 ours _ZN2h25proto7streams7streams15OpaqueStreamRef13is_end_stream17hb803af421b9053e5E | window h2 (0.3.26,0.3.27,0.4.11) _ZN2h25proto7streams7streams15OpaqueStreamRef13is_end_stream17h9e2ec479d367ac7eE
+0x16f7ec0 -> 0x5cffdc0 ours _ZN7tracing15__macro_support12__is_enabled17he63bf66db0544742E | window tracing 0.1.41 and std _ZN7tracing15__macro_support12__is_enabled
+0x16f7ec0 -> 0x5cdfc90 ours _ZN5tokio2io12poll_evented20PollEvented$LT$E$GT$10poll_write17h200dd2e076c0889dE | window tokio (1.44.2) _ZN5tokio3net3tcp6stream9TcpStream15poll_write_priv17h12e127ae8bc6c1b6E
+0x16f7ec0 -> 0x17096f0 ours _ZN15futures_channel4mpsc7channel17hbd6593f692fb2de6E | window futures_channel relocation-qualified match: _ZN15futures_channel4mpsc7channel17h90de339cc3a6e60cE
+0x16f7ec0 -> 0x16f4860 ours .text._ZN4core3ptr85drop_in_place$LT$futures_channel..mpsc..Sender$LT$hyper..common..never | window futures_channel::mpsc::Sender<Infallible> drop
+0x16f7ec0 -> 0x16f2de0 ours .text._ZN4core3ptr228drop_in_place$LT$h2..codec..Codec$LT$hyper_tls..stream..MaybeHttpsStr | window core (rustc-1.95.0-sysroot) _ZN4core3ptr290drop_in_place$LT$h2..codec..framed_read..FramedRead$LT$h2..codec..f
+0x16f7ec0 -> 0x16cd2c0 ours _ZN4core3ptr189drop_in_place$LT$hyper..proto..h1..conn..Conn$LT$hyper_tls..stream..MaybeHt | window core (rustc-1.95.0-sysroot) _ZN4core3ptr189drop_in_place$LT$hyper..proto..h1..conn..Conn$LT$hyper_tls..stream.
+0x1737fc0 -> 0x172fd50 ours _ZN4core3ptr1537drop_in_place$LT$hyper..common..lazy..Lazy$LT$hyper..client..client..Clien | window hyper relocation-qualified match: _ZN4core3ptr1537drop_in_place$LT$hyper..common..lazy..Lazy$LT$hyper..client.
+0x1737fc0 -> 0x16e4210 ours _ZN87_$LT$hyper..common..lazy..Lazy$LT$F$C$R$GT$$u20$as$u20$core..future..future..Future$G | window hyper relocation-qualified match: _ZN87_$LT$hyper..common..lazy..Lazy$LT$F$C$R$GT$$u20$as$u20$core..future..fu
+0x1737fc0 -> 0x5cffdc0 ours _ZN7tracing15__macro_support12__is_enabled17he63bf66db0544742E | window tracing 0.1.41 and std _ZN7tracing15__macro_support12__is_enabled
+0x1737fc0 -> 0x1727220 ours _ZN4http6header3map14Entry$LT$T$GT$14or_insert_with17h7f10129539735c8fE | window http 0.2.12 _ZN4http6header3map14Entry$LT$T$GT$14or_insert_with17h52e423b5b23e3b63E
+0x1737fc0 -> 0x17326e0 ours _ZN4core3ptr44drop_in_place$LT$hyper..body..body..Body$GT$17hd2fadd8ab8fe4ceaE.llvm.133100 | window Hyper Body drop, unplaced ThinLTO compiler section _ZN4core3ptr44drop_in_place$LT$hyper..body..body..Body$GT$1
+0x1737fc0 -> 0x16bc790 ours _ZN5tokio4task5spawn5spawn17h9d6885c556dd4e79E | window tokio::task::spawn::spawn (0x16bc790): 12 of 23 references agree
+0x1737fc0 -> 0x1799030 ours _ZN2h25proto7streams7streams15OpaqueStreamRef13is_end_stream17hb803af421b9053e5E | window h2 (0.3.26,0.3.27,0.4.11) _ZN2h25proto7streams7streams15OpaqueStreamRef13is_end_stream17h9e2ec479d367ac7eE
+0x1737fc0 -> 0x1730e80 ours _ZN4core3ptr1921drop_in_place$LT$futures_util..future..either..Either$LT$futures_util..fut | window futures_util relocation-qualified match: _ZN4core3ptr1921drop_in_place$LT$futures_util..future..either..Either
+0x15b1340 11321 10439 hyper 0.14.16 (node fork) _ZN72_$LT$core..pin..Pin$LT$P$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hf81313d84d74ee8bE {"callee-differs": 19, "callee-equal": 111, "callee-not-in-build": 7, "data-equal": 35, "data-not-in-build": 3, "import-equal": 15, "jump-table-equal": 6, "location-equal-below-crate": 26}
+0x15c5390 11698 10834 hyper 0.14.16 (node fork) _ZN5hyper6client6client19Client$LT$C$C$B$GT$22retryably_send_request28_$u7b$$u7b$closure$u7d$$u7d$17hd3e372062 {"callee-differs": 10, "callee-equal": 115, "callee-not-in-build": 22, "data-equal": 21, "data-not-in-build": 2, "import-equal": 30, "jump-table-equal": 4, "location-equal-below-crate": 14, "typeid-by-build": 1}
+0x16f7ec0 11346 10446 hyper 0.14.16 (node fork) _ZN72_$LT$core..pin..Pin$LT$P$GT$$u20$as$u20$core..future..future..Future$GT$4poll17h348e0b1d4a441272E {"callee-differs": 9, "callee-equal": 124, "callee-not-in-build": 6, "data-equal": 36, "data-not-in-build": 3, "import-equal": 17, "jump-table-equal": 6, "location-equal-below-crate": 27}
+0x1737fc0 12868 11910 hyper 0.14.16 (node fork) _ZN5hyper6client6client19Client$LT$C$C$B$GT$22retryably_send_request28_$u7b$$u7b$closure$u7d$$u7d$17h291e4c0e0 {"callee-differs": 19, "callee-equal": 115, "callee-not-in-build": 25, "data-equal": 24, "data-not-in-build": 2, "import-equal": 33, "jump-table-equal": 4, "location-equal-below-crate": 17, "typeid-by-build": 1}
+4 windows, 47233 bytes, 43629 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 57, "callee-equal": 465, "callee-not-in-build": 60, "data-equal": 116, "data-not-in-build": 10, "import-equal": 95, "jump-table-equal": 20, "location-equal-below-crate": 84, "typeid-by-build": 2}
+self-test: 12 of 12 changed copies refused
+
+$ python3 locations.py work/f/up/hyper/src
+body/body.rs               2 sites, formatted form
+body/length.rs             2 sites, published form
+body/to_bytes.rs           2 sites, published form
+client/client.rs          22 sites, published form
+client/conn.rs            11 sites, published form
+client/connect/dns.rs      4 sites, published form
+client/connect/http.rs    17 sites, published form
+client/dispatch.rs         8 sites, published form
+client/pool.rs            27 sites, published form
+common/buf.rs              3 sites, formatted form
+common/exec.rs             1 sites, formatted form
+common/lazy.rs             2 sites, formatted form
+error.rs                   1 sites, formatted form
+headers.rs                 2 sites, published form
+proto/h1/conn.rs          31 sites, published form
+proto/h1/decode.rs        10 sites, published form
+proto/h1/dispatch.rs      13 sites, published form
+proto/h1/encode.rs        14 sites, published form
+proto/h1/io.rs            22 sites, published form
+proto/h1/role.rs          28 sites, published form
+proto/h2/client.rs        15 sites, published form
+proto/h2/mod.rs           14 sites, published form
+proto/h2/ping.rs          20 sites, published form
+service/oneshot.rs         2 sites, formatted form
+upgrade.rs                 1 sites, formatted form
+12 sites in 7 formatted files need the formatted form; 262 sites in 18 other files
+
+# exception tables, target vs rebuild: number of call sites; a call whose landing pad or action differs would be listed
+send-a 15c5390 11698 vs 11698 ratio 1.0000 instr 2032/2032 .text._ZN5hyper6client6client19Client<C,B>22retryably_send_request28_{{closure}} hl_hf_probe-eb1e7c784f7d5551.cons-016bb0afe62c9cca.cons.999fe27f2e8de7f3-cgu.43.rcgu.o.rcgu.o 128 128 sites
+send-b 1737fc0 12868 vs 12868 ratio 1.0000 instr 2240/2240 .text._ZN5hyper6client6client19Client<C,B>22retryably_send_request28_{{closure}} hl_hf_probe-fb1edf7ab268f8b0.cons-a6b2634dc1c34e75.cons.e40d9b511a80a283-cgu.61.rcgu.o.rcgu.o 135 135 sites
+connect-a 15b1340 11321 vs 11321 ratio 1.0000 instr 1895/1895 .text._ZN72_<core::pin::Pin<P> as core::future::future::Future>4poll hl_hf_probe-b3cb31ad7ddb803b.cons-cfd04729f7456386.cons.7031cc287ebc2490-cgu.76.rcgu.o.rcgu.o 101 101 sites
+connect-b 16f7ec0 11346 vs 11346 ratio 1.0000 instr 1899/1899 .text._ZN72_<core::pin::Pin<P> as core::future::future::Future>4poll hl_hf_probe-35d55e98d78fae43.cons-4c5b35137d09391d.cons.934d94fa1e167af0-cgu.80.rcgu.o.rcgu.o 104 104 sites

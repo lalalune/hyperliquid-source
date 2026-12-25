@@ -302,7 +302,11 @@ class Emu:
                 self.put(op, self.get(op, W) + self.get(('r', reg), W), W)
             elif b == 0x63:
                 v = self.get(op, 4)
-                self.put(('r', reg), v - (1 << 32) if v >> 31 else v, 8)
+                if rex & 8:
+                    self.put(('r', reg), v - (1 << 32) if v >> 31 else v, 8)
+                else:
+                    # MOVSXD r32, r/m32 without REX.W zero-extends into bits 32..63.
+                    self.put(('r', reg), v, 4)
             else:
                 self.zf = (self.get(op, 1) & self.get(('r', reg), 1)) == 0
                 self.cf = False
@@ -317,8 +321,10 @@ class Emu:
             self.cmpflags(r[0], self.u8(p), 1)
             p += 1
         elif 0xb8 <= b <= 0xbf:
-            r[(b - 0xb8) | B] = struct.unpack('<I', self.img.read(p, 4))[0]
-            p += 4
+            # REX.W makes this MOVABS r64, imm64: eight immediate bytes, not four.
+            n = 8 if rex & 8 else 4
+            r[(b - 0xb8) | B] = int.from_bytes(self.img.read(p, n), 'little')
+            p += n
         elif b == 0x0f:
             b2 = self.u8(p)
             p += 1

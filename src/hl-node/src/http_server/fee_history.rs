@@ -1,28 +1,9 @@
-//! Decode the parameter shapes accepted by the fee-history callback before
-//! entering the local service's historical data path.
+//! Admission of an `eth_feeHistory` request: what it asks for, before any block is read.
 
-use evm_rpc::{
-    FeeHistoryRange, NumberSelector, compute_fee_history_range, parse_number_text,
-    validate_reward_percentiles,
-};
-use serde::Deserialize;
-use serde_json::Value;
+use evm_rpc::{FeeHistoryRange, compute_fee_history_range, validate_reward_percentiles};
 
-#[derive(Deserialize)]
-struct NamedParams {
-    #[serde(alias = "blockCount")]
-    block_count: Value,
-    #[serde(alias = "newestBlock")]
-    newest_block: String,
-    #[serde(alias = "rewardPercentiles")]
-    reward_percentiles: Option<Vec<f64>>,
-}
-
-struct Request {
-    count: u64,
-    newest: NumberSelector,
-    rewards: Option<Vec<f64>>,
-}
+use super::call_params;
+use super::rpc_params::RpcError;
 
 #[derive(Debug, PartialEq)]
 pub(super) enum Admission {
@@ -33,110 +14,32 @@ pub(super) enum Admission {
     },
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub(super) enum Error {
-    Missing,
-    InvalidParams,
-    InvalidPercentiles,
-    InvalidRange,
-}
-
-impl Error {
-    pub(super) fn response(&self, id: &str) -> String {
-        let message = match self {
-            Self::Missing | Self::InvalidParams => "Invalid params",
-            Self::InvalidPercentiles => "invalid reward percentiles",
-            Self::InvalidRange => "invalid block range",
-        };
-        let data = if *self == Self::Missing {
-            r#","data":"No more params""#
-        } else {
-            ""
-        };
-        format!(
-            r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32602,"message":"{message}"{data}}}}}"#
-        )
-    }
-}
-
-fn count(value: &Value) -> Option<u64> {
-    if let Some(number) = value.as_u64() {
-        return Some(number);
-    }
-    let text = value.as_str()?;
-    let (digits, radix) = match text.as_bytes() {
-        [b'0', b'x' | b'X', ..] => (&text[2..], 16),
-        [b'0', b'o' | b'O', ..] => (&text[2..], 8),
-        [b'0', b'b' | b'B', ..] => (&text[2..], 2),
-        _ => (text, 10),
-    };
-    digits.chars().filter(|&c| c != '_').try_fold(0u64, |n, c| {
-        n.checked_mul(u64::from(radix))?
-            .checked_add(u64::from(c.to_digit(radix)?))
-    })
-}
-
-impl Request {
-    fn parse(raw: Option<&[u8]>) -> Result<Self, Error> {
-        let raw = raw.ok_or(Error::Missing)?.trim_ascii();
-        match raw.first() {
-            Some(b'{') => {
-                let named: NamedParams =
-                    serde_json::from_slice(raw).map_err(|_| Error::InvalidParams)?;
-                Ok(Self {
-                    count: count(&named.block_count).ok_or(Error::InvalidParams)?,
-                    newest: parse_number_text(&named.newest_block)
-                        .map_err(|_| Error::InvalidParams)?,
-                    rewards: named.reward_percentiles,
-                })
-            }
-            Some(b'[') => {
-                let args: Vec<Value> =
-                    serde_json::from_slice(raw).map_err(|_| Error::InvalidParams)?;
-                let mut args = args.into_iter();
-                let count =
-                    count(&args.next().ok_or(Error::Missing)?).ok_or(Error::InvalidParams)?;
-                let newest = args.next().ok_or(Error::Missing)?;
-                let newest = parse_number_text(newest.as_str().ok_or(Error::InvalidParams)?)
-                    .map_err(|_| Error::InvalidParams)?;
-                let rewards = args
-                    .next()
-                    .map(serde_json::from_value::<Option<Vec<f64>>>)
-                    .transpose()
-                    .map_err(|_| Error::InvalidParams)?
-                    .flatten();
-                Ok(Self {
-                    count,
-                    newest,
-                    rewards,
-                })
-            }
-            _ => Err(Error::InvalidParams),
-        }
-    }
-}
-
-pub(super) fn admit(raw: Option<&[u8]>, latest: impl FnOnce() -> u64) -> Result<Admission, Error> {
-    let request = Request::parse(raw)?;
+pub(super) fn admit(raw: Option<&[u8]>, latest: impl FnOnce() -> u64) -> Result<Admission, RpcError> {
+    let refused = |text: &str| RpcError::Log(evm_rpc::RpcError::invalid_params(text));
+    let request = call_params::fee_history(raw)?;
     if request.count == 0 {
         return Ok(Admission::Empty);
     }
-    if let Some(rewards) = request.rewards.as_deref() {
-        validate_reward_percentiles(rewards).map_err(|_| Error::InvalidPercentiles)?;
+    if let Some(rewards) = request.percentiles.as_deref() {
+        validate_reward_percentiles(rewards).map_err(|_| refused("invalid reward percentiles"))?;
     }
     let height = request.newest.number.unwrap_or_else(latest);
     let range = compute_fee_history_range(request.count, request.newest, height)
-        .map_err(|_| Error::InvalidRange)?
-        .ok_or(Error::InvalidRange)?;
+        .map_err(|_| refused("invalid block range"))?
+        .ok_or_else(|| refused("invalid block range"))?;
     Ok(Admission::History {
         range,
-        rewards: request.rewards,
+        rewards: request.percentiles,
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn refused<T>(text: &str) -> Result<T, RpcError> {
+        Err(RpcError::Log(evm_rpc::RpcError::invalid_params(text)))
+    }
 
     #[test]
     fn required_inputs_precede_empty_success_and_optional_checks() {
@@ -151,7 +54,7 @@ mod tests {
             );
         }
         for raw in ["[]", "[0]"] {
-            assert_eq!(admit(Some(raw.as_bytes()), || 0), Err(Error::Missing));
+            assert_eq!(admit(Some(raw.as_bytes()), || 0), Err(RpcError::MissingParams));
         }
         for raw in [
             r#"[0,"bad"]"#,
@@ -159,7 +62,7 @@ mod tests {
             r#"[0,"latest",["bad"]]"#,
             r#"{"block_count":0,"blockCount":1,"newest_block":"latest"}"#,
         ] {
-            assert_eq!(admit(Some(raw.as_bytes()), || 0), Err(Error::InvalidParams));
+            assert!(matches!(admit(Some(raw.as_bytes()), || 0), Err(RpcError::RefusedParams(_))), "{raw}");
         }
     }
 
@@ -191,17 +94,17 @@ mod tests {
             );
         }
         for raw in [r#"[1,"0xffffffffffffffff"]"#, r#"[1,"pending"]"#] {
-            assert_eq!(admit(Some(raw.as_bytes()), || 42), Err(Error::InvalidRange));
+            assert_eq!(admit(Some(raw.as_bytes()), || 42), refused("invalid block range"));
         }
         assert_eq!(
             admit(Some(br#"[1,"pending",[80,3]]"#), || panic!(
                 "invalid percentiles queried the tip"
             )),
-            Err(Error::InvalidPercentiles)
+            refused("invalid reward percentiles")
         );
-        assert_eq!(
+        assert!(matches!(
             admit(Some(br#"["18446744073709551616","latest"]"#), || 0),
-            Err(Error::InvalidParams)
-        );
+            Err(RpcError::RefusedParams(_))
+        ));
     }
 }

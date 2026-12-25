@@ -3013,8 +3013,19 @@ pub fn admit_log_filter(
     }
     // The block option is decoded with the filter, before any limit is checked.
     let bounds = log_filter_bounds(filter)?;
-    let topic_counts = topic_filters.each_ref().map(BTreeSet::len);
-    if !validate_log_filter_limits(addrs.len(), topic_counts) {
+    admit_log_query(addrs, topic_filters, bounds, head, block_by_hash)
+}
+
+/// `admit_log_filter` from the point where the filter is decoded.
+pub fn admit_log_query(
+    addresses: BTreeSet<[u8; 20]>,
+    topics: [BTreeSet<[u8; 32]>; 4],
+    bounds: LogBounds,
+    head: u64,
+    block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
+) -> Result<LogAdmission, RpcError> {
+    let topic_counts = topics.each_ref().map(BTreeSet::len);
+    if !validate_log_filter_limits(addresses.len(), topic_counts) {
         return Err(RpcError::invalid_params(format!(
             "{LOG_FILTER_LIMIT_ERROR} {MAX_FILTER_ITEMS}"
         )));
@@ -3041,8 +3052,8 @@ pub fn admit_log_filter(
         )));
     }
     Ok(LogAdmission {
-        addresses: addrs,
-        topics: topic_filters,
+        addresses,
+        topics,
         from_block,
         to_block,
         range_charge: log_range_charge(span),
@@ -3063,7 +3074,8 @@ fn log_bound(bound: Option<NumberSelector>, head: u64) -> Result<u64, RpcError> 
 
 /// Block option of an `eth_getLogs` filter: a hash, or a `fromBlock`/`toBlock` pair where `None`
 /// is an absent bound.
-enum LogBounds {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LogBounds {
     Hash([u8; 32]),
     Range(Option<NumberSelector>, Option<NumberSelector>),
 }

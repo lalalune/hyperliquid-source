@@ -133,6 +133,24 @@ fn restored_user_vault_equities_apply_follower_weight_and_lockup() {
     assert_eq!(ask(3).status_code, 500);
     assert_eq!(engine.read().unwrap().compute_state_root().unwrap(), root);
 
+    // `0x2b80e80` adds the deposits at the price 1.5 of USDC, and lists the open vaults of a
+    // leader (RE-015-i3921-web-data-state-115).
+    let web = |name: &str, id| {
+        let user = format_hex_20(&[id; 20]);
+        let reply = http_post(server.local_addr(), "/info", &format!(r#"{{"type":"{name}","user":"{user}"}}"#));
+        let reply = reply.unwrap();
+        assert_eq!(reply.status_code, 200, "{name}: {}", reply.body);
+        reply.body
+    };
+    let led = [0x10, 0x21, 0x22, 0x23, 0x24_u8]
+        .map(|id| format!(r#"{{"address":"{}","name":"test"}}"#, format_hex_20(&[id; 20])))
+        .join(",");
+    assert!(web("webData2", 1).contains(r#""leadingVaults":[],"totalVaultEquity":"4.78704","#));
+    assert!(web("webData2", 0xaf).contains(&format!(r#""leadingVaults":[{led}],"totalVaultEquity":"0.0","#)));
+    assert!(web("webData3", 1).ends_with(r#""perpDexStates":[{"totalVaultEquity":"4.78704"}]}"#));
+    let expected = format!(r#""perpDexStates":[{{"totalVaultEquity":"0.0","leadingVaults":[{led}]}}]}}"#);
+    assert!(web("webData3", 0xaf).ends_with(&expected));
+
     // An unresolved second vault must not produce a partial array.
     engine
         .write()

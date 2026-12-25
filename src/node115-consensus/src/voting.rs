@@ -936,6 +936,9 @@ impl HotStuffVoteState {
             .as_ref()
             .is_none_or(|prev| qc.round > prev.summary().round);
         if updated_highest_qc {
+            if let StoredQc::Full(qc) = &incoming {
+                round_state.history_round = qc.f40;
+            }
             self.highest_qc = Some(incoming);
         }
         // Both branches call 0x2e19920, including equal or older QCs.

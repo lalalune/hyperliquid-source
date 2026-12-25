@@ -661,6 +661,11 @@ class Machine:
         bits = 64 if insn.rex & 8 else 16 if insn.wide16 else 32
         rexr = (insn.rex & 4) << 1
         self.pc = following
+        if key == 0x90 and insn.rex & 1:  # REX.B 90 is XCHG r8, rAX, not NOP
+            left, right = self.get(RAX, bits), self.get(8, bits)
+            self.put(RAX, bits, right)
+            self.put(8, bits, left)
+            return
         if key == 0x90 or key == (0x0f, 0x1f):
             return
         if isinstance(key, tuple):

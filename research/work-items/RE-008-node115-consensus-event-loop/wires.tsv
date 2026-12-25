@@ -1,0 +1,15 @@
+va	bytes	meaning
+0x5a7f4f8	498b6f60	broadcast 0x5a7f3a0: the local sender is the router's word +0x60
+0x5a7f543	e868c1d9ff	broadcast: push {tag, boxed message, own address} on it
+0x5a7c6c3	e8e8efd9ff	send_to_destination 0x5a7c4d0: the same push when the destination is this node
+0x2af30a3	488db3700e0000	server start: the router is copied from +0xe70, so the local sender is +0xed0
+0x2af1f79	0f1183d00e0000	store +0xed0 from the stack slot +0x230
+0x2af1cc7	660f7f842430020000	slot +0x230 from +0x330
+0x2af1812	0f29842430030000	slot +0x330: the sender that 0x2cee870 returned
+0x2af17de	e88dd01f00	0x2cee870 makes the channel `in msg`
+0x2af1832	f30f7f83900d0000	its receiver goes to +0xd90
+0x2af27f1	f30f6f83900d0000	and from there
+0x2af28dd	ff15cd4b9f03	to the in_msg forwarder 0x5a79040, which returns the receiver of `forwarded in msg` in slot +0x210
+0x2af2e61	0f118424c8110000	slot +0x210 is word +0xbd8 of the loop's input (which starts at slot +0x5f0)
+0x2af786d	0f118378180000	the loop moves +0xbd8 to +0x1878
+0x2af891c	498d8f78180000	and gives +0x1878 to the first arm of the selector, event 0

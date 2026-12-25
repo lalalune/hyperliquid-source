@@ -307,9 +307,20 @@ pub struct WebData2Reply {
     pub perps_at_open_interest_cap: BTreeSet<String>,
 }
 
+/// Finished replies that `webData2` nests. The reader makes each value with the function of
+/// the request of that name: `0x2b91f90` (`0x2b7e257`), `0x2c6f300` (`0x2b7daf3`) and
+/// `0x296a390` in mode 1 (`0x2b7e760`).
+#[derive(Clone, Copy, Debug)]
+pub struct WebData2Nested<'a> {
+    pub clearinghouse_state: &'a str,
+    /// `frontendOpenOrders`, cut at [`web_data2_open_order_limit`].
+    pub open_orders: &'a str,
+    /// `spotClearinghouseState`, or `None` if it has neither balances nor escrows.
+    pub spot_state: Option<&'a str>,
+}
+
 impl WebData2Reply {
-    /// The reply of `0x2b7d0a0` for a user without vault deposits, orders, TWAPs and spot
-    /// balances. `/info` never carries asset contexts: the reader stores two empty vectors
+    /// The reply of `0x2b7d0a0` for a user without vaults, orders, TWAPs and spot balances. `/info` never carries asset contexts: the reader stores two empty vectors
     /// (`0x2b7e8b6`, `0x2b7e6d2`) and the service passes its box on unchanged (`0x2973fca`).
     pub fn new(
         user: &WebData3UserState,
@@ -333,20 +344,26 @@ impl WebData2Reply {
     }
 
     pub fn to_json(&self) -> String {
-        self.to_json_with(&clearinghouse_state_wire_json(&self.clearinghouse_state))
+        let spot = &self.spot_state;
+        let spot = (!spot.balances.is_empty() || !spot.evm_escrows.is_empty())
+            .then(|| spot_clearinghouse_state_wire_json(spot));
+        self.to_json_with(WebData2Nested {
+            clearinghouse_state: &clearinghouse_state_wire_json(&self.clearinghouse_state),
+            open_orders: &frontend_open_orders_json(&self.open_orders),
+            spot_state: spot.as_deref(),
+        })
     }
 
-    /// The reply around a finished `clearinghouseState` reply. The reader makes that value with
-    /// the function of the request of that name (`0x2b7e257` calls `0x2b91f90`).
-    pub fn to_json_with(&self, clearinghouse_state: &str) -> String {
+    /// The reply around finished nested replies; the fields of the same name are not used.
+    pub fn to_json_with(&self, nested: WebData2Nested) -> String {
         let mut out = String::from(r#"{"clearinghouseState":"#);
-        out.push_str(clearinghouse_state);
+        out.push_str(nested.clearinghouse_state);
         out.push_str(r#","leadingVaults":"#);
         out.push_str(&leading_vaults_json(&self.leading_vaults));
         out.push(',');
         write_amount(&mut out, "totalVaultEquity", self.total_vault_equity);
         out.push_str(r#","openOrders":"#);
-        out.push_str(&frontend_open_orders_json(&self.open_orders));
+        out.push_str(nested.open_orders);
         out.push_str(r#","agentAddress":"#);
         write_opt_0x_addr(&mut out, self.agent_address.as_ref());
         out.push(',');
@@ -369,9 +386,9 @@ impl WebData2Reply {
             state.write_json(out);
             out.push(']');
         });
-        if !self.spot_state.balances.is_empty() || !self.spot_state.evm_escrows.is_empty() {
+        if let Some(spot_state) = nested.spot_state {
             out.push_str(r#","spotState":"#);
-            out.push_str(&spot_clearinghouse_state_wire_json(&self.spot_state));
+            out.push_str(spot_state);
         }
         if !self.spot_asset_ctxs.is_empty() {
             out.push_str(r#","spotAssetCtxs":"#);
