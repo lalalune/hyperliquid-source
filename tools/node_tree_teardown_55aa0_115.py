@@ -51,6 +51,16 @@ def _payload(value):
     return value
 
 
+def _link(value):
+    # The root and the +0x18/+0x10 links are qword pointers tested at
+    # full width (0x5d55ab3, 0x5d55ac9, 0x5d55d1c and their unrolled
+    # copies): a zero qword, wide zero included, is the null link.
+    # Anything else is left for _node_slots to accept or refuse.
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
+
+
 def _node_slots(node):
     """Snapshot (payload, down, next) from an exact Node.
 
@@ -75,7 +85,7 @@ def _node_slots(node):
     if set(state) != {"payload", "down", "next"} or any(
             type(key) is not str for key in state):
         raise ValueError("node carries extra slots")
-    return state["payload"], state["down"], state["next"]
+    return state["payload"], _link(state["down"]), _link(state["next"])
 RELEASE_HELPER = 0x5D350C0
 
 
@@ -94,7 +104,8 @@ def destroy(root, emit):
 
     emit receives ("release", payload) for each non-null payload and
     ("free", node, 0x38) for each node, in the routine's post-order.
-    A null root emits nothing.
+    A null root emits nothing. A root or link is a Node, or null
+    spelled as None or as an exact integer that is zero at qword width.
 
     The whole tree is validated and snapshotted before the first
     event is emitted: a malformed node anywhere (a bool/int-subclass
@@ -107,6 +118,7 @@ def destroy(root, emit):
         raise TypeError("emit must be callable")
     events = []
     seen = set()
+    root = _link(root)
 
     # Walk with an explicit stack instead of recursing on the +0x18
     # (down) link: a down chain deeper than Python's recursion limit

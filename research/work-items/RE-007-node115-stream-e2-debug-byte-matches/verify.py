@@ -372,6 +372,14 @@ def same_table_placement(window, built, peer, index, report, raw, owner, registr
     return position is not None and same_citation(window, built, vaults, position, json.loads(data), data, owner, registry)
 
 
+def has_own_rule(peer, row):
+    """Records that only the three checks above may accept: those of the reports they name, and a later RE-010 #3925
+    record with both digests same_table_placement compares. Any other record is a repeat or an overlap."""
+    name = peer.parent.name
+    return (name in CITATIONS or name in ("RE-001-node115-l1shared-high-rates", "RE-010-i3925-vaults-debug-tables")
+            or name.startswith("RE-010-i3925-vaults-") and {"object_sha256", "placed_sha256"} <= row.keys())
+
+
 def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) -> None:
     own: list[tuple[int, int, str]] = []
     for w in windows:
@@ -390,7 +398,8 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
     if BYTE_WINDOWS_PATH.exists():
         bw = load_registry(REPO)
         # The registry holds the claims. Where exactly one row covers a window of this packet at its extent and #115
-        # digest, a later packet may measure the function again (unwind records, relocation placement).
+        # digest, a later packet may measure the function again (unwind records, relocation placement). A #115 digest
+        # that its record states must agree; a record without one is not compared beyond the extent.
         held = owned_repeat_extents(REPO, {"windows": bw["windows"]}, "node115-")
         repeats = {k: v for k, v in held.items() if k[0] in rows and rows[k[0]].get("target_sha256") == v}
         for w in bw.get("windows", []):
@@ -421,7 +430,7 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
                     args = (rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)
                     if same_rate_body(*args) or same_citation(*args) or same_table_placement(*args):
                         continue
-                if repeats_owned_window(repeats, w, *iv):
+                if not has_own_rule(p, w) and repeats_owned_window(repeats, w, *iv):
                     continue
                 other.append((iv[0], iv[1], p.parent.name, False))
 
@@ -594,10 +603,10 @@ def verify_records(rec: dict, *, run_self_test: bool = False) -> None:
         bad_ext[0]["start_va"] = hex(ext_s + 1)
         bad_ext[0]["end_va"] = hex(ext_e)
         try:
-            check_disjointness(bad_ext, fdes)
+            check_disjointness(bad_ext, fdes, by_name)
             raise AssertionError("neg3 failed")
         except AssertionError as exc:
-            assert "overlap" in str(exc)
+            assert "with research/byte-windows.json" in str(exc)
 
         # 4. Bogus .rodata anchor rejected
         try:

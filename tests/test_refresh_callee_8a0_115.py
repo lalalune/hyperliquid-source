@@ -98,6 +98,21 @@ def test_format_name():
     check("name format zero ptr", format_name("x", 0, 1) == "x@0x0#1")
 
 
+def test_format_name_pid_is_signed():
+    # The pid wrapper sign-extends getpid's dword (cltq at
+    # 0x60d5e91) and the filler prints it through
+    # ostream::_M_insert<long> (0x5eef579), so bit 31 is a sign.
+    for pid, text in ((-5, "-5"), (0xFFFFFFFB, "-5"),
+                      (0x80000000, "-2147483648"),
+                      (0x7FFFFFFF, "2147483647"),
+                      ((1 << 32) + 42, "42")):
+        check("signed pid", format_name("db", 0x1234, pid)
+              == "db@0x1234#" + text)
+        check("signed pid in the filled name",
+              fill_snapshot(0, 0, "db", 0x1234, pid, 1, 2)["name"]
+              == "db@0x1234#" + text)
+
+
 def test_fill_snapshot():
     snap = fill_snapshot(41, 0x5EED000, "db", 0x1234, 42, 11, 22)
     check("fill seq increments", snap["seq"] == 42)

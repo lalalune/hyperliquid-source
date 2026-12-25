@@ -171,3 +171,47 @@ fn user_state_accessors_and_binary_smoke() {
         .expect("run spot_release binary");
     assert!(out.status.success(), "spot_release exited non-zero");
 }
+
+#[test]
+fn spot_hold_release_small_map_selects_requested_token() {
+    // Regression: the small-map entry must select by token key, not the
+    // front row, and must insert a default row for an absent token
+    // (including a brand-new user with an empty balance map) instead of
+    // deducting from another token or panicking on an empty ring.
+    let mut sc = empty_clearinghouse();
+    let user = [0x22u8; 20];
+    let balance = |hold: u64| TokenBalance {
+        total_wei: Wei(1_000),
+        hold_wei: Wei(hold),
+        entry_ntl: 0,
+    };
+    sc.user_states.insert(
+        user,
+        SpotUserState {
+            balances: SmallMap::Small(VecDeque::from([(3usize, balance(40)), (7, balance(90))])),
+            rest: [0; 6],
+        },
+    );
+    // Release token 7: 90 - 5 * 6 = 60; token 3 untouched.
+    sc.spot_hold_release(&user, 7, false, 5, 6);
+    // Release absent token 5: default row inserted in key order, hold
+    // underflows to zero; existing rows untouched.
+    sc.spot_hold_release(&user, 5, false, 2, 3);
+    match &sc.user_states.get(&user).unwrap().balances {
+        SmallMap::Small(q) => {
+            let rows: Vec<_> = q.iter().map(|(k, v)| (*k, v.hold_wei.0)).collect();
+            assert_eq!(rows, [(3, 40), (5, 0), (7, 60)]);
+        }
+        SmallMap::Large(_) => panic!("expected Small map"),
+    }
+    // Brand-new user: empty balance map gains the default row.
+    let fresh = [0x33u8; 20];
+    sc.spot_hold_release(&fresh, 9, true, 4, 4);
+    match &sc.user_states.get(&fresh).unwrap().balances {
+        SmallMap::Small(q) => {
+            assert_eq!(q.len(), 1);
+            assert_eq!((q[0].0, q[0].1.hold_wei.0), (9, 0));
+        }
+        SmallMap::Large(_) => panic!("expected Small map"),
+    }
+}

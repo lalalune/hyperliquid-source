@@ -78,5 +78,18 @@ class L1SharedDenominator115(unittest.TestCase):
             self.assertTrue(caller["state"].startswith(("proved", "packet-proved")), r["start"])
         self.assertGreater(seen, 0)
 
+    def test_user_grades_rest_on_tied_users(self):
+        rows = {r["start"]: r for r in csv.DictReader((PACKET / "inventory.tsv").open(), delimiter="\t")}
+        seen = 0
+        for r in rows.values():
+            ev = r["packet_evidence"]
+            if ev.startswith("copy of ") or "(tied users " not in ev:
+                continue
+            seen += 1
+            for user in ev.rsplit(" ", 1)[1].rstrip(")").split("+"):
+                self.assertTrue(rows[user]["state"].startswith(("proved", "packet-proved")), r["start"])
+        self.assertGreater(seen, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

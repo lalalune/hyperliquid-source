@@ -52,6 +52,7 @@ pub mod send_slack_alert;
 mod signers;
 pub mod spot_deploy;
 pub mod spot_deployment;
+mod spot_token_actions;
 pub mod spot_token_deployment;
 pub mod spot_pairs;
 mod spot_orders;

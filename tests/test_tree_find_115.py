@@ -135,7 +135,27 @@ def test_multidimensional_memoryview_key_refused():
         raise AssertionError("multi-dimensional search key accepted")
     assert tree_find(tree, memoryview(b"banana")) == 0x2000
 
+
+def test_zero_qword_links_are_null():
+    # The root (test %r14,%r14 at 0x5d4ec5b) and both child links
+    # (0x5d4ec7c right, 0x5d4ecc8 left) are null when the qword is
+    # zero, so 0 and 2**64 end the walk exactly like None.
+    for null in (None, 0, 1 << 64):
+        for header in (0x1000, (1 << 64) - 8):
+            tree = Tree(header=header, root=null)
+            check("null root", tree_find(tree, b"a"), tree.sentinel)
+        tree = Tree(header=0x1000)
+        tree.root = None if null is None else 0
+        check("null mutated root", tree_find(tree, b"a"), tree.sentinel)
+        tree = Tree(header=0x1000, root=0x2000)
+        tree.add(0x2000, Node(b"m", left=null, right=null))
+        check("null left, hit", tree_find(tree, b"m"), 0x2000)
+        check("null left, miss", tree_find(tree, b"a"), tree.sentinel)
+        check("null right, miss", tree_find(tree, b"z"), tree.sentinel)
+
+
 def main():
+    test_zero_qword_links_are_null()
     test_strided_memoryview_key_refused()
     test_multidimensional_memoryview_key_refused()
     native_width_exactness()

@@ -25,6 +25,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import struct
 import sys
 import tempfile
 
@@ -90,13 +91,25 @@ class Keeper:
                 self.wanted[ident] = [s for s in self.wanted[ident] if s not in rows]
         print(f'kept {len(rows)}: {name}', flush=True)
 
+    @staticmethod
+    def readable(name, blobs):
+        """Objects that parse. A README build killed at its time limit can leave a truncated one."""
+        good = []
+        for blob in blobs:
+            try:
+                EXTRACT.unwind.Object(blob)
+                good.append(blob)
+            except (ValueError, struct.error) as error:
+                print(f'object left out ({error}): {name}', flush=True)
+        return good
+
     def ledger(self, make):
         def made(target, prior):
             ledger = make(target, prior)
             add = ledger.add_objects
 
             def add_objects(name, blobs, note='', seconds=0):
-                blobs = list(blobs)
+                blobs = self.readable(name, blobs)
                 self.keep(name, blobs)
                 return add(name, blobs, note, seconds)
             ledger.add_objects = add_objects

@@ -1,30 +1,30 @@
 {
- "builds": {
-  "main": {
-   "manifest": "harness/Cargo.toml"
-  }
- },
- "auto_readme": {
-  "title": "the plan that splits an amount into both sides of an outcome",
-  "issues": "#3916",
-  "notes": "Replaces the unequal row of RE-007-i3916-outcome-split-plan, whose build differed from the node in one compare and jump (`cmp r13, 0x3e7; ja` against\n`cmp r13, 0x3e8; jae`). The types, the meaning of the fields and the idea of the `UnsafeCell` in the input come from that packet; the source here is written anew.\n\nWhat closes the gap: the outcome is looked up by a function of its own that returns `Result<&Outcome, u8>` and is consumed with `?`. With `get(..).map(..).ok_or(4)?`\nin the body, the block of the missing outcome stands between the compare and the block of `Ok(None)`. LLVM inverts a branch whose target is the next block, so the order of\nthese blocks decides between the two forms of the compare. The spelling of the test itself (`units == 0`, `> 0`, `!= 0`, `match`) has no effect. The helper is also a\nfunction of the node: 0x3c068c0, registered from RE-007-i3916-risk-relocations-wave1.\n\nObserved in the bytes: the outcome of the input is looked up in the map at +0x90 of the state (code 4 when it is missing); units are the input amount divided by 1,000;\nzero units give the value without a plan; otherwise the plan has one leg equal to the input and two legs of `units`, one for the token at +0x18 and one for the token at\n+0x38 of the row. Inferred: all names, and the variants of the plan kind that are not built here.\n\nBuild devices: 16 codegen units; `split_plan` is `#[inline(never)]` and taken by address, because the node calls it through its GOT; `exercise` gives the map functions more\nusers so that hash and lookup stay out of line; stand-in types for the state, the row and the plan reproduce sizes and offsets only."
- },
- "bindings": {
-  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapyNtCs[0-9A-Za-z]+_13outcome_split7OutcomeE4hashyEBR_(\\.llvm\\.\\d+)?$": "0x47172c0",
-  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyNtCs[0-9A-Za-z]+_13outcome_split7OutcomeE12get_index_ofyEB12_(\\.llvm\\.\\d+)?$": "0x3ed2280",
-  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
-  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
-  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
-  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
-  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
- },
- "cases": [
-  {
-   "address": "0x3c025e0",
-   "build": "main",
-   "symbol": "^_RNvMCs[0-9A-Za-z]+_13outcome_splitNtB2_8Registry10split_plan(\\.llvm\\.\\d+)?$",
-   "component": "risk",
-   "label": "Registry::split_plan: plan that splits an amount into both sides of an outcome (1,000 to one unit of each side)"
-  }
- ]
+  "builds": {
+    "main": {
+      "manifest": "harness/Cargo.toml"
+    }
+  },
+  "auto_readme": {
+    "title": "the plan that splits an amount into both sides of an outcome",
+    "issues": "#3916",
+    "notes": "Replaces the unequal row of RE-007-i3916-outcome-split-plan, whose build differed from the node in one compare and jump (`cmp r13, 0x3e7; ja` against\n`cmp r13, 0x3e8; jae`). The types, the meaning of the fields, `exercise` and most of\n`split_plan` are adapted from that packet; new are the lookup function `outcome`, which is consumed with `?`, and the row type.\n\nWhat closes the gap: the outcome is looked up by a function of its own that returns `Result<&Outcome, u8>` and is consumed with `?`. With `get(..).map(..).ok_or(4)?`\nin the body, the block of the missing outcome stands between the compare and the block of `Ok(None)`. LLVM inverts a branch whose target is the next block, so the order of\nthese blocks decides between the two forms of the compare. The spelling of the test itself (`units == 0`, `> 0`, `!= 0`, `match`) has no effect. The helper is also a\nfunction of the node: 0x3c068c0, registered from RE-007-i3916-risk-relocations-wave1.\n\nObserved in the bytes: the outcome of the input is looked up in the map at +0x90 of the state (code 4 when it is missing); units are the input amount divided by 1,000;\nzero units give the value without a plan; otherwise the plan has one leg equal to the input and two legs of `units`, one for the token at +0x18 and one for the token at\n+0x38 of the row. Inferred: all names, and the variants of the plan kind that are not built here.\n\nBuild devices: 16 codegen units; `split_plan` is `#[inline(never)]` and taken by address, because the node calls it through its GOT; `exercise` gives the map functions more\nusers so that hash and lookup stay out of line; stand-in types for the state, the row and the plan reproduce sizes and offsets only."
+  },
+  "bindings": {
+    "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapyNtCs[0-9A-Za-z]+_13outcome_split7OutcomeE4hashyEBR_(\\.llvm\\.\\d+)?$": "0x47172c0",
+    "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyNtCs[0-9A-Za-z]+_13outcome_split7OutcomeE12get_index_ofyEB12_(\\.llvm\\.\\d+)?$": "0x3ed2280",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+  },
+  "cases": [
+    {
+      "address": "0x3c025e0",
+      "build": "main",
+      "symbol": "^_RNvMCs[0-9A-Za-z]+_13outcome_splitNtB2_8Registry10split_plan(\\.llvm\\.\\d+)?$",
+      "component": "risk",
+      "label": "Registry::split_plan: plan that splits an amount into both sides of an outcome (1,000 to one unit of each side)"
+    }
+  ]
 }

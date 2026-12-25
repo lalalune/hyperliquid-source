@@ -7,9 +7,9 @@ use std::collections::BTreeSet;
 use std::fmt::Display;
 
 use clearinghouse::auto_deleverage::AdlOutcome;
-use clearinghouse::backstop_takeover::BackstopPlan;
+use clearinghouse::backstop_takeover::{BackstopPlan, TakeoverError};
 use clearinghouse::oracle_close::{
-    OpenOrderAssetRow, OpenOrderUserLedger, OraclePriceRow, PerpAssetMeta, PerpClearinghouseState,
+    ClearinghouseFault, OpenOrderAssetRow, OpenOrderUserLedger, OraclePriceRow, PerpAssetMeta, PerpClearinghouseState,
     PerpPosition, PerpUserAccount, TradeMarginTable, TradeTierRow,
 };
 use clearinghouse::Address;
@@ -117,6 +117,32 @@ pub fn read_case(w: &mut Words<'_>) -> Case {
     let user = w.user();
     let isolated = u64::try_from(w.next::<i128>()).ok();
     Case { ch, adl_shortfall_remaining, next_id, plan, user, isolated }
+}
+
+pub fn asset_or_none(asset: Option<u64>) -> i128 {
+    asset.map_or(-1, i128::from)
+}
+
+/// Where the target panics.
+pub fn location(fault: &ClearinghouseFault) -> &'static str {
+    match fault {
+        ClearinghouseFault::OracleIndexOutOfBounds { .. } => "l1/src/clearinghouse/oracle/oracle.rs:433:18",
+        ClearinghouseFault::InvalidMarkOrNotionalOverflow => "l1/src/clearinghouse/position.rs:204:57",
+        ClearinghouseFault::PerpMetaOutOfBounds { .. } => "l1/src/perp_meta.rs:163:38",
+        ClearinghouseFault::UnknownMarginTableId(_) => "l1/src/perp_meta.rs:247:72",
+        other => panic!("no target counterpart in the vectors: {other:?}"),
+    }
+}
+
+pub fn refusal(error: &TakeoverError) -> String {
+    match error {
+        TakeoverError::NotBelowBackstopMargin { user, isolated } => {
+            format!("not-below {} {}", user[0], asset_or_none(*isolated))
+        }
+        TakeoverError::LiquidatorIsolated { asset } => format!("isolated {asset}"),
+        TakeoverError::LiquidatorUnderwater => "underwater".into(),
+        TakeoverError::Fault(fault) => format!("panic {}", location(fault)),
+    }
 }
 
 pub fn push(out: &mut String, value: impl Display) {

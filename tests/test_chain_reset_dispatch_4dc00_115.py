@@ -446,6 +446,30 @@ def main():
     test_native_width_exactness()
     test_dispatch_exception_still_releases()
     test_exact_shapes_and_callable_callees()
+    for zero in (0, 1 << 64):
+        fs = FourthStruct(zero)
+        rv, tr = run(0x1000, "obj2", 7, fs,
+                     lambda _v, z=zero: z,
+                     lambda _a: None,
+                     lambda _o: ProduceResult(0x99),
+                     None, None, None)
+        assert rv == 0 and fs.head is None and fs.field10 == 0
+        assert tr == [("lookup", 7), ("reset", fs), ("produce", "obj2")]
+        n1 = ChainNode(zero, "a1", ChainString(0, 0, True), ChainString(0, 0, True))
+        fs2 = FourthStruct(n1)
+        rv2, tr2 = run(0x1000, "obj2", 8, fs2,
+                       lambda _v, z=zero: z,
+                       lambda _a: None,
+                       lambda _o: ProduceResult(0x99),
+                       None, None, None)
+        assert rv2 == 0 and ("dispose", "a1") in tr2 and ("delete-node", n1, 0x60) in tr2
+    for bad in (False, 1):
+        try:
+            run(0x1000, "obj2", 9, FourthStruct(bad), lambda _v: None,
+                lambda _a: None, lambda _o: ProduceResult(0), None, None, None)
+            raise AssertionError("non-zero/bool head accepted")
+        except ModelError:
+            pass
     print("ALL MODEL TESTS PASSED")
 
 

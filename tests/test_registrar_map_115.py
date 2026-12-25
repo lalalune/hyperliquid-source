@@ -93,6 +93,22 @@ class StringAssignTests(unittest.TestCase):
             m.string_assign(self.mem, self.obj, None)
         self.assertEqual(str(ctx.exception), m.NULL_CTOR_MESSAGE)
 
+    def test_null_input_writes_only_the_data_pointer(self):
+        # 0x5f20502 stores the pointer, then the null test at 0x5f20505
+        # throws: the length and capacity stores are never reached.
+        s = m.StdString(self.mem, self.obj)
+        with self.assertRaises(m.LogicError):
+            m.string_assign(self.mem, self.obj, None)
+        self.assertEqual(s.ptr, s.sso_buffer)
+        self.assertIsNone(s.length)
+        self.assertIsNone(s.capacity)
+
+    def test_length_stops_at_the_first_nul(self):
+        # strlen at 0x5f20517 sizes the copy.
+        s = m.string_assign(self.mem, self.obj, "ab\0" + "c" * 20)
+        self.assertTrue(s.is_local())
+        self.assertEqual((s.value(), s.length), ("ab", 2))
+
     def test_first_write_is_sso_pointer(self):
         # The helper writes the SSO-buffer address into the data pointer
         # before branching on the input (observed at 0x5f20502).
@@ -236,6 +252,89 @@ class MapDestroyTests(unittest.TestCase):
         m.map_destroy(mem, reg)
         self.assertIn(("memset", buckets, 64), mem.ops)
         self.assertIn(("free", buckets, 64), mem.ops)
+
+
+    def test_manager_writes_are_seen_by_the_rest_of_the_walk(self):
+        # Bucket count and pointer are loaded at 0x620a569/0x620a56e,
+        # after every manager call at 0x620a53b.
+        def grow(functor, same, op):
+            buckets = mem.alloc(4 * 8)
+            reg._set(m.MAP_BUCKETS, buckets)
+            reg._set(m.MAP_BUCKET_COUNT, 4)
+            grown.append(buckets)
+
+        grown = []
+        mem, reg = self._seeded_map([("TTL", grow)])
+        m.map_destroy(mem, reg)
+        self.assertEqual(mem.ops[-2:], [("memset", grown[0], 32),
+                                        ("free", grown[0], 32)])
+        self.assertNotIn(("memset", reg.single_bucket, 8), mem.ops)
+
+        # The second node's manager is loaded at 0x620a523 on its own
+        # iteration, after the first manager ran.
+        def clear_second(functor, same, op):
+            mem.put(second + m.NODE_VALUE, m.FN_MANAGER, None)
+
+        def never(functor, same, op):
+            raise AssertionError("cleared manager was called")
+
+        mem, reg = self._seeded_map([("one", clear_second), ("two", never)])
+        second = reg.chain()[1]
+        self.assertEqual(m.map_destroy(mem, reg),
+                         [("one", True), ("two", False)])
+
+        # The current node's successor is loaded before its manager
+        # (0x620a527), so cutting the link there changes nothing.
+        def cut_own_link(functor, same, op):
+            mem.put(functor - m.NODE_VALUE, m.NODE_NXT, None)
+
+        mem, reg = self._seeded_map([("one", cut_own_link), ("two", None)])
+        self.assertEqual([n for n, _ in m.map_destroy(mem, reg)],
+                         ["one", "two"])
+
+        # The key pointer is loaded after the manager (0x620a53d).
+        def rekey(functor, same, op):
+            key = functor - m.NODE_VALUE + m.NODE_KEY
+            m.string_dispose(mem, key)
+            m.string_assign(mem, key, "another-long-library-name")
+
+        mem, reg = self._seeded_map([("a-very-long-library-name", rekey)])
+        m.map_destroy(mem, reg)
+        self.assertEqual(
+            [op[2] for op in mem.ops if op[0] == "free"],
+            [len("a-very-long-library-name") + 1,
+             len("another-long-library-name") + 1, m.NODE_SIZE])
+
+    def test_memset_nulls_the_single_bucket(self):
+        # A populated single-bucket map points its slot at
+        # before_begin; the memset at 0x620a580 clears it.
+        mem, reg = self._seeded_map([("TTL", None)])
+        reg._set(m.MAP_SINGLE_BUCKET, reg.addr + m.MAP_BEFORE_BEGIN)
+        m.map_destroy(mem, reg)
+        self.assertIsNone(reg._get(m.MAP_SINGLE_BUCKET))
+        self.assertTrue(reg.is_empty_state())
+
+
+class NullQwordTests(unittest.TestCase):
+    def test_zero_links_and_managers_are_null(self):
+        # test/je at 0x61f923f, 0x61f925b, 0x620a50f, 0x620a52a and
+        # 0x620a564: address 0 ends the chain and is no manager.
+        for null in (0, 1 << 64):
+            mem = m.Memory()
+            reg, _, _ = m.static_init(mem)
+            reg._set(m.MAP_BEFORE_BEGIN, null)
+            self.assertTrue(reg.is_empty_state())
+            self.assertEqual(reg.chain(), [])
+            self.assertEqual(m.ctor_replay(reg, lambda n, c: None), [])
+            self.assertEqual(m.map_destroy(mem, reg), [])
+            addr = mem.alloc(m.NODE_SIZE)
+            node = m.RegistrarNode(mem, addr, "TTL", null)
+            node.nxt = null
+            reg._set(m.MAP_BEFORE_BEGIN, addr)
+            self.assertEqual(reg.chain(), [addr])
+            self.assertEqual(m.ctor_replay(reg, lambda n, c: None),
+                             [("TTL", null)])
+            self.assertEqual(m.map_destroy(mem, reg), [("TTL", False)])
 
 
 class CensusTests(unittest.TestCase):

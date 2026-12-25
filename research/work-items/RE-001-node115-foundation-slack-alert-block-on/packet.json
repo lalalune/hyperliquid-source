@@ -1,0 +1,28 @@
+{
+ "id": "i3906-sab",
+ "shard": "research/byte-windows/foundation-slack-alert-block-on.json",
+ "hyper_patch": "research/work-items/RE-009-node115-http-client-new/harness/hyper-fork.patch",
+ "crates": {
+  "hyper-0.14.16": "b7ec3e62bdc98a2f0393a5048e4c30ef659440ea6e0e572965103e72bd836f55",
+  "hyper-tls-0.5.0": "d6183ddfa99b85da61a140bea0efc93fdf56ceaa041b37d553518030827f9905"
+ },
+ "configurations": [
+  {
+   "name": "units-6",
+   "units": 6,
+   "functions": ["0x15d6fd0", "0x15d88a0"]
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "lu\\d+block_on",
+   "label": "lu::block_on for the Slack alert thread: builds a tokio runtime and blocks on the future",
+   "component": "foundation"
+  },
+  {
+   "symbol": "drop_in_place.*slack_alert\\.\\.job",
+   "label": "drop glue of the async block the Slack alert thread blocks on",
+   "component": "foundation"
+  }
+ ]
+}

@@ -613,6 +613,7 @@ impl Ledgers {
             crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
             self.disabled_nodes.encode(),
             L1Votes::encode(self.l1_votes.as_ref()),
+            crate::perp_deploy::Deployment::encode_tokens(self.deployment.as_ref()),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -832,6 +833,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.l1_votes = L1Votes::decode(input)?;
+        }
+        if !input.is_empty() {
+            crate::perp_deploy::Deployment::decode_tokens(out.deployment.as_mut(), input, &out.spot)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

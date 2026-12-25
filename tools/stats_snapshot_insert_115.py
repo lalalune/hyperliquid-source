@@ -508,7 +508,8 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
     old = _field(slot, "node")
     if not _is_null_qword(old) and type(old) is not SnapshotNode:
         raise ValueError("replaced node must be an exact SnapshotNode")
-    if source is None:
+    # 0x5d4cc80: test %reg,%reg treats 64-bit zero source pointer qwords as null.
+    if _is_null_qword(source):
         flag_nonzero = False
     elif type(source) is not dict:
         raise ValueError("source must be an exact dict or None")

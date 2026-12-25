@@ -8,9 +8,9 @@
 //!
 //! The leader trades for a vault through `vaultAddress` (`vault_address.rs`). A
 //! withdrawal may then cancel its orders and close a part of its positions
-//! (`RE-010-i3925-vaults-trading-whole-calls`). A vault action on a vault with an
-//! isolated position or linked orders refuses the block. No vault is the parent
-//! of another one.
+//! (`RE-010-i3925-vaults-trading-whole-calls` and, for isolated positions,
+//! `RE-010-i3925-vaults-isolated-whole-calls`). A vault action on a vault with
+//! linked orders refuses the block. No vault is the parent of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -23,6 +23,8 @@ use exchange::action_dispatch::selection::{
 };
 use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::vault::{self, CloseOrder, Equity, FeeRoutes, RestingOrder, Vault, WithdrawalBook};
+use exchange::funding_settlement_user::Position;
+use exchange::orchestrator::PerpDexClearinghouse;
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::placement::PlacementRequest;
 use exchange::trading::{PreparedOrder, PreparedType};
@@ -31,7 +33,7 @@ use l1_shared::chain_ext::ChainKind;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_assets::{PerpAsset, Px, Side};
 use node115_orderbook::slab::OrderRecord;
-use node115_quantity_source::{Account, Context, Position};
+use node115_quantity_source::Context;
 use vaults::address::{CreateVaultRequest, caller_address};
 use vaults::deposit::DepositorRecord;
 
@@ -43,7 +45,7 @@ use crate::usd;
 
 mod equities;
 #[cfg(test)]
-mod trading_tests;
+pub(crate) mod trading_tests;
 
 /// The tag words of router arms 7, 42, 43 and 44.
 const CREATE: u64 = 0x86 + 7;
@@ -79,18 +81,19 @@ pub(crate) enum Request {
     Transfer { vault: Address, is_deposit: bool, usd: u64 },
 }
 
-/// Cross positions at their mark prices and the USDC of the spot account, which
-/// `0x44a9430` adds to the balance.
-fn equities(ledger: &Context, held: &BTreeMap<Address, u64>) -> BTreeMap<Address, Equity> {
-    let value = |position: &Position| {
-        let mark = ledger.oracles.get(position.key as usize).copied().unwrap_or(0);
-        position.size.saturating_mul(mark)
+/// Positions at their mark prices with the balances of the isolated ones, and
+/// the USDC of the spot account, which `0x44a9430` adds to the cash.
+fn equities(house: &PerpDexClearinghouse, held: &BTreeMap<Address, u64>) -> BTreeMap<Address, Equity> {
+    let value = |(&asset, position): (&u64, &Position)| {
+        let mark = house.oracle_prices.get(asset as usize).copied().unwrap_or(0);
+        position.size.saturating_mul(mark).saturating_add(position.isolated_balance)
     };
-    let equity = |(&user, account): (&Address, &Account)| {
-        let positions = account.positions.iter().map(value).fold(0, i64::saturating_add);
-        (user, Equity { positions, held: held.get(&user).copied().unwrap_or(0), extra: None })
+    let equity = |(&user, &held): (&Address, &u64)| {
+        let positions = house.funding.accounts.get(&user).map(|account| account.positions.iter().map(value));
+        let positions = positions.map_or(0, |values| values.fold(0, i64::saturating_add));
+        (user, Equity { positions, held, extra: None })
     };
-    ledger.accounts.iter().map(equity).collect()
+    held.iter().map(equity).collect()
 }
 
 /// The books of the main DEX during a withdrawal from `vault`.
@@ -188,7 +191,10 @@ impl WithdrawalBook for VaultBook<'_> {
     fn insert(&mut self, order: CloseOrder, ledger: &mut Context, equity: &mut BTreeMap<Address, Equity>) {
         if self.stop.is_none() {
             self.stop = self.try_insert(&order, ledger).err();
-            *equity = equities(ledger, &self.held);
+            match main_dex(&mut self.venue.ex) {
+                Ok(house) => *equity = equities(house, &self.held),
+                Err(reason) => self.stop = Some(reason),
+            }
         }
     }
 }
@@ -282,11 +288,6 @@ impl Vaults {
             who.insert(routes.remainder);
         }
         let who: Vec<_> = who.into_iter().collect();
-        let money = usd::perp_side(main_dex(&mut venue.ex)?, &who)?;
-        let positions = money.accounts.get(&vault).map_or(&[][..], |account| &account.positions);
-        if positions.iter().any(|position| position.tag != 0) {
-            return Err("a vault with an isolated position is not implemented".into());
-        }
         let orders = venue.ex.perp_books.open_orders_for_user(&vault);
         if orders.iter().any(|(_, o)| o.parent_oid.is_some() || o.peer_oid.is_some() || !o.child_oids.is_empty()) {
             return Err("a vault with linked orders is not implemented".into());
@@ -300,7 +301,8 @@ impl Vaults {
             ..Default::default()
         };
         let held = who.iter().map(|&user| (user, spot.user_balance(&user, 0).total)).collect();
-        let equity_inputs = equities(&money, &held);
+        let house = main_dex(&mut venue.ex)?;
+        let (money, equity_inputs) = (usd::perp_side(house, &who)?, equities(house, &held));
         let mut accounts = AccountState { weight_ledger: Some(money), ..Default::default() };
         accounts.rewards.spot = std::mem::take(spot);
         accounts.vaults = std::mem::take(venue.live.vaults());
@@ -527,7 +529,7 @@ mod tests {
     use crate::trades::Live;
     use clearinghouse::spot_clearinghouse::SpotBalance;
     use exchange::dex_registry::schema::DexMetadata;
-    use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
+    use exchange::orchestrator::Exchange;
 
     #[test]
     fn out_of_range_block_time_preserves_vaults_and_spot_state() {

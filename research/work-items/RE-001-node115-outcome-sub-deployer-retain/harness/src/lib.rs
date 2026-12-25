@@ -107,24 +107,20 @@ impl<K: Ord, V> L1Map<K, V> {
 // Everything below exists only for the comparison. No claim that the node exports these
 // functions. They keep std operations available and set how rustc merges codegen units: the
 // B-tree `map` and `navigate` units must merge while `entry`, `search`, `l1_map` and this root stay apart.
-#[cfg(u1)]
 #[unsafe(no_mangle)]
 pub fn take_user(i: &mut std::collections::btree_set::IntoIter<User>) -> Option<User> {
     i.next()
 }
-#[cfg(u2)]
 #[unsafe(no_mangle)]
 pub fn take_row(
     i: &mut std::collections::btree_map::IntoIter<Action, BTreeSet<User>>,
 ) -> Option<(Action, BTreeSet<User>)> {
     i.next()
 }
-#[cfg(u3)]
 #[unsafe(no_mangle)]
 pub fn discard_rows(i: std::collections::btree_map::IntoIter<Action, BTreeSet<User>>) {
     drop(i)
 }
-#[cfg(u4)]
 #[unsafe(no_mangle)]
 pub fn reset_table(t: &mut Table) {
     *t = Table::new()
@@ -134,40 +130,29 @@ mod many {
     use std::collections::BTreeMap;
     type Words = BTreeMap<u32, [u64; 3]>;
     type Names = BTreeMap<u16, String>;
-#[cfg(u5)]
     #[unsafe(no_mangle)]
     pub fn m0_i(m: &mut BTreeMap<u64, u64>, a: u64, b: u64) -> bool {
         m.insert(a, b).is_some()
     }
-#[cfg(u6)]
     #[unsafe(no_mangle)]
     pub fn m1_t(m: &Words) -> usize {
         m.iter().fold(0, |c, (_, x)| c ^ ((x as *const _ as usize) >> 3))
     }
-#[cfg(u7)]
     #[unsafe(no_mangle)]
     pub fn m1_k(m: &Words, a: &u32) -> u64 {
         m.range(a..).count() as u64
     }
-#[cfg(u8)]
     #[unsafe(no_mangle)]
     pub fn m2_r(m: &mut BTreeMap<[u8; 32], u32>, a: &[u8; 32]) -> Option<u32> {
         m.remove(a)
     }
-#[cfg(u9)]
     #[unsafe(no_mangle)]
     pub fn m3_r(m: &mut Names, a: &u16) -> Option<String> {
         m.remove(a)
     }
-#[cfg(u10)]
     #[unsafe(no_mangle)]
     pub fn m3_t(m: &Names) -> usize {
         m.iter().fold(0, |c, (_, x)| c ^ ((x as *const _ as usize) >> 3))
-    }
-#[cfg(u11)]
-    #[unsafe(no_mangle)]
-    pub fn m3_d(m: Names) {
-        drop(m)
     }
 }
 
@@ -184,16 +169,10 @@ macro_rules! ballast {
         }
     )*};
 }
-#[cfg(r0)]
 ballast! { root_0 0 root_1 1 root_2 2 root_3 3 }
-#[cfg(r1)]
 ballast! { root_4 4 root_5 5 root_6 6 root_7 7 }
-#[cfg(r2)]
-ballast! { root_8 8 root_9 9 root_10 10 root_11 11 }
-#[cfg(r3)]
 ballast! { root_12 12 root_13 13 root_14 14 root_15 15 }
-#[cfg(r4)]
-ballast! { root_16 16 root_17 17 root_18 18 root_19 19 }
+
 mod row {
     use super::*;
     #[unsafe(no_mangle)]

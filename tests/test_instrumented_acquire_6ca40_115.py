@@ -152,6 +152,27 @@ class InstrumentedAcquireTests(unittest.TestCase):
 
 
 
+class NullContextQwordTests(unittest.TestCase):
+    def test_zero_context_qword_is_null(self):
+        # 0x606ca76 test %r12,%r12: a zero ctx qword is ungated and
+        # falls back exactly like None (no observe call).
+        for null in (None, 0, 1 << 64):
+            hooks, _ = make_hooks(tls_byte=5, timer_values=(10, 25))
+            out = mod.acquire({"ctx": null, "flag_nonzero": True,
+                               "type_code": 0x34}, hooks)
+            self.assertEqual(out["events"], [
+                "prologue", "begin", "now", "lock", "now"])
+            self.assertEqual(out["counter"], 15)
+
+    def test_non_null_or_bool_context_still_refused(self):
+        for bad in (False, True, 0.0, 1, (1 << 64) + 1):
+            hooks, calls = make_hooks(tls_byte=5, timer_values=(10, 25))
+            with self.assertRaises(ValueError):
+                mod.acquire({"ctx": bad, "flag_nonzero": True,
+                             "type_code": 0x34}, hooks)
+            self.assertNotIn("lock", calls)
+
+
 class NativeWidthExactnessTests(unittest.TestCase):
     def test_bool_byte_dword_fields_refused_before_begin_lock(self):
         for kwargs, o in ((dict(tls_byte=True), obj(ctx_byte=5)),

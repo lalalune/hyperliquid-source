@@ -23,7 +23,10 @@ returns nothing. In instruction order:
 3. Second array, forwards: elements are 0x30 bytes from the
    begin pointer at +0x1f8 to the end pointer at +0x200,
    with the same string layout and the same SSO rule. After
-   the walk, +0x200 is reset to +0x1f8.
+   the walk, +0x200 is reset to +0x1f8. An empty array
+   (begin equals end) jumps straight to step 5 (je at
+   0x5d510a4 to 0x5d51119), so neither the +0x200 store at
+   0x5d510dd nor step 4 runs.
 4. Post-reset re-walk: the binary then re-walks from +0x1f8
    to +0x200, but +0x200 was just reset to +0x1f8 and +0x1f8
    is not written in between, so the walk's entry condition
@@ -31,7 +34,8 @@ returns nothing. In instruction order:
    path. The re-walk instructions (including the delete at
    0x5d51108) are present in the range but execute zero
    iterations; the model records this as a vacuous step, not
-   as a second deletion pass.
+   as a second deletion pass, whenever step 3 walked at least
+   one element.
 5. Second-array buffer: if the +0x1f8 buffer pointer is
    non-null, delete it with size +0x208 minus +0x1f8 (the
    capacity-end slot minus the begin slot, in bytes).
@@ -72,10 +76,11 @@ def _qword(name, value):
 
 
 def _identity(name, value):
-    """Read an opaque pointer identity: None (null) or an
-    exact non-empty str. Anything else (42, True, "", a str
+    """Read an opaque pointer identity: None or a zero qword
+    (both null: test/je at 0x5d5102b and 0x5d51150) or
+    an exact non-empty str. Anything else (42, True, "", a str
     subclass with lying equality) cannot be a slot value."""
-    if value is None:
+    if value is None or (type(value) is int and value & MASK64 == 0):
         return None
     if type(value) is not str or not value:
         raise ValueError("%s is not a pointer identity" % name)
@@ -228,9 +233,11 @@ def teardown_composite(obj):
     for entry in second_plan:
         if entry is not None:
             events.append(("delete", entry[0], entry[1]))
-    obj.second_end_reset = True
-    # Phase 4: post-reset re-walk, vacuous by construction.
-    events.append(("rewalk_vacuous",))
+    # An empty array skips the reset and phase 4 (0x5d510a4).
+    if second_plan:
+        obj.second_end_reset = True
+        # Phase 4: post-reset re-walk, vacuous by construction.
+        events.append(("rewalk_vacuous",))
     # Phase 5: second-array buffer.
     if second_buffer_size is not None:
         events.append(("delete", "second_buffer", second_buffer_size))
