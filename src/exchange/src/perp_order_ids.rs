@@ -71,6 +71,8 @@ pub enum PerpInsertion<T = PerpBookOrder> {
         /// rejection (RE-006-node115-whole-match-call).
         removals: Vec<crate::perp_removal::PerpRemoval>,
         statuses: Vec<crate::perp_status::PerpOrderStatus>,
+        /// Linked stored orders that went with those makers.
+        stored: Vec<crate::perp_links::PerpStoredClosing>,
     },
 }
 
@@ -185,6 +187,7 @@ impl Exchange {
                     event,
                     removals: vec![],
                     statuses: vec![],
+                    stored: vec![],
                 }
             }
         };

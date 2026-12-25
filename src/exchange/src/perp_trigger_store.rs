@@ -121,8 +121,8 @@ impl Exchange {
     }
 
     /// Remove the stored order `oid` of `user`, with the status `code` of
-    /// its removal (2 for a cancel or a modification). The client-ID entry
-    /// goes only if it still names this order. Linked orders are refused.
+    /// its removal. The client-ID entry goes only if it still names this
+    /// order. Linked orders are refused.
     pub fn remove_perp_stored(
         &mut self,
         asset: PerpAsset,
@@ -130,31 +130,13 @@ impl Exchange {
         oid: u64,
         code: u8,
     ) -> Result<Option<PerpStoredRemoval>, OrderError> {
-        let key = (asset, *user);
-        let Some(orders) = self.open_orders.perp_stored.get_mut(&key) else {
-            return Ok(None);
-        };
-        let Some(row) = orders.get(&oid) else {
+        let Some(row) = self.perp_stored_order(asset, user, oid) else {
             return Ok(None);
         };
         if row.parent_oid.is_some() || row.peer_oid.is_some() || !row.child_oids.is_empty() {
             return Err(OrderError::InvalidLayout);
         }
-        let removed = orders.remove(&oid).expect("present");
-        if matches!(removed.rule, PerpTriggerRule::Trailing { .. }) {
-            // 0x58f1c20 and the cancel 0x58e0280 take it off the trailing counts.
-            self.open_orders.perp_trailing.release(*user);
-        }
-        if orders.is_empty() {
-            self.open_orders.perp_stored.remove(&key);
-        }
-        let count = self.open_orders.counts.entry(*user).or_default();
-        *count = count.saturating_sub(1);
-        if let Some(cloid) = removed.order.cloid {
-            if let Some(book) = self.perp_books.get_mut(&asset) {
-                book.untrack_cloid(*user, cloid, oid);
-            }
-        }
-        Ok(Some(PerpStoredRemoval { removed, code }))
+        let removal = self.take_perp_stored_for_cancel(asset, user, oid)?;
+        Ok(Some(PerpStoredRemoval { code, ..removal }))
     }
 }

@@ -1,0 +1,45 @@
+$ python3 -B research/work-items/RE-004-i3908-spot-token-records/verify.py
+verify: ok
+cases.tsv: 1859 rows re-derived
+patch 0x2948ddc=0x02 (evm: chain 3 -> 2 (0x2948dd9)): changes 6 rows
+patch 0x2948dec=0x84 (evm: switch inverted (jne -> je at 0x2948deb)): changes 9 rows
+patch 0x2c5430f=0x75 (evm: contract already set inverted (je -> jne at 0x2c5430f)): changes 313 rows
+patch 0x2c54324=0xe9 (evm: lowest decimals -2 -> -3 (0x2c54323)): changes 23 rows
+patch 0x2c542ed=0xeb (evm: other tokens' contracts unread (jne -> jmp at 0x2c542ed)): changes 116 rows
+patch 0x3be23e6=0x11 (annotation: category 16 -> 17 (0x3be23e3)): changes 60 rows
+patch 0x3be23fa=0x90 (annotation: description 0x191 -> 0x190 (0x3be23f7)): changes 60 rows
+patch 0x3be2527=0x09 (annotation: name 10 -> 9 (0x3be2524)): changes 60 rows
+patch 0x3be25d3=0x02 (annotation: words 3 -> 2 (0x3be25d0)): changes 90 rows
+patch 0x3c4a4b4=0x76 (annotation: equal time refused (jb -> jbe at 0x3c4a4b4)): changes 24 rows
+patch 0x446ab13=0xfc (label: longest 4 -> 3 (0x446ab10)): changes 182 rows
+patch 0x2c558ea=0x75 (label: duplicate test inverted (je -> jne at 0x2c558ea)): changes 168 rows
+patch 0x2c5596e=0x75 (label: own label test inverted (je -> jne at 0x2c5596e)): changes 116 rows
+
+$ bash research/work-items/RE-004-i3908-spot-token-records/mutations.sh
+mutation: chain 3 asks without the switch: detected (test fails)
+mutation: only other tokens' contracts count: detected (test fails)
+mutation: decimals from -3: detected (test fails)
+mutation: a later request is ignored: detected (test fails)
+mutation: a longer category: detected (test fails)
+mutation: a longer keyword: detected (test fails)
+mutation: exactly a day is too soon: detected (test fails)
+mutation: the first time stays: detected (test fails)
+mutation: spot is a free label: detected (test fails)
+mutation: names in use are ignored: detected (test fails)
+mutation: labels of others are ignored: detected (test fails)
+mutation: a second label replaces the first: detected (test fails)
+mutation: a DEX may take a label: detected (test fails)
+mutation: labels without a deployer are ignored: detected (test fails)
+mutation: the checkpoint loses the records: detected (test fails)
+mutation: records of unknown tokens load: detected (test fails)
+mutation: outcome tokens show their annotation: detected (test fails)
+
+$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml   (selected lines of the lib tests)
+test engine::deployment_tests::token_records::a_checkpoint_keeps_the_records_beside_the_later_sections ... ok
+test engine::deployment_tests::token_records::a_contract_is_requested_until_the_token_has_one ... ok
+test engine::deployment_tests::token_records::a_deployer_label_and_a_dex_name_exclude_each_other ... ok
+test engine::deployment_tests::token_records::an_annotation_changes_once_a_day_and_shows_in_the_replies ... ok
+test engine::deployment_tests::token_records::a_new_dex_may_not_take_a_deployer_label ... ok
+test spot_deploy::tests::records_as_0x2948700 ... ok
+test spot_token_actions::tests::nine_arms_are_read_in_both_forms ... ok
+test result: ok. 461 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.22s

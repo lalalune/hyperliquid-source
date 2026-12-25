@@ -35,7 +35,8 @@ const REPLACED: u8 = 2;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum SpotModifyError {
-    /// Raised before the lookup: the conversion of the new order failed.
+    /// Raised before the lookup: the conversion of the new order failed, or
+    /// it is a trigger order (`0x104`).
     Order(OrderError),
     NotFound,
     NotAllowed,
@@ -45,7 +46,7 @@ pub enum SpotModifyError {
     Placement(OrderError),
     /// The removal of a found order failed. Not reached by #115 state.
     Cancel(OrderError),
-    /// Linked orders and trigger orders are not reconstructed.
+    /// Linked orders are not reconstructed.
     Unsupported(&'static str),
 }
 
@@ -80,10 +81,13 @@ impl Exchange {
         order: &mut SpotOrder,
         always: bool,
     ) -> Result<Option<u64>, SpotModifyError> {
+        // 0x555d81a, before the lookup: the reply is 0x104 whatever the order
+        // ID names. Placement refuses the same (0x2d40ae0), so a spot book
+        // never holds a trigger order (RE-006-i3915-spot-trigger-modify).
         if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(SpotModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
+            return Err(SpotModifyError::Order(OrderError::UnsupportedSpot(
+                "Placing trigger orders",
+            )));
         }
         let book = self.spot_orders.books.get(&order.asset);
         let old = book.and_then(|book| match target {
@@ -133,11 +137,6 @@ impl Exchange {
         let mut order = self
             .prepare_spot_order(row, context, accounts)
             .map_err(SpotModifyError::Order)?;
-        if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(SpotModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
-        }
         let old = self.spot_modify_target(&user, target, &mut order, always)?;
         if let Some(oid) = old {
             let request = SpotCancellation {

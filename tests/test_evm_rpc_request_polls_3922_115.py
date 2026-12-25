@@ -55,6 +55,11 @@ class RequestPolls(unittest.TestCase):
         self.assertIn("0x2a2a0e0 6050 B", out)
         self.assertIn("controls=4/4 rejected", out)
 
+    def test_gas_limit_retry(self):
+        out = self.run_packet("RE-011-i3922-gas-limit-retry-match", "--self-test")
+        self.assertIn("0x2a05ac0 1174 B", out)
+        self.assertIn("controls=5/5 rejected", out)
+
     def test_unwind(self):
         self.assertIn("PASS: 9 ", self.run_packet("RE-002-i11364-unwind-sweep-evm-rpc-polls-3922"))
 

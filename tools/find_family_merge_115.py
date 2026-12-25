@@ -2349,6 +2349,13 @@ def stod_parse(text):
     value = float(m.group(0))
     if value == float("inf") or value == float("-inf"):
         raise OutOfRange("stod")
+    # strtod also sets ERANGE when a nonzero result underflows to
+    # zero or a subnormal, and std::stod throws for that too; a
+    # zero mantissa ("0e-400") is exact and does not.
+    mantissa = re.split(r"[eE]", m.group(0), maxsplit=1)[0]
+    if abs(value) < 2.2250738585072014e-308 and any(
+            "1" <= ch <= "9" for ch in mantissa):
+        raise OutOfRange("stod")
     return value
 
 
