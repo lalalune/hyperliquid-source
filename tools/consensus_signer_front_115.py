@@ -1010,6 +1010,9 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            elif width == 4 and row.a[0] == "r":
+                # A 32-bit register destination is zero-extended even when the masked count is 0.
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
