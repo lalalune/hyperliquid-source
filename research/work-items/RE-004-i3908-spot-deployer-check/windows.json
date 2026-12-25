@@ -1,0 +1,330 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-spot-deployer-check",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "5451b08f23c86210311927a6f97b7ad4d1eede046136be6990c05091e3b17c5c",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02v-55cee20",
+   "label": "Deployer check of a spot deploy action: the token (or the pair's base token) must belong to the user, or have no deployer for an active validator or the zero address (0x55cee20)",
+   "component": "assets",
+   "target": "node115",
+   "start": 89976352,
+   "end": 89977138,
+   "target_body_sha256": "c7cecdd0409043597d5a548bff7c7c045f636e4740f02176835cf422d3abe174",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-deployer-check/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 786,
+    "body_sha256": "b84ece4f37937abded95181fd035182db04b4b14febd04420099327c9ab0e33d"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-deployer-check/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-deployer-check/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02v-55cf140",
+   "label": "Deployer check of a spot deploy action: the token (or the pair's base token) must belong to the user, or have no deployer for an active validator or the zero address (0x55cf140)",
+   "component": "assets",
+   "target": "node115",
+   "start": 89977152,
+   "end": 89977938,
+   "target_body_sha256": "3dc66defa533e1f8a41bf530b648a9a6877f7bcc97478ab1e784e3cb00a438bc",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-deployer-check/bodies.bin",
+    "encoding": "binary",
+    "offset": 786,
+    "length": 786,
+    "body_sha256": "5e9b6d2515e6c4f0417c658c893a4bb298d3a19053991e03d1c164cbf3e82b69"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-deployer-check/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-deployer-check/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 53,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata._ZN4main14check_deployer17h0b4db9266f6b64c6E",
+    "table": [
+     394,
+     394,
+     80,
+     66,
+     394,
+     561,
+     85,
+     66,
+     73,
+     66,
+     416,
+     85,
+     85,
+     85,
+     85,
+     85
+    ]
+   },
+   {
+    "offset": 96,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 138,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base19is_active_validator17hd3fd72dfa2367954E"
+   },
+   {
+    "offset": 234,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.1ec33a42651fdda67ce7c49fef688979.1"
+   },
+   {
+    "offset": 240,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 368,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 390,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 610,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._RNvNtCslNYArtu3iFV_5alloc5boxed14box_new_uninit"
+   },
+   {
+    "offset": 659,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.d9516ab32d6f88ba979c2db1b51df777.2"
+   },
+   {
+    "offset": 711,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.1ec33a42651fdda67ce7c49fef688979.1"
+   },
+   {
+    "offset": 717,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 733,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+   },
+   {
+    "offset": 740,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.d9516ab32d6f88ba979c2db1b51df777.1"
+   },
+   {
+    "offset": 749,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 774,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 782,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ],
+  [
+   {
+    "offset": 53,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata._ZN4main14check_deployer17h188dd2f46e9b05e8E",
+    "table": [
+     394,
+     394,
+     80,
+     66,
+     394,
+     561,
+     85,
+     66,
+     73,
+     66,
+     416,
+     85,
+     85,
+     85,
+     85,
+     85
+    ]
+   },
+   {
+    "offset": 96,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 138,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base19is_active_validator17hd3fd72dfa2367954E"
+   },
+   {
+    "offset": 234,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.1ec33a42651fdda67ce7c49fef688979.1"
+   },
+   {
+    "offset": 240,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 368,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 390,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 610,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._RNvNtCslNYArtu3iFV_5alloc5boxed14box_new_uninit"
+   },
+   {
+    "offset": 659,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.d9516ab32d6f88ba979c2db1b51df777.2"
+   },
+   {
+    "offset": 711,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.1ec33a42651fdda67ce7c49fef688979.1"
+   },
+   {
+    "offset": 717,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 733,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+   },
+   {
+    "offset": 740,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.d9516ab32d6f88ba979c2db1b51df777.1"
+   },
+   {
+    "offset": 749,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 774,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 782,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  735,
+  737
+ ]
+}

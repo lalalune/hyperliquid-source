@@ -10,8 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-i3908-p02v-assets-near-miss-extents'
 REL = PACKET.relative_to(ROOT).as_posix()
-# Matched since; the window now has the evidence of RE-005-i3912-register-asset2-content.
-MATCHED_ELSEWHERE = {0x46afc60}
+# Matched since; the windows now have the evidence of RE-005-i3912-register-asset2-content and
+# RE-004-i3908-spot-deployer-check.
+MATCHED_ELSEWHERE = {0x46afc60, 0x55cee20, 0x55cf140}
 
 
 def load():
