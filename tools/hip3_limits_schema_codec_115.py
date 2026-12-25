@@ -278,9 +278,11 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
+                      size=2 if opsize16 else 8)
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
+                      size=2 if opsize16 else 8)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -451,11 +453,17 @@ class Machine:
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                # PUSH RSP stores the pre-decrement value; the 66h
+                # operand-size form moves 2 bytes, not 8.
+                value = self.regs[ins.reg]
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                # POP RSP ends with the popped value (a 16-bit pop
+                # preserves the destination's upper bits via put).
+                value = self.load(self.regs[4], size)
+                self.regs[4] += size
+                self.put(('reg', ins.reg), value, size)
             elif op in ('call', 'call_ind'):
                 if ins.target not in self.stubs:
                     raise Reject('call to unmodelled target 0x%x at 0x%x' % (ins.target, pc))
