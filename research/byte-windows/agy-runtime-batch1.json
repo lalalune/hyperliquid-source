@@ -10,22 +10,42 @@
       "end": 21776193,
       "target_body_sha256": "e5442be25e28d2784c62e9dbbc8bc7cead786afcaa412155cd455840736f67e4",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch1/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 14020,
         "length": 465,
-        "body_sha256": "2279c3dbfe953e3bef3d35c19e1c84d9190c111ddd37f2a47263c2142a31f7b7"
+        "body_sha256": "e5442be25e28d2784c62e9dbbc8bc7cead786afcaa412155cd455840736f67e4"
       },
-      "source_kind": "first-party clean-room Rust 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE equal outside 4-byte PC-relative relocation fields, 1-to-1 destination pairing, equal LSDA call-site table",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-b1-14c4570",
+        "label": "Quorum policy initializer for 2-signer BTreeSet<[u8; 20]> with (1, 1) threshold (connections/quorum.rs) (0x14c4570)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 21775728,
+        "end": 21776193,
+        "target_body_sha256": "e5442be25e28d2784c62e9dbbc8bc7cead786afcaa412155cd455840736f67e4",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 465,
+          "body_sha256": "2279c3dbfe953e3bef3d35c19e1c84d9190c111ddd37f2a47263c2142a31f7b7"
+        },
+        "source_kind": "first-party clean-room Rust 1.95.0 rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equal outside 4-byte PC-relative relocation fields, 1-to-1 destination pairing, equal LSDA call-site table",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "end": 21775719,
       "target_body_sha256": "57614b0af5f1457fa985f4883a831b64dc4b8039e335fa61f0e4a2d5183a801d",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch1/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 465,
+        "offset": 12669,
         "length": 1351,
-        "body_sha256": "90eb6587f69ec8036d3793671125659de1ad5871f0fd6367e56c647b4d821bca"
+        "body_sha256": "57614b0af5f1457fa985f4883a831b64dc4b8039e335fa61f0e4a2d5183a801d"
       },
-      "source_kind": "first-party clean-room Rust 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE equal outside 4-byte PC-relative relocation fields, 1-to-1 destination pairing, equal LSDA call-site table",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-b1-14c4020",
+        "label": "Quorum policy initializer for 5-signer BTreeSet<[u8; 20]> with (1, 1) threshold (connections/quorum.rs) (0x14c4020)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 21774368,
+        "end": 21775719,
+        "target_body_sha256": "57614b0af5f1457fa985f4883a831b64dc4b8039e335fa61f0e4a2d5183a801d",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch1/bodies.bin",
+          "encoding": "binary",
+          "offset": 465,
+          "length": 1351,
+          "body_sha256": "90eb6587f69ec8036d3793671125659de1ad5871f0fd6367e56c647b4d821bca"
+        },
+        "source_kind": "first-party clean-room Rust 1.95.0 rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equal outside 4-byte PC-relative relocation fields, 1-to-1 destination pairing, equal LSDA call-site table",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "end": 63886069,
       "target_body_sha256": "e034f8ce43274535aa0111b247266784ff02ffd1ea496f83ff2a338293457700",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch1/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1816,
+        "offset": 233754,
         "length": 517,
-        "body_sha256": "d73c263497e9e3dd0967aa262e8047bf3d9afb1e8c098f34c0174fd022672384"
+        "body_sha256": "e034f8ce43274535aa0111b247266784ff02ffd1ea496f83ff2a338293457700"
       },
-      "source_kind": "first-party clean-room Rust 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE equal outside 4-byte PC-relative relocation fields, 1-to-1 destination pairing, equal LSDA call-site table",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-b1-3ced0f0",
+        "label": "Home-node validator profile signer lookup in L1Map<[u8; 20], ValidatorProfile> with L1Error::MissingProfile (0x95) drop (home_node.rs) (0x3ced0f0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 63885552,
+        "end": 63886069,
+        "target_body_sha256": "e034f8ce43274535aa0111b247266784ff02ffd1ea496f83ff2a338293457700",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch1/bodies.bin",
+          "encoding": "binary",
+          "offset": 1816,
+          "length": 517,
+          "body_sha256": "d73c263497e9e3dd0967aa262e8047bf3d9afb1e8c098f34c0174fd022672384"
+        },
+        "source_kind": "first-party clean-room Rust 1.95.0 rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equal outside 4-byte PC-relative relocation fields, 1-to-1 destination pairing, equal LSDA call-site table",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

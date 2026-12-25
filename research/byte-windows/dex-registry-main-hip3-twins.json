@@ -6,52 +6,72 @@
       "component": "dex-registry",
       "target": "node115",
       "label": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x1c31270)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
       "start": 29561456,
       "end": 29573778,
       "target_body_sha256": "05bc0473e90fe7fe5ec72ee86466e56834957b4c083fdd025901de3574083db2",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 72234,
+        "offset": 87117,
         "length": 12322,
-        "body_sha256": "8aaf7f1e3ea27e32dca26e164038ffc0375fcc046c2b4314cc240db01ba78a0a"
+        "body_sha256": "05bc0473e90fe7fe5ec72ee86466e56834957b4c083fdd025901de3574083db2"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 Hip3 any_inner STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          17,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-dex-main-hip3-rmp-1c31270",
         "component": "dex-registry",
         "target": "node115",
         "label": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x1c31270)",
-        "evidence": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "start": 29561456,
         "end": 29573778,
         "target_body_sha256": "05bc0473e90fe7fe5ec72ee86466e56834957b4c083fdd025901de3574083db2",
         "source": {
-          "path": "research/work-items/RE-007-i3920-main-hip3-twins/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 72234,
           "length": 12322,
-          "body_sha256": "90c87092548a7a7efaf4a4b272e2ba20216f7991f479b0f7fdd45ad474cb2f47"
+          "body_sha256": "8aaf7f1e3ea27e32dca26e164038ffc0375fcc046c2b4314cc240db01ba78a0a"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 Hip3 any_inner STT_FUNC",
         "relocations": {
-          "path": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            17,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dex-main-hip3-rmp-1c31270",
+          "component": "dex-registry",
+          "target": "node115",
+          "label": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x1c31270)",
+          "evidence": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+          "start": 29561456,
+          "end": 29573778,
+          "target_body_sha256": "05bc0473e90fe7fe5ec72ee86466e56834957b4c083fdd025901de3574083db2",
+          "source": {
+            "path": "research/work-items/RE-007-i3920-main-hip3-twins/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 12322,
+            "body_sha256": "90c87092548a7a7efaf4a4b272e2ba20216f7991f479b0f7fdd45ad474cb2f47"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 Hip3 any_inner STT_FUNC",
+          "relocations": {
+            "path": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -60,52 +80,72 @@
       "component": "dex-registry",
       "target": "node115",
       "label": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x4ae7bd0)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
       "start": 78543824,
       "end": 78556146,
       "target_body_sha256": "dfc89598bd340aeef31b2ae25313ea0c9e6a1964f95c458039d954c0ddb56a6a",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 467379,
+        "offset": 561518,
         "length": 12322,
-        "body_sha256": "70f3be176808f5fd1ebce95bedc4e9a21d8acf056ecf8b0cb020956d9f8e96dc"
+        "body_sha256": "dfc89598bd340aeef31b2ae25313ea0c9e6a1964f95c458039d954c0ddb56a6a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 Hip3 any_inner STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          216,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-dex-main-hip3-rmp-4ae7bd0",
         "component": "dex-registry",
         "target": "node115",
         "label": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x4ae7bd0)",
-        "evidence": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "start": 78543824,
         "end": 78556146,
         "target_body_sha256": "dfc89598bd340aeef31b2ae25313ea0c9e6a1964f95c458039d954c0ddb56a6a",
         "source": {
-          "path": "research/work-items/RE-007-i3920-main-hip3-twins/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 467379,
           "length": 12322,
-          "body_sha256": "90c87092548a7a7efaf4a4b272e2ba20216f7991f479b0f7fdd45ad474cb2f47"
+          "body_sha256": "70f3be176808f5fd1ebce95bedc4e9a21d8acf056ecf8b0cb020956d9f8e96dc"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 Hip3 any_inner STT_FUNC",
         "relocations": {
-          "path": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            216,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dex-main-hip3-rmp-4ae7bd0",
+          "component": "dex-registry",
+          "target": "node115",
+          "label": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x4ae7bd0)",
+          "evidence": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+          "start": 78543824,
+          "end": 78556146,
+          "target_body_sha256": "dfc89598bd340aeef31b2ae25313ea0c9e6a1964f95c458039d954c0ddb56a6a",
+          "source": {
+            "path": "research/work-items/RE-007-i3920-main-hip3-twins/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 12322,
+            "body_sha256": "90c87092548a7a7efaf4a4b272e2ba20216f7991f479b0f7fdd45ad474cb2f47"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 Hip3 any_inner STT_FUNC",
+          "relocations": {
+            "path": "research/work-items/RE-007-i3920-main-hip3-twins/census.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

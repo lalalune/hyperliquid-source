@@ -2,7 +2,7 @@
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "functions_examined": 2314,
   "decisions": {
-    "library": 1559,
+    "library": 1573,
     "other:abci": 35,
     "other:action-dispatch": 30,
     "other:action-wire": 52,
@@ -14,7 +14,6 @@
     "other:exchange": 48,
     "other:fees": 6,
     "other:foundation": 147,
-    "other:foundation/vendored-crates": 14,
     "other:info-api": 8,
     "other:l1-shared": 2,
     "other:orderbook": 20,
@@ -56,11 +55,11 @@
     ]
   },
   "registered_under_vaults": {
-    "functions": 236,
-    "bytes": 362055,
+    "functions": 252,
+    "bytes": 401584,
     "states": {
-      "raw-equal": 187,
-      "relocation-qualified": 49
+      "raw-equal": 161,
+      "relocation-qualified": 91
     }
   },
   "registered_under_vaults_with_a_library_tag_not_counted": [
@@ -70,17 +69,11 @@
     "0x415d040"
   ],
   "registered_under_vaults_not_owned": {
-    "functions": 38,
-    "bytes": 14371,
+    "functions": 3,
+    "bytes": 2350,
     "decisions": {
       "other:action-wire": 2,
-      "other:bridge": 1,
-      "other:dex-registry": 6,
-      "other:exchange": 7,
-      "other:foundation": 1,
-      "other:foundation/vendored-crates": 14,
-      "other:info-api": 4,
-      "other:orderbook": 3
+      "other:bridge": 1
     },
     "needs_the_other_session": {
       "functions": 3,
@@ -88,17 +81,12 @@
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 74,
-    "bytes": 56971,
+    "functions": 23,
+    "bytes": 5421,
     "owners": {
-      "abci": 3,
       "action-wire": 19,
       "action-wire/vendored-crates": 3,
-      "foundation": 15,
-      "foundation/vendored-crates": 27,
-      "info-api": 2,
-      "risk": 3,
-      "staking": 2
+      "foundation/vendored-crates": 1
     },
     "needs_the_other_session": {
       "functions": 22,

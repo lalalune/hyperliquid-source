@@ -1,57 +1,95 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-fp-consensus-rowdrop-5b22940",
-   "label": "Consensus rows: core::ptr::drop_in_place::<(u64, Value)>, a 0xb0-byte L1Map row of peer Outputs and an Hv value [stand-in names] (0x5b22940)",
-   "component": "consensus",
-   "target": "node115",
-   "start": 95562048,
-   "end": 95562359,
-   "target_body_sha256": "6296c9310760e3ff1c8a69eb9c48ee38624af46f3cad97e52e1639cce01f76e6",
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-   "evidence": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "body_sha256": "39d22b8c086a3aea6982f1d42063628c56a3195702f9abec972aebe3edf8fc28"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-fp-consensus-rowdrop-57e35b0",
-   "label": "Consensus rows: core::ptr::drop_in_place::<(u64, Value)>, a 0xb0-byte L1Map row of peer Outputs and an Hv value [stand-in names] (0x57e35b0)",
-   "component": "consensus",
-   "target": "node115",
-   "start": 92157360,
-   "end": 92157671,
-   "target_body_sha256": "77eb29afdccf6a8dc9c7716268b748a2b1e4aa4c16826d7009314e9965a4a17e",
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-   "evidence": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "body_sha256": "39d22b8c086a3aea6982f1d42063628c56a3195702f9abec972aebe3edf8fc28"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-consensus-rowdrop-5b22940",
+      "label": "Consensus rows: core::ptr::drop_in_place::<(u64, Value)>, a 0xb0-byte L1Map row of peer Outputs and an Hv value [stand-in names] (0x5b22940)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 95562048,
+      "end": 95562359,
+      "target_body_sha256": "6296c9310760e3ff1c8a69eb9c48ee38624af46f3cad97e52e1639cce01f76e6",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 14 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 332126,
+        "length": 311,
+        "body_sha256": "6296c9310760e3ff1c8a69eb9c48ee38624af46f3cad97e52e1639cce01f76e6"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-consensus-rowdrop-5b22940",
+        "label": "Consensus rows: core::ptr::drop_in_place::<(u64, Value)>, a 0xb0-byte L1Map row of peer Outputs and an Hv value [stand-in names] (0x5b22940)",
+        "component": "consensus",
+        "target": "node115",
+        "start": 95562048,
+        "end": 95562359,
+        "target_body_sha256": "6296c9310760e3ff1c8a69eb9c48ee38624af46f3cad97e52e1639cce01f76e6",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "evidence": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "39d22b8c086a3aea6982f1d42063628c56a3195702f9abec972aebe3edf8fc28"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-fp-consensus-rowdrop-57e35b0",
+      "label": "Consensus rows: core::ptr::drop_in_place::<(u64, Value)>, a 0xb0-byte L1Map row of peer Outputs and an Hv value [stand-in names] (0x57e35b0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 92157360,
+      "end": 92157671,
+      "target_body_sha256": "77eb29afdccf6a8dc9c7716268b748a2b1e4aa4c16826d7009314e9965a4a17e",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 14 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 245544,
+        "length": 311,
+        "body_sha256": "77eb29afdccf6a8dc9c7716268b748a2b1e4aa4c16826d7009314e9965a4a17e"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-consensus-rowdrop-57e35b0",
+        "label": "Consensus rows: core::ptr::drop_in_place::<(u64, Value)>, a 0xb0-byte L1Map row of peer Outputs and an Hv value [stand-in names] (0x57e35b0)",
+        "component": "consensus",
+        "target": "node115",
+        "start": 92157360,
+        "end": 92157671,
+        "target_body_sha256": "77eb29afdccf6a8dc9c7716268b748a2b1e4aa4c16826d7009314e9965a4a17e",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "evidence": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "39d22b8c086a3aea6982f1d42063628c56a3195702f9abec972aebe3edf8fc28"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-consensus-peer-row-drop/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

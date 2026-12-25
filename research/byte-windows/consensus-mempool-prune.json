@@ -8,24 +8,16 @@
       "start": 42646992,
       "end": 42647266,
       "label": "consensus mempool check: if the L1Map<u64, 88-byte value> 24 bytes into the argument holds more than 1100 rows (len.checked_mul(2).is_none_or(|d| d > 2200)), collect the first ten keys into a Vec<u64> (Take<Map<L1Map rows>> collect 0x234ab40) and drop it (0x28abdd0)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "target_body_sha256": "a43d2725f3622296d23bd98b4106b98030e1c0f764482dbfdaf364a19e009520",
-      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of consensus_mempool_prune::prune::prune",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "boundary_basis": "Exact #115 .text FDE; 1 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 45882,
+        "offset": 53033,
         "length": 274,
-        "body_sha256": "208dc4ec01898f89987f3fa8a00ed3a991935e467130ba90f063331f360f0c41"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          51,
-          "relocations"
-        ]
+        "body_sha256": "a43d2725f3622296d23bd98b4106b98030e1c0f764482dbfdaf364a19e009520"
       },
       "prior_candidate": {
         "id": "node115-consensus-mempool-prune-28abdd0",
@@ -37,21 +29,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "a43d2725f3622296d23bd98b4106b98030e1c0f764482dbfdaf364a19e009520",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of consensus_mempool_prune::prune::prune",
-        "evidence": "research/work-items/RE-008-i3926-consensus-mempool-prune/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "source": {
-          "path": "research/work-items/RE-008-i3926-consensus-mempool-prune/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 45882,
           "length": 274,
-          "body_sha256": "9562003b6bc8a425e89a7be5e2120124162bc5013ebcb8bc47efd423c9fc6529"
+          "body_sha256": "208dc4ec01898f89987f3fa8a00ed3a991935e467130ba90f063331f360f0c41"
         },
         "relocations": {
-          "path": "research/work-items/RE-008-i3926-consensus-mempool-prune/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            51,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-consensus-mempool-prune-28abdd0",
+          "component": "consensus",
+          "target": "node115",
+          "start": 42646992,
+          "end": 42647266,
+          "label": "consensus mempool check: if the L1Map<u64, 88-byte value> 24 bytes into the argument holds more than 1100 rows (len.checked_mul(2).is_none_or(|d| d > 2200)), collect the first ten keys into a Vec<u64> (Take<Map<L1Map rows>> collect 0x234ab40) and drop it (0x28abdd0)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "a43d2725f3622296d23bd98b4106b98030e1c0f764482dbfdaf364a19e009520",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of consensus_mempool_prune::prune::prune",
+          "evidence": "research/work-items/RE-008-i3926-consensus-mempool-prune/records.json",
+          "source": {
+            "path": "research/work-items/RE-008-i3926-consensus-mempool-prune/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 274,
+            "body_sha256": "9562003b6bc8a425e89a7be5e2120124162bc5013ebcb8bc47efd423c9fc6529"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-008-i3926-consensus-mempool-prune/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

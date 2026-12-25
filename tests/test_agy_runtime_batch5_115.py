@@ -99,7 +99,7 @@ class TestAgyRuntimeBatch5Node115(unittest.TestCase):
             ("node115-agy-runtime-batch5-4d566f0", 769, 11 * 4),
         ]
         for idx, (wid, size, rel_bytes) in enumerate(expected_stats):
-            w = by_id[wid]
+            w = by_id[wid].get("prior_candidate") or by_id[wid]
             source = bodies[w["source"]["offset"] : w["source"]["offset"] + w["source"]["length"]]
             target = node.read(w["start"], w["end"] - w["start"])
             res = byte_progress.compare(source, target, rec["models"][idx]["fields"])

@@ -10,23 +10,16 @@
       "end": 41371248,
       "target_body_sha256": "aeb309ee05fac3a49176c13be6c02c7345dcdfab23f12e2640feaa47cad3e330",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 66652,
+        "offset": 146354,
         "length": 224,
-        "body_sha256": "e5dec7085a372b74495ed900104b6063f8319976c5e01240dece734221ab9947"
+        "body_sha256": "aeb309ee05fac3a49176c13be6c02c7345dcdfab23f12e2640feaa47cad3e330"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          84,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-abci-apply-caller-2774590",
         "target": "node115",
@@ -36,22 +29,49 @@
         "end": 41371248,
         "target_body_sha256": "aeb309ee05fac3a49176c13be6c02c7345dcdfab23f12e2640feaa47cad3e330",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-apply-callers/wrapper.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 66652,
           "length": 224,
-          "body_sha256": "dc3ef8ca34802052d92f7f77279483719fd34db0a1aacb7aeae447186ccb0aa0"
+          "body_sha256": "e5dec7085a372b74495ed900104b6063f8319976c5e01240dece734221ab9947"
         },
         "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
         "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
-        "evidence": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            84,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-apply-caller-2774590",
+          "target": "node115",
+          "component": "abci",
+          "label": "ABCI apply flag and lazy argument-cache guard dispatching to 0x2d23610",
+          "start": 41371024,
+          "end": 41371248,
+          "target_body_sha256": "aeb309ee05fac3a49176c13be6c02c7345dcdfab23f12e2640feaa47cad3e330",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-apply-callers/wrapper.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 224,
+            "body_sha256": "dc3ef8ca34802052d92f7f77279483719fd34db0a1aacb7aeae447186ccb0aa0"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
+          "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
+          "evidence": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -64,23 +84,16 @@
       "end": 90277568,
       "target_body_sha256": "4db5e55a8c317a7d0d33584e0f49971540b061359b6e71a839ca63afe3dc3f20",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 288902,
+        "offset": 872528,
         "length": 224,
-        "body_sha256": "fb6131b296c3a4deeadf1ec9856d96950ed9dd10e6496cc28223ac55febdb318"
+        "body_sha256": "4db5e55a8c317a7d0d33584e0f49971540b061359b6e71a839ca63afe3dc3f20"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          314,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-abci-apply-caller-56185e0",
         "target": "node115",
@@ -90,22 +103,49 @@
         "end": 90277568,
         "target_body_sha256": "4db5e55a8c317a7d0d33584e0f49971540b061359b6e71a839ca63afe3dc3f20",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-apply-callers/wrapper.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 288902,
           "length": 224,
-          "body_sha256": "dc3ef8ca34802052d92f7f77279483719fd34db0a1aacb7aeae447186ccb0aa0"
+          "body_sha256": "fb6131b296c3a4deeadf1ec9856d96950ed9dd10e6496cc28223ac55febdb318"
         },
         "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
         "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
-        "evidence": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            314,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-apply-caller-56185e0",
+          "target": "node115",
+          "component": "abci",
+          "label": "ABCI apply flag and lazy argument-cache guard dispatching to 0x5a04e40",
+          "start": 90277344,
+          "end": 90277568,
+          "target_body_sha256": "4db5e55a8c317a7d0d33584e0f49971540b061359b6e71a839ca63afe3dc3f20",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-apply-callers/wrapper.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 224,
+            "body_sha256": "dc3ef8ca34802052d92f7f77279483719fd34db0a1aacb7aeae447186ccb0aa0"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
+          "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
+          "evidence": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -118,23 +158,16 @@
       "end": 90277792,
       "target_body_sha256": "f1d82f7ecdf50123a236181361cf4db1e579bb2ba549e44b7f64cd1b7966004b",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 289126,
+        "offset": 872752,
         "length": 224,
-        "body_sha256": "dbb513074040aabf518fbdb9d111da7b1ebbf102225512d3e26dceb1bdddbd95"
+        "body_sha256": "f1d82f7ecdf50123a236181361cf4db1e579bb2ba549e44b7f64cd1b7966004b"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          315,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-abci-apply-caller-56186c0",
         "target": "node115",
@@ -144,22 +177,49 @@
         "end": 90277792,
         "target_body_sha256": "f1d82f7ecdf50123a236181361cf4db1e579bb2ba549e44b7f64cd1b7966004b",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-apply-callers/wrapper.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 289126,
           "length": 224,
-          "body_sha256": "dc3ef8ca34802052d92f7f77279483719fd34db0a1aacb7aeae447186ccb0aa0"
+          "body_sha256": "dbb513074040aabf518fbdb9d111da7b1ebbf102225512d3e26dceb1bdddbd95"
         },
         "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
         "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
-        "evidence": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            2,
+            315,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-apply-caller-56186c0",
+          "target": "node115",
+          "component": "abci",
+          "label": "ABCI apply flag and lazy argument-cache guard dispatching to 0x5a06600",
+          "start": 90277568,
+          "end": 90277792,
+          "target_body_sha256": "f1d82f7ecdf50123a236181361cf4db1e579bb2ba549e44b7f64cd1b7966004b",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-apply-callers/wrapper.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 224,
+            "body_sha256": "dc3ef8ca34802052d92f7f77279483719fd34db0a1aacb7aeae447186ccb0aa0"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO object, caller.rs apply",
+          "boundary_basis": "Complete node .text FDE and equal-size STT_FUNC with matching unwind table",
+          "evidence": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-apply-callers/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     }

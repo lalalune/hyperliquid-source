@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+import runpy  # noqa: E402
+vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 
 
 def digest(data):
@@ -28,7 +30,7 @@ class DispatchReferences(unittest.TestCase):
         shift = sec[".text"]["offset"] - sec[".text"]["address"]
         ro = sec[".rodata"]
         db = byte_progress.load_registry(ROOT)
-        active = {w["id"]: w for w in db["windows"]}
+        active = {w["id"]: w for w in vaults_before(db["windows"])}
         for name in ("linked-comparison.json", "linked-code.bin", "predictions.json"):
             f = PACKET / name
             self.assertEqual(digest(f.read_bytes()), db["evidence_sha256"][str(f.relative_to(ROOT))])
@@ -123,7 +125,7 @@ class DispatchReferences(unittest.TestCase):
         comparisons = runpy.run_path(str(packet / "replay.py"))["reconstruct"]()
         self.assertEqual(comparisons, json.loads(report.read_bytes()))
         registry = byte_progress.load_registry(ROOT)
-        rows = {w["id"]: w for w in registry["windows"]}
+        rows = {w["id"]: w for w in vaults_before(registry["windows"])}
         for i, record in enumerate(comparisons["records"]):
             w = rows[record["id"]]
             while w["evidence"] != str(report.relative_to(ROOT)):

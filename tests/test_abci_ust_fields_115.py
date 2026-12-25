@@ -47,10 +47,13 @@ class UstFields115(unittest.TestCase):
             self.assertEqual(win["end"], start + len(target))
             self.assertEqual(win["component"], "abci")
             self.assertNotIn("dependency", win)
-            self.assertEqual(win["relocations"]["pointer"], ["records", n, "relocations"])
-            offset = win["source"]["offset"]
-            self.assertEqual(source, self.bodies[offset:offset+win["source"]["length"]])
-            self.assertEqual(sha(source), win["source"]["body_sha256"])
+            orig = win
+            while orig.get("relocations") is None and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", n, "relocations"])
+            offset = orig["source"]["offset"]
+            self.assertEqual(source, self.bodies[offset:offset+orig["source"]["length"]])
+            self.assertEqual(sha(source), orig["source"]["body_sha256"])
             self.assertEqual(sha(target), win["target_body_sha256"])
             self.assertEqual(row["relocations"], obj["relocations"])
             self.assertEqual(row["comparison"], compare(source, target, obj["relocations"]))

@@ -1,0 +1,35 @@
+# 2026-12-25T20:07:20Z base 449e053971, Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, python 3.12.3
+# builds: research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/build.sh work/w16/run1 and work/w16/run2 (clean, offline); object digests:
+$ (cd work/w16/run1/objects && sha256sum *.o) | sha256sum; same for run2
+2235b3d4636bee86f1d234d13050295d9b1c31796ce47346885207326c603db7  -
+2235b3d4636bee86f1d234d13050295d9b1c31796ce47346885207326c603db7  -
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/register.py --objects work/w16/run1/objects  # import, from scratch
+35e60f1a069bb9f8c6d9664ec7c2045baf6e9ce4cfe9bb2a63befa00e9d10b06 research/data-windows/elf-layout-data-w16-gcc-except-table.json
+87e0afcb5f5eb6c6b994c8325e75550501bc1ca1adfc46ca7c8ce349a096e5f8 research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/records.tsv
+2b5efe41b7f0d42979e950cb0c7cec0ad806d4505c2f9ef1405708733932797d research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/lsda.bin
+db6fa63876958af84cae30da79a7ff801f210bf69f65c0260e9dd6a481106ef2 research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/register.py --objects work/w16/run2/objects  # import, from scratch
+35e60f1a069bb9f8c6d9664ec7c2045baf6e9ce4cfe9bb2a63befa00e9d10b06 research/data-windows/elf-layout-data-w16-gcc-except-table.json
+87e0afcb5f5eb6c6b994c8325e75550501bc1ca1adfc46ca7c8ce349a096e5f8 research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/records.tsv
+2b5efe41b7f0d42979e950cb0c7cec0ad806d4505c2f9ef1405708733932797d research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/lsda.bin
+db6fa63876958af84cae30da79a7ff801f210bf69f65c0260e9dd6a481106ef2 research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/register.py --check --objects work/w16/run1/objects
+objects: layout rebuilt, records and lsda.bin equal
+check: 2606 records, 219 windows, 15211 B equal to the node
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w16-cpp-lsda-layout/register.py --self-test
+control ok: committed records and windows accepted
+control rejected: flipped byte in lsda.bin
+control rejected: window moved by one byte
+control rejected: table record digest altered
+control rejected: padding record over a table byte
+control rejected: window held by another shard
+control ok: the layout of the records comes back
+control rejected: flipped table byte in an object
+control rejected: table one byte shorter
+self-test: all controls rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w16_cpp_lsda_layout
+Ran 3 tests in 7.024s
+
+OK

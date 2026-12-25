@@ -8,24 +8,44 @@
       "start": 96000752,
       "end": 96001262,
       "target_body_sha256": "64de57b4f645b0abaa851672676d020a73d1fafb37fafb9b7242e3b83b32ca74",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "label": "SpecFromIterNested::from_iter collecting [u8; 4] values from L1Map<[u8; 20], [u8; 4]>::iter (0x5b8daf0)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 602268,
         "length": 510,
-        "body_sha256": "63b54c4255e758872c867a1e302ef03603cad3d2ff722f39e5250250acaec917"
+        "body_sha256": "64de57b4f645b0abaa851672676d020a73d1fafb37fafb9b7242e3b83b32ca74"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3927-l1map-iter-values-collect-5b8daf0",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 96000752,
+        "end": 96001262,
+        "target_body_sha256": "64de57b4f645b0abaa851672676d020a73d1fafb37fafb9b7242e3b83b32ca74",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "SpecFromIterNested::from_iter collecting [u8; 4] values from L1Map<[u8; 20], [u8; 4]>::iter (0x5b8daf0)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 510,
+          "body_sha256": "63b54c4255e758872c867a1e302ef03603cad3d2ff722f39e5250250acaec917"
+        }
       }
     },
     {
