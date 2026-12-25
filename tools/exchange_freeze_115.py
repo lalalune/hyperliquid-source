@@ -16,10 +16,10 @@ class Machine(cpu.Machine):
   if kind==1 and type(kind) is not int:raise ValueError('outside selected ROR64 domain')
   if kind!=1:return super().shift(kind,value,count,bits)
   # The selected ROR64 arm reads exact native operands and the
-  # exact 4-flag list: a bool/subclass value rotated as 0/1 and a
+  # exact 5-flag list: a bool/subclass value rotated as 0/1 and a
   # short flags list crashed raw mid-store.
   if type(value) is not int or type(count) is not int or type(bits) is not int:raise ValueError('outside selected ROR64 domain')
-  if type(self.flags) is not list or len(self.flags)!=4:raise ValueError('exchange freeze flags must be an exact 4-list')
+  if type(self.flags) is not list or len(self.flags)!=5:raise ValueError('exchange freeze flags must be an exact 5-list')
   # Selected ROR64 immediates only; count3 is the actual corruption control.
   # Intel SDM Vol2B RCL/RCR/ROL/ROR: CF=MSB, OF undefined for count>1,
   # other modeled flags unchanged. No shared evaluator change.
@@ -28,7 +28,7 @@ class Machine(cpu.Machine):
   # set CF from a bit no qword holds) instead of refusing.
   if bits!=64 or count not in (3,4) or type(value) is not int or not 0<=value<=cpu.U64:raise ValueError('outside selected ROR64 domain')
   result=((value>>count)|(value<<(64-count)))&cpu.U64
-  self.flags=[bool(result>>63),self.flags[1],self.flags[2],None]
+  self.flags=[bool(result>>63),self.flags[1],self.flags[2],None,self.flags[4]]  # ror leaves PF unchanged
   return result
  def bounds(self,a,n,write=False):
   # Bounds are over exact native addresses/sizes and one of the
