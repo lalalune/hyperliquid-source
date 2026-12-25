@@ -295,3 +295,24 @@ fn flush_deadline(previous: [u8; 12], interval: f64) -> (i32, u32, u32) {
     }
     (year << 13 | ordinal << 4 | flags, time.seconds, time.nanos)
 }
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// Retire the old destination on rotation (0x4e507b0). Even an unused
+    /// destination opens. Buffered writer destruction makes one last attempt
+    /// on the unsent suffix before the handle is released.
+    pub fn retire<E: core::fmt::Display>(
+        mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+        mut write: impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+        close: impl FnOnce(F),
+    ) {
+        self.post_flush(open, &mut write);
+        let mut buffer = self.buffer.take().unwrap();
+        if !buffer.1 {
+            drain_pending(&mut buffer, &mut write);
+        }
+        let (bytes, _, file) = buffer;
+        drop(bytes);
+        close(file);
+    }
+}
