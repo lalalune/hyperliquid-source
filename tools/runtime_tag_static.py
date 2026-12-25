@@ -24,6 +24,27 @@ BRANCHES={0x160beee:0x160bf2a,0x160bef5:0x160bf09,0x160befd:0x160bf4b,
 U64=(1<<64)-1
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def specification():
     raw=(PACKET/'spec.json').read_bytes()
     if hashlib.sha256(raw).hexdigest()!=SPEC_SHA:raise ValueError('runtime-tag specification changed')
@@ -145,7 +166,7 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for o in spec['owners']:
-            a,b=o['start'],o['end'];rows=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            a,b=o['start'],o['end'];rows=[l for l in frames.splitlines() if _is_fde_row(l, a, b)]
             if len(rows)!=1:raise ValueError('native runtime-tag FDE disagreement')
             frame_lines.extend(rows)
             asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
