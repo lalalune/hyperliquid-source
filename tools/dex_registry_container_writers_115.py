@@ -278,10 +278,14 @@ def decode(image, va):
         kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
                   a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
     elif two and op == 0x0f57:
+        # XORPS xmm, xmm/m128 (0F 57): bitwise xor of the full 128 bits.
+        # 66 0F 57 is XORPD and F3 0F 57 is invalid, so both prefixes fail
+        # closed here rather than decode as xorps.
+        if p66 or rep:
+            raise Reject('unsupported xorps prefix at 0x%x' % va)
         reg, rm, _ = modrm()
-        if rm != ('r', reg):
-            raise Reject('unsupported xorps form at 0x%x' % va)
-        kw.update(mn='xorps', size=16, a=('x', reg))
+        kw.update(mn='xorps', size=16, a=('x', reg),
+                  b=('x', rm[1]) if rm[0] == 'r' else rm)
     elif two and 0x0fc8 <= op <= 0x0fcf:
         kw.update(mn='bswap', a=('r', (op - 0x0fc8) | (rb << 3)))
     elif two and op == 0x0fbc and rep:
@@ -521,7 +525,9 @@ class Machine:
                         raise Reject('misaligned movaps at 0x%x' % pc)
                 self.put(ins.a, self.get(ins.b, 16), 16)
             elif mn == 'xorps':
-                self.xmm[ins.a[1]] = 0
+                if ins.b[0] == 'm' and self.ea(ins.b) % 16:
+                    raise Reject('misaligned xorps at 0x%x' % pc)
+                self.xmm[ins.a[1]] ^= self.get(ins.b, 16)
             elif mn == 'push':
                 val = self.regs[ins.a[1]]
                 self.regs[4] = (self.regs[4] - size) & MASK
