@@ -819,10 +819,12 @@ fn compact_timed_rows(rows: &mut Vec<TimedRow>) {
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct DecodedParent {
-    pub prefix: ParentPrefix,
+    // Field order is drop order. When the optional QC fails, 0x2c98b20 frees the certificate rows,
+    // then the timeout rows, and only then does 0x2cdc130 free the hash vector held by `prefix`.
     pub certificate: CertificateMap<CertificateTail>,
     /// Absent for direct parents. An empty timeout vector is still present.
     pub timed: Option<CertificateMap<TimedTail>>,
+    pub prefix: ParentPrefix,
 }
 
 /// Consume through the parent body without touching the next header field.

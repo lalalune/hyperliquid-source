@@ -309,6 +309,9 @@ class SnapshotNode:
     def delete(self):
         """Slot 0 destructor: free +0x58, free every map entry."""
         self.fields["header_ptr"] = None
+        # 0x606c609: the freed tree root +0x30 belongs to the map
+        # object at +0x20, so the payload view goes with it.
+        self.fields["payload"] = None
         self.entries = {}
         self.released = True
 
@@ -335,8 +338,10 @@ class SnapshotNode:
             _check_store_key(owner, name)
         for name, value in values.items():
             owner[name] = value
+        # 0x606c21c calls 0x61cf610, which sizes the copy with strlen
+        # (0x61cf621): the duplicate ends at the first NUL.
         owner["header_ptr"] = (None if _is_null_qword(header_ptr)
-                               else str(header_ptr))
+                               else str(header_ptr).split("\0", 1)[0])
         return owner
 
 
@@ -359,7 +364,12 @@ def node_init(node, lower, upper, source_tree):
         node.fields["flag"] = 0
         return 0
     node.fields["bound"] = found_key
+    # 0x606c697 passes node+0x20 as the map copy's destination and
+    # 0x5d4e1a3..0x5d4e214 store its root/leftmost/rightmost/count at
+    # dst+0x10..+0x28 = node+0x30..+0x48: that is the embedded map,
+    # so the copy replaces the node's entries as well.
     node.fields["payload"] = dict(found_map)
+    node.entries = dict(found_map)
     node.fields["flag"] = 1
     return 1
 

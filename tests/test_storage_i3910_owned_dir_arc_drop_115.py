@@ -28,6 +28,10 @@ class StorageOwnedDirArcDrop115Test(unittest.TestCase):
         self.assertEqual(w["non_reloc_diffs"], 0)
         self.assertEqual(w["relocations_placed"], 11)
         self.assertEqual(w["relocations_unplaced"], 3)
+        self.assertEqual(len(w["relocations"]), 14)
+        self.assertEqual(len(w["surviving_relocations"]), 3)
+        for row in w["relocations"] + w["surviving_relocations"]:
+            self.assertEqual(row["width"], 4)
         self.assertEqual(w["placed_raw_equal_bytes"], 219)
         self.assertTrue(w["lsda_exact_match"])
         self.assertEqual(hashlib.sha256((PKT / "bodies.bin").read_bytes()).hexdigest(), w["source_body_sha256"])
