@@ -33,6 +33,8 @@ mod rpc_params;
 #[cfg(test)]
 mod simulated_transaction_tests;
 #[cfg(test)]
+mod simulation_run_tests;
+#[cfg(test)]
 mod simulation_params_tests;
 mod state_overrides;
 mod state_params;

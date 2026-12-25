@@ -15,12 +15,15 @@
 //! - The HyperEVM read precompiles read the state of the node (`engine::read_precompiles`,
 //!   `RE-012-i11361-simulation-reads`). A simulation that needs one without an answer here ends
 //!   with an error instead of a wrong result.
+//! - A blob transaction runs with its hashes and pays for them; no simulation runs longer than the
+//!   time limit (`0x2962aa0`, `RE-012-i11361-simulation-run`).
 //! - Execution runs against an ephemeral `evm::journal::Journal` over `&NodeEngine`
 //!   and is never committed back to persistent state.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use evm::block_receipts::ResultGas;
 use evm::db_adapter::{AccountInfo, EvmDatabase, KECCAK_EMPTY};
@@ -28,7 +31,7 @@ use evm::fork_state::HyperEvmSpecId;
 use evm::gas::{Mode13GasAdmission, Mode13GasInput, admit_mode13_gas, compute_mode13_gas};
 use evm::interpreter::{
     BlockContext, CallInputs, CallKind, CreateInputs, CreateScheme, ExecContext, ExitKind, Fatal,
-    Halt, MAX_INITCODE_SIZE, Machine,
+    Halt, MAX_INITCODE_SIZE, Machine, TimeLimit,
 };
 use evm::journal::Journal;
 use evm::result_hex::format_result_bytes;
@@ -53,6 +56,14 @@ const CALL_GAS_CAP: u64 = BIG_BLOCK_GAS_LIMIT;
 
 /// Gas limit of the first run for a call without data to an account without code (`0x2a078e5`).
 const TRANSFER_GAS: u64 = 21_000;
+
+/// Gas of one blob, and the most blobs that a transaction can have (EIP-4844).
+const BLOB_GAS: u128 = 131_072;
+const MAX_BLOBS: usize = 6;
+
+/// `expensive_call_time_limit` of #115 without a configuration file
+/// (`RE-001-node115-foundation-tracker-load-or-default`). The runs of an estimate share it.
+const TIME_LIMIT: Duration = Duration::from_millis(150);
 
 /// Read-only `EvmDatabase` view over `&NodeEngine`.
 ///
@@ -278,13 +289,12 @@ impl ParsedSimulation {
             if hashes.iter().any(|hash| hash[0] != 1) {
                 return rejected("blob hash version mismatch");
             }
+            if hashes.len() > MAX_BLOBS {
+                return rejected(&format!("blob transaction exceeds max blobs per block; got {}", hashes.len()));
+            }
         }
         if self.kind == TxKind::Create && self.data.len() > MAX_INITCODE_SIZE {
             return rejected("max initcode size exceeded");
-        }
-        if self.blob_hashes.is_some() {
-            // #115 runs it; `src/evm` has no blob fee and no BLOBHASH.
-            return Err(RpcError::Unavailable(self.method));
         }
         Ok(())
     }
@@ -294,6 +304,7 @@ impl ParsedSimulation {
         engine: &'a NodeEngine,
         chain_id: u64,
     ) -> Result<PreparedExecution<'a>, RpcError> {
+        let start = Instant::now();
         let mut db = EngineEvmDb::new(engine);
         db.overlay = self.state_overrides.apply(&db).map_err(|error| match error {
             OverrideError::Invalid(text) => RpcError::Invalid(text),
@@ -341,7 +352,13 @@ impl ParsedSimulation {
         let breakdown = compute_mode13_gas(gas_input)
             .ok_or_else(|| RpcError::Execution("intrinsic gas overflow".to_string()))?;
 
-        let ctx = ExecContext { block, origin: self.caller, gas_price: price };
+        let ctx = ExecContext {
+            block,
+            origin: self.caller,
+            gas_price: price,
+            blob_hashes: self.blob_hashes.clone().unwrap_or_default(),
+            time_limit: Some(TimeLimit { start, limit: TIME_LIMIT }),
+        };
 
         Ok(PreparedExecution {
             db,
@@ -367,13 +384,18 @@ impl ParsedSimulation {
         }
 
         let mut journal = Journal::new(&prep.db);
-        // The executor wants the price of the whole gas limit, which has 128 bits, and the value.
+        // The executor wants the price of the whole gas limit, which has 128 bits, the value, and the
+        // most that the blobs may cost. It takes what they do cost.
+        let blob_gas = BLOB_GAS * prep.ctx.blob_hashes.len() as u128;
+        let blob_fee = |price: U256| U256::from_u128(price.to_u128().unwrap_or(u128::MAX).saturating_mul(blob_gas));
+        let blob_base_fee = prep.ctx.block.blob_base_fee;
+        let blob_cap = blob_fee(self.fees.max_blob_fee.unwrap_or(blob_base_fee));
         let fee = prep.ctx.gas_price.to_u128().and_then(|price| price.checked_mul(gas_limit.into())).map(U256::from_u128);
-        let Some((fee, want)) = fee.and_then(|fee| Some((fee, fee.checked_add(self.value)?))) else {
+        let Some((fee, want)) = fee.and_then(|fee| Some((fee, fee.checked_add(self.value)?.checked_add(blob_cap)?))) else {
             return Err(RpcError::Rejected("gas uint64 overflow".into()));
         };
         let have = journal.balance(&self.caller);
-        if have < want || journal.sub_balance(&self.caller, fee).is_err() {
+        if have < want || journal.sub_balance(&self.caller, fee.wrapping_add(blob_fee(blob_base_fee))).is_err() {
             return Err(insufficient_funds(have, want));
         }
 
@@ -429,6 +451,9 @@ impl ParsedSimulation {
                     "unimplemented precompile {}",
                     format_hex_20(&addr)
                 )));
+            }
+            Err(Fatal::TimeLimit(limit)) => {
+                return Err(RpcError::Execution(format!("execution aborted (timeout = {limit:?})")));
             }
         };
 
@@ -668,6 +693,31 @@ mod tests {
             count += 1;
         }
         assert_eq!(count, 34);
+    }
+
+    /// The texts are those of `RE-012-i11361-simulation-run/observations.txt`.
+    #[test]
+    fn a_simulation_ends_at_the_time_limit() {
+        let dir = std::env::temp_dir().join(format!("hl-simulation-time-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let engine = NodeEngine::open_or_restore(global_constants::ChainName::Local, &dir).unwrap();
+        let request = br#"[{"to":"0x00000000000000000000000000000000000000b2"},null,
+            {"0x00000000000000000000000000000000000000b2":{"code":"0x5b600056"}}]"#;
+        let parsed = parse_call_params(Some(request)).unwrap();
+        let mut prep = parsed.prepare(&engine, 996).unwrap();
+        assert_eq!(prep.ctx.time_limit.unwrap().limit, Duration::from_millis(150));
+        for (limit, text) in [(0, "0ns"), (1, "1µs"), (2_100, "2.1ms"), (150_000, "150ms")] {
+            let limit = Duration::from_micros(limit);
+            prep.ctx.time_limit = Some(TimeLimit { start: Instant::now() - limit, limit });
+            let Err(refused) = parsed.simulate(&prep, 50_000) else { panic!("no limit of {text}") };
+            assert_eq!(error(&refused)["code"], -32000);
+            assert_eq!(error(&refused)["message"], format!("execution aborted (timeout = {text})"));
+        }
+        // With time left the loop ends without gas.
+        prep.ctx.time_limit = Some(TimeLimit { start: Instant::now(), limit: Duration::from_secs(3_600) });
+        let result = parsed.simulate(&prep, 50_000).unwrap();
+        assert!(matches!(result, SimResult::Outcome { exit: ExitKind::Halt(Halt::OutOfGas), .. }));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
