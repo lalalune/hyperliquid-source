@@ -1,0 +1,16 @@
+$ python3 verify.py --rebuild --controls
+rebuilt 2 bodies equal to bodies.bin
+0x23180c0 1108 bytes 1051 raw equal 15 fields 44 lsda
+0x236e390 956 bytes 891 raw equal 17 fields 72 lsda
+verified 2 functions 2064 bytes
+controls rejected: 12 not applicable: 6
+exit 0
+
+$ python3 near.py
+0x26994a0 node 683 bytes 180 instructions; built 698 bytes 189 instructions; similarity 0.943; 7 differing runs, 6 node and 15 built instructions in them; unwind different ; exception table equal
+  first difference at +0x36: node "cs nop WORD PTR [rax+rax*1+0x0]", built "xor edi,edi"
+0x2343d20 node 1214 bytes 269 instructions; built 1269 bytes 274 instructions; similarity 0.663; 33 differing runs, 89 node and 94 built instructions in them; unwind different ; exception table different
+  first difference at +0xa: node "sub rsp,0x98", built "sub rsp,0xc8"
+0x2360db0 node 1776 bytes 390 instructions; built 1617 bytes 352 instructions; similarity 0.717; 48 differing runs, 124 node and 86 built instructions in them; unwind different ; exception table different
+  first difference at +0x11: node "mov r15,rsi", built "mov r12,rsi"
+exit 0
