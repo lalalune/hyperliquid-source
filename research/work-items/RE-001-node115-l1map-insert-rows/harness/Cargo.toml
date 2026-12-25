@@ -1,0 +1,42 @@
+[package]
+name = "node115_l1map_insert_rows"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+row_flag36 = { path = "flag36" }
+row_address_string = { path = "address_string" }
+row_template = { path = "template" }
+row_precompile = { path = "precompile" }
+row_proposal = { path = "proposal" }
+row_item_entry = { path = "item_entry" }
+row_words3 = { path = "words3" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.row_address_string]
+codegen-units = 20
+
+[profile.release.package.row_template]
+codegen-units = 20
+
+[profile.release.package.row_precompile]
+codegen-units = 20
+
+[profile.release.package.row_proposal]
+codegen-units = 20
+
+[profile.release.package.row_item_entry]
+codegen-units = 20
+
+[profile.release.package.row_words3]
+codegen-units = 6
+
+[workspace]
