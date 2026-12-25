@@ -88,7 +88,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **89%** | 726 of 729 | 1,280 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 662 of 680 | 450 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **88%** | 731 of 756 | 834 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 944 of 987 | 1,134 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 946 of 988 | 1,135 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 607 of 637 | 1,239 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,689 of 1,757 | 2,678 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **82%** | 619 of 670 | 957 KB |

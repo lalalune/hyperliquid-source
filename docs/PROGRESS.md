@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 731,424 | 731 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,278,228 | 1,199 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,203,079 | 1,693 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 988,958 | 947 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 992,995 | 949 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,115,353 | 1,023 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 723,548 | 485 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 4/4 | 100% | 401,584 | 252 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **74/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17298 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17300 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 5/23 | 21.74% |
-| Target .text bytes compared | 78,562,802/83,719,936 | 93.84002% |
-| Target .text bytes raw-equal | 76,861,410/83,719,936 | 91.80777% |
-| Target .text bytes relocation-qualified | 78,514,619/83,719,936 | 93.78246% |
+| Target .text bytes compared | 78,566,839/83,719,936 | 93.84484% |
+| Target .text bytes raw-equal | 76,865,209/83,719,936 | 91.81231% |
+| Target .text bytes relocation-qualified | 78,518,656/83,719,936 | 93.78729% |
 | Non-.text file-backed bytes compared | 20,383,379/22,176,096 | 91.91599% |
 | Non-.text file-backed bytes raw-equal | 20,383,379/22,176,096 | 91.91599% |
-| Whole-ELF bytes compared | 98,946,181/105,896,032 | 93.43710% |
-| Whole-ELF bytes raw-equal | 97,244,789/105,896,032 | 91.83044% |
-| First-party .text bytes compared | 29,878,933/83,719,936 | 35.68915% |
-| Indexed unwind starts with a comparison window at the same address | 134,196/135,313 | 99.17451% |
+| Whole-ELF bytes compared | 98,950,218/105,896,032 | 93.44091% |
+| Whole-ELF bytes raw-equal | 97,248,588/105,896,032 | 91.83402% |
+| First-party .text bytes compared | 29,882,970/83,719,936 | 35.69397% |
+| Indexed unwind starts with a comparison window at the same address | 134,198/135,313 | 99.17598% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,196/17,298 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,198/17,300 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -104,8 +104,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Assets: set or unset the USDC EVM contract of spot token 0 (zero-address unset with hold check, in-use scan over 0x158-byte tokens, system-address total moved through three apply_delta calls, locked i64::MAX); unmatched same-extent candidate, partial, unequal extent: build 1450 B vs 1439 B, 231 of 312 instructions equal with registers masked (0x55c86c0, l1/src/spot_meta.rs) | assets | 1,439 | 1,450 | Unmatched; no aligned-byte comparison |
 | node115: Orderbook: per-maker match step (self-trade, reduce-only clamp, maker and taker size quotes, two fill records, netting check; 0x2a8-byte result); unmatched same-extent candidate, partial, unequal extent: build 2171 B vs 2415 B, 200 of 445 instructions equal with registers masked, 327 with registers and stack masked (0x5911dd0, exchange layout with the dex table at +0x7c8) | orderbook | 2,415 | 2,171 | Unmatched; no aligned-byte comparison |
 | node115: Orderbook: per-maker match step (self-trade, reduce-only clamp, maker and taker size quotes, two fill records, netting check; 0x2a8-byte result); unmatched same-extent candidate, partial, unequal extent: build 2171 B vs 2415 B, 200 of 445 instructions equal with registers masked, 327 with registers and stack masked (0x5912740, exchange layout with the dex table at +0x1338) | orderbook | 2,415 | 2,171 | Unmatched; no aligned-byte comparison |
-| node115: Reference oracle deviation with margin-derived floor (0x366e7a0) | risk | 1,073 | 1,016 | Unmatched; no aligned-byte comparison |
-| node115: Oracle mark clamp and alert routing (0x38ba5d0) | risk | 2,964 | 2,915 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate (2261 against 2248 bytes, no byte credit): profiled RwLock compute_write in a scope closure, timed result passed through the write sampler; applies a request through 0x56186c0 and returns the exchange freeze status (scheduled_freeze_height assert) (0x4fcb590; 443/443 instructions, 355 equal before register normalisation; residual: register and stack-slot assignment, samples-mutex address hoisted in the model, cleanup pad order) | node-runtime | 2,248 | 2,261 | Unmatched; no aligned-byte comparison |
 | node115: Perpetual pending and resting removal 0x58e2a80 | orderbook | 3,136 | 3,072 | Unmatched; no aligned-byte comparison |
 | node115: Perpetual pending and resting removal 0x58e36c0 | orderbook | 3,136 | 3,072 | Unmatched; no aligned-byte comparison |
@@ -125,11 +123,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,562,802/83,719,936 bytes (93.84002%). Raw-equal positions: 76,861,410/83,719,936 (91.80777%). Whole ELF reproduced: no.
+Compared .text: 78,566,839/83,719,936 bytes (93.84484%). Raw-equal positions: 76,865,209/83,719,936 (91.81231%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,383,379/22,176,096 bytes (91.91599%). Raw-equal positions: 20,383,379/22,176,096 (91.91599%).
 
-Of 135,313 node #115 unwind-index entries, 134,196 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,198 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -121838,6 +121836,7 @@ Of 135,313 node #115 unwind-index entries, 134,196 start at the address of a com
 | [Spot metadata ID admission: question](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x469b140..0x469b1ca` | clean-room rebuild with audited relocation-field placement (placed operands) | 138/138 (100.00%) |
 | [Spot metadata ID admission: spot_question](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x469b4b0..0x469b53a` | clean-room rebuild with audited relocation-field placement (placed operands) | 138/138 (100.00%) |
 | [Spot metadata ID admission: settled](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x469b730..0x469b7d8` | clean-room rebuild with audited relocation-field placement (placed operands) | 168/168 (100.00%) |
+| [Reference oracle deviation with margin-derived floor (0x366e7a0)](../research/work-items/RE-007-risk-deviation-exact-115/records.json) | `0x366e7a0..0x366ebd1` | first-party clean-room rebuild | 1,021/1,073 (95.15%) |
 | [Reference oracle special-price duration check (0x366f900)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x366f900..0x366fbe4` | clean-room rebuild with audited relocation-field placement (placed operands) | 740/740 (100.00%) |
 | [Spot debit, two recipient credits and residual pool (0x5aefb10)](../research/work-items/RE-007-risk-spotdebit-115/records.json) | `0x5aefb10..0x5aefea7` | first-party clean-room rebuild | 919/919 (100.00%) |
 | [Spot per-user token set insertion (0x3c003c0)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x3c003c0..0x3c007fd` | clean-room rebuild with audited relocation-field placement (placed operands) | 1,085/1,085 (100.00%) |
@@ -121851,6 +121850,7 @@ Of 135,313 node #115 unwind-index entries, 134,196 start at the address of a com
 | [ReferenceOracle bin sequence visitor (0x1868330)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x1868330..0x18689ee` | clean-room rebuild with audited relocation-field placement (placed operands) | 1,726/1,726 (100.00%) |
 | [ReferenceOracle bin sequence visitor (0x2fefc20)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x2fefc20..0x2ff0352` | clean-room rebuild with audited relocation-field placement (placed operands) | 1,842/1,842 (100.00%) |
 | [Spot debit with separate address hash and entry (0x22e6390)](../research/work-items/RE-007-risk-spotdebit-115/records.json) | `0x22e6390..0x22e6785` | first-party clean-room rebuild | 1,013/1,013 (100.00%) |
+| [Oracle mark clamp and alert routing (0x38ba5d0)](../research/work-items/RE-007-risk-oracle-clamp-exact-115/records.json) | `0x38ba5d0..0x38bb164` | first-party clean-room rebuild | 2,778/2,964 (93.72%) |
 | [Oracle bin sequence visitor (0x1842f80)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x1842f80..0x1843acf` | clean-room rebuild with audited relocation-field placement (placed operands) | 2,895/2,895 (100.00%) |
 | [Oracle bin sequence visitor (0x2fc9be0)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x2fc9be0..0x2fca7b4` | clean-room rebuild with audited relocation-field placement (placed operands) | 3,028/3,028 (100.00%) |
 | [Clearinghouse bin sequence visitor (0x184b270)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x184b270..0x184c3a9` | clean-room rebuild with audited relocation-field placement (placed operands) | 4,409/4,409 (100.00%) |
