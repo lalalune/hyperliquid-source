@@ -205,15 +205,27 @@ def _pop(pool):
 
 def _teardown(node, events, seen):
     """Open PR #2409's teardown: child, B, A, delete 0x60, next."""
-    while node is not None:
-        if id(node) in seen:
+    # Explicit stack, not recursion on the child link: a child
+    # chain a few hundred deep used to raise RecursionError
+    # partway through the delete events. Frames are ("walk",
+    # node) to enter a node and ("finish", node) for its
+    # dispose/delete after its child subtree; the next sibling
+    # is entered only after the finish frame.
+    stack = [("walk", node)]
+    while stack:
+        kind, current = stack.pop()
+        if kind == "finish":
+            _dispose(current, events)
+            events.append(("delete", _field(current, "label"), 0x60))
+            continue
+        if current is None:
+            continue
+        if id(current) in seen:
             raise ValueError("cyclic tree")
-        seen.add(id(node))
-        nxt = _field(node, "next")
-        _teardown(_field(node, "child"), events, seen)
-        _dispose(node, events)
-        events.append(("delete", _field(node, "label"), 0x60))
-        node = nxt
+        seen.add(id(current))
+        stack.append(("walk", _field(current, "next")))
+        stack.append(("finish", current))
+        stack.append(("walk", _field(current, "child")))
 
 
 def _validate_tree(node, seen=None):
@@ -221,16 +233,25 @@ def _validate_tree(node, seen=None):
     # shared seen set: a node reachable twice (cycle or DAG) is
     # refused, as a tree node carries a single link.
     seen = set() if seen is None else seen
-    while node is not None:
-        if id(node) in seen:
+    # Explicit stack, not recursion on the child link: validating
+    # a child chain a few hundred deep used to raise
+    # RecursionError instead of the exactness verdict. Pushing
+    # the next sibling before the child keeps the original
+    # node, child subtree, sibling validation order.
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if current is None:
+            continue
+        if id(current) in seen:
             raise ValueError("cyclic tree")
-        seen.add(id(node))
-        _exact_str(_field(node, "label"), "label")
-        _exact(_field(node, "tag"), "tag")
-        _exact_str(_field(node, "stra"), "string A")
-        _exact_str(_field(node, "strb"), "string B")
-        _validate_tree(_field(node, "child"), seen)
-        node = _field(node, "next")
+        seen.add(id(current))
+        _exact_str(_field(current, "label"), "label")
+        _exact(_field(current, "tag"), "tag")
+        _exact_str(_field(current, "stra"), "string A")
+        _exact_str(_field(current, "strb"), "string B")
+        stack.append(_field(current, "next"))
+        stack.append(_field(current, "child"))
 
 
 def rebuilder(src, link, pool, events, counter):
@@ -247,46 +268,46 @@ def rebuilder(src, link, pool, events, counter):
     _validate_tree(src)
     if type(counter[0]) is not int or counter[0] < 0:
         raise ValueError("counter must be an exact count")
-    node = _pop(pool)
-    if node is None:
-        node = Node("fresh%d" % counter[0])
-        counter[0] += 1
-        events.append(("alloc", _field(node, "label"), 0x60))
-        _build(node, src)
-    else:
-        _dispose(node, events)
-        _build(node, src)
-    node.tag = _exact(_field(src, "tag"), "tag")
-    node.link = link
-    node.next = None
-    node.child = None
-    src_child = _field(src, "child")
-    if src_child is not None:
-        node.child = rebuilder(src_child, node, pool, events, counter)
-    prev = node
-    cur = _field(src, "next")
-    while cur is not None:
-        sib = _pop(pool)
-        if sib is None:
-            sib = Node("fresh%d" % counter[0])
+    # Explicit stack, not recursion on the child link: rebuilding
+    # a child chain a few hundred deep used to raise
+    # RecursionError after assign had already detached the old
+    # destination tree. The whole source was validated above, so
+    # the per-subtree revalidation the recursion performed could
+    # only repeat the same verdict. Each task is (source, link,
+    # parent, previous): a child head links from its parent
+    # copy, a sibling from the previous copy. Pushing the sibling
+    # task before the child task keeps the pool/alloc order
+    # head, child subtree, then siblings.
+    root = None
+    stack = [(src, link, None, None)]
+    while stack:
+        source, link_value, parent, previous = stack.pop()
+        node = _pop(pool)
+        if node is None:
+            node = Node("fresh%d" % counter[0])
             counter[0] += 1
-            events.append(("alloc", _field(sib, "label"), 0x60))
-            _build(sib, cur)
+            events.append(("alloc", _field(node, "label"), 0x60))
+            _build(node, source)
         else:
-            _dispose(sib, events)
-            _build(sib, cur)
-        sib.tag = _exact(_field(cur, "tag"), "tag")
-        sib.link = prev
-        sib.next = None
-        sib.child = None
-        prev.next = sib
-        cur_child = _field(cur, "child")
-        if cur_child is not None:
-            sib.child = rebuilder(cur_child, sib, pool, events, counter)
-        prev = sib
-        cur = _field(cur, "next")
-    return node
-
+            _dispose(node, events)
+            _build(node, source)
+        node.tag = _exact(_field(source, "tag"), "tag")
+        node.link = link_value
+        node.next = None
+        node.child = None
+        if parent is not None:
+            parent.child = node
+        if previous is not None:
+            previous.next = node
+        if root is None:
+            root = node
+        next_source = _field(source, "next")
+        if next_source is not None:
+            stack.append((next_source, node, None, node))
+        child_source = _field(source, "child")
+        if child_source is not None:
+            stack.append((child_source, node, node, None))
+    return root
 
 def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
