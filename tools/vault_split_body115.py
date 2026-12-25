@@ -1139,7 +1139,9 @@ def analyse(count=10000, mutant_cases=1200):
         caught[name][0] += bulk_caught[name][0]
         if caught[name][1] is None and bulk_caught[name][1] is not None:
             caught[name][1] = len(stream) + bulk_caught[name][1]
-    rows.extend(bulk_rows)
+    # bulk_rows indexes restart at 0 for the random stream; the merged
+    # cases.tsv index is over named+random, as caught[] above already offsets.
+    rows.extend((len(stream) + row[0],) + row[1:] for row in bulk_rows)
     branches = dict(harness.machine.branches)
     counts = dict(harness.machine.counts)
     mutants = mutants_of(image, hits)
