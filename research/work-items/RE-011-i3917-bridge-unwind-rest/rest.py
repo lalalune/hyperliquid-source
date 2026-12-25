@@ -2,7 +2,8 @@
 """Unwind and exception records of the counted bridge functions that no earlier comparison covers.
 
   rest.py                  recompute the #115 side of every record and the list of open functions; no build
-  rest.py OBJDIR --write   compare the objects that keep.py kept under OBJDIR/<packet>, and write records.json and open.tsv
+  rest.py OBJDIR --write   compare the objects that keep.py kept under OBJDIR/<packet>, and
+                           write records.json (records of other functions stay) and open.tsv
 
 keep.py is in RE-011-i3917-bridge-unwind-objects: `keep.py WORK OBJDIR/<packet> <packet>/verify.py` runs a packet's own build and keeps its objects.
 The comparison (CIE, CFA instructions, call sites with landing pads and actions) is ue.py of the same packet.
@@ -35,6 +36,9 @@ def main():
         objdir, registered = Path(sys.argv[1]), ue.windows()
         ue.windows = lambda: {n: [w for w in ws if w["start"] in rest] for n, ws in registered.items()}
         rows = ue.compare(objdir, [dict(objdir=p.name) for p in sorted(objdir.iterdir()) if p.is_dir()])
+        new = {r["start"] for r in rows}
+        rows += [r for r in json.loads(path.read_text())["records"] if r["start"] not in new] if path.exists() else []
+        rows.sort(key=lambda r: int(r["start"], 16))
         path.write_text(json.dumps(dict(schema_version=1, issue=3917, target_sha256=ue.SHA, records=rows), indent=1) + "\n")
     records, node = json.loads(path.read_text())["records"], ue.Node()
     done = set()

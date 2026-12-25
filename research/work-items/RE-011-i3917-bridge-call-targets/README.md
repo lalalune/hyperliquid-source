@@ -19,13 +19,13 @@ place, which that decoder skips. They are included here.
 
 ## Result
 
-- Code: 1,018 targets. 101 are counted bridge functions and 915 others have a
+- Code: 1,014 targets. 101 are counted bridge functions and 912 others have a
   window. [`0x1546aa0`](../RE-011-i3917-short-string/), the short string table of
   the base crate, got its window in this change.
-- One function has no window: `0x514ef40` (6,032 bytes), called by `0x4de2150`. It is
-  a tree `ExtractIf::next` with the latency test of consensus inlined, so it is
-  not bridge code by use. [What it does](../RE-011-i3917-round-latency-retain/) is known,
-  its bytes are not matched.
+- `0x514ef40` (6,032 bytes) has no window. It was on this list while its caller
+  `0x4de2150` counted as bridge; that function belongs to consensus since 2026-12-25. It is
+  a tree `ExtractIf::next` with the latency test of consensus inlined.
+  [What it does](../RE-011-i3917-round-latency-retain/) is known, its bytes are not matched.
 - `0x63f0a50` is a PLT stub (`_Unwind_Resume`) and has no FDE.
 - Data: 609 addresses, all in a registered window. 156 were open before. Other lanes
   registered 80 of them, and [this packet](../RE-011-i3917-bridge-referenced-data/) the other 76.

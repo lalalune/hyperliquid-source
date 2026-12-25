@@ -3,10 +3,10 @@
 Component `bridge`, issue #3917. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed.
 
-The inventory counts 371 bridge functions. For 328 of them an earlier comparison already showed equal records
+The inventory counts 370 bridge functions. For 328 of them an earlier comparison already showed equal records
 ([bulk](../RE-002-node115-unwind-comparison/), [bridge objects](../RE-011-i3917-bridge-unwind-objects/)). This packet
-adds 13 of the other 43. **341 of 371 now have an equal CIE, equal CFA instructions and an equal call-site table** (start, length,
-landing pad, action). [open.tsv](open.tsv) lists the other 30 (20,731 bytes): their packets keep no object that the tool can read.
+adds 14 of the other 42. **342 of 370 now have an equal CIE, equal CFA instructions and an equal call-site table** (start, length,
+landing pad, action). [open.tsv](open.tsv) lists the other 28 (18,633 bytes): their packets keep no object that the tool can read.
 
 ## Finding: two signing steps released a value in another way
 
@@ -32,4 +32,4 @@ python3 -B $P/rest.py work/objects --write
 ## Limits
 
 - The type table behind the call sites is not compared, nor is the personality slot of the CIE by address.
-- The 13 pairs come from equal bytes outside relocations at a registered window, not from names.
+- The 14 pairs come from equal bytes outside relocations at a registered window, not from names.
