@@ -14,3 +14,7 @@ Checks:
   hdr.py --check: PASS (614 entries)
   hdr.py --self-test: PASS (7/7 rejected)
   tools/byte_window_overlaps.py: 0 overlaps
+
+--- Wave 2 (2026-12-25, hl115-pr-2 Ubuntu 24.04 Python 3.12.3 -O -B, rustc 1.95.0) ---
+Cumulative: .eh_frame=930 (64,460 B) + .gcc_except_table=653 (36,759 B) + .eh_frame_hdr=930 (7,440 B) = 108,659 B (1,370 win, 0 overlaps).
+Checks: double-import determinism PASS, register.py --check PASS, hdr.py --check PASS, byte_window_overlaps.py 0 overlaps.
