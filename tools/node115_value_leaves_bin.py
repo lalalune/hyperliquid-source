@@ -81,11 +81,74 @@ def parse_range(s):
     raise ValueError("unparseable range: %r" % (s,))
 
 
-# Mnemonic must start with a lowercase letter: objdump byte-continuation
-# lines (address + bytes only) end with bytes whose trailing hex digit
-# can otherwise be split off as a fake "mnemonic" by a \S pattern
-# (packet #261 lesson: the \S pattern overcounted by 15 lines here).
-STRICT_RE = re.compile(r"^[ \t]+[0-9a-f]+:[ \t]+[0-9a-f ]+[ \t]+[a-z]")
+# Strict exhibit lines: every stored objdump line must be accounted
+# for. The old bare regex sum silently dropped any line it did not
+# match (a garbage or uppercase-hex extra row left the strict count
+# unchanged) and counted an odd-nibble byte column as an instruction.
+# strict_lines() instead classifies the whole exhibit into one
+# structure -- header/label/blank lines only before the first
+# instruction, then instruction and byte-continuation rows tiling
+# address by address with no gap, repeat or reorder -- and raises
+# ValueError on anything else. Continuations are validated and
+# tiled but not counted. Mnemonics must start with a lowercase
+# letter (or be .byte): a continuation row ends with bytes whose
+# trailing hex digit could otherwise split off as a fake mnemonic.
+_HEADER_END = ":     file format elf64-x86-64"
+_SECTION_RE = re.compile(r"Disassembly of section \S+:\Z")
+_LABEL_RE = re.compile(r"[0-9a-f]+ <.+>:\Z")
+_INSN_RE = re.compile(
+    r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
+    r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
+_CONT_RE = re.compile(r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) \Z")
+
+
+def strict_lines(lines):
+    """[(addr, nbytes, mnemonic)] for a stored objdump exhibit.
+
+    Raises ValueError on any malformed, misplaced, duplicated or
+    non-tiling line instead of silently dropping it."""
+    if type(lines) is not list and type(lines) is not tuple:
+        raise ValueError("objdump lines must be an exact list/tuple")
+    rows = []
+    expect = None
+    for line in lines:
+        if type(line) is not str or "\n" in line or "\r" in line:
+            raise ValueError("objdump line must be one exact str line: %r"
+                             % (line,))
+        if (not line or line.endswith(_HEADER_END)
+                or _SECTION_RE.match(line) or _LABEL_RE.match(line)):
+            if rows or expect is not None:
+                raise ValueError("objdump header after instructions: %r"
+                                 % (line,))
+            continue
+        m = _INSN_RE.match(line)
+        cont = None if m else _CONT_RE.match(line)
+        if not m and not cont:
+            raise ValueError("malformed objdump exhibit line: %r" % (line,))
+        addr_text, byte_text = (m or cont).group(1), (m or cont).group(2)
+        if len(addr_text) > 1 and addr_text.startswith("0"):
+            raise ValueError("objdump address is not canonical: %r"
+                             % (line,))
+        addr = int(addr_text, 16)
+        nbytes = len(byte_text.split(" "))
+        if nbytes > 15:
+            raise ValueError("objdump byte column overlong: %r" % (line,))
+        if cont and expect is None:
+            raise ValueError("continuation has no instruction: %r"
+                             % (line,))
+        if expect is not None and addr != expect:
+            raise ValueError("objdump rows do not tile: %r" % (line,))
+        expect = addr + nbytes
+        if m:
+            rows.append((addr, nbytes, m.group(3)))
+    if not rows:
+        raise ValueError("objdump exhibit has no instruction")
+    return rows
+
+
+def strict_count(lines):
+    """Strict instruction count; malformed lines raise, never drop."""
+    return len(strict_lines(lines))
 
 
 def main():
@@ -119,10 +182,14 @@ def main():
         else:
             ok("exhibit %s bytes %d" % (name, len(raw)))
         txt = open(os.path.join(pkt, name + ".objdump.txt")).read()
-        strict = sum(1 for l in txt.splitlines() if STRICT_RE.match(l))
-        if strict != ex["strict"]:
+        try:
+            strict = strict_count(txt.splitlines())
+        except ValueError as exc:
+            fail("exhibit %s strict lines malformed: %s" % (name, exc))
+            strict = None
+        if strict is not None and strict != ex["strict"]:
             fail("exhibit %s strict %d != %d" % (name, strict, ex["strict"]))
-        else:
+        elif strict is not None:
             ok("exhibit %s strict %d" % (name, strict))
         regen = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
@@ -135,7 +202,7 @@ def main():
         else:
             ok("exhibit %s objdump regeneration" % name)
         total_bytes += e - s
-        total_strict += strict
+        total_strict += strict or 0
     if total_bytes != rec["exhibit_totals"]["bytes"]:
         fail("total bytes %d != %d" % (total_bytes, rec["exhibit_totals"]["bytes"]))
     else:
