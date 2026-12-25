@@ -68,6 +68,7 @@ mod user_rate_limit;
 mod vault_address;
 mod validators;
 pub mod validator_config;
+mod visor_state;
 pub mod wallet;
 pub mod wiring;
 

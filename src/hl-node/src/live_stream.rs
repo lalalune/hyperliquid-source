@@ -64,7 +64,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|poison| poison.into_inner())
 }
 
-fn random_word() -> u64 {
+pub(crate) fn random_word() -> u64 {
     RandomState::new().build_hasher().finish()
 }
 
