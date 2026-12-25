@@ -14,8 +14,8 @@ def main():
     start, end, why = next(r for r in start_list if r[0] == 0x4773b90)
     world.counted = [(start, end, why)]
     clean = closure.measure(world, support)[2]
-    if not all(p['passes'] for p in clean['points'].values()):
-        raise SystemExit('the control function is not clean')
+    # The control function names two panic Locations whose content no packet recorded. The controls count what they add.
+    before = {p: {k: set(v) for k, v in r['open'].items()} for p, r in clean['points'].items()}
     row, = world.code[start]
     body = world.image.read(start, end - start)
     operands, _ = closure.engine.decode(body, start)
@@ -30,10 +30,11 @@ def main():
         raise SystemExit('no such operand')
 
     def expect(name, point, reason=''):
-        got = closure.measure(world, support)[2]['points'][str(point)]
-        if got['passes'] or reason not in ' '.join(got['open']):
+        got = closure.measure(world, support)[2]['points'][str(point)]['open']
+        new = [k for k, v in got.items() if len(v) > len(before[str(point)].get(k, ()))]
+        if not new or reason not in ' '.join(new):
             raise SystemExit('control accepted: ' + name)
-        print('refused at point %d: %s (%s)' % (point, name, ', '.join(got['open'])))
+        print('refused at point %d: %s (%s)' % (point, name, ', '.join(new)))
 
     def patched(off, value):
         world.image.patch = start + off, value
@@ -62,6 +63,12 @@ def main():
     world.body = lambda w: bytes([read(w)[0] ^ 1]) + read(w)[1:] if w is row else read(w)
     expect('one changed byte in the registered body', 2)
     world.body = read
+
+    # 2 and 7: builds
+    world.builds[start] = {'kind': 'an edited library source', 'flags': '-inline-threshold=1'}
+    expect('a body that needs an edited library', 2, 'edited library')
+    expect('a flag that the row does not name', 7, 'build not named')
+    del world.builds[start]
 
     # 3 and 4: operands and code destinations
     old = struct.unpack_from('<i', body, call[0])[0]
@@ -103,6 +110,20 @@ def main():
     expect('the data window of a constant removed', 5, 'no data window')
     world.data, world.data_at = all_data
 
+    logs, world.logs = world.logs, {p: '' for p in world.logs}
+    packets = dict(closure.REBUILT)
+    closure.REBUILT.clear()
+    base = closure.measure(world, support)[2]['points']['5']['open']
+    closure.REBUILT.update(packets)
+    if 'packet never rebuilt from start to end' in base or \
+            'packet never rebuilt from start to end' not in closure.measure(world, support)[2]['points']['5']['open']:
+        raise SystemExit('control accepted: a data packet without a full rebuild')
+    print('refused at point 5: a data packet without a full rebuild')
+    world.logs = logs
+    if closure.site('/x/z_vendor/tokio/src/runtime/park.rs', 258, 14) != 'unwrap();' or closure.site('/x/z_vendor/tokio/src/runtime/park.rs', 257, 14):
+        raise SystemExit('control accepted: a library Location one line off')
+    print('refused at point 5: a library Location one line off')
+
     # 6: unwind
     verdict = world.equal[start]
     world.equal[start] = dict(verdict, record='0' * 16)
@@ -110,6 +131,21 @@ def main():
     del world.equal[start]
     expect('no unwind verdict', 6)
     world.equal[start] = verdict
+
+    # 3 and 5: a thread-local operand and a constant whose compiled record is gone
+    tls = next(r for r in start_list if r[0] == 0x4e45700)
+    world.counted = [tls]
+    load, plain_result = world.load, closure.measure(world, support)[2]
+    before = {p: {k: set(v) for k, v in r['open'].items()} for p, r in plain_result['points'].items()}
+    world.load = lambda *_: False
+    expect('a thread-local operand without the compiled load', 3, 'thread-local')
+    world.load = load
+    audit = dict(world.audit)
+    known = next(k for k, v in audit.items() if k[0] == tls[0] and v == 'equal')
+    del world.audit[known]
+    expect('an operand whose compiled content is not recorded', 5, 'without recorded compiled content')
+    world.audit = audit
+    world.counted = [(start, end, why)]
 
     # The comparison with the committed files reports a point that gets worse.
     worse = copy.deepcopy(whole)
