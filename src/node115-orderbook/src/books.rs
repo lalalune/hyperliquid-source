@@ -74,7 +74,20 @@ impl<A: Ord> Books<A> {
         risk: &mut impl BookRiskOracle,
         sink: &mut impl OverflowSink,
     ) -> Result<InsertOutcome, InsertError> {
-        self.entry_or_default(asset).insert_order(req, risk, sink)
+        if let Some(book) = self.books.get_mut(&asset) {
+            return book.insert_order(req, risk, sink);
+        }
+        // A rejected first order for an asset must not leave an empty book
+        // behind in the collection: `entry_or_default` before validation
+        // made `len`/`iter` report assets that never accepted an order.
+        // Run the insert on a scratch book and keep it only when the order
+        // was accepted or something is resting in it.
+        let mut book = Book::default();
+        let outcome = book.insert_order(req, risk, sink);
+        if outcome.is_ok() || book.total_open_orders() > 0 {
+            self.books.insert(asset, book);
+        }
+        outcome
     }
 
     pub fn cancel_order(
