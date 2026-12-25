@@ -337,6 +337,13 @@ class Decoder:
                     reg8(rm[1], 1)
                 return done('movzx' if op2 in (0xb6, 0xb7) else 'movsx',
                             [('r', reg, opsz), rm], pos)
+            if op2 in (0xc0, 0xc1):
+                size = 1 if op2 == 0xc0 else opsz
+                pos, reg, rm, _ = self.modrm(pos, rex, size, 0)
+                r = reg8(reg, size)
+                if size == 1 and rm[0] == 'r':
+                    reg8(rm[1], 1)
+                return done('xadd', [rm, r], pos)
             if 0x90 <= op2 <= 0x9f:
                 pos, reg, rm, _ = self.modrm(pos, rex, 1, 0)
                 if rm[0] == 'r':
@@ -359,6 +366,11 @@ class Machine(eng.Machine):
         if v >> (8 * size - 1) & 1:
             v -= 1 << (8 * size)
         self.wr(dst, v)
+
+    def i_xadd(self, ops):
+        old = self.rd(ops[0])
+        self.arith(ops, False, False)
+        self.wr(ops[1], old)
 
     def i_xchg(self, ops):
         a, b = self.rd(ops[0]), self.rd(ops[1])
