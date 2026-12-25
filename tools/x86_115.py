@@ -602,7 +602,8 @@ def decode(read, va):
             return finish("movx", rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
-                  (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
+                  (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
+                  (0x64, True): "pcmpgtb", (0x65, True): "pcmpgtw", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
                   (0x67, True): "packuswb", (0x61, True): "punpcklwd",
@@ -1605,8 +1606,8 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
-        elif op in ("pcmpeqb", "pcmpeqd"):
-            size = 1 if op == "pcmpeqb" else 4
+        elif op in ("pcmpeqb", "pcmpeqw", "pcmpeqd"):
+            size = {"pcmpeqb": 1, "pcmpeqw": 2, "pcmpeqd": 4}[op]
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             lanes = (b"\xff" * size if left[at:at + size] == right[at:at + size] else bytes(size) for at in range(0, 16, size))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
@@ -1641,14 +1642,16 @@ class Machine:
                                      for shift in (0, 32, 64, 96))
         elif op == "punpckhqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] >> 64) | ((self.vector(row.b) >> 64) << 64)
-        elif op == "pcmpgtd":
+        elif op in ("pcmpgtb", "pcmpgtw", "pcmpgtd"):
+            size = {"pcmpgtb": 1, "pcmpgtw": 2, "pcmpgtd": 4}[op]
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             value = 0
-            for shift in (0, 32, 64, 96):
-                one, two = (left >> shift) & MASK[4], (right >> shift) & MASK[4]
-                one, two = one - (1 << 32) if one & SIGN[4] else one, two - (1 << 32) if two & SIGN[4] else two
+            for shift in range(0, 128, 8 * size):
+                one, two = (left >> shift) & MASK[size], (right >> shift) & MASK[size]
+                one = one - (1 << (8 * size)) if one & SIGN[size] else one
+                two = two - (1 << (8 * size)) if two & SIGN[size] else two
                 if one > two:
-                    value |= MASK[4] << shift
+                    value |= MASK[size] << shift
             self.xmm[row.a[1]] = value
         elif op == "pinsrw":
             source = self.get(row.b, 2) if row.b[0] != "r" else self.regs[row.b[1]] & 0xFFFF
