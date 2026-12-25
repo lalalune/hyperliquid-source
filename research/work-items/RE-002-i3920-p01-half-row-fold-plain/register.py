@@ -8,8 +8,13 @@ import json
 import sys
 from pathlib import Path
 
+<<<<<<< HEAD
+sys.path.insert(0, 'tools')
+from packet_files import kept  # noqa: E402
+=======
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/'tests'))
 from replaced_rows import packet_rows  # noqa: E402
+>>>>>>> origin/main
 
 ITEM = 'research/work-items/RE-002-i3920-p01-half-row-fold-plain'
 SHARD = 'research/byte-windows/rust-core-i3920-p01-half-row-fold-plain.json'
@@ -62,10 +67,15 @@ def main():
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
         Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
+<<<<<<< HEAD
+    live = {w['id']: w for w in json.loads(Path(SHARD).read_text())['windows']}
+    assert all(w['id'] in live and kept(live[w['id']], w) for w in windows()), 'shard is stale'
+=======
     ids = {w['id'] for w in windows()}
     stored = [w for w in json.loads(Path(SHARD).read_text())['windows'] if w['id'] in ids]
     # A later packet may have replaced a row; it keeps this packet's row as prior_candidate.
     assert packet_rows('.', stored, Path(ITEM).name) == windows(), 'shard is stale'
+>>>>>>> origin/main
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
     print('windows', len(windows()), 'shard ok')
 

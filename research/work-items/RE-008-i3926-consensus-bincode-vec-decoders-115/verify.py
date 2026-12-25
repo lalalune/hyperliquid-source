@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
 import byte_progress  # noqa: E402
+import packet_files  # noqa: E402
 from elf_index import sections  # noqa: E402
 from replaced_rows import unfilled  # noqa: E402
 
@@ -508,7 +509,15 @@ def registration_windows(entries: list[dict], records: list[dict], bw: dict) -> 
             continue  # An identical delta was already registered.
         if len(overlaps) != 1:
             raise ValueError(f"Multiple owners at {start:#x}")
+<<<<<<< HEAD
+        owner = overlaps[0]
+        # A relocation wave may have placed more fields; previous() compares its row with #115 again.
+        while (owner.get("relocations") and "prior_candidate" in owner
+               and owner["source"]["body_sha256"] != entry["source"]["body_sha256"]):
+            owner = packet_files.previous(owner)
+=======
         owner = unfilled(overlaps[0])  # below packets that only filled relocation fields
+>>>>>>> origin/main
         if owner == entry:
             continue
         prior = owner.get("prior_candidate")

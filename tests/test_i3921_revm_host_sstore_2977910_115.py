@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 from byte_progress import load_registry  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-011-i3921-revm-host-sstore-2977910"
@@ -32,7 +33,7 @@ class HostSstoreTest(unittest.TestCase):
             row, = packet_rows(ROOT, rows, PACKET.name)
             self.assertEqual((row["start"], row["end"], row["component"], row["dependency"]),
                              (start, end, "evm", "vendored-crates"))
-            self.assertEqual(row["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
+            self.assertEqual(packet_row(row, PACKET.name)["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
 
 
 if __name__ == "__main__":

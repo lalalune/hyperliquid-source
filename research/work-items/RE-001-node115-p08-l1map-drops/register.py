@@ -8,8 +8,13 @@ import json
 import sys
 from pathlib import Path
 
+<<<<<<< HEAD
+sys.path.insert(0, 'tools')
+from packet_files import kept  # noqa: E402
+=======
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/'tests'))
 from replaced_rows import packet_rows  # noqa: E402
+>>>>>>> origin/main
 
 ITEM = 'research/work-items/RE-001-node115-p08-l1map-drops'
 SHARD = 'research/byte-windows/dep-rust-core-l1map-row-drops.json'
@@ -59,9 +64,10 @@ def main():
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
         Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
-    assert mine == windows(), 'shard is stale'
+    live = {w['id']: w for w in json.loads(Path(SHARD).read_text())['windows']}
+    assert all(w['id'] in live and kept(live[w['id']], w) for w in windows()), 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
-    print('windows', len(mine), 'shard ok')
+    print('windows', len(windows()), 'shard ok')
 
 
 if __name__ == '__main__':

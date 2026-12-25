@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools"))
+from registry_history import renamed_row  # noqa: E402
 from byte_progress import compare, load_registry
 
 HERE = ROOT / "research/work-items/RE-002-i11389-p12-rayon-slice-helper"
@@ -74,7 +75,7 @@ class RayonSliceForEachHelperCandidate(unittest.TestCase):
             self.assertIsNone(r["id"])
             self.assertTrue(r["registered_by"])
         for i, r in enumerate(self.doc["records"]):
-            w = self.reg[r["id"]]
+            w = renamed_row(self, next(w for w in self.reg.values() if w["target"] == "node115" and w["start"] == r["start"]), HERE.name)
             self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (r["start"], r["end"], "exchange", "vendored-crates"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             b = self.bodies[r["probe"]]

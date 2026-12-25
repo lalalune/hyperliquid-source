@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
 PKT = ROOT / "research/work-items/RE-006-node115-orderbook-spot-system-order-match"
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 spec = importlib.util.spec_from_file_location("obsysord_census", PKT / "census.py")
 census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
@@ -62,8 +63,12 @@ class SpotSystemOrderMatch(unittest.TestCase):
 
     def test_registered(self):
         reg = census.load_registry(ROOT)["windows"]
+<<<<<<< HEAD
+        rows = {w["id"]: packet_row(w, PKT.name) for w in reg if w["id"].startswith(census.PREFIX)}
+=======
         rows = [w for w in reg if w["id"].startswith(census.PREFIX)]
         rows = {w["id"]: w for w in packet_rows(ROOT, rows, PKT.name)}
+>>>>>>> origin/main
         self.assertEqual(rows, {w["id"]: w for w in self.doc["windows"]})
 
 

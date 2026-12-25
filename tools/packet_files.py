@@ -79,6 +79,11 @@ def previous(row):
     for key in INTERVAL:
         if row[key] != prior[key]:
             raise ValueError(f"{row['id']}: {key} differs from the older comparison")
+    if 'comparison_mode' in prior:
+        # A partial candidate gives way only to a complete comparison.
+        if not measure(row)['relocation_qualified']:
+            raise ValueError(f"{row['id']}: a partial comparison was replaced by a body that differs")
+        return prior
     new, old = measure(row), measure(prior)
     if (new['raw_equal_bytes'] < old['raw_equal_bytes']
             or old['relocation_qualified'] and not new['relocation_qualified']):

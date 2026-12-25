@@ -6,6 +6,7 @@ body and owner (or the owner from which
 RE-001-node115-four-list-owner-moves moved this window), and its own stored body passes the registry comparison: every
 byte without a relocation mask, every byte outside it with one.
 """
+import csv
 import hashlib
 import json
 import re
@@ -21,10 +22,30 @@ SAME = ("id", "target", "start", "end", "target_body_sha256", "component", "depe
 OWNER = ("component", "dependency")
 MOVES = Path(__file__).absolute().parents[1] / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"
 _before = []
+TAGS = Path(__file__).absolute().parents[1] / "research/work-items/RE-001-node115-function-owners/tag-moves.tsv"
+_tags = {}
+MOVED = TAGS.with_name("moved-windows.tsv")
+_moved = {}
 
 
 def owner_moved(prior, row):
-    """Whether that packet moved this window, from the owner of `prior` to the owner of `row`."""
+    """Whether that packet, or a recorded owner or tag move, took this window from the owner of `prior` to the owner of `row`."""
+    if not _tags:
+        with TAGS.open() as table:
+            _tags.update({r["window_id"]: r for r in csv.DictReader(table, delimiter="\t")})
+    tag = _tags.get(row["id"])
+    if (tag and tag["target_body_sha256"] == row["target_body_sha256"] and int(tag["start_va"], 16) == row["start"]
+            and (tag["old_component"], tag["old_dependency"]) == (prior.get("component"), prior.get("dependency"))
+            and (tag["owner"], None) == (row.get("component"), row.get("dependency"))):
+        return True
+    if not _moved:
+        with MOVED.open() as table:
+            for r in csv.DictReader(table, delimiter="\t"):
+                _moved.setdefault((r["window_id"], int(r["start_va"], 16)), []).append(r)
+    for r in _moved.get((row["id"], row["start"]), ()):
+        if ((r["old_component"], r["old_dependency"] or None) == (prior.get("component"), prior.get("dependency"))
+                and (r["new_component"], r["new_dependency"] or None) == (row.get("component"), row.get("dependency"))):
+            return True
     if not _before:
         _before.append(runpy.run_path(str(MOVES))["before"])
     old, = _before[0]([row])

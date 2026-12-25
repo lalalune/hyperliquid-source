@@ -5,10 +5,16 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+<<<<<<< HEAD
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
+=======
 sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
+>>>>>>> origin/main
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-dupkey-visitors-p05"
 spec = importlib.util.spec_from_file_location("foundation_dupkey_visitors_p05", PACKET / "verify.py")
 verify = importlib.util.module_from_spec(spec)
@@ -29,9 +35,15 @@ class DupkeyVisitorsP05(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
+<<<<<<< HEAD
+        live = json.loads(verify.SHARD.read_bytes())
+        live["windows"] = as_registered(live["windows"], PACKET.name)
+        self.assertEqual(live, verify.shard(c))
+=======
         shard = json.loads(verify.SHARD.read_text())
         shard["windows"] = packet_rows(ROOT, shard["windows"], PACKET.name)
         self.assertEqual(shard, verify.shard(c))
+>>>>>>> origin/main
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:
