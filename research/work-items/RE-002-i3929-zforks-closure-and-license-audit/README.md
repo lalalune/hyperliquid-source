@@ -10,21 +10,21 @@
    - **No — 8/8 upstream bases carry permissive licenses** (`MIT` or `MIT OR Apache-2.0`; 0 copyleft-only). Every reconstructed local crate declares a matching permissive license and locks 0 external registry sources.
 2. **Reconstruction & byte-match closure (`RR-02`):** What is the exact per-fork status against live `research/byte-windows/*.json` and `src/`?
    - **8/8** forks now have independently authored Rust replacements in `src/` linked into `src/hl-node` with provenance, license, `UPSTREAM_CHANGES.md`, and offline locked verification (`bincode-fork` → `src/bincode-fork`, `hyper-fork` → `src/hyper-fork`, `hyper-tls-fork` → `src/hyper-tls-fork`, `reth-chainspec` → `src/reth-chainspec`, `reth-ethereum-forks` → `src/reth-ethereum-forks`, `reth-rpc-eth-types` → `src/reth-rpc-eth-types`, `reth-rpc-server-types` → `src/reth-rpc-server-types`, `revm-precompile` → `src/revm-precompile`).
-   - Across all 8 forks, **368 / 382** Location-referencing `#115` FDEs (**459,297 / 611,166 B**: **107 raw-equal**, **261 relocation-qualified**) are fully covered by the node #115 byte-window registry (`research/byte-windows.json` inline windows plus its listed shards). **14 FDEs (151,869 B)** remain uncompared (**13** in `hyper-fork`, **1** in `reth-rpc-eth-types`); each is listed in full in `zforks_audit.json`, keeping `RR-02` honestly `open`.
+   - Across all 8 forks, **373 / 382** Location-referencing `#115` FDEs (**514,543 / 611,166 B**: **107 raw-equal**, **266 relocation-qualified**) are fully covered by the node #115 byte-window registry (`research/byte-windows.json` inline windows plus its listed shards). **9 FDEs (96,623 B)** remain uncompared, all in `hyper-fork`; each is listed in full in `zforks_audit.json`, keeping `RR-02` honestly `open`.
 
 | Fork (`z_forks/*`) | Upstream Base | Upstream SPDX | Location-FDEs Matched | Matched Bytes | Local Replacement | `RR-02` State |
 | --- | --- | --- | ---: | ---: | --- | --- |
 | `bincode-fork` | `bincode` (2.0.0 / 2.0.1) | `MIT` | `100/100` | 61,605/61,605 B | `src/bincode-fork` | `reconstructed_and_verified` |
-| `hyper-fork` | `hyper` (0.14.16) | `MIT` | `234/247` | 359,750/503,606 B | `src/hyper-fork` | `reconstructed_fdes_open` |
+| `hyper-fork` | `hyper` (0.14.16) | `MIT` | `238/247` | 406,983/503,606 B | `src/hyper-fork` | `reconstructed_fdes_open` |
 | `hyper-tls-fork` | `hyper-tls` (0.5.0) | `MIT OR Apache-2.0` | `6/6` | 7,276/7,276 B | `src/hyper-tls-fork` | `reconstructed_and_verified` |
 | `reth-chainspec` | `reth-chainspec` (reth v2.3.0 / v2.4.1 (revm 40.0.3 era)) | `MIT OR Apache-2.0` | `1/1` | 2,645/2,645 B | `src/reth-chainspec` | `reconstructed_and_verified` |
 | `reth-ethereum-forks` | `reth-ethereum-forks` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `1/1` | 1,224/1,224 B | `src/reth-ethereum-forks` | `reconstructed_and_verified` |
-| `reth-rpc-eth-types` | `reth-rpc-eth-types` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `2/3` | 1,585/9,598 B | `src/reth-rpc-eth-types` | `reconstructed_fdes_open` |
+| `reth-rpc-eth-types` | `reth-rpc-eth-types` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `3/3` | 9,598/9,598 B | `src/reth-rpc-eth-types` | `reconstructed_and_verified` |
 | `reth-rpc-server-types` | `reth-rpc-server-types` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `1/1` | 301/301 B | `src/reth-rpc-server-types` | `reconstructed_and_verified` |
 | `revm-precompile` | `revm-precompile` (36.0.0 / 36.0.1 (revm 40.0.3 era)) | `MIT` | `23/23` | 24,911/24,911 B | `src/revm-precompile` | `reconstructed_and_verified` |
-| **Total (8/8)** | **8/8 identified** | **8/8 permissive** | **368 / 382** (107 raw, 261 reloc) | **459,297 / 611,166 B (75.2%)** | **8/8 reconstructed** | **open (14 FDEs remain)** |
+| **Total (8/8)** | **8/8 identified** | **8/8 permissive** | **373 / 382** (107 raw, 266 reloc) | **514,543 / 611,166 B (84.2%)** | **8/8 reconstructed** | **open (9 FDEs remain)** |
 
-Frame coverage and crate integration remain tracked separately: all 8 private forks now have standalone crates in `src/` integrated into `src/hl-node`, while `hyper-fork` (13 FDEs) and `reth-rpc-eth-types` (1 FDE) remain `reconstructed_fdes_open` and `RR-02` stays `open` until every Location-referencing FDE is qualified or formally accounted for.
+Frame coverage and crate integration remain tracked separately: all 8 private forks now have standalone crates in `src/` integrated into `src/hl-node`, while `hyper-fork` (9 FDEs) remains `reconstructed_fdes_open` and `RR-02` stays `open` until every Location-referencing FDE is qualified or formally accounted for.
 
 ## Controls & Limits
 
