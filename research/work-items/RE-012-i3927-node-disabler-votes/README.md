@@ -52,14 +52,16 @@ code. Status, decision and both sets agree after each. It reads the six arms, re
 each of 5 byte patches. The older [packet of global actions](../RE-010-node115-exchange-global-actions/README.md) still
 gives zero differences in 14,399 transitions.
 
-`home_node_disabled` starts five real processes: two that end, and three that go on past the second check. One of the
+`home_node_disabled` starts six real processes: three that end, one of them on IPv6 only, and three that go on past the
+second check. One of the
 three has the signer in the set instead of its validator. Unit tests cover the vote, the checkpoint and a node that is
 disabled while it runs.
 
 Still different:
 
 - #115 asks the network for its public address (`home_node_public_ip`, `0x26a1f70`). `hl-node` asks nobody. It takes the
-  address of `--loopback-listen`, or else that of `--http-bind`. Without an IPv4 address there is no check.
+  address of `--loopback-listen`, or else that of `--http-bind`. With only an IPv6 address it has no IP that a vote can name
+  (`0.0.0.0` stands in), and the validator is still checked. #115 panics at `node.rs:962` when it has no IP.
 - That `run-validator` gives the check a signer and `run-non-validator` does not is inferred from the wallet. The launch
   reads a tag at `+0x9d0`, and its writer was not traced to the command line.
 - The process tests start from a stored state. No test sends such a vote through a block, because one voter must be a

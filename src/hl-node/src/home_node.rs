@@ -9,7 +9,7 @@
 //! #115 asks the network for its own address (`home_node_public_ip`,
 //! `0x2aec443`). This node asks nobody, and takes the address that it serves on.
 
-use std::net::Ipv4Addr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
@@ -54,6 +54,17 @@ fn watch<F: Future<Output = ()> + Send + 'static>(
         }
     });
     Some(async move { task.await })
+}
+
+/// The home IP of a node that serves on `bind` only. The disabled IPs are IPv4,
+/// so a node on an IPv6 address has none of its own. #115 always checks the
+/// validator too (`0x4faca70`), and never goes on without an IP (`node.rs:962`).
+#[must_use]
+pub fn ip_of(bind: IpAddr) -> Ipv4Addr {
+    match bind {
+        IpAddr::V4(ip) => ip,
+        IpAddr::V6(ip) => ip.to_ipv4_mapped().unwrap_or(Ipv4Addr::UNSPECIFIED),
+    }
 }
 
 /// Start the check, unless `signer` signs for one of the four validators of

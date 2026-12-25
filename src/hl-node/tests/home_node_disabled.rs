@@ -34,13 +34,17 @@ struct Running {
 
 impl Running {
     fn start(dir: &Dir, mode: &str, node: u8) -> Self {
+        let listen = ip(node).to_string();
+        Self::start_on(dir, mode, &["--http-bind", "127.0.0.1:0", "--loopback-listen", &listen])
+    }
+
+    fn start_on(dir: &Dir, mode: &str, addresses: &[&str]) -> Self {
         let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
         command
             .current_dir(&dir.0)
             .env("HOME", &dir.0)
             .args(["--chain", "Testnet", mode, "--data-dir", "data"])
-            .args(["--http-bind", "127.0.0.1:0"])
-            .args(["--loopback-listen", &ip(node).to_string()])
+            .args(addresses)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         let mut child = command.spawn().unwrap();
@@ -146,6 +150,13 @@ fn a_disabled_ip_ends_the_node() {
 fn a_disabled_validator_ends_the_node_that_signs_for_it() {
     let dir = state("disabled-key", VALIDATOR, &[VALIDATOR], &[]);
     Running::start(&dir, "run-validator", 82).ends(&wallet());
+}
+
+/// A node without an IPv4 address still signs for its validator.
+#[test]
+fn a_disabled_validator_ends_a_node_that_serves_on_ipv6_only() {
+    let dir = state("disabled-ipv6", VALIDATOR, &[VALIDATOR], &[]);
+    Running::start_on(&dir, "run-validator", &["--http-bind", "[::1]:0"]).ends(&wallet());
 }
 
 /// The set names validators, and a node that is no validator has no signer.
