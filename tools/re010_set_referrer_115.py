@@ -369,7 +369,7 @@ def unique_section(secs, name):
 def offset_for(secs, data_length, va, size, executable=False):
     require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid VA or size')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                s['address'] <= va and va + size <= s['address'] + s['size'] and
                (not executable or s['flags'] & 4)]
     require(len(matches) == 1, 'VA is outside or ambiguous among file-backed sections')
