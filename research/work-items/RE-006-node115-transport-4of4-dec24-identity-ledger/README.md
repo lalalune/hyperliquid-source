@@ -13,14 +13,14 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 | Pillar | Result |
 | --- | --- |
 | Functions | 245, 149,916 bytes; each is one complete FDE |
-| Code | 85 registered bodies equal #115 in every byte; 102 more are equal once placed (raw-equal waves 1 to 8); **58 open** |
+| Code | 85 registered bodies equal #115 in every byte; 106 more are equal once placed (raw-equal waves 1 to 9); **54 open** |
 | Unwind | 238 records called equal by an unwind packet, digest recomputed here from #115; **7 without such a row** |
 | Direct branches out | 940, each to an FDE start or the PLT |
 | Data references | 915, of which 877 are inside a registered data window; **33 addresses have none** |
 
 ## What stays open
 
-- **Code.** The 58 rows with `open` match only with their relocation fields masked.
+- **Code.** The 54 rows with `open` match only with their relocation fields masked.
 - **Unwind.** 0x2d4e520, 0x476f4a0, 0x476f710, 0x476f920 and 0x476fb90 have no equal record. 0x477dea0 and 0x4784130 are
   called equal in the README of their own packets, but in no table, so they are not counted.
 - **Data.** [unregistered.txt](unregistered.txt) lists the 33 addresses. No harness built so far gives them.
