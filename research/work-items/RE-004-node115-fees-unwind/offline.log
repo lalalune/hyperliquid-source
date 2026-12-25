@@ -475,3 +475,14 @@ start	bytes	result	harness
 54990e0	1343	padding	pretty-rows
 5499f70	1207	padding	day-parent-a
 54c6c90	637	padding	research/work-items/RE-004-node115-daily-fee-sweep-twins
+
+=== Fourth part, continued 2026-12-25: 0x3c1ae50 from its exact packet (now in collect4.sh) ===
+$ bash research/work-items/RE-004-node115-fees-distribution-exact/build.sh
+$ unwind.py --new --objects distribution-exact work/distribution-exact/a/release     (catalogue row still a mismatch)
+distribution-exact {'functions': 716, 'bound': 436, 'new_windows': 2865, 'new_equal': 2814}
+0x3c1ae50 stays not-bound: byte-coverage.json does not list it as compared yet
+The same command with bulk.registry_windows = lambda t: {**rows(t), 0x3c1ae50: False}, on a new ledger:
+distribution-exact {'functions': 716, 'bound': 437, 'new_windows': 2866, 'new_equal': 2815}
+ledger row 0x3c1ae50: equal, harness distribution-exact, symbol _ZN4fees10FeeTracker10distribute17he2a57d03355f98dfE, 1152 literal bytes
+$ unwind.py --report --new     (earlier harness rows of summary.json kept, one added)
+"bulk": {"equal": [263, 253576]}, "new": {"equal": [149, 179775], "padding": [8, 13225]}, "without_bulk": 157

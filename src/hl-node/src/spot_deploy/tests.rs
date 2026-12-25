@@ -264,7 +264,7 @@ fn token_switches_as_0x2948700() {
             let done = match gate.admit(&market.pairs, by, &action).unwrap() {
                 Err(refusal) => Err(deploy_tag(refusal)),
                 Ok(()) if f("action") == "disableQuoteToken" => {
-                    market.disable(token, &mut quote_tokens, &mut Books::default(), false).unwrap()
+                    market.disable(token, &mut quote_tokens, &Books::default(), false).unwrap().map(drop)
                 }
                 Ok(()) => {
                     let chain = if f("chain") == "3" { ChainName::Mainnet } else { ChainName::Testnet };

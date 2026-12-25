@@ -1,0 +1,26 @@
+// The units proven after known.rs. Every assert is a `-C metadata` value whose TypeIds node #115 holds (see ../types.json).
+pub struct G { pub syn2:u64, pub mem:u64, pub core:u64, pub sink:u64, pub chan:u64, pub slab:u64, pub fu:u64, pub tu:u64, pub im:u64, pub sj:u64, pub sysrun:u64, pub sys:u64, pub osl:u64,
+  pub log:u64, pub tr:u64, pub h2:u64, pub hb:u64, pub mime:u64, pub tl:u64, pub ts:u64, pub asy:u64, pub rv:u64, pub ac:u64, pub hy:u64 }
+pub fn script(n:&str,v:&str,f:&[&str],main:&str,cb:&[u64],run:&[u64])->u64{ let c=Unit::new(n,v,f,"host","obj","cb",main).m(cb); let mut d=vec![c]; d.extend(run); Unit::new(n,v,f,"run","obj","cb",main).m(&d) }
+pub fn g(k:&K)->G{ let d=["alloc","default","std"]; let v="0.3.31";
+  let syn2=hlib("syn","2.0.106",&["clone-impls","default","derive","extra-traits","fold","full","parsing","printing","proc-macro","visit","visit-mut"],&[k.um,k.pm,k.qu]); let mem=lib("memchr","2.7.4",&d,&[]);
+  let core=lib("futures-core",v,&d,&[]); let sink=lib("futures-sink",v,&d,&[]); let task=lib("futures-task",v,&d,&[]); let io=lib("futures-io",v,&["std"],&[]); let slab=lib_b("slab","0.4.9",&["default","std"],&[hlib("autocfg","1.3.0",&[],&[])],&[]);
+  let chan=lib("futures-channel",v,&["alloc","default","std","sink","futures-sink"],&[core,sink]); let mac=hproc("futures-macro",v,&[],&[k.pm,k.qu,syn2]);
+  let fu=lib("futures-util",v,&["alloc","std","slab","default","async-await","async-await-macro","futures-macro","sink","futures-sink","io","futures-io","memchr","channel","futures-channel"],&[core,task,k.ppl,lib("pin-utils","0.1.0",&[],&[]),slab,mac,sink,io,mem,chan]);
+  let tu=lib("tokio-util","0.7.11",&["default","codec","io","rt","futures-util","hashbrown"],&[k.bytes,core,sink,k.ppl,k.tokio,fu]); assert_eq!(tu,0x421cf2b97e415b7c);
+  let u=lib_b("crossbeam-utils","0.8.20",&["default","std"],&[],&[]); let e=lib_b("crossbeam-epoch","0.9.20",&["alloc","std"],&[],&[u]); let dq=lib("crossbeam-deque","0.8.5",&["default","std"],&[e,u]); let rc=lib_b("rayon-core","1.12.1",&[],&[],&[dq,u]);
+  let ray=lib("rayon","1.10.0",&[],&[lib("either","1.17.0",&["std","use_std","serde"],&[k.serde]),rc]); let eq=lib("equivalent","1.0.2",&[],&[]); let hb=lib("hashbrown","0.15.2",&["inline-more","allocator-api2"],&[lib("allocator-api2","0.2.18",&["alloc"],&[])]);
+  let im=lib("indexmap","2.10.0",&["default","std","serde","rayon"],&[eq,hb,k.serde,ray]);
+  let sj=lib_b("serde_json","1.0.151",&["alloc","default","std","raw_value","unbounded_depth","preserve_order","indexmap"],&[],&[im,k.core,k.itoa,mem,lib_b("zmij","1.0.23",&[],&[],&[])]); assert_eq!(sj,0x4564f208c6a7d1ac);
+  let hc=hlib_b("libc","0.2.186",&["default","std"],&[]); let cc=hlib("cc","1.4.2",&["parallel"],&[hlib("shlex","2.0.1",&["default","std"],&[]),hlib("find-msvc-tools","0.1.10",&[],&[]),hlib("jobserver","0.1.31",&[],&[hc]),hc]);
+  let sysrun=script("openssl-sys","0.9.107",&[],"build-script-main",&[cc,hlib("pkg-config","0.3.30",&[],&[]),hlib("vcpkg","0.2.15",&[],&[])],&[]); let sys=lib("openssl-sys","0.9.107",&[],&[k.libc,sysrun]);
+  let oc=lib("once_cell","1.21.4",&["alloc","critical-section","default","portable-atomic","race","std"],&[lib("critical-section","1.2.0",&[],&[]),lib_b("portable-atomic","1.10.0",&[],&[],&[])]);
+  let osl=lib("openssl","0.10.72",&["default"],&[lib("bitflags","2.13.1",&["std","serde","serde_core"],&[k.core]),k.cfgif,sys,lib("foreign-types","0.3.2",&[],&[lib("foreign-types-shared","0.1.1",&[],&[])]),k.libc,oc,hproc("openssl-macros","0.1.1",&[],&[k.pm,k.qu,syn2]),script("openssl","0.10.72",&["default"],"build-script-build",&[],&[sysrun])]); assert_eq!(osl,0xb1e8e88583ccfadc);
+  let log=lib("log","0.4.22",&["std","max_level_debug","release_max_level_off"],&[]); let nt=lib("native-tls","0.2.12",&[],&[log,osl,lib("openssl-probe","0.1.5",&[],&[]),sys,script("native-tls","0.2.12",&[],"build-script-build",&[],&[sysrun])]); assert_eq!(nt,0xc1ab9c6d8f0679c3);
+  let tc=lib("tracing-core","0.1.34",&["once_cell","std"],&[oc]); let tr=lib("tracing","0.1.41",&["default","std","attributes","tracing-attributes","log"],&[k.ppl,tc,hproc("tracing-attributes","0.1.30",&[],&[k.pm,k.qu,syn2]),log]);
+  let h2=lib("h2","0.3.26",&[],&[k.bytes,k.fnv,core,sink,fu,k.http,im,slab,k.tokio,tu,tr]); assert_eq!(h2,0x82ad4759a093441a);
+  let hb=lib("http-body","0.4.6",&[],&[k.bytes,k.http,k.ppl]); let mime=lib("mime","0.3.17",&[],&[]); let tl=lib("tower-layer","0.3.3",&[],&[]); let ts=lib("tower-service","0.3.3",&[],&[]);
+  let asy=hproc("async-trait","0.1.80",&[],&[k.pm,k.qu,syn2]); let rv=hproc_b("rustversion","1.0.17",&[],&[],&[]);
+  let ac=lib("axum-core","0.3.4",&[],&[asy,k.bytes,fu,k.http,hb,mime,script("axum-core","0.3.4",&[],"build-script-build",&[rv],&[]),tl,ts]); assert_eq!(ac,0xc202e2340915aada);
+  let hy=lib("hyper","0.14.29",&["client","default","h2","http1","http2","runtime","server","socket2","stream","tcp"],&[k.bytes,chan,core,fu,h2,k.http,hb,lib_b("httparse","1.9.4",&["default","std"],&[],&[]),lib("httpdate","1.0.3",&[],&[]),k.itoa,k.ppl,lib("socket2","0.5.7",&["all"],&[k.libc]),k.tokio,ts,tr,lib("want","0.3.1",&[],&[lib("try-lock","0.2.5",&[],&[])])]); assert_eq!(hy,0x3e2ce94a3159ca53);
+  G{syn2,mem,core,sink,chan,slab,fu,tu,im,sj,sysrun,sys,osl,log,tr,h2,hb,mime,tl,ts,asy,rv,ac,hy} }

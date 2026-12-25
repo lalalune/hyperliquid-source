@@ -1,0 +1,20 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main d40ce4420b
+$ python3 -B research/work-items/RE-005-i3907-message-decode-emulation/verify.py
+OK: 5993 inputs; outcomes {'UnexpectedEnd': 1547, 'ok': 1296, 'UnexpectedVariant': 16, 'InvalidIntegerType': 233, 'OtherString': 1, 'InvalidBytesLength': 12, 'LimitExceeded': 2871, 'noreturn': 17}; 2218 of 2330 instructions of 12 codec functions; 97 of 99 inverted branches detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-message-decode-emulation/rust_mutants.py
+bincode-fork/src/forward.rs: variant number read as one octet -> fails message_emulation_115
+bincode-fork/src/forward.rs: numbers claimed as one array -> fails message_emulation_115
+bincode-fork/src/forward.rs: type named Message -> fails message_emulation_115
+bincode-fork/src/forward.rs: first number of the pair read as u64 -> fails message_emulation_115
+bincode-fork/src/forward.rs: third heartbeat number unsigned -> fails message_emulation_115
+bincode-fork/src/forward.rs: snapshot address set read as a bare vector -> fails message_emulation_115
+bincode-fork/src/de/heartbeat.rs: stakes named differently -> fails message_emulation_115
+bincode-fork/src/de.rs: timed votes charged 96 bytes -> fails message_emulation_115
+bincode-fork/src/de.rs: votes charged 88 bytes -> fails message_emulation_115
+killed 9 of 9 Rust mutants
+exit 0
+$ cargo test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --test message_emulation_115
+test messages_match_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+exit 0

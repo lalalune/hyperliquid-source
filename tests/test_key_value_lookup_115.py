@@ -280,6 +280,47 @@ def main():
                                              None, None]),
                      25))
 
+    # A zero pointer qword is null at every test/je (0x5d8cf93,
+    # 0x5d8cfb3, 0x5d8cff3, 0x5d8d031, 0x5d8d043 in the key lookup;
+    # 0x5d8ce9f, 0x5d8ceb3, 0x5d8cede, 0x5d8cef0 in the value
+    # lookup): 0 misses exactly like None.
+    for null in (None, 0, 1 << 64):
+        check("null small head",
+              lookup_id(base_map(small_head=null), b"fig", 0), None)
+        check("null small successor",
+              lookup_id(base_map(small_head=key_node(b"pear", 1, 0, null)),
+                        b"fig", 0), None)
+        check("null small successor, empty key",
+              lookup_id(base_map(small_head=key_node(b"pear", 1, 0, null)),
+                        b"", 0), None)
+        check("null hash slot",
+              lookup_id(base_map(count=21, buckets=[null] * 4),
+                        b"fig", 13), None)
+        check("null hash successor",
+              lookup_id(base_map(count=21, buckets=[
+                  None, {"next": key_node(b"pear", 1, 13, null)},
+                  None, None]), b"fig", 13), None)
+        check("null value head",
+              value_lookup(base_map(value_head=null), 10), 0)
+        check("null value successor",
+              value_lookup(base_map(
+                  value_head=value_node(10, 0x5000, null)), 11), 0)
+        check("null value slot",
+              value_lookup(base_map(value_flag=1,
+                                    value_buckets=[null] * 4), 21), 0)
+        check("null bucketed value successor",
+              value_lookup(base_map(value_flag=1, value_buckets=[
+                  None, {"next": value_node(21, 0x5000, null)},
+                  None, None]), 25), 0)
+        # The header's first node is dereferenced unchecked.
+        check_raises("null first hash node",
+                     lambda: lookup_id(base_map(
+                         count=21, buckets=[{"next": null}] * 4), b"a", 0))
+        check_raises("null first value node",
+                     lambda: value_lookup(base_map(
+                         value_flag=1,
+                         value_buckets=[{"next": null}] * 4), 1))
+
     # Exact container shapes: maps, nodes, headers and value
     # nodes are plain dicts and bucket arrays plain lists. A
     # dict subclass spells fields through __getitem__, a str

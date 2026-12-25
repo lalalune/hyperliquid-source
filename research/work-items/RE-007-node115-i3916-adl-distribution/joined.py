@@ -1,4 +1,5 @@
 """0x446c200 with the distributor 0x4479590 and its credits interpreted, not recorded (see README.md)."""
+import copy
 import random
 import struct
 import sys
@@ -87,6 +88,13 @@ def named():
     case("the closed account is the remainder", cross, remainder=USER)
     case("the closed account is a route", cross, routes=[(USER, 1.0)])
     case("an account closed later is a route", several, routes=[(USER, 1.0)])
+    # The least that shows a payment being taken again: two accounts settled in address order, A and
+    # then USER, one contract each, and one route for everything.
+    twice = adl_cases.base(
+        accounts={A: adl_cases.account(-1010, {0: adl_cases.pos(1)}), USER: adl_cases.account(-1010, {0: adl_cases.pos(1)}),
+                  D: adl_cases.account(10 ** 6, {0: adl_cases.pos(-2)})}, orders={}, touched=[], prices=[1100, 50, 7])
+    for name, route in (("least case, the route is closed second", USER), ("least case, the route is not closed", NEW)):
+        out[name] = dict(adl_cases.finish(copy.deepcopy(twice)), distributor=distributor(routes=[(route, 1.0)], fee_value=0))
     case("an account closed earlier is the remainder", several, routes=[], remainder=A)
     case("a counterparty is the remainder", cross, remainder=A)
     case("the same account twice", cross, routes=[(A, 0.3), (B, 0.1)], remainder=B)

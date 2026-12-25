@@ -247,6 +247,7 @@ def compare_records(extracted: dict[str, dict], text_va: int, text: bytes) -> tu
                 "source_offset": src_off,
                 "symbol": item["symbol"],
                 "body_sha256": sha256_bytes(body),
+                "source_body_sha256": sha256_bytes(body),
                 "target_body_sha256": sha256_bytes(tbody),
                 "raw_equal_bytes": cmp["raw_equal_bytes"],
                 "non_reloc_diff_bytes": len(cmp["non_relocation_difference_offsets"]),

@@ -324,7 +324,10 @@ impl Decode for EvmKvsMsg {
                 // #115 0x232c178..0x232c1e4 reserves four words per pair
                 // (two boxed byte slices). The adapter's two Vecs have six.
                 type RowLayout = [u64; 4];
-                let count = decoder.read_usize()?;
+                // The count goes through the u64 reader (0x2cd7ac0, 0x5821250), whose
+                // integer-type errors name U64, not Usize.
+                let count = decoder.read_u64()?;
+                let count = usize::try_from(count).map_err(|_| DecodeError::OutsideUsizeRange(count))?;
                 decoder.claim_container_read::<RowLayout>(count)?;
                 let mut rows = Vec::with_capacity(count.min(0x8000));
                 for _ in 0..count {

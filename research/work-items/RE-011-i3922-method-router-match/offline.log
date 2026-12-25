@@ -1,0 +1,29 @@
+$ verify.py --rebuild
+0x2e375a0..0x2e3863e: 4254 B, 3832 raw equal, 106 fields, 50 bindings, 7 data objects, 280 B LSDA, call frame program equal, 0 non-relocation diffs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ variants.py
+web3 merged before net: 4254 B vs 4254, rejected (difference outside relocations)
+extra methods merged first: 4301 B vs 4254, rejected (FDE extent)
+extra methods merge error ignored: 4140 B vs 4254, rejected (FDE extent)
+GET route: 4259 B vs 4254, rejected (FDE extent)
+flag starts true: 4254 B vs 4254, rejected (difference outside relocations)
+static not forced: 4125 B vs 4254, rejected (FDE extent)
+eth context is a temporary: 4381 B vs 4254, rejected (FDE extent)
+limiter built after the lock: 4273 B vs 4254, rejected (FDE extent)
+limiter release cannot unwind: 4254 B vs 4254, rejected (LSDA)
+chain moved in last: 4254 B vs 4254, rejected (difference outside relocations)
+0x2e375a0..0x2e3863e: 4254 B, 3832 raw equal, 106 fields, 50 bindings, 7 data objects, 280 B LSDA, call frame program equal, 0 non-relocation diffs
+corrupt opcode: rejected (difference outside relocations)
+corrupt field: rejected (difference outside relocations)
+corrupt binding: rejected (direct binding)
+corrupt swapped callees: rejected (direct binding)
+corrupt method name: rejected (text)
+corrupt vtable size: rejected (object bytes 0x6450488)
+corrupt static state: rejected (object bytes 0x64f01c0)
+corrupt LSDA: rejected (LSDA)
+corrupt call frame: rejected (call frame program)
+$ cargo +1.95.0 test --offline --locked
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test tests::built_in_names_are_taken ... ok
+test tests::other_names_and_no_module_are_accepted ... ok
+test tests::post_only ... ok

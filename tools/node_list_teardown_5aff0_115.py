@@ -27,8 +27,10 @@ order; each entry is a placeholder because no payload is read),
 ``destroy`` returns the ordered event list: ("free", 16) per
 node, ("zero", count * 8) for the memset, and ("free_span",
 count * 8) for the buffer free when the buffer is not inline.
-A null begin paired with a nonzero count raises ValueError,
-mirroring that the routine would zero through a null base.
+A null begin paired with a nonzero byte span (count * 8 in qword
+arithmetic) raises ValueError, mirroring that the routine would
+zero through a null base. A nonzero count whose span wraps to
+zero writes nothing there and tears down normally.
 """
 
 NODE_SIZE = 0x10
@@ -57,8 +59,12 @@ def destroy(holder, events=None):
     begin_null = begin is None or begin & MASK64 == 0
     if begin_null and holder["inline"]:
         raise ValueError("inline buffer with a null begin")
-    if begin_null and count != 0:
-        raise ValueError("null buffer begin with nonzero count")
+    # 0x5d5b033 (lea 0x0(,%rax,8),%rdx) and 0x5d5b061 (shl $0x3,%rsi)
+    # scale the count in qword arithmetic; the count itself is never
+    # tested, so only a nonzero span zeroes through a null base.
+    span = (count * 8) & MASK64
+    if begin_null and span != 0:
+        raise ValueError("null buffer begin with nonzero span")
     if type(holder["nodes"]) is not list:
         raise ValueError("nodes is not a list")
     if events is holder["nodes"]:
@@ -70,8 +76,6 @@ def destroy(holder, events=None):
         raise ValueError("events must not alias the node list")
     for _node in holder["nodes"]:
         events.append(("free", NODE_SIZE))
-    # memset/delete size is count * 8 in qword arithmetic.
-    span = (count * 8) & MASK64
     events.append(("zero", span))
     if not holder["inline"]:
         events.append(("free_span", span))

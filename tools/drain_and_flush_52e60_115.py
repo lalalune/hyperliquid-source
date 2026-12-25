@@ -27,9 +27,9 @@ base + 0x10, in which case disposal frees nothing; otherwise disposal
 is a sized delete of (pointer, capacity + 1).
 
 Lists are modelled as a sequence of chunks; each chunk is a list of
-elements (None for a null slot). Popping the last element of a chunk
-frees that chunk's 0x200 buffer (a chunk_reset operation) and popping
-continues from the next chunk. The chunk-chain fields themselves are
+elements (None or a zero qword for a null slot). Popping the last
+element of a chunk frees that chunk's 0x200 buffer (a chunk_reset
+operation) and popping continues from the next chunk. The chunk-chain fields themselves are
 recorded literally in the packet; their linking invariant is an
 assumption, not a pinned claim.
 
@@ -65,6 +65,17 @@ def _dword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK32
+
+
+def _pointer(value):
+    """Spell a zero pointer qword as None; other ids stay opaque.
+
+    The routine tests elements (0x5d52ed4, 0x5d52f4a) and successor
+    links (0x5d53067, 0x5d531a0) as whole qwords against zero.
+    """
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
 
 
 def _exact_dict(value, name):
@@ -132,7 +143,7 @@ def drain(chunks, label, destroy_size, entry_guard=True):
             if position == len(chunk) - 1:
                 ops.append(("chunk_reset", CHUNK_SIZE))
             ops.append(("guard_close", GUARD_CLOSE))
-            if element is None:
+            if _pointer(element) is None:
                 ops.append(("skip_null", label))
             else:
                 ops.append(("destroy", label, destroy_size, element))
@@ -177,7 +188,7 @@ def _unlink(table, head, record_id, records, modulus, key):
             return head
         if node not in records:
             raise ValueError("record not present")
-        return _field(records[node], "next")
+        return _pointer(_field(records[node], "next"))
 
     cur = bucket_head
     while True:
@@ -188,7 +199,7 @@ def _unlink(table, head, record_id, records, modulus, key):
         if following is None:
             raise ValueError("record not present in its bucket chain")
         cur = following
-    succ = _field(record, "next")
+    succ = _pointer(_field(record, "next"))
     if pred == bucket_head:
         if succ is None:
             if pred == HEAD:

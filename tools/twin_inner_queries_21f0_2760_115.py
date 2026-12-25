@@ -82,7 +82,8 @@ def set_bit(mask, bit):
     mask = _exact(mask, "flag mask", 0xFFFFFFFFFFFFFFFF)
     if type(bit) is not int:
         raise ValueError("flag bit must be an exact integer")
-    new = (mask | (1 << bit)) & 0xFFFFFFFFFFFFFFFF
+    # 0x61b18ba: bts %rsi, %rdx selects bit index modulo 64.
+    new = mask | (1 << (bit & 63))
     return new, 1 if new != mask else 0
 
 

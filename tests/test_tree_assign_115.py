@@ -401,6 +401,47 @@ def main():
     check("deep child chain assign complete",
           depth == 5000 and deep_dst.count == 5000)
 
+    # The tag is one dword: the head path copies it through
+    # %eax at 0x5d4e73c/0x5d4e759 and the sibling path at
+    # 0x5d4e825/0x5d4e838, so bits 32..63 never survive.
+    check("constructed tag wraps at dword",
+          Node("x", tag=(1 << 32) + 3).tag == 3
+          and Node("x", tag=-1).tag == 0xFFFFFFFF)
+    for old_root in (None, Node("old")):
+        head = Node("head", next_=Node("sib"), child=Node("kid"))
+        head.tag = (5 << 32) + 1
+        head.next.tag = (6 << 32) + 2
+        head.child.tag = (7 << 32) + 3
+        tag_dst = Container(
+            root=old_root,
+            slot20=old_root if old_root is not None else HEADER)
+        assign(tag_dst, Container(root=head, count=3), [])
+        check("head, sibling and child tags copy as dwords",
+              (tag_dst.root.tag, tag_dst.root.next.tag,
+               tag_dst.root.child.tag) == (1, 2, 3))
+
+    # A zero pointer qword is null at every test/je (0x5d4ead6,
+    # 0x5d4eb16, 0x5d4e6cd, 0x5d4e75d, 0x5d4e779): spelling the
+    # old and the source tree with 0 assigns exactly like None.
+    def _null_run(null):
+        kid = Node("kid", stra="k" * 20, next_=null, child=null)
+        old = Node("old", link=null, next_=null, child=kid)
+        kid.link = old
+        out = Container(root=old, slot20=kid, count=2)
+        events = []
+        assign(out, Container(
+            root=Node("s", tag=4, next_=null, child=null),
+            count=1), events)
+        first = (shape(out.root), list(events))
+        assign(out, Container(root=null), events)
+        assign(Container(root=null, slot20=null),
+               Container(root=null), events)
+        return first, out.root, out.count, events
+
+    for null in (0, 1 << 64):
+        check("zero pointer qwords assign like None",
+              _null_run(null) == _null_run(None))
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:

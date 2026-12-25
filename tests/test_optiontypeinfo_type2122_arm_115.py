@@ -75,7 +75,9 @@ class TestFlagsGate(unittest.TestCase):
     def test_null_object_with_value_is_knotfound(self):
         kind, code, msg = apply_arm("comparator", "id=BasicStatistics", False)
         self.assertEqual((kind, code), ("error", 1))
-        self.assertEqual(msg, "Could not find configurable: comparator")
+        # Literal 0x43fb8a already ends in ": " (length 0x1d at
+        # 0x60bf42e) and 0x61cf72b inserts another before the name.
+        self.assertEqual(msg, "Could not find configurable: : comparator")
 
     def test_custom_parse_entries_never_reach_the_arm(self):
         for name in ("statistics", "wal_filter", "prefix_extractor"):
@@ -165,7 +167,12 @@ class TestNoEqualsPath(unittest.TestCase):
     def test_unknown_name_is_knotfound(self):
         kind, code, msg = no_equals_path("nope", {})
         self.assertEqual((kind, code, msg),
-                         ("error", 1, "Could not find option: nope"))
+                         ("error", 1, "Could not find option: : nope"))
+
+    def test_empty_name_adds_no_separator(self):
+        # 0x61cf6df test r15,r15: an empty second slice appends nothing.
+        self.assertEqual(no_equals_path("", {}),
+                         ("error", 1, "Could not find option: "))
 
     def test_known_type22_delegates_to_0x609a740(self):
         kind, target = no_equals_path("id", {"id": "record"}, entry_type=22)
@@ -214,6 +221,18 @@ class TestSerializer(unittest.TestCase):
         kind, out = serialize_type22("table_factory", True, config_u32_28=2,
                                      object_options="a=1")
         self.assertEqual((kind, out), ("ok", "a=1"))
+
+
+    def test_flag_0x2000_is_not_supported(self):
+        # statistics carries 0x3401: test $0x20,%ah at 0x60bb9ea takes
+        # 0x60bbb30 (code 3) whatever the object and config are.
+        expected = ("error", 3, "Cannot serialize option: : statistics")
+        self.assertEqual(serialize_type22("statistics", True,
+                                          object_options="a=1"), expected)
+        self.assertEqual(serialize_type22("statistics", False,
+                                          config_byte4=1), expected)
+        self.assertEqual([e[1] for e in TYPE22_ENTRIES if e[5] & 0x2000],
+                         ["statistics"])
 
 
 class TestBoundariesAndStatus(unittest.TestCase):

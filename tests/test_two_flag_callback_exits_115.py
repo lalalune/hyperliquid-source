@@ -759,5 +759,31 @@ def main():
     return 0
 
 
+
+
+def test_sentinel_and_mutex_addresses_wrap_at_64_bits():
+    from two_flag_callback_exits_115 import Mem, maybe_end_write_stall
+    class WrapMem(Mem):
+        def _i(self, addr, n):
+            addr = addr & 0xFFFFFFFFFFFFFFFF
+            if addr >= (1 << 64) - 0x40:
+                return addr - ((1 << 64) - 0x40)
+            return 0x40 + addr
+    mem = WrapMem(0, 0x200)
+    this = (1 << 64) - 0x40
+    mem.setbyte(this + 0x98, 1)
+    mem.setbyte(this + 0x99, 1)
+    mem.setq(this + 0x00, 100)
+    mem.setq(this + 0x10, 10)
+    sentinel = (this + 0x58) & 0xFFFFFFFFFFFFFFFF
+    assert sentinel == 0x18
+    mem.setq(sentinel, sentinel)
+    mem.setq(this + 0x60, sentinel)
+    log = []
+    res = maybe_end_write_stall(mem, log, this, 0x100)
+    assert res == "drained"
+    assert log == [("lock", 0x30, 0), ("unlock", 0x30)]
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

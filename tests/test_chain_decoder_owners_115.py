@@ -29,7 +29,7 @@ class ChainDecoderOwners115(unittest.TestCase):
     def test_shared_body_is_a_negative_control_not_a_name(self):
         cases = self.observed["cases"]
         self.assertEqual(len({case["outer_comparison"]["source_index"] for case in cases}), 1)
-        self.assertEqual({case["identified_type"] for case in cases}, {"GovCategory", "Chain", "BoleOperation"})
+        self.assertEqual({case["identified_type"] for case in cases}, {"ProposalCategory", "Chain", "BoleOperation"})
         self.assertEqual(sum(case["identified_type"] == "Chain" for case in cases), 1)
 
     def test_registry_and_replay_restore(self):
@@ -44,7 +44,7 @@ class ChainDecoderOwners115(unittest.TestCase):
         for before, case in zip(old, verify.CASES):
             self.assertEqual(before["component"], "action-wire")
             self.assertEqual(before["label"], "Deserialize for Chain")
-        self.assertEqual([w["component"] for w in current], ["action-wire", "constants", "exchange"])
+        self.assertEqual([w["component"] for w in current], ["staking", "constants", "exchange"])
 
     def test_manifest(self):
         listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())

@@ -274,6 +274,32 @@ def main():
     check(node_count(clone_tree(wide)) == depth,
           "deep sibling chain clones whole")
 
+    # Zero 64-bit pointer qwords (0 and 1<<64) are null per 0x5d4d0cb/0x5d4d0e1/0x5d4d159/0x5d4d16e.
+    for zero in (0, 1 << 64):
+        z = TreeNode(7, string_a="a", string_b="b")
+        z.child = zero
+        z.next = zero
+        zc = clone_tree(z)
+        check(zc.tag == 7 and zc.child is None and zc.next is None,
+              "zero child/next qwords treated as null in clone_tree")
+        check(node_count(z) == 1 and preorder_tags(z) == [7],
+              "zero child/next qwords treated as null in walkers")
+        check(node_count(zero) == 0 and preorder_tags(zero) == [],
+              "zero root qword treated as null in walkers")
+        try:
+            clone_tree(zero)
+            check(False, "zero root qword raises null source error")
+        except ValueError as exc:
+            check("null source" in str(exc), "zero root qword raises null source error")
+    for bad in (False, 1):
+        bnode = TreeNode(8)
+        bnode.child = bad
+        try:
+            clone_tree(bnode)
+            check(False, "non-zero/bool child qword refused")
+        except ValueError:
+            check(True, "non-zero/bool child qword refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
