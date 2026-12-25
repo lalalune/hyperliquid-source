@@ -20,17 +20,18 @@ only built manifests containing `[package]`, skipping 479 Cargo `[workspace]` ha
 and binds compiled functions to open registered `.text` windows using the exact `w3` matcher and
 `RE-002-node115-unwind-data-windows` / `w2` link-field derivation.
 
-## Wave 1 result (25 workspace harnesses)
+## Cumulative result (Waves 1–2, Cargo `[workspace]` harnesses)
 
 | Section | Records | Windows | Bytes | Filled link-field bytes | Compiled bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 2,288 | 1,958 | 168,652 | 23,512 | 145,140 |
-| `.gcc_except_table` | 236 | 236 | 13,729 | 0 | 13,729 |
-| `.eh_frame_hdr` | 2,288 | 1,980 | 18,304 | — | — |
-| **Total net-new raw-equal** | **4,812** | **4,174** | **200,685** | **23,512** | **158,869** |
+| `.eh_frame` | 3,205 | 2,643 | 226,684 | 32,592 | 194,092 |
+| `.gcc_except_table` | 669 | 664 | 30,394 | 0 | 30,394 |
+| `.eh_frame_hdr` | 3,205 | 2,674 | 25,640 | — | — |
+| **Total net-new raw-equal** | **7,079** | **5,981** | **282,718** | **32,592** | **224,486** |
 
-Records already registered by another shard (`516` `.eh_frame`, `1,275` `.gcc_except_table`) are
-left out so the registry never double counts bytes.
+Wave 1 landed `+200,685 B` (`cebe03c38b6`); Wave 2 adds `+82,033 B` net-new raw-equal across
+additional Cargo `[workspace]` harnesses. Records already registered by another shard are left out so
+the registry never double counts bytes.
 
 ## Controls and verification
 
