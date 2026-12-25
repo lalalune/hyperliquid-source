@@ -62,7 +62,9 @@ class UstRowFirstTests(unittest.TestCase):
         reg = load("p05_ust_row_first_register", PACKET / "register.py")
         self.assertEqual(reg.SHARD.read_text(), json.dumps(reg.windows(), indent=1) + "\n")
         w = {x["start"]: x for x in reg.windows()["windows"]}
-        self.assertIn("unmatched same-extent candidate", w[0x1e7f640]["label"])
+        self.assertNotIn(0x1e7f640, w)
+        owner = json.loads((PACKET.parents[2] / "research/byte-windows/re-010-node115-user-state-json.json").read_text())
+        self.assertIn(0x1e7f640, {x["start"] for x in owner["windows"]})
         self.assertNotIn("unmatched", w[0x1dcfff0]["label"])
         self.assertNotIn("unmatched", w[0x1dd2b70]["label"])
 

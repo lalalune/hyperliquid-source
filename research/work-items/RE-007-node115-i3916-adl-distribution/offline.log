@@ -1,0 +1,28 @@
+$ python3 research/work-items/RE-007-node115-i3916-adl-distribution/verify.py --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x446c200..0x4472001 (24065 B)
+ok   FDE 0x4479590..0x4479a1e (1166 B)
+ok   FDE 0x4477930..0x4477cf4 (964 B)
+ok   slot 0x64e7918 holds 0x4479590
+ok   188 calls equal vectors.txt: {'distributions': 202, 'named DEX': 65, 'panics': 1, 'payments': 470}
+0x4479590: 232 of 278 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 17, 'none': 6, 'stopped': 2}, without effect ['0x44796d6', '0x4479802', '0x447980c', '0x447990b', '0x4479915', '0x44799bc']
+0x4477930: 134 of 218 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 4, 'none': 1, 'stopped': 5}, without effect ['0x4477b58']
+
+$ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test adl_distribution_115
+running 1 test
+test deleveraging_with_its_distributor_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+Single edits of the Rust code, and how many of the 188 calls then differ:
+unchanged: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+rate of what is left: 48 of 188 differ
+named DEX pays the deployer all: 65 of 188 differ
+no payment of zero: 27 of 188 differ
+credit does not mark the account touched: 137 of 188 differ
+counter without its limit: 2 of 188 differ
+all distributions after all debits: 3 of 188 differ
+restored: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

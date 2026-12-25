@@ -1,7 +1,7 @@
 RE-012 node #115: unknown-peer count under a parking_lot read lock, 0x4fabf60 (partial: unmatched same-extent candidate)
 =====================================================================================================================
 
-| Window | Bytes | Instructions aligned equal | Outside relocation fields | CFI | LSDA | Registered as |
+| Window | Bytes | Instructions aligned equal | Outside relocation fields | CFI | LSDA | Result |
 | --- | ---: | ---: | --- | --- | --- | --- |
 | 0x4fabf60..0x4fac30f | 943 = 943 | 237 (model 249, node 252) | 322 bytes differ | equal | 2 bytes differ | unmatched same-extent candidate |
 
@@ -36,7 +36,9 @@ header (the model has 3 fewer instructions; the byte length is equal by coincide
 Variant runs (fold/filter spellings, Large-first iterator enum, codegen units 1/4/8, an opaque btree next) are not
 committed and gave the same or larger differences; only the committed model is evidence.
 
-Owner: node-runtime (only caller in node gossip code). Registered as an unmatched same-extent candidate, not as a match.
+Owner: node-runtime (only caller in node gossip code). It was registered as an unmatched same-extent candidate. That
+window is withdrawn: RE-012-i3927-node-runtime-dec24-wave27 matches the function outside its relocation fields and holds
+the window. The model and its differences stay here as a negative result.
 
 Reproduce: python3 compare.py (replay against artifacts/node/115/hl-node), PROFILED_TARGET=<dir> python3 compare.py
 --rebuild (needs rustc 1.95.0 and the vendored crates). No captured code runs.

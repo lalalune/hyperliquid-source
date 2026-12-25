@@ -1,0 +1,231 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+calls.txt equal: 708 calls, 9 installations
+
+installer 0x434d2c0: contract, nonce and balance before, after, slots
+  33 0 0 0 0 -
+  22 0 0 0 0 -
+  55 0 0 0 0 0=5772617070656420485950450000000000000000000000000000000000000018;1=574859504500000000000000000000000000000000000000000000000000000a;2=12
+  33 0 8 0 8 -
+  22 0 9 0 9 -
+  55 0 77 0 77 0=5772617070656420485950450000000000000000000000000000000000000018;1=574859504500000000000000000000000000000000000000000000000000000a;2=12
+  33 1 0 1 0 -
+  22 0 0 0 0 -
+  55 5 77 5 77 0=5772617070656420485950450000000000000000000000000000000000000018;1=574859504500000000000000000000000000000000000000000000000000000a;2=12
+
+gas of a direct call without the 21,000 and the calldata; + is the least gas beyond the spent gas that is enough
+  raw-0                                          success  24913
+  raw-1                                          success  25175
+  raw-4                                          success  25175
+  raw-31                                         success  25175
+  raw-32                                         success  25175
+  raw-33                                         success  25437
+  raw-63                                         success  25437
+  raw-64                                         success  25437
+  raw-65                                         success  25699
+  raw-100                                        success  25961
+  raw-228                                        success  27009
+  raw-256                                        success  27009
+  raw-1000                                       success  33299
+  raw-5000                                       success  66099
+  raw-value                                      revert      43
+  raw-cut-0                                      revert      68
+  raw-cut-9                                      revert     195
+  raw-cut-18                                     revert     195
+  raw-cut-27                                     revert     195
+  raw-cut-36                                     revert     292
+  raw-cut-45                                     revert     292
+  raw-cut-54                                     revert     292
+  raw-cut-63                                     revert     292
+  raw-cut-72                                     success  25175
+  raw-cut-81                                     success  25175
+  raw-cut-90                                     success  25175
+  raw-cut-99                                     success  25175
+  raw-unpadded                                   success  25175
+  raw-tail                                       success  25175
+  raw-offset-0                                   success  24913
+  raw-offset-1                                   revert     383
+  raw-offset-31                                  revert     329
+  raw-offset-33                                  revert     383
+  raw-offset-64                                  revert     329
+  raw-offset-2^64-1                              revert     292
+  raw-offset-2^64                                revert     232
+  raw-offset-max                                 revert     232
+  raw-length-0                                   success  24913
+  raw-length-5                                   success  25175
+  raw-length-32                                  success  25175
+  raw-length-33                                  revert     383
+  raw-length-2^64-1                              revert     383
+  raw-length-2^64                                revert     329
+  raw-length-max                                 revert     329
+  writer-plain-0-0                               revert      68
+  writer-plain-0-1                               revert      68
+  writer-plain-0-3                               revert      68
+  writer-plain-0-4                               revert     101
+  writer-plain-0-40                              revert     101
+  writer-plain-1-0                               revert      43
+  writer-plain-1-1                               revert      43
+  writer-plain-1-3                               revert      43
+  writer-plain-1-4                               revert      43
+  writer-plain-1-40                              revert      43
+  writer-plain-500000000000000000-0              revert      43
+  writer-plain-500000000000000000-1              revert      43
+  writer-plain-500000000000000000-3              revert      43
+  writer-plain-500000000000000000-4              revert      43
+  writer-plain-500000000000000000-40             revert      43
+  hype-plain-0-0                                 success   1469
+  hype-plain-0-1                                 revert      40
+  hype-plain-0-3                                 revert      40
+  hype-plain-0-4                                 revert      40
+  hype-plain-0-40                                revert      40
+  hype-plain-1-0                                 success   1469
+  hype-plain-1-1                                 revert      40
+  hype-plain-1-3                                 revert      40
+  hype-plain-1-4                                 revert      40
+  hype-plain-1-40                                revert      40
+  hype-plain-500000000000000000-0                success   1469
+  hype-plain-500000000000000000-1                revert      40
+  hype-plain-500000000000000000-3                revert      40
+  hype-plain-500000000000000000-4                revert      40
+  hype-plain-500000000000000000-40               revert      40
+  wrapped-plain-0-0                              success   3802 +757
+  wrapped-plain-0-1                              success   3802 +757
+  wrapped-plain-0-3                              success   3802 +757
+  wrapped-plain-0-4                              success   3904 +757
+  wrapped-plain-0-40                             success   3935 +757
+  wrapped-plain-1-0                              success   6602
+  wrapped-plain-1-1                              success   6602
+  wrapped-plain-1-3                              success   6602
+  wrapped-plain-1-4                              success   6704
+  wrapped-plain-1-40                             success   6735
+  wrapped-plain-500000000000000000-0             success   6602
+  wrapped-plain-500000000000000000-1             success   6602
+  wrapped-plain-500000000000000000-3             success   6602
+  wrapped-plain-500000000000000000-4             success   6704
+  wrapped-plain-500000000000000000-40            success   6735
+  w-name()                                       success   3015
+  w-name()-value                                 revert     147
+  w-name()-more                                  success   3015
+  w-symbol()                                     success   3058
+  w-symbol()-value                               revert     190
+  w-symbol()-more                                success   3058
+  w-decimals()                                   success   2336
+  w-decimals()-value                             revert     146
+  w-decimals()-more                              success   2336
+  w-totalSupply()                                success    223
+  w-totalSupply()-value                          revert     146
+  w-totalSupply()-more                           success    223
+  w-deposit()                                    success   3902 +757
+  w-deposit()-value                              success   6702
+  w-deposit()-more                               success   3902 +757
+  w-balanceOf-a1                                 success   2457
+  w-balanceOf-b2                                 success   2457
+  w-balanceOf-c3                                 success   2457
+  w-balanceOf-ff                                 success   2457
+  w-balanceOf-zero                               success   2457
+  w-balanceOf-value                              revert     168
+  w-balanceOf-short                              revert     210
+  w-allowance                                    success   2571
+  w-allowance-dirty                              success   2571
+  w-allowance-short                              revert     231
+  w-allowance-value                              revert     189
+  warm-approve-0                                 success   2399 +307
+  warm-approve-1                                 success  22299
+  w-withdraw-0                                   success   4364 +564
+  w-approve-0                                    success   4499
+  w-transfer-a1-0                                success   5001 +287
+  w-transfer-b2-0                                success   7001 +287
+  w-transfer-c3-0                                success   7001 +287
+  w-from-a1-b2-0                                 success   7004 +308
+  w-from-b2-a1-0                                 success   9900 +308
+  w-from-b2-c3-0                                 success   9900 +308
+  w-from-b2-b2-0                                 success   7900 +308
+  w-from-c3-a1-0                                 success   9264 +308
+  w-from-a1-a1-0                                 success   5004 +308
+  w-withdraw-1                                   success  13864 +810
+  w-approve-1                                    success  24399
+  w-transfer-a1-1                                success   7801 +287 refund 2800
+  w-transfer-b2-1                                success  12601
+  w-transfer-c3-1                                success  12601
+  w-from-a1-b2-1                                 success  12604
+  w-from-b2-a1-1                                 success  18300
+  w-from-b2-c3-1                                 success  18300
+  w-from-b2-b2-1                                 success  13500 +308 refund 2800
+  w-from-c3-a1-1                                 success  14864
+  w-from-a1-a1-1                                 success   7804 +308 refund 2800
+  w-withdraw-3e8                                 success  13864 +810 refund 4800
+  w-approve-3e8                                  success  24399
+  w-transfer-a1-3e8                              success   7801 +287 refund 2800
+  w-transfer-b2-3e8                              success  12601 refund 4800
+  w-transfer-c3-3e8                              success  12601 refund 4800
+  w-from-a1-b2-3e8                               success  12604 refund 4800
+  w-from-b2-a1-3e8                               revert    5061
+  w-from-b2-c3-3e8                               revert    5061
+  w-from-b2-b2-3e8                               revert    5061
+  w-from-c3-a1-3e8                               revert    2476
+  w-from-a1-a1-3e8                               success   7804 +308 refund 2800
+  w-withdraw-3e9                                 revert    2443
+  w-approve-3e9                                  success  24399
+  w-transfer-a1-3e9                              revert    2452
+  w-transfer-b2-3e9                              revert    2452
+  w-transfer-c3-3e9                              revert    2452
+  w-from-a1-b2-3e9                               revert    2476
+  w-from-b2-a1-3e9                               revert    5061
+  w-from-b2-c3-3e9                               revert    5061
+  w-from-b2-b2-3e9                               revert    5061
+  w-from-c3-a1-3e9                               revert    2476
+  w-from-a1-a1-3e9                               revert    2476
+  w-withdraw-max                                 revert    2443
+  w-approve-max                                  success  24399
+  w-transfer-a1-max                              revert    2452
+  w-transfer-b2-max                              revert    2452
+  w-transfer-c3-max                              revert    2452
+  w-from-a1-b2-max                               revert    2476
+  w-from-b2-a1-max                               revert    2476
+  w-from-b2-c3-max                               revert    2476
+  w-from-b2-b2-max                               revert    2476
+  w-from-c3-a1-max                               revert    2476
+  w-from-a1-a1-max                               revert    2476
+  w-from-allowance                               revert    5061
+  w-from-dirty                                   success  18300
+  w-withdraw(uint256)-value                      revert     190
+  w-withdraw(uint256)-args-0                     revert     232
+  w-approve(address,uint256)-value               revert     169
+  w-approve(address,uint256)-args-0              revert     211
+  w-approve(address,uint256)-args-1              revert     211
+  w-transfer(address,uint256)-value              revert     145
+  w-transfer(address,uint256)-args-0             revert     187
+  w-transfer(address,uint256)-args-1             revert     187
+  w-transferFrom(address,address,uint256)-value  revert     168
+  w-transferFrom(address,address,uint256)-args-0 revert     210
+  w-transferFrom(address,address,uint256)-args-1 revert     210
+  w-transferFrom(address,address,uint256)-args-2 revert     210
+  w-selector-06fdde02                            success   6704
+  w-selector-06fdde04                            success   6704
+  w-selector-095ea7b2                            success   6704
+  w-selector-095ea7b4                            success   6704
+  w-selector-18160ddc                            success   6704
+  w-selector-18160dde                            success   6736
+  w-selector-23b872dc                            success   6736
+  w-selector-23b872de                            success   6736
+  w-selector-2e1a7d4c                            success   6736
+  w-selector-2e1a7d4e                            success   6736
+  w-selector-313ce566                            success   6736
+  w-selector-313ce568                            success   6736
+  w-selector-70a08230                            success   6736
+  w-selector-70a08232                            success   6736
+  w-selector-95d89b40                            success   6736
+  w-selector-95d89b42                            success   6736
+  w-selector-a9059cba                            success   6736
+  w-selector-a9059cbc                            success   6735
+  w-selector-d0e30daf                            success   6735
+  w-selector-d0e30db1                            success   6735
+  w-selector-dd62ed3d                            success   6735
+  w-selector-dd62ed3f                            success   6735
+  w-selector-00000000                            success   6704
+  w-selector-zero-value                          success   3904 +757
+  w-selector-long                                success   3904 +757
+
+controls: one byte of the embedded code changed, the named call must change
+  0x7a094a turns of the loop, 400, raw-4: detected
+  0x7a1289 gas for the receiver, 2,300, via-d1-withdraw-0: detected

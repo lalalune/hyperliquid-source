@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: none. Issues: #3906.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `6f4c5183de`.
+- Base: `origin/main` `ea1ee4af07`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -10,14 +10,14 @@
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
-| `0x596f890` | 1,134 | main | `L1Map<MarginTableId, MarginTable> MessagePack visit_map, second copy with a length-hint helper` |
+| `0x596f890` | 1,134 | main | `L1Map<MarginTableId, MarginTable> MessagePack visit_map, second copy, length-hint helper` |
 
 Builds: `main` is `harness/Cargo.toml`, units as in its profile.
 
-Observed: 0x596f890 is a `visit_map` that rmp-serde calls (0x496c5e0). It allocates at most 1 MiB for the rows (malloc through a slot), reads each key through 0x47a8990 as a newtype with the name `MarginTableId`, each value through 0x4b79c70 (the known decoder of the serde form of a margin table) and converts the value through 0x3896d80, which it reaches through a slot of the global offset table. A row is appended with a call of `RawVec::grow_one` 0x43bc2f0, also through a slot. The rows go to `from_unique_rows` 0x4dbb260; its `None` gives the error "duplicate key". The landing pad of `grow_one` drops the row that could not be added.
+Observed: 0x596f890 is a `visit_map` that rmp-serde calls (0x496c5e0). It allocates at most 1 MiB for the rows (malloc through a slot), reads each key through 0x47a8990 as a newtype with the name `MarginTableId`, each value through 0x4b79c70 (the known decoder of the serde form of a margin table) and converts the value through 0x3896d80, which it reaches through a slot of the global offset table. When the vector is full it grows through `RawVec::grow_one` 0x43bc2f0, also called through a slot; the row is then stored inline. The rows go to `from_unique_rows` 0x4dbb260; its `None` gives the error "duplicate key". The landing pad of `grow_one` drops the row that could not be added.
 The first copy 0x37426b0 (1,143 bytes, RE-001-node115-foundation-margin-table-rows) has the same calls. Here the length hint stays in a register and the call of the allocation error handler is the one of the generic helper, as in the four readers of RE-001-node115-l1map-hinted-optional-rows.
 Inferred: the names `MarginTable` and `take_table`. `MarginTableId` and the field names of the serde form are strings in the node.
-Harness: crate `t` holds the record and its conversion, adapted from RE-001-node115-foundation-margin-table-rows (this project), and one function that appends a row. The key type is the one of crate `l` of RE-005-i3912-l1map-rmp-visitors-2, the map is crate `m2` of RE-001-node115-foundation-l1-map-serde-visitors; both are used unchanged. In `m2` the helper that turns the length hint into an empty vector sits in another module than the visitor.
+Harness: crate `t` holds the record and its conversion, adapted from RE-001-node115-foundation-margin-table-rows (this project), and one function that appends a row. The key type is in crate `family_b`, a copy of `l` of RE-005-i3912-l1map-rmp-visitors-2 (with its integer crate `u`); the map is crate `state_map_b`, a copy of `m2` of RE-001-node115-foundation-l1-map-serde-visitors. Both are copied unchanged into this harness and all other crates come from crates.io, so that the build does not depend on the path of the checkout. In `state_map_b` the helper that turns the length hint into an empty vector sits in another module than the visitor.
 Build devices: `#[inline(never)]` on the conversion, and the function `append` in crate `t`. `RawVec::grow_one` is never inlined, so its instance for the row type is taken from the first crate that uses it; with `append` that is crate `t`, and the reader calls it through a slot as the node does. 16 codegen units (the default of cargo). In an earlier sweep the body was also equal at 14 and 32 units, not at 1, 2, 3, 4, 5, 6, 7, 8 and 12; the unit count is a build device and says nothing about the node.
 Not claimed: the target of a call or data reference beyond the recorded bindings, and the callers.
 

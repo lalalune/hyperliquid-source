@@ -63,7 +63,7 @@ event vectors (`0x2419810`, `0x241a3c0`) and the TWAP cancels (`0x2d34fc0`, `0x2
 - The contents of the events are not compared, only their number.
 - `hl-node` still refuses the block if the user has spot orders and the state has no spot pairs. A normal cancel of
   a spot order in such a state still leaves the hold as it is.
-- `hl-node` still refuses a normal cancel of a linked order (`3afc9111b0`).
+- A normal cancel of a linked order: [`RE-010-i3919-linked-cancel`](../RE-010-i3919-linked-cancel/README.md).
 - `hl-node` does not place spot orders in a block yet. They come from a stored state. No gate changes.
 
 ## Reproduce
