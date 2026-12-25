@@ -467,7 +467,9 @@ class TombstoneCache:
         self.flag_b8 = 0
         self.index = []  # the +0xc0/+0xc8/+0xd0 vector (entry layout open)
         self.count_d8 = _count_before_unsorted(entries)
-        self.total_size_e0 = sum(size for _key, size in entries)
+        # 0x5f3758a / 0x5f376fb: 64-bit add into +0xe0, wrapping.
+        self.total_size_e0 = sum(
+            size for _key, size in entries) & _MASK64
         self.bound_08 = None  # populated by the iteration/finalize (open)
         self.bound_20 = None
         self.finalized = False
