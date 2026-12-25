@@ -1,0 +1,42 @@
+$ python3 -B research/work-items/RE-012-i11360-disconnect-limits-malformed-w2/verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows=35 accepted=10 rejected=24 closed=1 controls=3
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test i11360_slice2_compat --test client_records_processes --test live_stream_processes --test loopback_processes
+
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... ok
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+test records_pass_between_processes_and_reach_a_live_stream ... ok
+test more_blocks_than_one_request_holds_pass_between_processes ... ok
+test each_limit_gives_the_answer_of_node_115 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.65s
+
+
+running 3 tests
+test malformed_frames_rejected_on_4001_and_4002_without_leaking_slots ... ok
+test listener_enforces_override_gossip_config_limits_reserved_peers_and_live_reload ... ok
+test dialer_handles_all_refusal_tags_malformed_stream_frames_and_multi_peer_failover ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.84s
+
+
+running 4 tests
+test a_node_that_does_not_listen_opens_no_stream ... ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... ok
+test two_nodes_follow_each_other ... ok
+test a_failed_peer_is_dialed_again_and_then_another_one ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.73s
+
+
+running 5 tests
+test gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks ... ok
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
+test nodes_relay_blocks_and_recover_from_kills ... ok
+test hostile_replies_leave_the_state_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+
