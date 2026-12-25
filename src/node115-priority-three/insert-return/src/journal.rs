@@ -74,3 +74,55 @@ fn full_width_discriminants() {
     assert_eq!(probe(1).next, Some(0));
     assert_eq!(probe(1 + (1 << 32)).previous, (1, 3));
 }
+
+/// Result of appending the defined part of one record to a full journal.
+#[derive(Debug, Eq, PartialEq)]
+pub struct JournalAppend {
+    pub capacity: usize,
+    pub length: usize,
+    pub offset: usize,
+}
+
+impl Prepared {
+    /// Move a full journal into fresh storage and append the known fields.
+    /// Bytes beyond the projection and inactive payloads in the
+    /// new record retain their caller-provided contents.
+    pub fn relocate_journal(
+        &self,
+        book: Book,
+        full: &[u8],
+        replacement: &mut [u8],
+    ) -> Option<JournalAppend> {
+        let stride = book.stride();
+        if !full.len().is_multiple_of(stride) {
+            return None;
+        }
+        let n = full.len() / stride;
+        let capacity = n.checked_mul(2)?.max(4);
+        let storage = replacement.get_mut(..capacity.checked_mul(stride)?)?;
+        let (prior, record) = storage.split_at_mut(full.len());
+        prior.copy_from_slice(full);
+        record[..16].copy_from_slice(&self.prefix[..16]);
+        let start = if self.next.is_some() { 16 } else { 24 };
+        record[start..77].copy_from_slice(&self.prefix[start..]);
+        Some(JournalAppend {
+            capacity,
+            length: n + 1,
+            offset: full.len(),
+        })
+    }
+}
+
+#[test]
+fn journal_move_rejects_partial_record_and_short_destination() {
+    let event = prepare(&[], (0, 0), (0, 0), &[0; 272], 0, 0);
+    for book in [Book::A, Book::B] {
+        let mut dest = [7; 4 * 712];
+        assert_eq!(event.relocate_journal(book, &[1], &mut dest), None);
+        assert_eq!(
+            event.relocate_journal(book, &[], &mut dest[..4 * book.stride() - 1]),
+            None
+        );
+        assert_eq!(dest, [7; 4 * 712]);
+    }
+}

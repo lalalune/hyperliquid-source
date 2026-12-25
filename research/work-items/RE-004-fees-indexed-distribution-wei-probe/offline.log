@@ -1,0 +1,117 @@
+$ python3 compare.py   (rustc 1.95.0 (59807616e 2026-04-14), 2026-12-24T22:59Z)
+node 3c1ae50..3c1b378 1320 B, 293 insns, 6 GOT calls
+  call 3c1af76 via GOT 64e4ea8, edi=0, rsi Location 0x6487460 l1/src/qtys/mod.rs:835:1
+  call 3c1b056 via GOT 64e4ea8, edi=0, rsi Location 0x6487478 l1/src/qtys/impl_wei.rs:6:1
+  call 3c1b070 via GOT 64e4ea8, edi=0, rsi Location 0x6487478 l1/src/qtys/impl_wei.rs:6:1
+  call 3c1b08f via GOT 64e4ea8, edi=0, rsi Location 0x6487460 l1/src/qtys/mod.rs:835:1
+  call 3c1b335 via GOT 64e4ea8, edi=0, rsi Location 0x6487460 l1/src/qtys/mod.rs:835:1
+  call 3c1b35c via GOT 64e4ea8, edi=0, rsi Location 0x6487460 l1/src/qtys/mod.rs:835:1
+node split loop and credits, 0x3c1b121..0x3c1b31a:
+    3c1b121  xor eax, eax
+    3c1b123  cmp rax, qword ptr [r15 + 0x28]
+    3c1b127  jo 0x3c1b31a
+    3c1b12d  mov rcx, qword ptr [r15 + 0x40]
+    3c1b131  test rcx, rcx
+    3c1b134  je 0x3c1b31a
+    3c1b13a  lea r8, [r15 + 0x48]
+    3c1b13e  mov rdx, qword ptr [r15 + 0x30]
+    3c1b142  mov rbx, qword ptr [r15 + 0x38]
+    3c1b146  shl rbx, 5
+    3c1b14a  movq xmm0, rcx
+    3c1b14f  punpckldq xmm0, xmmword ptr [rip - 0x37c9f47]   ; [451210] = 1.9342817955203666e+25
+    3c1b157  subpd xmm0, xmmword ptr [rip - 0x37cafef]   ; [450170] = 4503599627370496.0
+    3c1b15f  add rbx, rdx
+    3c1b162  movapd xmm3, xmm0
+    3c1b166  unpckhpd xmm3, xmm0
+    3c1b16a  addsd xmm3, xmm0
+    3c1b16e  movsd xmm4, qword ptr [rip - 0x37c9f66]   ; [451210] = 1.9342817955203666e+25
+    3c1b176  movapd xmm5, xmmword ptr [rip - 0x37cb00e]   ; [450170] = 4503599627370496.0
+    3c1b17e  movsd xmm6, qword ptr [rip - 0x37c1c76]   ; [459510] = 100000.0
+    3c1b186  movsd xmm7, qword ptr [rip - 0x37c20d6]   ; [4590b8] = 1.01
+    3c1b18e  movsd xmm8, qword ptr [rip - 0x37c2187]   ; [459010] = inf
+    3c1b197  movsd xmm9, qword ptr [rip - 0x37c1e40]   ; [459360] = 9.223372036854776e+18
+    3c1b1a0  xor edi, edi
+    3c1b1a2  xorpd xmm10, xmm10
+    3c1b1a7  movsd xmm11, qword ptr [rip - 0x37c2458]   ; [458d58] = 1.844674407370955e+19
+    3c1b1b0  mov rbp, 0xffffffffffffffff
+    3c1b1b7  movsd xmm12, qword ptr [rip - 0x37c2130]   ; [459090] = 1.8446744073709552e+19
+    3c1b1c0  lea rsi, [rsp + 0x90]
+    3c1b1c8  nop dword ptr [rax + rax]
+    3c1b1d0  cmp rdx, rbx
+    3c1b1d3  je 0x3c1b30a
+    3c1b1d9  mov r15, rdx
+    3c1b1dc  mov eax, dword ptr [rdx + 0x18]
+    3c1b1df  mov dword ptr [rsp + 0xa0], eax
+    3c1b1e6  movups xmm0, xmmword ptr [rdx + 8]
+    3c1b1ea  movaps xmmword ptr [rsp + 0x90], xmm0
+    3c1b1f2  movsd xmm1, qword ptr [rdx]
+    3c1b1f6  unpcklps xmm1, xmm4
+    3c1b1f9  subpd xmm1, xmm5
+    3c1b1fd  movapd xmm0, xmm1
+    3c1b201  unpckhpd xmm0, xmm1
+    3c1b205  addsd xmm0, xmm1
+    3c1b209  divsd xmm0, xmm6
+    3c1b20d  ucomisd xmm7, xmm0
+    3c1b211  jb 0x3c1b266
+    3c1b213  movapd xmm1, xmm0
+    3c1b217  mulsd xmm1, xmm3
+    3c1b21b  ucomisd xmm1, xmm8
+    3c1b220  je 0x3c1b230
+    3c1b222  ucomisd xmm1, xmm12
+    3c1b227  jbe 0x3c1b234
+    3c1b229  movapd xmm1, xmm12
+    3c1b22e  jmp 0x3c1b234
+    3c1b230  xorpd xmm1, xmm1
+    3c1b234  cvttsd2si rdx, xmm1
+    3c1b239  mov r9, rdx
+    3c1b23c  sar r9, 0x3f
+    3c1b240  movapd xmm2, xmm1
+    3c1b244  subsd xmm2, xmm9
+    3c1b249  cvttsd2si rax, xmm2
+    3c1b24e  and rax, r9
+    3c1b251  or rax, rdx
+    3c1b254  ucomisd xmm1, xmm10
+    3c1b259  cmovb rax, rdi
+    3c1b25d  ucomisd xmm1, xmm11
+    3c1b262  cmova rax, rbp
+    3c1b266  lea rdx, [r15 + 0x20]
+    3c1b26a  ucomisd xmm7, xmm0
+    3c1b26e  jb 0x3c1b1d0
+    3c1b274  mov r12, rcx
+    3c1b277  sub r12, rax
+    3c1b27a  jb 0x3c1b1d0
+    3c1b280  add r15, 0x20
+    3c1b284  mov rdi, r14
+    3c1b287  mov rdx, qword ptr [rsp + 8]
+    3c1b28c  mov rcx, rax
+    3c1b28f  mov r13, r14
+    3c1b292  mov r14, r8
+    3c1b295  movapd xmmword ptr [rsp + 0x30], xmm3
+    3c1b29b  call 0x3c1a250
+    3c1b2a0  lea rsi, [rsp + 0x90]
+    3c1b2a8  movsd xmm12, qword ptr [rip - 0x37c2221]   ; [459090] = 1.8446744073709552e+19
+    3c1b2b1  movsd xmm11, qword ptr [rip - 0x37c2562]   ; [458d58] = 1.844674407370955e+19
+    3c1b2ba  xorpd xmm10, xmm10
+    3c1b2bf  xor edi, edi
+    3c1b2c1  movsd xmm9, qword ptr [rip - 0x37c1f6a]   ; [459360] = 9.223372036854776e+18
+    3c1b2ca  movsd xmm8, qword ptr [rip - 0x37c22c3]   ; [459010] = inf
+    3c1b2d3  movsd xmm7, qword ptr [rip - 0x37c2223]   ; [4590b8] = 1.01
+    3c1b2db  movsd xmm6, qword ptr [rip - 0x37c1dd3]   ; [459510] = 100000.0
+    3c1b2e3  movapd xmm5, xmmword ptr [rip - 0x37cb17b]   ; [450170] = 4503599627370496.0
+    3c1b2eb  movsd xmm4, qword ptr [rip - 0x37ca0e3]   ; [451210] = 1.9342817955203666e+25
+    3c1b2f3  movapd xmm3, xmmword ptr [rsp + 0x30]
+    3c1b2f9  mov r8, r14
+    3c1b2fc  mov r14, r13
+    3c1b2ff  mov rcx, r12
+    3c1b302  mov rdx, r15
+    3c1b305  jmp 0x3c1b1d0
+    3c1b30a  mov rdi, r14
+    3c1b30d  mov rsi, r8
+    3c1b310  mov rdx, qword ptr [rsp + 8]
+    3c1b315  call 0x3c1a250
+  flat_map   probe 1268 B, 1026 differing bytes outside relocations, 282/293 insns, 8 GOT calls, 335 diff lines
+  let_else   probe 1322 B, 999 differing bytes outside relocations, 295/293 insns, 7 GOT calls, 300 diff lines
+  packet_baseline probe 1264 B, 1023 differing bytes outside relocations, 289/293 insns, 8 GOT calls, 344 diff lines
+  then       probe 1324 B, 1075 differing bytes outside relocations, 288/293 insns, 7 GOT calls, 247 diff lines
+  then_some  probe 1336 B, 1085 differing bytes outside relocations, 289/293 insns, 7 GOT calls, 218 diff lines
+  while_let  probe 1324 B, 1075 differing bytes outside relocations, 288/293 insns, 7 GOT calls, 247 diff lines

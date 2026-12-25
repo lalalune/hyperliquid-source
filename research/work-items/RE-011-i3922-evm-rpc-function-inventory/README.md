@@ -34,17 +34,24 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 169 | 192,319 | 169 (13 raw-equal) |
-| B own-location | 15 | 82,642 | 0 |
+| A registered | 180 | 223,509 | 178 (13 raw-equal) |
+| B own-location | 7 | 53,978 | 0 |
 | B closure-body | 2 | 15,472 | 0 |
-| C private callee | 12 | 12,223 | 0 |
+| C private callee | 1 | 1,174 | 0 |
 | C typed callee | 2 | 3,681 | 0 |
-| **Counted** | **200** | **306,337** | **169** |
-| library, only evm-rpc callers | 11 | 40,611 | not counted |
+| **Counted** | **192** | **297,814** | **178** |
+| library, only evm-rpc callers | 5 | 30,720 | not counted |
 | open | 1 | 640 | not counted |
 
-`total_function_windows` for evm-rpc is 200. 169 are compared (192,319 B): 13 raw-equal and 156 equal
-outside relocation fields. 31 functions (114,018 B) are not compared. The sixth rerun (main `f0f08db722`) adds 0x2a35640
+`total_function_windows` for evm-rpc is 192. 178 are compared (219,126 B): 13 raw-equal and 165 equal
+outside relocation fields; 2 more are registered but not yet in the catalogue (0x29e8830 log-scan drop, 0x2e38640
+router lookup). 14 counted functions (78,688 B, incl. those 2) are not compared. The seventh rerun (main `ad09483ebf`) follows main's
+registrations of 24 Dec: 10 B/C rows and one new row became registered evm-rpc windows (0x16eeaa0, 0x2502450, 0x29e8830,
+0x2a225c0, 0x2a238e0, 0x2a26d40, 0x2b215d0, 0x2b29f80, 0x2d062f0, 0x2d06f90, 0x2e38640); 9 C rows (0x1700bd0, 0x17023b0, 0x173ea10, 0x1d782c0,
+0x234ae90, 0x29f5f00, 0x2a00be0, 0x2a04660, 0x2a18f20) and 3 library rows (0x17094b0, 0x173f540, 0x22d7a70) were registered
+with a dependency tag and leave the count; library rows 0x1707010, 0x173edc0 and 0x1f91a70 are no longer reached only
+from evm-rpc. Review note: 0x2a04660 (5,208 B) is tagged vendored-crates by RE-011-node115-call-tx-env (nonce fill from
+CacheDB, then alloy-evm 0.37.1 TryIntoTxEnv); kept as registered. The sixth rerun (main `f0f08db722`) adds 0x2a35640
 (1,950 B, profiled read of the system transaction sender, registered as an evm-rpc window by
 [RE-011 lookup placements](../RE-011-node115-i3922-lookup-placements/README.md); its inlined panic Locations name the assets source,
 the owner column records that). The same packet replaced the bodies of 0x2a0bf50 (894 B) and 0x2a0acc0 (1,639 B) with
@@ -88,8 +95,9 @@ under the same rule as the other private callees. Total 183 -> 190 (+23,910 B).
 
 [verify.py](verify.py) checks the table against the binary only (not the registry): every row is a complete
 FDE, every B row fits its Location rule, every C row has no Location and only counted callers, and the totals
-equal summary.json. It also checks every B closure-body chain. Negative controls: removing one B seed breaks the caller rule
-of some C row, moving one C start by 4 bytes is rejected, and a wrong shim or origin breaks the closure
+equal summary.json. It also checks every B closure-body chain. Negative controls: removing the B row named as the caller of a C private-callee row (since the seventh rerun
+the only such row is 0x2a05ac0, caller 0x2a07040; the first own-location row no longer has a C callee) breaks the caller rule
+of that C row, moving one C start by 4 bytes is rejected, and a wrong shim or origin breaks the closure
 chain. All four controls fire, and there are no failures.
 [checks.py](checks.py):
 

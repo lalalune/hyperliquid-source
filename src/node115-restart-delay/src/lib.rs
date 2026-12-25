@@ -2,6 +2,7 @@
 pub mod budget;
 pub mod child;
 pub mod completion;
+pub mod detach;
 pub mod output;
 pub mod readiness;
 use std::time::Duration;

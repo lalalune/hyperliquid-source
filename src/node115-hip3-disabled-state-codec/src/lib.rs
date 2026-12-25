@@ -654,6 +654,7 @@ pub enum UnitNumber {
     Invalid,
     LeadingZero,
     LongInteger(u64),
+    OutOfRange,
     Exponent { significand: u64, scale: i32 },
 }
 
@@ -709,15 +710,73 @@ pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> Unit
             return Signed((value as i64).wrapping_neg());
         }
     }
+    scale_number(value, scale, negative)
+}
+
+/// Like read_unit_number, also finishing exponent syntax. A long integer
+/// still stops at the first digit that did not fit in the significand.
+pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
+    let parsed = read_unit_number(input, cursor, negative);
+    let UnitNumber::Exponent { significand, scale } = parsed else {
+        return parsed;
+    };
+    let bytes = input.as_bytes();
+    *cursor += 1;
+    let decreasing = bytes.get(*cursor) == Some(&b'-');
+    if matches!(bytes.get(*cursor), Some(b'+' | b'-')) {
+        *cursor += 1;
+    }
+    let Some(&first) = bytes.get(*cursor) else {
+        return UnitNumber::Eof;
+    };
+    *cursor += 1;
+    if !first.is_ascii_digit() {
+        return UnitNumber::Invalid;
+    }
+    let mut exponent = i32::from(first - b'0');
+    while let Some(&digit @ b'0'..=b'9') = bytes.get(*cursor) {
+        *cursor += 1;
+        let Some(next) = exponent
+            .checked_mul(10)
+            .and_then(|v| v.checked_add(i32::from(digit - b'0')))
+        else {
+            if !decreasing && significand != 0 {
+                return UnitNumber::OutOfRange;
+            }
+            while bytes.get(*cursor).is_some_and(u8::is_ascii_digit) {
+                *cursor += 1;
+            }
+            return scale_number(0, 0, negative);
+        };
+        exponent = next;
+    }
+    let power = if decreasing { -exponent } else { exponent };
+    scale_number(significand, scale.saturating_add(power), negative)
+}
+
+fn scale_number(value: u64, mut scale: i32, negative: bool) -> UnitNumber {
     let mut result = value as f64;
-    while scale < -308 && result != 0.0 {
-        result /= 1e308;
-        scale += 308;
+    if value != 0 {
+        if scale > 308 {
+            return UnitNumber::OutOfRange;
+        }
+        while scale < -308 && result != 0.0 {
+            result /= 1e308;
+            scale += 308;
+        }
+        if result != 0.0 {
+            let factor = POWERS[scale.unsigned_abs() as usize];
+            if scale < 0 {
+                result /= factor;
+            } else {
+                result *= factor;
+                if result.is_infinite() {
+                    return UnitNumber::OutOfRange;
+                }
+            }
+        }
     }
-    if result != 0.0 {
-        result /= POWERS[scale.unsigned_abs() as usize];
-    }
-    Float(if negative { -result } else { result }.to_bits())
+    UnitNumber::Float(if negative { -result } else { result }.to_bits())
 }
 
 // Independently rounded decimal literals. Repeated multiplication can

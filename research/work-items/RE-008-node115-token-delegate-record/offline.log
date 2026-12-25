@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-008-node115-token-delegate-record/verify.py --write
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+target FDE 0x55f4020 0x55f439d 893 B, sha256 a7a512ef6c4df7ccd273b7e364c5eee7205dfe6dc770d886481af2f7ae5d635c
+direct E8 callers: 0x532f900 0x5513c74 0x561044f
+build rustc +1.95.0 --edition=2024 --crate-type=lib --crate-name=token_low -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Cllvm-args=-disable-branch-fold --emit=obj delegate.rs, twice
+token_delegate_event 893 B, target 893 B, raw-equal 867 relocation fields 8 non-relocation diffs 0
+  reloc +0x047 type  4 _ZN58_$LT$token_low..Error$u20$as$u20$core..ops..drop..Drop$ -> 0x5630000
+  reloc +0x141 type  9 ledger                                                       -> 0x64e7e70 (GOT slot, R_X86_64_RELATIVE -> 0x3c34fd0)
+  reloc +0x1da type  9 record                                                       -> 0x64ebc48 (GOT slot, R_X86_64_RELATIVE -> 0x51fc5d0)
+  reloc +0x273 type  9 registration                                                 -> 0x64e7e78 (GOT slot, R_X86_64_RELATIVE -> 0x3c3a0b0)
+  reloc +0x29f type  9 exempt                                                       -> 0x64e7e80 (GOT slot, R_X86_64_RELATIVE -> 0x46f40b0)
+  reloc +0x2aa type  4 _ZN9token_low6lookup17h34db9032718b3c5aE                     -> 0x51d19b0
+  reloc +0x339 type  2 .LCPI2_0                                                     -> 0x459058 (8 literal bytes equal: 000000007e187e41 = 31557600.0)
+  reloc +0x33f type  9 deadline                                                     -> 0x64e7e88 (GOT slot, R_X86_64_RELATIVE -> 0x3d66200)
+  control (branch folding left on (no -disable-branch-fold)): 891 B, non-relocation diffs 182
+  control (flag written as a plain comparison): 891 B, non-relocation diffs 746
+PASS 1 window, 893 B
+$ python3 -B research/work-items/RE-008-node115-token-delegate-record/verify.py --check
+PASS committed body token_delegate_event 0x55f4020 893 B, raw-equal 867 non-relocation diffs 0, 8 destinations bound

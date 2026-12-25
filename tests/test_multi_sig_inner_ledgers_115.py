@@ -1,5 +1,6 @@
 """Check the #115 anchors of RE-010-i11358-multi-sig-inner-ledgers."""
 import hashlib
+import importlib.util
 import subprocess
 import sys
 import unittest
@@ -20,7 +21,15 @@ class MultiSigInnerLedgersTest(unittest.TestCase):
             self.skipTest("the artifact is an LFS pointer")
         run = subprocess.run([sys.executable, "-B", PACKET / "check.py"], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("anchors 43 match; 43 flips each caught once", run.stdout)
+        self.assertIn("anchors 105 match; 105 flips each caught once; callers of 10 functions are as listed", run.stdout)
+
+    @unittest.skipUnless(importlib.util.find_spec("capstone"), "capstone unavailable")
+    def test_arms(self):
+        if (ROOT / "artifacts/node/115/hl-node").stat().st_size < 1_000_000:
+            self.skipTest("the artifact is an LFS pointer")
+        run = subprocess.run([sys.executable, "-B", PACKET / "arms.py", "--check"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("arms.tsv reproduced; 2 controls each change arm 34 only", run.stdout)
 
 
 if __name__ == "__main__":

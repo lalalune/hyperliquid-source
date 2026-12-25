@@ -31,6 +31,12 @@ MASK64 = 0xFFFFFFFFFFFFFFFF
 EMPTY_BUCKET = 0x7FFFFFFF
 MULTI_FLAG = 0x80000000
 SOURCE_FILE = "table/plain/plain_table_index.cc"
+TWO63 = 1 << 63
+TWO64 = 1 << 64
+
+
+class LengthError(Exception):
+    """Raised where 0x606b6f0 throws std::length_error."""
 
 
 
@@ -315,7 +321,7 @@ class Histogram:
                         self.percentile(99.99)))
         lines.append("-" * 54 + "\n")
         if self.count:
-            per_unit = 100.0 / self.count
+            per_unit = 100.0 / float(self.count)
             running = 0
             for index, bucket_count in enumerate(self.buckets):
                 if bucket_count == 0:
@@ -327,11 +333,26 @@ class Histogram:
                 else:
                     lower, bracket = self.boundaries[index - 1], "("
                 upper = self.boundaries[index]
-                pct = bucket_count * per_unit
-                cum_pct = running * per_unit
+                pct = float(bucket_count) * per_unit
+                cum_pct = float(running) * per_unit
                 lines.append("%c %7d, %7d ] %8d %7.3f%% %7.3f%% "
                              % (bracket, lower, upper, bucket_count, pct, cum_pct))
-                lines.append("#" * int(pct / 5.0 + 0.5) + "\n")
+                # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42: convert
+                # pct / 5.0 + 0.5 to unsigned size_t via cvttsd2si (with
+                # 2**63 subsd/cvttsd2si/btc fixup; values >= 2**64 produce
+                # cvttsd2si indefinite 0x8000000000000000 whose btc $0x3f
+                # yields 0) before _M_replace_aux's max_size guard.
+                bar_f = pct / 5.0 + 0.5
+                if bar_f >= float(TWO64):
+                    bar = 0
+                elif bar_f >= float(TWO63):
+                    bar = (int(bar_f - float(TWO63)) ^ TWO63) & MASK64
+                else:
+                    bar = int(bar_f) & MASK64
+                out_len = sum(len(part) for part in lines)
+                if 0x3FFFFFFFFFFFFFFF - out_len < bar:
+                    raise LengthError("basic_string::_M_replace_aux")
+                lines.append("#" * bar + "\n")
         return "".join(lines)
 
 

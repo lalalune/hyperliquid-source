@@ -414,8 +414,9 @@ pub(super) fn parse_storage_params(raw: Option<&[u8]>) -> Result<StorageAtParams
 
 /// Parse `(number, full)` for `eth_getBlockByNumber`.
 ///
-/// Mirrors `#115` / `evm-rpc`: `number` is decoded via `parse_number_text`; omitted `full`
-/// defaults to `false`; any non-bool `full` (`"true"`, `1`, `null`) is `-32602`.
+/// Mirrors `#115` / `evm-rpc`: `number` is decoded via `parse_number_text`; a positional
+/// omitted `full` defaults to `false`, but the named visitor (`0x1f8bba0`) requires both
+/// fields; any non-bool `full` (`"true"`, `1`, `null`) is `-32602`.
 pub(super) fn parse_block_by_number(raw: Option<&[u8]>) -> Result<(NumberSelector, bool), RpcError> {
     enum Parsed {
         Missing,
@@ -469,7 +470,8 @@ pub(super) fn parse_block_by_number(raw: Option<&[u8]>) -> Result<(NumberSelecto
                         }
                     }
                     let number = number.ok_or_else(|| de::Error::missing_field("number"))?;
-                    Ok(Parsed::Present(number, full.unwrap_or(false)))
+                    let full = full.ok_or_else(|| de::Error::missing_field("full"))?;
+                    Ok(Parsed::Present(number, full))
                 }
             }
             deserializer.deserialize_any(V)
@@ -485,7 +487,9 @@ pub(super) fn parse_block_by_number(raw: Option<&[u8]>) -> Result<(NumberSelecto
     }
 }
 
-/// Parse `(hash, full)` for `eth_getBlockByHash`.
+/// Parse `(hash, full)` for `eth_getBlockByHash`. Like `parse_block_by_number`, a
+/// positional omitted `full` defaults to `false`, but the named visitor (`0x1f4cb80`)
+/// requires both fields.
 pub(super) fn parse_block_by_hash(raw: Option<&[u8]>) -> Result<([u8; 32], bool), RpcError> {
     enum Parsed {
         Missing,
@@ -539,7 +543,8 @@ pub(super) fn parse_block_by_hash(raw: Option<&[u8]>) -> Result<([u8; 32], bool)
                         }
                     }
                     let hash = hash.ok_or_else(|| de::Error::missing_field("hash"))?;
-                    Ok(Parsed::Present(hash, full.unwrap_or(false)))
+                    let full = full.ok_or_else(|| de::Error::missing_field("full"))?;
+                    Ok(Parsed::Present(hash, full))
                 }
             }
             deserializer.deserialize_any(V)
@@ -1129,4 +1134,31 @@ fn single_hash_accepts_byte_array_like_evm_rpc() {
     bad[0] = "256".to_string();
     let positional = format!("[[{}]]", bad.join(","));
     assert!(parse_single_hash(Some(positional.as_bytes())).is_err());
+}
+
+#[test]
+fn named_block_params_require_full_like_evm_rpc() {
+    // #115 named visitors 0x1f8bba0 / 0x1f4cb80 require both fields, as
+    // evm-rpc's block_named_params test pins for eth_getBlockByNumber.
+    assert!(parse_block_by_number(Some(br#"{"number":"0x1"}"#)).is_err());
+    let hash = format!("0x{}", "00".repeat(32));
+    assert!(parse_block_by_hash(Some(format!(r#"{{"hash":"{hash}"}}"#).as_bytes())).is_err());
+    // Named with both fields and positional with omitted `full` still work.
+    assert_eq!(
+        parse_block_by_number(Some(br#"{"number":"0x1","full":true}"#)).map(|(_, full)| full),
+        Ok(true)
+    );
+    assert_eq!(
+        parse_block_by_hash(Some(format!(r#"{{"hash":"{hash}","full":false}}"#).as_bytes()))
+            .map(|(_, full)| full),
+        Ok(false)
+    );
+    assert_eq!(
+        parse_block_by_number(Some(br#"["0x1"]"#)).map(|(_, full)| full),
+        Ok(false)
+    );
+    assert_eq!(
+        parse_block_by_hash(Some(format!(r#"["{hash}"]"#).as_bytes())).map(|(_, full)| full),
+        Ok(false)
+    );
 }
