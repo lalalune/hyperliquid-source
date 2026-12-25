@@ -832,16 +832,43 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value & ~(1 << bit))
+            if row.a[0] == "m" and row.b[0] == "r":
+                # Memory destination with a register index: the index
+                # is a signed bit offset from the base address, not
+                # masked to the operand width (register destinations
+                # and the immediate form do mask).
+                raw = self.get(row.b, width)
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+                self.memory.write(addr, 1, byte & ~(1 << bit))
+            else:
+                bit = self.get(row.b, width) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value & ~(1 << bit))
         elif op == "bt":
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
             # register (0f a3).
-            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
+            if row.a[0] == "m" and row.b[0] == "r":
+                # Memory destination with a register index: the index
+                # is a signed bit offset from the base address, not
+                # masked to the operand width (register destinations
+                # and the immediate form do mask).
+                raw = self.get(row.b, width)
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+            else:
+                bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
