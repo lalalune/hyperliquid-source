@@ -27,6 +27,7 @@ import importlib.util
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from byte_windows_io import _load_registry_file, _shard_paths, _unique_object
@@ -51,13 +52,30 @@ def _evidence(value, what):
     # while the rewrite below reads different stored data. Plain shapes only.
     if type(value) is not dict:
         _fail("%s evidence_sha256 must map paths to digests" % what)
+    seen = {}
     for path, digest in value.items():
         parts = path.split("/") if type(path) is str else []
+        # Canonical segments only, as census_evidence._canonical_path
+        # enforces for this registry: a segment Windows strips
+        # trailing dots/spaces from, or an ADS/drive colon, spells
+        # the same file as the unstripped path while pinning a
+        # second digest for it.
         if (not parts or path.startswith("/") or "\\" in path
-                or any(part in ("", ".", "..") for part in parts)
-                or any(ord(char) < 32 for char in path)):
+                or ":" in path
+                or any(part in ("", ".", "..") or part != part.strip()
+                       or part != part.rstrip(".") for part in parts)
+                or any(ord(char) < 32 or ord(char) == 127
+                       for char in path)):
             _fail("%s evidence path is not repository-relative: %r"
                   % (what, path))
+        # Case-folded and NFC/NFD spellings are one file on a
+        # case-/normalization-insensitive host (census_evidence
+        # _path_key): two pins naming it would pin two digests.
+        folded = unicodedata.normalize("NFC", path.casefold())
+        if folded in seen:
+            _fail("%s evidence path %r duplicates %r under "
+                  "case/NFC folding" % (what, path, seen[folded]))
+        seen[folded] = path
         if type(digest) is not str or not DIGEST.match(digest):
             _fail("%s evidence digest for %s is not a SHA-256" % (what, path))
     return value
@@ -148,6 +166,11 @@ def register(packet):
     except (ValueError, OSError) as error:
         _fail(str(error))
     _evidence(registry.get("evidence_sha256", {}), "byte registry index")
+    # The merge below updates by exact spelling, so a delta pin
+    # respelled (case/NFC) against a registry pin would keep both
+    # digests for one file; validate the merged map too.
+    _evidence({**registry.get("evidence_sha256", {}), **delta_evidence},
+              "merged evidence pins")
     _data_rows(registry, "byte registry index", prefix)
     kept = [w for w in _rows(inline, "byte registry index")
             if not replaced(w)]
