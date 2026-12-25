@@ -89,6 +89,9 @@ refuses, and 1 path-2 row with a fee (#115 `0x1a2` with no receiver account; hl-
 176 rows are in states with fields hl-node does not store and are counted. hl-node does not keep
 the record values of item 3.
 
+The counts above are from before [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md). hl-node has since stored freeze sets, outcome tokens and the switch,
+and 441 rows are compared.
+
 Mutation controls on hl-node (offline.log): dropping `hold += amount`, skipping the receiver
 for an amount of 0, clearing `entry_ntl` on a debit, and crediting twice for 500 units each fail.
 

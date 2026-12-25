@@ -305,7 +305,7 @@ class OutSlot:
     def install(self, new):
         old = self.ptr
         self.ptr = new
-        if old is not None:
+        if not _is_null_ptr(old):
             old.destroy_via_d1()
             self.disposed.append(old)
         return new
@@ -502,7 +502,7 @@ class FactoryEntry:
         """D2: install the base vtable, call manager(op 3) when
         non-null (a no-op here), delete the PatternEntry via
         its D0 (vtable slot 1)."""
-        if self.manager is not None:
+        if not _is_null_ptr(self.manager):
             StdFunction(self.functor, self.manager, self.invoker,
                         self.creator["typeinfo"]).destroy()
         self.pattern_entry = None

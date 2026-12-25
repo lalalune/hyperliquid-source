@@ -246,6 +246,14 @@ class RegistryMap:
             return existing
         node = MapNode(key, weak)
         self.nodes[key] = node
+        # The RB header's left/right point at the minimum/maximum
+        # node once the tree is non-empty (they are the header
+        # itself only when empty); insert never moved them, so
+        # begin()/rbegin() anchors stayed on the header forever.
+        if self.leftmost is self or key < self.leftmost.key:
+            self.leftmost = node
+        if self.rightmost is self or key > self.rightmost.key:
+            self.rightmost = node
         if _is_null_qword(self.root):
             self.root = node
             self.count = 1
@@ -275,6 +283,8 @@ class RegistryMap:
         if not _is_null_qword(self.root):
             self.root.destroy(events)
         self.root = None
+        self.leftmost = self
+        self.rightmost = self
         self.count = 0
         self.nodes = {}
 

@@ -619,3 +619,21 @@ def test_slot7_nul_and_type_a_map_sync():
 
 
 test_slot7_nul_and_type_a_map_sync()
+
+
+def test_caller_build_zero_qword_source_as_null():
+    import stats_snapshot_insert_115 as _m
+    for _np in (0, 1 << 64):
+        _owner = {}
+        _slot = {"node": None}
+        _st, _nd = _m.caller_build(_owner, _np, 0, 10, _slot)
+        assert _st.code == 0 and _nd.node_type == "A"
+    try:
+        _m.caller_build({}, False, 0, 10, {"node": None})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool source accepted")
+
+
+test_caller_build_zero_qword_source_as_null()

@@ -43,6 +43,7 @@ of a flag-cleared object frees the buffer again. Null object raises
 NullObjectError: a model-only guard, not a binary claim (the binary
 dereferences the pointer with no check).
 """
+import numbers
 
 
 class NullObjectError(ValueError):
@@ -66,12 +67,24 @@ def _qword(value, name="pair field"):
     return value & ((1 << 64) - 1)
 
 
+def _call_operand(value, name):
+    # Virtual-phase functions and arguments are 64-bit loads
+    # (0x5d5059d..0x5d505aa, 0x5d505c0..0x5d505c8): an exact integer
+    # reads at qword width and other numeric spellings are not
+    # qwords. Non-numeric ids stay opaque.
+    if type(value) is int:
+        return value & ((1 << 64) - 1)
+    if isinstance(value, numbers.Number):
+        raise ValueError("%s must be an exact integer or opaque id" % name)
+    return value
+
+
 def _args_pair(value, name):
     # Model-only input shape, checked when the native routine reads it:
     # an exact 2-tuple, so a bytes/list/dict spelling cannot alias it.
     if type(value) is not tuple or len(value) != 2:
         raise ValueError("%s must be an exact 2-tuple" % name)
-    return value
+    return _call_operand(value[0], name), _call_operand(value[1], name)
 
 
 _OBJECT_KEYS = {"flag", "pairs", "capacity_bytes", "buffer_present",
@@ -112,6 +125,16 @@ def _validate_virtual_tracker(tracker):
         raise ValueError("tracker call logs must be lists")
 
 
+def _freed_bytes(obj):
+    """The delete size at 0x5d5048b..0x5d50497, or None without a buffer."""
+    buffer_present = _field(obj, "buffer_present")
+    if type(buffer_present) is not bool:
+        raise ValueError("buffer_present must be a bool")
+    if not buffer_present:
+        return None
+    return _qword(_field(obj, "capacity_bytes"), "capacity_bytes")
+
+
 def clear_container(obj, tracker):
     if obj is None:
         raise NullObjectError("null object")
@@ -122,13 +145,9 @@ def clear_container(obj, tracker):
         flag &= 0xFF
     elif type(flag) is not bool:
         raise ValueError("flag must be a bool or exact integer byte")
-    # The capacity qword is read only when the buffer is present,
-    # but validate it before any disposal either way it is read.
-    buffer_present = _field(obj, "buffer_present")
-    if type(buffer_present) is not bool:
-        raise ValueError("buffer_present must be a bool")
-    freed = _qword(_field(obj, "capacity_bytes"), "capacity_bytes") \
-        if buffer_present else None
+    # Model-only preflight: refuse a malformed buffer or capacity
+    # before any disposal. The delete size itself is read at the end.
+    _freed_bytes(obj)
     if flag:
         # Validate every pair qword before clearing/disposing, so
         # a refused spelling leaves the container untouched. The
@@ -153,7 +172,8 @@ def clear_container(obj, tracker):
         for first, second in kept:
             tracker["disposed"].append((first, second))
         obj["pairs"] = []  # array end reset to begin
-        head = _field(obj, "head")  # 0x5d5059d loads RAX once for both the test and call.
+        # 0x5d5059d loads RAX once for both the test and call.
+        head = _call_operand(_field(obj, "head"), "head")
         if not _is_null_pointer(head):
             # Do not preflight or snapshot virtual state. Its shapes are
             # checked at the same ordered reads as the values themselves.
@@ -171,12 +191,16 @@ def clear_container(obj, tracker):
                         type(key) is not str for key in node):
                     raise ValueError("chain node must be an exact dict with 'func'/'args'")
                 a, b = _args_pair(node["args"], "chain node args")
-                tracker["chain_calls"].append((node["func"], a, b))
+                func = _call_operand(node["func"], "chain node func")
+                tracker["chain_calls"].append((func, a, b))
                 tracker["chain_deleted"].append(32)  # 0x20 per node
         # +0x00 and +0x18 are zeroed on both paths; on the null-head
         # path the chain nodes are abandoned, never called or deleted,
         # so no chain_calls/chain_deleted entries are recorded for them.
         obj["head"] = None
         obj["chain"] = []
-    # Freed size is the qword difference +0x38 minus +0x28.
-    return {"freed_bytes": freed, "tail": True}
+    # Freed size is the qword difference +0x38 minus +0x28. The callees
+    # run first: +0x28 is reloaded after the disposers (0x5d5058f) and
+    # after the head/chain calls (0x5d505e0), and +0x38 is loaded only
+    # at 0x5d50490, so a size taken at entry would be stale.
+    return {"freed_bytes": _freed_bytes(obj), "tail": True}

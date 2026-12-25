@@ -62,9 +62,34 @@ impl<'a> BalanceEntry<'a> {
     #[inline(never)]
     fn or_default(self) -> &'a mut TokenBalance {
         let e = black_box(self);
-        match e.map {
-            SmallMap::Small(r) => &mut r.front_mut().unwrap().1,
-            SmallMap::Large(t) => t.entry(e.key).or_default(),
+        let (map, key) = (e.map, e.key);
+        // L1Map entry semantics: a tree below 32 rows demotes to the ring,
+        // and a ring miss at 64 rows promotes to the tree.
+        if matches!(&*map, SmallMap::Large(t) if t.len() < 32) {
+            if let SmallMap::Large(t) =
+                std::mem::replace(map, SmallMap::Small(VecDeque::new()))
+            {
+                *map = SmallMap::Small(t.into_iter().collect());
+            }
+        }
+        if matches!(&*map, SmallMap::Small(r)
+            if r.len() >= 64 && r.binary_search_by_key(&key, |row| row.0).is_err())
+        {
+            if let SmallMap::Small(r) =
+                std::mem::replace(map, SmallMap::Large(BTreeMap::new()))
+            {
+                *map = SmallMap::Large(r.into_iter().collect());
+            }
+        }
+        match map {
+            SmallMap::Small(r) => match r.binary_search_by_key(&key, |row| row.0) {
+                Ok(idx) => &mut r[idx].1,
+                Err(idx) => {
+                    r.insert(idx, (key, TokenBalance::default()));
+                    &mut r[idx].1
+                }
+            },
+            SmallMap::Large(t) => t.entry(key).or_default(),
         }
     }
 }

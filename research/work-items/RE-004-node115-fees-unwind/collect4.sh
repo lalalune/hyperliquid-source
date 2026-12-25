@@ -69,3 +69,7 @@ echo "reward-writer by hand rc=$?"; feed reward-writer $O/rw/obj
 (cd src/node115-fees/segments && CARGO_TARGET_DIR=$O/segpie RUSTFLAGS="-C save-temps -Crelocation-model=pie" \
     cargo +1.95.0 build --release --locked --offline -j3) > $O/segpie.log 2>&1
 echo "b-segments pie rc=$?"; feed b-segments-pie $O/segpie/release
+CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --offline \
+    --manifest-path $W/RE-004-node115-fees-distribution-exact/harness/Cargo.toml --target-dir $O/exact/distribution \
+    > $O/exact/distribution.log 2>&1
+echo "distribution rc=$?"; feed distribution-exact $O/exact/distribution/release

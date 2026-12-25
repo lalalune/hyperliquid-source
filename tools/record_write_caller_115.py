@@ -51,7 +51,27 @@ FALLBACK_VALUE_TOO_LARGE = "value is too large"
 STRING_APPEND_OVERFLOW = "basic_string::append"
 
 U32_MAX = 0xFFFFFFFF
+U64_MAX = 0xFFFFFFFFFFFFFFFF
 ABORTED_MEMORY_LIMIT = 0x70A  # code byte 0x0a (kAborted), subcode byte 0x07
+
+
+def _nonnull(value):
+    """A pointer field against null (test reg,reg / cmpq $0x0): None
+    and an integer whose low 64 bits are zero are null."""
+    if isinstance(value, int):
+        return value & U64_MAX != 0
+    return value is not None
+
+
+def _code(status):
+    """The code byte at Status+0: the caller loads and compares it
+    with movzbl / cmpb, so the subcode byte at +1 is not part of it."""
+    return status.code & 0xFF
+
+
+def _bump_tag(owner):
+    """addq $0x1,0x8(owner)."""
+    owner["count8"] = (owner.get("count8", 0) + 1) & U64_MAX
 
 
 class Status:
@@ -77,7 +97,10 @@ def empty_status():
 def status_move(dst, src):
     """Status move-assign 0x5fb71b0: copy the 6 header bytes and
     the message pointer, zero the source, delete[] the
-    destination's old message (modelled as dropping it)."""
+    destination's old message (modelled as dropping it). A self-move
+    returns untouched (cmp %rsi,%rdi / je at 0x5fb71b0)."""
+    if dst is src:
+        return dst
     dst.code, dst.code2, dst.msg = src.code, src.code2, src.msg
     src.code, src.code2, src.msg = 0, 0, None
     return dst
@@ -293,56 +316,54 @@ def fallback(out, obj, arg3, arg4, arg5, hash64):
     """Closed-path delegate 0x5fbed30 with its finalizer
     0x5fbebc0. arg4/arg5 are {"data": bytes, "len8": int};
     obj is {"key": bytearray, "key_size": int, "flags": int,
-    "klen28": int, "hashes": list, "hash_slack": int} where
-    key_size is the key string's size (the counter the
-    0x5fbb000 getter reads at *(key+8)) and hashes is the
-    vector at obj+0x30. The key string is a pointer to a
-    std::string, so the setter bumps its size by 1 before the
-    leading-byte append: the byte at the old size index is
-    whatever the buffer held (a stale byte)."""
+    "klen28": int, "hashes": list or None}. The std::string at
+    obj+0x40 is the key buffer (data pointer +0x40) and key_size
+    (+0x48); hashes is the vector behind the pointer at obj+0x30.
+    The counter of the 0x5fbb000 getter and 0x5fbbc30 setter is
+    not that size: both go through the data pointer to the dword
+    at key[8:12], which the append increments."""
     if arg4["len8"] > U32_MAX:
         out.code, out.code2, out.msg = 4, 0, FALLBACK_KEY_TOO_LARGE
         return out
     if arg5["len8"] > U32_MAX:
         out.code, out.code2, out.msg = 4, 0, FALLBACK_VALUE_TOO_LARGE
         return out
-    before = obj["key_size"]
+    arg3 &= U32_MAX  # mov %edx,%r14d at 0x5fbedf2
     flags_before = obj["flags"]
-    obj["key_size"] = before + 1
-    key = obj["key"]
+    count_before = _key_count(obj["key"])
+    size_before = obj["key_size"]
+    _set_key_count(obj["key"], count_before + 1)
+    # push_back at 0x5fbee3d / 0x5fbf038 writes at the string's size.
     if arg3 != 0:
-        _key_set(key, obj["key_size"], 5)
-        obj["key_size"] += 1
-        key[obj["key_size"]:obj["key_size"]] = varint_encode(arg3)
-        obj["key_size"] += len(varint_encode(arg3))
+        _key_append(obj, b"\x05" + varint_encode(arg3))
     else:
-        _key_set(key, obj["key_size"], 1)
-        obj["key_size"] += 1
-    key[obj["key_size"]:obj["key_size"]] = varint_encode(arg4["len8"] & U32_MAX)
-    obj["key_size"] += len(varint_encode(arg4["len8"] & U32_MAX))
-    key[obj["key_size"]:obj["key_size"]] = arg4["data"]
-    obj["key_size"] += len(arg4["data"])
-    key[obj["key_size"]:obj["key_size"]] = varint_encode(arg5["len8"] & U32_MAX)
-    obj["key_size"] += len(varint_encode(arg5["len8"] & U32_MAX))
-    key[obj["key_size"]:obj["key_size"]] = arg5["data"]
-    obj["key_size"] += len(arg5["data"])
+        _key_append(obj, b"\x01")
+    _key_append(obj, varint_encode(arg4["len8"] & U32_MAX))
+    _key_append(obj, arg4["data"])
+    _key_append(obj, varint_encode(arg5["len8"] & U32_MAX))
+    _key_append(obj, arg5["data"])
     obj["flags"] |= 2
-    # Four-way hash fold over (arg4 bytes, arg5 bytes, the
-    # 1-byte 0x01, arg3 as u32) with the pinned seeds.
-    folded = hash64(arg4["data"], len(arg4["data"]), FALLBACK_HASH_SEEDS[0])
-    folded ^= hash64(arg5["data"], len(arg5["data"]), FALLBACK_HASH_SEEDS[1])
-    folded ^= hash64(b"\x01", 1, FALLBACK_HASH_SEEDS[2])
-    folded ^= hash64(arg3.to_bytes(4, "little"), 4, FALLBACK_HASH_SEEDS[3])
-    obj["hashes"].append(folded)
+    if obj["hashes"] is not None:  # test %r15,%r15 at 0x5fbef47
+        # Four-way hash fold over (arg4 bytes, arg5 bytes, the
+        # 1-byte 0x01, arg3 as u32) with the pinned seeds.
+        folded = hash64(arg4["data"], len(arg4["data"]), FALLBACK_HASH_SEEDS[0])
+        folded ^= hash64(arg5["data"], len(arg5["data"]), FALLBACK_HASH_SEEDS[1])
+        folded ^= hash64(b"\x01", 1, FALLBACK_HASH_SEEDS[2])
+        folded ^= hash64(arg3.to_bytes(4, "little"), 4, FALLBACK_HASH_SEEDS[3])
+        obj["hashes"].append(folded)
     # Finalizer 0x5fbebc0: a zero +0x28 maximum disables the
     # check; a built key longer than the maximum rolls the
     # append back and reports Aborted(MemoryLimit).
     if obj["klen28"] != 0 and obj["key_size"] > obj["klen28"]:
-        obj["key_size"] = before
-        if len(obj["hashes"]) > before:
-            obj["hashes"] = obj["hashes"][:before]
-        else:
-            obj["hash_slack"] = before - len(obj["hashes"])
+        obj["key_size"] = size_before
+        _set_key_count(obj["key"], count_before)
+        if obj["hashes"] is not None:
+            # movslq 0x10(%rbx),%rcx at 0x5fbec29: the vector is
+            # resized to the saved counter, zero-filled when shorter.
+            if count_before >> 31:
+                raise ValueError("saved counter is negative as a size")
+            kept = obj["hashes"][:count_before]
+            obj["hashes"] = kept + [0] * (count_before - len(kept))
         obj["flags"] = flags_before
         out.code, out.code2, out.msg = ABORTED_MEMORY_LIMIT, 0, None
         return out
@@ -350,13 +371,24 @@ def fallback(out, obj, arg3, arg4, arg5, hash64):
     return out
 
 
-def _key_set(key, pos, byte):
-    """Write one byte into the key buffer at pos, extending the
-    buffer with zeroes when the position is past its end (the
-    buffer retains stale bytes past the string's size)."""
-    while len(key) <= pos:
-        key.append(0)
-    key[pos] = byte
+def _key_count(key):
+    """Getter 0x5fbb000: mov 0x40(%rdi),%rax; mov 0x8(%rax),%eax."""
+    return int.from_bytes(key[8:12].ljust(4, b"\0"), "little")
+
+
+def _set_key_count(key, count):
+    """Setter 0x5fbbc30: mov %esi,0x8(%rax), a dword store."""
+    key.extend(bytes(max(0, 12 - len(key))))
+    key[8:12] = (count & U32_MAX).to_bytes(4, "little")
+
+
+def _key_append(obj, data):
+    """std::string append: overwrite the buffer from the string's
+    size, extending it as needed, and advance the size."""
+    key, size = obj["key"], obj["key_size"]
+    key.extend(bytes(max(0, size - len(key))))
+    key[size:size + len(data)] = data
+    obj["key_size"] = size + len(data)
 
 
 def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
@@ -374,7 +406,9 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
     key, value, value_end, typ, hi); validate(out, handle,
     record, trailer_hi, value, value_end); insert(out,
     handle, tag, direct, key, value, arg7, flag, node_value,
-    hashmap_slot) -> Status."""
+    hashmap_slot) -> Status. insert and resolve take the caller's
+    key slice (%r13, saved at 0x5f0f3e8), not the built lookup key."""
+    direct &= 0xFF  # cmp %al,-0x158(%rbp) / movzbl at 0x5f0f59a
     key_bytes = slots["key_build"](key, tag)
     prod1 = handle["product1"]
     if prod1["vtable_slot98"] == CANONICAL_PRODUCT1:
@@ -382,7 +416,7 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
     else:
         found_obj = slots["product1_slot98"]()
     if not slots["product1_slot10"](found_obj, key_bytes):
-        return slots["insert"](out, handle, tag, direct, key_bytes,
+        return slots["insert"](out, handle, tag, direct, key,
                                value, arg7, 0, 0, 0)
     record = slots["product1_slot18"](found_obj)
     prefix = varint_decode(record)
@@ -402,16 +436,16 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
     else:
         ok = slots["product2_slot98"](prod2, key_bytes)
     if not ok:
-        return slots["insert"](out, handle, tag, direct, key_bytes,
+        return slots["insert"](out, handle, tag, direct, key,
                                value, arg7, 0, 0, 0)
     trailer = int.from_bytes(payload[length - 8:length], "little")
     if trailer & 0xFF != direct:
-        return slots["insert"](out, handle, tag, direct, key_bytes,
+        return slots["insert"](out, handle, tag, direct, key,
                                value, arg7, 0, 0, 0)
     stored_len = slots["value_length"](record, consumed + length)
     new_len = len(value["data"])
     if new_len > stored_len:
-        return slots["insert"](out, handle, tag, direct, key_bytes,
+        return slots["insert"](out, handle, tag, direct, key,
                                value, arg7, 0, 0, 0)
     # In-place update: re-encode the new value length at the
     # value position, then memcpy the new value over the old
@@ -423,11 +457,11 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
     bucket = slots["bucket"](handle, key_bytes)
     slots["wrlock"](bucket)
     handle["record"] = new_record
-    if handle.get("slot50") is not None:
+    if _nonnull(handle.get("slot50")):
         slots["notify"](handle["slot50"], 1, 0x27)
     value_end = pos + len(varint_encode(new_len)) + new_len
     if arg7 is None:
-        slots["resolve"](handle, None, key_bytes, value, value_end,
+        slots["resolve"](handle, None, key, value, value_end,
                          trailer & 0xFF, trailer >> 8)
         out.code, out.code2, out.msg = 0, 0, None
     else:
@@ -435,7 +469,7 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
         hash_combine(fold, tag.to_bytes(8, "little"), 8,
                      (trailer >> 8).to_bytes(8, "little"), 8,
                      slots["hash64"], seed=SIBLING_FOLD_SEED)
-        slots["resolve"](handle, fold[0], key_bytes, value, value_end,
+        slots["resolve"](handle, fold[0], key, value, value_end,
                          trailer & 0xFF, trailer >> 8)
         # 0x5f0f684/0x5f0f6e6 overwrite the record buffer in place before
         # 0x5f0f818 validates %r15 up to value_end; pass new_record.
@@ -451,16 +485,16 @@ def post_hook(owner, slots):
     check_fn(obj) -> bool (0x5f13440); size_fn(obj, total) ->
     int (0x5f13430); slot78(obj) -> int; flush(obj, arg)
     (0x5f44db0)."""
-    if owner.get("f18"):
+    if _nonnull(owner.get("f18")):
         state = slots["slot30"]()
         if state.get("field_c68") == 1:
             # lock cmpxchg 1 -> 2: only the thread that wins
             # the swap runs the once-flush.
             state["field_c68"] = 2
             slots["flush_once"](owner["f18"])
-    if owner.get("f20"):
+    if _nonnull(owner.get("f20")):
         p = slots["slot30"]()
-        limit = p.get("field_5f8", 0)
+        limit = p.get("field_5f8", 0) & U64_MAX
         if limit == 0:
             return
         if not slots["check_fn"](p.get("field_8f0")):
@@ -469,7 +503,10 @@ def post_hook(owner, slots):
         total = (slots["slot78"](state.get("f_a50"))
                  + slots["slot78"](state.get("f_a58"))
                  + state.get("f_a00", 0))
-        total += slots["size_fn"](p.get("field_8f0"), total)
+        # 0x5fb6b54..0x5fb6b5f add in 64-bit registers; 0x5fb6b62
+        # compares the wrapped sum unsigned.
+        total &= U64_MAX
+        total = (total + slots["size_fn"](p.get("field_8f0"), total)) & U64_MAX
         if total < limit:
             return
         if p.get("field_8f1", 0) == 0:
@@ -487,24 +524,29 @@ def _produce(owner, arg3, arg4, arg5, arg7, slots, handle):
     is null), call virtual slot 0xe8, then dispatch on the
     handle's +0x40 function pointer. Returns the err Status
     that the shared tail then processes. When the produce
-    object or the +0x30 field is missing, the default outcome
-    is Status code 3."""
-    if owner.get("f40") is None or owner.get("f30"):
-        return Status(3, 0, None)
+    object is null or the +0x30 field is set, the outcome is
+    Status code 3; slot 0x28 has already run by then."""
     snapshot = {"vtable": SNAPSHOT_VTABLE, "tag": owner.get("count8", 0),
                 "flag": 1, "typeinfo": SNAPSHOT_TYPEINFO,
                 "typeinfo_ptr": SNAPSHOT_TYPEINFO_PTR,
                 "slots": SNAPSHOT_VTABLE_SLOTS}
     request = produce_request_init()
     request["snapshot"] = snapshot
-    request["str_a"] = b""  # the -0xe0 string (first byte 0)
+    # The two stack strings are out-parameters: slot 0xe8 fills
+    # key_slot and the +0x40 function fills str_a, so both are
+    # mutable here and read back after those calls.
+    str_a = request["str_a"] = bytearray()  # the -0xf0 string
     request["str_b"] = b""  # the -0x100 string (first byte 0)
-    key_slot = b""  # the -0x110 string (points at -0x100)
+    key_slot = bytearray()  # the -0x110 string (points at -0x100)
+    # 0x5fc64fb calls slot 0x28 before 0x5fc6508 loads owner+0x40
+    # and 0x5fc6525 tests owner+0x30.
     p = slots["slot28"](owner["opts10"])
-    if p is None:
+    if not _nonnull(owner.get("f40")) or owner.get("f30"):
+        return Status(3, 0, None)
+    if not _nonnull(p):
         p = slots["slot3e8"](owner["f40"])
     produce = slots["slot_e8"](owner["f40"], request, p, arg4, key_slot)
-    if produce.code > 1:
+    if _code(produce) > 1:
         result = Status(produce.code, produce.code2, None)
         if produce.msg is not None:
             slot = [None]
@@ -515,24 +557,28 @@ def _produce(owner, arg3, arg4, arg5, arg7, slots, handle):
     # function pointer is called. Code 0 passes the key-slot
     # string and its size; code 1 passes nulls.
     fn = slots["slot40_fn"]
-    if produce.code == 0:
-        string_arg, int_arg = key_slot, 0
+    if _code(produce) == 0:
+        # 0x5fc6b53/0x5fc6b5a load the size and data after the call.
+        string_arg, int_arg = key_slot, len(key_slot) & U32_MAX
     else:
         string_arg, int_arg = None, None
-    ret = fn(string_arg, int_arg, arg5, request["str_a"])
-    if ret == 0:
+    ret = fn(string_arg, int_arg, arg5, str_a) & U32_MAX
+    if ret not in (1, 2):
+        # cmp $0x1 / cmp $0x2 at 0x5fc6baf / 0x5fc6bb8; every other
+        # value goes to 0x5fc6bc1 without an insert.
         return Status(0, 0, None)
     # Return 1 or 2: re-insert the record with the value struct
     # built from the string/int pair the return selects (1:
-    # the key-slot string; 2: the request's str_a). The
-    # hash-combine's first cell is *arg7 when arg7 is given;
+    # the key-slot string; 2: str_a, loaded after the call at
+    # 0x5fc6d9f/0x5fc6da6). The hash-combine's first cell is
+    # *arg7 when arg7 is given;
     # with a null arg7 the combine is skipped and the insert's
     # stack arguments are all zero. The insert's type argument
     # is 1 in both cases.
     if ret == 1:
-        pair = (key_slot, 0)
+        pair = (bytes(key_slot), len(key_slot) & U32_MAX)
     else:
-        pair = (request["str_a"], 0)
+        pair = (bytes(str_a), len(str_a))
     if arg7 is not None:
         combined = [arg7[0]]
         hash_combine(combined, arg5["data"], arg5["len8"],
@@ -544,7 +590,7 @@ def _produce(owner, arg3, arg4, arg5, arg7, slots, handle):
     insert_status = Status()
     slots["record_insert"](insert_status, handle, owner.get("count8", 0),
                            1, arg4, value_struct, insert_arg7, 0, 0, 0)
-    if insert_status.code == 0 and handle.get("slot50") is not None:
+    if _code(insert_status) == 0 and _nonnull(handle.get("slot50")):
         slots["notify"](handle["slot50"], 1, 0x25)
     return insert_status
 
@@ -556,7 +602,7 @@ def record_write_caller(out, owner, arg3, arg4, arg5, direct, arg7, slots):
     "f18"/"f20": post-hook objects, "f28": flag, "f30": limit,
     "f38": register value, "f48": map present, "f49": map
     initialised, "f60": one-element list or None, "f101":
-    hashmap skipped, "f102": hashmap initialised, "map70":
+    hashmap used, "f102": hashmap initialised, "map70":
     RbMap, "hashmap110": HashMap, "f40": produce object}.
     arg4/arg5: {"data": bytes, "len8": int} slices. slots:
     the validate/fallback/hash64/slot20/sibling_write/
@@ -564,40 +610,40 @@ def record_write_caller(out, owner, arg3, arg4, arg5, direct, arg7, slots):
     slot28/slot3e8/slot_e8/slot40_fn callables, plus an
     optional on_complete callback (the -0x88 slot, never
     written in the function: its construction site is not
-    pinned, so it defaults to unset)."""
+    pinned, so it defaults to unset). -0x88 is +0x48 of the
+    produce request, so only the produce path tests and calls
+    it (0x5fc65c0..0x5fc65db), before the shared tail."""
     result = _record_write_caller_inner(owner, arg3, arg4, arg5,
                                         direct, arg7, slots)
-    status_move(out, result)
-    if slots.get("on_complete") is not None:
-        slots["on_complete"](3)
-    return out
+    return status_move(out, result)
 
 
 def _record_write_caller_inner(owner, arg3, arg4, arg5, direct, arg7, slots):
+    direct &= 0xFF  # cmpb / movzbl of the -0x1d0 spill
     # Closed path: delegate and return.
-    if owner.get("b1") and owner.get("a0") is not None:
+    if owner.get("b1") and _nonnull(owner.get("a0")):
         st = Status()
         fallback(st, owner["a0"], arg3, arg4, arg5, slots["hash64"])
         return st
     # Validation.
     err = Status()
     if not validate(owner, err, slots):
-        if err.code != 0:
+        if _code(err) != 0:
             return err
-        if owner.get("a0") is not None:
+        if _nonnull(owner.get("a0")):
             fb = Status()
             fallback(fb, owner["a0"], arg3, arg4, arg5, slots["hash64"])
-            if fb.code != 0:
+            if _code(fb) != 0:
                 return fb
             if slots["check"](owner, arg3, arg4) == owner.get("b0", 0):
-                owner["count8"] = owner.get("count8", 0) + 1
+                _bump_tag(owner)
             return err
         if owner.get("b0", 0) == 0:
-            owner["count8"] = owner.get("count8", 0) + 1
+            _bump_tag(owner)
         return err
     handle = slots["slot20"]()
     if handle.get("flag31"):
-        if handle.get("slot40") is None or direct != 1:
+        if not _nonnull(handle.get("slot40")) or direct != 1:
             st = Status()
             slots["sibling_write"](st, handle, owner.get("count8", 0),
                                    direct, arg4, arg5, arg7)
@@ -605,12 +651,15 @@ def _record_write_caller_inner(owner, arg3, arg4, arg5, direct, arg7, slots):
         st = Status()
         slots["record_write"](st, handle, owner.get("count8", 0),
                               direct, arg4, arg5, arg7)
-        if st.code == 1:
+        if _code(st) == 1:
             st = _produce(owner, arg3, arg4, arg5, arg7, slots, handle)
+            if slots.get("on_complete") is not None:
+                slots["on_complete"](3)
         return _common_tail_status(owner, arg3, arg4, arg5, slots, st)
     # Fresh handle: hashmap find-or-insert, then the std::map
     # insert, then the record insert.
-    if owner.get("f101"):
+    if not owner.get("f101"):
+        # cmpb $0x0,0x101 / je 0x5fc6820: a clear byte means no hashmap.
         hashmap_slot = None
     else:
         if not owner.get("f102"):
@@ -622,29 +671,34 @@ def _record_write_caller_inner(owner, arg3, arg4, arg5, direct, arg7, slots):
         if not owner.get("f49"):
             owner["map70"] = RbMap()
             owner["f49"] = True
+        # The insert gets the node's +0x28 value address (add $0x28,%rbx
+        # at 0x5fc6741), modelled as the node itself. The flag is +0x49
+        # for a node found (0x5fc618a), +0x48 for a new one (0x5fc673c).
+        found = handle["id"] in owner["map70"].entries
         node = map_insert(owner["map70"], handle["id"])
-        node_value = node["value"]
+        flag = owner["f49"] if found else owner["f48"]
     else:
-        node_value = 0x28
+        # 0x5fc6960 xor %ebx,%ebx skips that add: null, with flag 0.
+        node = None
+        flag = 0
     st = Status()
     slots["record_insert"](st, handle, owner.get("count8", 0), direct,
-                           arg4, arg5, arg7, owner.get("f49", 0),
-                           node_value, hashmap_slot)
+                           arg4, arg5, arg7, flag, node, hashmap_slot)
     return _common_tail_status(owner, arg3, arg4, arg5, slots, st)
 
 
 def _common_tail_status(owner, arg3, arg4, arg5, slots, st):
     """The shared tail as a Status (the move into the caller's
     out happens in record_write_caller)."""
-    if st.code == 0x0D:
+    if _code(st) == 0x0D:
         if owner.get("b0", 0) != 0:
-            owner["count8"] = owner.get("count8", 0) + 1
+            _bump_tag(owner)
         return st
-    if st.code == 0:
+    if _code(st) == 0:
         if owner.get("b0", 0) == 0:
-            owner["count8"] = owner.get("count8", 0) + 1
+            _bump_tag(owner)
         post_hook(owner, slots)
-        if owner.get("a0") is not None:
+        if _nonnull(owner.get("a0")):
             fb = Status()
             fallback(fb, owner["a0"], arg3, arg4, arg5, slots["hash64"])
             return fb

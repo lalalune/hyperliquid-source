@@ -31,3 +31,19 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_action_wire_i3912_direc
 **Ownership correction (#3906):** the windows compiled from `L1Map<K, V>`'s own serde code are now registered under
 `foundation`, because `L1Map` is a `base` type. Counts above that call them action-wire predate this. The byte
 comparisons did not change.
+
+## Rebuild status (2026-12-25)
+
+`harness/Cargo.lock` lacked `bytes` 1.11.1, which the source crate has used since `8d79c9230d`, so `--locked` refused to
+build. The entry is added; it is the copy under `src/node115-l1-block-number-precompile/vendor`. No other version changed.
+
+| Source of `node115-alt-trading-action-deserialize` | Recorded bodies rebuilt, all bytes equal |
+| --- | ---: |
+| commit `64667fec4e` (this packet), with the lockfile of that commit | 82 / 82 |
+| main on 2026-12-25, with the corrected lockfile | 81 / 82 |
+
+The one that is not rebuilt from current source is `0x485a190` (177 B), the drop of
+`Result<Vec<(PerpCoin, MarginTableId)>, rmp_serde Error>`. `8d79c9230d` changed `SetMarginTableIds` from a list of pairs to
+a map, so the crate no longer has that type. The committed body still equals the node outside its relocations. Which
+type in the node it belongs to is open. Until that is settled, `rebuild.py --build` stops with `bodies.bin drift vs fresh
+build` on current source.

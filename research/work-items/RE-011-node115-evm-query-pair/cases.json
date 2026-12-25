@@ -1,0 +1,38 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "Gated EVM balance queries for one and two items, copies 0x29a9e60 and 0x29aa110",
+  "issues": [
+   "#3918",
+   "#3929"
+  ],
+  "notes": "**What the functions do.** `fn(out, context, mode: u8, owner: [u8; 20], items: [[u8; 20]; N]) -> Option<[[u64; 4]; N]>` with N = 1 (0x29a9e60) and N = 2\n(0x29aa110). Both have one caller, 0x2c70160. They are the second copies of 0x5480650 and 0x5480200 (RE-011-node115-evm-queries-and-readers, where the\nsource comes from) and follow the same steps: the owner must be a fixed address for modes 2 and 3 (modes 0 and 1 compare it with itself), 0x29a1290 reads the\ntarget address, that one must be a second fixed address for modes 2 and 3, then 0x29620e0 projects each item with four references (target, context, owner,\nmode), and the results are collected through `Option<Vec<_>>` into an array. Every failure gives `None`.\n\nObserved: constants, mode tests, order of the captures, call targets, sizes. Inferred: all names and the meaning of the projection as a balance read\n(from the packet above).\n\n**What differs from 0x5480650 and 0x5480200.** The items are passed on in place (`rdx` = item + 0, + 0x14) instead of through a copy, and the result of the\none-item projection is written straight into the array: here LLVM knew that the callee only reads its argument. The stand-ins `target` and `balance` are therefore\nreal functions with bodies, not external declarations. The one-item function is the generic itself, the two-item function is a wrapper that inlined it;\nwith a wrapper for one item too, a store of `None` is duplicated (687 instead of 680 bytes).\n\nNot covered: the collector 0x23759e0 (516 bytes), which the two-item query calls. The harness compiles the 479-byte body of its twin 0x5b883e0 instead.\n"
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_22node115_evm_query_pair5query6target(\\.llvm\\.\\d+)?$": "0x29a1290",
+  "^_RNvNtCs[0-9A-Za-z]+_22node115_evm_query_pair5query7balance(\\.llvm\\.\\d+)?$": "0x29620e0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecAyj4_EINtB2_12SpecFromIterBU_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtNtB1u_5array4iter8IntoIterINtNtB1u_6option6OptionBU_EKj1_EIB2L_NtNtB1u_7convert10InfallibleEEE9from_iterCs[0-9A-Za-z]+_22node115_evm_query_pair(\\.llvm\\.\\d+)?$": "0x2373070",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecAyj4_EINtB2_12SpecFromIterBU_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtNtB1u_5array4iter8IntoIterINtNtB1u_6option6OptionBU_EKj2_EIB2L_NtNtB1u_7convert10InfallibleEEE9from_iterCs[0-9A-Za-z]+_22node115_evm_query_pair(\\.llvm\\.\\d+)?$": "0x23759e0"
+ },
+ "cases": [
+  {
+   "address": "0x29a9e60",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_22node115_evm_query_pair5query5gatedKj1_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "node115_evm_query_pair::query::gated::<1> [probe names]"
+  },
+  {
+   "address": "0x29aa110",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_22node115_evm_query_pair5query9gated_two(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "node115_evm_query_pair::query::gated_two [probe names]"
+  }
+ ]
+}

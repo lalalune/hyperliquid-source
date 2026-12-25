@@ -20,24 +20,24 @@ commands that only a packet's README gives.
 
 | Section | Records | Windows | Bytes | Filled link-field bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 1,730 | 1,329 | 110,484 | 17,372 |
-| `.gcc_except_table` | 883 | 846 | 67,143 | 0 |
-| `.eh_frame_hdr` | 1,730 | 1,385 | 13,840 | 13,840 (all computed) |
+| `.eh_frame` | 1,792 | 1,443 | 110,824 | 17,820 |
+| `.gcc_except_table` | 871 | 865 | 40,467 | 0 |
+| `.eh_frame_hdr` | 1,792 | 1,461 | 14,336 | 14,336 (all computed) |
 
-191,467 bytes in all. They come from 172 builds ([builds.tsv](builds.tsv)); the largest:
+165,627 bytes in all. They come from 218 builds ([builds.tsv](builds.tsv)); the largest:
 
 | Build | FDEs registered here |
 | --- | ---: |
-| `RE-002-node115-serde-family-b@second+content-16` | 456 |
 | `RE-002-node115-elf-root-constructors@cgu4-thin` | 393 |
-| `RE-002-node115-serde-family-b@rmp+content-16` | 69 |
-| `RE-010-alt-action-serializers@units-7-inline-maps` | 59 |
-| `RE-010-alt-action-serializers@units-12` | 54 |
-| `RE-010-alt-action-serializers@units-2` | 54 |
-| `RE-008-fam-a-order-decoders@second` | 43 |
-| `RE-002-node115-serde-family-b@json+content-16` | 29 |
+| `research/work-items/RE-010-node115-action-signer-entry (README commands)` | 81 |
+| `research/work-items/RE-001-node115-foundation-content-text-entries (README commands)` | 67 |
+| `research/work-items/RE-001-node115-foundation-l1map-iter-cmp (README commands)` | 59 |
+| `research/work-items/RE-005-i3912-eip712-type-builders (README commands)` | 47 |
+| `research/work-items/RE-001-node115-foundation-l1map-iter-eq (README commands)` | 39 |
+| `research/work-items/RE-002-node115-alloc-ring-row-units (README commands)` | 36 |
+| `research/work-items/RE-009-node115-abci-group-identity (README commands)` | 34 |
 
-1,105 rebuilt functions are left out, because another packet had registered their bytes by the time of the import.
+3,405 rebuilt functions are left out, because another packet had registered their bytes by the time of the import.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts the filled bytes
 as equal non-relocation bytes, as for the other unwind shards.
@@ -65,7 +65,8 @@ filled fields, and a flipped call-frame byte, plus a type entry bound to the nex
 - The binding is the code, not its call targets.
 - CIEs, padding between tables and the 12-byte search-table header are not covered.
 - Windows of the bulk comparison are left to RE-002-node115-unwind-data-windows.
-- Some recipes of RE-002-i11364-build-variants and most README builds have not been run yet for records.
+- 323 more packets without a crate have build commands in their README that have not been run for records.
+- Every import leaves out functions whose records another shard has by then, so these totals shrink when others register first.
 
 ## Reproduce
 

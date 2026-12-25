@@ -2,7 +2,7 @@
 
 - Component: risk; dependencies: none. Issues: #3916.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `155b768b19`.
+- Base: `origin/main` `d74ecd147c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -15,7 +15,8 @@
 Builds: `main` is `harness/Cargo.toml`, units as in its profile.
 
 Replaces the unequal row of RE-007-i3916-outcome-split-plan, whose build differed from the node in one compare and jump (`cmp r13, 0x3e7; ja` against
-`cmp r13, 0x3e8; jae`). The types, the meaning of the fields and the idea of the `UnsafeCell` in the input come from that packet; the source here is written anew.
+`cmp r13, 0x3e8; jae`). The types, the meaning of the fields, `exercise` and most of
+`split_plan` are adapted from that packet; new are the lookup function `outcome`, which is consumed with `?`, and the row type.
 
 What closes the gap: the outcome is looked up by a function of its own that returns `Result<&Outcome, u8>` and is consumed with `?`. With `get(..).map(..).ok_or(4)?`
 in the body, the block of the missing outcome stands between the compare and the block of `Ok(None)`. LLVM inverts a branch whose target is the next block, so the order of

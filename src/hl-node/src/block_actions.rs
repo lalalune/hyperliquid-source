@@ -33,6 +33,7 @@ use exchange::action_dispatch::order_batch::Batch;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
+use action_dispatch::checks::FROZEN_TOKEN;
 use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::{referral_code, set_referrer};
 use action_dispatch::selection::DispatchError;
@@ -69,7 +70,7 @@ use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
 use crate::multi_sig_users::{self, MultiSigUsers};
 use crate::quote_tokens::QuoteTokenState;
-use crate::{perp_deploy, spot_deployment, spot_token_deployment};
+use crate::{perp_deploy, spot_deployment, spot_token_actions, spot_token_deployment};
 use action_dispatch::multisig_signers::MultiSigSigners;
 use crate::leverage;
 use crate::vault_address;
@@ -150,6 +151,7 @@ enum Step {
     PerpDeploy(perp_deploy::Request),
     SpotDeploy(spot_deployment::Request),
     SpotToken(spot_token_deployment::Request),
+    TokenAction(spot_token_actions::Request),
     SubAccountSpotSend(spot_send::SubAccountSend),
     BigBlocks(bool),
     DisplayName(String),
@@ -494,6 +496,7 @@ pub(crate) fn plan(
             ("spotDeploy", _) if ledgers.deployment.is_some() => {
                 spot_deployment::Request::decode(record.action).map(Step::SpotDeploy)
                     .or_else(|| spot_token_deployment::Request::decode(record.action).map(Step::SpotToken))
+                    .or_else(|| spot_token_actions::Request::decode(record.action).map(Step::TokenAction))
                     .ok_or_else(|| refuse("unsupported spotDeploy"))?
             }
             ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
@@ -1110,6 +1113,7 @@ impl Planned {
             | Step::PerpDeploy(_)
             | Step::SpotDeploy(_)
             | Step::SpotToken(_)
+            | Step::TokenAction(_)
             | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
@@ -1164,6 +1168,9 @@ impl Planned {
         Ok(match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
+            Step::Cancel(rows) if state.is_frozen(&signer, rows.iter().map(|(asset, _)| *asset)) => {
+                ActionResult::Rejected(FROZEN_TOKEN)
+            }
             Step::Cancel(rows) => {
                 if rows.iter().any(|&(asset, id)| state.has_unsupported_links(&signer, asset, id)) {
                     return Err("cancelling an order with these links is not implemented".into());
@@ -1314,7 +1321,7 @@ impl Planned {
                 withdraw3::run(state.venue, bridge, validators, state.usd_sends, fee, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
-            step @ (Step::PerpDeploy(_) | Step::SpotDeploy(_) | Step::SpotToken(_)) => {
+            step @ (Step::PerpDeploy(_) | Step::SpotDeploy(_) | Step::SpotToken(_) | Step::TokenAction(_)) => {
                 let effective_user = state.effective_user(&signer);
                 let deployment = state.deployment.as_mut().ok_or("unknown DEX deployment state")?;
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
@@ -1344,10 +1351,35 @@ impl Planned {
                         state.staking.native_token = native_token(state.staking.spot);
                         result
                     }
-                    Step::SpotDeploy(request) => deployment.apply_spot(
-                        request, signer, &block, state.staking.spot, state.quote_tokens.as_mut(),
-                        (state.books, state.has_twaps),
-                    )?,
+                    Step::SpotDeploy(request) => {
+                        let books = (&mut *state.books, state.has_twaps);
+                        let quotes = state.quote_tokens.as_mut();
+                        match deployment.apply_spot(request, signer, &block, state.staking.spot, quotes, books)? {
+                            Ok(pairs) if !pairs.is_empty() => {
+                                let spot = (&mut *state.staking.spot, deployment.spot_market.as_ref());
+                                let ex = &mut state.venue.ex;
+                                Ok(spot_token_actions::cancel_all(ex, state.books, spot, &pairs, state.time_ms)?)
+                            }
+                            other => other.map(drop),
+                        }
+                    }
+                    Step::TokenAction(request) => {
+                        let vaults = &*state.vaults;
+                        let accounts = spot_token_actions::Accounts {
+                            spot: state.staking.spot,
+                            quotes: state.quote_tokens.as_ref(),
+                            books: state.books,
+                            is_vault: &|user| vaults.get(user).is_some(),
+                            has_twaps: state.has_twaps,
+                        };
+                        match deployment.apply_token(request, signer, &block, accounts)? {
+                            Ok(Some(cancels)) => {
+                                let spot = (&mut *state.staking.spot, deployment.spot_market.as_ref());
+                                Ok(spot_token_actions::cancel(&mut state.venue.ex, state.books, spot, cancels, state.time_ms)?)
+                            }
+                            other => other.map(drop),
+                        }
+                    }
                     _ => unreachable!(),
                 };
                 result.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
@@ -1358,7 +1390,9 @@ impl Planned {
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
                 // Without a known quote_token_to_status a fee for a new account refuses the block.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
-                let paid = spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, quote, (signer, unpaid), &request)?;
+                let market = state.deployment.as_ref().and_then(|d| d.spot_market.as_ref());
+                let tokens = (*native_token, quote, market);
+                let paid = spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, tokens, (signer, unpaid), &request)?;
                 if paid == Ok(true) {
                     state.l1_validators.unpaid.remove(&signer);
                 }
@@ -1372,7 +1406,8 @@ impl Planned {
                 // As for `spotSend`: a sender with the unpaid mark pays the fee for a
                 // new account from a quote token, and paying it clears the sender's mark.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
-                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, quote), unpaid, signer, &request)?;
+                let market = state.deployment.as_ref().and_then(|d| d.spot_market.as_ref());
+                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, quote, market), unpaid, signer, &request)?;
                 if paid == Ok(true) {
                     let from = if request.is_deposit { signer } else { request.account };
                     state.l1_validators.unpaid.remove(&from);
@@ -1462,6 +1497,24 @@ impl State<'_> {
 
     fn is_restricted(&self, user: &Address) -> bool {
         self.restricted.contains(user) || self.restricted.contains(&self.effective_user(user))
+    }
+
+    /// `0x2c202b0`, for actions that name markets: a frozen account can do nothing
+    /// in a spot pair that has the token on either side.
+    fn is_frozen(&self, user: &Address, mut assets: impl Iterator<Item = u32>) -> bool {
+        let Some(market) = self.spot_market().filter(|market| !market.frozen.is_empty()) else {
+            return false;
+        };
+        let user = self.effective_user(user);
+        let frozen = |token| market.frozen.get(token).is_some_and(|users| users.contains(&user));
+        assets.any(|asset| {
+            let pair = asset.checked_sub(10_000).and_then(|index| market.pairs.pairs.get(index as usize));
+            pair.is_some_and(|pair| frozen(&pair.base) || frozen(&pair.quote))
+        })
+    }
+
+    fn spot_market(&self) -> Option<&spot_deployment::SpotMarketInputs> {
+        self.deployment.as_ref()?.spot_market.as_ref()
     }
 
     fn has_account(&self, user: &Address) -> Result<bool, String> {

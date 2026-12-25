@@ -410,6 +410,16 @@ def test_helper_shapes_exact():
     assert gate(obj, 13.0) is False
 
 
+
+
+def test_gate_masks_tag_to_low_byte():
+    # 0x61b1949: movzbl 0x0(%rbp),%edx reads only the low byte of tag.
+    for wide_tag, flag_bit in ((0x100 + 13, 0x10), (0x200 + 3, 0x02), (0x300 + 4, 0x01)):
+        obj = _obj(flags18=flag_bit, limit10=1)
+        assert gate(obj, wide_tag) is False
+        assert obj.counter30 == 0
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):

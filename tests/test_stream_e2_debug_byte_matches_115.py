@@ -95,6 +95,68 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
                     with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
                         check(registered, measured)
 
+    def test_reports_with_a_special_rule_are_never_repeats(self) -> None:
+        spec = importlib.util.spec_from_file_location("stream_e2_own_rules", VERIFY_PY)
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        body = "ab" * 32
+        own = [{"start_va": "0x100", "end_va": "0x110", "label": "local", "target_sha256": body}]
+        row = {"id": "node115-local", "target": "node115", "start": 0x100, "end": 0x110, "target_body_sha256": body}
+        again = {"start": "0x100", "bytes": 16}
+        placed = dict(again, object_sha256="cd" * 32, placed_sha256=body)
+        cases = [(name, again, True) for name in (*verifier.CITATIONS, "RE-001-node115-l1shared-high-rates",
+                                                  "RE-010-i3925-vaults-debug-tables")]
+        cases += [("RE-010-i3925-vaults-later", placed, True), ("RE-010-i3925-vaults-later", again, False),
+                  ("RE-009-later", placed, False)]
+        for packet, measured, refused in cases:
+            with self.subTest(packet=packet, measured=measured), tempfile.TemporaryDirectory() as tmp:
+                verifier.REPO = Path(tmp)
+                verifier.BYTE_WINDOWS_PATH = Path(tmp) / "research/byte-windows.json"
+                peer = Path(tmp) / "research/work-items" / packet / "records.json"
+                peer.parent.mkdir(parents=True)
+                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": [row]}))
+                peer.write_text(json.dumps([measured]))
+                if refused:
+                    with self.assertRaisesRegex(AssertionError, "overlap.*" + packet):
+                        verifier.check_disjointness(own, {})
+                else:
+                    verifier.check_disjointness(own, {})
+
+    def test_placed_vaults_records_restate_the_same_bodies(self) -> None:
+        spec = importlib.util.spec_from_file_location("stream_e2_placements", VERIFY_PY)
+        v = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(v)
+        db = v.load_registry(REPO)
+        owners = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        local = {int(w["start_va"], 16): w for w in json.loads(RECORDS_PATH.read_bytes())["windows"]}
+        built = v.compile_source(v.SRC_PATH, v.COMPILE_FLAGS)
+        cited = set(v.CITATIONS[v.VAULTS][1].values())
+        for packet, starts in (("RE-010-i3925-vaults-debug-tables", cited),
+                               ("RE-010-i3925-vaults-user-state-diagnostic", {0x44DBAB0})):
+            peer = PACKET.parent / packet / "records.json"
+            raw = peer.read_bytes()
+            doc = json.loads(raw)
+            sites = {r["start"]: i for i, r in enumerate(doc["records"]) if r["start"] in cited}
+            self.assertEqual(set(sites), starts)
+            for start, i in sites.items():
+                row, owner = local[start], owners[start]
+
+                def matches(position=i, evidence=raw, registration=owner, **fields):
+                    report = json.loads(evidence)
+                    report["records"][i].update(fields)
+                    evidence = json.dumps(report).encode() if fields else evidence
+                    return v.same_table_placement(row, built, peer, position, report, evidence, registration, db)
+
+                with self.subTest(packet=packet, start=hex(start)):
+                    self.assertTrue(v.has_own_rule(peer, doc["records"][i]))
+                    self.assertTrue(matches())
+                    self.assertFalse(matches(position=i + 1))
+                    self.assertFalse(matches(object_sha256="0" * 64))
+                    self.assertFalse(matches(placed_sha256="0" * 64))
+                    self.assertFalse(matches(end=doc["records"][i]["end"] - 1))
+                    self.assertFalse(matches(registration=dict(owner, source={})))
+                    self.assertFalse(matches(registration=dict(owner, target_body_sha256="0" * 64)))
+
     def test_high_rate_probe_is_the_same_compiler_body(self) -> None:
         spec = importlib.util.spec_from_file_location("stream_e2_rates", VERIFY_PY)
         v = importlib.util.module_from_spec(spec)

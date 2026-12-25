@@ -1,0 +1,10 @@
+[package]
+name = "wire"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[dependencies]
+alloy-consensus = { version = "=2.1.1", features = ["serde", "k256"] }
+alloy-rpc-types-eth = { version = "=2.1.1", features = ["serde"] }
+alloy-primitives = { version = "=1.6.1", features = ["serde", "rlp", "k256"] }

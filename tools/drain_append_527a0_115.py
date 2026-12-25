@@ -163,7 +163,8 @@ def map_growth_slots(map_size):
     map_size = _qword("map_size", map_size)
     if map_size == 0:
         return 3
-    new_slots = 2 * (map_size + 1)
+    # 0x5d52994 add $1,%rdi; 0x5d52998 lea (%rdi,%rdi,1),%rax wraps mod 2**64.
+    new_slots = (2 * (map_size + 1)) & MASK64
     if new_slots > MAX_SIZE:
         if (new_slots >> 61) == 0:
             raise BadAlloc("new map slots exceed the length limit")
