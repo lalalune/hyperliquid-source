@@ -1,0 +1,164 @@
+bodies
+  '{"jsonrpc":"2.0","id":7,"method":"nope"}'
+    {"jsonrpc":"2.0","id":7,"error":{"code":-32601,"message":"Method not found"}}
+  ''
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  ' '
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  'x'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '1'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '"text"'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  'null'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '7 7'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '{"jsonrpc":"2.0","id":1,"method":"nope"} trailing'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '{"jsonrpc":"2.0","id":1,"method":"nope"'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  ' {"jsonrpc":"2.0","id":1,"method":"nope"}\n'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":null,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":0,"method":"nope"}'
+    {"jsonrpc":"2.0","id":0,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":-1,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1.5,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1.0,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":01,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '{"jsonrpc":"2.0","id":18446744073709551615,"method":"nope"}'
+    {"jsonrpc":"2.0","id":18446744073709551615,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":18446744073709551616,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":true,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":[1],"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":{"a":1},"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":"","method":"nope"}'
+    {"jsonrpc":"2.0","id":"","error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":"\\u0041\\/\\u20ac\\"\\n\\u0001","method":"nope"}'
+    {"jsonrpc":"2.0","id":"A/€\"\n\u0001","error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":"€","method":"nope"}'
+    {"jsonrpc":"2.0","id":"€","error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","method":"nope","params":[]}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"id":1,"method":"nope"}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"1.0","id":1,"method":"nope"}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":2.0,"id":1,"method":"nope"}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":"a","method":7}'
+    {"jsonrpc":"2.0","id":"a","error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1,"method":null}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1,"id":2,"method":"nope"}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1,"method":"a","method":"nope"}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid request"}}
+  '{"jsonrpc":"2.0","id":1,"method":"nope","params":{"a":[1,2]},"extra":{"x":[1]}}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":1,"method":"nope","params":7}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":1,"method":"nope","params":null}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","id":1,"method":"nope","params":[1,]}'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '{"other":{"id":3},"jsonrpc":"2.0","id":1,"method":"nope"}'
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+  '{"jsonrpc":"2.0","\\u0069d":4,"method":"no\\u0070e"}'
+    {"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}
+  '[]'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '[ ]'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  ' []'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '['
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '[1,'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '[1,]'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '[7]'
+    [{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}]
+  '[[]]'
+    [{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}]
+  ' [7]'
+    {"jsonrpc":"2.0","id":7,"error":{"code":-32600,"message":"Invalid request"}}
+  '[[7],["a"]]'
+    [{"jsonrpc":"2.0","id":7,"error":{"code":-32600,"message":"Invalid request"}},{"jsonrpc":"2.0","id":"a","error":{"code":-32600,"message":"Invalid request"}}]
+  '["2.0",3,"m",null]'
+    [{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"... (321 bytes)
+  ' ["2.0",3,"m",null]'
+    {"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found"}}
+  ' ["2.0",3,"m"]'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  ' ["2.0",3,"m",null,5]'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}
+  '[["2.0",3,"m",null]]'
+    [{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found"}}]
+  '[1,{"jsonrpc":"2.0","id":5,"method":"nope"} , {}]'
+    [{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}},{"jsonrpc":"2.0","id":5,"error":{"code":-32601,"message":"Method not found"}},{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}]
+  '[{"jsonrpc":"2.0","id":1,"method":"nope"}] x'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  '[{"jsonrpc":"2.0","id":0,"method":"nope"... (20 calls)'
+    [{"jsonrpc":"2.0","id":0,"error":{"code":-32601,"message":"Method not found"}}... (1571 bytes)
+  '[{"jsonrpc":"2.0","id":0,"method":"nope"... (21 calls)'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32010,"message":"The batch request was too large","data":"Exceeded max limit of 20"}}
+  '[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]'
+    {"jsonrpc":"2.0","id":null,"error":{"code":-32010,"message":"The batch request was too large","data":"Exceeded max limit of 20"}}
+sizes of the replies in a batch, calls made, bytes of the reply
+  [1048574] 1 1048576 
+  [1048575] 1 135 {"jsonrpc":"2.0","id":null,"error":{"code":-32011,"message":"The batch response was too large","data":"Exceeded max limit of 1048576"}}
+  [524288, 524285] 2 1048576 
+  [524288, 524286, 5] 2 135 {"jsonrpc":"2.0","id":null,"error":{"code":-32011,"message":"The batch response was too large","data":"Exceeded max limit of 1048576"}}
+  [1048576, 5] 1 135 {"jsonrpc":"2.0","id":null,"error":{"code":-32011,"message":"The batch response was too large","data":"Exceeded max limit of 1048576"}}
+bytes of a string result, bytes of the reply
+  1048540 1048576 
+  1048541 119 {"jsonrpc":"2.0","id":7,"error":{"code":-32008,"message":"Response is too big","data":"Exceeded max limit of 1048576"}}
+a request body
+  limit: 2097152
+  fits: True
+  over: True
+  evm: [[413, 'Failed to buffer the request body: length limit exceeded'], [400, "Request body didn't contain valid UTF-8: invalid utf-8 sequence of 1 bytes from index 3"], [400, "Request body didn't contain valid UTF-8: incomplete utf-8 byte sequence from index 3"]]
+  info: [[413, 'Failed to buffer the request body'], [400, 'Failed to buffer the request body'], [422, 'Failed to deserialize the JSON body into the target type'], [400, 'Failed to parse the request body as JSON'], [415, 'Expected request with `Content-Type: application/json`']]
+functions with the type ID of a set body limit: 0x2a5f020 0x2a5f020
+the accept loop 0x2a1d950
+  0x2a1d977 call 0x2e6ba40
+  0x2a1d985 cmp rax, 4
+  0x2a1da6d call 0x0
+  0x2a1dc18 call 0x2a5ed30
+  0x2a1dc2d call 0x2e6ba40
+  0x2a1dc3b cmp rax, 4
+  0x2a1dc55 cmp rax, 3
+  0x2a1dc67 cmp rax, 2
+  0x2a1dcb1 call 0x2e33f40
+  0x2a1dcc6 call 0x0
+  0x2a1dcf7 lock inc qword ptr [r15]
+  0x2a1dd07 call 0x2cc9d90
+  0x2a1dd34 call 0x29efaa0
+  0x2a1dd3c call 0x63f0a50
+  0x2a1dd41 call 0x1680cab
+control 0x2e3d86d=0x16, a batch of 21: rejected
+control 0x2e3d20b=0x7b, another first byte of a batch: rejected
+control 0x2e3da6a=0x20, 2 MiB of replies: rejected
+control 0x2f1cf08=0x72, a batch of the limit: rejected
+control 0x2f1cf50=0xf6, the code of a long batch reply: rejected
+control 0x2a5f03f=0x10, a body of 1 MiB: rejected
+control 0x2f07458=0x90, the status of a long body: rejected
