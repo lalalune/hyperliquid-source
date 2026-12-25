@@ -2,11 +2,11 @@
  "schema_version": 1,
  "work_item": "RE-004-i3908-p02p-perp-price-candidate",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "88cd3b36239f0d6bdaded988e32809b136aa5155d250d4182f67c9b2c0ce05dc",
+ "bodies_sha256": "80fdae88b9f4e5620831d85198a79bd4739152775182024b2263aa64b1e45b8a",
  "windows": [
   {
    "id": "node115-fp-i3908-p02p-4525b70",
-   "label": "unmatched same-extent candidate: perp price projection: num/den quote checks, Decimal from f64, perp asset price decimals (6 - szDecimals) and mode-2 scale to nonzero u64 units; Err(Invalid) copy-out store order differs (0x4525b70)",
+   "label": "Perp price projection: num/den quote checks, Decimal from f64, perp asset price decimals (6 - szDecimals) and mode-2 scale to a nonzero price (0x4525b70)",
    "component": "assets",
    "target": "node115",
    "start": 72506224,
@@ -16,7 +16,7 @@
     "path": "research/work-items/RE-004-i3908-p02p-perp-price-candidate/bodies.bin",
     "encoding": "binary",
     "offset": 0,
-    "body_sha256": "88cd3b36239f0d6bdaded988e32809b136aa5155d250d4182f67c9b2c0ce05dc"
+    "body_sha256": "80fdae88b9f4e5620831d85198a79bd4739152775182024b2263aa64b1e45b8a"
    },
    "source_kind": "independent Rust rebuild",
    "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
@@ -37,49 +37,49 @@
     "kind": 2,
     "addend": -4,
     "width": 4,
-    "symbol": ".LCPI2_0"
+    "symbol": ".LCPI1_0"
    },
    {
     "offset": 28,
     "kind": 2,
     "addend": -4,
     "width": 4,
-    "symbol": ".LCPI2_1"
+    "symbol": ".LCPI1_1"
    },
    {
     "offset": 143,
     "kind": 2,
     "addend": -4,
     "width": 4,
-    "symbol": ".LCPI2_2"
+    "symbol": ".LCPI1_2"
    },
    {
     "offset": 155,
     "kind": 2,
     "addend": -4,
     "width": 4,
-    "symbol": ".LCPI2_3"
+    "symbol": ".LCPI1_3"
    },
    {
     "offset": 347,
     "kind": 4,
     "addend": -4,
     "width": 4,
-    "symbol": "_ZN12rust_decimal7decimal16base2_to_decimal17h02c20a19e8284e52E"
+    "symbol": "_ZN12rust_decimal7decimal16base2_to_decimal17h2ea5f7636a3f5a03E"
    },
    {
     "offset": 395,
     "kind": 2,
     "addend": 0,
     "width": 4,
-    "symbol": "anon.28c5c041bddaf5cf2d618eadba9a2a1d.30"
+    "symbol": "anon.9aba12a15071dd371791c6cda10a55b0.30"
    },
    {
     "offset": 406,
     "kind": 2,
     "addend": 8,
     "width": 4,
-    "symbol": "anon.28c5c041bddaf5cf2d618eadba9a2a1d.30"
+    "symbol": "anon.9aba12a15071dd371791c6cda10a55b0.30"
    },
    {
     "offset": 468,
@@ -93,21 +93,21 @@
     "kind": 9,
     "addend": -4,
     "width": 4,
-    "symbol": "_ZN5units5scale17hc3b820c8dc05b86fE"
+    "symbol": "_ZN5units5scale17h9c7025c4c43acaafE"
    },
    {
     "offset": 669,
     "kind": 4,
     "addend": -4,
     "width": 4,
-    "symbol": ".text._ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17h99d15a37a1f5fa4eE"
+    "symbol": "_ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17he9e21071718da5ecE"
    },
    {
     "offset": 796,
     "kind": 4,
     "addend": -4,
     "width": 4,
-    "symbol": ".text._ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17h99d15a37a1f5fa4eE"
+    "symbol": "_ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17he9e21071718da5ecE"
    },
    {
     "offset": 1031,
@@ -140,94 +140,9 @@
   ]
  ],
  "non_relocation_difference_offsets": [
-  [
-   905,
-   906,
-   907,
-   908,
-   909,
-   910,
-   911,
-   912,
-   913,
-   914,
-   915,
-   916,
-   917,
-   918,
-   919,
-   920,
-   921,
-   922,
-   923,
-   924,
-   925,
-   926,
-   927,
-   928,
-   929,
-   930,
-   931,
-   932,
-   935,
-   937,
-   944,
-   946,
-   953,
-   955,
-   959,
-   960,
-   961,
-   962,
-   963,
-   964,
-   965,
-   966,
-   967,
-   968,
-   969,
-   970,
-   971,
-   972,
-   973,
-   974,
-   975,
-   976,
-   977,
-   979,
-   980,
-   981,
-   982,
-   983,
-   984,
-   985,
-   986,
-   987,
-   988,
-   989,
-   990,
-   991,
-   992,
-   993,
-   994,
-   995,
-   996,
-   997,
-   998,
-   1001,
-   1002,
-   1003,
-   1004,
-   1005,
-   1006,
-   1007,
-   1008,
-   1009,
-   1010,
-   1012
-  ]
+  []
  ],
  "raw_equal_bytes": [
-  910
+  994
  ]
 }

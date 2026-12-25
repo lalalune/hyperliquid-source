@@ -331,7 +331,7 @@ def decode(read, va):
     if byte == 0x98:
         return finish("cdqe" if wide else "cwde")
     if byte == 0xA9:
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte == 0xA8:
         value = immediate(1)
@@ -374,6 +374,8 @@ def decode(read, va):
         return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)

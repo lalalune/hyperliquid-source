@@ -10,22 +10,49 @@
       "label": "HyperEVM revm-inspector Inspector::log hook (handler.rs:296:51, opcode guard + last log clone/drop) (0x5adf700)",
       "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
       "target_body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
-      "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
       "source": {
-        "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 232,
+        "offset": 135836,
         "length": 428,
-        "body_sha256": "8cedafe9fb181a8a24212f72f02281e8a36a578b33c8ee2a388930c1347babaa"
+        "body_sha256": "8136b46b6fdaa981cff920d6fa46b435a80424bdfec4c47c7cba034b3f2d6a35"
       },
       "relocations": {
-        "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          150,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-agy-evm-inspector-log-hook-5adf700",
+        "component": "evm",
+        "target": "node115",
+        "start": 95287040,
+        "end": 95287468,
+        "label": "HyperEVM revm-inspector Inspector::log hook (handler.rs:296:51, opcode guard + last log clone/drop) (0x5adf700)",
+        "source_kind": "first-party clean-room Rust 1.95.0 ThinLTO rebuild",
+        "target_body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
+        "evidence": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+        "boundary_basis": "Complete node #115 .eh_frame FDE, STT_FUNC, relocation-qualified byte equality, operand/location bindings, and 7 negative controls",
+        "source": {
+          "path": "research/work-items/RE-011-node115-agy-evm-b1/body.bin",
+          "encoding": "binary",
+          "offset": 232,
+          "length": 428,
+          "body_sha256": "8cedafe9fb181a8a24212f72f02281e8a36a578b33c8ee2a388930c1347babaa"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-agy-evm-b1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

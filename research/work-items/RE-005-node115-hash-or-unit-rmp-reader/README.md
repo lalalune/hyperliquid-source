@@ -21,7 +21,7 @@ Observed in the node code (both copies are the same instructions):
 
 - The variant identifier is read by `any_inner` (0x3140e50 and 0x4bdbcc0); identifier 1 takes the variant without data, the other one the variant with a payload.
 - The variant without data reads one marker byte: 0xc0 (nil) gives the value, end of input gives the I/O error "failed to fill whole buffer", every other marker a type mismatch.
-- The payload is a zeroed 32-byte buffer handed to a second `any_inner` (0x32e36c0 and 0x4981a70) as (0, pointer, 32). This is the argument of `impl_serde::serialize::deserialize_check_len` with `ExpectedLen::Between(0, ..)`, so the payload is a 32-byte hash of the `fixed-hash`/`primitive-types` family (H256).
+- The payload is a zeroed 32-byte buffer handed to a second `any_inner` (0x32e36c0 and 0x4981a70) as (0, pointer, 32). This is the argument of `impl_serde::serialize::deserialize_check_len` with `ExpectedLen::Exact(&mut [u8; 32])` (the leading 0 is the null-pointer niche that marks `Exact`; `Between(0, ..)` would be stored as pointer, 32, 0), so the payload is a 32-byte hash of the `fixed-hash`/`primitive-types` family (H256), not a uint.
 - The result has the error flag at +0, the variant at +1 and the hash at +2.
 - The callers of the caller are readers of unique sorted rows (0x31942c0, 0x49fe300).
 

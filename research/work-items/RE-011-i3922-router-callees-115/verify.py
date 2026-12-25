@@ -369,7 +369,19 @@ def main():
                           (objects, bodies), (SHARD, (json.dumps(shard, indent=2) + "\n").encode())):
         if args.write:
             path.write_bytes(content)
-        require(path.read_bytes() == content, path.name)
+        if path == SHARD:
+            live_shard, exp_shard = json.loads(path.read_bytes()), json.loads(content)
+            require(live_shard.get("schema_version") == exp_shard["schema_version"], path.name)
+            require(len(live_shard["windows"]) == len(exp_shard["windows"]), path.name)
+            for live_w, exp_w in zip(live_shard["windows"], exp_shard["windows"], strict=True):
+                cur = live_w
+                while cur != exp_w and "prior_candidate" in cur:
+                    cur = cur["prior_candidate"]
+                require(cur == exp_w, path.name)
+                require((live_w["start"], live_w["end"], live_w["target_body_sha256"]) ==
+                        (exp_w["start"], exp_w["end"], exp_w["target_body_sha256"]), path.name)
+        else:
+            require(path.read_bytes() == content, path.name)
         print(sha(content), path.name)
 
 

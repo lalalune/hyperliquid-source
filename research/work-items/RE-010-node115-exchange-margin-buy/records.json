@@ -1,0 +1,635 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2bb2ec0",
+   "end": "0x2bb339f",
+   "label": "Decision whether a spot buy order is replaced by a changed order (inference: a borrowed buy): l1::margin_buy::plan [probe names]",
+   "symbol": "^_ZN2l110margin_buy4plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "bytes": 1247,
+   "raw_equal": 1178,
+   "fields": [
+    {
+     "offset": 240,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+     "target": "0x35bf460"
+    },
+    {
+     "offset": 271,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+     "target": "0x4556410"
+    },
+    {
+     "offset": 353,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+     "target": "0x35bf460"
+    },
+    {
+     "offset": 384,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+     "target": "0x4556410"
+    },
+    {
+     "offset": 433,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy8Exchange7account17h0cdd19b96d4ebb55E",
+     "place": true,
+     "target": "0x2a8a770"
+    },
+    {
+     "offset": 493,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending8LoanBook3get17h41cfe7b255d6e496E",
+     "target": "0x369a210",
+     "slot": "0x64e6498"
+    },
+    {
+     "offset": 512,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy5class17hd020475c8eb3f82cE",
+     "place": true,
+     "target": "0x2bbbb40"
+    },
+    {
+     "offset": 641,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy14largest_change17h8a1289dc08e59989E",
+     "place": true,
+     "target": "0x2bba100"
+    },
+    {
+     "offset": 700,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending9SpotUsers10user_state17he1ee5e88f365a5ccE",
+     "target": "0x3bf4c30",
+     "slot": "0x64e77f8"
+    },
+    {
+     "offset": 717,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending8UserSpot7balance17hc8fe5626c99d8948E",
+     "target": "0x3c00800",
+     "slot": "0x64e7800"
+    },
+    {
+     "offset": 736,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.79580833039a202eaa8429eb789c70b6.1.llvm.9627999346480529043",
+     "target": "0x6487478",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 747,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    },
+    {
+     "offset": 778,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l19spot_meta8SpotMeta17checked_sz_to_wei17h2258a97fedc43b20E",
+     "target": "0x3c4b1a0",
+     "slot": "0x64e4ed8"
+    },
+    {
+     "offset": 836,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending5offer17h1d5e9ae96cca5beaE",
+     "target": "0x3693bd0",
+     "slot": "0x64e7808"
+    },
+    {
+     "offset": 970,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l19spot_meta8SpotMeta19token_scale_clamped17hddae4ca6f2420d1dE",
+     "target": "0x3c49220",
+     "slot": "0x64e7810"
+    },
+    {
+     "offset": 1195,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.092a5063496ae6c1e26aa7809a00ac52.1",
+     "place": true,
+     "target": "0x644d858",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+     }
+    },
+    {
+     "offset": 1207,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "target": "0x1680cbf",
+     "slot": "0x64df620"
+    },
+    {
+     "offset": 1214,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.79580833039a202eaa8429eb789c70b6.1.llvm.9627999346480529043",
+     "target": "0x6487478",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 1222,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f0386020327020e38410e30420e28420e20420e18420e10410e08410ec0017b0ec801420ed001490ec001029f0ec8015a0ed0014a0ec001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "5b9d36f2008924076dd06a912b4a59a9de5572d6807bcd68f0d3f1bebd19c21b",
+   "body_sha256": "b7a6c1c07dbe4502ab5215cb165e21428ca1298978eae0e62f37a3710c2366e2",
+   "source_offset": 0
+  },
+  {
+   "address": "0x547d430",
+   "end": "0x547d90f",
+   "label": "Decision whether a spot buy order is replaced by a changed order (inference: a borrowed buy): l1::margin_buy::plan [probe names]",
+   "symbol": "^_ZN2l110margin_buy4plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "bytes": 1247,
+   "raw_equal": 1176,
+   "fields": [
+    {
+     "offset": 240,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+     "target": "0x35bf460"
+    },
+    {
+     "offset": 271,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+     "target": "0x4556410"
+    },
+    {
+     "offset": 353,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+     "target": "0x35bf460"
+    },
+    {
+     "offset": 384,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+     "target": "0x4556410"
+    },
+    {
+     "offset": 433,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy8Exchange7account17h0cdd19b96d4ebb55E",
+     "place": true,
+     "target": "0x55feb10"
+    },
+    {
+     "offset": 493,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending8LoanBook3get17h41cfe7b255d6e496E",
+     "target": "0x369a210",
+     "slot": "0x64e6498"
+    },
+    {
+     "offset": 512,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy5class17hd020475c8eb3f82cE",
+     "place": true,
+     "target": "0x5493020"
+    },
+    {
+     "offset": 641,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy14largest_change17h8a1289dc08e59989E",
+     "place": true,
+     "target": "0x548f430"
+    },
+    {
+     "offset": 700,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending9SpotUsers10user_state17he1ee5e88f365a5ccE",
+     "target": "0x3bf4c30",
+     "slot": "0x64e77f8"
+    },
+    {
+     "offset": 717,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending8UserSpot7balance17hc8fe5626c99d8948E",
+     "target": "0x3c00800",
+     "slot": "0x64e7800"
+    },
+    {
+     "offset": 736,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.79580833039a202eaa8429eb789c70b6.1.llvm.9627999346480529043",
+     "target": "0x6487478",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 747,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    },
+    {
+     "offset": 778,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l19spot_meta8SpotMeta17checked_sz_to_wei17h2258a97fedc43b20E",
+     "target": "0x3c4b1a0",
+     "slot": "0x64e4ed8"
+    },
+    {
+     "offset": 836,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending5offer17h1d5e9ae96cca5beaE",
+     "target": "0x3693bd0",
+     "slot": "0x64e7808"
+    },
+    {
+     "offset": 970,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l19spot_meta8SpotMeta19token_scale_clamped17hddae4ca6f2420d1dE",
+     "target": "0x3c49220",
+     "slot": "0x64e7810"
+    },
+    {
+     "offset": 1195,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.092a5063496ae6c1e26aa7809a00ac52.1",
+     "place": true,
+     "target": "0x64aa530",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+     }
+    },
+    {
+     "offset": 1207,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "target": "0x1680cbf",
+     "slot": "0x64df620"
+    },
+    {
+     "offset": 1214,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.79580833039a202eaa8429eb789c70b6.1.llvm.9627999346480529043",
+     "target": "0x6487478",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 1222,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f0386020327020e38410e30420e28420e20420e18420e10410e08410ec0017b0ec801420ed001490ec001029f0ec8015a0ed0014a0ec001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "99f251194aec2b9806f7214be9231e387233d6766fdcc361da976e4a2299c73f",
+   "body_sha256": "b7a6c1c07dbe4502ab5215cb165e21428ca1298978eae0e62f37a3710c2366e2",
+   "source_offset": 1247
+  },
+  {
+   "address": "0x547d910",
+   "end": "0x547ddef",
+   "label": "Decision whether a spot buy order is replaced by a changed order (inference: a borrowed buy): l1::margin_buy::plan [probe names]",
+   "symbol": "^_ZN2l110margin_buy4plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "bytes": 1247,
+   "raw_equal": 1176,
+   "fields": [
+    {
+     "offset": 240,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+     "target": "0x35bf460"
+    },
+    {
+     "offset": 271,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+     "target": "0x4556410"
+    },
+    {
+     "offset": 353,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+     "target": "0x35bf460"
+    },
+    {
+     "offset": 384,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+     "target": "0x4556410"
+    },
+    {
+     "offset": 433,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy8Exchange7account17h0cdd19b96d4ebb55E",
+     "place": true,
+     "target": "0x55fea90"
+    },
+    {
+     "offset": 493,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending8LoanBook3get17h41cfe7b255d6e496E",
+     "target": "0x369a210",
+     "slot": "0x64e6498"
+    },
+    {
+     "offset": 512,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy5class17hd020475c8eb3f82cE",
+     "place": true,
+     "target": "0x5493020"
+    },
+    {
+     "offset": 641,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l110margin_buy14largest_change17h8a1289dc08e59989E",
+     "place": true,
+     "target": "0x548f430"
+    },
+    {
+     "offset": 700,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending9SpotUsers10user_state17he1ee5e88f365a5ccE",
+     "target": "0x3bf4c30",
+     "slot": "0x64e77f8"
+    },
+    {
+     "offset": 717,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending8UserSpot7balance17hc8fe5626c99d8948E",
+     "target": "0x3c00800",
+     "slot": "0x64e7800"
+    },
+    {
+     "offset": 736,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.79580833039a202eaa8429eb789c70b6.1.llvm.9627999346480529043",
+     "target": "0x6487478",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 747,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    },
+    {
+     "offset": 778,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l19spot_meta8SpotMeta17checked_sz_to_wei17h2258a97fedc43b20E",
+     "target": "0x3c4b1a0",
+     "slot": "0x64e4ed8"
+    },
+    {
+     "offset": 836,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l17lending5offer17h1d5e9ae96cca5beaE",
+     "target": "0x3693bd0",
+     "slot": "0x64e7808"
+    },
+    {
+     "offset": 970,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l19spot_meta8SpotMeta19token_scale_clamped17hddae4ca6f2420d1dE",
+     "target": "0x3c49220",
+     "slot": "0x64e7810"
+    },
+    {
+     "offset": 1195,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.092a5063496ae6c1e26aa7809a00ac52.1",
+     "place": true,
+     "target": "0x64aa530",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+     }
+    },
+    {
+     "offset": 1207,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "target": "0x1680cbf",
+     "slot": "0x64df620"
+    },
+    {
+     "offset": 1214,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.79580833039a202eaa8429eb789c70b6.1.llvm.9627999346480529043",
+     "target": "0x6487478",
+     "object": {
+      "kind": "location",
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 1222,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f0386020327020e38410e30420e28420e20420e18420e10410e08410ec0017b0ec801420ed001490ec001029f0ec8015a0ed0014a0ec001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "1bc71e61512042517c11585283630a37d999492fd52d680e762abfd2c08fe259",
+   "body_sha256": "b7a6c1c07dbe4502ab5215cb165e21428ca1298978eae0e62f37a3710c2366e2",
+   "source_offset": 2494
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+   "target": "0x1680cbf",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy14largest_change17h8a1289dc08e59989E",
+   "target": "0x2bba100",
+   "basis": "different body: 58 bytes built, 3191 in the node"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy14largest_change17h8a1289dc08e59989E",
+   "target": "0x548f430",
+   "basis": "different body: 58 bytes built, 3191 in the node"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy5class17hd020475c8eb3f82cE",
+   "target": "0x2bbbb40",
+   "basis": "different body: 38 bytes built, 86 in the node"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy5class17hd020475c8eb3f82cE",
+   "target": "0x5493020",
+   "basis": "different body: 38 bytes built, 86 in the node"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy8Exchange7account17h0cdd19b96d4ebb55E",
+   "target": "0x2a8a770",
+   "basis": "different body: 60 bytes built, 367 in the node"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy8Exchange7account17h0cdd19b96d4ebb55E",
+   "target": "0x55fea90",
+   "basis": "different body: 60 bytes built, 117 in the node"
+  },
+  {
+   "symbol": "_ZN2l110margin_buy8Exchange7account17h0cdd19b96d4ebb55E",
+   "target": "0x55feb10",
+   "basis": "different body: 60 bytes built, 117 in the node"
+  },
+  {
+   "symbol": "_ZN2l17lending5offer17h1d5e9ae96cca5beaE",
+   "target": "0x3693bd0",
+   "basis": "different body: 51 bytes built, 2079 in the node"
+  },
+  {
+   "symbol": "_ZN2l17lending8LoanBook3get17h41cfe7b255d6e496E",
+   "target": "0x369a210",
+   "basis": "different body: 21 bytes built, 434 in the node"
+  },
+  {
+   "symbol": "_ZN2l17lending8UserSpot7balance17hc8fe5626c99d8948E",
+   "target": "0x3c00800",
+   "basis": "different body: 33 bytes built, 253 in the node"
+  },
+  {
+   "symbol": "_ZN2l17lending9SpotUsers10user_state17he1ee5e88f365a5ccE",
+   "target": "0x3bf4c30",
+   "basis": "different body: 21 bytes built, 114 in the node"
+  },
+  {
+   "symbol": "_ZN2l19spot_meta8SpotMeta17checked_sz_to_wei17h2258a97fedc43b20E",
+   "target": "0x3c4b1a0",
+   "basis": "different body: 40 bytes built, 212 in the node"
+  },
+  {
+   "symbol": "_ZN2l19spot_meta8SpotMeta19token_scale_clamped17hddae4ca6f2420d1dE",
+   "target": "0x3c49220",
+   "basis": "different body: 31 bytes built, 305 in the node"
+  },
+  {
+   "symbol": "_ZN4base14overflow_event17h9bd2ec6a4a2108a8E",
+   "target": "0x4524e40",
+   "basis": "different body: 16 bytes built, 369 in the node"
+  },
+  {
+   "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h692183320b76c5ffE",
+   "target": "0x35bf460",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h44df3cffa10394dbE",
+   "target": "0x4556410",
+   "basis": "equal body"
+  }
+ ]
+}

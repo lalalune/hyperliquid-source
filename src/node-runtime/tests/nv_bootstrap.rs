@@ -1,5 +1,11 @@
 //! #115 0x5a82670. The response pages and the incoming live Block are
 //! supplied separately to the reconstruction. Only the last row is live.
+//! INFERRED #115 RE-012-peer-ingress. Connect the saved receiver schedules
+//! to the current bootstrap fixtures and reconstructed execution queue.
+#[path = "nv_bootstrap/mempool.rs"]
+mod mempool;
+#[path = "nv_bootstrap/reconnect.rs"]
+mod reconnect;
 #[cfg(unix)]
 #[path = "nv_bootstrap/worker.rs"]
 mod worker;
@@ -44,9 +50,14 @@ impl SignaturePrimitives for Votes {
     }
 }
 
+#[derive(Default)]
 struct Sink<'a> {
     stop: &'a str,
     sent: Vec<Client>,
+    replay: Option<node_runtime::peer_sync::ReplaySender>,
+    disconnected: Option<u8>,
+    lost: u64,
+    transactions: usize,
 }
 
 impl NvStreamIo for Sink<'_> {
@@ -66,6 +77,9 @@ impl NvStreamIo for Sink<'_> {
         panic!("execution history already available")
     }
     fn send(&mut self, row: Client) -> bool {
+        if let Some(replay) = &self.replay {
+            return replay.send(row);
+        }
         self.sent.push(row);
         true
     }
@@ -141,14 +155,20 @@ fn verifier_state(address: Address) -> Mutex<NvExecution<()>> {
     })
 }
 
+const TABLE: &str =
+    include_str!("../../../research/work-items/RE-012-node115-gossip-nv-bootstrap/decisions.tsv");
+
+use verifier_state as execution;
+
+fn bodies() -> Vec<Vec<Client>> {
+    bootstrap_fixtures().collect()
+}
+
 #[test]
 fn replay_gap_resumes_each_row_and_checks_the_actual_receiver() {
-    let table = include_str!(
-        "../../../research/work-items/RE-012-node115-gossip-nv-bootstrap/decisions.tsv"
-    );
-    let bodies: Vec<_> = bootstrap_fixtures().collect();
+    let bodies = bodies();
     let mut count = 0;
-    for (i, line) in table.lines().skip(1).enumerate() {
+    for (i, line) in TABLE.lines().skip(1).enumerate() {
         let c: Vec<_> = line.split('\t').collect();
         let rows = &bodies[number(c[0])];
         let incoming = rows.last().unwrap();
@@ -157,7 +177,7 @@ fn replay_gap_resumes_each_row_and_checks_the_actual_receiver() {
         let mut stream = NvStream::new(c[1].parse().unwrap());
         let mut io = Sink {
             stop: c[5],
-            sent: vec![],
+            ..Sink::default()
         };
         let mut cursor = number(c[2]);
         for row in &rows[..cursor] {
@@ -320,7 +340,7 @@ fn reconnect_requeries_from_last_publication() {
     let state = verifier_state(address);
     let mut sink = Sink {
         stop: "ok",
-        sent: vec![],
+        ..Sink::default()
     };
     let mut stream = NvStream::new(41);
     stream

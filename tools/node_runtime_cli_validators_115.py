@@ -453,6 +453,10 @@ class Emu:
                 self.setr(reg, size, rex, v)
             return
         if op == 0x90:
+            if rex & 1:
+                a, b_val = self.getr(0, w, rex), self.getr(8, w, rex)
+                self.setr(0, w, rex, b_val)
+                self.setr(8, w, rex, a)
             self.ip = p
             return
         if 0xb0 <= op <= 0xb7:

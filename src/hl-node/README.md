@@ -56,8 +56,7 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator --observe-gos
 With permission for public traffic, remove `--dry-run`. Testnet uses the two
 #115 roots unless the working directory contains `override_gossip_config.json`.
 For Mainnet supply that file with explicit root addresses and a matching
-chain. The process takes one snapshot of the roots. By default only those
-addresses are used.
+chain. By default only configured roots are used.
 
 | Value of `--observe-gossip` | Network behavior |
 | --- | --- |
@@ -66,6 +65,17 @@ addresses are used.
 | `latest` | Request just the reported consensus round from the same peer. Require one matching round and hardfork. A refusal exits with an error after the status line. |
 | Positive integer | Negotiate a live stream on 4001 and read that many typed frames. A greeting alone does not count. |
 | `follow` | Keep reading the stream, reconnecting on loss. |
+
+When started with an override file, both `--observe-gossip follow` and
+`--sync-gossip follow` [check for a replacement](../../research/work-items/RE-012-peer-ingress/reload.md)
+at the first peer search and after an accepted stream ends. Failed
+greetings retry the same list. If every greeting fails, restart to select
+a new list. File checks require more than five seconds since the last
+check and a newer whole-second modification time. A missing or malformed
+file leaves the previous list in use. A decoded change of chain, an empty
+or invalid list, or adding a remote root to a loopback-only start stops
+the command. Fixed roots, status polling and bounded reads keep the
+startup list.
 
 For `status` or `watch`, the inferred [release check](../../research/work-items/RE-012-peer-ingress/release.md)
 compares the reported fork version with signed metadata. For example,
@@ -96,6 +106,9 @@ It tries at most four distinct additional addresses per run. Only flagged
 entries are eligible. A flag proves no identity. Public chains exclude private
 and special-use ranges, and Local accepts only loopback. The node never asks
 referred addresses for further referrals. Rate-limit replies skip discovery.
+Reloading cannot enable discovery without the command flag or reset the
+four-address limit. Checkpoint streams with only loopback roots refuse
+public discovery, since local fixtures can omit signed release metadata.
 For example, to attempt to read one frame from Testnet with discovery enabled
 and public networking authorized, run
 
@@ -181,8 +194,14 @@ src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
 Supply a matching working-directory override as above. The dry run inspects
 the checkpoint without opening a writer or connecting. Remove `--dry-run`
 only to connect and advance that copy. A positive number counts complete,
-verified batches. `follow` reconnects after a lost stream and discards
-pending rows. Both forms can use `--gossip-bind` for return checks. Neither
+verified batches. The [inferred reconnect path](../../research/work-items/RE-012-peer-ingress/follow.md)
+in `follow` retries a lost stream, rejected block proof or failed gap
+request after 100 ms. It drops the failed peer's pending rows and split
+transactions. The next connection starts at the last saved batch, even
+if it ended partway through a page. A live fork mismatch, excessive
+replay span or local execution or storage failure still stops the process.
+Bounded runs report the first replay failure. Both forms can use
+`--gossip-bind` for return checks. Neither
 starts an API server or relays transactions.
 
 Each output line identifies the saved height, round, fork and local ABCI

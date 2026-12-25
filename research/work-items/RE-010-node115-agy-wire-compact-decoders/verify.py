@@ -565,15 +565,20 @@ def main() -> None:
         total_raw = 0
         total_fixed = 0
         total_relocs = 0
+        pkt_ev = str(RECORDS.relative_to(ROOT))
         for rec, win in zip(records, shard["windows"]):
             assert "dependency" not in win, "first-party window must omit dependency"
             va = rec["start"] if isinstance(rec["start"], int) else int(rec["start"], 16)
             end = rec["end"] if isinstance(rec["end"], int) else int(rec["end"], 16)
             assert win["start"] == va and win["end"] == end
-            assert win["source"]["offset"] == rec["source_offset"]
+            orig = win
+            while orig.get("evidence") != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            assert orig.get("evidence") == pkt_ev
+            assert orig["source"]["offset"] == rec["source_offset"]
             src = bodies[rec["source_offset"] : rec["source_offset"] + rec["length"]]
             tgt = node_elf.read_va(va, rec["length"])
-            assert sha256_bytes(src) == rec["source_body_sha256"] == win["source"]["body_sha256"]
+            assert sha256_bytes(src) == rec["source_body_sha256"] == orig["source"]["body_sha256"]
             assert sha256_bytes(tgt) == rec["target_body_sha256"] == win["target_body_sha256"]
             raw_eq, fixed_total, diffs = compare_body(src, tgt, rec["relocations"])
             assert len(diffs) == 0, f"{rec["id"]} has {len(diffs)} diffs"

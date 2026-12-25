@@ -302,9 +302,12 @@ class Emu:
             return fin(i)
         if op == 0x63:
             reg, loc, i = self.ea(d, i, rex)
-            v = self.get(loc, 4)
-            v = v - (1 << 32) if v & 0x80000000 else v
-            self.put(('r', reg), 8, v & MASK)
+            if rex & 8:
+                v = self.get(loc, 4)
+                v = v - (1 << 32) if v & 0x80000000 else v
+                self.put(('r', reg), 8, v & MASK)
+            else:
+                self.put(('r', reg), 4, self.get(loc, 4))
             return fin(i)
         if op in (0x83, 0x81, 0x80, 0xC7):
             size_imm = 1 if op in (0x83, 0x80) else (2 if opsz == 2 else 4)

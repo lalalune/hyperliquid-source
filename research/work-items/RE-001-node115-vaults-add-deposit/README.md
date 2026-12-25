@@ -2,7 +2,7 @@
 
 - Component: vaults; dependencies: none. Issues: #3925.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `a76b48d421`.
+- Base: `origin/main` `54976ad450`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -18,8 +18,8 @@ Builds: `main` is `harness/bin/Cargo.toml`, 5 units.
 
 What the function does:
 
-- `total` = value of the vault before the deposit (argument) plus the deposit, a saturating add with an overflow report (`l1/src/qtys/mod.rs` 834:1), not below zero.
-- For a positive deposit it adds up the current value of the vault (0x44a9430 for vault +0x8c) and of its children (relationship tag 2, a `BTreeSet` of 20-byte addresses). Nothing uses this sum; the calls remain.
+- `total` = value of the vault before the deposit (argument) plus the deposit, a saturating add with an overflow report (`l1/src/qtys/impl_ntl.rs` 70:1), not below zero.
+- For a positive deposit it adds up the current value of the vault (0x44a9430 for vault +0x8c) and of its children (relationship tag 2, a `BTreeSet` of 20-byte addresses), also with a saturating add; its overflow report is at `l1/src/qtys/mod.rs` 834:1. Nothing uses this sum; the calls remain.
 - It collects `share * before / 1e6` of every follower (map at +0x50, 72-byte rows) into a new map, adds `deposit / 1e6` to the entry of the depositor, and writes `amount / total` back as the share of each user (0x3cd3550 and 0x3f19c20: entry and or_insert; a new follower gets the time argument twice).
 - The share is 0 below 1e-7, when an amount is not finite, when the total is below 1e-15, or when the quotient is not finite.
 - A last walk over all followers has no effect. The harness writes it as a sum of the shares whose result is unused; that is an example that gives these bytes.
@@ -41,7 +41,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `<hl_i3925_dep_bin::vault::l1_map::L1Map<[u8; 20], f64> as core::iter::traits::collect::Fro` | `0x3bcc440` | staking l1map_from_iter_addr_u64_80b complete function (RE-008-node115-staking-identity-batch-25) | different body: 558 bytes built, 354 in the node |
+| `<hl_i3925_dep_bin::vault::l1_map::L1Map<[u8; 20], f64> as core::iter::traits::collect::Fro` | `0x3bcc440` | staking l1map_from_iter_addr_u64_80b complete function (RE-008-i3928-staking-bound-relocations-115) | different body: 558 bytes built, 354 in the node |
 | `<hl_i3925_dep_bin::vault::AmountContext>::vault_amount` | `0x44a9430` | vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs) (RE-007-node115-vaults-identity-batch-3) | different body: 75 bytes built, 895 in the node |
 | `<hl_i3925_dep_bin::vault::l1_map::Entry<[u8; 20], hl_i3925_dep_bin::vault::FollowerState>>` | `0x3f19c20` | foundation base/src/l1_map Entry::or_insert monomorphization (RE-012-node115-wav (RE-001-node115-l1map-dispatch-references) | different body: 303 bytes built, 296 in the node |
 | `<hl_i3925_dep_bin::vault::l1_map::Entry<[u8; 20], f64>>::or_default` | `0x3f170d0` | Foundation L1 map Entry::or_default (RE-001-node115-foundation-map-layouts) | different body: 276 bytes built, 256 in the node |

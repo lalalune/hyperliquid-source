@@ -180229,22 +180229,42 @@
       "end": 38589997,
       "target_body_sha256": "25246a0c353e3f5c8d7e5c50bf4bc14c49ce6c5959de70fc50b9b8cd9865d1a3",
       "source": {
-        "path": "research/work-items/RE-010-node115-dispatch-admission/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "51a72d9d056ee941d790db5f4754942890c0166509506657e058e8a6825025a1"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 5502,
+        "length": 477,
+        "body_sha256": "25246a0c353e3f5c8d7e5c50bf4bc14c49ce6c5959de70fc50b9b8cd9865d1a3"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-dispatch-admission",
-      "evidence": "research/work-items/RE-010-node115-dispatch-admission/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "dependency": "rust-alloc",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-dispatch-admission/records.json",
-        "pointer": [
-          "builds",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-dep-action-dispatch-locate-24cd450",
+        "label": "action-dispatch VecDeque keyed binary search",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 38589520,
+        "end": 38589997,
+        "target_body_sha256": "25246a0c353e3f5c8d7e5c50bf4bc14c49ce6c5959de70fc50b9b8cd9865d1a3",
+        "source": {
+          "path": "research/work-items/RE-010-node115-dispatch-admission/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "51a72d9d056ee941d790db5f4754942890c0166509506657e058e8a6825025a1"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-dispatch-admission",
+        "evidence": "research/work-items/RE-010-node115-dispatch-admission/records.json",
+        "dependency": "rust-alloc",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-dispatch-admission/records.json",
+          "pointer": [
+            "builds",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -250017,21 +250037,41 @@
       "end": 30826675,
       "target_body_sha256": "60edbdabd32e2ffb2373010030a21ef47b72465f5597ee30522aa24d172e8b25",
       "source": {
-        "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "c59179e887c6816e9b71b8a5e41f1b55a9b2bb2d9765b9965930563cf5233d03"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 348994,
+        "length": 243,
+        "body_sha256": "60edbdabd32e2ffb2373010030a21ef47b72465f5597ee30522aa24d172e8b25"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 alloc STT_FUNC section with all memcmp GOT bindings verified",
-      "evidence": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-dep-action-wire-vault-1d65fc0",
+        "label": "UserOutcome caller vault lookup via BTreeMap search_tree",
+        "component": "action-wire",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 30826432,
+        "end": 30826675,
+        "target_body_sha256": "60edbdabd32e2ffb2373010030a21ef47b72465f5597ee30522aa24d172e8b25",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "c59179e887c6816e9b71b8a5e41f1b55a9b2bb2d9765b9965930563cf5233d03"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 alloc STT_FUNC section with all memcmp GOT bindings verified",
+        "evidence": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -56,7 +56,11 @@ class DelayedActionRmpSerializeTest(unittest.TestCase):
         for rec in self.recs:
             w = ids[rec["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], rec["component"], rec.get("dependency")))
-            self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])
+            orig = w
+            while orig["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], rec["source_body_sha256"])
+            self.assertEqual(w["target_body_sha256"], orig["target_body_sha256"])
 
 
 if __name__ == "__main__":

@@ -58,13 +58,18 @@ class ReceiptHandlers(unittest.TestCase):
                 (w["start"], w["end"], w["component"], w["target"]),
                 (start, end, "evm-rpc", "node115"),
             )
-            code = (BASE / w["source"]["path"]).read_bytes()
+            orig = w
+            while orig["source"]["offset"] != 0 and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                             (orig["start"], orig["end"], orig["target_body_sha256"]))
+            code = (BASE / orig["source"]["path"]).read_bytes()
             self.assertEqual(row["source_offset"], offset)
             self.assertEqual(
-                (w["source"]["offset"], w["source"]["length"]), (0, end - start)
+                (orig["source"]["offset"], orig["source"]["length"]), (0, end - start)
             )
             self.assertEqual(
-                w["source"]["body_sha256"],
+                orig["source"]["body_sha256"],
                 hashlib.sha256(code).hexdigest(),
             )
             offset += end - start

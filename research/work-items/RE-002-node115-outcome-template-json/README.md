@@ -1,8 +1,8 @@
 # RE-002 #11389 #3929: pretty JSON writer of the outcome template table (key `ntt`) and the two text-pair writers it and the action wire use
 
-- Component: foundation; dependencies: vendored-crates. Issues: #11389, #3929.
+- Component: action-wire, exchange, foundation; dependencies: vendored-crates. Issues: #11389, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `f1295aee66`.
+- Base: `origin/main` `e3f8b69968`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -30,6 +30,8 @@ Build devices (not claims about the node): two builds of one crate at 4 and 2 co
 
 What decided the match: the side map must sit in another codegen unit than the row writer (its result is then tested), the keyword enum in the same one (the result of its map writer is not tested), and thin LTO must be on (the raw-value error is inlined). In `0x22f8730` the pointer and length of each text are loaded before the separator is written, because its element writer is local and LLVM passes the two values instead of the reference; in `0x22e7060` the element writer has a second user outside, so the loads stay late.
 
+Owners: `0x22e7060` is counted for action-wire, because its first-party callers are the action-wire writers named above. `0x22f8730` is counted for exchange, because its only caller chain is `0x25505a0`, `0x25a31a0`, `0x282cc80`, `0x275b420` (the exchange user-limits writer). The owner of each type itself is inferred from these callers.
+
 ## What is compared
 
 For every function: length, all bytes outside the relocation fields, the unwind program and the exception table. Every field is resolved in the node: read-only constants by content, jump tables entry by entry, panic locations by file, line and column, string slices by text, and each call or data reference to one address per symbol. `cases.json` holds the bindings, `records.json` every field.
@@ -40,10 +42,10 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `outcome_templates::roots::records::collect::<outcome_templates::roots::templates::Template` | `0x25505a0` | nothing | different body: 60 bytes built, 3963 in the node |
+| `outcome_templates::roots::records::collect::<outcome_templates::roots::templates::Template` | `0x25505a0` | <&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::Pre (RE-002-node115-outcome-template-json) | different body: 60 bytes built, 3963 in the node |
 | `outcome_templates::roots::records::tree_next::<outcome_templates::roots::templates::Templa` | `0x2389470` | rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::i (RE-002-node115-wave20-mono-link) | different body: 5 bytes built, 552 in the node |
 | `<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>` | `0x231e050` | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do (RE-002-node115-sort-reverse-link) | different body: 127 bytes built, 142 in the node |
-| `<outcome_templates::roots::sides::SideMap<alloc::string::String> as serde_core::ser::Seria` | `0x22f8730` | nothing | different body: 1088 bytes built, 848 in the node |
+| `<outcome_templates::roots::sides::SideMap<alloc::string::String> as serde_core::ser::Seria` | `0x22f8730` | <outcome_templates::roots::sides::SideMap<outcome_templates::roots::sides::Unval (RE-002-node115-outcome-template-json) | different body: 1088 bytes built, 848 in the node |
 | `<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatt` | `0x2579490` | serde_json 1.0.154 PrettyFormatter collect_seq monomorph; element types are layo (RE-002-i3929-json-collect-seq-p10) | different body: 2166 bytes built, 1544 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x262d130` | serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ (RE-002-node115-json-variant-ends-link) | different body: 633 bytes built, 631 in the node |
 

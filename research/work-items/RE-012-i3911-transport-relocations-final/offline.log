@@ -1,0 +1,162 @@
+$ python3 research/work-items/RE-012-i3911-transport-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 158,
+ "bytes": 99106,
+ "raw_equal_windows": 153,
+ "raw_equal_bytes": 99004,
+ "fields": 1771,
+ "placed": 1726,
+ "predicted_independently": 93,
+ "read_from_115": 1633,
+ "left_open": {
+  "contradicted": 1,
+  "in a refuted window": 40,
+  "refuted": 4
+ },
+ "by_rule": {
+  "got-peer-symbol": 11,
+  "got-window-symbol": 73,
+  "jump-table": 2,
+  "plt": 1,
+  "read": 1633,
+  "unique-constant": 4,
+  "window-symbol": 2
+ },
+ "read_fields_also_checked_by": {
+  "body": 27,
+  "constant": 33,
+  "constant of another release": 1,
+  "nothing else": 1448,
+  "peer": 109,
+  "table": 15
+ },
+ "by_type": {
+  "GOTPCREL": 562,
+  "GOTTPOFF": 6,
+  "PC32": 504,
+  "PLT32": 647,
+  "TPOFF32": 7
+ },
+ "by_destination": {
+  ".data": 53,
+  ".data.rel.ro": 205,
+  ".rodata": 164,
+  "function": 627,
+  "got function": 527,
+  "got import": 35,
+  "jump table": 17,
+  "plt": 85,
+  "thread-local": 13
+ },
+ "fields_with_addend_other_than_-4": 243
+}
+open node115-xcopy-1505980 0x1505980+19: refuted: window-symbol _RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt predicts 0x141eae0/0x14550b0/0x14565c0/0x14fcb40, #115 has 0x15ebba0
+open node115-xcopy-1505980 0x1505980+39: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+51: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+61: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+103: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+114: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+130: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+160: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+168: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+180: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+188: in a refuted window: see +19
+open node115-xcopy-1505980 0x1505980+194: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+19: refuted: window-symbol _RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt predicts 0x141eae0/0x14550b0/0x14565c0/0x14fcb40, #115 has 0x16c7ba0
+open node115-xcopy-17409d0 0x17409d0+39: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+51: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+61: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+103: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+114: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+130: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+160: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+168: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+180: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+188: in a refuted window: see +19
+open node115-xcopy-17409d0 0x17409d0+194: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+19: refuted: window-symbol _RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt predicts 0x141eae0/0x14550b0/0x14565c0/0x14fcb40, #115 has 0x47735c0
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+39: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+51: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+61: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+103: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+114: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+130: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+160: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+180: in a refuted window: see +19
+open node115-i3911-ip-config-reader-4773ef0 0x4773ef0+194: in a refuted window: see +19
+open node115-fp-transport-rate-buckets-new-4784130 0x4784130+528: contradicted: #115 passes the caller Location core/src/ops/function.rs 250:5, which no build of this constructor has (RE-006-i3911-transport-dec24-rate-window-placement)
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+19: refuted: window-symbol _RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt predicts 0x141eae0/0x14550b0/0x14565c0/0x14fcb40, #115 has 0x5616320
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+39: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+51: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+61: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+103: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+114: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+130: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+160: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+180: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+194: in a refuted window: see +19
+$ python3 research/work-items/RE-012-i3911-transport-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 158,
+ "flipped code byte refused": 158,
+ "moved destination refused (function)": 55,
+ "moved destination refused (plt)": 41,
+ "refuted window left unfilled": 57,
+ "moved destination refused (predicted)": 62,
+ "moved destination refused (jump table)": 7,
+ "moved destination refused (.rodata)": 8,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved jump table NOT noticed": 8,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 28,
+ "moved witness refused": 34
+}
+$ python3 research/work-items/RE-012-i3911-transport-relocations-final/rebuild.py --addends
+{
+ "fields": 131,
+ "GOTTPOFF, addend -4, reaches thread-local": 5,
+ "GOTTPOFF, other addend, reaches thread-local": 1,
+ "PC32, other addend, reaches function": 20,
+ "PC32, other addend, reaches open: refuted": 3,
+ "PLT32, other addend, reaches function": 83,
+ "PLT32, other addend, reaches open: in a refuted window": 9,
+ "PLT32, other addend, reaches plt": 3,
+ "TPOFF32, other addend, reaches thread-local": 7
+}
+$ python3 research/work-items/RE-012-i3911-transport-relocations-final/rebuild.py --blind
+{
+ "fields filled here, predicted, placed blindly too": 13,
+ "fields filled here, read, placed blindly too": 230,
+ "windows equal to #115, filled here": 29,
+ "windows equal to #115, not selected here": 2,
+ "windows equal to #115, refuted here": 1
+}
+$ python3 research/work-items/RE-001-node115-relocation-engine/engine.py --audit transport   # registry of 2026-12-25, before this packet's rows
+{
+ "component": "transport",
+ "windows": 245,
+ "with relocation rows": 164,
+ "extent is not one unwind entry": 0,
+ "destinations: .bss zero fill": 1,
+ "destinations: .data in a data window": 1,
+ "destinations: .data without a data window": 25,
+ "destinations: .data.rel.ro in a data window": 175,
+ "destinations: .data.rel.ro without a data window": 15,
+ "destinations: .rodata in a data window": 240,
+ "destinations: .rodata without a data window": 18,
+ "destinations: function start without a window": 2,
+ "destinations: named import": 8,
+ "destinations: registered window": 631,
+ "fields leaving the window": 4423,
+ "fields: .bss zero fill": 5,
+ "fields: .data in a data window": 1,
+ "fields: .data without a data window": 171,
+ "fields: .data.rel.ro in a data window": 562,
+ "fields: .data.rel.ro without a data window": 30,
+ "fields: .rodata in a data window": 491,
+ "fields: .rodata without a data window": 22,
+ "fields: function start without a window": 3,
+ "fields: named import": 354,
+ "fields: registered window": 2784
+}
+functions without a window: ('0x4783530', ['0x4784130']) ('0x4f152a0', ['0x4e47900'])

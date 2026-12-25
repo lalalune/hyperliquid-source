@@ -1,0 +1,99 @@
+5e7e83a694204540fca1b5db84751f83026131de
+rustc 1.95.0 (59807616e 2026-04-14)
+2bc96397f0985938d7c70308bec4968e893c1a02e0e4a587eca67f1f2e370876  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+7f9c745c37b36e27fa7e8dd0c64f6528f58065cd2131db3e37cbce1290f24429  research/work-items/RE-005-i3912-order-type-trigger/cases.rs
+4399ec5a75715051be61e8f7f144f79167640f6cf2fe29e5971fc3509b3260f9  research/work-items/RE-005-i3912-order-type-trigger/json.rs
+cce34f8c2b9c221ebddf3a2dec382a652caede7f8e89f5df5d40816537296f59  research/work-items/RE-005-i3912-order-type-trigger/order.rs
+compile research/work-items/RE-005-i3912-order-type-trigger/json.rs (13 codegen units), work/neworder4-a/json
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-a/ordinary
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-a/direct
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-a/buffered
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-a/forced
+compile research/work-items/RE-005-i3912-trigger-writers/trigger.rs (8 codegen units), work/neworder4-a/owned
+rustc 1.95.0 (59807616e 2026-04-14)
+2bc96397f0985938d7c70308bec4968e893c1a02e0e4a587eca67f1f2e370876  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+7f9c745c37b36e27fa7e8dd0c64f6528f58065cd2131db3e37cbce1290f24429  research/work-items/RE-005-i3912-order-type-trigger/cases.rs
+4399ec5a75715051be61e8f7f144f79167640f6cf2fe29e5971fc3509b3260f9  research/work-items/RE-005-i3912-order-type-trigger/json.rs
+cce34f8c2b9c221ebddf3a2dec382a652caede7f8e89f5df5d40816537296f59  research/work-items/RE-005-i3912-order-type-trigger/order.rs
+compile research/work-items/RE-005-i3912-order-type-trigger/json.rs (13 codegen units), work/neworder4-b/json
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-b/ordinary
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-b/direct
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-b/buffered
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/neworder4-b/forced
+compile research/work-items/RE-005-i3912-trigger-writers/trigger.rs (8 codegen units), work/neworder4-b/owned
+precheck 38 19904 8d1337130c8977f61d54cdabab9e4158e4c1be77348157c95ed215bef435a186 8d1337130c8977f61d54cdabab9e4158e4c1be77348157c95ed215bef435a186
+fields changed ['compiler_inputs', 'records']
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Unlinked compiler archive 8d1337130c8977f61d54cdabab9e4158e4c1be77348157c95ed215bef435a186
+start      bytes raw-equal fixed-equal fields LSDA profile
+0x025120e0   686       614         610     19   52 buffered
+0x025125d0   695       623         619     19   52 buffered
+0x025b9e40  1509      1368        1357     38    0 json
+0x027634a0   691       583         583     27   40 json
+0x02762a10   362       306         306     14   20 json
+0x02940140    92        80          80      3    0 ordinary
+0x02762e40   889       825         825     16   20 owned
+Totals (bytes, raw equal, fixed equal, field bytes) 4924 4399 4380 544
+Support 27 complete comparisons
+Calls and tail jumps 31
+Rejected ordinary 0x2763760 [282, 283]
+Rejected direct 0x2940140 [14, 15]
+Rejected forced 0x25120e0 [136, 140]
+Rejected forced 0x25125d0 [142, 146]
+Destination diagnostics only, no placed bytes in the source archive
+flips_rejected 4924
+shifts_rejected 136
+bad_extents_rejected 14
+
+Only types.rs and the source FDE CIE offsets changed
+dd03b7c3a6db4845c64c97e167222c0f2fcdfec4237585afe8aeebdcc9bf200e  original types.rs
+bf2afc53c2f96444694d8d5a6cece13663aed4893d0d6a94f83e4b2eb4082937  rebuilt types.rs
+address profile previous-u32le current-u32le
+0x25120e0 buffered 34010000 c4010000
+0x25125d0 buffered 08020000 94020000
+0x27631c0 buffered 24000000 78000000
+0x25b9e40 json 7c020000 b4000000
+0x27634a0 json a0010000 20010000
+0x2762a10 json 20010000 bc010000
+0x259ef80 json e0000000 6c020000
+0x25a4a60 json 2c010000 dc030000
+0x25947d0 json 1c000000 d4010000
+0x2401f40 json d4000000 a8000000
+0x25a2440 json 4c020000 28040000
+0x25a0750 json a4000000 00010000
+0x2278880 ordinary 2c090000 f0080000
+0x227bbb0 ordinary 94090000 d0090000
+0x25e7940 ordinary b4010000 f4010000
+0x2402020 owned 6c000000 94000000
+
+Rust fixtures json
+
+running 4 tests
+test cases::distinct_flags_and_price_boundaries ... ok
+test cases::five_limit_variants ... ok
+test cases::input_offsets_and_error_sizes ... ok
+test cases::model_rejects_unsigned_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Rust fixtures buffered
+
+running 4 tests
+test cases::distinct_flags_and_price_boundaries ... ok
+test cases::five_limit_variants ... ok
+test cases::input_offsets_and_error_sizes ... ok
+test cases::model_rejects_unsigned_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Rust fixtures direct
+
+running 4 tests
+test cases::distinct_flags_and_price_boundaries ... ok
+test cases::five_limit_variants ... ok
+test cases::input_offsets_and_error_sizes ... ok
+test cases::model_rejects_unsigned_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

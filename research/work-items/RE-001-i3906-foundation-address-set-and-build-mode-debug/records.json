@@ -1,0 +1,247 @@
+{
+  "packet_id": "RE-001-i3906-foundation-address-set-and-build-mode-debug",
+  "issue": "#3906",
+  "component": "foundation",
+  "target_release": "hl-node-115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "summary": {
+    "window_count": 2,
+    "bytes_total": 1081,
+    "raw_equal_bytes_total": 958,
+    "relocation_count_total": 31,
+    "non_reloc_diff_bytes_total": 0,
+    "bodies_sha256": "822253cb072b8df9aa9640b6d6b0cf7e609f4a816c880624f7418f34db43cfa3"
+  },
+  "controls": {
+    "double_build_deterministic": true,
+    "source_controls_rejected": 2,
+    "byte_mutations_rejected": 6,
+    "relocation_omissions_rejected": 31
+  },
+  "records": [
+    {
+      "id": "node115-fp-foundation-build-mode-debug-156f110",
+      "label": "base::<BuildMode as core::fmt::Debug>::fmt (Test(Crate)|Debug(Mode)|Release(Mode), 0x156f110)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22475024,
+      "end": 22475651,
+      "target_start": "0x156f110",
+      "target_end": "0x156f383",
+      "length": 627,
+      "source_offset": 0,
+      "source_body_sha256": "8e8b4fd033b62e19451f95b221b913ecbb3f90b70b085c55d50717ff8693da35",
+      "target_body_sha256": "6c2995902900ee777b195da685ee80e5f0a6354dbf23cac5d84958f0253022ee",
+      "raw_equal_bytes": 547,
+      "relocation_count": 20,
+      "non_reloc_diff_bytes": 0,
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 278,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 467,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-btreeset-addr-array-from-iter-5349620",
+      "label": "alloc::collections::BTreeSet<[u8; 20]>::from_iter(array::IntoIter<[u8; 20], 2>) (0x5349620)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 87332384,
+      "end": 87332838,
+      "target_start": "0x5349620",
+      "target_end": "0x53497e6",
+      "length": 454,
+      "source_offset": 627,
+      "source_body_sha256": "690ed1a6e8995a56f7e4b0767c709cc083f6304f2799a90f29749627e3278ad6",
+      "target_body_sha256": "b1c25fb447d8b3f1fda794146fc00dbee9301765e084b7233bb7d344638c719b",
+      "raw_equal_bytes": 411,
+      "relocation_count": 11,
+      "non_reloc_diff_bytes": 0,
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 450,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
