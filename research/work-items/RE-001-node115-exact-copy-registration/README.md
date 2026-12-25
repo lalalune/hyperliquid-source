@@ -49,9 +49,11 @@ filled body from the compiled one. It requires every other byte to be unchanged,
 filled field moved by +8.
 
 A window that another packet re-sourced in place under its own evidence (same id, extent and digest) is kept
-as it is and its record is not filled. Today that is only `node115-dcopy-3c6f090`, the Bridge2 `collect_seq`
-rebuild of RE-001-i3917-bridge-dispatcher-helpers. An hourly `--register` had overwritten it with the
-RE-010 source. It is restored here from 6c8f24d1d6.
+as it is, and its record stays as recorded. The record of `node115-dcopy-3c6f090`, the Bridge2 `collect_seq`
+rebuild of RE-001-i3917-bridge-dispatcher-helpers, is not filled. An hourly `--register` had overwritten that window
+with the RE-010 source. It is restored here from 6c8f24d1d6. The records of 0x1504280, 0x422eac0 and 0x26a4020 stay
+filled: RE-012-i3911-transport-fp-relocations-wave5 starts from their filled bodies and names them by offset and index.
+Both sides hold for these three: the record qualifies with its fields, and the wave 5 body places more of them.
 
 | Group | Records | Bytes | Raw-equal, compiled body | Raw-equal, filled | Filled fields (windows) | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

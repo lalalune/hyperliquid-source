@@ -144,8 +144,9 @@ class ExactCopyRegistration115(unittest.TestCase):
         return {**prior, 'start': start, 'end': end, 'target_body_sha256': window['target_body_sha256']}
 
     def check_refreshed(self, registry, window, record):
-        # Another packet linked its own body for this copy in place (search.refreshed keeps it). It must cover the same
-        # function for the same owner, from pinned evidence, and equal the target in every byte.
+        # Another packet placed its own body for this copy in place (search.refreshed keeps it). It must cover the same
+        # function for the same owner, from pinned evidence, and equal the target in every byte outside the fields it
+        # still lists as relocations. A body with such fields starts from this record and must improve on it.
         ident = window['id']
         for field in ('start', 'end', 'component', 'target_body_sha256'):
             self.assertEqual(window[field], record[field], ident)
@@ -158,8 +159,23 @@ class ExactCopyRegistration115(unittest.TestCase):
         body = (ROOT / source['path']).read_bytes()[source['offset']:source['offset'] + source['length']]
         self.assertEqual(len(body), window['end'] - window['start'], ident)
         self.assertEqual(hashlib.sha256(body).hexdigest(), source['body_sha256'], ident)
-        self.assertEqual(source['body_sha256'], window['target_body_sha256'], ident)
-        self.assertIsNone(window.get('relocations'), ident)
+        ref = window.get('relocations')
+        if ref is None:
+            self.assertEqual(source['body_sha256'], window['target_body_sha256'], ident)
+            return
+        self.assertEqual(ref['path'], window['evidence'], ident)
+        rows = json.loads((ROOT / ref['path']).read_text())
+        for key in ref['pointer']:
+            rows = rows[key]
+        target = search.Image().read(window['start'], len(body))
+        self.assertEqual(hashlib.sha256(target).hexdigest(), window['target_body_sha256'], ident)
+        got = search.compare(body, target, rows)
+        self.assertTrue(got['relocation_qualified'], ident)
+        self.assertGreater(got['raw_equal_bytes'], record['raw_equal_bytes'], ident)
+        self.assertEqual(window['prior_candidate']['source'], record['source'], ident)
+        # Control: with one listed field missing, the body no longer qualifies.
+        left = [x for x in rows if body[x['offset']:x['offset'] + 4] != target[x['offset']:x['offset'] + 4]]
+        self.assertFalse(search.compare(body, target, [x for x in rows if x != left[0]])['relocation_qualified'], ident)
 
     def check_bridge_refresh(self, registry, window, record):
         # The Bridge2 probe replaced this entry in place. Prove it compiled
