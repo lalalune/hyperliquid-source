@@ -1,0 +1,663 @@
+//! Replays the event trace of node #115's own handler `0x2e098e0`
+//! (`research/work-items/RE-008-node115-consensus-event-trace/trace.tsv`) on one
+//! [`ConsensusMachine`] per trace: the same blocks, votes, timeouts, timeout certificates and
+//! timer events, then every reaction and every retained field after each event.
+use node115_consensus::{
+    Address, AdmissionPrimitives, AdvanceRoundReport, BlockAdmissionError, BlockJustification,
+    BlockProposerProvider, Certificate, ConsensusBlock, Context, HotStuffVoteState,
+    OutboundMessageKind, ProcessQcOutcome, ProposerProvider, RoundState, SignedTimeoutInput,
+    StakeSetProvider, TcSignatureEntry, TimeoutAdmissionError, TryVoteOutcome,
+    VerifiableTimeoutCertificate, VoteSigningPayload,
+    admission::vote::{SignedVote, VoteAdmissionError},
+    certificate_caller::{Block, Parent, TimeoutRow, Timestamp, serialize_variant_zero},
+    nested_certificate::{
+        sigmap::{SigMap, SigRow, Signature},
+        signer::{SignaturePrimitives, VoteFrame},
+        stake::{StakeMap, StakeSet},
+    },
+    round_progression::{CertifiedMark, PackedDateTime, packed_from_unix_nanos},
+    voting::{
+        ProposalStep, StoredQc, TimeoutHandlerError, TimeoutHandlerOutcome, UnsignedProposal,
+        commit_step::CommitOutcome,
+        event::{
+            BlockRefusal, ConsensusEvent, ConsensusMachine, EventContext, EventOutcome, EventReport,
+        },
+        register::RegisterBlockResult,
+        vote_data,
+    },
+};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+
+const TRACE: &str =
+    include_str!("../../../research/work-items/RE-008-node115-consensus-event-trace/trace.tsv");
+const PAIR: [u64; 2] = [0x73, 0];
+/// 2026-12-16 00:00:00 UTC, the day of every trace clock.
+const DAY: u64 = 20_803 * 86_400;
+
+/// Signer 0 is this node, 1 to 3 are the other validators, 5 has no stake.
+fn key(i: usize) -> Address {
+    match i {
+        0 => std::array::from_fn(|n| 0x31 + n as u8),
+        _ => [0x60 + i as u8; 20],
+    }
+}
+
+fn index(address: &Address) -> usize {
+    (0..6).find(|&i| key(i) == *address).unwrap()
+}
+
+/// Names its signer; no key is involved. A forged one names nobody.
+fn signature(i: usize) -> Signature {
+    let mut sig = [0x55; 65];
+    sig[..2].copy_from_slice(&[i as u8, 0]);
+    sig
+}
+const FORGED: usize = 9;
+
+/// verify.py's stand-in block hash of a label.
+fn h(label: &str) -> [u8; 32] {
+    if label == "-" {
+        return [0; 32];
+    }
+    let raw = label.as_bytes();
+    std::array::from_fn(|i| ((i * 0x1d) as u8) ^ raw[i % raw.len()])
+}
+
+/// The harness side: block names, stakes, proposers and signatures.
+struct Harness {
+    names: BTreeMap<[u8; 32], String>,
+    hashes: RefCell<BTreeMap<Vec<u8>, [u8; 32]>>,
+    blocks: BTreeMap<[u8; 32], ConsensusBlock>,
+    set: StakeSet,
+    checked: RefCell<String>,
+}
+
+impl StakeSetProvider for Harness {
+    fn stake_set(&self, _: &Context, _: u64) -> Option<&StakeSet> {
+        Some(&self.set)
+    }
+}
+impl SignaturePrimitives for Harness {
+    fn digest(&self, _: u64, _: &VoteFrame) -> [u8; 32] {
+        [0; 32]
+    }
+    fn recover(&self, signature: &Signature, _: &[u8; 32]) -> Option<Address> {
+        let i = usize::from(signature[0]);
+        let mut checked = self.checked.borrow_mut();
+        if i == FORGED {
+            checked.push('!');
+            return None;
+        }
+        checked.push_str(&i.to_string());
+        Some(key(i))
+    }
+}
+impl AdmissionPrimitives for Harness {
+    fn digest_payload(&self, variant: u64, payload: &[u8]) -> [u8; 32] {
+        match variant {
+            0 => self.hashes.borrow()[payload],
+            _ => [0; 32],
+        }
+    }
+}
+impl ProposerProvider for Harness {
+    fn proposer_for_round(&self, round: u64) -> Option<Address> {
+        Some(key((round % 4) as usize))
+    }
+}
+impl BlockProposerProvider for Harness {
+    type Error = ();
+    fn proposer_for_block(&self, round: u64, _: u64) -> Result<Address, ()> {
+        Ok(key((round % 4) as usize))
+    }
+}
+
+fn num(text: &str) -> u64 {
+    text.parse().unwrap()
+}
+
+/// `second of the day:nanosecond` in nanoseconds since 1970.
+fn nanos(text: &str) -> u64 {
+    let (secs, nanos) = text.split_once(':').unwrap();
+    (DAY + num(secs)) * 1_000_000_000 + num(nanos)
+}
+
+fn join(cells: impl IntoIterator<Item = String>, separator: &str) -> String {
+    let text = cells.into_iter().collect::<Vec<_>>().join(separator);
+    if text.is_empty() { "-".into() } else { text }
+}
+
+impl Harness {
+    fn new() -> Self {
+        Self {
+            names: BTreeMap::from([([0; 32], "-".to_string())]),
+            hashes: RefCell::default(),
+            blocks: BTreeMap::new(),
+            set: StakeSet {
+                stakes: StakeMap::tree((0..4).map(|i| (key(i), 25))),
+                validators: (0..4).map(key).collect(),
+                validator_count: 4,
+            },
+            checked: RefCell::default(),
+        }
+    }
+
+    fn hash(&mut self, name: &str) -> [u8; 32] {
+        self.names.insert(h(name), name.to_string());
+        h(name)
+    }
+
+    /// `round/parent/set/block/signers[!forged signer]`.
+    fn qc(&mut self, text: &str) -> Certificate {
+        let parts: Vec<&str> = text.split('/').collect();
+        let (signers, forged) = parts[4].split_once('!').unwrap_or((parts[4], ""));
+        let rows: Vec<SigRow> = signers
+            .chars()
+            .map(|c| {
+                let i = c.to_digit(10).unwrap() as usize;
+                let forged = forged.contains(c);
+                SigRow {
+                    key: key(i),
+                    sig: signature(if forged { FORGED } else { i }),
+                }
+            })
+            .collect();
+        let mut rows = rows;
+        rows.sort_by_key(|row| row.key);
+        let len = rows.len();
+        Certificate {
+            sigs: SigMap::ring(rows, 0, len).unwrap(),
+            pair: PAIR,
+            f30: num(parts[0]),
+            f38: num(parts[1]),
+            f40: num(parts[2]),
+            hash: self.hash(parts[3]),
+        }
+    }
+
+    fn tc(&mut self, round: &str, high: &str, rows: &str) -> VerifiableTimeoutCertificate {
+        let mut signatures: Vec<TcSignatureEntry> = rows
+            .split(',')
+            .map(|row| {
+                let (i, round) = row.trim_start_matches('!').split_once('=').unwrap();
+                let i = num(i) as usize;
+                TcSignatureEntry {
+                    signer: key(i),
+                    high_qc_round: num(round),
+                    signature: signature(if row.starts_with('!') { FORGED } else { i }),
+                }
+            })
+            .collect();
+        signatures.sort_by_key(|row| row.signer);
+        VerifiableTimeoutCertificate {
+            high_qc: self.qc(high),
+            round: num(round),
+            signatures,
+        }
+    }
+
+    fn event(&mut self, text: &str) -> ConsensusEvent {
+        let args: Vec<&str> = text.split(' ').collect();
+        let signer = |by: &str| {
+            let i = num(by.trim_end_matches('!')) as usize;
+            (
+                key(i),
+                signature(if by.ends_with('!') { FORGED } else { i }),
+            )
+        };
+        match args[0] {
+            "timer" => match args[1] {
+                "primary" => ConsensusEvent::PrimaryTimer,
+                "leader" => ConsensusEvent::LeaderTimer,
+                "vote" => ConsensusEvent::VoteTimer,
+                other => panic!("{other}"),
+            },
+            "vote" => {
+                let (voter, signature) = signer(args[1]);
+                let item: Vec<&str> = args[2].split('/').collect();
+                ConsensusEvent::Vote(SignedVote {
+                    vote: VoteSigningPayload {
+                        voter,
+                        hardfork_version: PAIR[0],
+                        hardfork_round: PAIR[1] + args.get(3).map_or(0, |pair| num(pair)),
+                        round: num(item[0]),
+                        parent_round: num(item[1]),
+                        validator_set_round: num(item[2]),
+                        block_hash: self.hash(item[3]),
+                    },
+                    signature,
+                })
+            }
+            "timeout" => {
+                let (signer, signature) = signer(args[1]);
+                ConsensusEvent::Timeout(SignedTimeoutInput {
+                    hardfork_pair: PAIR,
+                    timeout_round: num(args[2]),
+                    signer,
+                    signature,
+                    high_qc: self.qc(args[3]),
+                })
+            }
+            "tc_message" => ConsensusEvent::TimeoutCertificate(self.tc(args[1], args[2], args[3])),
+            "block" => {
+                let (address, signature) = signer(args[2]);
+                let time = nanos(args[3]);
+                let parent = if args.len() == 5 {
+                    Parent::Simple(self.qc(args[4]))
+                } else {
+                    let tc = self.tc(args[4], args[5], args[6]);
+                    Parent::Composite {
+                        primary: tc.high_qc,
+                        round: tc.round,
+                        timeout_rows: tc
+                            .signatures
+                            .into_iter()
+                            .map(|row| TimeoutRow {
+                                key: row.signer,
+                                value: row.high_qc_round,
+                                signature: row.signature,
+                            })
+                            .collect(),
+                        optional: (args[7] != "-").then(|| self.qc(args[7])),
+                    }
+                };
+                let block = Block {
+                    address,
+                    hashes: vec![],
+                    timestamp: Timestamp {
+                        seconds: (time / 1_000_000_000) as i64,
+                        nanos: (time % 1_000_000_000) as u32,
+                    },
+                    parent,
+                };
+                let hash = self.hash(args[1]);
+                let message = serialize_variant_zero(&block);
+                self.hashes.borrow_mut().insert(message[1..].to_vec(), hash);
+                self.blocks.insert(hash, ConsensusBlock::from(&block));
+                ConsensusEvent::Block { block, signature }
+            }
+            other => panic!("{other}"),
+        }
+    }
+
+    fn show_qc(&self, qc: &Certificate) -> String {
+        assert_eq!(qc.pair, PAIR);
+        let mut signers = String::new();
+        for (address, sig) in qc.sigs.entries() {
+            assert_eq!(*sig, signature(index(address)));
+            signers += &index(address).to_string();
+        }
+        let name = &self.names[&qc.hash];
+        format!("{}/{}/{}/{name}/{signers}", qc.f30, qc.f38, qc.f40)
+    }
+
+    fn show_tc(&self, tc: &VerifiableTimeoutCertificate) -> String {
+        let rows = tc.signatures.iter().map(|row| {
+            assert_eq!(row.signature, signature(index(&row.signer)));
+            format!("{}={}", index(&row.signer), row.high_qc_round)
+        });
+        format!(
+            "{} {} {}",
+            tc.round,
+            self.show_qc(&tc.high_qc),
+            join(rows, ",")
+        )
+    }
+
+    fn show_block(&self, proposal: &UnsignedProposal) -> String {
+        let (block, time) = (&proposal.block, proposal.time);
+        assert!(block.proposer == key(0) && block.tx_hashes.is_empty());
+        let just = match &block.justification {
+            BlockJustification::Qc(qc) => self.show_qc(qc),
+            BlockJustification::Tc { tc, extra_qc } => format!(
+                "{} {}",
+                self.show_tc(tc),
+                extra_qc.as_ref().map_or("-".into(), |qc| self.show_qc(qc))
+            ),
+        };
+        format!("block {}:{} {just}", time.1, time.2)
+    }
+
+    /// The columns `error` to `messages`. `before` is the machine before the event.
+    fn show_report(
+        &self,
+        report: &EventReport<()>,
+        before: &ConsensusMachine,
+        after: &ConsensusMachine,
+        primary_timer: bool,
+    ) -> [String; 6] {
+        let mut requests = Vec::new();
+        let mut request = |reason: u32, hash: &[u8; 32]| {
+            requests.push(format!("{reason}:{}", self.names[hash]));
+        };
+        let commit = report.commit.as_ref();
+        match commit.map(|commit| &commit.outcome) {
+            Some(
+                CommitOutcome::MissingCertifiedBlock(hash) | CommitOutcome::MissingParent(hash),
+            ) => {
+                request(0, hash);
+            }
+            Some(CommitOutcome::MissingAncestor { missing, .. }) => request(2, missing),
+            _ => {}
+        }
+        let vote = report.vote.as_ref().or(commit.map(|commit| &commit.vote));
+        if let Some(
+            TryVoteOutcome::MissingParentBlock(hash)
+            | TryVoteOutcome::IncompleteAncestorChain(hash),
+        ) = vote
+        {
+            // 0x2e20b00 stops at the genesis hash or below the committed round without a request.
+            if *hash != [0; 32] && !after.votes.pending_blocks.contains_key(hash) {
+                request(4, hash);
+            }
+        }
+        if let ProposalStep::RequestAncestor { hash, argument } = &report.proposal {
+            request(*argument, hash);
+        }
+
+        let mut conflicts = Vec::new();
+        let mut timers = Vec::new();
+        if primary_timer {
+            timers.push("primary".to_string());
+        }
+        let mut advance = |report: &AdvanceRoundReport| {
+            for (reset, name) in [
+                (report.primary_timer_reset, "primary"),
+                (report.leader_timer_reset, "leader"),
+            ] {
+                if reset {
+                    timers.push(name.to_string());
+                }
+            }
+        };
+        let mut processed = |qc: &ProcessQcOutcome, tc: Option<&AdvanceRoundReport>| {
+            conflicts.extend(qc.equivocation_alert.map(|alert| {
+                let [new, old] = [alert.conflicting_hash, alert.existing_hash];
+                format!("{}:{}:{}", alert.round, self.names[&new], self.names[&old])
+            }));
+            advance(&qc.advance);
+            tc.into_iter().for_each(&mut advance);
+        };
+        match &report.outcome {
+            EventOutcome::Block(Ok((qc, _))) | EventOutcome::Vote(Ok(Some(qc))) => {
+                processed(qc, None)
+            }
+            EventOutcome::Timeout {
+                carried_qc,
+                handled,
+            } => {
+                if let Some(Ok(qc)) = carried_qc {
+                    processed(qc, None);
+                }
+                match handled {
+                    Ok(TimeoutHandlerOutcome::QcAdvanced(qc)) => processed(qc, None),
+                    Ok(TimeoutHandlerOutcome::Checked { qc, check }) => {
+                        processed(qc, check.advance_report.as_ref());
+                    }
+                    _ => {}
+                }
+            }
+            EventOutcome::TimeoutCertificate(Ok(Some((qc, tc)))) => processed(qc, Some(tc)),
+            _ => {}
+        }
+
+        // Messages precede the round advance of the same event.
+        let high_qc = self.show_qc(after.votes.highest_certificate().unwrap());
+        let messages = after.rounds.outbound.iter().map(|kind| match kind {
+            OutboundMessageKind::Vote => {
+                let Some(TryVoteOutcome::VoteEmitted {
+                    block_round,
+                    block_hash,
+                    recipient,
+                    ..
+                }) = vote
+                else {
+                    panic!("{vote:?}");
+                };
+                let data = vote_data(&self.blocks[block_hash], key(0));
+                assert_eq!(data.block_round, *block_round);
+                let name = &self.names[block_hash];
+                let (parent, set) = (data.certificate_round, data.validator_set_round);
+                format!(
+                    "vote {block_round}/{parent}/{set}/{name} to {}",
+                    index(recipient)
+                )
+            }
+            OutboundMessageKind::LocalTimeout => {
+                format!("timeout {} {high_qc}", before.rounds.round)
+            }
+            OutboundMessageKind::LastTimeoutCertificate => {
+                let tc = before.rounds.last_tc.clone().unwrap();
+                format!("tc {}", self.show_tc(&tc.into()))
+            }
+            OutboundMessageKind::CommittedBlock(hash) => format!("committed {}", self.names[hash]),
+        });
+        let messages = join(
+            messages.chain(report.block.iter().map(|block| self.show_block(block))),
+            "; ",
+        );
+        let checked = self.checked.take();
+        [
+            tag(&report.outcome).map_or("-".into(), |tag| format!("{tag:#x}")),
+            if checked.is_empty() {
+                "-".into()
+            } else {
+                checked
+            },
+            join(requests, ","),
+            join(conflicts, ","),
+            join(timers, ","),
+            messages,
+        ]
+    }
+
+    /// The columns `round` to `votes`.
+    fn show_state(&self, machine: &ConsensusMachine) -> [String; 15] {
+        let ConsensusMachine {
+            votes,
+            rounds,
+            last_proposed_round,
+        } = machine;
+        let tc = rounds.last_tc.clone();
+        let flags = [rounds.timed_out_this_round, rounds.secondary_timeout_flag].map(u8::from);
+        let min = rounds.min_vote_time;
+        let mut pending: Vec<String> = votes
+            .pending_blocks
+            .keys()
+            .map(|hash| self.names[hash].clone())
+            .collect();
+        pending.sort();
+        let who = |rows: &BTreeMap<Address, Signature>| -> String {
+            rows.keys()
+                .map(|address| index(address).to_string())
+                .collect()
+        };
+        let tracked = votes.vote_tracker.rounds.iter().map(|(round, row)| {
+            let items: BTreeSet<String> = row
+                .items
+                .iter()
+                .map(|(item, votes)| {
+                    format!(
+                        "{}/{}/{}[{}|{}]",
+                        item.parent_round,
+                        item.validator_set_round,
+                        self.names[&item.block_hash],
+                        who(&votes.stakers),
+                        who(&votes.validators)
+                    )
+                })
+                .collect();
+            let decided = if row.decided.is_some() { '=' } else { '?' };
+            format!("{round}{decided}{}", join(items, " "))
+        });
+        [
+            rounds.round.to_string(),
+            rounds.last_voted_round.to_string(),
+            last_proposed_round.to_string(),
+            votes.committed_round.to_string(),
+            self.show_qc(votes.highest_certificate().unwrap()),
+            tc.map_or("-".into(), |tc| self.show_tc(&tc.into())),
+            join(
+                rounds
+                    .timeouts
+                    .iter()
+                    .map(|row| format!("{}={}", index(&row.signer), row.high_qc_round)),
+                ",",
+            ),
+            rounds.timeout_counter.to_string(),
+            format!("{}{}", flags[0], flags[1]),
+            format!("{}:{}", min.1, min.2),
+            join(pending, ","),
+            join(
+                votes
+                    .certified_blocks
+                    .iter()
+                    .map(|(round, hash)| format!("{round}={}", self.names[hash])),
+                ",",
+            ),
+            join(
+                votes
+                    .signer_rounds
+                    .iter()
+                    .map(|(address, round)| format!("{}={round}", index(address))),
+                ",",
+            ),
+            join(
+                votes.qc_times.order.iter().map(|round| {
+                    let time = votes.qc_times.rows[round];
+                    format!("{round}={}:{}", time.1, time.2)
+                }),
+                ",",
+            ),
+            format!(
+                "{} {}",
+                votes
+                    .vote_tracker
+                    .floor
+                    .map_or("-".into(), |floor| floor.to_string()),
+                join(tracked, ";")
+            ),
+        ]
+    }
+}
+
+/// The target's ConsensusError tag of a refused event.
+fn tag(outcome: &EventOutcome<()>) -> Option<u8> {
+    let stored = |result: &RegisterBlockResult| match result {
+        RegisterBlockResult::Registered { .. } => None,
+        RegisterBlockResult::Stale { .. } => Some(3),
+        RegisterBlockResult::NotNew => Some(4),
+        RegisterBlockResult::RoundConflict { .. } => Some(0x10),
+    };
+    match outcome {
+        EventOutcome::Block(Ok((_, report))) => stored(&report.result),
+        EventOutcome::Block(Err(BlockRefusal::Early(result))) => stored(result),
+        EventOutcome::Block(Err(BlockRefusal::Admission(error))) => match error {
+            BlockAdmissionError::MissingStakeSet { .. } => Some(0x28),
+            BlockAdmissionError::InvalidSigner => Some(1),
+            BlockAdmissionError::BlockRulesRejected(rule) => rule.tag(),
+        },
+        EventOutcome::Vote(Err(error)) => Some(match error {
+            VoteAdmissionError::MissingStakeSet { .. } => 0x28,
+            VoteAdmissionError::InvalidSigner => 1,
+            VoteAdmissionError::HardforkMismatch { .. } => 0,
+            VoteAdmissionError::OutOfOrder { .. } => 0x2d,
+        }),
+        EventOutcome::Timeout {
+            carried_qc: Some(Err(output)),
+            ..
+        } => output.tag(),
+        EventOutcome::Timeout {
+            handled: Err(TimeoutHandlerError::Admission(error)),
+            ..
+        } => match error {
+            TimeoutAdmissionError::MissingStakeSet { .. } => Some(0x28),
+            TimeoutAdmissionError::InvalidSigner => Some(1),
+            TimeoutAdmissionError::HardforkMismatch { .. } => Some(0),
+            TimeoutAdmissionError::RoundOrderInvalid { .. } => Some(0xa),
+            TimeoutAdmissionError::NestedCertificateRejected(output) => output.tag(),
+        },
+        EventOutcome::TimeoutCertificate(Err(error)) => error.tag(),
+        _ => None,
+    }
+}
+
+/// The state verify.py starts from: round 1, the genesis QC, vote pacing on.
+fn start(harness: &mut Harness) -> ConsensusMachine {
+    let mut votes = HotStuffVoteState::default();
+    votes.certified_fifo.limit = 100_000;
+    votes.vote_tracker.count_fraction = 0.6;
+    votes.highest_qc = Some(StoredQc::Full(harness.qc("0/0/0/-/")));
+    let mut rounds = RoundState::new(key(0), 1);
+    rounds.vote_pacing_enabled = true;
+    rounds.certified_mark_seed = CertifiedMark::Other;
+    ConsensusMachine {
+        votes,
+        rounds,
+        last_proposed_round: 0,
+    }
+}
+
+#[test]
+fn target_event_trace_matches() {
+    let mut lines = TRACE.lines();
+    let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    assert_eq!(header.len(), 24);
+    let context = Context {
+        pair: PAIR,
+        quorum_fraction_bits: 0.6_f64.to_bits(),
+    };
+    let now: PackedDateTime = packed_from_unix_nanos((DAY + 777) * 1_000_000_000);
+    let mut harness = Harness::new();
+    let mut machine = start(&mut harness);
+    let (mut trace, mut events) = ("", 0);
+    for line in lines {
+        let row: Vec<&str> = line.split('\t').collect();
+        if row[0] != trace {
+            trace = row[0];
+            harness = Harness::new();
+            machine = start(&mut harness);
+        }
+        let event = harness.event(row[2]);
+        let before = machine.clone();
+        machine.rounds.outbound.clear();
+        let env = EventContext {
+            context: &context,
+            stakes: &harness,
+            primitives: &harness,
+            proposers: &harness,
+            now,
+        };
+        let clock = packed_from_unix_nanos(nanos(row[1]));
+        let primary = matches!(event, ConsensusEvent::PrimaryTimer);
+        let report = machine.handle_event(clock, event, &env, vec![]);
+        let shown = harness.show_report(&report, &before, &machine, primary);
+        let shown = shown.into_iter().chain(harness.show_state(&machine));
+        for ((name, want), got) in header[3..].iter().zip(&row[3..]).zip(shown) {
+            // The target names a forged row's signer; a failed recovery cannot.
+            let want = if *name == "checked" {
+                hide_forged(want)
+            } else {
+                want.to_string()
+            };
+            assert_eq!(
+                got, want,
+                "event {events} {trace} {} {}: {name}",
+                row[1], row[2]
+            );
+        }
+        events += 1;
+    }
+    assert_eq!(events, 949);
+}
+
+fn hide_forged(checked: &str) -> String {
+    let chars: Vec<char> = checked.chars().collect();
+    chars
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| chars.get(i + 1) != Some(&'!'))
+        .map(|(_, c)| *c)
+        .collect()
+}

@@ -30,13 +30,26 @@
  "rows": [
   {
    "basis": [
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "2.2.0": "binary_witness:0x22df05d..0x22df470:Signed_fallback_decode_ty_ne_0_drop_UnexpectedType_0"
+   },
    "crate": "alloy-consensus",
    "directory": "alloy-consensus",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "drop_calls": [
+      "0x22df169->0x22fb3f0",
+      "0x22df25a->0x22fb2f0",
+      "0x22df31a->0x230fe00",
+      "0x22df442->0x230fec0"
+     ],
+     "fallback_decode_va": "0x22df05d..0x22df470",
+     "meaning": "Signed::fallback_decode unconditionally drops non-legacy txs and returns Err(UnexpectedType(0)), proving alloy-consensus 2.3.0 (src/signed.rs:549 guard) and excluding 2.2.0; cascades to exclude alloy-eips 2.2.0",
+     "unexpected_type_0_va": "0x22df45e"
+    },
     "descriptors": 58,
     "example": {
      "column": 9,
@@ -73,11 +86,10 @@
     "index_sha256": "3ad52cd2288fed54a362996476cace02f2a04f3058c58bdc2d844037f2fa9ce1",
     "tested": 153
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "2.2.0"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -91,20 +103,15 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "2.2.0": {
-     "archive_sha256": "1f0f42ee16e9eaffa4df5aa3a17b1df88dd222310d13152ab91357a2551fd054",
-     "vcs_sha1": "1c8150682b418b0fca23bbf6f761c93fb91e0e26"
-    },
     "2.3.0": {
      "archive_sha256": "51b9eb70841f76b69b1205bb57b551b7d7afd8407ad57cbda02e833877507c16",
      "vcs_sha1": "e5a14148cfa438809a20840c8dc8848a4737208a"
     }
    },
    "versions": [
-    "2.2.0",
     "2.3.0"
    ]
   },
@@ -334,13 +341,17 @@
    },
    "range_resolution": {
     "classification": "open_code_diff",
-    "reason": "2.2.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet"
+    "reason": "2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet"
    },
    "refinement_excluded": [
-    "2.1.1"
+    "2.1.1",
+    "2.2.0"
    ],
    "refused_by": {
     "2.1.1": [
+     "alloy-consensus"
+    ],
+    "2.2.0": [
      "alloy-consensus"
     ]
    },
@@ -361,10 +372,6 @@
    "status": "range",
    "strength": "positions",
    "version_provenance": {
-    "2.2.0": {
-     "archive_sha256": "52010e7c255f45b0ef3ca18144cbfbe0c044b055fe53f59323f3df5d95f265b1",
-     "vcs_sha1": "1c8150682b418b0fca23bbf6f761c93fb91e0e26"
-    },
     "2.3.0": {
      "archive_sha256": "fddc9c1868d6331b56926de8ab4c4a80d8dcb7bc4f8f7bebc6a89d0548f79af2",
      "vcs_sha1": "e5a14148cfa438809a20840c8dc8848a4737208a"
@@ -383,7 +390,6 @@
     }
    },
    "versions": [
-    "2.2.0",
     "2.3.0",
     "2.4.0",
     "2.4.1",
@@ -634,7 +640,7 @@
    },
    "range_resolution": {
     "classification": "open_code_diff",
-    "reason": "1.6.0..1.8.1 fit all 3 Locations and alloy-consensus ^1.6.0; 1.8.0/1.8.1 differ only in fixed-hash feature rename"
+    "reason": "1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.6.1..1.8.1 fit all 3 Locations; 1.8.0/1.8.1 differ only in fixed-hash feature rename"
    },
    "refinement_excluded": [
     "0.8.15",
@@ -668,7 +674,8 @@
     "1.5.4",
     "1.5.5",
     "1.5.6",
-    "1.5.7"
+    "1.5.7",
+    "1.6.0"
    ],
    "refused_by": {
     "0.8.15": [
@@ -766,6 +773,9 @@
     ],
     "1.5.7": [
      "alloy-consensus"
+    ],
+    "1.6.0": [
+     "alloy-sol-types"
     ]
    },
    "replayed": {
@@ -786,10 +796,6 @@
    "status": "range",
    "strength": "weak",
    "version_provenance": {
-    "1.6.0": {
-     "archive_sha256": "4885c1409b6936c4898e646ef58baf6ec54edaf6d8179f79df805a7b85b7cf3e",
-     "vcs_sha1": "f811a549a146cf997ee07e0b5609ea9e9011c351"
-    },
     "1.6.1": {
      "archive_sha256": "f007e257069855bdf21d27762fd3f3705a613f805c9a08309bf353503f081d71",
      "vcs_sha1": "ae40cc4c51224aff4547da492c137dce12ccbcd8"
@@ -820,7 +826,6 @@
     }
    },
    "versions": [
-    "1.6.0",
     "1.6.1",
     "1.7.0",
     "1.7.1",
@@ -1130,13 +1135,28 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.6.0": "binary_witness:0x389734e,0x38973f8,0x389753d,0x38bf17e:alloy_sol_types_1.6.1_exact_topic_check_and_InvalidEventSignatureHash"
+   },
    "crate": "alloy-sol-types",
    "directory": "alloy-sol-types",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "error_tags": {
+      "InvalidEventSignatureHash": "0x7 at 0x389753d",
+      "Other": "0xb at 0x38973f8"
+     },
+     "exact_topic_checks": [
+      "0x389734e (cmp $3; jb; jne)",
+      "0x38bf17e (cmp $2; jb; jne)"
+     ],
+     "meaning": "TopicList::detokenize trailing-topic rejection and 12-variant Error enum (InvalidEventSignatureHash tag 0x7, Other tag 0xb) prove alloy-sol-types 1.6.1 and exclude 1.6.0; cascades to exclude alloy-primitives 1.6.0 (^1.6.1)",
+     "transfer_decoder_va": "0x3897340",
+     "two_topic_decoder_va": "0x38bf120"
+    },
     "descriptors": 7,
     "example": {
      "column": 1,
@@ -1174,11 +1194,10 @@
     "index_sha256": "cea2f7977bc9de2cb02102251f790b6e0ed84e21aaaa61c92c04f764ff623e3a",
     "tested": 80
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.6.0 vs 1.6.1 add Error::InvalidEventSignatureHash (not present in #115 .rodata)"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "1.6.0"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -1192,20 +1211,15 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.6.0": {
-     "archive_sha256": "384cf252de0db2dec52821eac037a7f57e2aa33fe5b900ce6fe39973402341f1",
-     "vcs_sha1": "f811a549a146cf997ee07e0b5609ea9e9011c351"
-    },
     "1.6.1": {
      "archive_sha256": "d96e74d6213180f78dbdccddce8af02a639c160c94b0a543fa35c77c58b8a7fc",
      "vcs_sha1": "ae40cc4c51224aff4547da492c137dce12ccbcd8"
     }
    },
    "versions": [
-    "1.6.0",
     "1.6.1"
    ]
   },
@@ -3537,8 +3551,8 @@
     "tested": 41
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.9.19 vs 0.9.20 differ only in fmt::Pointer for Shared in src/atomic.rs"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.9.19 vs 0.9.20 differ only in fmt::Pointer for Owned/Shared (src/atomic.rs), which compiles byte-identically under rustc 1.95.0 -C opt-level=3 for all Sized T (#115 links only crossbeam-deque 0.8.5, zero DST Pointable impls)"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -4141,13 +4155,26 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "0.3.32": "binary_witness:0x14fbd14,0x2e717a4,0x2e72f34:AtomicWaker_take_fetch_and_not_WAKING",
+    "0.3.33": "binary_witness:0x14fbd14,0x2e717a4,0x2e72f34:AtomicWaker_take_fetch_and_not_WAKING",
+    "0.3.34": "binary_witness:0x14fbd14,0x2e717a4,0x2e72f34:AtomicWaker_take_fetch_and_not_WAKING"
+   },
    "crate": "futures-core",
    "directory": "futures-core",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "atomic_waker_release_vas": [
+      "0x14fbd14",
+      "0x2e717a4",
+      "0x2e72f34"
+     ],
+     "instruction": "lock andq $-3, disp(%reg) (fetch_and(!WAKING, Release))",
+     "meaning": "AtomicWaker::take releases WAKING with fetch_and(!WAKING, Release) (0.3.31) rather than swap(WAITING, Release) (0.3.32..0.3.34), proving futures-core 0.3.31 exact"
+    },
     "descriptors": 1,
     "example": {
      "column": 68,
@@ -4185,11 +4212,12 @@
     "index_sha256": "9b24e771005b4548343ec4b73fe3531a8cbcf6fa7c6eb923a5058e8aab093915",
     "tested": 39
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.3.31..0.3.34 fit the single Location and futures-channel 0.3.31 ^0.3.31; standalone rustc 1.95.0 probe matches identical functions across all 4"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "0.3.32",
+    "0.3.33",
+    "0.3.34"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [
@@ -4205,31 +4233,16 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
    "version_provenance": {
     "0.3.31": {
      "archive_sha256": "05f29059c0c2090612e8d742178b0580d2dc940c837851ad723096f87af6663e",
      "vcs_sha1": "1e052816b09890925cfdfcbe8d390cdaae5e4c38"
-    },
-    "0.3.32": {
-     "archive_sha256": "7e3450815272ef58cec6d564423f6e755e25379b217b0bc688e295ba24df6b1d",
-     "vcs_sha1": "d9bba94c239daa1175a5bb2958f37a5c72db3f6a"
-    },
-    "0.3.33": {
-     "archive_sha256": "2cd50c473c80f6d7c3670a752354b8e569b1a7cbfdc0419ec88e5edad85e0dc7",
-     "vcs_sha1": "89cc254cb8bfcc78e6a31e7711d0757f97bcb531"
-    },
-    "0.3.34": {
-     "archive_sha256": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
-     "vcs_sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
     }
    },
    "versions": [
-    "0.3.31",
-    "0.3.32",
-    "0.3.33",
-    "0.3.34"
+    "0.3.31"
    ]
   },
   {
@@ -4675,13 +4688,27 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.9.0": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
+    "1.9.1": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
+    "1.9.2": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
+    "1.9.5": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback"
+   },
    "crate": "httparse",
    "directory": "httparse",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "avx2_match_header_value_va": "0x2e57280..0x2e57317",
+     "avx2_match_uri_va": "0x2e571e0..0x2e57273",
+     "meaning": "In-place Bytes.cursor mutation excludes 1.9.0..1.9.2 and avx2->sse42 fallbacks exclude 1.9.5 (which switched to swar), proving httparse 1.9.4 exact",
+     "sse42_fallbacks": [
+      "0x2e5725e->0x2e57320",
+      "0x2e57302->0x2e574c0"
+     ]
+    },
     "descriptors": 10,
     "example": {
      "column": 40,
@@ -4721,47 +4748,29 @@
     "index_sha256": "6b6868df9fb82b9468bb00f2708ade8cc3024e5893ea8ed7809132670f54ab67",
     "tested": 46
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.9.0..1.9.2, 1.9.4, 1.9.5 fit all 10 Locations; standalone rustc 1.95.0 probe matches identical 6 functions (1,993 B) across all 5"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "1.9.0",
+    "1.9.1",
+    "1.9.2",
+    "1.9.5"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.9.0": {
-     "archive_sha256": "6feda4ab8376c63216ba34f883b3ebdc1b610dcb47b7bf4f4b5871323d996040",
-     "vcs_sha1": "8bbdfdd40298395f6ba4818cdc8a399c8b5523b0"
-    },
-    "1.9.1": {
-     "archive_sha256": "8720bf4c5bfb5b6c350840c4cd14b787bf00ed51c148c857fbf7a6ddb7062764",
-     "vcs_sha1": "04e547573ec6ef3068084f25b78146b211f10523"
-    },
-    "1.9.2": {
-     "archive_sha256": "9f3935c160d00ac752e09787e6e6bfc26494c2183cc922f1bc678a60d4733bc2",
-     "vcs_sha1": "8c08de6d5710dc5ec751109a1ede3a4921fc0083"
-    },
     "1.9.4": {
      "archive_sha256": "0fcc0b4a115bf80b728eb8ea024ad5bd707b615bfed49e0665b6e0f86fd082d9",
      "vcs_sha1": "ab76284909497def188de96b1b1431a0cfcf6cf4"
-    },
-    "1.9.5": {
-     "archive_sha256": "7d71d3574edd2771538b901e6549113b4006ece66150fb69c0fb6d9a2adae946",
-     "vcs_sha1": "97c7e6e23672df1482930bdcd5ff1eae3dbecf16"
     }
    },
    "versions": [
-    "1.9.0",
-    "1.9.1",
-    "1.9.2",
-    "1.9.4",
-    "1.9.5"
+    "1.9.4"
    ]
   },
   {
@@ -4773,7 +4782,19 @@
    "crate": "httpdate",
    "directory": "httpdate",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_rfc850_prefixes": [
+      "Monday, ",
+      "Tuesday, ",
+      "Wednesday, ",
+      "Thursday, ",
+      "Friday, ",
+      "Saturday, ",
+      "Sunday, "
+     ],
+     "fmt_buffer_va": "0x61a79d",
+     "meaning": "parse_rfc850_date (sole 1.0.3->1.0.4 diff) is unlinked in #115; 1.0.2->1.0.3 only removes redundant `as u8` casts on u8 fields"
+    },
     "descriptors": 5,
     "example": {
      "column": 51,
@@ -4810,8 +4831,8 @@
     "tested": 12
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.0.2..1.0.4 fit all 5 Locations; standalone rustc 1.95.0 probe matches identical functions across all 3"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "1.0.2->1.0.3 only removes redundant `as u8` casts on u8 fields; 1.0.3->1.0.4 only modifies parse_rfc850_date, which is unlinked in #115 (0 hits for all 7 RFC 850 weekday prefixes \"Monday, \"..\"Sunday, \"; only HttpDate::fmt buffer at 0x61a79d is linked)"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -4987,8 +5008,8 @@
     "tested": 66
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.1.57..0.1.65 fit all 4 Locations (mostly non-Linux platform updates)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.1.57..0.1.65 fit all 4 Locations; sole Linux x86-64 source diff (tz_linux.rs:92 ok_or_else -> ok_or in 0.1.62) compiles to byte-identical 12,616 B .text under rustc 1.95.0 -C opt-level=3 (sha256 0a2b4f67...c6f8f3)"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -5099,19 +5120,20 @@
     "index_sha256": "7225bffc15e75f91e0db1fbab35ee74af193a25fe837c672cb773806144962c1",
     "tested": 16
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.4.0 vs 1.5.0 fit all 19 Locations; coupled to icu_normalizer 1.4.3 (~1.4.0) vs 1.5.0 (~1.5.0)"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
     "1.3.0",
-    "1.3.2"
+    "1.3.2",
+    "1.4.0"
    ],
    "refused_by": {
     "1.3.0": [
      "icu_normalizer"
     ],
     "1.3.2": [
+     "icu_normalizer"
+    ],
+    "1.4.0": [
      "icu_normalizer"
     ]
    },
@@ -5120,20 +5142,15 @@
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.4.0": {
-     "archive_sha256": "137d96353afc8544d437e8a99eceb10ab291352699573b0de5b08bda38c78c60",
-     "vcs_sha1": "8b080b3753b91c58113c47c99108185d0614499c"
-    },
     "1.5.0": {
      "archive_sha256": "db2fa452206ebee18c4b5c2274dbf1de17008e874b4dc4f0aea9d01ca79e4526",
      "vcs_sha1": "55cd12ebb25c6261492e1e3dfa2e6453c54dde31"
     }
    },
    "versions": [
-    "1.4.0",
     "1.5.0"
    ]
   },
@@ -5141,13 +5158,24 @@
    "basis": [
     "imported_location_fit",
     "published_location_fit",
+    "binary_code_or_data_witness",
     "dependency_requirement"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.4.3": "binary_witness:0x62b2ac,0x62cafc:icu_normalizer_data_1.5.0_uts46d_v1_tables"
+   },
    "crate": "icu_normalizer",
    "directory": "icu_normalizer",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "meaning": "41,248 B verbatim icu_normalizer_data 1.5.0 uts46d_v1 tables in #115 .rodata prove icu_normalizer 1.5.0 (excluding 1.4.3 which requires ~1.4.0) and cascade to icu_collections 1.5.0 (~1.5.0)",
+     "uts46d_v1_table0_sha256": "cfdd4cc7226c449b1dd920747215905bb4dd7cd08a15551ff6f5aaaf6b88cbb3",
+     "uts46d_v1_table0_size": 6224,
+     "uts46d_v1_table0_va": "0x62b2ac..0x62cafc",
+     "uts46d_v1_table1_sha256": "8a97cfde3e477df053b726cd8cf11c7d5296aa61074e7461959aa29f3c2faa99",
+     "uts46d_v1_table1_size": 35024,
+     "uts46d_v1_table1_va": "0x62cafc..0x6353cc"
+    },
     "descriptors": 6,
     "example": {
      "column": 21,
@@ -5186,12 +5214,10 @@
     "index_sha256": "1b12f586a349845adb2d00a9af82624bbe17eb20749526e9d21e24a525c99a13",
     "tested": 21
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.4.3 vs 1.5.0 fit all 6 Locations and idna_adapter 1.2.0 ^1.4.3; differ in properties.rs singleton check"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
-    "1.4.2"
+    "1.4.2",
+    "1.4.3"
    ],
    "refused_by": {
     "1.4.2": [
@@ -5203,20 +5229,15 @@
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.4.3": {
-     "archive_sha256": "accb85c5b2e76f8dade22978b3795ae1e550198c6cfc7e915144e17cd6e2ab56",
-     "vcs_sha1": "0f65ba2705c8787ee8c2cb3025006f8fe698f8fb"
-    },
     "1.5.0": {
      "archive_sha256": "19ce3e0da2ec68599d193c93d088142efd7f9c5d6fc9b803774855747dc6a84f",
      "vcs_sha1": "55cd12ebb25c6261492e1e3dfa2e6453c54dde31"
     }
    },
    "versions": [
-    "1.4.3",
     "1.5.0"
    ]
   },
@@ -6568,7 +6589,14 @@
    "crate": "memchr",
    "directory": "memchr",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_paths": [
+      "z_vendor/memchr/src/memmem",
+      "z_vendor/memchr/src/arch/all/packedpair",
+      "z_vendor/memchr/src/arch/generic/packedpair"
+     ],
+     "meaning": "memmem/packedpair absent from #115, arch::all::memchr is cfg(not(target_feature = \"sse2\")) on x86_64, vector.rs diff is big-endian NEON only"
+    },
     "descriptors": 9,
     "example": {
      "column": 9,
@@ -6612,8 +6640,8 @@
     "tested": 48
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "2.7.3..2.8.2 fit all 9 Locations and all 7 reproduce the same 6 #115 serde_json-linked memchr FDEs (diffs are in memmem/packedpair/vector.rs, unused in #115)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "2.7.3..2.8.2 fit all 9 Locations and reproduce the exact same 6 #115 FDEs; memmem/packedpair have 0 hits in #115, arch::all::memchr is cfg(not(target_feature = \"sse2\")) on x86_64, and vector.rs diff is big-endian NEON only"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -6755,13 +6783,21 @@
     "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit",
+    "binary_code_or_data_witness",
     "dependency_requirement"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.2.0": "binary_witness:0x5ceedd0..0x5ceedfc:mio_1.2.1+_epoll_wait_i32_MAX_timeout_clamp"
+   },
    "crate": "mio",
    "directory": "mio",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "epoll_clamp_va": "0x5ceedd0..0x5ceedeb",
+     "epoll_wait_call_va": "0x5ceedfc",
+     "epoll_wait_got_va": "0x64eb060",
+     "meaning": "epoll_wait timeout i32::MAX clamp excludes 1.2.0; absence of mio/tokio UDS paths makes 1.2.1..1.2.6 indistinguishable on Linux x86-64"
+    },
     "descriptors": 1,
     "example": {
      "column": 9,
@@ -6833,8 +6869,8 @@
     "tested": 83
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "constrained to 1.2.0..1.2.6 by tokio 1.53.x evidenced net feature (^1.2.0)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "1.2.0 excluded by #115 epoll_wait i32::MAX timeout clamp at 0x5ceedd0..0x5ceedfc (added in 1.2.1); 1.2.1..1.2.6 differ on Linux x86-64 only in docs, foreign-OS cfgs, and UDS (mio/tokio UDS paths and UnixListener/UnixDatagram absent from #115)"
    },
    "refinement_excluded": [
     "0.7.6",
@@ -6864,7 +6900,8 @@
     "1.0.3",
     "1.0.4",
     "1.1.0",
-    "1.1.1"
+    "1.1.1",
+    "1.2.0"
    ],
    "refused_by": {
     "0.7.10": [
@@ -6969,10 +7006,6 @@
    "status": "range",
    "strength": "weak",
    "version_provenance": {
-    "1.2.0": {
-     "archive_sha256": "50b7e5b27aa02a74bac8c3f23f448f8d87ff11f92d3aac1a6ed369ee08cc56c1",
-     "vcs_sha1": "ce39a6be2cc739165daaeb10cce609b9b77242ac"
-    },
     "1.2.1": {
      "archive_sha256": "02bd0af71c67b473010cbbc60715ee815645a4dc942899111f494b4b737d6fda",
      "vcs_sha1": "80c693cf7a1977885d6a7d416f7f5b77afe53a27"
@@ -6999,7 +7032,6 @@
     }
    },
    "versions": [
-    "1.2.0",
     "1.2.1",
     "1.2.2",
     "1.2.3",
@@ -7340,7 +7372,29 @@
    "crate": "openssl",
    "directory": "openssl",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_pkey_debug_literals": [
+      "RSA-PSS",
+      "ECDSA",
+      "ED25519",
+      "DHX",
+      "HKDF",
+      "CMAC",
+      "SM2",
+      "POLY1305",
+      "SIPHASH"
+     ],
+     "absent_symbols": [
+      "EVP_rc2_cbc",
+      "EVP_rc2_40_cbc",
+      "PKCS12_create",
+      "EVP_MD_fetch",
+      "EVP_CIPHER_fetch",
+      "EVP_PKEY_get_base_id",
+      "EVP_PKEY_base_id"
+     ],
+     "meaning": "All diffed OpenSSL 3.0 functions across 0.10.70..0.10.73 are unlinked in #115; remaining diffs are cfg(awslc)/cfg(boringssl)/docs/tests"
+    },
     "descriptors": 13,
     "example": {
      "column": 48,
@@ -7380,8 +7434,8 @@
     "tested": 176
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.10.70..0.10.73 fit all 9 Locations; 0.10.72 and 0.10.73 differ only in #[cfg(boringssl)] (identical for #115 OpenSSL 3.0.0)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.10.70..0.10.73 fit all 9 Locations; all diffed OpenSSL C symbols (EVP_rc2_cbc, EVP_rc2_40_cbc, PKCS12_create, EVP_MD_fetch, EVP_CIPHER_fetch, EVP_PKEY_get_base_id/EVP_PKEY_base_id) and all 9 pkey::Id::Debug strings are absent from #115; remaining diffs are cfg(awslc)/cfg(boringssl)/docs/tests"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -7650,7 +7704,13 @@
    "crate": "parking_lot_core",
    "directory": "parking_lot_core",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_literals": [
+      "DeadlockedThread",
+      "parking_lot_core::parking_lot::deadlock"
+     ],
+     "meaning": "deadlock_detection feature absent (neutralizing 0.9.11->0.9.12), timespec literal vs mem::zeroed() (0.9.4->0.9.5) compiles byte-identically under rustc 1.95.0 -O, all other diffs are non-Linux/docs/tests"
+    },
     "descriptors": 24,
     "example": {
      "column": 45,
@@ -7694,8 +7754,8 @@
     "tested": 54
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.9.4..0.9.12 fit all 14 Locations"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.9.4..0.9.12 fit all 14 Locations; DeadlockedThread / deadlock_detection absent from #115, 0.9.4->0.9.5 timespec literal vs mem::zeroed() compiles byte-identically under rustc 1.95.0 -O, and all other diffs are non-Linux (unix.rs/Windows/SGX/Wasm), tests, docs, or unused re-export"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -7849,7 +7909,11 @@
    "crate": "primitive-types",
    "directory": "primitive-types",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_json_schema_literal": "0xPrefixedHexString",
+     "absent_rodata_f64_2_pow_128": "0x47f0000000000000",
+     "meaning": "json-schema feature absent and U256::to_f64_lossy unlinked in #115, making 0.12.1 and 0.12.2 indistinguishable"
+    },
     "descriptors": 5,
     "example": {
      "column": 2,
@@ -7886,8 +7950,8 @@
     "tested": 35
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ in U256::to_f64_lossy"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ only in cfg(feature=\"json-schema\") (0xPrefixedHexString absent) and U256::to_f64_lossy (2^128 f64 absent from .rodata, 1277-lzcnt absent from .text)"
    },
    "refinement_excluded": [
     "0.7.3"
@@ -9455,7 +9519,15 @@
    "crate": "secp256k1",
    "directory": "secp256k1",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_literals": [
+      "raw 32 bytes SharedSecret",
+      "raw 32 bytes SecretKey",
+      "33 bytes compressed public key",
+      "raw 64 bytes schnorr signature"
+     ],
+     "meaning": "All 4 secp256k1 0.31.0 vs 0.31.1 diffed serde visitor strings are absent from #115; remaining diffs are #[deprecated] notes and unit tests"
+    },
     "descriptors": 4,
     "example": {
      "column": 73,
@@ -9494,8 +9566,8 @@
     "tested": 101
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 2 serde visitor closures"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 4 cfg(feature=\"serde\") visitor closures whose strings are all absent from #115"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -10193,13 +10265,25 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "0.1.12": "binary_witness:0x5c5f130,0x5c5f3e0:serde_path_to_error_0.1.16+_Segment_Display_and_Path_fmt",
+    "0.1.13": "binary_witness:0x5c5f130,0x5c5f3e0:serde_path_to_error_0.1.16+_Segment_Display_and_Path_fmt",
+    "0.1.14": "binary_witness:0x5c5f130,0x5c5f3e0:serde_path_to_error_0.1.16+_Segment_Display_and_Path_fmt",
+    "0.1.15": "binary_witness:0x5c5f130,0x5c5f3e0:serde_path_to_error_0.1.16+_Segment_Display_and_Path_fmt"
+   },
    "crate": "serde_path_to_error",
    "directory": "serde_path_to_error",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "meaning": "Path::fmt calls standalone Segment::fmt (0x5c5f130) added in 0.1.16, excluding 0.1.12..0.1.15; 0.1.16..0.1.19 differ only in doc/clippy attributes",
+     "path_fmt_va": "0x5c5f3e0",
+     "segment_fmt_sha256": "b731b036dda3ca8bbc5d55facf492ff43fbbb74e567fd7e186b6e23ed60990ea",
+     "segment_fmt_va": "0x5c5f130..0x5c5f1d8",
+     "separator_literals_va": "0x946f3c"
+    },
     "descriptors": 1,
     "example": {
      "column": 9,
@@ -10244,10 +10328,15 @@
     "tested": 21
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.1.12..0.1.19 fit the single Location"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.1.12..0.1.15 excluded by #115 Path::fmt (0x5c5f3e0) + Segment::fmt (0x5c5f130) added in 0.1.16; 0.1.16..0.1.19 differ only in #![doc(html_root_url)] and #![allow(clippy::...)]"
    },
-   "refinement_excluded": [],
+   "refinement_excluded": [
+    "0.1.12",
+    "0.1.13",
+    "0.1.14",
+    "0.1.15"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -10257,22 +10346,6 @@
    "status": "range",
    "strength": "weak",
    "version_provenance": {
-    "0.1.12": {
-     "archive_sha256": "0b1b6471d7496b051e03f1958802a73f88b947866f5146f329e47e36554f4e55",
-     "vcs_sha1": "278751dac066536896c499e87fece98e27992bb7"
-    },
-    "0.1.13": {
-     "archive_sha256": "8acc4422959dd87a76cb117c191dcbffc20467f06c9100b76721dab370f24d3a",
-     "vcs_sha1": "5723006759e66bdb3f870ff5a72d136f6e06edd2"
-    },
-    "0.1.14": {
-     "archive_sha256": "4beec8bce849d58d06238cb50db2e1c417cfeafa4c63f692b15c82b7c80f8335",
-     "vcs_sha1": "0c6d08e1daab621aefb5161c60e75dc3bb58dcb2"
-    },
-    "0.1.15": {
-     "archive_sha256": "ebd154a240de39fdebcf5775d2675c204d7c13cf39a4c697be6493c8e734337c",
-     "vcs_sha1": "b412bdb29d7e9cf4917119694a10e543df19c757"
-    },
     "0.1.16": {
      "archive_sha256": "af99884400da37c88f5e9146b7f1fd0fbcae8f6eec4e9da38b67d05486f814a6",
      "vcs_sha1": "e58a63177fd7b5683100575e48e008a4e2dbb11b"
@@ -10291,10 +10364,6 @@
     }
    },
    "versions": [
-    "0.1.12",
-    "0.1.13",
-    "0.1.14",
-    "0.1.15",
     "0.1.16",
     "0.1.17",
     "0.1.18",
@@ -10312,7 +10381,16 @@
    "crate": "sha2",
    "directory": "sha2",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_sha2_010_features": [
+      "sha512",
+      "oid",
+      "force-soft-compact"
+     ],
+     "meaning": "Only sha2-0.9.9 links SHA-512 K64X2; sha2 0.10.x links SHA-256 only without oid/force-soft-compact, leaving zero x86-64 code diff across 0.10.0..0.10.9",
+     "sole_k64x2_owner_va": "0x5c637b5 (sha2-0.9.9)",
+     "sole_k64x2_va": "0x4575e0"
+    },
     "descriptors": 6,
     "example": {
      "column": 9,
@@ -10362,8 +10440,8 @@
     "tested": 53
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "constrained to 0.10.0..0.10.9 by k256 ^0.10 (0.11.0-pre.* excluded)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "constrained to 0.10.0..0.10.9 by k256 ^0.10; sole K64X2 SHA-512 table (0x4575e0) belongs to sha2-0.9.9 (0x5c63250/0x5c63eb0), while z_vendor/sha2/src/sha512, soft_compact, and SHA-256/SHA-512 OID DER bytes are absent from #115, leaving zero x86-64 SHA-256 code diff across 0.10.0..0.10.9"
    },
    "refinement_excluded": [
     "0.11.0-pre.0",
@@ -10750,7 +10828,10 @@
    "crate": "smallvec",
    "directory": "smallvec",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_literal": "index exceeds length",
+     "meaning": "SmallVec::insert panic string absent from #115 .rodata; sole 1.13.1 vs 1.13.2 non-test diff is uninstantiated"
+    },
     "descriptors": 18,
     "example": {
      "column": 13,
@@ -10792,8 +10873,8 @@
     "tested": 93
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.13.1 vs 1.13.2 differ only by adding panic!(\"index exceeds length\") in Drain/insert (absent in #115 .rodata)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!(\"index exceeds length\")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated"
    },
    "refinement_excluded": [
     "1.11.2",
@@ -12337,10 +12418,10 @@
  "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line); scored exhaustively across all crates.io releases (7,269 total) and narrowed by offline-verified binary code/data witnesses and sparse-index dependency requirements",
  "schema_version": 2,
  "summary": {
-  "exact": 79,
-  "range": 52,
-  "range_open_code_diff": 34,
-  "range_proven_indistinguishable": 18,
+  "exact": 85,
+  "range": 46,
+  "range_open_code_diff": 16,
+  "range_proven_indistinguishable": 30,
   "total_published_releases_scored": 7269,
   "unknown": 0,
   "with_evidenced_features": 20

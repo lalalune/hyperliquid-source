@@ -328,19 +328,23 @@ def format_row_bytes(label, metrics):
                 return _double(value, "metric %d" % key)
         raise KeyError("map::at: missing metric key %d" % key)
 
+    # 0x5eed719..0x5eedb61 (main.txt): all 21 map::at / inlined lower_bound
+    # lookups run in descending key order (21, 20, ..., 2, 1) before snprintf.
+    looked_up = {key: at(key) for key in reversed(COLUMN_KEYS)}
+
     # Values in format order: label, ints 1-2, size string 3,
     # doubles 4..15, int 16, double 17, int strings 18-19, doubles 20-21.
     values = [_c_string(label),
-              cvttsd2si32(at(1)), cvttsd2si32(at(2)),
-              human_size(u64_of_double(at(3)))]
+              cvttsd2si32(looked_up[1]), cvttsd2si32(looked_up[2]),
+              human_size(u64_of_double(looked_up[3]))]
     for key, _w, _p in DOUBLE_COLUMNS[:12]:
-        values.append(at(key))
-    values.append(cvttsd2si32(at(16)))
-    values.append(at(17))
-    values.append(int_format(cvttsd2si(at(18))))
-    values.append(int_format(cvttsd2si(at(19))))
+        values.append(looked_up[key])
+    values.append(cvttsd2si32(looked_up[16]))
+    values.append(looked_up[17])
+    values.append(int_format(cvttsd2si(looked_up[18])))
+    values.append(int_format(cvttsd2si(looked_up[19])))
     for key, _w, _p in DOUBLE_COLUMNS[13:]:
-        values.append(at(key))
+        values.append(looked_up[key])
     # Render conversion by conversion from ROW_FORMAT.
     parts = re.findall(r"%([-0-9.]+[sdif])|([^%]+)", ROW_FORMAT)
     out = []

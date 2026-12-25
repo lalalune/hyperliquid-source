@@ -263,3 +263,19 @@ def test_deleted_output_fields_refuse_before_effects():
     w = Wrapper(Subobject(slot0=0x5D492E0))
     assert destroy(w, fn) == "dispatched"
     assert w.dispatched_with is w and len(fn.calls) == 1
+
+
+def test_released_fields_read_at_qword_width():
+    # field_48/field_38 are qword pointers: the null test
+    # already masks them (a wide zero skips), so a wide or
+    # negative live spelling must release the low 64 bits,
+    # not the raw Python integer.
+    wrapper = Wrapper(Subobject(
+        DERIVED_DESTRUCTOR, field_48=(1 << 64) + 5, field_38=-1))
+    assert destroy(wrapper, _dispatched()) == "inlined"
+    assert wrapper.released == [5, (1 << 64) - 1], wrapper.released
+    # Opaque tokens and the wide-zero skip are unchanged.
+    wrapper = Wrapper(Subobject(
+        DERIVED_DESTRUCTOR, field_48="a", field_38=1 << 64))
+    assert destroy(wrapper, _dispatched()) == "inlined"
+    assert wrapper.released == ["a"], wrapper.released

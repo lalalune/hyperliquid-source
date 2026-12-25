@@ -1,0 +1,31 @@
+# Manifest for the unchanged chrono 0.4.38 sources in src/node115-base/vendor. It leaves out
+# the dependencies for Windows, Android and WebAssembly, which are not on the box.
+[package]
+name = "chrono"
+version = "0.4.38"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../src/node115-base/vendor/chrono-0.4.38/src/lib.rs"
+
+[dependencies]
+iana-time-zone = "0.1.45"
+num-traits = { version = "0.2", default-features = false }
+serde = { version = "1.0.99", default-features = false, optional = true }
+
+[features]
+default = ["clock", "std", "oldtime", "wasmbind", "serde"]
+__internal_bench = []
+alloc = []
+clock = ["winapi", "now"]
+libc = []
+now = ["std"]
+oldtime = []
+std = ["alloc"]
+wasmbind = []
+winapi = []
+
+[lints.rust]
+unexpected_cfgs = "allow"

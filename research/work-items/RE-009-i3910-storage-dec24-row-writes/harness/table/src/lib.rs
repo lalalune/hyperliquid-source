@@ -202,14 +202,23 @@ impl Mode {
     pub fn encode<T: serde::Serialize>(self, v: &T) -> Result<Vec<u8>, rmp_serde::encode::Error> {
         if self.named() { rmp_serde::to_vec_named(v) } else { rmp_serde::to_vec(v) }
     }
-    /// `encode` with an empty value on failure, chosen after the two forms join.
+    /// The encoded value, or an empty one when encoding fails.
+    #[cfg(not(any(neg_joined, neg_split)))]
     #[inline]
-    pub fn joined<T: serde::Serialize>(self, v: &T) -> Vec<u8> {
+    pub fn encode_or_empty<T: serde::Serialize>(self, v: &T) -> Vec<u8> {
+        match self.encode(v) {
+            Ok(bytes) => bytes,
+            Err(_) => Vec::new(),
+        }
+    }
+    #[cfg(neg_joined)]
+    #[inline]
+    pub fn encode_or_empty<T: serde::Serialize>(self, v: &T) -> Vec<u8> {
         self.encode(v).unwrap_or_else(|_| Vec::new())
     }
-    /// The same, chosen in each form.
+    #[cfg(neg_split)]
     #[inline]
-    pub fn split<T: serde::Serialize>(self, v: &T) -> Vec<u8> {
+    pub fn encode_or_empty<T: serde::Serialize>(self, v: &T) -> Vec<u8> {
         if self.named() {
             rmp_serde::to_vec_named(v).unwrap_or_else(|_| Vec::new())
         } else {

@@ -1,58 +1,27 @@
-# RE-002 #11364 elf-layout-data w4: unwind records from Cargo `[workspace]` harnesses
+# RE-002 #11364: Workspace Cargo harness `.eh_frame`, `.gcc_except_table`, and `.eh_frame_hdr` rebuilds (Wave 4)
 
-- **Component ID**: per window, the owner of the function's current `.text` window
-- **Target release and full SHA-256**: Linux x86-64 `hl-node` #115,
-  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- **Claim status**: observation. Part of #11364 (delivery area 4 of #3929). Each registered FDE,
-  exception table, and `.eh_frame_hdr` search-table entry is derived from rustc 1.95.0 objects
-  compiled offline from committed Cargo `[workspace]` harnesses (never linked or run). No `.text`
-  credit and no acceptance gate is requested.
+- Target: Linux x86-64 `hl-node` #115 (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
+- Compiler: `rustc +1.95.0` (`-C save-temps -C linker=/usr/bin/true`, `--offline --locked --workspace`).
+- Claim status: observation. Part of #11364. No gate is requested. The node is read as data and never run.
 
-## Why this packet
+## Summary (Waves 1–3 cumulative)
 
-[RE-002-i11364-elf-layout-data-w3-unwind-rebuilds](../RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/README.md)
-only built manifests containing `[package]`, skipping 479 Cargo `[workspace]` harnesses (e.g.
-`RE-002-node115-trading-state-encoders/harness`,
-`RE-001-node115-foundation-l1-map-serde-visitors/harness`,
-`RE-008-node115-vendored-p02-decoders/harness`, `RE-010-i3919-exchange-state-readers/harness`).
-`extract.py` builds those `[workspace]` harnesses offline (`cargo +1.95.0 build --release --offline
---locked --workspace --target x86_64-unknown-linux-gnu`, `-C save-temps -C linker=/usr/bin/true`)
-and binds compiled functions to open registered `.text` windows using the exact `w3` matcher and
-`RE-002-node115-unwind-data-windows` / `w2` link-field derivation.
+`RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/extract.py` only rebuilt single-package Cargo manifests containing `[package]`, skipping 479 Cargo `[workspace]` manifests. This packet rebuilds those workspace harnesses offline with `rustc +1.95.0` and registers every byte-exact `.eh_frame` FDE, `.gcc_except_table` LSDA, and derived `.eh_frame_hdr` entry for registered Node #115 `.text` windows not covered by earlier packets.
 
-## Cumulative result (Waves 1–2, Cargo `[workspace]` harnesses)
+| Section | Records | Windows | Raw-equal bytes | Compiled bytes | Notes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `.eh_frame` | 3,485 | 2,850 | 248,868 B | 213,136 B | link-filled reloc fields: 35,732 B |
+| `.gcc_except_table` | 894 | 885 | 47,872 B | 47,872 B | unique tables in section: 216 |
+| `.eh_frame_hdr` | 3,485 | 2,879 | 27,880 B | — | derived from registered FDEs |
+| **Total** | **7,864** | **6,614** | **324,620 B** | — | 0 overlaps |
 
-| Section | Records | Windows | Bytes | Filled link-field bytes | Compiled bytes |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 3,205 | 2,643 | 226,684 | 32,592 | 194,092 |
-| `.gcc_except_table` | 669 | 664 | 30,394 | 0 | 30,394 |
-| `.eh_frame_hdr` | 3,205 | 2,674 | 25,640 | — | — |
-| **Total net-new raw-equal** | **7,079** | **5,981** | **282,718** | **32,592** | **224,486** |
+## Reproduction and verification
 
-Wave 1 landed `+200,685 B` (`cebe03c38b6`); Wave 2 adds `+82,033 B` net-new raw-equal across
-additional Cargo `[workspace]` harnesses. Records already registered by another shard are left out so
-the registry never double counts bytes.
-
-## Controls and verification
-
-- Deterministic double import: two consecutive `register.py` + `hdr.py` runs produce identical
-  SHA-256 digests across all packet binaries, tables, summaries, and shards.
-- `register.py --check` recomputes all 2,524 committed records against node #115 (0 stale owners).
-- `register.py --self-test` rejects all 6 corruptions (flipped CFA byte, flipped LSDA byte, wrong
-  function, wrong CIE, missing `.text` window, extended `.text` window).
-- `hdr.py --check` verifies all 2,288 committed `.eh_frame_hdr` entries; `hdr.py --self-test`
-  rejects all 7 corruptions.
-- `tools/byte_window_overlaps.py` confirms 0 overlaps across the full registry.
-- `python3 -O -B -m unittest tests.test_elf_layout_data_w4_workspace_unwinds -v`: 4/4 OK.
-
-## Reproduce
-
-```sh
-p=research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds
-python3 $p/extract.py --run --no-data --limit 720 --max 150 --workers 3 --jobs 4
-python3 $p/register.py && python3 $p/register.py --check && python3 $p/register.py --self-test
-python3 $p/hdr.py && python3 $p/hdr.py --check && python3 $p/hdr.py --self-test
-python3 -O -B -m unittest tests.test_elf_layout_data_w4_workspace_unwinds -v
-python3 tools/byte_window_overlaps.py
-(cd $p && sha256sum -c MANIFEST.sha256)
-```
+- Extract workspace object unwind records: `python3 -O -B extract.py`
+- Register shards and `evidence_sha256` pins: `python3 -O -B register.py && python3 -O -B hdr.py`
+- Verify determinism and corruption controls:
+  - `python3 -O -B register.py --check` (recomputes all 4,379 records, 0 stale owners)
+  - `python3 -O -B register.py --self-test` (6/6 corruption controls rejected)
+  - `python3 -O -B hdr.py --check` (verifies all 3,485 `.eh_frame_hdr` entries)
+  - `python3 -O -B hdr.py --self-test` (7/7 corruption controls rejected)
+  - `python3 -O -B -m unittest tests.test_elf_layout_data_w4_workspace_unwinds` (4/4 pass)

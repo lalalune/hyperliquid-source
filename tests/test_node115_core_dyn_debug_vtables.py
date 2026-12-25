@@ -14,7 +14,7 @@ P = runpy.run_path(str(HERE / "packet.py"))
 class CoreDynDebugVtables115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records, cls.shard, cls.log = P["render"]()
+        cls.records, cls.shard, cls.log = P["render"]((HERE / "records.json").read_text())
 
     def test_committed_outputs_reproduce(self):
         saved = (HERE / "records.json").read_text()

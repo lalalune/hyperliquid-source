@@ -25,7 +25,7 @@ fn perp_dex_limits_distinguishes_main_from_a_failed_lookup() {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            body: body.as_bytes().to_vec(),
+            body: Some(body.as_bytes().to_vec()),
         };
         dispatch_request(&req, IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), &state)
     };

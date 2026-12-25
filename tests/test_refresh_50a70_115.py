@@ -417,6 +417,60 @@ def main():
                                           if e[0] == "delete_array"] == expected)
             check("exit already ran", kinds(hooks.events).count("exit") == 1)
 
+    # BaseException unwinds take the same LSDA pads: build
+    # failure tears both temporaries down and exits the lock;
+    # the +0x318 pad releases the destination array.
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        temps, destroyed = [], []
+
+        class BaseInterrupted(Hooks):
+            def build(self, field, temp, lock):
+                temps.append(temp)
+                if field == "f50":
+                    raise failure
+
+            def teardown(self, temp):
+                destroyed.append(next(
+                    (i for i, t in enumerate(temps, 1)
+                     if t is temp), None))
+
+        hooks = BaseInterrupted()
+        source = Source(counter=0, flag=1, ptr_field="old")
+        try:
+            refresh(Dest(), source, hooks)
+            check("base build failure propagates", False)
+        except BaseException as caught:
+            check("base build failure propagates",
+                  caught is failure)
+        check("base build teardown order", destroyed == [2, 1])
+        check("base build counter", source.counter == 0)
+        check("base build exit",
+              [e for e in hooks.events if e[0] == "exit"]
+              == [("exit", EXIT_CALLEE, source.lock)])
+        check("base build no finish",
+              "virtual300" not in kinds(hooks.events))
+
+        class BaseFinish(Hooks):
+            def virtual300(self, dest, source, zero):
+                super().virtual300(dest, source, zero)
+                dest.ptr08 = "array"
+
+            def virtual318(self, source):
+                raise failure
+
+        hooks = BaseFinish()
+        try:
+            refresh(Dest(1), Source(counter=1), hooks)
+            check("base finish failure propagates", False)
+        except BaseException as caught:
+            check("base finish failure propagates",
+                  caught is failure)
+        check("base finish array released",
+              [e[1] for e in hooks.events
+               if e[0] == "delete_array"] == ["array"])
+        check("base finish exit already ran",
+              kinds(hooks.events).count("exit") == 1)
+
     def replace_lock():
         source.lock = "new"
 

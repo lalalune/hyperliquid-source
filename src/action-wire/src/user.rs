@@ -331,6 +331,9 @@ impl UserSigningError {
     }
 }
 
+mod body;
+pub use body::{encode_order, BodyError, MultiSigRecord, OrderBodyError, SignedBody};
+
 mod gov_vote;
 pub use gov_vote::GovVoteProjection;
 
