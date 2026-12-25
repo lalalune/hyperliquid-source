@@ -1,0 +1,77 @@
+Static offline replay. Build order: link, private_io, short_poll
+x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+capstone 5.0.7 numpy 2.3.5
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+taskset -c 5 nice -n 18 bash research/work-items/RE-009-i3910-joins-reference/build.sh fresh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling shlex v2.0.1
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling parking_lot_core v0.9.12
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling smallvec v1.13.2
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling anyhow v1.0.86
+   Compiling tokio-macros v2.7.2
+   Compiling parking_lot v0.12.5
+   Compiling mio v1.2.5
+   Compiling signal-hook-registry v1.4.2
+   Compiling socket2 v0.6.5
+   Compiling pin-project-lite v0.2.18
+   Compiling bytes v1.11.1
+   Compiling tokio v1.53.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling joinprobe v0.0.0 (./fresh/deps)
+    Finished `release` profile [optimized] target(s) in 58.08s
+libtokio-da33dcd2a5eb56ec.rlib
+libanyhow-d390e7c9bfceb8a1.rlib
+libtikv_jemallocator-482c7984a4f9a2cf.rlib
+9b3b9b7f75d06e36fd7309ab0467564a8ad7da07a72fd6a076d3b133bf12947f  probe
+03acdbceadc79375e7869d2dbbce8ae01f6282988c789d756acde06685748f9f  probe
+df933781bc5d08890ce80a47ecc029f577cba2f2e41284d4317f9dcc14247292  probe
+OPENBLAS_NUM_THREADS=1 taskset -c 5 nice -n 18 python3 -B research/work-items/RE-009-i3910-joins-reference/check.py --build fresh
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x29b0880 linked 0x3f450 frame 40 LSDA 33 sites 5
+   0x38/58:58:True 0x22/110:110:True 0x42/167:167:True 0x95/159:159:True
+   0x38/58:58:True 0x36/51:51:True 0x25/171:169:False
+0x2a191e0 linked 0x40ac0 frame 68 LSDA 81 sites 12
+   0x16f/747:747:True 0x296/209:209:True
+   0x190/354:354:True 0x11c/214:904:False
+   0x190/354:354:True 0x150/214:904:False
+   0x257/227:227:True 0x38/58:58:True
+0x2c7f720 linked 0x3f450 frame 40 LSDA 33 sites 5
+   0x38/58:58:True 0x22/110:110:True 0x42/167:167:True 0x95/159:159:True
+   0x38/58:58:True 0x36/51:51:True 0x25/171:169:False
+3 windows, 1421 B, 48 fields: 23 code, 4 data, 2 table, 14 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1421 B
+rejected linked variants: spawn +0x291 MOV vs LEA, I/O drop 206 vs 209 B, poll 343 vs 354 B
+baseline 3 windows, 1421 B, 48 fields: 18 code, 4 data, 2 table, 14 symbol, 0 location, 0 cell, 5 position, 2 callees, 3 other; every reference equal in 0 windows, 0 B
+0x29b0880 raw d88cf7a7b39b5cf3fe326b3ac73955b5fefad9b63c6e422d7bee6ca247ca480c placed be7da734d3d4ec8b551b8c30cda8cec4ec4a4bede4157a518598b1dba2a7e10f linked 4897aa06a5102f57cb35da0074fa26b212cf7e0784bf501f6875273cad69ba64 changed 0x38
+0x2a191e0 raw 8ea7066348aa26dc42680c574f3a8d073b164806aaf451d30d761639163e9395 placed def706aa2a29318d8e362a9a33e05376febc3294fe2b134608ddab8840f3f9bc linked 7a3faa92cf1e12608d765c222bee61c1f3e07f2b97e7da1290773944ae55bbe1 changed 0x165 0x16f 0x190 0x257 0x309 0x316 0x323 0x332
+0x2c7f720 raw d88cf7a7b39b5cf3fe326b3ac73955b5fefad9b63c6e422d7bee6ca247ca480c placed 2659efb0e8163a0a0082bb1feed80250f5ef08f5697edd044c151a5063e302bd linked 4897aa06a5102f57cb35da0074fa26b212cf7e0784bf501f6875273cad69ba64 changed 0x38
+controls {'destination': 48, 'predicted': 48, 'omission': 48, 'class_change': 48, 'code': 23, 'unwind': 12}
+PASS 3 windows, 1421 B, 48 fields: 23 code, 4 data, 2 table, 14 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1421 B
+OPENBLAS_NUM_THREADS=1 taskset -c 5 nice -n 18 python3 -B research/work-items/RE-009-i3910-joins-reference/check.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rejected linked variants: spawn +0x291 MOV vs LEA, I/O drop 206 vs 209 B, poll 343 vs 354 B
+baseline 3 windows, 1421 B, 48 fields: 18 code, 4 data, 2 table, 14 symbol, 0 location, 0 cell, 5 position, 2 callees, 3 other; every reference equal in 0 windows, 0 B
+0x29b0880 raw d88cf7a7b39b5cf3fe326b3ac73955b5fefad9b63c6e422d7bee6ca247ca480c placed be7da734d3d4ec8b551b8c30cda8cec4ec4a4bede4157a518598b1dba2a7e10f linked 4897aa06a5102f57cb35da0074fa26b212cf7e0784bf501f6875273cad69ba64 changed 0x38
+0x2a191e0 raw 8ea7066348aa26dc42680c574f3a8d073b164806aaf451d30d761639163e9395 placed def706aa2a29318d8e362a9a33e05376febc3294fe2b134608ddab8840f3f9bc linked 7a3faa92cf1e12608d765c222bee61c1f3e07f2b97e7da1290773944ae55bbe1 changed 0x165 0x16f 0x190 0x257 0x309 0x316 0x323 0x332
+0x2c7f720 raw d88cf7a7b39b5cf3fe326b3ac73955b5fefad9b63c6e422d7bee6ca247ca480c placed 2659efb0e8163a0a0082bb1feed80250f5ef08f5697edd044c151a5063e302bd linked 4897aa06a5102f57cb35da0074fa26b212cf7e0784bf501f6875273cad69ba64 changed 0x38
+controls {'destination': 48, 'predicted': 48, 'omission': 48, 'class_change': 48, 'code': 23, 'unwind': 12}
+PASS 3 windows, 1421 B, 48 fields: 23 code, 4 data, 2 table, 14 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1421 B

@@ -1,0 +1,49 @@
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] capstone 5.0.7
+PASS two early builds and all four recorded exterior mismatches
+research/work-items/RE-002-node115-elf-root-visitors/visitors.rs: OK
+research/work-items/RE-002-node115-elf-root-groups/groups.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+626ee57350446e485da34648e8e3889f3381dd1b32597c026b963c164d850a2e  shared.rs
+bc39ff9985bacb0eed16ac06e1a8100761ce4cf5b51c56d9fd97fe2a91163694  shifted.rs
+a87d7a16c316e9770a76b3c555aafe50794a43716b4f34cf9b3bdbf0a7f98d76  first.o
+a87d7a16c316e9770a76b3c555aafe50794a43716b4f34cf9b3bdbf0a7f98d76  second.o
+e9ba9d280e8de4b711a61355e4cc680e2da86419fced01dadc3f26d84c0fe0d2  shifted.o
+PASS rustc 1.95.0 normal a87d7a16c316e9770a76b3c555aafe50794a43716b4f34cf9b3bdbf0a7f98d76 shifted e9ba9d280e8de4b711a61355e4cc680e2da86419fced01dadc3f26d84c0fe0d2
+auction 287 roles [14, 4, 5, 6, 15]
+cancel 101 roles [9, 1]
+delayer 287 roles [11, 12, 13, 1, 2]
+ema 235 roles [2, 3, 9, 1]
+evm 190 roles [20, 1, 7, 8]
+identifier 101 roles [20, 1]
+locus 325 roles [3, 7, 1, 12]
+meta 242 roles [21, 24, 23, 6, 22]
+misc 927 roles [26, 25, 10, 14, 7, 28, 1, 8, 29, 27, 15]
+priority 251 roles [16, 17, 18, 19, 4]
+rates 280 roles [3, 2, 10, 7]
+staking 1791 roles [30, 42, 7, 44, 32, 33, 34, 14, 35, 31, 36, 37, 5, 38, 39, 40, 4, 43, 41, 8, 3]
+anchor ema 0x3d2afa0 235 checked entire 235 235
+anchor evm 0x3d27bd0 190 checked entire 190 190
+anchor identifier 0x3d27930 101 checked entire 101 101
+anchor meta 0x3d1c950 242 checked entire 242 242
+anchor locus 0x3d24cb0 325 checked entire 325 325
+anchor misc 0x3d25f00 334 checked prefix 927 939
+anchor staking 0x3d26c30 732 checked prefix 1791 1728
+proposal auction 0x3d1ebc0 0x6478778 0x6476f58 0x64787a0 0x6474020 0x64741c8 0x41ade90 9b51d1fc163c5404c864e72007e2bafb4f3d23386961485d6dd1b0fcf4aa462d
+proposal delayer 0x3d26420 0x6478d18 0x6478908 0x6478d40 0x6473ff8 0x64742b8 0x41ade90 b3c9c7daf600af79977664fdd97902d11e897729400bf5ccef1b8d53f35b4ccd
+proposal priority 0x3d29410 0x6479268 0x6479290 0x64792b8 0x64792e0 0x6476f58 0x41ad070 97bf12ebf69edec6c84c7e98bb1c4e1b4fa5ea0229f56b13a84bdbf77f34aeac
+proposal cancel 0x3d38b00 0x64787f8 0x6473ff8 0x41ae280 9489b8368ce38df2114dc5d06774fce9c3220de2380d8925b32d1eba5edff657
+proposal rates 0x3d39030 0x64788e0 0x64742b8 0x6478ca0 0x6474380 0x41ade90 24c15a3c536f8e51cad70539383411aba621ef6372b8e02d28908e357bd07792
+PASS two fills, ten complete redactions, sealed 71b455a142e69fc4149b27d5d47e2956bb63024cb51dc09e0efdce767b018cda
+0x3d1ebc0 auction   287B 275 -> 287, 3 restored, 0 masked, unwind PASS, shifted layout rejected
+0x3d26420 delayer   287B 267 -> 287, 5 restored, 0 masked, unwind PASS, shifted layout rejected
+0x3d29410 priority  251B 247 -> 251, 1 restored, 0 masked, unwind PASS, shifted layout rejected
+0x3d38b00 cancel    101B 93 -> 101, 2 restored, 0 masked, unwind PASS, shifted layout rejected
+0x3d39030 rates     280B 264 -> 280, 4 restored, 0 masked, unwind PASS, shifted layout rejected
+PASS {'windows': 5, 'bytes': 1206, 'prior_raw': 1146, 'placed_raw': 1206, 'mask_bytes': 0, 'restored': 15, 'tables': 21, 'helpers': 5, 'earlier_misses': 12, 'shifted': 5, 'twins': 130, 'shape_swaps': 107, 'toggled_bytes': 1206, 'bit_flips': 480}
+af8433187b8c6fcaeef6a040ae6ae062ff73e47bf391248ffa35f56f56de373e  scratch/replacements.json

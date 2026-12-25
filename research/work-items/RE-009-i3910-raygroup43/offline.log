@@ -1,0 +1,72 @@
+Python 3.12.14 Capstone 5.0.7 pyelftools 0.33
+shasum -a 256 -c "$p/INPUTS.sha256"
+artifacts/node/115/hl-node: OK
+research/work-items/RE-001-node115-function-owners/moved-windows.tsv: OK
+research/work-items/RE-001-node115-function-owners/moved.py: OK
+research/work-items/RE-002-node115-elf-root-groups/bodies.bin: OK
+research/work-items/RE-002-node115-elf-root-groups/build.sh: OK
+research/work-items/RE-002-node115-elf-root-groups/groups.rs: OK
+research/work-items/RE-002-node115-elf-root-groups/records.json: OK
+research/work-items/RE-002-node115-elf-root-groups/replay.py: OK
+research/work-items/RE-002-node115-elf-root-visitors/replay.py: OK
+research/work-items/RE-009-i3910-props-link/image.py: OK
+research/work-items/RE-009-i3910-rayon40/objects.py: OK
+research/work-items/RE-009-i3910-raywave42/hidden.py: OK
+research/work-items/RE-009-i3910-raywave42/peers.py: OK
+research/work-items/RE-009-i3910-raywave42/population.py: OK
+research/work-items/RE-009-i3910-raywave42/twin.py: OK
+research/work-items/RE-009-i3910-raywave42/verify.py: OK
+research/work-items/RE-009-i3910-row-link/extract.py: OK
+research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json: OK
+research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin: OK
+research/work-items/RE-009-i3923-abci-relocations-wave2-115/rebuild.py: OK
+research/work-items/RE-009-i3923-abci-relocations-wave2-115/specs.json: OK
+research/work-items/RE-009-node115-abci-root-node-drop/probe.rs: OK
+tools/byte_progress.py: OK
+tools/elf_index.py: OK
+tools/fde_extents.py: OK
+tools/reproduce.py: OK
+tools/unwind_compare_115.py: OK
+python3 -B "$p/forecast.py"
+24 omitted functions, fills 00 cc, identical records
+drop alternatives [('0x23128d0', ['0x23128d0', '0x23128d0']), ('0x3d95590', ['0x3d95590', '0x3d95590']), ('0x41c70d0', ['0x3d95590', '0x3d95590']), ('0x5b269c0', ['0x5b269c0', '0x5b269c0'])]
+drop selected 0x41c70d0 shared 0x3d95590
+helper users 711 table classes {'small/none': 17, 'small/ok': 75, 'large/ok': 516, 'large/none': 103}
+leave-one-table-out [{'construct_ok': 432, 'construct_wrong': 6, 'visit_ok': 53, 'both_ok': 15}, {'visit_wrong': 10, 'construct_ok': 578, 'visit_ok': 285, 'both_ok': 277, 'construct_wrong': 8, 'both_wrong': 6}]
+conditional helper 0x262fd80
+transition control {'small/small': 64, 'small/large': 10, 'large/large': 545, 'large/small': 11}
+controls {'invalid_text_reads': 72, 'mutation_graph': 7, 'single_sided_orphan': 4}
+064bbd0936cfc94f500d7156b4b506e03be4b6eb71ee9883a94223118cd545ce forecast.json
+e15d7193f8d9992aeecfb8ffa0809af76b58ca06498d0f413ecc96f63e1e23cd relations.json
+python3 -B "$p/positions.py"
+exterior gaps [80, 560, 480, 668]
+unresolved LSDA address bytes 32
+f432dc5657f19742341e4aa0bc16091020d0569a5ded1af344d84b9766892a74 positions.json
+python3 -B "$p/compare.py" --history --proposal "$d/proposal.json"
+summary {'frames': 22, 'frame_bytes': 1788, 'compared_frame_bytes': 1756, 'open_lsda_address_bytes': 32, 'lsda_bytes': 568, 'sites': 96, 'windows': 22, 'bytes': 19010, 'compiler_equal': 18846, 'compiler_fields': 52, 'prior_equal': 18878, 'prior_open': 44, 'prior_masked': 176, 'changed_windows': 8, 'changed_window_bytes': 7355, 'exact': 22, 'after_equal': 19010, 'open_fields': 0, 'after_masked': 0, 'writer_equal': 7, 'writer_padding': 1}
+controls {'changed_byte': 19010, 'changed_cfa': 22, 'changed_cie': 22, 'changed_frame_byte': 1756, 'wrong_peer': 132, 'changed_displacement_bit': 1408, 'changed_lsda': 8}
+0x14bbf10 small 3 458 458 458 458 equal
+0x262f860 small 9 1312 1312 1312 1312 equal
+0x262fd80 small 2 311 311 311 311 equal
+0x262fec0 small 4 621 621 621 621 equal
+0x2630130 small 6 900 900 900 900 equal
+0x26304c0 small 3 458 458 458 458 equal
+0x2630690 small 8 1144 1144 1144 1144 equal
+0x2630b10 small 7 1008 1008 1008 1008 equal
+0x41ad070 large 5 847 828 832 847 equal
+0x41ad3c0 large 9 1492 1461 1465 1492 equal
+0x41ad9a0 large 4 712 696 700 712 equal
+0x41adc70 large 3 529 516 520 529 equal
+0x41ade90 large 6 1001 979 983 1001 equal
+0x41ae280 large 2 347 337 341 347 equal
+0x41ae3e0 large 7 1135 1110 1114 1135 equal
+0x41ae850 large 8 1292 1264 1268 1292 equal
+0x4e1ab10 small 6 900 900 900 900 equal
+0x4e1aea0 small 4 621 621 621 621 equal
+0x4e1b110 small 9 1312 1312 1312 1312 equal
+0x4e1b630 small 7 1008 1008 1008 1008 equal
+0x4e1ba20 small 8 1144 1144 1144 1144 equal
+0x4e1bea0 small 3 458 458 458 458 equal
+1ea43883899ccfc553fefcd0f58aa5dc04c54801f2f52a27c6725e422750e15b placed.bin
+d79d12643e3e2edb12ebf56fd3cfd2b47255ca59659ced8af3fb7a6fca478d79 comparison.json
+ab4b0a56728c14bd8522edbedfde619f6505316fbda37fa09a64d2b9b32cffad replacements.json

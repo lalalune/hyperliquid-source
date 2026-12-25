@@ -17,6 +17,7 @@ use super::super::state_trackers::{
     DeterministicEma, Float, Hyperliquidity, MultiSigSigners, OraclePx, OracleSnapshot, Point, Px,
     Range, ReserveAccumulator, Seconds, Spot, Sz, UsdcNtl,
 };
+use super::super::state_vaults::Ntl;
 
 pub(super) type Result = std::result::Result<(), ()>;
 
@@ -139,7 +140,7 @@ macro_rules! unsigned {
         })*
     };
 }
-unsigned!(Spot, Wei, UsdcNtl, Sz, Px);
+unsigned!(Spot, Wei, Ntl, UsdcNtl, Sz, Px);
 
 impl Encode for bool {
     fn encode(&self, w: &mut Writer<'_>) -> Result {

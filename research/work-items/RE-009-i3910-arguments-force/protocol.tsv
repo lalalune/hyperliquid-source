@@ -1,0 +1,23 @@
+before	action	pc	after
+3/new/0/function	claim	0x5c87d93	1/invoke/0/function
+1/invoke/0/function	first waiter	0x5c87dc8	5/invoke/0/function
+1/invoke/0/function	call initializer	0x155fda2	1/computing/1/function
+5/invoke/0/function	call initializer	0x155fda2	5/computing/1/function
+1/computing/1/function	first waiter	0x5c87dc8	5/computing/1/function
+1/computing/1/function	return String	0x1569645	1/temporary/1/function
+1/computing/1/function	poison	0x5c87f44	2/poisoned/1/function
+5/computing/1/function	return String	0x1569645	5/temporary/1/function
+5/computing/1/function	poison and wake	0x5c87f44	2/poisoned/1/function
+1/temporary/1/function	first waiter	0x5c87dc8	5/temporary/1/function
+1/temporary/1/function	store length	0x155fda9	1/partial/1/length_only
+2/poisoned/1/function	claim	0x5c87d93	1/reject/1/function
+5/temporary/1/function	store length	0x155fda9	5/partial/1/length_only
+1/partial/1/length_only	first waiter	0x5c87dc8	5/partial/1/length_only
+1/partial/1/length_only	store capacity and pointer	0x155fdb2	1/full/1/String
+1/reject/1/function	first waiter	0x5c87dc8	5/reject/1/function
+1/reject/1/function	poison	0x5c87f44	2/poisoned/1/function
+5/partial/1/length_only	store capacity and pointer	0x155fdb2	5/full/1/String
+1/full/1/String	first waiter	0x5c87dc8	5/full/1/String
+1/full/1/String	publish	0x5c87e4a	0/complete/1/String
+5/reject/1/function	poison and wake	0x5c87f44	2/poisoned/1/function
+5/full/1/String	publish and wake	0x5c87e4a	0/complete/1/String

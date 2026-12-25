@@ -1,0 +1,168 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+FDE 104ae48 extent 1500a60..1500b83 instructions=65 5dd7ac6a1971eab295f33940c9734fc7cdccf64be747f53e92ca31a746d463b4
+FDE 104aeac extent 1500d20..1500e43 instructions=65 d5fc38bd3f523509186d003072bb9922db7ab2ec613f6fb2edbbb4365d22b895
+FDE 104b114 extent 15024a0..15026d1 instructions=148 c6dde6a5bd3291ee39eeeb72b131d975272458eef151ec90ee8f2c3325bed742
+FDE cb1468 extent 1505a50..1505b69 instructions=78 f149d57e89e48be0d6ad84c97c42ec09aa7b2b939b8b9ddd07cf3c19cd379c06
+FDE 1051228 extent 1561530..1561968 instructions=251 1ff30827beb2d28c9d4f22864ce2cf8e99cac55a9e18f97e0a171dd6c1fc737e
+FDE 1069978 extent 1692ab0..1692b79 instructions=49 2caced77c31c9c566bdea03e7f4daec1d4350c769e0b9b28988eb7e6363d5617
+FDE 1069f0c extent 1696b90..1696d23 instructions=96 70860a23418080560f1cc3e15666f3076a5f3d427d408c0c514f67e78869953f
+FDE 1121f9c extent 25d3e50..25d3f19 instructions=49 c2192a121a1608fc5ff73c867917b2bd6eb75fe967ddeba6ee11a042d81bd264
+FDE 1169938 extent 2a0e110..2a0e680 instructions=314 6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac
+FDE 116998c extent 2a0e680..2a0e7f2 instructions=99 8ff760444b9a3b651148e64eefb670f11971cd02cd975e382f996600b1ed85eb
+FDE d79150 extent 2a0e800..2a0e9f0 instructions=129 ff8118a4a2466897893ea8dff9404d0a16470265560f2fcc28661fc7697fa43f
+FDE 117c1fc extent 2ad7140..2adce3a instructions=4047 eab07e49a79bfe3de2f5e51d312ef9163f4a5f78f04240982b6a3e5b9c922e7e
+FDE 13d749c extent 5d34410..5d34519 instructions=70 dad685c083096b19c0a7ef462eb2454f765c5e3e04758e8d6d2e9102d0a50bae
+FDE fed83c extent 5d34700..5d347e0 instructions=47 6201eb8b2641da1de9a9edd4662c80c2d625e3a2c406b7617f7d05c50159f151
+FDE fed95c extent 5d34a50..5d34abf instructions=27 34e7320dfc5cb10aad2cd0c8058f77932dd386c2534057a593940e86b7171541
+FDE fed9c4 extent 5d34c50..5d34c5b instructions=4 a338c340a32d135ab8f3df4f6010521eaf2b7be8e0d3dceca2a1c33c1b649f07
+FDE fed9ec extent 5d34c70..5d34c79 instructions=2 864309c914fa11b1d623f6fdefc8f3bf6350054bcfcd7a187b631c044e4cb1ab
+FDE 1012b04 extent 60b2170..60b21ea instructions=17 32341d65749eb77f63ce25801925244a87a75d3c94abfba736a8708e63a04bd2
+0150252e ff15bce4fd04           call qword ptr [rip + 0x4fde4bc]
+0150255d ff1595e4fd04           call qword ptr [rip + 0x4fde495]
+0150264b ff15afe3fd04           call qword ptr [rip + 0x4fde3af]
+01505a69 ff15e1aefd04           call qword ptr [rip + 0x4fdaee1]
+01505a71 7407                   je 0x1505a7a
+01505a75 e9c3000000             jmp 0x1505b3d
+01505afa ff1528aefd04           call qword ptr [rip + 0x4fdae28]
+01505b1c ff151eaefd04           call qword ptr [rip + 0x4fdae1e]
+01505b25 7533                   jne 0x1505b5a
+01505b27 bf01000000             mov edi, 1
+01505b2c 31f6                   xor esi, esi
+01505b37 ff15abaefd04           call qword ptr [rip + 0x4fdaeab]
+01692adc 488d35561cdafe         lea rsi, [rip - 0x125e3aa]
+01692b21 488d355c7fdafe         lea rsi, [rip - 0x12580a4]
+01696be0 400fb6c6               movzx eax, sil
+01696be4 c1e003                 shl eax, 3
+01696be7 488d0d6220d704         lea rcx, [rip + 0x4d72062]
+01696bee 488b3408               mov rsi, qword ptr [rax + rcx]
+01696bf2 488d0d5748defe         lea rcx, [rip - 0x121b7a9]
+01696bf9 488b1408               mov rdx, qword ptr [rax + rcx]
+01696c61 488d3544c2dafe         lea rsi, [rip - 0x1253dbc]
+025d3e7c 488d35b608e6fd         lea rsi, [rip - 0x219f74a]
+025d3ec1 488d35bc6be6fd         lea rsi, [rip - 0x2199444]
+02a0e327 e8d4040000             call 0x2a0e800
+02a0e697 ff15d388ad03           call qword ptr [rip + 0x3ad88d3]
+02a0e6a9 498b7c2430             mov rdi, qword ptr [r12 + 0x30]
+02a0e6c2 ff15b088ad03           call qword ptr [rip + 0x3ad88b0]
+02a0e77b ff15ff87ad03           call qword ptr [rip + 0x3ad87ff]
+02a0e784 ff15fe87ad03           call qword ptr [rip + 0x3ad87fe]
+02a0e845 ff154587ad03           call qword ptr [rip + 0x3ad8745]
+02ad8f28 e863e02600             call 0x2d46f90
+02ad8fcb e880aeafff             call 0x25d3e50
+02ad8fde ff154479a003           call qword ptr [rip + 0x3a07944]
+02ad8fe6 0f8402010000           je 0x2ad90ee
+02ad90ac ff157678a003           call qword ptr [rip + 0x3a07876]
+02ad90b4 7438                   je 0x2ad90ee
+02ad90c6 488d351bc998fd         lea rsi, [rip - 0x26736e5]
+02ad90d5 ba0a000000             mov edx, 0xa
+02ad90da 31c9                   xor ecx, ecx
+02ad90dc e84f84a8fe             call 0x1561530
+02ad9155 ff15fddaa003           call qword ptr [rip + 0x3a0dafd]
+02ad9185 be01000000             mov esi, 1
+02ad918a ff15e8e1a003           call qword ptr [rip + 0x3a0e1e8]
+02ad9197 ff15e3e1a003           call qword ptr [rip + 0x3a0e1e3]
+02ad91b3 e8f898bbfe             call 0x1692ab0
+02ad91cf c644245002             mov byte ptr [rsp + 0x50], 2
+02ad921f 488d355e1896fd         lea rsi, [rip - 0x269e7a2]
+02ad9269 e8a24ef3ff             call 0x2a0e110
+02ad9283 751d                   jne 0x2ad92a2
+02ad9655 31f6                   xor esi, esi
+02ad9657 31d2                   xor edx, edx
+02ad9659 31c9                   xor ecx, ecx
+02ad965b 4531c0                 xor r8d, r8d
+02ad965e ff1504d9a003           call qword ptr [rip + 0x3a0d904]
+02ad9724 e827a7afff             call 0x25d3e50
+02ad9741 be02000000             mov esi, 2
+02ad9749 e842d4bbfe             call 0x1696b90
+02ad9768 ff157272a003           call qword ptr [rip + 0x3a07272]
+02ad976e 4885c0                 test rax, rax
+02ad9771 7408                   je 0x2ad977b
+02ad9779 ff11                   call qword ptr [rcx]
+02ad9d52 ff15d06ba003           call qword ptr [rip + 0x3a06bd0]
+02ad9d5a 7438                   je 0x2ad9d94
+02ad9d6c 488d3575bc98fd         lea rsi, [rip - 0x267438b]
+02ad9d7b ba0a000000             mov edx, 0xa
+02ad9d80 31c9                   xor ecx, ecx
+02ad9d82 e8a977a8fe             call 0x1561530
+02ada3d2 ff155065a003           call qword ptr [rip + 0x3a06550]
+02ada3da 7438                   je 0x2ada414
+02ada3ec 488d35f5b598fd         lea rsi, [rip - 0x2674a0b]
+02ada3fb ba0a000000             mov edx, 0xa
+02ada400 31c9                   xor ecx, ecx
+02ada402 e82971a8fe             call 0x1561530
+02adafaa ff15e0c3a003           call qword ptr [rip + 0x3a0c3e0]
+02adb052 ff1540c3a003           call qword ptr [rip + 0x3a0c340]
+02adbd48 e83329f3ff             call 0x2a0e680
+02adbd62 0f84fed5ffff           je 0x2ad9366
+02adbd78 e9c9dcffff             jmp 0x2ad9a46
+05d3449e ff90e0000000           call qword ptr [rax + 0xe0]
+05d34741 4c8b8f30020000         mov r9, qword ptr [rdi + 0x230]
+05d347b4 41ffd1                 call r9
+05d34a93 ff5010                 call qword ptr [rax + 0x10]
+05d34c54 4084f6                 test sil, sil
+05d34c57 0f9507                 setne byte ptr [rdi]
+05d34c5a c3                     ret
+05d34c74 e9f7d43700             jmp 0x60b2170
+060b2170 f30f1efa               endbr64
+060b2174 488b15e5773afa         mov rdx, qword ptr [rip - 0x5c5881b]
+060b217b 660fefc0               pxor xmm0, xmm0
+060b217f 4889f8                 mov rax, rdi
+060b2182 48b90000000000000010   movabs rcx, 0x1000000000000000
+060b218c c7871805000000000040   mov dword ptr [rdi + 0x518], 0x40000000
+060b2196 48899718030000         mov qword ptr [rdi + 0x318], rdx
+060b219d 488b1534703afa         mov rdx, qword ptr [rip - 0x5c58fcc]
+060b21a4 c7872003000000000040   mov dword ptr [rdi + 0x320], 0x40000000
+060b21ae c6874005000001         mov byte ptr [rdi + 0x540], 1
+060b21b5 48898f58030000         mov qword ptr [rdi + 0x358], rcx
+060b21bc 48899790020000         mov qword ptr [rdi + 0x290], rdx
+060b21c3 c787dc00000004000000   mov dword ptr [rdi + 0xdc], 4
+060b21cd c787d400000002000000   mov dword ptr [rdi + 0xd4], 2
+060b21d7 48c7872803000000000010 mov qword ptr [rdi + 0x328], 0x10000000
+060b21e2 0f118768030000         movups xmmword ptr [rdi + 0x368], xmm0
+060b21e9 c3                     ret
+06408c50 R_X86_64_RELATIVE 004595c0
+06408c58 R_X86_64_RELATIVE 0047b428
+06408c60 R_X86_64_RELATIVE 00459a58
+064e0928 R_X86_64_RELATIVE 01500a60
+064e0940 R_X86_64_RELATIVE 05c8f4c0
+064e0950 R_X86_64_RELATIVE 01500d20
+064e09e0 R_X86_64_RELATIVE 01505a50
+064e09e8 R_X86_64_RELATIVE 015024a0
+064e09f0 R_X86_64_RELATIVE 01502f90
+064e09f8 R_X86_64_RELATIVE 05ca5110
+064e0a00 R_X86_64_RELATIVE 01502da0
+064e6c58 R_X86_64_RELATIVE 05d35660
+064e6f68 R_X86_64_RELATIVE 05d34700
+064e6f70 R_X86_64_RELATIVE 05d34d60
+064e6f78 R_X86_64_RELATIVE 05d34410
+064e6f80 R_X86_64_RELATIVE 05d3a910
+064e6f88 R_X86_64_RELATIVE 05d34da0
+064e6f90 R_X86_64_RELATIVE 05d33cb0
+064e7378 R_X86_64_RELATIVE 05d34c50
+064e7380 R_X86_64_RELATIVE 05d34c70
+064e7390 R_X86_64_RELATIVE 05d34a00
+064e7398 R_X86_64_RELATIVE 05d34a50
+00459960 data 0200000000000040
+004591d8 data 0600000001000000
+0047b450 data 080000000000000003000000000000000800000000000000
+00434739 data c00b2f636865636b706f696e7400
+0043aa84 data c0012fc000
+00442eac data c0152f434845434b504f494e545f434f4d504c4554455fc000
+004659e8 data 72656d6f76655f646972
+layout.log 0bfa013ef77e333c732dae2122bac91229fe3af0ad38a61603a3c4b1973cd5de
+Options+0000 01 create_if_missing
+Options+00d4 02000000 max_background_compactions
+Options+00dc 04000000 max_background_flushes
+Options+0290 06000000 max_write_buffer_number
+Options+0294 01000000 min_write_buffer_number_to_merge
+Options+0318 02000000 num_levels
+Options+0518 00000040 level0_file_num_compaction_trigger
+Options+031c 00000040 level0_slowdown_writes_trigger
+Options+0328 0000001000000000 target_file_size_base
+Options+0358 0000000000000010 max_compaction_bytes
+Options+0368 0000000000000000 soft_pending_compaction_bytes_limit
+Options+0370 0000000000000000 hard_pending_compaction_bytes_limit
+Options+0320 00000040 level0_stop_writes_trigger
+Options+0540 01 disable_auto_compactions
+PASS 18 FDEs, 23 indirect calls, 11 direct calls, 12 branches, 14 option fields, 66 written bytes
+PASS shifted FDE sizes, displacements, relative addends, data changes, per-field corruption and omitted fields

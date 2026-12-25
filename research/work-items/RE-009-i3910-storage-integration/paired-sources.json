@@ -1,0 +1,191 @@
+{
+  "base": "289efb2a74b5727363146779949f6a98cd745811",
+  "revision": "43b70360b1511e63c013b6a10cc202c2cbbf7695",
+  "rows": [
+    {
+      "shard": "research/byte-windows/exact-copies-differing-callees.json",
+      "primary": {
+        "id": "node115-dcopy-5c3edf0",
+        "label": "rmp ValueWriteError Display formatter (0x5c3edf0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 96726512,
+        "end": 96726537,
+        "target_body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/placed.bin",
+          "encoding": "binary",
+          "offset": 3157,
+          "length": 25,
+          "body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea"
+        },
+        "source_kind": "fresh Rust object section before placement, complete compiler RELA fields",
+        "boundary_basis": "Complete .eh_frame .text FDE, fully decoded and matched to a Rust object section",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-dcopy-5c3edf0",
+          "label": "rmp ValueWriteError Display formatter (0x5c3edf0)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 96726512,
+          "end": 96726537,
+          "target_body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea",
+          "source": {
+            "path": "research/work-items/RE-005-i3912-ledger-copy-bindings/unlinked.bin",
+            "encoding": "binary",
+            "offset": 15912,
+            "length": 25,
+            "body_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746"
+          },
+          "source_kind": "fresh Rust object section before placement, complete compiler RELA fields",
+          "boundary_basis": "Complete .eh_frame .text FDE, fully decoded and matched to a Rust object section",
+          "evidence": "research/work-items/RE-005-i3912-ledger-copy-bindings/comparison.json",
+          "relocations": {
+            "path": "research/work-items/RE-005-i3912-ledger-copy-bindings/comparison.json",
+            "pointer": [
+              "records",
+              21,
+              "relocations"
+            ]
+          },
+          "prior_candidate": {
+            "id": "node115-dcopy-5c3edf0",
+            "label": "same compiled body as node115-fp-dbg-w1-action-wire-53d6710 (0x53d6710), but 1 of 1 callee/data referents differ: +0xe 0x7daf9c->0x944396. Concrete type not established",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 96726512,
+            "end": 96726537,
+            "target_body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea",
+            "source": {
+              "path": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/placed.bin",
+              "encoding": "binary",
+              "offset": 102214,
+              "length": 25,
+              "body_sha256": "ac34e4da055f8dc7c08f801971a5e4a7c10a833219fa40111a4ee8a5014da31b"
+            },
+            "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+            "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+            "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+              "pointer": [
+                "records",
+                1467,
+                "relocations"
+              ]
+            }
+          }
+        }
+      },
+      "additional": {
+        "id": "node115-dcopy-5c3edf0",
+        "label": "same compiled body as node115-fp-dbg-w1-action-wire-53d6710 (0x53d6710), but 1 of 1 callee/data referents differ: +0xe 0x7daf9c->0x944396. Concrete type not established",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 96726512,
+        "end": 96726537,
+        "target_body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea",
+        "source": {
+          "path": "research/work-items/RE-009-i3910-twins40/placed.bin",
+          "encoding": "binary",
+          "offset": 1753,
+          "length": 25,
+          "body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea"
+        },
+        "source_kind": "Rust compiler section with disjoint reference predictions",
+        "boundary_basis": "Whole Linux #115 FDE. 13 bodies withheld, no remaining masks. Fresh ValueWriteError Display body, literal and unwind match.",
+        "evidence": "research/work-items/RE-009-i3910-twins40/comparison.json",
+        "prior_candidate": {
+          "id": "node115-dcopy-5c3edf0",
+          "label": "same compiled body as node115-fp-dbg-w1-action-wire-53d6710 (0x53d6710), but 1 of 1 callee/data referents differ: +0xe 0x7daf9c->0x944396. Concrete type not established",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 96726512,
+          "end": 96726537,
+          "target_body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/placed.bin",
+            "encoding": "binary",
+            "offset": 102214,
+            "length": 25,
+            "body_sha256": "ac34e4da055f8dc7c08f801971a5e4a7c10a833219fa40111a4ee8a5014da31b"
+          },
+          "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+            "pointer": [
+              "records",
+              1467,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "shard": "research/byte-windows/serialization-mod-dec24-transport-callees.json",
+      "primary": {
+        "id": "node115-foundation-build-mode-text-1568de0",
+        "label": "base build mode text: initializer of the LazyLock 0x64f01c0, base/src/build_mode.rs (0x1568de0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22449632,
+        "end": 22451996,
+        "target_body_sha256": "c87c9590e5ab4cebd4a7110f74eda4a33237fac3843105dab89bc132924ac41c",
+        "source": {
+          "path": "research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/placed.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2364,
+          "body_sha256": "c87c9590e5ab4cebd4a7110f74eda4a33237fac3843105dab89bc132924ac41c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks); relocation fields placed without reading the window",
+        "evidence": "research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/records.json",
+        "relocations": null
+      },
+      "additional": {
+        "component": "foundation",
+        "target": "node115",
+        "evidence": "research/work-items/RE-009-i3910-arguments-proof/records.json",
+        "id": "node115-foundation-build-mode-arguments-1568de0",
+        "label": "base build_mode cached argument summary initializer (0x1568de0)",
+        "start": 22449632,
+        "end": 22451996,
+        "target_body_sha256": "c87c9590e5ab4cebd4a7110f74eda4a33237fac3843105dab89bc132924ac41c",
+        "source": {
+          "path": "research/work-items/RE-009-i3910-arguments-proof/placed.bin",
+          "offset": 0,
+          "length": 2364,
+          "encoding": "binary",
+          "body_sha256": "c87c9590e5ab4cebd4a7110f74eda4a33237fac3843105dab89bc132924ac41c"
+        },
+        "source_kind": "First-party rustc 1.95.0 ThinLTO reconstruction with 54 compiler RELA fields placed from disjoint evidence",
+        "boundary_basis": "Whole Rust STT_FUNC and #115 FDE with matching sorted index, CIE, CFI, personality and LSDA",
+        "prior_candidate": {
+          "id": "node115-foundation-build-mode-arguments-1568de0",
+          "label": "base build_mode argument summary (LazyLock initializer, base/src/build_mode.rs), unmatched extent-mismatch candidate (0x1568de0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22449632,
+          "end": 22451996,
+          "target_body_sha256": "c87c9590e5ab4cebd4a7110f74eda4a33237fac3843105dab89bc132924ac41c",
+          "comparison_mode": "extent-mismatch",
+          "boundary_basis": "Complete #115 .eh_frame FDE vs whole ELF STT_FUNC of a rustc 1.95.0 ThinLTO harness build, unequal lengths (2364 vs 2399 B; mnemonic LCS 497/538, frame equal)",
+          "source_kind": "first-party clean-room rebuild",
+          "evidence": "research/work-items/RE-015-node115-base-build-mode-arguments/records.json",
+          "source": {
+            "path": "research/work-items/RE-015-node115-base-build-mode-arguments/ours.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 2399,
+            "body_sha256": "614b7085d3837bf37fed042b90fa75c590985a58517b432098f858108cb463a9"
+          }
+        },
+        "relocations": null
+      }
+    }
+  ]
+}

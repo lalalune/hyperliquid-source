@@ -1,0 +1,205 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+unchanged check() 06afc955872be19b1b6b37ddeff30774d60f718d218eb6faf455d53f9a1e761d
+load original differences 74 current 23
+save original differences 20 current 10
+scan original differences 16 current 16
+Current audit
+$ python3 -B research/work-items/RE-009-i3910-storage-reference-check/verify.py --self-test
+PASS 139 windows, 112275 B, 3157 fields: 1232 code, 372 data, 19 table, 973 symbol, 134 location, 151 cell, 18 position, 12 callees, 246 other; every reference equal in 59 windows, 21531 B
+11 damaged records refused
+Original audit
+$ python3 -B research/work-items/RE-009-i3910-storage-reference-check/verify.py --self-test
+PASS 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
+11 damaged records refused
+$ python3 -B research/work-items/RE-009-i3910-load-reference/check.py
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 4 windows, 12328 B, 402 fields: 115 code, 61 data, 0 table, 84 symbol, 20 location, 48 cell, 13 position, 4 callees, 57 other; every reference equal in 0 windows, 0 B
+0x25d3f20 object equal 3069 linked equal 3072 / 3467 CFI and LSDA equal fields {'callees': 4, 'cell': 15, 'code': 35, 'data': 13, 'location': 7, 'other': 4, 'symbol': 24}
+0x44681e0 object equal 1981 linked equal 1984 / 2434 CFI and LSDA equal fields {'cell': 9, 'code': 50, 'data': 24, 'location': 14, 'symbol': 17}
+0x4468e30 object equal 2632 linked equal 2640 / 2960 CFI and LSDA equal fields {'callees': 1, 'cell': 9, 'code': 35, 'data': 11, 'location': 5, 'other': 4, 'symbol': 19}
+0x59ffa30 object equal 3137 linked equal 3154 / 3467 CFI and LSDA equal fields {'callees': 1, 'cell': 15, 'code': 38, 'data': 13, 'location': 7, 'other': 4, 'symbol': 24}
+3 iterator placements and 3 finite-search tree destructor placements rechecked
+String cleanup at 0x29e1900 has 159 bytes in the separate probe and 90 in this link
+vector grow 100 -> 233 bytes and 4 allocator slots rechecked in 1 ELF(s)
+current 4 windows, 12328 B, 402 fields: 158 code, 61 data, 0 table, 84 symbol, 33 location, 48 cell, 0 position, 6 callees, 12 other; every reference equal in 0 windows, 0 B
+delta {'resolved': 58, 'remaining': 16, 'regressions': 2}
+controls refused 11
+replayed saved observations against target and earlier placements
+$ python3 -B research/work-items/RE-009-i3910-save-reference/replay.py
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 5 windows, 3153 B, 113 fields: 34 code, 15 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 3 callees, 17 other; every reference equal in 0 windows, 0 B
+0x38b3830 object equal 522 linked equal 522 / 657 extra CFI padding 4 LSDA equal fields {'cell': 5, 'code': 13, 'data': 8, 'location': 3, 'symbol': 5}
+0x38c51f0 object equal 1130 linked equal 1132 / 1268 extra CFI padding 0 LSDA equal fields {'callees': 1, 'cell': 4, 'code': 17, 'data': 5, 'location': 1, 'symbol': 9}
+0x422ebf0 object equal 154 linked equal 152 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+0x422f320 object equal 770 linked equal 768 / 834 extra CFI padding 0 LSDA equal fields {'code': 9, 'data': 1, 'other': 1, 'symbol': 7}
+0x422f670 object equal 155 linked equal 151 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+alternate prune 4 CGUs 1130 1131 1 windows, 1268 B, 37 fields: 17 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x41cae90 six calls to 0x41c9110, clock helper differences in 6 versus 4 CGUs [1571, 1572, 1573, 1574, 1575, 1576, 1578, 1579]
+0x3d517e0 independent 626-byte write_uint and 8 calls checked, 788 bytes in save link
+0x25d3f20 scanner object equal 3069 linked equal 3070 / 3467 fields {'callees': 3, 'cell': 15, 'code': 40, 'data': 13, 'location': 7, 'symbol': 24}
+0x4468e30 scanner object equal 2632 linked equal 2638 / 2960 fields {'cell': 9, 'code': 40, 'data': 11, 'location': 5, 'symbol': 19}
+0x59ffa30 scanner object equal 3137 linked equal 3154 / 3467 fields {'cell': 15, 'code': 43, 'data': 13, 'location': 7, 'symbol': 24}
+separate scanner delta against load-reference {'remaining': 3, 'resolved': 15} 3 windows, 9894 B, 288 fields: 123 code, 37 data, 0 table, 67 symbol, 19 location, 39 cell, 0 position, 3 callees, 0 other; every reference equal in 0 windows, 0 B
+damaged clock helper refused
+current 5 windows, 3153 B, 113 fields: 51 code, 16 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 1 callees, 1 other; every reference equal in 2 windows, 394 B
+delta {'resolved': 18, 'remaining': 2}
+controls refused 15
+replayed saved observations against target and earlier placements
+$ python3 -B research/work-items/RE-009-i3910-save-followup/evidence.py
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x25d3f20 raw object 3069, linked 3085, total 3467, non-RELA 3059/3059
+  fields 84 -> 87 of 102, cells 15, changed ['0x14b', '0x73b', '0x8e4'] sites 32
+  0x2a02000 110 bytes, 4 RELAs, 40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88
+  0x24495b0 938 bytes, 8 RELAs, bcbaa628b4ddf6773815fb242505f9d969994cc618d6bfc6ad7afc3e322e10b7
+  0x2472d50 196 bytes, 3 RELAs, 7eda5227a92f92beffb8de2f48658d5cb367c7e5fbc95ac32c64f1a94255be7e
+  0x2a020b0 167 bytes, 6 RELAs, 1ac4033cdaecc32874ef8cf4ac6401b762e99504c6d30095af74d78d19e662f2
+  0x29e1900 159 bytes, 8 RELAs, cd4ab21a7283b18a3c7744eee325a470a19c1f4e7be092294c0f8eac796086ea
+0x25d3f20 rejected 16 controls: compiler object, linked caller, linked operand, destination, field class, field omitted, unwind, exception table, helper code, helper masks, nested destination, writable cell, source location, initializer, iterator, constructor call
+1 windows, 3467 B, 102 fields: 43 code, 13 data, 0 table, 24 symbol, 7 location, 15 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+$ python3 -B research/work-items/RE-009-i3910-scan-reference/replay.py
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Replay
+0x2698000: object 1330/1484, linked 1334/1484, outside fields 1320/1320, 41 predictions, 39 accepted, 0 cell
+  0x4c5 other -> 0x231bc30 514 vs 514 B
+    unequal outside fields 119 first [308, 309, 310, 311]
+  0x4f9 other -> 0x26b51d0 620 vs 696 B
+0x3704210: object 1461/1635, linked 1466/1635, outside fields 1455/1455, 45 predictions, 42 accepted, 3 cell
+0x3704880: object 1348/1523, linked 1352/1523, outside fields 1343/1343, 45 predictions, 42 accepted, 3 cell
+0x3704e80: object 1369/1543, linked 1374/1543, outside fields 1363/1363, 45 predictions, 42 accepted, 3 cell
+0x3d4a1f0: object 990/1097, linked 982/1097, outside fields 977/977, 30 predictions, 30 accepted, 0 cell
+Exception call sites 70
+Argument cell initializer 2452 vs 2364 B
+Totals {'raw': 6498, 'linked': 6508, 'unmasked': 6458, 'size': 7282, 'fields': 206}
+5 windows, 7282 B, 206 fields: 80 code, 6 data, 0 table, 98 symbol, 11 location, 9 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1097 B
+Refused controls {'new ELF': 206, 'prediction': 206, 'truncation': 5, 'dropped operand': 5, 'unwind': 5, 'caller SHA': 5, 'code': 5, 'location': 5, 'cell': 3, 'data': 3}
+$ python3 -B research/work-items/RE-009-i3910-marker-reference/check.py --self-test
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 4 windows, 1793 B, 77 fields: 15 code, 11 data, 0 table, 16 symbol, 2 location, 6 cell, 3 position, 0 callees, 24 other; every reference equal in 0 windows, 0 B
+Native probe 4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+Root        bytes  object  linked  placed  fields  accepted  FDE/CIE/LSDA
+0x1692ca0 841 692 694 841 39 32 equal
+0x1692ff0 560 482 482 560 21 18 equal
+0x1696b10 128 107 107 128 6 5 equal
+0x1698c00 264 220 229 264 11 11 equal
+Placement rules {'unique': 52, 'restore path pair': 1, 'root assignment': 2, 'Once sibling': 10, 'marker users': 2, 'directory diagnostic': 1, 'adjacent text': 2, 'adjacent vtable': 2, 'location order': 3, 'receipt copy': 2}
+Startup cell 46 byte initializer vs 2364 bytes in #115
+Natural positions 66/77 accepted. No caller bytes added to the registry.
+Outside 0x16941f3 e8a8720000 -> 0x169b4a0
+Outside 0x1694298 e883dbffff -> 0x1691e20
+Outside 0x1694324 ff1566dde404 via 0x64e2090 -> 0x1698e30
+Outside 0x169707f ff155bb0e404 via 0x64e20e0 -> 0x5d341d0 rocksdb_checkpoint_object_create
+Outside 0x1696f11 ff15b9b1e404 via 0x64e20d0 -> 0x5d342b0 rocksdb_checkpoint_create
+Earlier fixture rejected the 115-byte helper at +0x46 and +0x5c outside all eight fields
+Untracked control lost two 7-byte LEAs and the parent's shard callee
+Position-informed control changed exactly 5 locations, 71/77 accepted
+Rejected 8 code edits, 12 unwind edits and all 154 shifted target and linked fields
+Rejected alternative 0x1436050 at 0x1692ca0+0x11c
+Rejected alternative 0x25d3e50 at 0x1692ff0+0x1c
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/check.py --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+PASS both Linux builds have identical primary, control and callback evidence except ELF digests
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS 11 original and 37 linked record corruptions refused
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/callbacks.py --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
++24 0x4354360 62 B, +0x1b -> 0x64df880 -> 0x1426dc0, equal unwind
++32 0x43ccdc0 65 B, +0x1a -> 0x64df880 -> 0x1426dc0, equal unwind
+PASS both linked callbacks reach the admission hash, six corruptions refused
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/expectation.py --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+0x27270f0+0x27 data 0x4c2ac0+24 -> 0x31c4f0, b'a map or a sequence of tuples'
+PASS one changed classification among 47 primary and 87 helper fields, six controls refused
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/residuals.py --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+42 unresolved helper fields: {'table': 3, 'elsewhere': 21, 'absent': 4, 'raw': 3, 'path': 5, 'position': 1, 'callees': 4, 'TLS': 1}
+PASS three damaged native digests refused
+$ python3 -B research/work-items/RE-009-i3910-hub-followup/verify_hubs.py
+Validated 11 independent link captures against the build log
+baseline-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+retalign-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+lmemlxipsccp-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemlinline275-evm-hub rejected after both writer methods reach 298-byte reserves
+lmem-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemsortpair-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+lmemsortpairzip-evm-hub 1 windows, 1212 B, 49 fields: 27 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x43bd910', 'equal'), ('0x43bd910', 'equal'), ('0x37befd0', 'equal'), ('0x36e4490', 'equal')]
+baseline-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcopycgu8-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcgu16-core-hub 1 windows, 949 B, 44 fields: 18 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+siblingcgu16dmod-core-hub 1 windows, 949 B, 44 fields: 19 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x5165970', 'equal'), ('0x4e523b0', 'equal')]
+Frozen audit prior 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Frozen audit with changes 97 windows, 89314 B, 2555 fields: 824 code, 316 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 304 other; every reference equal in 24 windows, 5825 B
+Controls {'rejected_same_size_folds': 1, 'rejected_leaf_regressions': 1, 'rejected_writer_links': 1, 'rejected_sort_contexts': 1, 'rejected_helper_changes': 6, 'rejected_false_promotions': 5, 'rejected_mixed_captures': 5, 'rejected_helper_frames': 6, 'rejected_paired_frames': 6, 'rejected_operand_changes': 93, 'rejected_row_changes': 279, 'rejected_collector_contexts': 1, 'rejected_audit_changes': 22}
+Improvements [['0x38b3ad0', 107, '0x646ea90', 'other', 'data'], ['0x38b3ad0', 282, '0x37befd0', 'other', 'code'], ['0x38b3ad0', 1011, '0x36e4490', 'other', 'code'], ['0x4e33ef0', 302, '0x5165970', 'other', 'code'], ['0x4e33ef0', 898, '0x4e523b0', 'other', 'code']]
+Remaining in selected rows [['0x38b3ad0', 38, '0x64f01c0', 'cell'], ['0x38b3ad0', 761, '0x64f01c0', 'cell'], ['0x38b3ad0', 783, '0x64f01c0', 'cell'], ['0x4e33ef0', 35, '0x64f01c0', 'cell'], ['0x4e33ef0', 84, '0x64f06c0', 'cell'], ['0x4e33ef0', 604, '0x64f01c0', 'cell'], ['0x4e33ef0', 626, '0x64f01c0', 'cell']]
+c6c9d1c4a213f4f7d666e1fb76a02cbf231ca38a56c41b2fe8e7f0147244ed21 records.json
+6d4ac2621f0f4ddedf1db61e89340bc3c2fd353a5a0710af95d3e0579f7ccbb7 comparison.json
+$ python3 -B research/work-items/RE-009-i3910-hub-reference/replay.py
+original 4 windows, 3844 B, 163 fields: 65 code, 29 data, 0 table, 38 symbol, 10 location, 7 cell, 5 position, 0 callees, 9 other; every reference equal in 0 windows, 0 B
+selected 4 windows, 3844 B, 163 fields: 69 code, 29 data, 0 table, 38 symbol, 15 location, 7 cell, 0 position, 0 callees, 5 other; every reference equal in 2 windows, 1683 B
+shifted 4 windows, 3844 B, 163 fields: 69 code, 29 data, 0 table, 38 symbol, 10 location, 7 cell, 5 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+Legacy checker accepted 82 downgrades and one false vtable promotion
+Two linked reserve helpers refuted the false promotion
+Full audit with 11 controls 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
+Full audit with 11 controls 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Rejected 163 linked operand changes, 489 record edits and 9 relabels
+Accepted 9 improvements. Remaining differences [['0x38b3ad0', 107, '0x646ea90'], ['0x38b3ad0', 282, '0x37befd0'], ['0x38b3ad0', 1011, '0x36e4490'], ['0x4e33ef0', 302, '0x5165970'], ['0x4e33ef0', 898, '0x4e523b0']]
+4e0bec097928e0cb148c7383a432be168e637c33f23644070c5384ba52b892e9 records.json
+281fe9b47e025a43301abd3a75b7a1b55d97e54e8f9073727d6744ccdb65079a comparison.json
+$ python3 -B research/work-items/RE-009-i3910-hub-reference/replay.py --archives
+original 4 windows, 3844 B, 163 fields: 65 code, 29 data, 0 table, 38 symbol, 10 location, 7 cell, 5 position, 0 callees, 9 other; every reference equal in 0 windows, 0 B
+selected 4 windows, 3844 B, 163 fields: 69 code, 29 data, 0 table, 38 symbol, 15 location, 7 cell, 0 position, 0 callees, 5 other; every reference equal in 2 windows, 1683 B
+shifted 4 windows, 3844 B, 163 fields: 69 code, 29 data, 0 table, 38 symbol, 10 location, 7 cell, 5 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+Legacy checker accepted 82 downgrades and one false vtable promotion
+Two linked reserve helpers refuted the false promotion
+Full audit with 11 controls 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
+Full audit with 11 controls 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Rejected 163 linked operand changes, 489 record edits and 9 relabels
+Accepted 9 improvements. Remaining differences [['0x38b3ad0', 107, '0x646ea90'], ['0x38b3ad0', 282, '0x37befd0'], ['0x38b3ad0', 1011, '0x36e4490'], ['0x4e33ef0', 302, '0x5165970'], ['0x4e33ef0', 898, '0x4e523b0']]
+original 4 windows, 3844 B, 163 fields: 65 code, 29 data, 0 table, 38 symbol, 10 location, 7 cell, 5 position, 0 callees, 9 other; every reference equal in 0 windows, 0 B
+selected 4 windows, 3844 B, 163 fields: 69 code, 29 data, 0 table, 38 symbol, 15 location, 7 cell, 0 position, 0 callees, 5 other; every reference equal in 2 windows, 1683 B
+shifted 4 windows, 3844 B, 163 fields: 69 code, 29 data, 0 table, 38 symbol, 10 location, 7 cell, 5 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+Legacy checker accepted 82 downgrades and one false vtable promotion
+Two linked reserve helpers refuted the false promotion
+Full audit with 11 controls 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
+Full audit with 11 controls 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Rejected 163 linked operand changes, 489 record edits and 9 relabels
+Accepted 9 improvements. Remaining differences [['0x38b3ad0', 107, '0x646ea90'], ['0x38b3ad0', 282, '0x37befd0'], ['0x38b3ad0', 1011, '0x36e4490'], ['0x4e33ef0', 302, '0x5165970'], ['0x4e33ef0', 898, '0x4e523b0']]
+18 capture hashes, both comparisons, compiler bytes, unwind and fields agree
+4e0bec097928e0cb148c7383a432be168e637c33f23644070c5384ba52b892e9 records.json
+281fe9b47e025a43301abd3a75b7a1b55d97e54e8f9073727d6744ccdb65079a comparison.json
+PASS current audit, original audit and 12 static checkpoint replay commands

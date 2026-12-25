@@ -1,0 +1,11 @@
+Compiler controls after selecting all three configurations
+tree_direct size 415 symbol _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hc8887367945eb995E
+sort_parent size 420 symbol _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hccd47d45ab709458E
+sort_drift size 1579 symbol _ZN4core5slice4sort6stable5drift4sort17h6674adf233988239E
+guard size 157 symbol _ZN4core3ptr56drop_in_place$LT$storage_vendor_roles..guards..Guard$GT$17haf89c1f67d63f980E
+finish size 120 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h78f691e0f71dbe48E
+debug_path_control size 205 symbol _ZN65_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17he0b6013f83da0807E
+guard_vec size 172 symbol _ZN4core3ptr79drop_in_place$LT$alloc..vec..Vec$LT$storage_vendor_roles..guards..Guard$GT$$GT$17h64f4ad7ae0fbebadE
+pairs size 639 symbol _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17he766896546e97523E
+Original 415-byte tree_direct and 420-byte sort_parent have direct calls. External compiler templates map to GOT-indirect calls.
+The 157-byte Guard and 120-byte finish_grow witnesses did not match any exterior function. The 161-byte and 108-byte historical templates do.

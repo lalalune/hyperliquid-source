@@ -1,0 +1,71 @@
+mode=solo Zlib_Supported=1 version=1.3.1
+default-index tag=2 Open=2 VerifyChecksum=skipped init=1 inflate=0 dict=0 end=0
+expected-status=Corruption: Corrupted compressed block contents: Zlib
+callbacks 0 result=-2
+callbacks 1 result=-2
+callbacks 2 result=-2
+callbacks 3 result=0 decoded=ABC
+direct empty-legacy v=0 status=2 payload=0 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct legacy v=1 status=2 payload=5 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct legacy-page v=1 status=2 payload=819 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct legacy-page v=1 status=2 payload=820 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct legacy-page v=1 status=2 payload=4096 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct empty-prefix v=2 status=2 payload=0 output=- allocations=- init=0 inflate=0 dict=0 end=0
+direct short v=2 status=2 payload=1 output=- allocations=- init=0 inflate=0 dict=0 end=0
+direct sixth v=3 status=2 payload=11 output=- allocations=- init=0 inflate=0 dict=0 end=0
+direct fifth-high v=4 status=2 payload=10 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct overlong v=4 status=2 payload=7 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct zero-empty v=5 status=2 payload=3 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct zero-grow v=5 status=2 payload=6 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct small-grow v=5 status=2 payload=6 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct large v=5 status=2 payload=6 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct trailing v=5 status=2 payload=14 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct truncated v=5 status=2 payload=4 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct reserved v=5 status=2 payload=2 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct dictionary v=5 status=2 payload=6 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct max-u32 v=5 status=2 payload=10 output=- allocations=- init=1 inflate=0 dict=0 end=0
+direct sst v=0 status=2 payload=33 output=- allocations=- init=1 inflate=0 dict=0 end=0
+get v=0 tag=0 damage=0 verify=1 status=ok init=0 inflate=0 dict=0 end=0
+get v=0 tag=2 damage=0 verify=1 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=0 tag=2 damage=0 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=0 tag=2 damage=1 verify=1 status=checksum init=0 inflate=0 dict=0 end=0
+get v=0 tag=2 damage=1 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+direct sst v=1 status=2 payload=43 output=- allocations=- init=1 inflate=0 dict=0 end=0
+get v=1 tag=0 damage=0 verify=1 status=ok init=0 inflate=0 dict=0 end=0
+get v=1 tag=2 damage=0 verify=1 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=1 tag=2 damage=0 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=1 tag=2 damage=1 verify=1 status=checksum init=0 inflate=0 dict=0 end=0
+get v=1 tag=2 damage=1 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+direct sst v=2 status=2 payload=35 output=- allocations=- init=1 inflate=0 dict=0 end=0
+get v=2 tag=0 damage=0 verify=1 status=ok init=0 inflate=0 dict=0 end=0
+get v=2 tag=2 damage=0 verify=1 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=2 tag=2 damage=0 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=2 tag=2 damage=1 verify=1 status=checksum init=0 inflate=0 dict=0 end=0
+get v=2 tag=2 damage=1 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+bad-prefix v=2 repaired=0 status=checksum init=0 inflate=0 dict=0 end=0
+bad-prefix v=2 repaired=1 status=zlib-corruption init=0 inflate=0 dict=0 end=0
+direct sst v=3 status=2 payload=45 output=- allocations=- init=1 inflate=0 dict=0 end=0
+get v=3 tag=0 damage=0 verify=1 status=ok init=0 inflate=0 dict=0 end=0
+get v=3 tag=2 damage=0 verify=1 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=3 tag=2 damage=0 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=3 tag=2 damage=1 verify=1 status=checksum init=0 inflate=0 dict=0 end=0
+get v=3 tag=2 damage=1 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+bad-prefix v=3 repaired=0 status=checksum init=0 inflate=0 dict=0 end=0
+bad-prefix v=3 repaired=1 status=zlib-corruption init=0 inflate=0 dict=0 end=0
+direct sst v=4 status=2 payload=38 output=- allocations=- init=1 inflate=0 dict=0 end=0
+get v=4 tag=0 damage=0 verify=1 status=ok init=0 inflate=0 dict=0 end=0
+get v=4 tag=2 damage=0 verify=1 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=4 tag=2 damage=0 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=4 tag=2 damage=1 verify=1 status=checksum init=0 inflate=0 dict=0 end=0
+get v=4 tag=2 damage=1 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+bad-prefix v=4 repaired=0 status=checksum init=0 inflate=0 dict=0 end=0
+bad-prefix v=4 repaired=1 status=zlib-corruption init=0 inflate=0 dict=0 end=0
+direct sst v=5 status=2 payload=47 output=- allocations=- init=1 inflate=0 dict=0 end=0
+get v=5 tag=0 damage=0 verify=1 status=ok init=0 inflate=0 dict=0 end=0
+get v=5 tag=2 damage=0 verify=1 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=5 tag=2 damage=0 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+get v=5 tag=2 damage=1 verify=1 status=checksum init=0 inflate=0 dict=0 end=0
+get v=5 tag=2 damage=1 verify=0 status=zlib-corruption init=1 inflate=0 dict=0 end=0
+bad-prefix v=5 repaired=0 status=checksum init=0 inflate=0 dict=0 end=0
+bad-prefix v=5 repaired=1 status=zlib-corruption init=0 inflate=0 dict=0 end=0
+verified ABI zero=112 bits=-14 version=1.3.1 initializer=-2

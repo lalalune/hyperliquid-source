@@ -30,11 +30,17 @@ class HubOwners(unittest.TestCase):
             row = self.report["records"][i]
             self.assertEqual(win["dependency"], "rust-alloc")
             self.assertEqual(win["start"], row["start"])
-            orig = win
-            while isinstance(orig, dict) and orig["source"]["body_sha256"] != row["source_body_sha256"] and "prior_candidate" in orig:
-                orig = orig["prior_candidate"]
-            self.assertEqual(orig["source"]["body_sha256"], row["source_body_sha256"])
-            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
+            prior = win["prior_candidate"]
+            for field in ("id", "component", "dependency", "start", "end", "target_body_sha256"):
+                self.assertEqual(prior[field], win[field])
+            self.assertEqual(prior["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(prior["relocations"]["pointer"], ["records", i, "relocations"])
+            self.assertIsNone(win.get("relocations"))
+            src = win["source"]
+            blob = (ROOT / src["path"]).read_bytes()
+            body = blob[src["offset"]:][:src["length"]]
+            self.assertEqual(src["body_sha256"], win["target_body_sha256"])
+            self.assertEqual(body, self.node.read(row["start"], row["end"] - row["start"]))
 
     def test_each_byte_including_all_23_displacements(self):
         for row in self.report["records"]:

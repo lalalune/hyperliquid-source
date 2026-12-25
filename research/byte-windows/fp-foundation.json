@@ -8935,21 +8935,40 @@
       "end": 21817304,
       "target_body_sha256": "bea4a0e7ad053416421c333c8aaa2f1a599db7ffb6396b9c9e24ed0aad7c358d",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 426,
-        "body_sha256": "ba490f6e68a620b9a62866d725fbd648f98724806ad43efbd5621cd5180a9c4b"
+        "path": "research/work-items/RE-009-i3910-paths41/placed.bin",
+        "encoding": "binary",
+        "offset": 110,
+        "length": 120,
+        "body_sha256": "bea4a0e7ad053416421c333c8aaa2f1a599db7ffb6396b9c9e24ed0aad7c358d"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete ELF FDE; reached from bucket conversion, direct formatter reference or verified writer vtable; compiler FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-bucket-timestamp/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE with all 22 bodies withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-paths41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-foundation-bucket-limited_display",
+        "label": "Foundation bucket timestamp limited_display",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21817184,
+        "end": 21817304,
+        "target_body_sha256": "bea4a0e7ad053416421c333c8aaa2f1a599db7ffb6396b9c9e24ed0aad7c358d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 426,
+          "body_sha256": "ba490f6e68a620b9a62866d725fbd648f98724806ad43efbd5621cd5180a9c4b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete ELF FDE; reached from bucket conversion, direct formatter reference or verified writer vtable; compiler FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-bucket-timestamp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9229,29 +9248,48 @@
       "end": 21772978,
       "target_body_sha256": "f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-009-i3910-paths41/placed.bin",
         "encoding": "binary",
-        "offset": 3150,
+        "offset": 1067,
         "length": 354,
-        "body_sha256": "d6c86f7809993278fd81d667b9f3b13811299e6e982e456bbb39a4df09be7098"
+        "body_sha256": "f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 8 operands predicted before comparison, 3 open.",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE with all 22 bodies withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-paths41/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
-        "pointer": [
-          "windows",
-          1
-        ]
+        "id": "node115-fp-foundation-liner-14c3950",
+        "label": "foundation lazy append writer (0x14c3950)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21772624,
+        "end": 21772978,
+        "target_body_sha256": "f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 3150,
+          "length": 354,
+          "body_sha256": "d6c86f7809993278fd81d667b9f3b13811299e6e982e456bbb39a4df09be7098"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 8 operands predicted before comparison, 3 open.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+          "pointer": [
+            "windows",
+            1
+          ]
+        }
       }
     },
     {
@@ -9297,29 +9335,48 @@
       "end": 22023171,
       "target_body_sha256": "de3b19c93a113263d7a2e4da42a01e07b4040e966a884f9adf1f88c96197ba21",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-009-i3910-liner35/placed.bin",
         "encoding": "binary",
-        "offset": 177031,
+        "offset": 2117,
         "length": 115,
-        "body_sha256": "99000be3a32af1c168b21f17324abb9a093ac22736224ebcfdec41f90abd03b5"
+        "body_sha256": "de3b19c93a113263d7a2e4da42a01e07b4040e966a884f9adf1f88c96197ba21"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 2 operands predicted before comparison, 6 open.",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          109,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 compiler section linked from disjoint FDE peers, code references and data",
+      "boundary_basis": "Whole Rust section and node #115 FDE. Four bodies hidden during prediction.",
+      "evidence": "research/work-items/RE-009-i3910-liner35/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
-        "pointer": [
-          "windows",
-          9
-        ]
+        "id": "node115-fp-foundation-record-writer-1500b90",
+        "label": "foundation ensure_dirs diagnostic (0x1500b90)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22023056,
+        "end": 22023171,
+        "target_body_sha256": "de3b19c93a113263d7a2e4da42a01e07b4040e966a884f9adf1f88c96197ba21",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 177031,
+          "length": 115,
+          "body_sha256": "99000be3a32af1c168b21f17324abb9a093ac22736224ebcfdec41f90abd03b5"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 2 operands predicted before comparison, 6 open.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            109,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+          "pointer": [
+            "windows",
+            9
+          ]
+        }
       }
     },
     {
@@ -9683,30 +9740,50 @@
       "end": 22417386,
       "target_body_sha256": "f49562a5eaedcb46c746e94e371cea3ae55518e6cd574c6b21929f6f2c6592cc",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-009-i3910-owned-placement/placed.bin",
         "encoding": "binary",
-        "offset": 177146,
+        "offset": 9375,
         "length": 442,
-        "body_sha256": "58f383f6835f544317e5af41927fc196636707a01cb8a8b9938079e6dc94efb3"
+        "body_sha256": "f49562a5eaedcb46c746e94e371cea3ae55518e6cd574c6b21929f6f2c6592cc"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 9 operands predicted before comparison, 16 open.",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          110,
-          "relocations"
-        ]
-      },
+      "boundary_basis": "Complete node #115 .eh_frame FDE and compiler STT_FUNC, independently placed code, CFI and LSDA, disjoint call and data bindings.",
+      "evidence": "research/work-items/RE-009-i3910-owned-placement/records.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
-        "pointer": [
-          "windows",
-          26
-        ]
-      }
+        "id": "node115-fp-foundation-registration-1560e30",
+        "label": "foundation strict registration (0x1560e30)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22416944,
+        "end": 22417386,
+        "target_body_sha256": "f49562a5eaedcb46c746e94e371cea3ae55518e6cd574c6b21929f6f2c6592cc",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 177146,
+          "length": 442,
+          "body_sha256": "58f383f6835f544317e5af41927fc196636707a01cb8a8b9938079e6dc94efb3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 9 operands predicted before comparison, 16 open.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            110,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+          "pointer": [
+            "windows",
+            26
+          ]
+        }
+      },
+      "relocations": null
     },
     {
       "id": "node115-fp-foundation-registration-1570bf0",
@@ -9717,30 +9794,50 @@
       "end": 22482251,
       "target_body_sha256": "b3efcc9e6d4fda02c250cb9ae71ab77a9deba969cb967abafb81b5ecd4d473d6",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-009-i3910-owned-placement/placed.bin",
         "encoding": "binary",
-        "offset": 177588,
+        "offset": 9817,
         "length": 347,
-        "body_sha256": "8e31b06bd90d1415f8a103ab0a136f4f716029597f7da25816a2a7e957a72d0c"
+        "body_sha256": "b3efcc9e6d4fda02c250cb9ae71ab77a9deba969cb967abafb81b5ecd4d473d6"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 7 operands predicted before comparison, 17 open.",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          111,
-          "relocations"
-        ]
-      },
+      "boundary_basis": "Complete node #115 .eh_frame FDE and compiler STT_FUNC, independently placed code, CFI and LSDA, disjoint call and data bindings.",
+      "evidence": "research/work-items/RE-009-i3910-owned-placement/records.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
-        "pointer": [
-          "windows",
-          37
-        ]
-      }
+        "id": "node115-fp-foundation-registration-1570bf0",
+        "label": "foundation registration release (0x1570bf0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22481904,
+        "end": 22482251,
+        "target_body_sha256": "b3efcc9e6d4fda02c250cb9ae71ab77a9deba969cb967abafb81b5ecd4d473d6",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 177588,
+          "length": 347,
+          "body_sha256": "8e31b06bd90d1415f8a103ab0a136f4f716029597f7da25816a2a7e957a72d0c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 7 operands predicted before comparison, 17 open.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            111,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+          "pointer": [
+            "windows",
+            37
+          ]
+        }
+      },
+      "relocations": null
     },
     {
       "id": "node115-fp-foundation-map-removal-2424fb0",
@@ -21011,29 +21108,48 @@
       "end": 22423137,
       "target_body_sha256": "bcb9bfc9009e0da11afda5d7bc44ad63a109da8c05b6164b7a6b1bc130b21e2a",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-009-i3910-numeric37/placed.bin",
         "encoding": "binary",
-        "offset": 175619,
+        "offset": 0,
         "length": 641,
-        "body_sha256": "b6735ff418b5d957fbc5c74301de79063b4caa2ac66c32e3347decf3f05d1356"
+        "body_sha256": "bcb9bfc9009e0da11afda5d7bc44ad63a109da8c05b6164b7a6b1bc130b21e2a"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 9 operands predicted before comparison, 7 open.",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          106,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO function with independently predicted ELF references",
+      "boundary_basis": "Linux #115 full FDE and STT_FUNC, 8 exception rows, 16 fields placed and 0 open.",
+      "evidence": "research/work-items/RE-009-i3910-numeric37/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
-        "pointer": [
-          "windows",
-          28
-        ]
+        "id": "node115-fp-foundation-paths-15623e0",
+        "label": "foundation numeric paths (0x15623e0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22422496,
+        "end": 22423137,
+        "target_body_sha256": "bcb9bfc9009e0da11afda5d7bc44ad63a109da8c05b6164b7a6b1bc130b21e2a",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 175619,
+          "length": 641,
+          "body_sha256": "b6735ff418b5d957fbc5c74301de79063b4caa2ac66c32e3347decf3f05d1356"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 9 operands predicted before comparison, 7 open.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            106,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+          "pointer": [
+            "windows",
+            28
+          ]
+        }
       }
     },
     {
@@ -43752,22 +43868,41 @@
       "end": 22025968,
       "target_body_sha256": "0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-registration-retry/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1476,
+        "path": "research/work-items/RE-009-i3910-numeric37/placed.bin",
+        "encoding": "binary",
+        "offset": 1508,
         "length": 912,
-        "body_sha256": "8c58c8a157f392c4e3b07037ee481b83b27e786cca3a79146cb9960b0779a87c"
+        "body_sha256": "0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555"
       },
-      "source_kind": "Rust lock registration and generated names",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 edition 2021 ThinLTO FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-registration-retry/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-registration-retry/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO function with independently predicted ELF references",
+      "boundary_basis": "Linux #115 full FDE and STT_FUNC, 5 exception rows, 26 fields placed and 0 open.",
+      "evidence": "research/work-items/RE-009-i3910-numeric37/comparison.json",
+      "prior_candidate": {
+        "id": "node115-foundation-registration-retry-1501360",
+        "label": "base timestamp and random word name (0x1501360)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22025056,
+        "end": 22025968,
+        "target_body_sha256": "0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-registration-retry/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1476,
+          "length": 912,
+          "body_sha256": "8c58c8a157f392c4e3b07037ee481b83b27e786cca3a79146cb9960b0779a87c"
+        },
+        "source_kind": "Rust lock registration and generated names",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 edition 2021 ThinLTO FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-registration-retry/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-registration-retry/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -46622,23 +46757,15 @@
       "end": 85736136,
       "target_body_sha256": "b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-009-i3910-paths41/placed.bin",
         "encoding": "binary",
-        "offset": 1266680,
+        "offset": 707,
         "length": 360,
-        "body_sha256": "75abff44df1570575a5932a64ae328ea70e9447bdac4699e1aa838e0b372eb0d"
+        "body_sha256": "b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2097,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE with all 22 bodies withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-paths41/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-rejection-task-51c3960",
         "label": "Drop of the rolling record writer, with its last flush, copy (0x51c3960)",
@@ -46648,21 +46775,48 @@
         "end": 85736136,
         "target_body_sha256": "b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340",
         "source": {
-          "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/rebuilt.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 634,
-          "body_sha256": "3d5515a2f21efc195f9f272138a9f495d3ea089e3314e185a861d5521d0a4ab3"
+          "offset": 1266680,
+          "length": 360,
+          "body_sha256": "75abff44df1570575a5932a64ae328ea70e9447bdac4699e1aa838e0b372eb0d"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-        "evidence": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            17,
+            2097,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-rejection-task-51c3960",
+          "label": "Drop of the rolling record writer, with its last flush, copy (0x51c3960)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 85735776,
+          "end": 85736136,
+          "target_body_sha256": "b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340",
+          "source": {
+            "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/rebuilt.bin",
+            "encoding": "binary",
+            "offset": 634,
+            "body_sha256": "3d5515a2f21efc195f9f272138a9f495d3ea089e3314e185a861d5521d0a4ab3"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+          "evidence": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+            "pointer": [
+              "records",
+              17,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -46728,23 +46882,15 @@
       "end": 95548200,
       "target_body_sha256": "654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-liner35/placed.bin",
         "encoding": "binary",
-        "offset": 2382432,
+        "offset": 1757,
         "length": 360,
-        "body_sha256": "fa6415f261c3a901f59c7f5140dcad5efcc863e8f81cafb35203193d3d649d72"
+        "body_sha256": "654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          6424,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 compiler section linked from disjoint FDE peers, code references and data",
+      "boundary_basis": "Whole Rust section and node #115 FDE. Four bodies hidden during prediction.",
+      "evidence": "research/work-items/RE-009-i3910-liner35/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-rejection-task-5b1f1c0",
         "label": "Drop of the rolling record writer, with its last flush, copy (0x5b1f1c0)",
@@ -46754,21 +46900,48 @@
         "end": 95548200,
         "target_body_sha256": "654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1",
         "source": {
-          "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/rebuilt.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 634,
-          "body_sha256": "3d5515a2f21efc195f9f272138a9f495d3ea089e3314e185a861d5521d0a4ab3"
+          "offset": 2382432,
+          "length": 360,
+          "body_sha256": "fa6415f261c3a901f59c7f5140dcad5efcc863e8f81cafb35203193d3d649d72"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-        "evidence": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            19,
+            6424,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-rejection-task-5b1f1c0",
+          "label": "Drop of the rolling record writer, with its last flush, copy (0x5b1f1c0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 95547840,
+          "end": 95548200,
+          "target_body_sha256": "654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1",
+          "source": {
+            "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/rebuilt.bin",
+            "encoding": "binary",
+            "offset": 634,
+            "body_sha256": "3d5515a2f21efc195f9f272138a9f495d3ea089e3314e185a861d5521d0a4ab3"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+          "evidence": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+            "pointer": [
+              "records",
+              19,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -126040,22 +126213,41 @@
       "end": 27366636,
       "target_body_sha256": "8b74d63269b75b22e1ec7b6cc90c1b5363555d205e84fa6d9183ed6184277d3e",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-lookup38/placed.bin",
         "encoding": "binary",
-        "offset": 757386,
+        "offset": 0,
         "length": 5436,
-        "body_sha256": "250950c46ae463e89a194563771b4cf48ee670a361c9f0b6f722af2c85301e95"
+        "body_sha256": "8b74d63269b75b22e1ec7b6cc90c1b5363555d205e84fa6d9183ed6184277d3e"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "pointer": [
-          "models",
-          2468,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-009-i3910-lookup38/comparison.json",
+      "source_kind": "Rust 1.95.0 archive EvmTxLookup reader from one ThinLTO link with 83 independent placements",
+      "boundary_basis": "Full #115 FDE, symbol, CIE, CFA and exception table. With all reader text hidden, compiled peers, jump tables, data, visitor types and a retained-use assumption predict the 83 operands. All immediate references also pass in one compiler link.",
+      "prior_candidate": {
+        "id": "elf-rmp-message-readers-1a17fb0",
+        "label": "EvmTxLookup MessagePack reader (0x1a17fb0)",
+        "component": "evm",
+        "target": "node115",
+        "start": 27361200,
+        "end": 27366636,
+        "target_body_sha256": "8b74d63269b75b22e1ec7b6cc90c1b5363555d205e84fa6d9183ed6184277d3e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 757386,
+          "length": 5436,
+          "body_sha256": "250950c46ae463e89a194563771b4cf48ee670a361c9f0b6f722af2c85301e95"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "pointer": [
+            "models",
+            2468,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -170172,31 +170364,50 @@
       }
     },
     {
+      "boundary_basis": "Full Rust STT_FUNC and #115 FDE, outside calls, all field bindings, CFA and exception records",
+      "component": "foundation",
+      "end": 22031762,
+      "evidence": "research/work-items/RE-009-i3910-files34/records.json",
       "id": "node115-fp-file-utils-1502b80",
       "label": "base::fu remove_file_if_exists (0x1502b80)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 22031232,
-      "end": 22031762,
-      "source_kind": "first-party clean-room rebuild",
-      "target_body_sha256": "3de86b25735c996ccf50355ba9e1bde60c08eb895bb30937dc0b740195a4daed",
-      "boundary_basis": "Complete node #115 function matched outside relocation fields by a rustc 1.95.0 build (RE-009-node115-file-utils); 20 of 27 relocation destinations bound",
-      "evidence": "research/work-items/RE-009-node115-file-utils/match.json",
-      "source": {
-        "path": "research/work-items/RE-009-node115-file-utils/rebuilt.bin",
-        "encoding": "binary",
-        "offset": 432,
-        "length": 530,
-        "body_sha256": "7c118a995631a40fb4349f75b854174d1119d30d9a3a3e24b26b4816e3b22681"
+      "prior_candidate": {
+        "boundary_basis": "Complete node #115 function matched outside relocation fields by a rustc 1.95.0 build (RE-009-node115-file-utils); 20 of 27 relocation destinations bound",
+        "component": "foundation",
+        "end": 22031762,
+        "evidence": "research/work-items/RE-009-node115-file-utils/match.json",
+        "id": "node115-fp-file-utils-1502b80",
+        "label": "base::fu remove_file_if_exists (0x1502b80)",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-file-utils/match.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "7c118a995631a40fb4349f75b854174d1119d30d9a3a3e24b26b4816e3b22681",
+          "encoding": "binary",
+          "length": 530,
+          "offset": 432,
+          "path": "research/work-items/RE-009-node115-file-utils/rebuilt.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 22031232,
+        "target": "node115",
+        "target_body_sha256": "3de86b25735c996ccf50355ba9e1bde60c08eb895bb30937dc0b740195a4daed"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-file-utils/match.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      }
+      "source": {
+        "body_sha256": "3de86b25735c996ccf50355ba9e1bde60c08eb895bb30937dc0b740195a4daed",
+        "encoding": "binary",
+        "length": 530,
+        "offset": 748,
+        "path": "research/work-items/RE-009-i3910-files34/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO objects with disjoint x86-64 relocation placement",
+      "start": 22031232,
+      "target": "node115",
+      "target_body_sha256": "3de86b25735c996ccf50355ba9e1bde60c08eb895bb30937dc0b740195a4daed"
     },
     {
       "id": "node115-fp-file-utils-1503330",
@@ -171154,27 +171365,46 @@
       "id": "node115-foundation-insert-borrow-2dc2a60",
       "target": "node115",
       "component": "foundation",
-      "label": "foundation L1Map insert String / snapshot pair or trio of Vecs (208-byte stride) (0x2dc2a60, layout witnesses)",
+      "label": "Foundation L1Map::insert with String key and 208-byte snapshot element model (0x2dc2a60)",
       "start": 47983200,
       "end": 47985072,
       "target_body_sha256": "721abf716a1a778acb4e308668e2aa0b3be3ec21dbd842803753e77809b683f3",
       "source": {
-        "path": "research/work-items/RE-001-foundation-insert-2dc2a60/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-historical-pair/placed.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 1872,
-        "body_sha256": "bb7c225a592c19220d8ac1d2419dd5f20c299be94329cccac384ea75334dbc29"
+        "body_sha256": "721abf716a1a778acb4e308668e2aa0b3be3ec21dbd842803753e77809b683f3"
       },
-      "source_kind": "First-party Rust insert with layout witnesses, callee identities open",
-      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 FUNC from ThinLTO insert harness agree outside object relocations. Caller and destination checks in census.py.",
-      "evidence": "research/work-items/RE-001-foundation-insert-2dc2a60/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-foundation-insert-2dc2a60/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 rlib, whole post-ThinLTO function with independent same-image bindings",
+      "boundary_basis": "Linux #115 .text FDE and complete STT_FUNC agree. Both workers, 25 relocation fields, exact exception table and CFI checked. Nominal types remain inferred.",
+      "evidence": "research/work-items/RE-009-i3910-historical-pair/comparison.json",
+      "prior_candidate": {
+        "id": "node115-foundation-insert-borrow-2dc2a60",
+        "target": "node115",
+        "component": "foundation",
+        "label": "foundation L1Map insert String / snapshot pair or trio of Vecs (208-byte stride) (0x2dc2a60, layout witnesses)",
+        "start": 47983200,
+        "end": 47985072,
+        "target_body_sha256": "721abf716a1a778acb4e308668e2aa0b3be3ec21dbd842803753e77809b683f3",
+        "source": {
+          "path": "research/work-items/RE-001-foundation-insert-2dc2a60/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1872,
+          "body_sha256": "bb7c225a592c19220d8ac1d2419dd5f20c299be94329cccac384ea75334dbc29"
+        },
+        "source_kind": "First-party Rust insert with layout witnesses, callee identities open",
+        "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 FUNC from ThinLTO insert harness agree outside object relocations. Caller and destination checks in census.py.",
+        "evidence": "research/work-items/RE-001-foundation-insert-2dc2a60/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-foundation-insert-2dc2a60/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -181458,31 +181688,51 @@
       }
     },
     {
+      "boundary_basis": "Complete #115 FDE and Rust STT_FUNC, reconstructed using an outside call and 20 bound fields",
+      "component": "foundation",
+      "end": 22024843,
+      "evidence": "research/work-items/RE-009-i3910-archive-dir32/records.json",
       "id": "node115-i3927-startup-count-1500e50",
       "label": "Count the lines of a file with wc -l (0x1500e50)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 22023760,
-      "end": 22024843,
-      "target_body_sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e",
-      "source": {
-        "path": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/bodies.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 1083,
-        "body_sha256": "bc08518c246e6a722cf1bc2d666d14e726769ad0a070435fb85ca4df475120a3"
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "component": "foundation",
+        "end": 22024843,
+        "evidence": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/records.json",
+        "id": "node115-i3927-startup-count-1500e50",
+        "label": "Count the lines of a file with wc -l (0x1500e50)",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "bc08518c246e6a722cf1bc2d666d14e726769ad0a070435fb85ca4df475120a3",
+          "encoding": "binary",
+          "length": 1083,
+          "offset": 0,
+          "path": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 22023760,
+        "target": "node115",
+        "target_body_sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-      "evidence": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
+      "relocations": null,
+      "source": {
+        "body_sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e",
+        "encoding": "binary",
+        "length": 1083,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-archive-dir32/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO with filtered shlex and disjoint x86-64 relocation placement",
+      "start": 22023760,
+      "target": "node115",
+      "target_body_sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e"
     },
     {
       "id": "node115-foundation-deployer-sets-3728550",
@@ -184405,22 +184655,41 @@
       "end": 47890039,
       "target_body_sha256": "2485ca7ab2a55e49c24ddd801fd654aa6898487e27c43bf980ceffabc4176a24",
       "source": {
-        "path": "research/work-items/RE-001-node115-map-builders-2da6f50/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-mapped34/placed.bin",
         "encoding": "binary",
-        "offset": 1302,
+        "offset": 2126,
         "length": 471,
-        "body_sha256": "937eb746f68376117fc35d7b5f0b7e72b096c440c8f6dd9d1cab7be327ebd106"
+        "body_sha256": "2485ca7ab2a55e49c24ddd801fd654aa6898487e27c43bf980ceffabc4176a24"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "first-party clean-room rebuild with Rust object fields placed from disjoint #115 evidence",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-map-builders-2da6f50/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-map-builders-2da6f50/census.json",
-        "pointer": [
-          "windows",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-009-i3910-mapped34/records.json",
+      "prior_candidate": {
+        "id": "node115-foundation-map-builders-2da6f50-2dabca0",
+        "label": "SmallMap small_map::build::build::<map_rows::ReadPrecompileInput, map_rows::ReadPrecompileResult> (0x2dabca0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47889568,
+        "end": 47890039,
+        "target_body_sha256": "2485ca7ab2a55e49c24ddd801fd654aa6898487e27c43bf980ceffabc4176a24",
+        "source": {
+          "path": "research/work-items/RE-001-node115-map-builders-2da6f50/bodies.bin",
+          "encoding": "binary",
+          "offset": 1302,
+          "length": 471,
+          "body_sha256": "937eb746f68376117fc35d7b5f0b7e72b096c440c8f6dd9d1cab7be327ebd106"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-map-builders-2da6f50/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-map-builders-2da6f50/census.json",
+          "pointer": [
+            "windows",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {

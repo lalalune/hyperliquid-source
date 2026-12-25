@@ -1,0 +1,80 @@
+--- after
++++ before
+@@ -7 +7 @@
+-//! - `0x3c29370`: `Es` (`DbKind::EvmStateStorage`) 84-byte element `address[20] || slot_be[32] || value_be[32]`
++//! - `0x3c29390`: `Es` (`DbKind::EvmStateStorage`) 84-byte element `address[20] || slot_be[32] || value_be[32]`
+@@ -13 +12,0 @@
+-use alloy_primitives::{U256, hex};
+@@ -29 +28 @@
+-struct CodeHash([u8; 32]);
++struct Fixed32([u8; 32]);
+@@ -31,7 +30,3 @@
+-// #115 0x167a9c0 and 0x167afd0 strip lowercase "0x" only.
+-// The local hex crate also strips "0X". Reject that prefix before decoding.
+-fn code_text<E: de::Error>(text: &str) -> Result<&str, E> {
+-    if text.starts_with("0X") {
+-        Err(E::custom("unexpected uppercase hex prefix"))
+-    } else {
+-        Ok(text)
++impl Default for Fixed32 {
++    fn default() -> Self {
++        Self([0u8; 32])
+@@ -41 +36 @@
+-struct CodeHashVisitor;
++struct Fixed32Visitor;
+@@ -43,2 +38,2 @@
+-impl<'de> Visitor<'de> for CodeHashVisitor {
+-    type Value = CodeHash;
++impl<'de> Visitor<'de> for Fixed32Visitor {
++    type Value = Fixed32;
+@@ -54 +49 @@
+-        Ok(CodeHash(arr))
++        Ok(Fixed32(arr))
+@@ -57,6 +51,0 @@
+-    fn visit_str<E: de::Error>(self, text: &str) -> Result<Self::Value, E> {
+-        let mut hash = [0; 32];
+-        hex::decode_to_slice(code_text::<E>(text)?, &mut hash).map_err(E::custom)?;
+-        Ok(CodeHash(hash))
+-    }
+-
+@@ -70,3 +59 @@
+-        // 0x3d44f22..0x3d44fc5 probes one more u8. Only a successfully
+-        // decoded extra byte takes the length error. rmp-serde checks leftovers.
+-        if let Ok(Some(_)) = seq.next_element::<u8>() {
++        if seq.next_element::<de::IgnoredAny>()?.is_some() {
+@@ -75 +62 @@
+-        Ok(CodeHash(out))
++        Ok(Fixed32(out))
+@@ -79 +66 @@
+-impl<'de> Deserialize<'de> for CodeHash {
++impl<'de> Deserialize<'de> for Fixed32 {
+@@ -81 +68 @@
+-        de.deserialize_bytes(CodeHashVisitor)
++        de.deserialize_bytes(Fixed32Visitor)
+@@ -88,3 +75 @@
+-    // 0x3262fcd uses the binary U256 reader. The code hash has a
+-    // separate reader at 0x3262eae which also accepts arrays and hex.
+-    balance: U256,
++    balance_be: Fixed32,
+@@ -94 +79 @@
+-    code_hash: CodeHash,
++    code_hash: Fixed32,
+@@ -97,2 +82,2 @@
+-fn default_code_hash() -> CodeHash {
+-    CodeHash(KECCAK_EMPTY)
++fn default_code_hash() -> Fixed32 {
++    Fixed32(KECCAK_EMPTY)
+@@ -112,4 +96,0 @@
+-    }
+-
+-    fn visit_str<E: de::Error>(self, text: &str) -> Result<Self::Value, E> {
+-        hex::decode(code_text::<E>(text)?).map_err(E::custom)
+@@ -135 +116 @@
+-        de.deserialize_byte_buf(ByteBufVisitor).map(Self)
++        de.deserialize_bytes(ByteBufVisitor).map(Self)
+@@ -151 +132 @@
+-    out.extend_from_slice(&account.balance.to_be_bytes::<32>());
++    out.extend_from_slice(&account.balance_be.0);
+@@ -171 +152 @@
+-/// Encode one `Es` storage row into the 84-byte `#115` `LtHash` preimage (`0x3c29370`).
++/// Encode one `Es` storage row into the 84-byte `#115` `LtHash` preimage (`0x3c29390`).
