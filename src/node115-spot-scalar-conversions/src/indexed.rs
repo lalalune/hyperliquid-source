@@ -735,3 +735,37 @@ impl super::SideTwoAccounts {
         Ok(())
     }
 }
+
+impl super::SideTwoAccounts {
+    /// Scheduler at 0x2d30eb0, including the second lookup. Valid stored
+    /// and context clocks are required. The running row advances before
+    /// either continuation, even if a trigger shadows it on removal.
+    pub fn schedule_spot_quantity(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        heap: &mut Vec<[u8; 40]>,
+        journal: &mut Vec<SignalEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        let stored = value[72..84].try_into().unwrap();
+        let [candidate, _, adjusted] = super::side_two_times(stored, clock);
+        let time = super::scheduled_time(candidate, clock, adjusted);
+        match super::advance_side_two(value, key, time, account) {
+            super::SideTwoAction::Queue(entry) => {
+                super::enqueue_side_two(heap, &entry);
+                Ok(())
+            }
+            super::SideTwoAction::Signal(_) => self.journal_terminal_signal(
+                first, account, key, clock, pairs, decimals, links, journal,
+            ),
+        }
+    }
+}

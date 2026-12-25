@@ -104,7 +104,15 @@ def analyze(data):
     if code[0]!=0x75 or 0x4770f8e+struct.unpack('<b',code[1:])[0]!=0x4770f70:
         raise ValueError('CAS retry transfer changed')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels={}
+    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+        # A second record for one slot silently shadowed the
+        # first in the dict comprehension: a conflicting earlier
+        # record beside the genuine later one still certified
+        # the slot's binding as unique.
+        if a in rels:
+            raise ValueError('permit duplicate relocation record')
+        rels[a]=(i,v)
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('permit source/code relocation changed')
     path=b'net_utils/src/ip_semaphore.rs'
