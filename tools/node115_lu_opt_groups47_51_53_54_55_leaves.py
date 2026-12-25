@@ -68,9 +68,30 @@ def read_binary():
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
+ALLOWED_LINE_RES = (
+    re.compile(r"^$"),
+    re.compile(r"^\S.*:\s+file format elf64-x86-64$"),
+    re.compile(r"^Disassembly of section \S+:$"),
+    re.compile(r"^[0-9a-f]+ <[^>]+>:$"),
+    re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$"),
+)
+
+
+def _count_strict(lines, where):
+    count = 0
+    for number, line in enumerate(lines, 1):
+        text = line.rstrip("\n")
+        if STRICT_RE.match(text):
+            count += 1
+        elif not any(pattern.match(text) for pattern in ALLOWED_LINE_RES):
+            raise ValueError(
+                "%s:%d: malformed objdump exhibit line: %r"
+                % (where, number, text))
+    return count
+
 def strict_lines(path):
     with open(path) as f:
-        return sum(1 for line in f if STRICT_RE.match(line))
+        return _count_strict(f, path)
 
 
 def objdump_lines(start, end):
