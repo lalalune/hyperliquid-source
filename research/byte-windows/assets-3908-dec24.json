@@ -128,6 +128,32 @@
      0
     ]
    }
+  },
+  {
+   "id": "node115-i3908-user-spot-total-3bf4cb0",
+   "label": "Total value of a user's spot balances: amount / 100 for token 0, else price times amount, capped at 1e16 unless token 1 or HYPE; saturating sum with an overflow alert (0x3bf4cb0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 62868656,
+   "end": 62869407,
+   "target_body_sha256": "1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-user-spot-total/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 751,
+    "body_sha256": "b8a9526b405fbf229ec58b3e84fb1dadd442e2f24bc04134658a5cbc2f58ce09"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
   }
  ]
 }
