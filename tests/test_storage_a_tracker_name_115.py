@@ -1,6 +1,7 @@
 """Static checks of slot 32, including both independent error paths."""
 import importlib.util
 import json
+import runpy
 import sys
 from pathlib import Path
 import unittest
@@ -41,7 +42,11 @@ class TrackerName(unittest.TestCase):
 
     def test_inventory_and_archive(self):
         r.replay(self.img, self.report, self.raw)
-        self.assertEqual(unshared(r.shard(self.report), P), json.loads(r.SHARD.read_bytes()))
+        live = json.loads(r.SHARD.read_bytes())
+        self.assertEqual({w["start"] for w in live["windows"] if w["component"] == "abci"}, {0x14ceaa0, 0x14ceac0})
+        # Both moved to abci after this packet was built: RE-009-i3910-disputed-owners.
+        restore = runpy.run_path(str(P.parent / "RE-001-node115-function-owners/moved.py"))["restore"]
+        self.assertEqual(unshared(r.shard(self.report), P), {**live, "windows": restore(live["windows"])})
         rows = [x for x in self.report["records"] if x["credited"]]
         self.assertEqual([(x["start"], x["end"] - x["start"], len(x["relocations"]))
                           for x in rows], [(0x141B610, 35, 1), (0x141A8C0, 311, 16),
