@@ -328,6 +328,8 @@ def decode(read, va):
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x98 and wide:
         return finish("cdqe")
@@ -370,6 +372,8 @@ def decode(read, va):
         return finish("ret")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -899,6 +903,10 @@ class Machine:
             self.put(row.a, width, product)
         elif op == "nop":
             pass
+        elif op == "xchg":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, second)
+            self.put(row.b, width, first)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

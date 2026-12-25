@@ -1,0 +1,107 @@
+First clean link from the archived third profile, CARGO_INCREMENTAL=0 RUSTFLAGS=-Csymbol-mangling-version=v0
+cargo +1.95.0 rustc --manifest-path work/latest/research/work-items/RE-005-node115-vote-msgpack-serializers/third/Cargo.toml --offline --locked --release -j1 --target-dir work/vnew/third -- -Csave-temps
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling vote_msgpack v0.0.0 (work/latest/research/work-items/RE-005-node115-vote-msgpack-serializers/third)
+    Finished `release` profile [optimized] target(s) in 3m 38s
+third=0
+python3 -B research/work-items/RE-005-i3912-validator-vote-writers/validator.py --build work/vnew --candidate work/candidate.json
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Seven dispatch sites and all seven writer FDEs, 193 data operands including 49 jump-table destinations, 718 call operands.
+0x50d0cc0 complete 5085 B. Raw 4651, fixed 4617/4617. 117 four-byte ELF relocations. CIE/CFI/LSDA agree, 59 call sites.
+91 linked calls, 17 Rust helper bodies agree at fixed bytes and unwind metadata. Four Rust extents and two allocator extents differ. One PLT import.
+Bound all compiler relocations to the linked build and the upstream model.
+0x50d0cc0 complete 5085 B. Raw 4651, fixed 4617/4617. 117 four-byte ELF relocations. CIE/CFI/LSDA agree, 59 call sites.
+91 linked calls, 17 Rust helper bodies agree at fixed bytes and unwind metadata. Four Rust extents and two allocator extents differ. One PLT import.
+Rejected all 4617 one-bit fixed-byte corruptions, truncation, duplicate or missing relocation, 117 retargeted operands, swapped D/Q table entries, changed D key and missing LSDA.
+Second clean link
+bash research/work-items/RE-005-i3912-validator-vote-writers/build.sh work/vclean --candidate work/candidate2.json
+MANIFEST.sha256: OK
+README.md: OK
+actions/Cargo.toml: OK
+actions/src/lib.rs: OK
+actions/src/unit.rs: OK
+actions/src/vg.rs: OK
+actions/src/vote_enum.rs: OK
+bodies.bin: OK
+build.sh: OK
+offline.log: OK
+records.json: OK
+register.py: OK
+replay.py: OK
+second/Cargo.lock: OK
+second/Cargo.toml: OK
+src/main.rs: OK
+third/Cargo.lock: OK
+third/Cargo.toml: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: unexpected `cfg` condition value: `bench`
+   --> work/vclean/input/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `inline-maps`
+   --> work/vclean/input/research/work-items/RE-005-node115-vote-msgpack-serializers/actions/src/unit.rs:221:16
+    |
+221 |     #[cfg_attr(feature = "inline-maps", inline)]
+    |                ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `enum-in-unit`
+    = help: consider adding `inline-maps` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> work/vclean/input/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> work/vclean/input/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Seven dispatch sites and all seven writer FDEs, 193 data operands including 49 jump-table destinations, 718 call operands.
+0x50d0cc0 complete 5085 B. Raw 4651, fixed 4617/4617. 117 four-byte ELF relocations. CIE/CFI/LSDA agree, 59 call sites.
+91 linked calls, 17 Rust helper bodies agree at fixed bytes and unwind metadata. Four Rust extents and two allocator extents differ. One PLT import.
+Bound all compiler relocations to the linked build and the upstream model.
+0x50d0cc0 complete 5085 B. Raw 4651, fixed 4617/4617. 117 four-byte ELF relocations. CIE/CFI/LSDA agree, 59 call sites.
+91 linked calls, 17 Rust helper bodies agree at fixed bytes and unwind metadata. Four Rust extents and two allocator extents differ. One PLT import.
+Rejected all 4617 one-bit fixed-byte corruptions, truncation, duplicate or missing relocation, 117 retargeted operands, swapped D/Q table entries, changed D key and missing LSDA.
+status=0
+cmp work/candidate.json work/candidate2.json
+identical candidate
+python3 -B -m unittest discover -s tests -p test_action_wire_validator_vote_writers_115.py -v
+test_compiler_extent_and_target_operands (test_action_wire_validator_vote_writers_115.ValidatorVoteWriters.test_compiler_extent_and_target_operands) ... ok
+test_helper_claims_stay_bounded (test_action_wire_validator_vote_writers_115.ValidatorVoteWriters.test_helper_claims_stay_bounded) ... ok
+test_seven_dispatches_and_jump_tables (test_action_wire_validator_vote_writers_115.ValidatorVoteWriters.test_seven_dispatches_and_jump_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.265s
+
+OK

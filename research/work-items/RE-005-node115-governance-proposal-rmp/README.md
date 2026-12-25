@@ -1,8 +1,8 @@
-# action-wire, orderbook: MessagePack writers of a governance proposal and of a position's leverage
+# staking, risk: MessagePack writers of a governance proposal and of a position's leverage
 
-- Component: action-wire, orderbook; dependencies: none. Issues: #3912 #3915.
+- Component: risk, staking; dependencies: none. Issues: #3928 #3916.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `bb99e29cd1`.
+- Base: `origin/main` `e0e3f0f946`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -34,6 +34,10 @@ Builds: `main` is `harness/Cargo.toml`, target `trading_state_encoders_one`, 2 u
 ## Names
 
 The field names are strings of the node. The names of types and modules are descriptive.
+
+## Ownership
+
+The proposal belongs to the staking state: its twin for the other buffer type (`0x241d7d0`), its JSON writer (`0x241d1b0`) and its reader (`0x18344d0`) are registered as staking. RE-008-i3928-staking-proposal-owned studied `0x241d410` before. The leverage belongs to risk, like its caller `0x2d1a700` and the other functions of that type (`0x25eb590`, `0x25ebc80`, `0x1dfcc40`).
 
 ## What is compared
 

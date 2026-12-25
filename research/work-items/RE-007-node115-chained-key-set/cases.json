@@ -1,0 +1,33 @@
+{
+  "builds": {
+    "main-u8": {
+      "manifest": "harness/Cargo.toml",
+      "units": 8
+    }
+  },
+  "auto_readme": {
+    "title": "Keys of two maps collected into a vector (0x3dc77c0)",
+    "issues": "#3916, #11390",
+    "notes": "One function, 743 bytes: `Vec<u64>::from_iter` over `a.keys().chain(b.keys()).copied()`, where `a` and `b` are maps that keep few rows in a ring and many in a tree.\nIts only caller 0x451e590 is the matching `BTreeSet<u64>::from_iter`, so the node collects the keys of two maps into a set.\n\nObserved in the bytes: the 0x90-byte iterator (two halves of 0x48 bytes, tag 3 = half used up, tag 2 = ring form) is stepped once, the first capacity is the lower size hint plus one and at least 4,\nthen the iterator is copied to the stack and stepped until it ends. Ring rows are 72 bytes (the size hint divides by 9 after a shift by 3). The step 0x3d3af50 and the size hint 0x3d3b230\nstay calls; the second use of the size hint, before the vector grows, is inlined. Inferred: the names, and the value type `[u64; 8]`: only its size is visible.\n\nBuild devices: 8 codegen units; `all_keys` and `hint_keys` are `#[inline(never)]`; `hint_keys` is a second user of the size hint, without it the size hint is inlined in both places."
+  },
+  "bindings": {
+    "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copiedINtB4_6CopiedINtNtB6_5chain5ChainINtNtB6_3map3MapINtNtCs[0-9A-Za-z]+_15chained_key_set6l1_map4IteryAyj8_ENCNvMB1E_INtB1E_5L1MapyB2o_E4keys0EB1l_EENtNtNtB8_6traits8iterator8Iterator4nextB1G_(\\.llvm\\.\\d+)?$": "0x3d3af50",
+    "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copiedINtB4_6CopiedINtNtB6_5chain5ChainINtNtB6_3map3MapINtNtCs[0-9A-Za-z]+_15chained_key_set6l1_map4IteryAyj8_ENCNvMB1E_INtB1E_5L1MapyB2o_E4keys0EB1l_EENtNtNtB8_6traits8iterator8Iterator9size_hintB1G_(\\.llvm\\.\\d+)?$": "0x3d3b230",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_15chained_key_set(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+  },
+  "cases": [
+    {
+      "address": "0x3dc77c0",
+      "build": "main-u8",
+      "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecyEINtB2_12SpecFromIteryINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtB1m_5chain5ChainINtNtB1m_3map3MapINtNtCs[0-9A-Za-z]+_15chained_key_set6l1_map4IteryAyj8_ENCNvMB2Q_INtB2Q_5L1MapyB3A_E4keys0EB2w_EEE9from_iterB2S_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "<alloc::vec::Vec<u64> as alloc::vec::spec_from_iter::SpecFromIter<u64, core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::iter::adapters::map:: [stand-in type arguments]",
+      "dependency": "rust-alloc"
+    }
+  ]
+}

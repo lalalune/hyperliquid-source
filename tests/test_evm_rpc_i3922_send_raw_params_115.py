@@ -23,9 +23,15 @@ class NamedArgumentTest(unittest.TestCase):
         win, = [w for w in shard["windows"] if w["start"] == 0x16FFB20]
         self.assertEqual(win["end"], 0x16FFC77)
         self.assertEqual(win["dependency_identity"], "vendored-crates:serde_json")
-        self.assertEqual(win["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
-        self.assertEqual(win["relocations"], {
-            "path": str((PACKET / "records.json").relative_to(ROOT)),
+        pkt_ev = str((PACKET / "records.json").relative_to(ROOT))
+        orig = win
+        while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                         (win["start"], win["end"], win["target_body_sha256"]))
+        self.assertEqual(orig["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
+        self.assertEqual(orig["relocations"], {
+            "path": pkt_ev,
             "pointer": ["records", 0, "relocations"]})
         self.assertEqual(row["literals"], {"field": "bytes", "description": "struct ParamsObject with 1 element"})
         data = (PACKET / "bodies.bin").read_bytes()

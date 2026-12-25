@@ -1,0 +1,196 @@
+--- a/action/src/vote_global.rs
++++ b/action/src/vote_global.rs
+@@ -264,0 +265 @@
++#[derive(Clone, Copy)]
+@@ -403 +404 @@
+-    X_(UnvalidatedVec<Index>),
++    X_(#[serde(serialize_with = "emit")] UnvalidatedVec<Index>),
+@@ -417,2 +418,2 @@
+-        a: AssetWire,
+-        i: bool,
++        a: VoteWord<u32>,
++        i: VoteWord<bool>,
+@@ -423,2 +424,2 @@
+-        n: Count,
+-        u: User,
++        n: Maybe,
++        u: Owner,
+@@ -433,2 +434,2 @@
+-        s: Option<Unvalidated<NonZeroU64>>,
+-        j: Option<Unvalidated<NonZeroU64>>,
++        s: Option<WholeWire>,
++        j: Option<WholeWire>,
+@@ -462 +463 @@
+-    Dd_(Unvalidated<PerpCoin>, Count),
++    Dd_(Unvalidated<PerpCoin>, Option<Reserve>),
+@@ -469,2 +470,2 @@
+-        i: bool,
+-        s: VoteWord<u64>,
++        i: VoteWord<bool>,
++        s: Reserve,
+@@ -475 +476 @@
+-        e: bool,
++        e: VoteWord<bool>,
+@@ -488 +489 @@
+-        a: bool,
++        a: VoteWord<bool>,
+@@ -513 +514 @@
+-        r: VoteWord<u64>,
++        r: Reserve,
+@@ -518 +519 @@
+-        m: VoteAmount,
++        m: Mark,
+@@ -530 +531 @@
+-        e: bool,
++        e: VoteWord<bool>,
+@@ -541 +542 @@
+-        m: LiquidatorOption,
++        m: HeldMode,
+@@ -543,2 +544,2 @@
+-        s: Option<Decimal>,
+-        n: Count,
++        s: Option<DValue>,
++        n: Maybe,
+@@ -562,7 +563,7 @@
+-        mti: Count,
+-        mdo: Count,
+-        mdod: Count,
+-        mnd: Count,
+-        mao: Count,
+-        mnao: Count,
+-        mnaq: Count,
++        mti: Maybe,
++        mdo: Maybe,
++        mdod: Maybe,
++        mnd: Maybe,
++        mao: Maybe,
++        mnao: Maybe,
++        mnaq: Maybe,
+@@ -608 +609 @@
+-        e: bool,
++        e: VoteWord<bool>,
+@@ -613 +614 @@
+-    Nnn_(Option<u64>),
++    Nnn_(Option<Reserve>),
+@@ -651,2 +651,0 @@
+-#[derive(Serialize)]
+-#[serde(transparent)]
+@@ -653,0 +653,7 @@
++impl Serialize for WholeWire {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        emit_reserve(self.0.get(), s)
++    }
++}
++
+@@ -656 +662 @@
+-    #[inline(never)]
++    #[inline(always)]
+@@ -658 +664 @@
+-        self.0.serialize(s)
++        emit_window(self.0, s)
+@@ -694,4 +700,4 @@
+-        use serde::ser::SerializeStruct;
+-        let mut w = s.serialize_struct("Window", 2)?;
+-        w.serialize_field("n", &self.n)?;
+-        w.serialize_field("m", &self.m.get())?;
++        use serde::ser::SerializeMap;
++        let mut w = s.serialize_map(Some(2))?;
++        w.serialize_entry("n", &Word1(self.n))?;
++        w.serialize_entry("m", &Word1(self.m.get()))?;
+@@ -698,0 +705,69 @@
++    }
++}
++
++fn emit<T: Serialize, S: serde::Serializer>(value: &T, s: S) -> Result<S::Ok, S::Error> {
++    value.serialize(s)
++}
++
++pub struct Reserve(pub u64);
++impl Serialize for Reserve {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        emit_reserve(self.0, s)
++    }
++}
++#[inline(never)]
++fn emit_reserve<S: serde::Serializer>(n: u64, s: S) -> Result<S::Ok, S::Error> {
++    s.serialize_u64(n)
++}
++
++#[derive(Serialize)]
++pub struct Mark(pub u64);
++#[derive(Serialize)]
++pub enum Applied {
++    Keep(HoldOwner),
++    Other {
++        owner: Owner,
++        value: Option<WholeWire>,
++        decimal: Option<DValue>,
++    },
++}
++
++#[derive(Serialize)]
++pub struct Owner(pub User);
++#[derive(Serialize)]
++pub struct DValue(pub Decimal);
++pub struct HeldMode(pub Option<Hip3BackstopLiquidatorMode>);
++impl Serialize for HeldMode {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        let emit = std::hint::black_box(
++            Option::<Hip3BackstopLiquidatorMode>::serialize::<S> as fn(&_, _) -> _,
++        );
++        emit(&self.0, s)
++    }
++}
++pub struct Maybe(pub Option<u64>);
++impl Serialize for Maybe {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        self.0.serialize(s)
++    }
++}
++#[inline(never)]
++fn emit_window<S: serde::Serializer>(v: Option<Window>, s: S) -> Result<S::Ok, S::Error> {
++    v.serialize(s)
++}
++
++#[derive(Serialize)]
++pub struct Word1(pub u64);
++
++pub struct HoldOwner;
++impl Serialize for HoldOwner {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStructVariant;
++        std::hint::black_box(
++            S::SerializeStructVariant::serialize_field::<Owner> as fn(&mut _, _, &_) -> _,
++        );
++        s.serialize_unit_struct("HoldOwner")
+--- a/harness/src/bin/shared.rs
++++ b/harness/src/bin/shared.rs
+@@ -54,0 +55,7 @@
++    black_box(
++        serde_json::to_vec_pretty::<node115_alt_trading_action_serialize::vote_global::Applied>
++            as *const (),
++    );
++    black_box(pretty_votes as fn(&_) -> _);
++    black_box(vote_rows as fn(&_) -> _);
++
+@@ -57,0 +65,15 @@
++}
++
++use node115_alt_trading_action_serialize::vote_global::VoteGlobalAction;
++#[derive(Serialize)]
++struct Pending {
++    #[serde(rename = "N")]
++    number: u64,
++    #[serde(rename = "Q")]
++    action: VoteGlobalAction,
++}
++fn pretty_votes(a: &Vec<Pending>) -> serde_json::Result<Vec<u8>> {
++    serde_json::to_vec_pretty(a)
++}
++fn vote_rows(a: &std::collections::BTreeMap<u64, VoteGlobalAction>) -> serde_json::Result<Vec<u8>> {
++    serde_json::to_vec_pretty(a)

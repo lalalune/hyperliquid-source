@@ -23,22 +23,35 @@ impl NativeShardKvStore {
     pub fn visit_evm_receipt(
         home: &DbHome,
         height: u64,
-        mut visit: impl FnMut(&[u8], &[u8]) -> io::Result<()>,
+        visit: impl FnMut(&[u8], &[u8]) -> io::Result<()>,
     ) -> io::Result<()> {
         let shard = RocksDbShard::EvmState;
         let dir = home.checkpoint_dir_for_height(height);
+        if !home.checkpoint_subdir().symlink_metadata()?.is_dir()
+            || !dir.symlink_metadata()?.is_dir()
+            || !shard
+                .checkpoint_complete_marker_path(&dir)
+                .symlink_metadata()?
+                .is_file()
+        {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        Self::visit_evm_state(&dir, visit)
+    }
+
+    /// INFERRED #115 RE-012-peer-ingress. Operator-supplied native
+    /// checkpoints can place EvmState directly beside the state file.
+    /// Gossip receipts must first pass visit_evm_receipt's marker check.
+    pub fn visit_evm_state(
+        dir: &Path,
+        mut visit: impl FnMut(&[u8], &[u8]) -> io::Result<()>,
+    ) -> io::Result<()> {
+        let shard = RocksDbShard::EvmState;
+        shard.check_home(dir)?;
         let path = dir.join(shard.dir_name());
-        shard.check_home(&dir)?;
         // The Rust RocksDB binding calls create_dir_all even on a
         // read-only open. Require the existing path and CURRENT first.
-        for entry in [home.checkpoint_subdir(), dir.clone(), path.clone()] {
-            if !entry.symlink_metadata()?.is_dir() {
-                return Err(io::ErrorKind::InvalidInput.into());
-            }
-        }
-        let marker = shard.checkpoint_complete_marker_path(&dir);
-        if !marker.symlink_metadata()?.is_file()
-            || !path.join("CURRENT").symlink_metadata()?.is_file()
+        if !path.symlink_metadata()?.is_dir() || !path.join("CURRENT").symlink_metadata()?.is_file()
         {
             return Err(io::ErrorKind::InvalidData.into());
         }

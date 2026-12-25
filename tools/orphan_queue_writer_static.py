@@ -337,15 +337,44 @@ def idiom_scan(data, secs):
     return hits
 
 
+def imul_imm8_offset(blob, opcode_idx):
+    """Return index of the imm8 operand for x86-64 0x6b (IMUL r, r/m, imm8),
+    decoding ModRM, optional SIB, and disp8/disp32; or None if truncated."""
+    pos = opcode_idx + 1
+    if pos >= len(blob):
+        return None
+    modrm = blob[pos]
+    pos += 1
+    mod = modrm >> 6
+    rm = modrm & 7
+    if mod != 3:
+        if rm == 4:
+            if pos >= len(blob):
+                return None
+            sib = blob[pos]
+            pos += 1
+            if mod == 0 and (sib & 7) == 5:
+                pos += 4
+        elif mod == 0 and rm == 5:
+            pos += 4
+        if mod == 1:
+            pos += 1
+        elif mod == 2:
+            pos += 4
+    return pos if pos < len(blob) else None
+
+
 def imul_scan(data, secs):
-    """imul with imm8 0x1c (the other x28 encoding)."""
+    """imul with imm8 0x1c (the other x28 encoding), decoding ModRM/SIB/disp."""
     ts = secs['.text']
     base = ts['addr']
     blob = data[ts['offset']:ts['offset'] + ts['size']]
     hits = []
-    for i in range(len(blob) - 3):
-        if blob[i] == 0x6b and blob[i + 3] == 0x1c:
-            hits.append(hex(base + i))
+    for i in range(len(blob) - 2):
+        if blob[i] == 0x6b:
+            imm_pos = imul_imm8_offset(blob, i)
+            if imm_pos is not None and blob[imm_pos] == 0x1c:
+                hits.append(hex(base + i))
     return hits
 
 

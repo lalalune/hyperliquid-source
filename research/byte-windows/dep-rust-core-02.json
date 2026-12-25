@@ -261391,22 +261391,50 @@
       "end": 95495025,
       "target_body_sha256": "8fe1c7d0a479d7ece0229291753e3f98562bba4184a963a917dc1b9008e8a56b",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 4893,
+        "offset": 152102,
         "length": 417,
-        "body_sha256": "e06b3c0113d529bc8e559b3ece9103a5fc8379ad6d5a43e1ba32f100a579e0ed"
+        "body_sha256": "8552f1d7201c0960a1f9e8d94cf6b6448e180f99238f7f102567babdf68a2bb6"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          17,
+          "records",
+          123,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-5b121d0",
+        "label": "core::ptr::drop_in_place::<[p05_json::book::Half<p05_json::book::PerpMarket>; 2: usize]> (0x5b121d0)",
+        "component": "info-api",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95494608,
+        "end": 95495025,
+        "target_body_sha256": "8fe1c7d0a479d7ece0229291753e3f98562bba4184a963a917dc1b9008e8a56b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 4893,
+          "length": 417,
+          "body_sha256": "e06b3c0113d529bc8e559b3ece9103a5fc8379ad6d5a43e1ba32f100a579e0ed"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            17,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -262284,23 +262312,51 @@
       "target_body_sha256": "49e07222ae928737b293a140c803c8f3c41bcdb15c98035de6949d6f5a2a4afa",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-filters/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 99074,
         "length": 780,
-        "body_sha256": "e46acaebdf7d50d4ff895027e4b63e7d5772ba09c10735234a50b6d128dacbd9"
+        "body_sha256": "aa45e8bdf2caa6193b0fa596519830e84d2cb359c6f87b9864926f4bf5d8e90a"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
+          107,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-filter-436c390",
+        "label": "core insertion_sort_shift_left for EVM pool u64 ascending and u128 descending",
+        "target": "node115",
+        "component": "evm",
+        "start": 70697872,
+        "end": 70698652,
+        "target_body_sha256": "49e07222ae928737b293a140c803c8f3c41bcdb15c98035de6949d6f5a2a4afa",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-filters/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 780,
+          "body_sha256": "e46acaebdf7d50d4ff895027e4b63e7d5772ba09c10735234a50b6d128dacbd9"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-json-map-result-drop-1d93090",
@@ -262452,23 +262508,51 @@
       "target_body_sha256": "5875b86afa10e2ce605097bc33ec02ae1ca860de5bfac288b970a4523ab11949",
       "source_kind": "Rust 1.95.0 rlib, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 589,
+        "offset": 60506,
         "length": 2136,
-        "body_sha256": "6d234c021363d42a3c8ec9c79f285d6e52bd2b3e7f323f405d658a9d75a8e332"
+        "body_sha256": "621853dc0eea98ae78c405a2b22333e059d40c5cd0f78fc7ab67cef27123e451"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          68,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-insert-424eb60",
+        "label": "core stable quicksort for EVM pool items",
+        "target": "node115",
+        "component": "evm",
+        "start": 69528416,
+        "end": 69530552,
+        "target_body_sha256": "5875b86afa10e2ce605097bc33ec02ae1ca860de5bfac288b970a4523ab11949",
+        "source_kind": "Rust 1.95.0 rlib, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+          "encoding": "binary",
+          "offset": 589,
+          "length": 2136,
+          "body_sha256": "6d234c021363d42a3c8ec9c79f285d6e52bd2b3e7f323f405d658a9d75a8e332"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-pool-insert-435ee10",
@@ -262508,23 +262592,51 @@
       "target_body_sha256": "2e2756fdfdc850a97b98c7fa24bb52cdbda284b036df04f1d60dfbe113f31882",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 3088,
+        "offset": 59754,
         "length": 752,
-        "body_sha256": "728376aaf15da8130c641a750d52ec20b7ccd75054258c4c1a0861aa89458a78"
+        "body_sha256": "1f9414cd12adcbcd8ba3fa2f4717e4fa1994b9912a1dde89bbe2c9336cec4f49"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          3,
+          67,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-insert-4233530",
+        "label": "core drop_in_place for the signed transaction in EVM pool insertion",
+        "target": "node115",
+        "component": "evm",
+        "start": 69416240,
+        "end": 69416992,
+        "target_body_sha256": "2e2756fdfdc850a97b98c7fa24bb52cdbda284b036df04f1d60dfbe113f31882",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+          "encoding": "binary",
+          "offset": 3088,
+          "length": 752,
+          "body_sha256": "728376aaf15da8130c641a750d52ec20b7ccd75054258c4c1a0861aa89458a78"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-hyper-drop-3030f20",
@@ -262704,23 +262816,51 @@
       "target_body_sha256": "9a40b716a3b5e6ba34e88f5cb661580ba8313aa231f0c26d2e4e5c4f9c1a1e78",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 692,
+        "offset": 101704,
         "length": 655,
-        "body_sha256": "3471ed234347291e0c79f7dbb8a06be0a70ca8e9663da8acfb63582393e88277"
+        "body_sha256": "9828c2a0e2b06de3c24efb929c2ad147b43cebf09a1eadb6b6ea38e7667b01ae"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          109,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-queue-4376280",
+        "label": "core insertion_sort_shift_left for descending EVM pool nonces",
+        "target": "node115",
+        "component": "evm",
+        "start": 70738560,
+        "end": 70739215,
+        "target_body_sha256": "9a40b716a3b5e6ba34e88f5cb661580ba8313aa231f0c26d2e4e5c4f9c1a1e78",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+          "encoding": "binary",
+          "offset": 692,
+          "length": 655,
+          "body_sha256": "3471ed234347291e0c79f7dbb8a06be0a70ca8e9663da8acfb63582393e88277"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-pool-queue-42ee730",
@@ -262732,23 +262872,51 @@
       "target_body_sha256": "55d1df87dd1b2ba5965a43adc61d40dc68182b82cf4516e387a44894f9c44ac7",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1347,
+        "offset": 66469,
         "length": 1794,
-        "body_sha256": "78dd059c2b91e14f71e8ae6730d96c34538632383eaa83152f5f2b1ca7e8e950"
+        "body_sha256": "2797d3b2e2a68118b4e6813971f4a040d2c9ed785e0dd14cf08850add2cb8415"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
+          70,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-queue-42ee730",
+        "label": "core stable quicksort for descending EVM pool nonces",
+        "target": "node115",
+        "component": "evm",
+        "start": 70182704,
+        "end": 70184498,
+        "target_body_sha256": "55d1df87dd1b2ba5965a43adc61d40dc68182b82cf4516e387a44894f9c44ac7",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+          "encoding": "binary",
+          "offset": 1347,
+          "length": 1794,
+          "body_sha256": "78dd059c2b91e14f71e8ae6730d96c34538632383eaa83152f5f2b1ca7e8e950"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-pool-drift-3de7110",
@@ -262761,20 +262929,48 @@
       "target_body_sha256": "bf5af0facc912bfd5fc50226992fdad4d31cb3e9e4702be2ac0480a48c1c80e0",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, both incoming transfers, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-drift/body.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 53602,
         "length": 2259,
-        "body_sha256": "8f45b22a37f1b321352c4455a8b117ddc108ae4f911d3136eb3c70ebc1975a3f"
+        "body_sha256": "e3d879404ca98b006710fb442b255a041d7338d9e98f491f887f40958bc3f4bc"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
-          "record",
+          "records",
+          59,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-pool-drift-3de7110",
+        "label": "core stable drift sort for EVM nonce ascending and fee descending",
+        "component": "evm",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 64909584,
+        "end": 64911843,
+        "target_body_sha256": "bf5af0facc912bfd5fc50226992fdad4d31cb3e9e4702be2ac0480a48c1c80e0",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, both incoming transfers, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-drift/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2259,
+          "body_sha256": "8f45b22a37f1b321352c4455a8b117ddc108ae4f911d3136eb3c70ebc1975a3f"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+          "pointer": [
+            "record",
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -263039,23 +263235,51 @@
       "target_body_sha256": "720cac0553e399b630e87481f504b678c0d4e9b6e60e77c68632ed08fd832713",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-prune/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1984,
+        "offset": 48569,
         "length": 190,
-        "body_sha256": "04bf0e5caa2468358e182df0b977abdc3ab3df157e18ab1cab6eb64d5981cd9c"
+        "body_sha256": "81235ab0b85fffcfa9ccb09993ad7fcf3b6d3da4e8650de275c78a4d3e9d9e32"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          3,
+          50,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-prune-3d56b90",
+        "label": "core drop_in_place for EVM pool in-place collection guard",
+        "target": "node115",
+        "component": "evm",
+        "start": 64318352,
+        "end": 64318542,
+        "target_body_sha256": "720cac0553e399b630e87481f504b678c0d4e9b6e60e77c68632ed08fd832713",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-prune/bodies.bin",
+          "encoding": "binary",
+          "offset": 1984,
+          "length": 190,
+          "body_sha256": "04bf0e5caa2468358e182df0b977abdc3ab3df157e18ab1cab6eb64d5981cd9c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-residual-spot-cleanup-2c89630",
@@ -267772,21 +267996,41 @@
       "target_body_sha256": "b1e85aa11ab7c07ae37a44e8b3f41fe1e693e64e77626442a4bef2eabf5047b1",
       "source_kind": "Rust 1.95.0 ThinLTO layout probe",
       "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 99854,
         "length": 1850,
-        "body_sha256": "b79788bb4c1a571ba5964abae1aca54d770728bf6d0e1aba54b2b79ed9cd3ed9"
+        "body_sha256": "b1e85aa11ab7c07ae37a44e8b3f41fe1e693e64e77626442a4bef2eabf5047b1"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-evm-pool-trim-4374920",
+        "label": "core insertion_sort_shift_left for EVM trim by descending gap and optional tip",
+        "target": "node115",
+        "component": "evm",
+        "dependency": "rust-core",
+        "start": 70732064,
+        "end": 70733914,
+        "target_body_sha256": "b1e85aa11ab7c07ae37a44e8b3f41fe1e693e64e77626442a4bef2eabf5047b1",
+        "source_kind": "Rust 1.95.0 ThinLTO layout probe",
+        "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1850,
+          "body_sha256": "b79788bb4c1a571ba5964abae1aca54d770728bf6d0e1aba54b2b79ed9cd3ed9"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267828,21 +268072,49 @@
       "target_body_sha256": "8ff395b835f08c56532d85bb2963197e35d89086cd651b66ecb019a0dd3f2286",
       "source_kind": "Rust 1.95.0 ThinLTO layout probe",
       "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 2818,
+        "offset": 62642,
         "length": 3827,
-        "body_sha256": "38165294275687d32bc7e17b7de315f69ea9f05cabb00bdc3ea6fb2ca04c35ad"
+        "body_sha256": "ae3e2b1d7007c40a02bd4ce6221ac4312b9cc0537e29f32e7458634e1156a7df"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
+          69,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-pool-trim-42db960",
+        "label": "core quicksort9quicksort for EVM trim by descending gap and optional tip",
+        "target": "node115",
+        "component": "evm",
+        "dependency": "rust-core",
+        "start": 70105440,
+        "end": 70109267,
+        "target_body_sha256": "8ff395b835f08c56532d85bb2963197e35d89086cd651b66ecb019a0dd3f2286",
+        "source_kind": "Rust 1.95.0 ThinLTO layout probe",
+        "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+          "encoding": "binary",
+          "offset": 2818,
+          "length": 3827,
+          "body_sha256": "38165294275687d32bc7e17b7de315f69ea9f05cabb00bdc3ea6fb2ca04c35ad"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267936,25 +268208,53 @@
       "target": "node115",
       "start": 48174688,
       "end": 48174881,
-      "evidence": "research/work-items/RE-001-node115-list-guard/comparison.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "label": "core::ptr::drop_in_place of LinkedList<Vec<Entry>> DropGuard, 80-byte entries (layout representatives)",
       "boundary_basis": "Complete FDE, Rayon and list calls, STT_FUNC and unwind comparison",
       "source_kind": "Rust 1.95.0 fat LTO guard drop",
       "source": {
-        "path": "research/work-items/RE-001-node115-list-guard/bodies.bin",
-        "offset": 0,
-        "length": 193,
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "body_sha256": "15e974b2ecb6c7e25556c17644fdab3d8ed4ef653094d7b537287910cdc117fd"
+        "offset": 105000,
+        "length": 193,
+        "body_sha256": "5d967ab5d5f95a17eb82585c088e53a2cb31a4b1b62b40eb7d84bd779840379f"
       },
       "target_body_sha256": "9b6d9f67063c27fcf8e112bfe70137e9bbe19367d094c19c28fb7a4f1c532a06",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-list-guard/comparison.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          77,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-list-guard-2df1660",
+        "component": "info-api",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 48174688,
+        "end": 48174881,
+        "evidence": "research/work-items/RE-001-node115-list-guard/comparison.json",
+        "label": "core::ptr::drop_in_place of LinkedList<Vec<Entry>> DropGuard, 80-byte entries (layout representatives)",
+        "boundary_basis": "Complete FDE, Rayon and list calls, STT_FUNC and unwind comparison",
+        "source_kind": "Rust 1.95.0 fat LTO guard drop",
+        "source": {
+          "path": "research/work-items/RE-001-node115-list-guard/bodies.bin",
+          "offset": 0,
+          "length": 193,
+          "encoding": "binary",
+          "body_sha256": "15e974b2ecb6c7e25556c17644fdab3d8ed4ef653094d7b537287910cdc117fd"
+        },
+        "target_body_sha256": "9b6d9f67063c27fcf8e112bfe70137e9bbe19367d094c19c28fb7a4f1c532a06",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-list-guard/comparison.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

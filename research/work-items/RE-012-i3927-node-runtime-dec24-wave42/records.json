@@ -1,0 +1,205 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave42",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "9076121d9c9f890b35702ace632214774046607a32103c47a80507a06bfc43f5",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w42-5a5d5a0",
+   "key": "retain",
+   "label": "node/src/gossip_rpc.rs: add a client block to the cache (0x5a5d5a0)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 94754208,
+   "end": 94755152,
+   "compiled_symbol": "_ZN4home10gossip_rpc9GossipRpc13retain_clientE",
+   "source_offset": 0,
+   "length": 944,
+   "source_body_sha256": "9076121d9c9f890b35702ace632214774046607a32103c47a80507a06bfc43f5",
+   "target_body_sha256": "6c875979df1c9d8fa13ebe3038048e85d1a9014b6fb6ed3f84b6ede69c0f296c",
+   "raw_equal_bytes": 892,
+   "relocation_bytes": 64,
+   "relocations": [
+    {
+     "offset": 467,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 533,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 573,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 588,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 615,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 622,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 657,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 779,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 785,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 802,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 829,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 873,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 916,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 924,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 932,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 940,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 467,
+     "symbol": "_ZN4base6l1_map18L1Map$LT$K$C$V$GT$5clearE",
+     "destination": "4dc0950"
+    },
+    {
+     "offset": 533,
+     "symbol": "_ZN4base6l1_map18L1Map$LT$K$C$V$GT$6insertE",
+     "destination": "4ddb720"
+    },
+    {
+     "offset": 573,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE",
+     "destination": "5a8d7c0"
+    },
+    {
+     "offset": 588,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1",
+     "destination": "5a8b3e0"
+    },
+    {
+     "offset": 615,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE",
+     "destination": "5a8d7c0"
+    },
+    {
+     "offset": 622,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1",
+     "destination": "5a8b3e0"
+    },
+    {
+     "offset": 657,
+     "symbol": "_ZN4base6l1_map18L1Map$LT$K$C$V$GT$9pop_firstE",
+     "destination": "4de4340"
+    },
+    {
+     "offset": 779,
+     "symbol": "section+560",
+     "destination": "64b84d0"
+    },
+    {
+     "offset": 785,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "destination": "1680c10"
+    },
+    {
+     "offset": 802,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slowE",
+     "destination": "5bb59d0"
+    },
+    {
+     "offset": 829,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slowE",
+     "destination": "5bb5650"
+    },
+    {
+     "offset": 873,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1",
+     "destination": "5a8b3e0"
+    },
+    {
+     "offset": 916,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$base..Signed$GT$E",
+     "destination": "5a51340"
+    },
+    {
+     "offset": 924,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 932,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slowE",
+     "destination": "5bb5650"
+    },
+    {
+     "offset": 940,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}

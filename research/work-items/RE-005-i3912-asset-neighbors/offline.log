@@ -1,0 +1,23 @@
+RE-005-i3912-asset-neighbors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiler builds checked 2
+0x46ada30 json 1577 bytes, 1413 raw, 1405 outside 43 RELAs, independently placed equal, CIE/FDE/LSDA equal
+  helper gap 0x43bc0c0 target 100 compiled [88] <RawVec<(&str, Content)>>::grow_one
+  helper gap 0x45a5850 target 508 compiled [403] JSON <SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>
+0x46ae060 rmp 1705 bytes, 1540 raw, 1533 outside 43 RELAs, independently placed equal, CIE/FDE/LSDA equal
+  helper gap 0x43bc0c0 target 100 compiled [88] <RawVec<(&str, Content)>>::grow_one
+  helper gap 0x45a8050 target 536 compiled [403] <SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>
+
+[1/1] test_action_wire_asset_neighbors_115.py
+test_all_exception_table_bytes_and_frame_controls (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_all_exception_table_bytes_and_frame_controls) ... ok
+test_all_fixed_bytes_and_shifted_operands (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_all_fixed_bytes_and_shifted_operands) ... ok
+test_complete_replay (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_complete_replay) ... ok
+test_placement_ignores_both_subjects (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_placement_ignores_both_subjects) ... ok
+test_rejects_forged_elf (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_rejects_forged_elf) ... ok
+test_rejects_other_callee_or_literal (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_rejects_other_callee_or_literal) ... ok
+test_unregistered_candidate_sources (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_unregistered_candidate_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.856s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

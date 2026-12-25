@@ -1,0 +1,196 @@
+RE-005 #3912 run1 buffered readers. Static offline checks against Linux x86-64 node #115
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+pyelftools 0.32
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-i3912-run1-buffered-readers/deps.sh work/reproA
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+72aabfe58d6c53bd517146b98b0e2428bbe4dfa337c2e3501bc50c4c773c9ae7  work/reproA/harness/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 4m 52s
+Dependency compilation output abbreviated. Vendored crates emitted warnings.
+bash research/work-items/RE-005-i3912-run1-buffered-readers/build.sh work/reproA
+
+running 3 tests
+test tests::defaults_skip_the_last_three_fields ... ok
+test tests::evm_map_and_sequence ... ok
+test tests::singleton_enum_maps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::delayed_byte_fallback ... ok
+test tests::scalar_is_not_id_or_broadcaster ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: function `parse` is never used
+ --> research/work-items/RE-005-i3912-run1-buffered-readers/delayed.rs:6:4
+  |
+6 | fn parse(text: &str) -> serde_json::Result<Vec<row::DelayedAction>> {
+  |    ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: unused import: `super::*`
+  --> research/work-items/RE-005-i3912-run1-buffered-readers/delayed.rs:17:9
+   |
+17 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `parse` is never used
+ --> research/work-items/RE-005-i3912-run1-buffered-readers/delayed.rs:6:4
+  |
+6 | fn parse(text: &str) -> serde_json::Result<Vec<row::DelayedAction>> {
+  |    ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 2 warnings emitted
+
+
+running 1 test
+test tests::scalar_is_not_id_or_broadcaster ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+warning: unused import: `serde::Deserialize`
+  --> work/reproA/id/src/lib.rs:19:5
+   |
+19 | use serde::Deserialize;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: function `parse` is never used
+ --> research/work-items/RE-005-i3912-run1-buffered-readers/delayed.rs:6:4
+  |
+6 | fn parse(text: &str) -> serde_json::Result<Vec<row::DelayedAction>> {
+  |    ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: unused import: `super::*`
+  --> research/work-items/RE-005-i3912-run1-buffered-readers/delayed.rs:17:9
+   |
+17 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `parse` is never used
+ --> research/work-items/RE-005-i3912-run1-buffered-readers/delayed.rs:6:4
+  |
+6 | fn parse(text: &str) -> serde_json::Result<Vec<row::DelayedAction>> {
+  |    ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 2 warnings emitted
+
+
+running 1 test
+test tests::scalar_is_not_id_or_broadcaster ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-005-i3912-run1-buffered-readers/check.py --build work/reproA --write --candidate work/candidate.json
+RE-005-i3912-run1-buffered-readers Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x18138b0 0x1086ec0 DelayedAction 1113 raw 976 fixed 969 CFI equal, LSDA 48 {'strings': 6, 'vtable': 7, 'direct': 14, 'GOT': 5, 'function pointer': 1, 'bytes': 1, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 13, 'size': 1}
+0x399b640 0x122f6c8 EvmRawTxAction 2246 raw 2025 fixed 1998 CFI equal, LSDA 204 {'bytes': 7, 'function pointer': 2, 'direct': 26, 'strings': 5, 'vtable': 6, 'GOT': 14, 'table': 1, 'location': 1}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 20}
+0x3a14ee0 0x1231b70 EvmRawTxAction 2941 raw 2692 fixed 2669 CFI equal, LSDA 204 {'table': 1, 'strings': 5, 'vtable': 6, 'GOT': 14, 'function pointer': 4, 'bytes': 9, 'direct': 28, 'location': 1}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 21}
+0x3a651e0 0x123334c SetGlobalAction 6515 raw 6133 fixed 6087 CFI equal, LSDA 248 {'table': 4, 'direct': 48, 'GOT': 28, 'vtable': 6, 'strings': 3, 'bytes': 11, 'function pointer': 5, 'location': 2}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 26, 'size': 2}
+0x3b5c2e0 0x123b13c SpotDeployAction 1087 raw 972 fixed 943 CFI equal, LSDA 92 {'direct': 19, 'strings': 3, 'vtable': 3, 'GOT': 5, 'function pointer': 3, 'bytes': 3}
+  helper destinations by result {'external': 1, 'fixed': 6, 'not unique': 2, 'size': 1}
+0x3b5e6b0 0x123b4fc UserOutcomeAction 1087 raw 971 fixed 943 CFI equal, LSDA 92 {'direct': 19, 'strings': 3, 'vtable': 3, 'GOT': 5, 'function pointer': 3, 'bytes': 3}
+  helper destinations by result {'external': 1, 'fixed': 6, 'not unique': 2, 'size': 1}
+0x2f98810 0x11c2ef4 DelayedAction 1209 raw 1085 fixed 1077 CFI equal, LSDA 60 {'strings': 6, 'vtable': 6, 'direct': 14, 'GOT': 5, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 9, 'size': 2}
+0x47eafa0 0x12cb95c DelayedAction 1407 raw 1263 fixed 1255 CFI equal, LSDA 68 {'strings': 6, 'vtable': 7, 'direct': 14, 'GOT': 7, 'function pointer': 1, 'bytes': 1, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 12, 'not unique': 1, 'size': 1}
+five earlier extent mismatches retained
+whole bodies 8 raw 16117 / 17605 fixed 15941 / 15941
+code, LSDA, jump-table and string corruption controls passed
+Probe objects in enum1, r16, near-i and near-a compared with the clean rebuild
+probe vs clean rebuild 0x18138b0 DelayedAction 1113 a81b22e9f9a3d072f4ea187144f313a9c6317a85969d1657e506aad2f3e187d6 body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x399b640 EvmRawTxAction 2246 83676c1c21f0baa09418e45a2693c187c7ccf0924c2af94b273c9fdee6fd9e09 body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x3a14ee0 EvmRawTxAction 2941 857481a3af4d05f4891b91d2a5b95077cedc3268b21a18f1c85c85b4fd957fe4 body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x3a651e0 SetGlobalAction 6515 6d5626f7e9a3f18ebcd7180bc10df8e92706593e94aeda1003fd0329159e3edd body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x3b5c2e0 SpotDeployAction 1087 7ef93fc732713f95235ccab11ce3d8c6c57b2cb3d6b2a4399249fce3c72482d0 body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x3b5e6b0 UserOutcomeAction 1087 6a1a80efabfb84effb09dffb761b9ff44fd25e9f325d685a1e54484eacb74c30 body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x2f98810 DelayedAction 1209 20b3afd310fc37617d68fbea858a40434d950e82e9dbb08590300314f734d329 body, relocations, CIE/CFI and LSDA agree
+probe vs clean rebuild 0x47eafa0 DelayedAction 1407 2a5bee1c2cf21d5200eeae1dc33f1ab0c36e416425ec0ae508b6e459fd0a9f7b body, relocations, CIE/CFI and LSDA agree
+python3 -B research/work-items/RE-005-i3912-run1-buffered-readers/check.py --build work/reproA
+independent object replay agrees with the saved records
+RE-005-i3912-run1-buffered-readers Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x18138b0 0x1086ec0 DelayedAction 1113 raw 976 fixed 969 CFI equal, LSDA 48 {'strings': 6, 'vtable': 7, 'direct': 14, 'GOT': 5, 'function pointer': 1, 'bytes': 1, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 13, 'size': 1}
+0x399b640 0x122f6c8 EvmRawTxAction 2246 raw 2025 fixed 1998 CFI equal, LSDA 204 {'bytes': 7, 'function pointer': 2, 'direct': 26, 'strings': 5, 'vtable': 6, 'GOT': 14, 'table': 1, 'location': 1}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 20}
+0x3a14ee0 0x1231b70 EvmRawTxAction 2941 raw 2692 fixed 2669 CFI equal, LSDA 204 {'table': 1, 'strings': 5, 'vtable': 6, 'GOT': 14, 'function pointer': 4, 'bytes': 9, 'direct': 28, 'location': 1}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 21}
+0x3a651e0 0x123334c SetGlobalAction 6515 raw 6133 fixed 6087 CFI equal, LSDA 248 {'table': 4, 'direct': 48, 'GOT': 28, 'vtable': 6, 'strings': 3, 'bytes': 11, 'function pointer': 5, 'location': 2}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 26, 'size': 2}
+0x3b5c2e0 0x123b13c SpotDeployAction 1087 raw 972 fixed 943 CFI equal, LSDA 92 {'direct': 19, 'strings': 3, 'vtable': 3, 'GOT': 5, 'function pointer': 3, 'bytes': 3}
+  helper destinations by result {'external': 1, 'fixed': 6, 'not unique': 2, 'size': 1}
+0x3b5e6b0 0x123b4fc UserOutcomeAction 1087 raw 971 fixed 943 CFI equal, LSDA 92 {'direct': 19, 'strings': 3, 'vtable': 3, 'GOT': 5, 'function pointer': 3, 'bytes': 3}
+  helper destinations by result {'external': 1, 'fixed': 6, 'not unique': 2, 'size': 1}
+0x2f98810 0x11c2ef4 DelayedAction 1209 raw 1085 fixed 1077 CFI equal, LSDA 60 {'strings': 6, 'vtable': 6, 'direct': 14, 'GOT': 5, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 9, 'size': 2}
+0x47eafa0 0x12cb95c DelayedAction 1407 raw 1263 fixed 1255 CFI equal, LSDA 68 {'strings': 6, 'vtable': 7, 'direct': 14, 'GOT': 7, 'function pointer': 1, 'bytes': 1, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 12, 'not unique': 1, 'size': 1}
+five earlier extent mismatches retained
+whole bodies 8 raw 16117 / 17605 fixed 15941 / 15941
+code, LSDA, jump-table and string corruption controls passed
+python3 -B research/work-items/RE-005-i3912-run1-buffered-readers/check.py --candidate work/candidate-second.json
+RE-005-i3912-run1-buffered-readers Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x18138b0 0x1086ec0 DelayedAction 1113 raw 976 fixed 969 CFI equal, LSDA 48 {'strings': 6, 'vtable': 7, 'direct': 14, 'GOT': 5, 'function pointer': 1, 'bytes': 1, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 13, 'size': 1}
+0x399b640 0x122f6c8 EvmRawTxAction 2246 raw 2025 fixed 1998 CFI equal, LSDA 204 {'bytes': 7, 'function pointer': 2, 'direct': 26, 'strings': 5, 'vtable': 6, 'GOT': 14, 'table': 1, 'location': 1}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 20}
+0x3a14ee0 0x1231b70 EvmRawTxAction 2941 raw 2692 fixed 2669 CFI equal, LSDA 204 {'table': 1, 'strings': 5, 'vtable': 6, 'GOT': 14, 'function pointer': 4, 'bytes': 9, 'direct': 28, 'location': 1}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 21}
+0x3a651e0 0x123334c SetGlobalAction 6515 raw 6133 fixed 6087 CFI equal, LSDA 248 {'table': 4, 'direct': 48, 'GOT': 28, 'vtable': 6, 'strings': 3, 'bytes': 11, 'function pointer': 5, 'location': 2}
+  helper destinations by result {'absent': 1, 'external': 1, 'fixed': 26, 'size': 2}
+0x3b5c2e0 0x123b13c SpotDeployAction 1087 raw 972 fixed 943 CFI equal, LSDA 92 {'direct': 19, 'strings': 3, 'vtable': 3, 'GOT': 5, 'function pointer': 3, 'bytes': 3}
+  helper destinations by result {'external': 1, 'fixed': 6, 'not unique': 2, 'size': 1}
+0x3b5e6b0 0x123b4fc UserOutcomeAction 1087 raw 971 fixed 943 CFI equal, LSDA 92 {'direct': 19, 'strings': 3, 'vtable': 3, 'GOT': 5, 'function pointer': 3, 'bytes': 3}
+  helper destinations by result {'external': 1, 'fixed': 6, 'not unique': 2, 'size': 1}
+0x2f98810 0x11c2ef4 DelayedAction 1209 raw 1085 fixed 1077 CFI equal, LSDA 60 {'strings': 6, 'vtable': 6, 'direct': 14, 'GOT': 5, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 9, 'size': 2}
+0x47eafa0 0x12cb95c DelayedAction 1407 raw 1263 fixed 1255 CFI equal, LSDA 68 {'strings': 6, 'vtable': 7, 'direct': 14, 'GOT': 7, 'function pointer': 1, 'bytes': 1, 'location': 2}
+  helper destinations by result {'external': 2, 'fixed': 12, 'not unique': 1, 'size': 1}
+five earlier extent mismatches retained
+whole bodies 8 raw 16117 / 17605 fixed 15941 / 15941
+code, LSDA, jump-table and string corruption controls passed
+cmp work/candidate.json work/candidate-second.json
+747ea1ae82a8dbe66a142ae55080c9f22036ce4cc090c0480dc7f97cc89bd783  research/work-items/RE-005-i3912-run1-buffered-readers/comparison.json
+04e375428dc21b3cdf4f43af570cc8b3522fdacfc0fd778396ce08e792e73d5c  research/work-items/RE-005-i3912-run1-buffered-readers/bodies.bin
+0c31578358458cfb51cb2f84e44e617a02e673b870a8f0e2789f00fe82b82ead  work/candidate.json
+python3 -B tests/test_action_wire_run1_buffered.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 3.553s
+
+OK

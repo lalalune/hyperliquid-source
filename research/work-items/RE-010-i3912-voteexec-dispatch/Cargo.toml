@@ -1,0 +1,18 @@
+[package]
+name = "voteexec"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "dispatch.rs"
+
+[[bin]]
+name = "voteexec-probe"
+path = "probe.rs"
+
+[dependencies]
+action-wire = { path = "../../../src/action-wire" }
+
+[workspace]

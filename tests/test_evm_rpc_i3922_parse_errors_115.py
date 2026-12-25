@@ -29,13 +29,18 @@ class EvmRpcParseErrors115Test(unittest.TestCase):
         self.assertEqual(len(doc["xrefs"]), 19)
         self.assertEqual(sum(len(r["fields"]) for r in doc["xrefs"]), 53)
         self.assertEqual(len(shard["windows"]), 3)
+        pkt_ev = (PKT / "records.json").relative_to(ROOT).as_posix()
         for i, w in enumerate(shard["windows"]):
             r = doc["records"][i]
+            orig = w
+            while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["evidence"], pkt_ev)
             self.assertEqual((w["component"], w["dependency"]), ("evm-rpc", "vendored-crates"))
-            self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
-            self.assertEqual(w["source"]["offset"], r["source_offset"])
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertEqual(orig["source"]["offset"], r["source_offset"])
+            self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
 
     @unittest.skipUnless(NODE.is_file() and NODE.stat().st_size > 1 << 20, "node #115 artifact unavailable")

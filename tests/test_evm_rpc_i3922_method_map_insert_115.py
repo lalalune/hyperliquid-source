@@ -28,8 +28,13 @@ class MethodMapInsert115Test(unittest.TestCase):
         records = json.loads((PKT / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/evm-rpc-method-map.json").read_text())
         self.assertEqual(len(shard["windows"]), 2)
+        pkt_ev = (PKT / "records.json").relative_to(ROOT).as_posix()
         for w in shard["windows"]:
-            r = records[w["relocations"]["pointer"][1]]
+            orig = w
+            while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["evidence"], pkt_ev)
+            r = records[orig["relocations"]["pointer"][1]]
             self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
                              (r["start"], r["end"], r["target_body_sha256"]))
             self.assertIn(w["dependency"], ("vendored-crates", "rust-std"))

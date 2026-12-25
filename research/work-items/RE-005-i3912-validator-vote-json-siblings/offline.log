@@ -1,0 +1,137 @@
+Intermediate link with VoteToken in E
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x46d1dd0 complete 5480 bytes, raw 4905, fixed 4876/4876, 151 ELF relocations, CIE/CFI/LSDA agree.
+31 data operands with seven table entries. 120 calls, 23/24 immediate Rust helper bodies and frames agree.
+  0x469a670 node115_alt_trading_action_serialize::vote_global::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::vote_global::VoteToken<T>>::serialize rust-extent 256/253
+  0x6355830 _rjem_malloc native-extent 178/194
+  0x635de30 _rjem_sdallocx native-extent 152/165
+0x46d1dd0 complete 5480 bytes, raw 4905, fixed 4876/4876, 151 ELF relocations, CIE/CFI/LSDA agree.
+31 data operands with seven table entries. 120 calls, 23/24 immediate Rust helper bodies and frames agree.
+  0x469a670 node115_alt_trading_action_serialize::vote_global::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::vote_global::VoteToken<T>>::serialize rust-extent 256/253
+  0x6355830 _rjem_malloc native-extent 178/194
+  0x635de30 _rjem_sdallocx native-extent 152/165
+Rejected 4876 fixed-byte corruptions, 151 retargeted operands, truncation, duplicate or missing relocation, swapped table entries, wrong key, panic line and missing LSDA.
+First final link
+python3 -B research/work-items/RE-005-i3912-validator-vote-json-siblings/replay.py --link 0x46d1dd0 work/plocal-4/shared --candidate work/candidate-helper.json
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x46d1dd0 complete 5480 bytes, raw 4905, fixed 4876/4876, 151 ELF relocations, CIE/CFI/LSDA agree.
+31 data operands with seven table entries. 120 calls, 24/24 immediate Rust helper bodies and frames agree.
+  0x6355830 _rjem_malloc native-extent 178/194
+  0x635de30 _rjem_sdallocx native-extent 152/165
+Independent compiler replay agrees on bytes, frames, referents and helper comparisons.
+Rejected 4876 fixed-byte corruptions, 151 retargeted operands, truncation, duplicate or missing relocation, swapped table entries, wrong key, panic line and missing LSDA.
+Token call +0x580 targets 0x469a670. Independent helper 253 B, 209/209 fixed. Rejected a redirected call despite unchanged fixed bytes.
+Token helper referents 0x6355830 Token 0x6355830 Unvalidated 0x141e251 0x141e251 0x46ecd10 0x1680cab 0x46ecd10 0x63f0a50 0x1680cab
+All 11 token fields resolve in the same link as the writer.
+Clean build of the final source
+bash research/work-items/RE-005-i3912-validator-vote-json-siblings/build.sh work/register-final --candidate work/register-final.json
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: struct `MarkerWriteError` is never constructed
+   --> work/register-final/rmp/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused import: `unvalidated::Unvalidated`
+ --> work/register-final/harness/src/bin/../separate.rs:6:44
+  |
+6 | use node115_alt_trading_action_serialize::{unvalidated::Unvalidated, vote_global::Token};
+  |                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `A` is never constructed
+  --> work/register-final/harness/src/bin/../separate.rs:16:5
+   |
+15 | pub enum Held {
+   |          ---- variant in this enum
+16 |     A { token: Direct<node115_alt_trading_action_serialize::vote_global::VoteToken<Token>> },
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Other` and `Held` are never constructed
+  --> work/register-final/harness/src/bin/../separate.rs:21:5
+   |
+20 | pub enum Tagged {
+   |          ------ variants in this enum
+21 |     Other(Retain),
+   |     ^^^^^
+22 |     Held(Held),
+   |     ^^^^
+
+warning: 3 warnings emitted
+
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x46d1dd0 complete 5480 bytes, raw 4905, fixed 4876/4876, 151 ELF relocations, CIE/CFI/LSDA agree.
+31 data operands with seven table entries. 120 calls, 24/24 immediate Rust helper bodies and frames agree.
+  0x6355830 _rjem_malloc native-extent 178/194
+  0x635de30 _rjem_sdallocx native-extent 152/165
+Independent compiler replay agrees on bytes, frames, referents and helper comparisons.
+Rejected 4876 fixed-byte corruptions, 151 retargeted operands, truncation, duplicate or missing relocation, swapped table entries, wrong key, panic line and missing LSDA.
+Token call +0x580 targets 0x469a670. Independent helper 253 B, 209/209 fixed. Rejected a redirected call despite unchanged fixed bytes.
+Token helper referents 0x6355830 Token 0x6355830 Unvalidated 0x141e251 0x141e251 0x46ecd10 0x1680cab 0x46ecd10 0x63f0a50 0x1680cab
+All 11 token fields resolve in the same link as the writer.
+status=0
+cmp work/candidate-helper.json work/register-final.json
+identical candidate
+python3 -B research/work-items/RE-005-i3912-validator-vote-json-siblings/replay.py
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x46d1dd0 complete 5480 bytes, raw 4905, fixed 4876/4876, 151 ELF relocations, CIE/CFI/LSDA agree.
+31 data operands with seven table entries. 120 calls, 24/24 immediate Rust helper bodies and frames agree.
+  0x6355830 _rjem_malloc native-extent 178/194
+  0x635de30 _rjem_sdallocx native-extent 152/165
+Rejected 4876 fixed-byte corruptions, 151 retargeted operands, truncation, duplicate or missing relocation, swapped table entries, wrong key, panic line and missing LSDA.
+Token call +0x580 targets 0x469a670. Independent helper 253 B, 209/209 fixed. Rejected a redirected call despite unchanged fixed bytes.
+Token helper referents 0x6355830 Token 0x6355830 Unvalidated 0x141e251 0x141e251 0x46ecd10 0x1680cab 0x46ecd10 0x63f0a50 0x1680cab
+python3 -B -m unittest discover -s tests -p test_action_wire_validator_vote_json_register_115.py -v
+test_complete_writer (test_action_wire_validator_vote_json_register_115.ValidatorPrettyRegister.test_complete_writer) ... ok
+test_immediate_helpers (test_action_wire_validator_vote_json_register_115.ValidatorPrettyRegister.test_immediate_helpers) ... ok
+test_table_and_call_registers (test_action_wire_validator_vote_json_register_115.ValidatorPrettyRegister.test_table_and_call_registers) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.124s
+
+OK

@@ -2,7 +2,7 @@
 
 - Component: exchange; dependencies: none. Issues: #3919, #11389.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `155b768b19`.
+- Base: `origin/main` `c40be66039`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -52,7 +52,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<exchange_state_json::Own<3> as serde_core::ser::Serialize>::serialize::<&mut serde_json::` | `0x2897360` | struct serialize AgentTracker (RE-010-i3919-exchange-remaining-relocations) | different body: 52 bytes built, 787 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x25a0fb0` | serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry [serde_json 1 (RE-002-node115-json-map-entry-payloads-link) | different body: 165 bytes built, 151 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x25b3680` | serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry [serde_json 1 (RE-002-node115-json-map-entry-payloads-link) | different body: 169 bytes built, 151 in the node |
-| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x2597070` | serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12S (RE-010-alt-action-serializers) | different body: 169 bytes built, 252 in the node |
+| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x2597070` | serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12S (RE-001-i3906-foundation-relocations-wave5) | different body: 169 bytes built, 252 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x2595b00` | Serializer generic instantiated for an Action payload (_ZN10serde_core3ser12Seri (RE-010-alt-action-serializers) | different body: 169 bytes built, 273 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x2594f30` | serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry [serde_json 1 (RE-002-node115-json-map-access-writers-link) | different body: 168 bytes built, 151 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x25a1b50` | serde_core pretty timestamp entry [FDE twin of; relocation destinations unverifi (RE-001-node115-foundation-fde-twins) | different body: 169 bytes built, 165 in the node |

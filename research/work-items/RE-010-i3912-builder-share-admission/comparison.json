@@ -1,0 +1,345 @@
+{
+  "callers": [
+    {
+      "bytes": "e836370000",
+      "child": 47467312,
+      "instruction": 47453173,
+      "parent": 47450848
+    },
+    {
+      "bytes": "e8d72b0000",
+      "child": 47467312,
+      "instruction": 47456084,
+      "parent": 47454144
+    }
+  ],
+  "comparison": {
+    "bytes": 954,
+    "equal_non_relocation_bytes": 914,
+    "non_relocation_bytes": 914,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+      138,
+      139,
+      140,
+      141,
+      198,
+      199,
+      200,
+      365,
+      366,
+      367,
+      368,
+      530,
+      531,
+      532,
+      533,
+      559,
+      560,
+      561,
+      562,
+      711,
+      712,
+      713,
+      714,
+      887,
+      888,
+      889,
+      890,
+      936,
+      937,
+      938,
+      939,
+      944,
+      945,
+      946,
+      947,
+      950,
+      951,
+      952,
+      953
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 915,
+    "relocation_bytes": 40,
+    "relocation_qualified": true
+  },
+  "controls": {
+    "bad_extents_rejected": 2,
+    "flips_rejected": 954,
+    "shifts_rejected": 10
+  },
+  "fde": {
+    "cie": 17028612,
+    "end": 47468266,
+    "fde": 18467740,
+    "lsda": 2602248,
+    "start": 47467312
+  },
+  "fields": [
+    {
+      "destination": 40748432,
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry"
+    },
+    {
+      "destination": 48195376,
+      "symbol": "_ZN4core3ptr42drop_in_place$LT$shares..errors..Error$GT$"
+    },
+    {
+      "destination": 105773904,
+      "symbol": "memcmp"
+    },
+    {
+      "destination": 40748432,
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry"
+    },
+    {
+      "destination": 46590720,
+      "symbol": "_ZN6shares2ex50_$LT$impl$u20$shares..types..Exchange$LT$A$GT$$GT$10user_known"
+    },
+    {
+      "destination": 38043536,
+      "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next"
+    },
+    {
+      "destination": 38043536,
+      "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next"
+    },
+    {
+      "destination": 38200224,
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+    },
+    {
+      "destination": 104794704,
+      "symbol": "_Unwind_Resume"
+    },
+    {
+      "destination": 105772224,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+  ],
+  "profiles": [
+    {
+      "callees": [
+        {
+          "name": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry",
+          "non_relocation_differences": 0,
+          "source_fields": 6,
+          "source_sha256": "31fc95bc8418a22fd04e856e04263f156bef7ae4fa49b0a5172f18c0034dc8fc",
+          "source_size": 277,
+          "start": 40748432,
+          "target_sha256": "4eb381ec89d89b292eb6beabef54b6045f9c2aac4fb077685370aff5d7a439fe",
+          "target_size": 277
+        },
+        {
+          "name": "_ZN4core3ptr42drop_in_place$LT$shares..errors..Error$GT$",
+          "non_relocation_differences": 0,
+          "source_fields": 12,
+          "source_sha256": "2f94eccd2eede6c1de21fab5cd93636c3e978b769a51f4a6c813a97e28eef8b9",
+          "source_size": 488,
+          "start": 48195376,
+          "target_sha256": "f5caac39275569e90ee083ed66d2d9a000d536d57389cd2e0c89072c73627bae",
+          "target_size": 488
+        },
+        {
+          "name": "_ZN6shares2ex50_$LT$impl$u20$shares..types..Exchange$LT$A$GT$$GT$10user_known",
+          "non_relocation_differences": null,
+          "source_fields": 4,
+          "source_sha256": "27cc479d156cd6bcc21bc76f96570a44131fb62879fe17568e681075d691d18f",
+          "source_size": 456,
+          "start": 46590720,
+          "target_sha256": "92ab39a2a936bb10f0399cd77f760e47bf788071ec0a3c8f7224feb5a138667f",
+          "target_size": 423
+        },
+        {
+          "name": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+          "non_relocation_differences": 766,
+          "source_fields": 8,
+          "source_sha256": "1d5e5073f6a546902c911d76211cc03a4596671c586b1a8046e01dabac360d10",
+          "source_size": 938,
+          "start": 38043536,
+          "target_sha256": "4e3569c3d39b645d44770cfec7a97ca4d42ea5df7c2ac7b2c4454c5b3596d6f4",
+          "target_size": 938
+        },
+        {
+          "name": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+          "non_relocation_differences": 0,
+          "source_fields": 1,
+          "source_sha256": "28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a",
+          "source_size": 139,
+          "start": 38200224,
+          "target_sha256": "bc2e54ccf72bfe69ad001ea7bb641e8d94642ea6f5f97723515fb9d1f09c4200",
+          "target_size": 139
+        }
+      ],
+      "cgu": 16
+    },
+    {
+      "callees": [
+        {
+          "name": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry",
+          "non_relocation_differences": 0,
+          "source_fields": 6,
+          "source_sha256": "31fc95bc8418a22fd04e856e04263f156bef7ae4fa49b0a5172f18c0034dc8fc",
+          "source_size": 277,
+          "start": 40748432,
+          "target_sha256": "4eb381ec89d89b292eb6beabef54b6045f9c2aac4fb077685370aff5d7a439fe",
+          "target_size": 277
+        },
+        {
+          "name": "_ZN4core3ptr42drop_in_place$LT$shares..errors..Error$GT$",
+          "non_relocation_differences": null,
+          "source_fields": 12,
+          "source_sha256": "6e816e8886677b7599543923d67e90a342b330c20b5f22d1e3463b156fc9466f",
+          "source_size": 479,
+          "start": 48195376,
+          "target_sha256": "f5caac39275569e90ee083ed66d2d9a000d536d57389cd2e0c89072c73627bae",
+          "target_size": 488
+        },
+        {
+          "name": "_ZN6shares2ex50_$LT$impl$u20$shares..types..Exchange$LT$A$GT$$GT$10user_known",
+          "non_relocation_differences": 0,
+          "source_fields": 4,
+          "source_sha256": "6e5926fbb1aa40cc393d1fc2b1cc26eb1722ab245f454048f6494c2ae35732b7",
+          "source_size": 423,
+          "start": 46590720,
+          "target_sha256": "92ab39a2a936bb10f0399cd77f760e47bf788071ec0a3c8f7224feb5a138667f",
+          "target_size": 423
+        },
+        {
+          "name": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+          "non_relocation_differences": 766,
+          "source_fields": 8,
+          "source_sha256": "1d5e5073f6a546902c911d76211cc03a4596671c586b1a8046e01dabac360d10",
+          "source_size": 938,
+          "start": 38043536,
+          "target_sha256": "4e3569c3d39b645d44770cfec7a97ca4d42ea5df7c2ac7b2c4454c5b3596d6f4",
+          "target_size": 938
+        },
+        {
+          "name": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+          "non_relocation_differences": 0,
+          "source_fields": 1,
+          "source_sha256": "28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a",
+          "source_size": 139,
+          "start": 38200224,
+          "target_sha256": "bc2e54ccf72bfe69ad001ea7bb641e8d94642ea6f5f97723515fb9d1f09c4200",
+          "target_size": 139
+        }
+      ],
+      "cgu": 4
+    }
+  ],
+  "records": [
+    {
+      "edges": [
+        {
+          "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry"
+        },
+        {
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$shares..errors..Error$GT$"
+        },
+        {
+          "symbol": "memcmp"
+        },
+        {
+          "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry"
+        },
+        {
+          "symbol": "_ZN6shares2ex50_$LT$impl$u20$shares..types..Exchange$LT$A$GT$$GT$10user_known"
+        },
+        {
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next"
+        },
+        {
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next"
+        },
+        {
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+        },
+        {
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "end": 47468266,
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 138,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 198,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 365,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 530,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 559,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 711,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 887,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 936,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 944,
+          "width": 4
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 950,
+          "width": 4
+        }
+      ],
+      "size": 954,
+      "source_body_sha256": "c0b66163a1ad2554ac6aaebffcb03627ff5bb1c340a061c120d3424644265a99",
+      "source_offset": 0,
+      "start": 47467312,
+      "symbol": "_ZN6shares15validate_shares",
+      "target_body_sha256": "f936ecf58893912f9e5efeef0c8f139c1692a6a6913300c618fbb53f5172a768",
+      "unwind": {
+        "lsda": "ff9b21011d7c129f0700c201f102a10700b304f1020000a40708b40701ac070e00007f0000000000",
+        "source_fde": "500000009c01000000000000ba0300000400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203cc020e38410e30420e28420e20420e18420e10410e08410eb0020000",
+        "target_fde": "500000009cf515008c7fba01ba030000045be90dff410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203cc020e38410e30420e28420e20420e18420e10410e08410eb0020000"
+      }
+    }
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "node115"
+}
