@@ -841,7 +841,7 @@ def mutants_of(image, reached):
             for operand in (row.a, row.b):
                 if operand and operand[0] == "m" and operand[1] is not None and 0x20 <= abs(operand[4]) < 0x400:
                     disp = operand[4]
-                    packed = struct.pack("<i", disp) if abs(disp) >= 128 else struct.pack("<b", disp)
+                    packed = struct.pack("<b", disp) if -128 <= disp <= 127 else struct.pack("<i", disp)
                     spot = bytes(data).find(packed)
                     if spot >= 0 and bytes(data).count(packed) == 1:
                         out.append((row.va, "displacement", row.va + spot, data[spot], data[spot] ^ 8))

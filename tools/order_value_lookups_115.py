@@ -213,7 +213,7 @@ class Machine(cpu.Machine):
             # the xmm register named by the r/m field.
             if modrm >> 6 != 3:
                 fail("pmovmskb with a memory source is not modelled")
-            src = self.xmm.get(rm)
+            src = self.xmm[rm]
             if src is None:
                 fail("pmovmskb of an unknown vector")
             self.put(reg, 64 if insn.rex & 8 else 32,
@@ -232,12 +232,12 @@ class Machine(cpu.Machine):
         # pcmpeqb/pand take an xmm/m128 source: a memory operand was
         # silently replaced by the xmm register named by the r/m field.
         if modrm >> 6 == 3:
-            right = self.xmm.get(rm)
+            right = self.xmm[rm]
         else:
             at = self.address(self.operand(insn))
             low, high = self.load(at, 8), self.load(at + 8, 8)
             right = None if low is None or high is None else struct.pack("<QQ", low, high)
-        left = self.xmm.get(reg)
+        left = self.xmm[reg]
         if left is None or right is None:
             fail("vector operation on an unknown value")
         if op == 0x74:
