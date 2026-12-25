@@ -269,6 +269,28 @@ def main():
         check(env.events == [],
               "malformed out %r runs neither wrap nor cleanup" % (bad_out,))
 
+    # Wrap raising BaseException: landing pad 0x50df49d still
+    # runs cleanup(value) exactly once before the unwind
+    # resumes, instead of skipping it.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, SIGN | 1)
+        env = Env(0)
+        def wrap(desc_id, descriptor, env=env, error=error):
+            env.events.append(("wrap", desc_id, descriptor))
+            raise error
+        env.wrap = wrap
+        try:
+            error_wrap(mem, OUT, VALUE, env)
+        except BaseException as exc:
+            check(exc is error,
+                  "wrap BaseException propagates by identity")
+        else:
+            check(False, "wrap BaseException swallowed")
+        check([e[0] for e in env.events] == ["wrap", "cleanup"]
+              and env.events[1] == ("cleanup", VALUE),
+              "wrap BaseException runs cleanup(value) once")
+
     print("%d checks pass" % CHECKS[0])
 
 

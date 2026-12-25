@@ -193,7 +193,10 @@ def error_wrap(mem, out, value, env):
     descriptor = build_descriptor(out, value)
     try:
         result = wrap(DESCRIPTOR_ID, descriptor)
-    except Exception:
+    except BaseException:
+        # LSDA landing pad 0x50df49d runs cleanup(value) on
+        # every unwind out of the wrap call: a wrap callee
+        # raising KeyboardInterrupt/SystemExit skipped it.
         cleanup(value)
         raise
     # rax is a qword: bits above bit 63 (and a negative spelling)
