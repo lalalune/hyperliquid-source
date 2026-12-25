@@ -535,6 +535,9 @@ def decode(read, va):
         if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+        if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1382,6 +1385,38 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
+        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
+            # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
+            # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
+            # handled punpcklbw/ldq and pcmpeqb/d: unpack low word
+            # lanes interleaved; compares set each lane to all-ones
+            # when equal (pcmpeqw) or signed greater (pcmpgt*).
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "punpcklwd":
+                self.xmm[row.a[1]] = sum(
+                    ((((left_vec >> (16 * i)) & 0xFFFF) |
+                      ((right_vec >> (16 * i)) & 0xFFFF) << 16) << (32 * i))
+                    for i in range(4))
+            else:
+                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtw": 2,
+                         "pcmpgtd": 4}[op]
+                bits = 8 * size
+                lanes = 0
+                for at in range(0, 128, bits):
+                    lv = (left_vec >> at) & MASK[size]
+                    rv = (right_vec >> at) & MASK[size]
+                    if op == "pcmpeqw":
+                        hit = lv == rv
+                    else:
+                        if lv & SIGN[size]:
+                            lv -= 1 << bits
+                        if rv & SIGN[size]:
+                            rv -= 1 << bits
+                        hit = lv > rv
+                    if hit:
+                        lanes |= MASK[size] << at
+                self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
