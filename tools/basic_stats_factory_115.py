@@ -73,7 +73,14 @@ SHARD_ALLOC_LIMIT = 0x9EE009EE009E
 OPTIONS_RECORD_OPAQUE = 0x6506200
 
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
@@ -197,7 +204,9 @@ class CountedPtr:
     """
 
     def __init__(self, obj, vptr):
-        if obj is not None and type(obj) is not StatisticsImpl:
+        if _is_null_qword(obj):
+            obj = None
+        elif type(obj) is not StatisticsImpl:
             raise ValueError("managed object must be an exact StatisticsImpl")
         self.vptr = _exact(vptr, "vtable")
         self.obj = obj
@@ -246,7 +255,9 @@ class CountedPtr:
         disposed = _slot(self, "disposed")
         if type(disposed) is not bool:
             raise ValueError("disposed flag must be an exact bool")
-        if obj is not None and type(obj) is not StatisticsImpl:
+        if _is_null_qword(obj):
+            obj = None
+        elif type(obj) is not StatisticsImpl:
             raise ValueError("managed object must be an exact StatisticsImpl")
         if obj is not None and not disposed:
             self.disposed = True
@@ -483,7 +494,9 @@ class FactoryEntry:
         if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
-        if old is not None and type(old) is not StatisticsImpl:
+        if _is_null_qword(old):
+            old = None
+        elif type(old) is not StatisticsImpl:
             raise ValueError("old occupant must be an exact StatisticsImpl")
         obj = StatisticsImpl(hardware_concurrency=hardware_concurrency)
         slot.set(obj)

@@ -122,4 +122,30 @@ _obj = _respell(m.StepObject(3, 0, 1), "value_flag")
 raises(lambda: m.step(_obj, False, True, on_call=_calls.append),
        ValueError, "respelled value_flag refused")
 ok(_calls == [], "no effect before value_flag refusal")
+# Callee raising BaseException: the landing pad still runs the
+# cleanup call and poisons the tag to 2 before the unwind
+# resumes, instead of leaving tag 3 for a re-entry. A second
+# BaseException inside cleanup reaches the CleanupPanic shim.
+for _error in (KeyboardInterrupt(), SystemExit(3)):
+    _calls = []
+    def _on_call(event, _calls=_calls, _error=_error):
+        _calls.append(event)
+        if event[0] == "predicate":
+            raise _error
+    _obj = m.StepObject(3)
+    try:
+        m.step(_obj, True, on_call=_on_call)
+    except BaseException as _exc:
+        ok(_exc is _error, "predicate BaseException identity")
+    else:
+        raise AssertionError("predicate BaseException swallowed")
+    ok(_calls == [("predicate", m.PREDICATE), ("drop", 0x5A423A0)],
+       "predicate BaseException runs drop cleanup")
+    ok(_obj.tag == 2, "predicate BaseException poisons tag")
+    def _on_call_both(event, _error=_error):
+        raise _error
+    _obj = m.StepObject(3)
+    raises(lambda _obj=_obj, _f=_on_call_both: m.step(
+        _obj, True, on_call=_f), m.CleanupPanic,
+        "cleanup BaseException panics")
 print(f"PASS {checks} checks")

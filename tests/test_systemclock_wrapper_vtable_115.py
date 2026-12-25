@@ -400,3 +400,19 @@ def test_get_option_virtual_slot15_are_equivalent_order_and_cstr_nul():
     assert emu.call_slot(15) == "TimeEmulatedSystemClock"
     assert emu.call_slot(16, "TimeEmulatedSystemClock") is True
     assert emu.call_slot(16, "TimeEmulatedSystemClock\x00tail") is False
+
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x609dc7b (AreEquivalent other), 0x5fcf5ad (PrepareOptions target),
+    # 0x5fcdb5a (SerializeOptions target), 0x5d2e770 (IsInstanceOf).
+    for null_ptr in (0, 1 << 64):
+        w = m.SystemClockWrapper(target=null_ptr)
+        w.config_flag = 2
+        w.name = null_ptr
+        assert w._are_equivalent(null_ptr) == (0, "")  # AreEquivalent(other=0) -> False
+        assert w._get_id() == ""                       # GetId with null name and target
+        st, out = w._serialize_options(None, "p:")     # SerializeOptions with null target
+        assert st.ok and out == "p:"
+        assert len(w._chain(20)) == 1
+        assert w._prepare_options(None).ok             # PrepareOptions replaces null target
+        assert isinstance(w.target, m.PosixClock)

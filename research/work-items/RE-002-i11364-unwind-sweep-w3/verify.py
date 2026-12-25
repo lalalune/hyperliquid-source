@@ -44,6 +44,8 @@ COMPONENT = {
     'RE-005-i3907-codec-unwind-replay/scope.tsv': ('start', None),
     'RE-011-i3918-evm-unwind-data-windows/records.tsv': ('function', ('section', '.eh_frame')),
     'RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv': ('function', ('section', '.eh_frame')),
+    'RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv': ('function', ('section', '.eh_frame')),
+    'RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv': ('function', ('section', '.eh_frame')),
     'RE-007-i3920-dex-registry-unwind-data-windows/records.tsv': ('function', ('section', '.eh_frame')),
     'RE-011-i3917-bridge-unwind-objects/records.json': ('start', None),
     'RE-001-i3914-l1-shared-unwind-objects/records.json': ('start', None),

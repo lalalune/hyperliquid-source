@@ -68,6 +68,14 @@ CTRL_VTABLE_SLOTS = [0x5FCC690, 0x5FCC800, 0x5FCC750, 0x5FCC810, 0x5FCC770]
 CTRL_SIZE = 0x18
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5fd3eb3 / 0x5fd412a / 0x5fd417a / 0x5fd41cd / 0x5fd41ff test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -220,9 +228,9 @@ class SharedSlot:
     def store(self, obj, control):
         """Store a new pair and return the old control block, which
         the caller releases afterwards (0x5fd41c3 then 0x5fd41d2)."""
-        if (obj is None) != (control is None):
+        if _is_null_qword(obj) != _is_null_qword(control):
             raise ValueError("shared slot pair must be both set or empty")
-        if control is not None and not isinstance(control, ControlBlock):
+        if not _is_null_qword(control) and not isinstance(control, ControlBlock):
             raise ValueError("control must be a ControlBlock")
         old = self.control
         self.object = obj
@@ -302,7 +310,7 @@ class ObjectRegistry:
     """
 
     def __init__(self, parent=None):
-        if parent is not None and not isinstance(parent, ObjectRegistry):
+        if not _is_null_qword(parent) and not isinstance(parent, ObjectRegistry):
             raise ValueError("parent must be an ObjectRegistry or None")
         self.libraries = []  # vector of ObjectLibrary, +0x00/+0x08
         self.parent = parent  # +0x60
@@ -349,7 +357,7 @@ def lookup(registry, name, type_name=TYPE_SYSTEM_CLOCK):
     type_name = _text(type_name, "type name")
     reg = registry
     seen = set()
-    while reg is not None:
+    while not _is_null_qword(reg):
         if not isinstance(reg, ObjectRegistry) or id(reg) in seen:
             raise ValueError("cyclic or malformed registry chain")
         seen.add(id(reg))
@@ -366,7 +374,7 @@ def lookup(registry, name, type_name=TYPE_SYSTEM_CLOCK):
                     raise ValueError("candidate must be a FactoryEntry")
                 if candidate.matches(name):
                     record = candidate.record.clone()
-                    if record.manager:
+                    if (record.manager & MASK64) != 0:
                         return record
                     # 0x5fd3e80..0x5fd3e9a: a null manager ends this
                     # library's scan; the walk takes the next library.
@@ -411,10 +419,10 @@ def dispatch(registry, name, out_slot, invokers,
     # record on both the raw == NULL error path (via 0x5fd43f0/0x5fd4424
     # -> 0x5fd414b) and the non-null path.
     record.destroy()
-    if raw is None:
+    if _is_null_qword(raw):
         # 0x5fd41fa..0x5fd4207: epilogue destroys any raw pointer left in
         # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
-        if raw_slot[0] is not None:
+        if not _is_null_qword(raw_slot[0]):
             leftover = raw_slot[0]
             raw_slot[0] = None
             if hasattr(leftover, "destroy") and callable(leftover.destroy):
@@ -428,7 +436,7 @@ def dispatch(registry, name, out_slot, invokers,
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name
@@ -436,7 +444,7 @@ def dispatch(registry, name, out_slot, invokers,
                 out_slot)
     control = ControlBlock(raw_slot[0])
     old = out_slot.store(raw_slot[0], control)
-    if old is not None:
+    if not _is_null_qword(old):
         _release_control(old)  # 0x5fd41d2
     return Status(K_OK), out_slot
 

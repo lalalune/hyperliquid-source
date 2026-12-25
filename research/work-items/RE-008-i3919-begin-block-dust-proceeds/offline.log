@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-008-i3919-begin-block-dust-proceeds/verify.py --check --self-test
+static: 14 FDE extents, 9 instruction sites, 3 GOT slots match
+mutant 0x3bfaff7 the smallest share 0 (xor ecx -> mov cl, 1) changes small-share-0 -> E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0 | 0x109:no user has wei after distributing
+mutant 0x3bfb16a a refused hold ends the loop (test al, al -> or al, 1) changes held-second -> E:deque:0/0/0/0;D:deque:0/750/0/0;O:deque:0/250/0/0 | 0x1a2
+mutant 0x3bfb273 system hold - share (sub -> nop) changes pair -> E:deque:0/250/750/0;D:deque:0/755/2/0,2/7/0/0 | 0x1a2
+mutant 0x3bfb372 the record call 0x3c003c0 (-> nop) changes pair -> E:deque:0/0/0/0;D:deque:0/755/2/0,2/7/0/0;O:deque:0/250/0/0 | 0x1a2
+mutant 0x3bfb380 the carry of the credit (jb -> jae) changes credit-saturates -> E:deque:0/0/0/0;D:deque:0/739/0/0;O:deque:0/250/0/0 | 0x1a2
+mutant 0x3bfd64c the share taken back from the first user (sub -> nop) changes above-by-1 -> E:deque:0/2305843009213693952/0/0 | 0x109
+vector corruption control: detected
+44 runs: 39 paid, 5 errors; vectors sha256 79da6cbe034e3f89fa89ce2c2f8880073dd317ef27b77a8bf1132dd0b279d6fb
+
+$ cargo +1.95.0 test --offline --manifest-path src/exchange/Cargo.toml --test begin_block_spot_dust_proceeds_115
+running 1 test
+test proceeds_match_115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+$ one fault at a time in the Rust source, with the test that then fails
+fault: claw-back fraction 0: proceeds_match_115
+fault: smallest share 1: proceeds_match_115
+fault: a refused hold does not end the loop: proceeds_match_115
+fault: no record: proceeds_match_115
+fault: no alert on saturation: proceeds_match_115
+fault: the hold stays: proceeds_match_115

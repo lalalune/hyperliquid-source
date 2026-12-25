@@ -638,6 +638,20 @@ class Machine:
                 res = (sv >> n) & mask
             if n:
                 self.set_logic(res, bits)
+                if op == 'shl':
+                    cf = bool(v >> (bits - n) & 1) if n <= bits else False
+                elif n <= bits:
+                    cf = bool(v >> (n - 1) & 1)
+                else:
+                    cf = op == 'sar' and bool(v >> (bits - 1) & 1)
+                self.flags['cf'] = int(cf)
+                if n == 1:
+                    if op == 'shl':
+                        self.flags['of'] = int(bool(res >> (bits - 1) & 1) != cf)
+                    elif op == 'shr':
+                        self.flags['of'] = int(bool(v >> (bits - 1) & 1))
+                    else:
+                        self.flags['of'] = 0
             self.write(ins.dst, bits, res)
             return nxt
         if op == 'cmov':

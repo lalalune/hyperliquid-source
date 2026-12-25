@@ -282,3 +282,13 @@ def test_metaclass_lying_record_refused():
         dest, ops = copy_shared(
             {"base": record, "alt": ALT, "selector": None}, None, True)
         assert dest == BASE and ops == [("copy", "base")]
+
+
+def test_zero_selector_and_control_qwords():
+    # 0x5d5040b / 0x5d50421: test %rdx,%rdx; je treats 0 / 2**64 as null.
+    for zero_ptr in (0, 1 << 64):
+        src = {"base": BASE, "alt": ALT, "selector": zero_ptr}
+        dest, ops = copy_shared(src, zero_ptr, True)
+        assert dest == BASE and ops == [("copy", "base")], (dest, ops)
+    _assert_value_error(lambda: copy_shared({"base": BASE, "alt": ALT, "selector": 1}, None, True))
+    _assert_value_error(lambda: copy_shared({"base": BASE, "alt": ALT, "selector": None}, 1, True))

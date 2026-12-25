@@ -136,6 +136,15 @@ class ControlBlock:
         return "ControlBlock(use=%d, weak=%d)" % (self.use, self.weak)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5fceb61 / 0x5fceb82 / 0x5fcf4ed / 0x5fcf4fb / 0x5fd72ea /
+    # 0x5fd7594 / 0x5fd759b / 0x5fe291c test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class SharedPtr:
     """A shared_ptr: (object, control block). Copying bumps the use
     count (selector-gated); releasing follows _M_release 0x5d350c0
@@ -150,7 +159,7 @@ class SharedPtr:
         slot-5 copy-in: bump the use count (lock addl when the
         selector byte is 0, plain addl otherwise) and share the
         control block."""
-        if self.control is not None:
+        if not _is_null_qword(self.control):
             self.control.use = (self.control.use + 1) & MASK32
         return SharedPtr(self.obj, self.control)
 
@@ -162,7 +171,7 @@ class SharedPtr:
         run the dispose tail 0x5d35070. Returns the events."""
         events = []
         ctrl = self.control
-        if ctrl is None:
+        if _is_null_qword(ctrl):
             return events
         if ctrl.counts == FRESH_COUNTS:
             ctrl.use = 0
@@ -185,11 +194,11 @@ def _fill_null(slot, src):
     """The slot-5 copy-in at 0x5fd75f8..0x5fd7636 (and its +0x38 twin):
     take src's object, and when the controls differ bump the new one,
     release the old one (0x5d350c0) and store the new one."""
-    old = slot.control if slot is not None else None
-    if src.control is old:
+    old = slot.control if not _is_null_qword(slot) else None
+    if src.control is old or (_is_null_qword(src.control) and _is_null_qword(old)):
         return SharedPtr(src.obj, old)
     filled = src.copy()
-    if old is not None:
+    if not _is_null_qword(old):
         SharedPtr(None, old).release()
     return filled
 
@@ -220,7 +229,7 @@ def release_with_prior_decrement(control):
     dispose tail 0x5d35070. A null control is skipped
     (0x5fe291c). Returns the events."""
     events = []
-    if control is None:
+    if _is_null_qword(control):
         return events
     if control.counts == FRESH_COUNTS:
         control.use = 0
@@ -330,8 +339,8 @@ class CompositeEnv:
         way."""
         obj.vtable = ENV_VTABLE
         obj.options = OptionsVector()
-        obj.sp_a = sp_a.copy() if sp_a is not None else None
-        obj.sp_b = sp_b.copy() if sp_b is not None else None
+        obj.sp_a = sp_a.copy() if not _is_null_qword(sp_a) else None
+        obj.sp_b = sp_b.copy() if not _is_null_qword(sp_b) else None
         return obj
 
     def dtor_d2(self):
@@ -341,10 +350,10 @@ class CompositeEnv:
         free its buffer."""
         events = []
         self.vtable = ENV_VTABLE
-        if self.sp_b is not None:
+        if not _is_null_qword(self.sp_b):
             events.extend(self.sp_b.release())
             self.sp_b = None
-        if self.sp_a is not None:
+        if not _is_null_qword(self.sp_a):
             events.extend(self.sp_a.release())
             self.sp_a = None
         self.vtable = CONFIGURABLE_VTABLE
@@ -395,7 +404,7 @@ class CompositeEnvWrapper(CompositeEnv):
         CompositeEnv vtable, then tail-jump to the base D2."""
         events = []
         self.vtable = WRAPPER_VTABLE
-        if self.sp_c is not None:
+        if not _is_null_qword(self.sp_c):
             events.extend(self.sp_c.release())
             self.sp_c = None
         self.vtable = COMPOSITE_ENV_VTABLE
@@ -425,32 +434,32 @@ class CompositeEnvWrapper(CompositeEnv):
         object (its wrapped env); pass None to model the
         holder-init call returning the holder."""
         events = []
-        if target.sp_c is not None and target.sp_c.obj is not None:
+        if not _is_null_qword(target.sp_c) and not _is_null_qword(target.sp_c.obj):
             target.wrapped = target.sp_c.obj
             events.append("wrapped-from-sp-c")
-        elif target.wrapped is not None:
+        elif not _is_null_qword(target.wrapped):
             events.append("wrapped-kept")
         else:
-            target.wrapped = holder.wrapped if holder is not None else None
+            target.wrapped = holder.wrapped if not _is_null_qword(holder) else None
             events.append("wrapped-from-holder")
         # 0x5fd7594 / 0x5fd759b: cmpq $0x0 on the object pointers.
-        if (target.sp_a is None or target.sp_a.obj is None) \
-                and target.wrapped is not None:
+        if (_is_null_qword(target.sp_a) or _is_null_qword(target.sp_a.obj)) \
+                and not _is_null_qword(target.wrapped):
             src = target.wrapped.sp_a
-            if src is None and target.sp_a is not None:
+            if _is_null_qword(src) and not _is_null_qword(target.sp_a):
                 # 0x5fd75fd..0x5fd7636 never test the source object: a
                 # null source is copied too, releasing the old control.
                 src = SharedPtr(None, None)
-            if src is not None:
+            if not _is_null_qword(src):
                 target.sp_a = _fill_null(target.sp_a, src)
                 events.append("sp-a-copied-in")
-        if (target.sp_b is None or target.sp_b.obj is None) \
-                and target.wrapped is not None:
+        if (_is_null_qword(target.sp_b) or _is_null_qword(target.sp_b.obj)) \
+                and not _is_null_qword(target.wrapped):
             src = target.wrapped.sp_b
-            if src is None and target.sp_b is not None:
+            if _is_null_qword(src) and not _is_null_qword(target.sp_b):
                 # 0x5fd7649..0x5fd7681: the +0x38 twin.
                 src = SharedPtr(None, None)
-            if src is not None:
+            if not _is_null_qword(src):
                 target.sp_b = _fill_null(target.sp_b, src)
                 events.append("sp-b-copied-in")
         events.append("base-prepare-options")
@@ -672,7 +681,7 @@ class FactoryControlBlock(ControlBlock):
         (D2)."""
         self.dispose_calls += 1
         self.disposed = True
-        if self.managed is not None:
+        if not _is_null_qword(self.managed):
             self.managed.dtor_d2()
 
     def destroy(self):

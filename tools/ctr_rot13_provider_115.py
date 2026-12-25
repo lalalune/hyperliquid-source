@@ -66,6 +66,15 @@ REGISTRY = {
     "ROT13": {"factory": 0x5FF7120, "paired": 0x5FEFAB0},
 }
 
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    # 0x5ff30cd / 0x5ff311e / 0x5ff68d4 / 0x5ff6b3d test 64-bit pointer
+    # registers against 0; treat exact ints wrapping to 0 as null like None.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
@@ -82,10 +91,10 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return self.ptr is None and self.control is None
+        return _is_null_qword(self.ptr) and _is_null_qword(self.control)
 
     def copy(self):
-        if self.control is not None:
+        if not _is_null_qword(self.control):
             # Both counts are dwords in the same control block:
             # validate both before bumping either.
             use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
@@ -93,12 +102,14 @@ class SharedPtr:
                           0xFFFFFFFF)
             self.control.weak_count = weak
             self.control.use_count = (use + 1) & 0xFFFFFFFF
-        return SharedPtr(self.ptr, self.control)
+            return SharedPtr(self.ptr, self.control)
+        ctrl = None if self.control is None else 0
+        return SharedPtr(self.ptr, ctrl)
 
     def release(self):
         """Release one reference (0x5d350c0 / 0x5d35070); returns True when the
         control block itself is destroyed."""
-        if self.control is None:
+        if _is_null_qword(self.control):
             return False
         use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
         weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
@@ -201,7 +212,7 @@ def destroy_provider(provider):
     inline steps.
     """
     trace = []
-    if provider is None:
+    if _is_null_qword(provider):
         return trace
     # Exact provider, destroyed once: a duck-typed object could
     # spell the dtor/cipher/groups the destruction reads, and a
@@ -225,7 +236,7 @@ def destroy_provider(provider):
     # cipher release lands: a group without a name otherwise
     # crashed with KeyError after the shared_ptr was already
     # released, leaving a half-destroyed provider.
-    if provider.cipher is not None and \
+    if not _is_null_qword(provider.cipher) and \
             type(provider.cipher) is not SharedPtr:
         raise ValueError("cipher must be an exact SharedPtr")
     if type(provider.groups) is not list or any(
@@ -237,7 +248,7 @@ def destroy_provider(provider):
     trace.append(("vtable_reset", VTABLE_CTR))
     # 0x5ff6b62..0x5ff6b74 / 0x5ff6eac..0x5ff6ebe / 0x5ff6fb9..0x5ff6fcb /
     # 0x5ff30c9..0x5ff30d2: load +0x28 control and skip 0x5d350c0 when null.
-    if provider.cipher is not None and provider.cipher.control is not None:
+    if not _is_null_qword(provider.cipher) and not _is_null_qword(provider.cipher.control):
         provider.cipher.release()
         trace.append(("release_cipher_shared_ptr", True))
     provider.vtable = VTABLE_CONFIG
@@ -258,7 +269,7 @@ def _replace(out_slot, provider):
         raise ValueError("out_slot must be a non-empty exact list")
     old = out_slot[0]
     out_slot[0] = provider
-    if old is not None:
+    if not _is_null_qword(old):
         destroy_provider(old)
     return out_slot[0]
 

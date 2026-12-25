@@ -53,7 +53,7 @@ def digest(blob):
 
 def harnesses():
     """(crate, build) per line; a build is UNITS[@FEATURE,...]: '-' keeps the units of the profile, and the
-    feature no-default turns the default features off."""
+    feature no-default turns the default features off. PACKAGE=N in that list sets the units of one package."""
     return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text().splitlines()[1:]]
 
 
@@ -79,8 +79,11 @@ def build(crate, units, slot):
     units, _, features = units.partition('@')
     if units != '-':
         env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = units
-    names = [f for f in features.split(',') if f and f != 'no-default']
+    names = [f for f in features.split(',') if f and f != 'no-default' and '=' not in f]
+    packages = [f.split('=') for f in features.split(',') if '=' in f]
     options = ['--no-default-features'] * ('no-default' in features.split(',')) + ['--features', ','.join(names)] * bool(names)
+    for name, count in packages:
+        options += ['--config', f'profile.release.package.{name}.codegen-units={int(count)}']
     run = subprocess.run(['nice', 'cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
                           '--manifest-path', str(fixed() / crate / 'Cargo.toml'), *options], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')

@@ -175,8 +175,9 @@ required-features = ["fault-injection"]
 opt-level = 3
 overflow-checks = true
 codegen-units = 16
-lto = false
+lto = "thin"
 panic = "unwind"
+strip = "symbols"
 
 # Keep the locked gossip config codecs buildable with an empty Cargo registry.
 [patch.crates-io]

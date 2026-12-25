@@ -26,6 +26,7 @@ use crate::engine::NodeEngine;
 use crate::home_node;
 use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
+use crate::visor_state;
 
 const LOCK_FILE: &str = "hl-node.lock";
 /// The #115 thread that applies blocks, `0x5a6e1e0`. Here it also asks the peers.
@@ -104,6 +105,8 @@ impl OfflineNode {
                 follower.follow_live(ip, relay, config, self.subcommand == "run-non-validator");
             }
         }
+        // #115 starts it after its listeners and before its block thread.
+        visor_state::spawn_save_thread(&engine);
         let server = LocalHttpServer::start(
             Arc::clone(&engine),
             HttpServerConfig {

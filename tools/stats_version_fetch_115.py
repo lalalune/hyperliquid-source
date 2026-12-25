@@ -75,6 +75,10 @@ _SUFFIX_SHIFT = MappingProxyType({
 })
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MAX_U64) == 0)
+
+
 def _exact(value, name, mask=MAX_U64):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -108,7 +112,7 @@ class Status:
         # Code/subcode are the bytes at +0x00/+0x01.
         self.code = _exact(code, "status code", 0xFF)
         self.subcode = _exact(subcode, "status subcode", 0xFF)
-        self.message = (None if message is None
+        self.message = (None if _is_null_qword(message)
                         else _bytes(message, "status message"))
 
     def is_ok(self):
@@ -281,9 +285,13 @@ class ChainNode:
 
     def __init__(self, callback=None, arg1=None, arg2=None,
                  next_node=None):
-        if callback is not None and not callable(callback):
+        if _is_null_qword(callback):
+            callback = None
+        elif not callable(callback):
             raise ValueError("chain callback must be callable or None")
-        if next_node is not None and type(next_node) is not ChainNode:
+        if _is_null_qword(next_node):
+            next_node = None
+        elif type(next_node) is not ChainNode:
             raise ValueError("chain next must be a ChainNode or None")
         self.callback = callback
         self.arg1 = arg1
@@ -303,14 +311,14 @@ def chain_destroy(head):
     freeing each node."""
     if type(head) is not ChainNode:
         raise ValueError("chain head must be a ChainNode")
-    if head.callback is None:
+    if _is_null_qword(head.callback):
         return
     # Walk and validate the whole chain before any callback
     # runs: a cycle or malformed node refuses atomically.
     nodes = []
     seen = set()
     node = head
-    while node is not None:
+    while not _is_null_qword(node):
         if type(node) is not ChainNode or id(node) in seen:
             raise ValueError("cyclic or malformed cleanup chain")
         # chain_dtor.txt 0x61bd0e4..0x61bd0ea only null-checks head->callback;
@@ -354,7 +362,7 @@ def call_slot_f0(source):
         if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
             raise ValueError("slot 0xf0 must be callable or canonical")
         next_source = _source_field(source, "next_source")
-        if next_source is None:
+        if _is_null_qword(next_source):
             raise ValueError("canonical forwarder has no next source")
         source = next_source
 
@@ -369,7 +377,7 @@ def default_produce(source):
     view (applied by the caller through apply_produce_result)."""
     hop = source
     for _ in range(3):
-        if hop is None:
+        if _is_null_qword(hop):
             raise ValueError("produce chain ends before a custom slot")
         slot = _source_field(hop, "slot_f0")
         if callable(slot):
@@ -377,7 +385,7 @@ def default_produce(source):
         if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
             raise ValueError("slot 0xf0 must be callable or canonical")
         hop = _source_field(hop, "next_source")
-    if hop is None:
+    if _is_null_qword(hop):
         raise ValueError("produce chain ends before the fourth hop")
     return call_slot_f0(hop)
 
@@ -427,7 +435,7 @@ def status_to_string(status):
         raise ValueError("unmapped status code %d" % code)
     if code == OK:
         return names[code]
-    message = (b"" if status.message is None
+    message = (b"" if _is_null_qword(status.message)
                else _bytes(status.message, "status message"))
     return names[code] + b": " + message
 

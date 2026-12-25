@@ -1,0 +1,100 @@
+{
+ "builds": {
+  "day": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": [
+    "--cfg=m0"
+   ]
+  },
+  "daylow": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": [
+    "--cfg=k0",
+    "--cfg=k1",
+    "--cfg=k2",
+    "--cfg=d0",
+    "--cfg=d1",
+    "--cfg=d2",
+    "--cfg=d3",
+    "--cfg=d4",
+    "--cfg=d5",
+    "--cfg=d6",
+    "--cfg=d7",
+    "--cfg=z0"
+   ]
+  },
+  "delay": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=d0",
+    "--cfg=d6",
+    "--cfg=k0",
+    "--cfg=k1",
+    "--cfg=k2",
+    "--cfg=p1"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Pretty JSON writers of the daily fee rates and of the priority-rate delays",
+  "issues": "#3913, #3915, #11389",
+  "notes": "Three `Serialize` implementations for `serde_json`'s pretty printer over a byte vector, each a copy of a function that another packet matched:\n\n| Function | Record | Matched copy | What differs from that copy |\n| --- | --- | --- | --- |\n| `0x28b87e0` | rates of a day: `r` four rates, `b` fraction, `t` rates with a date, `s` float; each skipped when zero or absent | `0x5499f70` | the result of the writer `0x2762880` for `b` is tested |\n| `0x3c1d830` | the same record | `0x5499f70` | `b` is written by the map-entry function for floats, `0x4643ed0`, which also writes `s` |\n| `0x547a100` | delays of the priority rate: `d`, `D`, `r`, `b`, `a`, `A`, all written | `0x2badf50` | the result of the writer `0x5495080` for `d` and `D` is not tested |\n\nWriting a float into a vector cannot fail. The compiler knows this only when the writer is in the same codegen unit as its caller, so the test of the result\nshows whether the two were compiled together: not for `0x28b87e0`, together for `0x547a100` and `0x5499f70`.\n\nObserved: bytes, key texts, field offsets, skip tests, call targets, and the panic locations of serde_json 1.0.154. Inferred: record and field names (from the\ntwo packets above). `0x3c1d830` passes the dated rates on by reference and never looks at the date, so its build (`daylow`) uses a stand-in for chrono's\n`NaiveDate` with the same size and niche (part `z0`); the other builds use chrono 0.4.38.\n\nBuild devices, partly found by `hlm search`: 16 units with the fraction type in a module of its own (part `m0`) for `0x28b87e0`; 16 units with the other records\n`d0` to `d7` and further callers `k0` to `k2` for `0x3c1d830`; 4 units with the parts `d0 d6 k0 k1 k2 p1` for `0x547a100`, where `p1` leaves out the direct\ncaller of the priority-rate tracker. They only move code between units and say nothing about the node's source.\n"
+ },
+ "bindings": {
+  "^_RINvXNvNtCs[0-9A-Za-z]+_19pretty_rate_records4frac1__NtB5_4FracNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1U_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x2762880",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_19pretty_rate_records4fees4FracEB2Q_(\\.llvm\\.\\d+)?$": "0x4643ed0",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_19pretty_rate_records4time1__NtB5_8DurationNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Y_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x5495080",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_19pretty_rate_records4time8DurationEEB3s_(\\.llvm\\.\\d+)?$": "0x50920f0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryebECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x5072220",
+  "^_RNvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct3endCs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x5672c70"
+ },
+ "cases": [
+  {
+   "address": "0x28b87e0",
+   "build": "day",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_19pretty_rate_records4feess1_1__NtB5_9DayParentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "<pretty_rate_records::fees::DayParent as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormat [probe names]",
+   "bindings": {
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_19pretty_rate_records4fees10FeeRateMapEB2Q_(\\.llvm\\.\\d+)?$": "0x258e860",
+    "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x26077c0",
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_19pretty_rate_records4fees8DayRatesEEB3s_(\\.llvm\\.\\d+)?$": "0x259a340",
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryedECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x25a16e0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x3c1d830",
+   "build": "daylow",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_19pretty_rate_records4feess2_1__NtB5_9DayParentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "<pretty_rate_records::fees::DayParent as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormat [probe names]",
+   "bindings": {
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_19pretty_rate_records4fees10FeeRateMapEB2Q_(\\.llvm\\.\\d+)?$": "0x4667920",
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_19pretty_rate_records4fees8DayRatesEEB3s_(\\.llvm\\.\\d+)?$": "0x465f420",
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryedECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x4643ed0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  },
+  {
+   "address": "0x547a100",
+   "build": "delay",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_19pretty_rate_records4exch1__NtB5_23PriorityRateDelayParamsNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2e_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "<pretty_rate_records::exch::PriorityRateDelayParams as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser [probe names]",
+   "bindings": {
+    "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x510d230",
+    "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryedECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x509f0d0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19pretty_rate_records(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  }
+ ]
+}

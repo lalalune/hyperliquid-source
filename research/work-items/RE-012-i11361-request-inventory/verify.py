@@ -31,7 +31,13 @@ EVIDENCE = {
     "userToMultiSigSigners": I + "user-to-multi-sig-signers", "userRole": I + "user-role",
     "perpDexLimits": I + "deployed-dex-replies", "perpDexs": I + "deployed-dex-replies",
     "marginTable": I + "built-in-margin-tables", "allPerpMetas": I + "all-perp-metas",
-    "perpDexStatus": I + "main-perp-dex-status", "perpsAtOpenInterestCap": I + "dex-refusals",
+    "perpDexStatus": I + "main-perp-dex-status",
+    **{name: I + "oi-cap-and-auction-replies" for name in (
+        "perpsAtOpenInterestCap", "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
+    **{name: I + "outcome-and-star-replies" for name in (
+        "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "outcomeTemplates", "userStarState")},
+    **{name: I + "votes-auctions-and-outcome-meta" for name in (
+        "votes", "outcomeMeta", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
     **{name: I + "refused-writer-replies" for name in (
         "validatorL1Votes", "userDexAbstraction", "userAbstraction", "perpAnnotation", "perpCategories",
         "perpConciseAnnotations", "tokenAnnotation", "tokenConciseAnnotations")},

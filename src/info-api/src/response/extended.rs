@@ -9,7 +9,7 @@ use std::net::Ipv4Addr;
 
 use crate::response::spot::{BalanceReply, EvmEscrowReply, SpotStateReply};
 
-fn write_json_str(out: &mut String, s: &str) {
+pub(super) fn write_json_str(out: &mut String, s: &str) {
     out.push('"');
     for ch in s.chars() {
         match ch {
@@ -38,7 +38,7 @@ fn write_opt_str(out: &mut String, opt: Option<&str>) {
     }
 }
 
-fn write_0x_addr(out: &mut String, addr: &[u8; 20]) {
+pub(super) fn write_0x_addr(out: &mut String, addr: &[u8; 20]) {
     out.push_str("\"0x");
     for &b in addr {
         let _ = write!(out, "{b:02x}");
@@ -54,7 +54,7 @@ fn write_0x_cloid(out: &mut String, cloid: &[u8; 16]) {
     out.push('"');
 }
 
-fn write_opt_0x_addr(out: &mut String, opt: Option<&[u8; 20]>) {
+pub(super) fn write_opt_0x_addr(out: &mut String, opt: Option<&[u8; 20]>) {
     match opt {
         Some(addr) => write_0x_addr(out, addr),
         None => out.push_str("null"),
@@ -1451,9 +1451,8 @@ pub fn perp_dex_limits_json(opt: Option<&PerpDexLimitsSnapshot>) -> String {
 /// The voted action, as written by `0x2ee2f60` (one-letter keys at `0x6423e1`).
 /// Variant names follow `node115-alt-trading-action-deserialize`'s
 /// `ValidatorL1VoteAction`. The outcome-deploy variant `O` (entry 5, writer
-/// `0x2f10d70`) is modelled for the eight operation kinds that
-/// RE-015-i3921-validator-l1-vote-outcome-115 ran on #115 bytes; the template
-/// kinds 7..11 are not modelled.
+/// `0x2f10d70`) is modelled for all 13 operation kinds, each run on #115 bytes in
+/// RE-015-i3921-validator-l1-vote-outcome-115.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValidatorL1VoteAction {
     /// `{"D":"<text>"}`: a String at +0x08.
@@ -1510,8 +1509,38 @@ pub struct SubDeployerVote {
     pub allowed: bool,
 }
 
+/// `Template` (0x98 B, writer `0x2f10c20`): id String +0x00, `nameAndDescription`
+/// +0x18/+0x30, `keywordToHint` map +0x48, role +0x68 (writer `0x2f122b0`).
+/// Unlike an `outcomeTemplates` row, the two texts are one pair after the role.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TemplateVote {
+    pub id: String,
+    pub role: OutcomeTemplateRole,
+    pub name_and_description: (String, String),
+    /// Pairs in the source map's iteration order (ring or tree).
+    pub keyword_to_hint: Vec<(String, OutcomeTemplateHint)>,
+}
+
+/// `TemplateInstance` (0x38 B, writer `0x2f129d0`): id String +0x00,
+/// `keywordToValue` map +0x18, kept in its iteration order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TemplateInstanceVote {
+    pub id: String,
+    pub keyword_to_value: Vec<(String, String)>,
+}
+
+/// Instance with a fee (0x50 B, writer `0x2f12730`): id String +0x00,
+/// `deployerFeeScale` String +0x18 (written last, as stored text),
+/// `keywordToValue` map +0x30.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PricedTemplateInstanceVote {
+    pub id: String,
+    pub keyword_to_value: Vec<(String, String)>,
+    pub deployer_fee_scale: String,
+}
+
 /// The operation inside `O`: its first word is `i64::MIN ^ kind` (table
-/// `0x643d60`). Only the kinds run on #115 bytes are listed.
+/// `0x643d60`); kind 8 holds a template's String capacity there instead.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OutcomeDeployVote {
     /// Kind 0, args at +8.
@@ -1543,6 +1572,25 @@ pub enum OutcomeDeployVote {
     },
     /// Kind 6: description String +8, question +0x20.
     ChangeQuestionDescription { question: u64, description: String },
+    /// Kind 7, template at +8.
+    RegisterTemplate(TemplateVote),
+    /// Kind 8: question template +0x00, Vec of 0x98-byte templates +0x98.
+    RegisterTemplateGroup {
+        question_template: TemplateVote,
+        named_outcome_templates: Vec<TemplateVote>,
+    },
+    /// Kind 9, instance at +8.
+    RegisterStandaloneOutcomeFromTemplate(PricedTemplateInstanceVote),
+    /// Kind 10: instance +8, Vec of 0x38-byte instances +0x58.
+    RegisterQuestionFromTemplate {
+        question_template_instance: PricedTemplateInstanceVote,
+        named_outcome_template_instances: Vec<TemplateInstanceVote>,
+    },
+    /// Kind 11: instance +8, question +0x40.
+    RegisterAndAssociateNamedOutcomeFromTemplate {
+        question: u64,
+        named_outcome_template_instance: TemplateInstanceVote,
+    },
     /// Kind 12: Vec of inputs at +8.
     SetSubDeployers(Vec<SubDeployerVote>),
 }
@@ -1553,6 +1601,59 @@ fn write_str_pair(out: &mut String, pair: &(String, String)) {
     out.push(',');
     write_json_str(out, &pair.1);
     out.push(']');
+}
+
+fn write_items<T>(out: &mut String, items: &[T], mut item: impl FnMut(&mut String, &T)) {
+    out.push('[');
+    for (i, row) in items.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        item(out, row);
+    }
+    out.push(']');
+}
+
+impl TemplateVote {
+    fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"id":"#);
+        write_json_str(out, &self.id);
+        out.push_str(r#","role":"#);
+        self.role.write_json(out);
+        out.push_str(r#","nameAndDescription":"#);
+        write_str_pair(out, &self.name_and_description);
+        out.push_str(r#","keywordToHint":"#);
+        write_items(out, &self.keyword_to_hint, |out, (keyword, hint)| {
+            out.push('[');
+            write_json_str(out, keyword);
+            let _ = write!(out, r#","{}"]"#, hint.as_str());
+        });
+        out.push('}');
+    }
+}
+
+fn write_instance(out: &mut String, id: &str, values: &[(String, String)], scale: Option<&str>) {
+    out.push_str(r#"{"id":"#);
+    write_json_str(out, id);
+    out.push_str(r#","keywordToValue":"#);
+    write_items(out, values, write_str_pair);
+    if let Some(scale) = scale {
+        out.push_str(r#","deployerFeeScale":"#);
+        write_json_str(out, scale);
+    }
+    out.push('}');
+}
+
+impl TemplateInstanceVote {
+    fn write_json(&self, out: &mut String) {
+        write_instance(out, &self.id, &self.keyword_to_value, None);
+    }
+}
+
+impl PricedTemplateInstanceVote {
+    fn write_json(&self, out: &mut String) {
+        write_instance(out, &self.id, &self.keyword_to_value, Some(&self.deployer_fee_scale));
+    }
 }
 
 impl OutcomeArgsVote {
@@ -1670,6 +1771,47 @@ impl OutcomeDeployVote {
                 *question,
                 description,
             ),
+            Self::RegisterTemplate(template) => {
+                out.push_str(r#"{"registerTemplate":"#);
+                template.write_json(out);
+                out.push('}');
+            }
+            Self::RegisterTemplateGroup {
+                question_template,
+                named_outcome_templates,
+            } => {
+                out.push_str(r#"{"registerTemplateGroup":{"questionTemplate":"#);
+                question_template.write_json(out);
+                out.push_str(r#","namedOutcomeTemplates":"#);
+                write_items(out, named_outcome_templates, |out, t| t.write_json(out));
+                out.push_str("}}");
+            }
+            Self::RegisterStandaloneOutcomeFromTemplate(instance) => {
+                out.push_str(r#"{"registerStandaloneOutcomeFromTemplate":"#);
+                instance.write_json(out);
+                out.push('}');
+            }
+            Self::RegisterQuestionFromTemplate {
+                question_template_instance,
+                named_outcome_template_instances,
+            } => {
+                out.push_str(r#"{"registerQuestionFromTemplate":{"questionTemplateInstance":"#);
+                question_template_instance.write_json(out);
+                out.push_str(r#","namedOutcomeTemplateInstances":"#);
+                write_items(out, named_outcome_template_instances, |out, t| t.write_json(out));
+                out.push_str("}}");
+            }
+            Self::RegisterAndAssociateNamedOutcomeFromTemplate {
+                question,
+                named_outcome_template_instance,
+            } => {
+                let _ = write!(
+                    out,
+                    r#"{{"registerAndAssociateNamedOutcomeFromTemplate":{{"question":{question},"namedOutcomeTemplateInstance":"#
+                );
+                named_outcome_template_instance.write_json(out);
+                out.push_str("}}");
+            }
             Self::SetSubDeployers(rows) => {
                 out.push_str(r#"{"setSubDeployers":["#);
                 for (i, r) in rows.iter().enumerate() {

@@ -219,6 +219,8 @@ pub mod spot_qty { use super::*; unsigned_qty!(SzPriv, Sz); nonzero_qty!(PxPriv,
 
 
 mod positions;
+#[cfg(volmod)]
+mod volumes { use super::*; use exch::{Date, ScaledVlm}; include!("volumes.rs"); }
 mod roots;
 
 fn main() {

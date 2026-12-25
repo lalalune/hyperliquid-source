@@ -22,8 +22,6 @@ fn fixture(name: &str) -> ServerState {
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: MethodRouter::new(),
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::new(10_000, 60_000)),
-        started_at: Instant::now(),
     }
 }
 

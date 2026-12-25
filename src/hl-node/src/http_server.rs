@@ -26,6 +26,7 @@ mod refused_writers;
 mod rpc_params;
 mod state_overrides;
 
+use std::collections::BTreeSet;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -51,16 +52,16 @@ use info_api::request::InfoRequestKind;
 use info_api::response::L4SnapshotOptions;
 use info_api::response::extended::{
     ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
-    UserRoleReply, builtin_margin_table, delegations_json, exchange_status_json, extra_agents_json,
-    multisig_signers_json, perp_dex_limits_json, perp_dexs_json,
+    SpotDeployStateSnapshot, UserRoleReply, builtin_margin_table, delegations_json,
+    deploy_auction_status_json, exchange_status_json, extra_agents_json, multisig_signers_json,
+    perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
     VaultSummary, creation_cutoff, select_vault_summaries, write_vault_summaries,
 };
 use info_api::router::{
-    HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
-    INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
+    HTTP_STATUS_INTERNAL_ERROR, INFO_HTTP_PATH, RequestAccess, UserIp, check_request_access,
 };
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
@@ -155,9 +156,7 @@ struct ServerState {
     serve_evm_rpc: bool,
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
-    info_limiter: Mutex<InfoRequestRateLimiter>,
     vault_summaries: VaultSummaries,
-    started_at: Instant,
     shutdown: Arc<AtomicBool>,
 }
 
@@ -260,8 +259,6 @@ impl LocalHttpServer {
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(16, 16, 5.0, 5.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             shutdown: Arc::clone(&shutdown),
         });
         let stop_flag = Arc::clone(&shutdown);
@@ -516,13 +513,22 @@ fn find_header_end(buf: &[u8]) -> Option<usize> {
     buf.windows(4).position(|w| w == b"\r\n\r\n")
 }
 
+/// The path component of an origin-form request target, without its query.
+fn route_path(target: &str) -> &str {
+    target.split('?').next().unwrap_or(target)
+}
+
 fn dispatch_request(
     request: &Request,
     peer_ip: IpAddr,
     state: &ServerState,
 ) -> Result<Response, Rejection> {
     let Request { method, path, content_type, body } = request;
-    let (method, path) = (method.as_str(), path.as_str());
+    // The request target is origin-form: routing matches its path
+    // component, as the axum router of #115 does, so a query string
+    // (a health probe's `?ready=1`, an RPC client's `?key=...`) does
+    // not turn `/health`, `/info` or `/evm` into a 404.
+    let (method, path) = (method.as_str(), route_path(path));
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
@@ -565,24 +571,9 @@ fn dispatch_request(
         let content_type = content_type.as_deref();
         let body = body.as_deref().ok_or_else(|| info_request::refuse_long(content_type))?;
         let request = info_request::read(content_type, body)?;
+        // No peer has a request budget: #115 looks up the weight of the request (`0x2e3fc38`)
+        // and never reads it back. See RE-015-i3921-info-weight-unread-115.
         let user_ip = UserIp::from_peer(peer_ip);
-        let now_ms = state.started_at.elapsed().as_millis() as u64;
-        let elapsed_secs = t0.elapsed().as_secs_f64();
-        if let Err(rej) = state
-            .info_limiter
-            .lock()
-            .expect("info rate limiter lock")
-            .check_and_record(user_ip, request.kind(), now_ms, elapsed_secs)
-        {
-            return Ok((
-                HTTP_STATUS_TOO_MANY_REQUESTS,
-                "Too Many Requests",
-                format!(
-                    r#"{{"error":"rate limit exceeded","metric":"{HANDLE_REQUEST_RATE_LIMITER}","weight":{},"usedWeight":{},"budget":{}}}"#,
-                    rej.weight, rej.used_weight, rej.budget
-                ),
-            ));
-        }
         return Ok(handle_info_request(&request, user_ip.ip(), &state.engine, &state.vault_summaries));
     }
 
@@ -917,6 +908,37 @@ pub(crate) fn handle_info_request(
             perp_dexs_json(&deployed_dexs::rows(
                 eng.deployment().into_iter().flat_map(crate::perp_deploy::Deployment::hip3_dexes),
             ))
+        }
+        // Main Clearinghouse +0x3d0 (`assets_at_oi_cap`) is zeroed in `0x447edf0`
+        // and only replaced by VoteGlobalAction word 30 (`GlobalVote::l`, refused here).
+        // `0x2eed380 -> 0x2eec960 -> 0x44883f0 -> 0x2ef4640` emits `[]`.
+        // See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::PerpsAtOpenInterestCap { dex }
+            if dex.is_empty() && !eng.perps().markets.is_empty() =>
+        {
+            perps_at_open_interest_cap_json(&BTreeSet::new())
+        }
+        // All three deploy gas auctions (+0x4570, +0x45b0, +0x45f0) are only created by
+        // `rel[0x64e6b68] = 0x3be5a00` from the refused `VoteGlobalAction` handlers. Fail closed
+        // if synthetic deployment inputs carry an active auction or deployed spot tokens.
+        // See RE-012-i11361-votes-auctions-and-outcome-meta.
+        InfoRequest::PerpDeployAuctionStatus
+            if eng.deployment().is_none_or(|d| d.inputs.auction.is_none()) =>
+        {
+            deploy_auction_status_json(None)
+        }
+        InfoRequest::SpotPairDeployAuctionStatus
+            if eng
+                .deployment()
+                .and_then(|d| d.spot_market.as_ref())
+                .is_none_or(|m| m.pairs.deploy_auction.is_none()) =>
+        {
+            deploy_auction_status_json(None)
+        }
+        InfoRequest::SpotDeployState { .. }
+            if eng.deployment().is_none_or(|d| d.spot_tokens.is_none()) =>
+        {
+            SpotDeployStateSnapshot::default().to_json()
         }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
@@ -1514,8 +1536,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1557,8 +1577,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1721,8 +1739,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1997,8 +2013,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(4, 4, 5.0, 5.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -2131,7 +2145,7 @@ mod spot_meta_tests {
     }
 
     #[test]
-    fn info_route_enforces_user_ip_and_handle_request_rate_limiter() {
+    fn info_route_reads_the_socket_peer_and_has_no_request_budget() {
         let dir = std::env::temp_dir().join(format!("hl-info-rl-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir(&dir).unwrap();
@@ -2145,8 +2159,6 @@ mod spot_meta_tests {
             serve_evm_rpc: false,
             evm_router: MethodRouter::new(),
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::new(60, 60_000)),
-            started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
         let req = |body: &str| Request {
@@ -2156,15 +2168,14 @@ mod spot_meta_tests {
             body: Some(body.as_bytes().to_vec()),
         };
         let ip = |s: &str| s.parse::<IpAddr>().unwrap();
-        // Weight 60 (`perpDexs`) consumes client A's 60-unit budget; second call returns 429.
-        let r1 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
-        assert_ne!(r1.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        let r2 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
-        assert_eq!(r2.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        assert!(r2.2.contains(HANDLE_REQUEST_RATE_LIMITER));
-        // Distinct client IP B still passes rate limiter and gets 200 on exchangeStatus.
-        let r3 = dispatch_request(&req(r#"{"type":"exchangeStatus"}"#), ip("198.51.100.11"), &state).unwrap();
-        assert_eq!(r3.0, 200);
+        // 200 requests of weight 60 from one client in one instant: the reply never changes.
+        for body in [r#"{"type":"perpDexs"}"#, r#"{"type":"exchangeStatus"}"#] {
+            let first = dispatch_request(&req(body), ip("198.51.100.10"), &state).unwrap();
+            for _ in 0..200 {
+                let reply = dispatch_request(&req(body), ip("198.51.100.10"), &state).unwrap();
+                assert_eq!(reply.0, first.0);
+            }
+        }
         // A client that is not local gets the reply of a written file, and no file.
         let out = dir.join("referrers.json");
         let snapshot = serde_json::json!({
@@ -2199,8 +2210,6 @@ mod spot_meta_tests {
             serve_evm_rpc: false,
             evm_router: MethodRouter::new(),
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
         let req = |body: &str| Request {
@@ -2311,6 +2320,17 @@ mod spot_meta_tests {
         let _a = tracker.try_acquire().expect("reacquire 1");
         let _b = tracker.try_acquire().expect("reacquire 2");
         assert!(tracker.try_acquire().is_none());
+    }
+
+    #[test]
+    fn route_path_strips_the_query_string() {
+        assert_eq!(route_path("/health?ready=1"), "/health");
+        assert_eq!(route_path("/info?x=1"), INFO_HTTP_PATH);
+        assert_eq!(route_path("/evm?key=abc"), "/evm");
+        assert_eq!(route_path("/?key=abc"), "/");
+        assert_eq!(route_path("/shutdown?now=1"), "/shutdown");
+        assert_eq!(route_path("/health"), "/health");
+        assert_eq!(route_path("/nope?x=1"), "/nope");
     }
 
     #[test]

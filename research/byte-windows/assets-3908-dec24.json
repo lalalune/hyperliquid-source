@@ -52,32 +52,6 @@
    }
   },
   {
-   "id": "node115-i3908-spot-product-units-369f730",
-   "label": "Price units from the product of two floats at a token's first pair quoted in token 0: Decimal from f64, quote wei minus base size decimals, mode-2 scale, 0 on any refusal (0x369f730)",
-   "component": "assets",
-   "target": "node115",
-   "start": 57276208,
-   "end": 57276752,
-   "target_body_sha256": "f499eca1a94b06570d044696ff884252ca51ac140932dfadf4a5fd2917f97f8e",
-   "source": {
-    "path": "research/work-items/RE-004-i3908-spot-product-units/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 544,
-    "body_sha256": "2c2b93ddd0ccee749867b6741dc5a16766406056ceae14145410d34a1cb9ae90"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
-   "evidence": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
-   "relocations": {
-    "path": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
-    "pointer": [
-     "relocations",
-     0
-    ]
-   }
-  },
-  {
    "id": "node115-i3908-spot-slipped-price-3695f00",
    "label": "Spot price moved by a fraction and rounded to the tick: mid price row by token, first pair quoted in token 0, rounded float, tick size 0x3be2a50, refusals 9 and 10 (0x3695f00)",
    "component": "assets",
@@ -130,32 +104,6 @@
    }
   },
   {
-   "id": "node115-i3908-user-spot-total-3bf4cb0",
-   "label": "Total value of a user's spot balances: amount / 100 for token 0, else price times amount, capped at 1e16 unless token 1 or HYPE; saturating sum with an overflow alert (0x3bf4cb0)",
-   "component": "assets",
-   "target": "node115",
-   "start": 62868656,
-   "end": 62869407,
-   "target_body_sha256": "1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779",
-   "source": {
-    "path": "research/work-items/RE-004-i3908-user-spot-total/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 751,
-    "body_sha256": "b8a9526b405fbf229ec58b3e84fb1dadd442e2f24bc04134658a5cbc2f58ce09"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
-   "evidence": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
-   "relocations": {
-    "path": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
-    "pointer": [
-     "relocations",
-     0
-    ]
-   }
-  },
-  {
    "id": "node115-i3908-settled-rows-retain-2317810",
    "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x2317810)",
    "component": "assets",
@@ -201,6 +149,162 @@
    "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
    "relocations": {
     "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-spot-fee-quote-2bbfd50",
+   "label": "Fee of a spot trade in units of a token: checked notional below i64::MAX, quote token of the pair, conversion at the stored or reference price, times rate/1e8 (at most 1.01) (0x2bbfd50)",
+   "component": "assets",
+   "target": "node115",
+   "start": 45874512,
+   "end": 45875268,
+   "target_body_sha256": "31b430334d15b18d413d817611d790d25d396752b1ed44c3f0af2ea98568174a",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-fee-quote/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fa2abf9dbf6ede761d804afb61e6c2e77b917b526f4e28d12b221602382c6f04"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-fee-quote/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-fee-quote/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-lending-sides-shown-2f0f090",
+   "label": "Both sides of a lending position of one token as (basis, value) decimals: scaled amount times the side's index over 1e14, both over 10^decimals of the token (0x2f0f090)",
+   "component": "assets",
+   "target": "node115",
+   "start": 49344656,
+   "end": 49345446,
+   "target_body_sha256": "7527c800b5be2660d0273e6378896daedc258cd52e89367214ea60f7ac264657",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-lending-sides-shown/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 790,
+    "body_sha256": "bc28155bb98f549a879cd08a12dd454c5bb68a37805b9ab6b703fb85b7288d94"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-lending-sides-shown/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-lending-sides-shown/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-account-creation-fee-2bfad60",
+   "label": "Fee for a recipient without an account: 1,000,000 units, or none for reserved addresses, known users and the deployer of token 0, which is flagged (0x2bfad60)",
+   "component": "assets",
+   "target": "node115",
+   "start": 46116192,
+   "end": 46116977,
+   "target_body_sha256": "131e82c69a2ce4a18c996bbd770719b8dfec069987b26f389d97c3429f36f862",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-account-creation-fee/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 785,
+    "body_sha256": "505a81604caa6a6a3f9c79e24da465df39adbef74633e84a85ed1ead6bf4d0f1"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-account-creation-fee/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-account-creation-fee/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-set-leverage-4203000",
+   "label": "Set the margin table and the leverage of a position, which is made if missing; an isolated one that stays isolated keeps its raw amount (0x4203000)",
+   "component": "assets",
+   "target": "node115",
+   "start": 69218304,
+   "end": 69219102,
+   "target_body_sha256": "298ca7d2e82c209fe18bea0fcb27624b24b5c812aad3b74253d2f385da51191d",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-set-leverage/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 798,
+    "body_sha256": "070e60d3e1ac78a056632444febbf5d2ec26590a9760361be6977867fd845282"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-set-leverage/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-set-leverage/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-spot-product-units-369f730",
+   "label": "Price units from the product of two floats at a token's first pair quoted in token 0: Decimal from f64, quote wei minus base size decimals, mode-2 scale, 0 on any refusal (0x369f730)",
+   "component": "assets",
+   "target": "node115",
+   "start": 57276208,
+   "end": 57276752,
+   "target_body_sha256": "f499eca1a94b06570d044696ff884252ca51ac140932dfadf4a5fd2917f97f8e",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-product-units/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 544,
+    "body_sha256": "2c2b93ddd0ccee749867b6741dc5a16766406056ceae14145410d34a1cb9ae90"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-user-spot-total-3bf4cb0",
+   "label": "Total value of a user's spot balances: amount / 100 for token 0, else price times amount, capped at 1e16 unless token 1 or HYPE; saturating sum with an overflow alert (0x3bf4cb0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 62868656,
+   "end": 62869407,
+   "target_body_sha256": "1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-user-spot-total/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 751,
+    "body_sha256": "b8a9526b405fbf229ec58b3e84fb1dadd442e2f24bc04134658a5cbc2f58ce09"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
     "pointer": [
      "relocations",
      0

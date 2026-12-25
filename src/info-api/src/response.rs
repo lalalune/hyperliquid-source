@@ -5,6 +5,7 @@ pub mod extended;
 pub mod spot;
 pub mod spot_meta;
 pub mod vault_summaries;
+pub mod web_data;
 
 use std::io::{self, Write};
 

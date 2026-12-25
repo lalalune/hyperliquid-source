@@ -36,7 +36,12 @@ class BackstopOrder115(unittest.TestCase):
                          hashlib.sha256((PACKET / "Cargo.lock").read_bytes()).hexdigest())
         self.assertNotIn(b"registry+", (PACKET / "Cargo.lock").read_bytes())
         self.assertEqual(sorted(r["start"] for r in self.data["records"]), sorted(IDS))
-        windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
+        windows = {}
+        for w in byte_progress.load_registry(REPO)["windows"]:
+            # An equal window that replaced one of these rows keeps it as prior_candidate.
+            prior = w.get("prior_candidate", {})
+            w = prior if prior.get("id") in IDS.values() else w
+            windows[w["id"]] = w
         for rec in self.data["records"]:
             native, body = self.pair(rec)
             self.assertEqual((len(native), len(body)), (501, 501))

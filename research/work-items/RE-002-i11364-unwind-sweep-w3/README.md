@@ -18,19 +18,19 @@ Do the unwind records of these windows match #115 too, once their code is rebuil
 
 | Group | Windows | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| `open.equal` (new result, full record equal) | 3,101 | 229,876 | 115,745 |
-| `improved.equal` (earlier `padding` or `call-site-ranges`, now equal) | 31 | 2,472 | 1,186 |
-| `open.padding` (new result, equal except end-of-object padding) | 66 | 4,912 | 2,266 |
+| `open.equal` (new result, full record equal) | 2,067 | 158,016 | 91,945 |
+| `improved.equal` (earlier `padding` or `call-site-ranges`, now equal) | 22 | 1,812 | 1,135 |
+| `open.padding` (new result, equal except end-of-object padding) | 52 | 3,836 | 2,157 |
 | `open.call-site-ranges` (new result, call-site rows differ) | 2 | 136 | 64 |
-| **Rows in `results.tsv`** | 3,200 | 237,396 | 119,261 |
+| **Rows in `results.tsv`** | 2,143 | 163,800 | 95,301 |
 
-316 builds were tried and 245 of them gave objects:
+325 builds were tried and 252 of them gave objects:
 
 | Kind of build | Tried | Gave objects | Windows here |
 | --- | ---: | ---: | ---: |
-| harness crate, its own settings | 208 | 162 | 1,520 |
-| harness crate, rematch profile and unit count | 24 | 24 | 166 |
-| commands of the packet's README | 84 | 59 | 1,514 |
+| harness crate, its own settings | 208 | 162 | 389 |
+| harness crate, rematch profile and unit count | 24 | 24 | 62 |
+| commands of the packet's README | 93 | 66 | 1,692 |
 
 - **Same finding as in the earlier sweeps.** Where the code matches, the record matches, apart from end-of-object padding
   and a few exception tables.
@@ -43,7 +43,7 @@ Do the unwind records of these windows match #115 too, once their code is rebuil
   them: the packet's build gives the same difference at 8, 16, 32 and 64 codegen units, and no equal code at 1, 2 or 4 units or
   without LTO.
 
-- **Not listed here:** 457 rebuilt windows that a component packet had already found equal, in a file the importer does not
+- **Not listed here:** 2188 rebuilt windows that a component packet had already found equal, in a file the importer does not
   read. `COMPONENT` in [verify.py](verify.py) names those files and [summary.json](summary.json) has the count for each.
 
 ## Method
@@ -55,7 +55,7 @@ Do the unwind records of these windows match #115 too, once their code is rebuil
    this: they pass their own `--extern` crates, features and unit counts, and `compare.py --rustc` could not compile them.
    The commands run in a throwaway overlay of the checkout, without network and with the node's execute bit removed.
    `/tmp` is private there and every other path is read-only. The builds in [harnesses.tsv](harnesses.tsv) ran before that
-   last restriction was added; it changes where a command can write, not what it compiles.
+   last restriction was added, except the last few; it changes where a command can write, not what it compiles.
    [rustc_shim.py](rustc_shim.py) runs the real compiler with `-C save-temps` and keeps each object.
 3. A window is bound to a compiled function when the complete code is equal outside that function's relocation fields.
    `verify.py --report` merges the ledgers.
@@ -76,9 +76,9 @@ negative controls are rejected ([offline.log](offline.log)).
 
 ## Limits and unknowns
 
-- The binding is the code, not its call targets. Every equal window here has at least 8
-  code bytes outside relocation fields (`literal` in [results.tsv](results.tsv)).
-- 10,099 compared windows still have no result in any of these ledgers. The largest groups are placement packets, whose bodies come from other
+- The binding is the code, not its call targets. 6 equal windows have fewer than 8 code bytes
+  outside relocation fields (`literal` in [results.tsv](results.tsv)).
+- 7,698 compared windows still have no result in any of these ledgers. The largest groups are placement packets, whose bodies come from other
   packets' builds that this sweep did not reach or that did not bind.
 - Some harnesses could not be built, because their locked crates are not in the local cache. Nothing was downloaded.
 

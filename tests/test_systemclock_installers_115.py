@@ -441,4 +441,22 @@ for bad_op in (True, 2.0, "2", 99, -1, None):
         raise AssertionError("manager_dispatch accepted op %r" % (bad_op,))
 eq(dest_bad.storage, 0, "refused manager op stores nothing")
 
+# Zero pointer qwords (0 and 1<<64) match 64-bit test %reg,%reg null guards.
+for _np in (0, 1 << 64):
+    _sp = SharedPtr("clk", _np)
+    check(_sp.copy().control == _np, "SharedPtr.copy skips zero qword control")
+    eq(_sp.release(), [], "SharedPtr.release skips zero qword control")
+    _w = Wrapper.ctor_c1(_np)
+    check(_w.wrapped is None, "Wrapper.ctor_c1 treats zero qword wrapped as null")
+    _w.wrapped = _np
+    _w.dtor_d2()
+    _e = EmulatedClock.ctor_c1(_np, 0, lambda v: (0, 0))
+    check(_e.wrapped is None, "EmulatedClock.ctor_c1 treats zero qword wrapped as null")
+    _e.wrapped = _np
+    eq(_e.get_current_time(99), (0, 99), "EmulatedClock.get_current_time skips zero qword wrapped")
+    _rn = RegistryNode(_np, _np)
+    eq(_rn.dtor_d2(), [], "RegistryNode.dtor_d2 skips zero qword function/entry (0x5fcc731)")
+    _cell = [_np]
+    eq(invoker_swap(_cell, _w), _np, "invoker_swap skips dtor_d0 on zero qword old clock")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)

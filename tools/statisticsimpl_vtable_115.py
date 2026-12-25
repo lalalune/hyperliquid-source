@@ -615,17 +615,27 @@ class StatisticsImpl:
 
     def is_instance_of(self, candidate):
         """Slot 0x80 (0x5d2e770): 0 for an empty candidate, before
-        any virtual call; then Name() or NickName() by length then
+        any virtual call; then Name() (slot 0x70) and, on mismatch,
+        NickName() (slot 0x90, returning False if NULL) by strlen +
         memcmp; else 0."""
         # isinstanceof-5d2e770.objdump.txt 0x5d2e774..0x5d2e779:
         # cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor %eax,%eax; ret), so
         # the empty NickName() can never match.
-        if len(candidate) == 0:
+        cand_bytes = candidate.encode("utf-8", "surrogateescape")
+        if len(cand_bytes) == 0:
             return False
-        if len(candidate) != len(self.name()) and \
-                len(candidate) != len(self.nickname()):
+        # 0x5d2e792..0x5d2e7f5: call *0x70(%rax), strlen@plt, memcmp@plt;
+        # return True immediately on match without calling NickName().
+        name_bytes = _c_string(self.name())
+        if len(cand_bytes) == len(name_bytes) and cand_bytes == name_bytes:
+            return True
+        # 0x5d2e7b0..0x5d2e82d: call *0x90(%rax); test %rax,%rax; je 0;
+        # strlen@plt, memcmp@plt.
+        nick = self.nickname()
+        if nick is None or (type(nick) is int and (nick & MASK64) == 0):
             return False
-        return candidate == self.name() or candidate == self.nickname()
+        nick_bytes = _c_string(nick)
+        return len(cand_bytes) == len(nick_bytes) and cand_bytes == nick_bytes
 
     def delegate_ptr(self):
         """Slot 0x88 (0x606fa30): the delegate pointer, or None."""

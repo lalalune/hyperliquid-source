@@ -6,6 +6,6 @@ license = "MIT"
 publish = false
 
 [dependencies]
-state_map = { path = "../../../RE-001-node115-foundation-l1-map-serde-visitors/harness/m" }
+state_map = { path = "../state_map" }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }

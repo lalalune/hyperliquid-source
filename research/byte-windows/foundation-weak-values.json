@@ -1,1 +1,109 @@
-{"schema_version":1,"windows":[{"id":"node115-weak-value-15bc370","target":"node115","component":"foundation","dependency":"rust-alloc","label":"Rust optional weak value drop at 0x15bc370 (layout representative)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":22791024,"end":22791055,"target_body_sha256":"780a0dcb6bab9e5255f6d9da399894f947abdc73030e5f7d2113abdcc5e592eb","evidence":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json","boundary_basis":"Complete FDE, compiler symbol, checked return branches and allocator slot","source":{"path":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/bodies.bin","encoding":"binary","offset":0,"length":31,"body_sha256":"13106ec40d2b9b0d5da0a3de315b0bfbe4f1fd5c740a337c8928122c8d7f7d99"},"relocations":{"path":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json","pointer":["records",0,"relocations"]}},{"id":"node115-weak-value-16b7ad0","target":"node115","component":"foundation","dependency":"rust-alloc","label":"Rust optional weak value drop at 0x16b7ad0 (layout representative)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":23821008,"end":23821039,"target_body_sha256":"e64ef254c5210098352014e4a7704b61ec539621ea366000026d912640a72633","evidence":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json","boundary_basis":"Complete FDE, compiler symbol, checked return branches and allocator slot","source":{"path":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/bodies.bin","encoding":"binary","offset":0,"length":31,"body_sha256":"13106ec40d2b9b0d5da0a3de315b0bfbe4f1fd5c740a337c8928122c8d7f7d99"},"relocations":{"path":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json","pointer":["records",1,"relocations"]}},{"id":"node115-weak-value-2aa8830","target":"node115","component":"foundation","dependency":"rust-alloc","label":"Rust optional weak value drop at 0x2aa8830 (layout representative)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":44730416,"end":44730447,"target_body_sha256":"dc2030d1371453b7c176cd777f373a9c79b67caf7bb6b79abc8ca50b1652b4fe","evidence":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json","boundary_basis":"Complete FDE, compiler symbol, checked return branches and allocator slot","source":{"path":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/bodies.bin","encoding":"binary","offset":0,"length":31,"body_sha256":"13106ec40d2b9b0d5da0a3de315b0bfbe4f1fd5c740a337c8928122c8d7f7d99"},"relocations":{"path":"research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json","pointer":["records",2,"relocations"]}}]}
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-weak-value-15bc370",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "Rust optional weak value drop at 0x15bc370 (layout representative)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 22791024,
+      "end": 22791055,
+      "target_body_sha256": "780a0dcb6bab9e5255f6d9da399894f947abdc73030e5f7d2113abdcc5e592eb",
+      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json",
+      "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+      "source": {
+        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 31,
+        "body_sha256": "13106ec40d2b9b0d5da0a3de315b0bfbe4f1fd5c740a337c8928122c8d7f7d99"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-weak-value-16b7ad0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "Rust optional weak value drop at 0x16b7ad0 (layout representative)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 23821008,
+      "end": 23821039,
+      "target_body_sha256": "e64ef254c5210098352014e4a7704b61ec539621ea366000026d912640a72633",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 4818,
+        "length": 31,
+        "body_sha256": "e64ef254c5210098352014e4a7704b61ec539621ea366000026d912640a72633"
+      },
+      "prior_candidate": {
+        "id": "node115-weak-value-16b7ad0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "label": "Rust optional weak value drop at 0x16b7ad0 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 23821008,
+        "end": 23821039,
+        "target_body_sha256": "e64ef254c5210098352014e4a7704b61ec539621ea366000026d912640a72633",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 31,
+          "body_sha256": "13106ec40d2b9b0d5da0a3de315b0bfbe4f1fd5c740a337c8928122c8d7f7d99"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-weak-value-2aa8830",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "Rust optional weak value drop at 0x2aa8830 (layout representative)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 44730416,
+      "end": 44730447,
+      "target_body_sha256": "dc2030d1371453b7c176cd777f373a9c79b67caf7bb6b79abc8ca50b1652b4fe",
+      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json",
+      "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+      "source": {
+        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 31,
+        "body_sha256": "13106ec40d2b9b0d5da0a3de315b0bfbe4f1fd5c740a337c8928122c8d7f7d99"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

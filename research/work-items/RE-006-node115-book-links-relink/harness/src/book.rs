@@ -27,7 +27,7 @@ impl<K: Ord, V> L1Map<K, V> {
 }
 
 pub struct Linked { pub w18: u64, pub user: User, pub legs: Vec<[u64; 4]> }
-/// Tagged word pair at terms +0x10. The code compares the tag with 1. The third variant is inferred, see README.
+/// Tagged word pair at terms +0x10. The code compares the tag with 1. The third variant is a build device, see README.
 pub enum Parent { None, Order(u64), Other(u64) }
 #[repr(C)]
 pub struct Links { pub parent: Parent, pub peer: Option<u64>, pub children: Vec<Oid> }

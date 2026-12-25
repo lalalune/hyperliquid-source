@@ -11,8 +11,8 @@ must free every block the builder made, at its size.
 
 This adds the dataful entry 5 of the action table 0x64233c (`O`): the arm writes `"O":` and calls
 0x2f10d70, which dispatches on the operation's first word (kind = word ^ i64::MIN for a negative
-word, else 8) through the 13-entry table at 0x643d60. Kinds built here: 0, 1, 2, 3, 4, 5, 6, 12.
-The template kinds 7..11 are not built.
+word, else 8) through the 13-entry table at 0x643d60. All 13 kinds are built here; the keyword maps
+of the template kinds 7..11 use both L1Map containers (B-tree and ring).
 
 Writes observations.txt (stdout) and vectors.tsv (input notation of the imported packet; body).
 """
@@ -34,7 +34,7 @@ _spec.loader.exec_module(RB)
 O_ENTRY = 5                       # entry of 0x64233c whose arm writes "O" and calls 0x2f10d70
 O_WRITER, O_TABLE = 0x2F10D70, 0x643D60
 O_CALL = 0x2EE3588                # call 0x2f10d70 inside the action writer 0x2ee2f60
-KINDS = (0, 1, 2, 3, 4, 5, 6, 12)
+KINDS = tuple(range(13))
 # BTreeSet<OutcomeSettlement> node (std B-tree, capacity 11): parent +0, 0x98-byte keys from +8,
 # parent_idx u16 +0x690, len u16 +0x692; leaf 0x698 B, internal node adds 12 edges (0x6f8 B).
 SETTLE_SET = dict(leaf=0x698, key=0x98, val_at=None, val=0, pidx=0x690, len=0x692)
@@ -64,11 +64,82 @@ def settlement(b, at, s):
     b.m.memory.write(at + 0x90, 8, outcome)
 
 
+def template(b, at, t):
+    """Template (0x98 B, writer 0x2f10c20): id String +0x00, nameAndDescription +0x18/+0x30,
+    keywordToHint L1Map<String, u8> +0x48, role +0x68 (0x30 B, writer 0x2f122b0)."""
+    mem = b.m.memory
+    ident, role, name, desc, shape, pairs = t
+    b.string(at, ident)
+    b.string(at + 0x18, name)
+    b.string(at + 0x30, desc)
+    RB.template_keywords(b, at + 0x48, shape, pairs)
+    if role[0] == 0:                               # standaloneOutcome {sideNames}
+        b.string(at + 0x68, role[1])
+        b.string(at + 0x80, role[2])
+    elif role[0] == 1:                             # question
+        mem.write(at + 0x68, 8, 1 << 63)
+    else:                                          # questionOutcome {parent}
+        require(role[0] == 2, "template role")
+        mem.write(at + 0x68, 8, (1 << 63) + 1)
+        b.string(at + 0x70, role[1])
+
+
+def text_map(b, at, shape, pairs):
+    """L1Map<String, String> (0x20 B): the tree is RB.MAP_STR_STR, the ring has 0x30-byte rows."""
+    mem = b.m.memory
+
+    def put(key, value, pair):
+        b.string(key, pair[0])
+        b.string(value, pair[1])
+
+    if shape == RB.TREE:
+        require([k for k, _ in pairs] == sorted({k for k, _ in pairs}), "sorted unique keywords")
+        mem.put_bytes(at, struct.pack('<4Q', 1 << 63, *RB.btree(b, RB.MAP_STR_STR, pairs, put)))
+        return
+    _, cap, head = shape
+    require(len(pairs) <= cap and (head < cap or head == cap == 0), "ring shape")
+    buf = b.heap.take(0x30 * cap) if cap else 8
+    if cap:
+        mem.put_bytes(buf, b'\xa5' * (0x30 * cap))
+    for i, pair in enumerate(pairs):
+        row = buf + 0x30 * ((head + i) % cap)
+        put(row, row + 0x18, pair)
+    mem.put_bytes(at, struct.pack('<4Q', cap, buf, head, len(pairs)))
+
+
+def instance(b, at, t):
+    """TemplateInstance (0x38 B, writer 0x2f129d0): id String +0x00, keywordToValue +0x18."""
+    ident, shape, pairs = t
+    b.string(at, ident)
+    text_map(b, at + 0x18, shape, pairs)
+
+
+def priced_instance(b, at, t):
+    """Priced instance (0x50 B, writer 0x2f12730): id String +0x00, deployerFeeScale String +0x18,
+    keywordToValue +0x30."""
+    ident, scale, shape, pairs = t
+    b.string(at, ident)
+    b.string(at + 0x18, scale)
+    text_map(b, at + 0x30, shape, pairs)
+
+
+def rows_vec(b, at, size, rows, put):
+    p = b.heap.take(size * len(rows)) if rows else 8
+    for i, row in enumerate(rows):
+        put(b, p + size * i, row)
+    b.m.memory.put_bytes(at, struct.pack('<3Q', len(rows), p, len(rows)))
+
+
 def outcome_op(b, at, op):
-    """OutcomeDeployOperation in the 0xb0-byte action, first word = i64::MIN ^ kind."""
+    """OutcomeDeployOperation in the 0xb0-byte action, first word = i64::MIN ^ kind, or the
+    question template's id capacity for kind 8."""
     mem = b.m.memory
     kind, *f = op
     require(kind in KINDS, f"kind {kind}")
+    if kind == 8:                                  # registerTemplateGroup: template +0, Vec +0x98
+        template(b, at, f[0])
+        rows_vec(b, at + 0x98, 0x98, f[1], template)
+        return
     mem.write(at, 8, (1 << 63) | kind)
     if kind == 0:                                  # registerTokensAndStandaloneOutcome(args +8)
         outcome_args(b, at + 8, *f)
@@ -102,6 +173,16 @@ def outcome_op(b, at, op):
         question, *args = f
         outcome_args(b, at + 8, *args)
         mem.write(at + 0x70, 8, question)
+    elif kind == 7:                                # registerTemplate(template +8)
+        template(b, at + 8, f[0])
+    elif kind == 9:                                # registerStandaloneOutcomeFromTemplate(+8)
+        priced_instance(b, at + 8, f[0])
+    elif kind == 10:                               # registerQuestionFromTemplate
+        priced_instance(b, at + 8, f[0])
+        rows_vec(b, at + 0x58, 0x38, f[1], instance)
+    elif kind == 11:                               # registerAndAssociateNamedOutcomeFromTemplate
+        instance(b, at + 8, f[1])
+        mem.write(at + 0x40, 8, f[0])
     elif kind == 12:                               # setSubDeployers: Vec of 0x16-byte inputs
         rows = f[0]
         if rows:
@@ -129,6 +210,19 @@ S2 = (3, b'1', b'', b'', b'', b'', b'')
 S3 = (2 ** 64 - 1, ESC, b'd"x', b'n', b'\\', b'A', b'B')
 MANY = [(i, b'0.%d' % i, b'det', b'n%02d' % i, b'', b'Y', b'N') for i in range(13)]
 
+TREE, RING = RB.TREE, RB.RING
+STANDALONE, QUESTION, PARENT = (0, b'Yes', b'No'), (1,), (2, b'who-wins')
+HINTS = [(b'zz', 6), (b'day', 1), (b'when', 0), (b'text', 2), (b'tag', 3), (b'perp', 4), (b'n', 5)]
+T_PRICE = (b'price', STANDALONE, b'{coin} above {px}', b'at {when}', RING(8, 5), HINTS)
+T_QUESTION = (b'who-wins', QUESTION, b'Who wins {event}?', b'', RING(0, 0), [])
+T_CHILD = (b'candidate', PARENT, b'{name}', b'wins', TREE, [(b'event', 2), (b'name', 3)])
+T_WIDE = (ESC, (2, ESC), ESC, b'\x00', TREE, [(b'k%02d' % i, i % 7) for i in range(13)])
+VALUES = [(b'px', b'100000'), (b'coin', b'BTC'), (b'when', ESC)]
+I_RING = (b'candidate', RING(4, 2), VALUES)
+I_TREE = (ESC, TREE, [(b'event', b''), (b'name', b'Alice')])
+I_WIDE = (b'wide', TREE, [(b'k%02d' % i, b'v%d' % i) for i in range(13)])
+I_EMPTY = (b'', TREE, [])
+
 O = lambda op: (O_ENTRY, op)  # noqa: E731
 
 CASES = [
@@ -152,6 +246,21 @@ CASES = [
     # O rows next to the other action kinds.
     [(None, (0, b'1.5'), 20, 0), ([A], O((4, 1, b'x')), 21, 1), ([B], (3, b'xyz', 1), 22, 0),
      (None, O((12, [(3, C, 1)])), 23, 0)],
+    # Template kinds.
+    [(None, O((7, T_PRICE)), 24, 0)],
+    [([A], O((7, T_QUESTION)), 25, 1), (None, O((7, T_CHILD)), 26, 0)],
+    [(None, O((7, T_WIDE)), 27, 0)],
+    [(None, O((8, T_QUESTION, [])), 28, 0)],
+    [([B], O((8, T_QUESTION, [T_CHILD, T_WIDE, T_PRICE])), 29, 1)],
+    [(None, O((8, (b'', QUESTION, b'', b'', TREE, []), [T_CHILD])), 30, 0)],
+    [(None, O((9, (b'price', b'1.5', RING(3, 0), VALUES))), 31, 0)],
+    [([C], O((9, (ESC, ESC, *I_WIDE[1:]))), 32, 1), (None, O((9, (b'', b'', RING(0, 0), []))), 33, 0)],
+    # Not the 256-byte body of scale '0': a full buffer makes a Bytes without the shared header that
+    # the imported harness checks.
+    [(None, O((10, (b'who-wins', b'0.1', *I_TREE[1:]), [])), 34, 0)],
+    [([A, C], O((10, (b'who-wins', b'2', *I_RING[1:]), [I_RING, I_TREE, I_WIDE, I_EMPTY])), 35, 1)],
+    [(None, O((11, 7, I_RING)), 36, 0)],
+    [([B], O((11, 2 ** 64 - 1, I_WIDE)), 37, 1), (None, O((11, 0, I_EMPTY)), 38, 0)],
 ]
 
 
@@ -190,6 +299,13 @@ CONTROLS = [
     ('changeOutcomeDescription number +0x20 -> +0x28 (0x2f10ff3)', 'code', 0x2F10FF3, 0x20, 0x28),
     ('OutcomeArgs quoteToken +0x60 -> +0x68 (0x2f128ba)', 'code', 0x2F128BA, 0x60, 0x68),
     ('settlement outcome +0x90 -> +0x88 (0x2f10aea)', 'code', 0x2F10AEA, 0x90, 0x88),
+    ('key "keywordToHint" k -> x (0x643eb7)', 'data', 0x643EB7, ord('k'), ord('x')),
+    ('key "keywordToValue" k -> x (0x644074)', 'data', 0x644074, ord('k'), ord('x')),
+    ('Template description order: name pair +0x18 -> +0x30 (0x2f10cb1)', 'code', 0x2F10CB1, 0x18, 0x30),
+    ('priced deployerFeeScale +0x18 -> +0x00 (0x2f127b9)', 'code', 0x2F127B9, 0x18, 0x00),
+    ('kind 11 question +0x40 -> +0x38 (0x2f10ed8)', 'code', 0x2F10ED8, 0x40, 0x38),
+    ('kind 8 template row stride +0x98 -> +0x00 (0x2eb8259)', 'code', 0x2EB8259, 0x98, 0x00),
+    ('kind 10 instance row stride +0x38 -> +0x00 (0x2ead716)', 'code', 0x2EAD716, 0x38, 0x00),
 ]
 
 

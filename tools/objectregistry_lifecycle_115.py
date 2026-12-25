@@ -68,6 +68,15 @@ BUILD_DATE = "rocksdb_build_date:2023-04-06 16:38:52"
 selector = 0
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x61f8773 / 0x61f87ba / 0x61f87d0 / 0x61f8827 / 0x61f88cb /
+    # 0x61f8def / 0x61f8f6c test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class ControlBlock:
     """The 0x10-byte header of a make-shared block."""
 
@@ -151,12 +160,12 @@ class SharedPtr:
         self.cb = cb
 
     def copy(self):
-        if self.cb is not None:
+        if not _is_null_qword(self.cb):
             self.cb._update(1)
         return SharedPtr(self.obj, self.cb)
 
     def release(self):
-        if self.cb is None:
+        if _is_null_qword(self.cb):
             return False
         done = self.cb.release_use(self.obj)
         self.cb = None
@@ -172,7 +181,7 @@ class WeakPtr:
         self.cb = cb
 
     def release(self):
-        if self.cb is None:
+        if _is_null_qword(self.cb):
             return
         self.cb.release_weak()
         self.cb = None
@@ -199,14 +208,14 @@ class MapNode:
         delete the node, then move to the left sibling."""
         if type(events) is not list:
             raise ValueError('destroy requires exact list events')
-        if self.right is not None:
+        if not _is_null_qword(self.right):
             self.right.destroy(events)
-        if self.weak is not None:
+        if not _is_null_qword(self.weak):
             self.weak.release()
             events.append("release weak %s" % self.key)
         events.append("destroy key %s" % self.key)
         events.append("delete node %s" % self.key)
-        if self.left is not None:
+        if not _is_null_qword(self.left):
             self.left.destroy(events)
 
 
@@ -237,20 +246,20 @@ class RegistryMap:
             return existing
         node = MapNode(key, weak)
         self.nodes[key] = node
-        if self.root is None:
+        if _is_null_qword(self.root):
             self.root = node
             self.count = 1
             return node
         cur = self.root
         while True:
             if key < cur.key:
-                if cur.left is None:
+                if _is_null_qword(cur.left):
                     cur.left = node
                     node.parent = cur
                     break
                 cur = cur.left
             else:
-                if cur.right is None:
+                if _is_null_qword(cur.right):
                     cur.right = node
                     node.parent = cur
                     break
@@ -263,7 +272,7 @@ class RegistryMap:
         0x61f87a0 walks the root the same way rec-destroy does."""
         if type(events) is not list:
             raise ValueError('destroy requires exact list events')
-        if self.root is not None:
+        if not _is_null_qword(self.root):
             self.root.destroy(events)
         self.root = None
         self.count = 0
@@ -288,7 +297,7 @@ class SharedPtrVector:
         # _M_realloc_insert copies the 16-byte element from *rdx
         # and bumps the copied control block's use count, on
         # both the grow and the in-place paths.
-        if shared.cb is not None:
+        if not _is_null_qword(shared.cb):
             shared.cb._update(1)
         self.items.append(SharedPtr(shared.obj, shared.cb))
 
@@ -344,7 +353,7 @@ class ObjectRegistry:
         empty or the creator's manager is null; otherwise 0.
         The creator is invoked with (new library, name) after
         the library is appended and the mutex released."""
-        if not name or creator is None:
+        if not name or _is_null_qword(creator):
             return -1
         # A non-callable creator used to be discovered only after
         # the name and library were already registered, stranding
@@ -382,7 +391,7 @@ class ObjectRegistry:
         """Control-block _M_dispose 0x61f8760: release the
         parent shared_ptr, destroy the map tree, destroy the
         names vector, destroy the libraries vector."""
-        if self.parent is not None:
+        if not _is_null_qword(self.parent):
             self.parent.release()
             self.events.append("release parent")
             self.parent = None
@@ -440,7 +449,7 @@ def construct(default_lib, registrar_nodes):
                 or type(entry[0]) is not str:
             raise ValueError('construct requires exact '
                              '(name, creator) registrar entries')
-        if entry[0] and entry[1] is not None \
+        if entry[0] and not _is_null_qword(entry[1]) \
                 and not callable(entry[1]):
             raise ValueError('construct requires callable '
                              'registrar creators')

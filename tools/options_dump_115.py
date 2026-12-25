@@ -274,6 +274,13 @@ NAME_NULL_DEFAULTS = {
 }
 
 
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _byte(value, name):
     # The value rules read these fields as single bytes (module
     # docstring): bits above bit 7 are not in the object, and a
@@ -420,7 +427,7 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % "".join(
                 name + ";" for name in opts.get(key, [])))
             continue
-        if line in (87, 88, 89) and opts.get("blob_cache") is None:
+        if line in (87, 88, 89) and _is_null_qword(opts.get("blob_cache")):
             continue
         if line == 91:
             # Cold-block re-emission of line 11; only reached when the
@@ -435,7 +442,7 @@ def dump_lines(opts):
             continue
         value = opts.get(key)
         if kind == "name":
-            if value is None:
+            if _is_null_qword(value):
                 value = NAME_NULL_DEFAULTS.get(key)
             if key == "table_factory" and value == "default":
                 value = "BlockBasedTable"

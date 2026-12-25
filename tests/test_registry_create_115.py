@@ -642,6 +642,13 @@ for _failure in (KeyboardInterrupt(), SystemExit(3)):
           _installed[0].deleted_size, STATISTICS_IMPL_SIZE)
     check("create base raise slot empty", _slot.obj, None)
 
+# 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb test 64-bit pointers against 0.
+for _z in (0, 1 << 64):
+    delete_object(_z)
+    _cp_z = CountedPtr(_z, 0x64D2F00)
+    _cp_z.dispose()
+    check(f"CountedPtr.dispose treats {_z:#x} obj as null", _cp_z.disposed, False)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)

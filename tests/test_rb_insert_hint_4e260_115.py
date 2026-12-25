@@ -314,5 +314,25 @@ class TestExactTreeShapes(unittest.TestCase):
             get_insert_hint_unique_pos(tree, tree.header, 99)
 
 
+    def test_zero_pointer_qwords_treated_as_null_links(self):
+        # 0x5d4991c / 0x5d4993e / 0x5d4e31b / 0x5d4e33e test 64-bit node pointers against 0.
+        for zero_ptr in (0, 1 << 64):
+            tree = Tree()
+            tree.root = zero_ptr
+            self.assertIs(tree.leftmost, tree.header)
+            self.assertIs(tree.rightmost, tree.header)
+            res = get_insert_unique_pos(tree, 10)
+            self.assertEqual(res, (None, tree.header))
+            n = Node(20)
+            n.left = zero_ptr
+            n.right = zero_ptr
+            n.parent = zero_ptr
+            tree.root = n
+            tree.count = 1
+            self.assertIs(tree.leftmost, n)
+            self.assertIs(tree.rightmost, n)
+            self.assertEqual(get_insert_hint_unique_pos(tree, n, 25), (None, n))
+
+
 if __name__ == "__main__":
     unittest.main()

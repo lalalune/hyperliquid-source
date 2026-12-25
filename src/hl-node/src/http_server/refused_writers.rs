@@ -19,8 +19,11 @@ use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
-    all_borrow_lend_reserve_states_json, annotation_opt_json, perp_categories_json, perp_concise_annotations_json,
-    token_concise_annotations_json, validator_l1_votes_json,
+    OutcomeMetaSnapshot, all_borrow_lend_reserve_states_json, annotation_opt_json,
+    aqav2_interest_history_json, gossip_priority_auction_status_json, outcome_meta_json,
+    outcome_templates_json, perp_categories_json, perp_concise_annotations_json,
+    settled_outcome_json, settled_question_json, token_concise_annotations_json,
+    user_star_state_json, validator_l1_votes_json, votes_json,
 };
 
 use super::deployed_dexs;
@@ -75,7 +78,8 @@ pub(super) fn refused(
         // not an error object. With no markets loaded the arm stays on the
         // state-not-loaded reply, as before.
         InfoRequest::ActiveAssetData { coin, .. } if !perps.markets.is_empty() => coin_refused(coin),
-        InfoRequest::BorrowLendReserveState { .. } => true,
+        InfoRequest::BorrowLendReserveState { .. }
+        | InfoRequest::OutcomeDeployerLimits { .. } => true,
         _ => false,
     }
 }
@@ -103,6 +107,24 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         InfoRequest::BorrowLendUserState { .. } => {
             BorrowLendUserStateSnapshot { health: Some(BorrowLendHealth::Healthy), ..Default::default() }.to_json()
         }
+        // `0x2a57250` -> `0x2f003b0`. Only VoteGlobalAction (`0x28cd7a0`, `0x538cd30`, `0x5397b50`)
+        // writes Exchange +0x38e0 / +0x4450. See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::GossipPriorityAuctionStatus => gossip_priority_auction_status_json(None),
+        // `0x2a37270` -> `0x2efbad0`. Only ValidatorL1VoteAction::ModifyAqav2 (`0x55c1110`,
+        // `0x55c1580`) inserts into Exchange +0x398. See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::Aqav2InterestHistory { .. } => aqav2_interest_history_json(None),
+        // `0x2a588d0` -> `0x2ef49f0`, `0x2a52620`/`0x297bcb0` -> `0x2ef4da0`, `0x2a3a2c0` -> `0x2ef7df0`,
+        // and `0x2a53be0`/`0x2f19330` -> `0x2f00880`. Only refused outcome / Star actions populate these
+        // stores. See RE-012-i11361-outcome-and-star-replies.
+        InfoRequest::OutcomeTemplates => outcome_templates_json(&[]),
+        InfoRequest::SettledOutcome { .. } => settled_outcome_json(None),
+        InfoRequest::SettledQuestion { .. } => settled_question_json(None),
+        InfoRequest::UserStarState { .. } => user_star_state_json(&[]),
+        // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map) and
+        // `0x2a389f0`/`0x2b91db0` -> `0x2efecb0`/`0x2f16a00` (`OutcomeTracker` untouched,
+        // `fs = +0.0` omitted). See RE-012-i11361-votes-auctions-and-outcome-meta.
+        InfoRequest::Votes { .. } => votes_json(&[]),
+        InfoRequest::OutcomeMeta => outcome_meta_json(&OutcomeMetaSnapshot::default()),
         _ => return None,
     })
 }

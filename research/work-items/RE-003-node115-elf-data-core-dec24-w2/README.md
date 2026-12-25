@@ -11,10 +11,10 @@
 
 ## Result
 
-1,307 FDEs in 999 windows, 107,756 bytes; 46,672 bytes belong to first-party functions.
-1,064 of the functions have an exception table.
+1,734 FDEs in 1,279 windows, 140,700 bytes; 55,648 bytes belong to first-party functions.
+1,442 of the functions have an exception table.
 
-**14,712 of these bytes are computed link fields, not compiled content**; 93,044 are compiled. The windows have
+**19,640 of these bytes are computed link fields, not compiled content**; 121,060 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -49,6 +49,18 @@
 | `RE-008-alt-state-type-decoders/harness/state -@json,vote-rows` (59) | 20 | 1,588 |
 | `RE-008-alt-state-type-decoders/harness/state -@full` (60) | 8 | 672 |
 | `RE-008-alt-state-type-decoders/harness/state -@json,io-drop-value` (61) | 7 | 616 |
+| `RE-002-node115-deps-wave-tasks 1@tokio=2` (62) | 141 | 10,476 |
+| `RE-010-i3919-exchange-state-readers/harness 3@no-default,rmp,book,exchange,fam_a_decode/sizes,walk-hi,plain` (63) | 70 | 5,476 |
+| `RE-001-node115-foundation-small-map-json-wave4 4@drop_by_reference` (64) | 37 | 2,812 |
+| `RE-002-node115-deps-wave-tasks 1@blocks,tokio=16` (65) | 34 | 3,032 |
+| `RE-010-node115-signature-tracker-json/harness -@second` (66) | 30 | 2,392 |
+| `RE-010-alt-action-deserializers/harness 4` (67) | 31 | 2,220 |
+| `RE-010-i3919-exchange-state-readers/harness 6@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo,plain` (68) | 36 | 2,728 |
+| `RE-002-node115-vendored-p16-json-readers -@second` (69) | 9 | 692 |
+| `RE-010-alt-action-serializers/harness 6` (71) | 5 | 384 |
+| `RE-010-alt-action-deserializers/harness 5` (72) | 16 | 1,240 |
+| `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness -@value-drops` (73) | 8 | 672 |
+| `RE-002-node115-alloc-p03-unit-splits 2` (74) | 10 | 820 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 

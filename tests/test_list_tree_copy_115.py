@@ -387,6 +387,23 @@ def main():
     _destroy(deep_copies, 1, deep_deletes)
     check("deep cleanup teardown deepest-first", deep_deletes,
           [(address, 0x30) for address in range(5000, 0, -1)])
+    # Allocator raising BaseException is not an allocation
+    # failure: it must not be converted into CopyFailed (which
+    # would swallow KeyboardInterrupt/SystemExit); the pad
+    # destroys the copies built so far and re-raises by identity.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        calls = {"count": 0}
+        def alloc(calls=calls, error=error):
+            calls["count"] += 1
+            if calls["count"] > 1:
+                raise error
+            return 0x9000
+        try:
+            copy_list(0x1000, worked_tree(), 0, alloc)
+        except BaseException as exc:
+            check("alloc BaseException identity", exc is error, True)
+        else:
+            raise AssertionError("alloc BaseException swallowed")
     print("%d checks passed" % len(CHECKS))
 
 
