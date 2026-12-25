@@ -38,3 +38,56 @@ pub fn account_allows_transfer(
     result[..2].copy_from_slice(&0x1a2_u16.to_le_bytes());
     false
 }
+
+/// Projected outcomes at 0x55806e0. A bounds failure leaves the normal
+/// return path. Other failures return 0x17d with distinct text.
+#[derive(Debug, PartialEq, Eq)]
+pub enum MovementFailure {
+    Bounds,
+    TokenMismatch,
+    ToSpot(u16),
+    FromSpot(u16),
+}
+
+/// After the account gate and the amount calculation at 0x5588940.
+/// Arguments to apply are row index, direction (true for to_spot), amount.
+/// The caller supplies a single account and state through the callbacks.
+/// Read the row token at each leg, since the first call can change state.
+pub fn move_selected_amount(
+    available: u64,
+    cap: [u64; 2],
+    token: u64,
+    source: Option<u64>,
+    destination: Option<u64>,
+    mut row_token: impl FnMut(u64) -> Option<u64>,
+    mut apply: impl FnMut(u64, bool, u64) -> u16,
+) -> Result<u64, MovementFailure> {
+    use MovementFailure::*;
+    let amount = if cap[0] & 1 != 0 {
+        available.min(cap[1])
+    } else {
+        available
+    };
+    if amount == 0 {
+        return Ok(0);
+    }
+    for (endpoint, to_spot) in [(source, true), (destination, false)] {
+        let Some(index) = endpoint else { continue };
+        if row_token(index).ok_or(Bounds)? != token {
+            return Err(TokenMismatch);
+        }
+        let status = apply(index, to_spot, amount);
+        if status != 0x1a2 {
+            if to_spot {
+                return Err(ToSpot(status));
+            }
+            // 0x54e11c0 consumes any restoration error locally. Only
+            // the destination error is formatted by the outer function.
+            if let Some(original) = source {
+                let _ = apply(original, false, amount);
+            }
+            return Err(FromSpot(status));
+        }
+    }
+    Ok(amount)
+}

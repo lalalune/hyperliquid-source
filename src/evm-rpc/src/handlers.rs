@@ -2824,10 +2824,13 @@ fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
             [(name, JsonVal::Str(text))] if name == "blockNumber" => parse_number_text(text).is_ok(),
             _ => {
                 let canonical = value.get_field("requireCanonical");
-                let hash = value.get_field("blockHash").and_then(JsonVal::as_str);
+                // 0x26e3776 reads this hash through 0x298e150, the single-hash
+                // reader, so the 32-byte array form is accepted here too, not
+                // only the hex string (as in eth_getBlockReceipts above).
+                let hash = value.get_field("blockHash");
                 fields.len() == 1 + usize::from(canonical.is_some())
                     && matches!(canonical, None | Some(JsonVal::Bool(_)))
-                    && hash.and_then(parse_hash32_str).is_some()
+                    && hash.is_some_and(|hash| parse_single_hash_param(Some(hash)).is_ok())
             }
         },
         _ => false,

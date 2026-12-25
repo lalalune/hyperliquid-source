@@ -815,7 +815,8 @@ class Machine:
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
             if op == "rol":
-                result = (value << count | value >> (8 * width - count)) & MASK[width]
+                rotate = count % (8 * width)
+                result = (value << rotate | value >> (8 * width - rotate)) & MASK[width] if rotate else value
             elif op == "shl":
                 result = value << count
             elif op == "shr":
@@ -823,7 +824,14 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
-                self.set_logic(result, width)
+                if op == "rol":
+                    # CF is the last bit rotated; OF is defined for count 1.
+                    # SF/ZF/PF are not affected by rotates.
+                    self.cf = bool(result & 1)
+                    if count == 1:
+                        self.of = bool(result & SIGN[width]) != self.cf
+                else:
+                    self.set_logic(result, width)
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":

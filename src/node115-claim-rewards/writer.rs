@@ -170,3 +170,28 @@ impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
         })
     }
 }
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// Post-write flush at 0x4e3c716. The callback follows write(2):
+    /// it returns a count within the offered slice or a Linux errno.
+    /// Open errors panic. Write errors leave the unsent suffix for retry.
+    pub fn post_flush<E: core::fmt::Display>(
+        &mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+        mut write: impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+    ) {
+        let (bytes, writing, file) = self.buffer_mut(open);
+        let mut sent = 0;
+        while sent < bytes.len() {
+            *writing = true;
+            let result = write(file, &bytes[sent..]);
+            *writing = false;
+            match result {
+                Err(4) => continue,
+                Err(_) | Ok(0) => break,
+                Ok(n) => sent += n,
+            }
+        }
+        bytes.drain(..sent);
+    }
+}

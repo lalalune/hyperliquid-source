@@ -51,3 +51,27 @@ pub fn guarded_ring(
     guard(&keys.users[1], token, wei)?;
     Ok(rows)
 }
+
+/// Layout representatives for the non-ring collection returned at 0x3bf4683.
+/// The first value word is opaque. Ordering is supplied by the input map.
+pub type TreeRows = std::collections::BTreeMap<[u8; 20], [u64; 2]>;
+
+/// The iterator at 0x37c2ef0 borrows the tree. Only a failed guard consumes
+/// the collection locally (0x3bf4869), even if it has no entries.
+pub fn guarded_tree(
+    links: &[[u64; 15]],
+    records: &[[u64; 20]],
+    key: u64,
+    other: u64,
+    collect: impl FnOnce(&CollectionKeys) -> TreeRows,
+    report: impl FnMut(u32),
+    guard: impl FnOnce(&[u8; 20], usize, u64) -> Result<u64, u8>,
+) -> Result<TreeRows, u8> {
+    let keys = collection_keys(links, records, key, other)?;
+    let tree = collect(&keys);
+    let token = keys.tokens[1];
+    let amounts = tree.iter().map(|(_, value)| value[1]);
+    let (_, total) = super::caller_inputs::entry_request(token, amounts, report);
+    guard(&keys.users[1], token, total)?;
+    Ok(tree)
+}
