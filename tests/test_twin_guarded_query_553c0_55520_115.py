@@ -237,6 +237,60 @@ def test_exact_holder_out_inner_and_temp_shapes_refuse():
         assert holder.ops == ["acquire", "inner", "release"]
 
 
+def test_deleted_holder_fields_refuse_cleanly():
+    # A holder field deleted after construction refuses with
+    # ValueError like every other malformed spelling, not a raw
+    # AttributeError -- and a flag/ops/freed/locked deletion is
+    # refused before the entry zeroing lands.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    for field in ("flag", "locked", "ops", "freed"):
+        holder = Holder(flag="f")
+        delattr(holder, field)
+        out = Triple(code=7, tag=3, ptr="stale")
+        refuses(lambda h=holder, o=out: guarded_query(
+            h, o, _inner(), "ks", "ca", "k16", "p16"))
+        assert (out.code, out.tag, out.ptr) == (7, 3, "stale"), field
+    # flag_at_reread is read only on the live arm: deleted there
+    # it refuses with the mutex released and the output zeroed,
+    # while the null-flag arm never reads it.
+    holder = Holder(flag="f")
+    del holder.flag_at_reread
+    out = Triple(code=7, tag=3, ptr="stale")
+    refuses(lambda: guarded_query(holder, out, _inner(),
+                                  "ks", "ca", "k16", "p16"))
+    assert holder.ops == ["acquire", "release"]
+    assert holder.locked is False
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    holder = Holder(flag=None)
+    del holder.flag_at_reread
+    out = Triple(code=7, tag=3, ptr="stale")
+    assert guarded_query(holder, out, 42, "ks", "ca", "k16", "p16") is out
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    # An inner query deleting locked/ops/freed refuses as broken
+    # holder state, with the release still recorded where the
+    # ops log survives, instead of a raw AttributeError masking it.
+    for field in ("locked", "ops", "freed"):
+        holder = Holder(flag="f")
+
+        def deleting_inner(*args, _h=holder, _f=field):
+            delattr(_h, _f)
+            return Triple(code=1, tag=2, ptr="p")
+
+        out = Triple()
+        refuses(lambda h=holder, o=out, f=deleting_inner: guarded_query(
+            h, o, f, "ks", "ca", "k16", "p16"))
+        assert holder.locked is False, field
+        if field != "ops":
+            assert holder.ops == ["acquire", "release"], field
+        assert (out.code, out.tag, out.ptr) == (0, 0, None), field
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
