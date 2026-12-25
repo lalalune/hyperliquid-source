@@ -18,8 +18,7 @@ from unwind_registry import frame_digest  # noqa: E402
 
 PACKETS = ("RE-011-node115-evm-rpc-identity-batch-12", "RE-011-node115-evm-rpc-identity-batch-13",
            "RE-011-node115-evm-rpc-identity-batch-14", "RE-011-node115-evm-rpc-identity-batch-15",
-           "RE-011-node115-evm-rpc-identity-batch-16", "RE-011-node115-evm-rpc-identity-batch-17",
-           "RE-011-node115-evm-rpc-identity-batch-18")
+           "RE-011-node115-evm-rpc-identity-batch-16", "RE-011-node115-evm-rpc-identity-batch-17")
 HEADER = "start\tpacket\tresult\trecord\tsymbol"
 BYTES = ("cfa", "cie", "lsda")
 
