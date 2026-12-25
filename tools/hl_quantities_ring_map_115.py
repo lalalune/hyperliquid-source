@@ -419,6 +419,29 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three not in (0xF0, 0xF1) or rep:
+                raise EvidenceError("unsupported three-byte opcode 0f 38 %#x at %#x" % (three, va))
+            reg, rm = modrm()
+            if repne:
+                # CRC32 (F2 0F 38 F0/F1): F0 source is a byte, F1 source is
+                # 16-bit with 66h, else operand width; the destination is
+                # r32, or r64 with REX.W (66h+REX.W and 66h+F0 have no
+                # listed encoding and stay refused).
+                if opsize and (wide or three == 0xF0):
+                    raise EvidenceError("unsupported crc32 prefix form at %#x" % va)
+                source = 1 if three == 0xF0 else 2 if opsize else 8 if wide else 4
+                if source == 1 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                    rm = ("h", rm[1] - 4)  # AH/CH/DH/BH without REX
+                return finish("crc32", ("r", reg), rm, 8 if wide else 4, cc=source)
+            # MOVBE (0F 38 F0 load / F1 store): memory operand only.
+            if rm[0] != "m":
+                raise EvidenceError("movbe register operand at %#x" % va)
+            if three == 0xF0:
+                return finish("movbe", ("r", reg), rm, width)
+            return finish("movbe", rm, ("r", reg), width)
         if two == 0xC6 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1101,6 +1124,20 @@ class Machine:
             pass
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
+        elif op == "movbe":
+            self.put(row.a, width, int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
+        elif op == "crc32":
+            # Castagnoli polynomial, reflected; the running value is the
+            # low 32 bits of the destination and the source is consumed
+            # low byte first. Flags are undefined for CRC32 and are left
+            # untouched here.
+            result = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for shift in range(0, 8 * row.cc, 8):
+                result ^= source >> shift & 0xFF
+                for _ in range(8):
+                    result = result >> 1 ^ (0x82F63B78 if result & 1 else 0)
+            self.put(row.a, width, result)
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
