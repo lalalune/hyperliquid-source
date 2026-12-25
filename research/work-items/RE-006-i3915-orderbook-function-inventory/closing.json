@@ -1,0 +1,65 @@
+{
+ "counted": 1809,
+ "bodies": {
+  "differs outside relocations": {
+   "count": 4,
+   "bytes": 4511
+  },
+  "equal outside relocations": {
+   "count": 936,
+   "bytes": 1090235
+  },
+  "no equal body, set B": {
+   "count": 22,
+   "bytes": 203340
+  },
+  "no equal body, set C": {
+   "count": 2,
+   "bytes": 1795
+  },
+  "no equal body, set M": {
+   "count": 99,
+   "bytes": 181831
+  },
+  "no equal body, set P": {
+   "count": 17,
+   "bytes": 80939
+  },
+  "raw equal": {
+   "count": 729,
+   "bytes": 1002506
+  }
+ },
+ "calls": {
+  "counted, equal body": {
+   "count": 902,
+   "bytes": 1089531
+  },
+  "counted, no equal body": {
+   "count": 86,
+   "bytes": 324568
+  },
+  "other owner, equal body": {
+   "count": 3285,
+   "bytes": 1583303
+  },
+  "other owner, no equal body": {
+   "count": 24,
+   "bytes": 55798
+  }
+ },
+ "data": {
+  ".data not covered": 6,
+  ".data.rel.ro covered": 732,
+  ".data.rel.ro not covered": 49,
+  ".got not covered": 191,
+  ".rodata covered": 1790,
+  ".rodata not covered": 72
+ },
+ "unwind": {
+  "call frame record covered": 1268,
+  "call frame record not covered": 541,
+  "exception table covered": 510,
+  "exception table not covered": 305
+ }
+}

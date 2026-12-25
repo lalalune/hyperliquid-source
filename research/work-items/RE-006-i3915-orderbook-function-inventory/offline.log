@@ -1,0 +1,150 @@
+$ python3 research/work-items/RE-006-i3915-orderbook-function-inventory/inventory.py --write
+{
+ "functions": 135313,
+ "without_equal_window": 1477,
+ "by_set": {
+  "A": {
+   "functions": 1669,
+   "bytes": 2097252
+  },
+  "B": {
+   "functions": 22,
+   "bytes": 203340
+  },
+  "C": {
+   "functions": 2,
+   "bytes": 1795
+  },
+  "M": {
+   "functions": 99,
+   "bytes": 181831
+  },
+  "P": {
+   "functions": 17,
+   "bytes": 80939
+  },
+  "not counted no-relation": {
+   "functions": 1136,
+   "bytes": 3383244
+  },
+  "not counted ownership": {
+   "functions": 78,
+   "bytes": 678317
+  },
+  "not counted read": {
+   "functions": 95,
+   "bytes": 319651
+  },
+  "not counted registered": {
+   "functions": 28,
+   "bytes": 63874
+  }
+ },
+ "no_relation_hold_out": {
+  "other": 127991,
+  "orderbook": 486
+ },
+ "total_function_windows": {
+  "functions": 1809,
+  "bytes": 2565157,
+  "registered": 1669
+ }
+}
+read rows registered since: ['0x5439240', '0x5439d70']
+exit 0
+$ python3 research/work-items/RE-006-i3915-orderbook-function-inventory/verify.py
+{
+ "counted": {
+  "functions": 1809,
+  "bytes": 2565157
+ },
+ "sets": {
+  "A": 1669,
+  "M": 99,
+  "C": 2,
+  "P": 17,
+  "B": 22
+ },
+ "others": 1337,
+ "read groups": 195,
+ "failures": [],
+ "controls rejected": {
+  "shifted extent": true,
+  "unrelated function as B": true,
+  "caller of a C row removed": true,
+  "wrong basis": true,
+  "counted function called unrelated": true
+ }
+}
+exit 0
+$ python3 research/work-items/RE-006-i3915-orderbook-function-inventory/closing.py --write
+{
+ "counted": 1809,
+ "bodies": {
+  "differs outside relocations": {
+   "count": 4,
+   "bytes": 4511
+  },
+  "equal outside relocations": {
+   "count": 936,
+   "bytes": 1090235
+  },
+  "no equal body, set B": {
+   "count": 22,
+   "bytes": 203340
+  },
+  "no equal body, set C": {
+   "count": 2,
+   "bytes": 1795
+  },
+  "no equal body, set M": {
+   "count": 99,
+   "bytes": 181831
+  },
+  "no equal body, set P": {
+   "count": 17,
+   "bytes": 80939
+  },
+  "raw equal": {
+   "count": 729,
+   "bytes": 1002506
+  }
+ },
+ "calls": {
+  "counted, equal body": {
+   "count": 902,
+   "bytes": 1089531
+  },
+  "counted, no equal body": {
+   "count": 86,
+   "bytes": 324568
+  },
+  "other owner, equal body": {
+   "count": 3285,
+   "bytes": 1583303
+  },
+  "other owner, no equal body": {
+   "count": 24,
+   "bytes": 55798
+  }
+ },
+ "data": {
+  ".data not covered": 6,
+  ".data.rel.ro covered": 732,
+  ".data.rel.ro not covered": 49,
+  ".got not covered": 191,
+  ".rodata covered": 1790,
+  ".rodata not covered": 72
+ },
+ "unwind": {
+  "call frame record covered": 1268,
+  "call frame record not covered": 541,
+  "exception table covered": 510,
+  "exception table not covered": 305
+ }
+}
+0x5187640 1144 differs outside relocations node115-re006-placed-insert-5187640
+0x5187ac0 1144 differs outside relocations node115-re006-placed-insert-5187ac0
+0x51f8a10 334 differs outside relocations node115-re006-l1hc-51f8a10
+0x58eeb20 1889 differs outside relocations node115-fp-orderbook-p03-trailing-row-58eeb20
+exit 0
