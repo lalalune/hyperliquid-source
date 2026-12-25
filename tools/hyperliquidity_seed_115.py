@@ -86,13 +86,10 @@ def _mandatory_prefix(insn, data):
     #UD on these SSE forms and 67 truncates the effective address
     to 32 bits, which the shared operand() does not model.
     """
-    mand, bad = None, False
+    mand, bad = insn.rep or (0x66 if insn.wide16 else 0), False
     p = insn.off
     while data[p] in cpu.PREFIXES:
-        if data[p] in (0xF2, 0xF3) or data[p] == 0x66 and not mand:
-            mand = data[p]
-        elif data[p] in (0xF0, 0x67):
-            bad = True
+        bad = bad or data[p] in (0xF0, 0x67)
         p += 1
     return mand, bad
 
