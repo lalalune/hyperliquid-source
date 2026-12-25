@@ -1,7 +1,13 @@
 #![cfg(unix)]
 //! INFERRED #115 RE-012-peer-ingress. Canonical named native snapshots,
 //! synthetic signers and loopback traffic. Never open an engine or public port.
+#[path = "qc_cluster/named.rs"]
+mod named;
 mod node_processes;
+#[path = "verify_gossip/replay.rs"]
+mod replay;
+#[path = "verify_gossip/clock.rs"]
+mod clock;
 
 use global_constants::ChainName;
 use hl_node::{
@@ -11,11 +17,7 @@ use hl_node::{
 use net_utils::gossip::BroadcastGroup;
 use node_processes::{Dir, frame, greeting, qc_cluster::TestCluster, read_frame};
 use node115_abci::state::{
-    named_checkpoint_typed::{
-        NamedCheckpoint, decode_named_checkpoint,
-        stake::{NodeIp, Stake, ValidatorProfile, ValidatorStakes},
-    },
-    state_maps::Wei,
+    named_checkpoint_typed::{NamedCheckpoint, decode_named_checkpoint},
     state_records::User,
 };
 use node115_client_block_success::Client;
@@ -27,6 +29,7 @@ use std::{
     io::Write,
     net::{Ipv4Addr, TcpListener, TcpStream},
     process::{Command, Output, Stdio},
+    sync::atomic::{AtomicU8, Ordering},
     time::{Duration, Instant},
 };
 
@@ -43,79 +46,19 @@ fn setup(label: &str) -> (Dir, NamedCheckpoint, TestCluster, Ipv4Addr) {
     // Give the emulated Linux process a HOME outside the input directory.
     // Rosetta creates its own cache under HOME before Rust main runs.
     fs::create_dir(dir.0.join("trusted")).unwrap();
+    // The peers use the fixed ports 4001 and 4002, so tests that run at the
+    // same time each need an address of their own.
     #[cfg(target_os = "linux")]
-    let ip = node_processes::ip(17);
+    let ip = {
+        static NEXT: AtomicU8 = AtomicU8::new(17);
+        node_processes::ip(NEXT.fetch_add(1, Ordering::Relaxed))
+    };
     #[cfg(not(target_os = "linux"))]
     let ip = Ipv4Addr::LOCALHOST;
     let cfg = json!({"chain":"Mainnet","try_new_peers":false,"split_client_blocks":false,"root_node_ips":[{"Ip":ip}]});
     fs::write(dir.0.join("override_gossip_config.json"), cfg.to_string()).unwrap();
     fs::write(dir.0.join("trusted/node_metadata.json"), DOC).unwrap();
-    let mut state = decode_named_checkpoint(POPULATED).unwrap();
-    let mut cluster = TestCluster::with_stakes(
-        &[(11, 200), (22, 200), (33, 200), (44, 200), (55, 200)],
-        [109, 50],
-        0.6,
-    );
-    cluster.extra_members = cluster.validators.iter().map(|v| v.address).collect();
-    state.locus.chn = ChainName::Mainnet;
-    let ctx = &mut state.locus.ctx;
-    ctx.hardfork.version = 109;
-    ctx.hardfork.round = 50;
-    ctx.hardfork_height = 11;
-    ctx.height = 11;
-    ctx.round = 50;
-    let mut owners = Vec::new();
-    node_runtime::home_node::validator_node_ips(node_runtime::Chain::Mainnet, |key| {
-        owners.push(User(*key));
-        None
-    });
-    owners.push(User([
-        0x66, 0xbe, 0x52, 0xec, 0x79, 0xf8, 0x29, 0xcc, 0x88, 0xe5, 0x77, 0x8a, 0x25, 0x5e, 0x2c,
-        0xb9, 0x49, 0x27, 0x98, 0xfd,
-    ]));
-    let s = &mut state.c_staking;
-    s.validator_to_profile = owners
-        .iter()
-        .zip(&cluster.validators)
-        .map(|(&owner, v)| {
-            (
-                owner,
-                ValidatorProfile {
-                    node_ip: NodeIp(Ipv4Addr::new(192, 0, 2, 1)),
-                    name: "fixture".into(),
-                    description: String::new(),
-                    delegations_disabled: false,
-                    commission_bps: 0,
-                    signer: User(v.address),
-                },
-            )
-        })
-        .collect();
-    let row = ValidatorStakes {
-        max_n_validators: None,
-        validator_to_stake: owners
-            .iter()
-            .enumerate()
-            .map(|(n, &owner)| {
-                (
-                    owner,
-                    Stake {
-                        e: Wei(7),
-                        t: Wei(10 + n as u64),
-                    },
-                )
-            })
-            .collect(),
-        hv: owners.iter().copied().collect(),
-    };
-    s.stakes.epoch_values.initial_round = 50;
-    s.stakes.epoch_values.round_to_val = BTreeMap::from([(50, row.clone())]);
-    s.stakes.current = row;
-    s.stakes.current_round = 50;
-    s.jailed_signers.epoch_values.initial_round = 50;
-    s.jailed_signers.epoch_values.round_to_val = BTreeMap::from([(50, BTreeSet::new())]);
-    s.jailed_signers.current = BTreeSet::new();
-    s.jailed_signers.current_round = 50;
+    let (state, cluster) = named::checkpoint(POPULATED);
     (dir, state, cluster, ip)
 }
 fn cmd(dir: &Dir) -> Command {
@@ -378,7 +321,9 @@ fn canonical_checkpoint_admission_is_read_only_and_fail_closed() {
             assert!(error.contains("max_order_distance_from_anchor"), "{error}");
         } else {
             assert!(
-                line.contains("canonical_named=true height=14 round=15 fork_version=12 fork_round=13"),
+                line.contains(
+                    "canonical_named=true height=14 round=15 fork_version=12 fork_round=13"
+                ),
                 "{line}"
             );
             assert!(error.contains("requires paired lt_hashes.json"), "{error}");
@@ -795,6 +740,196 @@ fn post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins
     assert!(!dir.0.join("data").exists());
 }
 
+// INFERRED #115. A single gap page has two commit proofs followed by
+// the retained live block. A correctly signed sibling is still a fork.
+#[test]
+fn native_batches_chain_across_proofs_in_one_gap_page_and_the_retained_live_row() {
+    use node115_abci::state::state_scalars::Scalar;
+    let (dir, mut state, cluster, ip) = setup("named-batches");
+    let path = dir.0.join("trusted/state.rmp");
+    state.locus.ctx.height = 13;
+    state.locus.ctx.round = 52;
+    fs::write(dir.0.join("trusted/lt_hashes.json"), sidecar().to_string()).unwrap();
+    let all = &[0, 1, 2, 3, 4];
+    let (_, qc) = cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![], vec![]], all);
+    let (first, parent) = cluster.build_qc_chain(qc.clone(), vec![vec![], vec![]], all);
+    let (_, sibling) = cluster.build_qc_chain(qc, vec![vec![], vec![vec![42]]], all);
+    let (second, next) = cluster.build_qc_chain(parent, vec![vec![]], all);
+    let (other, _) = cluster.build_qc_chain(sibling, vec![vec![]], all);
+    let (live, _) = cluster.build_qc_chain(next, vec![vec![]], all);
+    let peer = TcpListener::bind((ip, 4001)).unwrap();
+    let rpc = TcpListener::bind((ip, 4002)).unwrap();
+    for (case, limit, freeze, emitted, error) in [
+        ("default", None, None, 1, ""),
+        ("bounded", Some("2"), None, 2, ""),
+        ("full", Some("3"), None, 3, ""),
+        ("sibling", Some("3"), None, 1, "checkpoint digest"),
+        ("invalid", Some("3"), None, 1, "NV admission"),
+        ("cross", Some("3"), Some(14), 0, "exceeds scheduled freeze"),
+        (
+            "freeze",
+            Some("3"),
+            Some(16),
+            2,
+            "frozen before batch limit",
+        ),
+    ] {
+        state.scalars[1] = Some(freeze.map_or(Scalar::None, Scalar::U64));
+        let bytes = state.encode().unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let pin = inspect_root(&dir, ChainName::Mainnet);
+        let mut launch = cmd(&dir);
+        launch.args(["--checkpoint-root", &pin]);
+        if let Some(n) = limit {
+            launch.args(["--verify-batches", n]);
+        }
+        let (child, socket) = send(&peer, &rpc, &mut launch, &live[0]);
+        let mut gap = accept(&rpc);
+        assert_eq!(read_frame(&mut gap), frame(&[0, 53, 55]));
+        let mut last = second[0].clone();
+        match case {
+            "sibling" => last = other[0].clone(),
+            "invalid" => last.block.signature.limbs[0] ^= 1,
+            _ => {}
+        }
+        let page = encode_client_blocks_reply(&[&first[0], &first[1], &last]).unwrap();
+        gap.write_all(&frame(&page)).unwrap();
+        drop((gap, socket));
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        let rows: Vec<Value> = String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        println!(
+            "native {case} emitted={} exit={} expected={error}",
+            rows.len(),
+            out.status
+        );
+        assert_eq!(
+            out.status.code(),
+            Some(if error.is_empty() { 0 } else { 4 }),
+            "{case} {err}"
+        );
+        assert!(err.contains(error), "{case} {err}");
+        assert_eq!(rows.len(), emitted, "{case} {err}");
+        for (i, row) in rows.iter().enumerate() {
+            assert_eq!(row["kind"], "verified_batch");
+            assert_eq!(row["checkpoint_height"], 13);
+            assert_eq!(row["checkpoint_round"], 52);
+            assert_eq!(row["matched_checkpoint_root"], pin);
+            assert_eq!(row["verified_height"], 15 + i);
+            assert_eq!(row["last_round"], 54 + i);
+            assert_eq!(row["blocks"], if i == 0 { 2 } else { 1 });
+            assert_eq!(row["parent_from_qc"], i == 0);
+            assert_eq!(row["batch_verified"], true);
+            assert_eq!(row["executed"], false);
+            assert_eq!(row["network_root_verified"], false);
+            assert_eq!(row["frozen"], case == "freeze" && i == 1);
+            if i != 0 {
+                assert_eq!(row["first_parent_digest"], rows[i - 1]["last_block_digest"]);
+            }
+        }
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        assert!(!dir.0.join("data").exists());
+    }
+}
+
+// A timeout skips rounds without skipping heights. The first proof's
+// delivery must not move execution past its original readiness threshold.
+#[test]
+fn native_batches_do_not_advance_execution_history_on_timeout() {
+    use node115_client_block_success::{Parent, TimeoutCertificate};
+    let (dir, mut state, cluster, ip) = setup("named-wait");
+    state.locus.ctx.height = 13;
+    state.locus.ctx.round = 52;
+    let path = dir.0.join("trusted/state.rmp");
+    let bytes = state.encode().unwrap();
+    fs::write(&path, &bytes).unwrap();
+    let all = &[0, 1, 2, 3, 4];
+    let (_, qc) = cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![], vec![]], all);
+    let digest = format_hex_32(&qc.hash);
+    let certificate = TimeoutCertificate {
+        field: 2050,
+        quorum_certificate: qc,
+        votes: all
+            .iter()
+            .map(|&i| cluster.validators[i].sign_timeout(cluster.pair, 2050, 52))
+            .collect(),
+    };
+    let mut first = cluster.build_block(
+        Parent::Timeout {
+            certificate,
+            quorum_certificate: None,
+        },
+        2051,
+        50,
+        vec![],
+    );
+    let parent = cluster.attach_commit_proof(&mut first, 2051, 52, 50, all);
+    let peer = TcpListener::bind((ip, 4001)).unwrap();
+    let rpc = TcpListener::bind((ip, 4002)).unwrap();
+    for (stake, committed, expected, error) in [
+        (2049, 2049, 3, ""),
+        (2049, 2050, 1, "stake history is not ready"),
+        (2050, 2049, 2, "needs newer checkpoint history"),
+    ] {
+        let mut next =
+            cluster.build_block(Parent::QuorumCertificate(parent.clone()), 2052, 50, vec![]);
+        cluster.attach_commit_proof(&mut next, 2052, 2051, committed, all);
+        let qc = cluster.make_qc(
+            2052,
+            2051,
+            stake,
+            client_block_digest(&next.block.header),
+            all,
+        );
+        let (third, _) = cluster.build_qc_chain(qc, vec![vec![]], all);
+        let (child, mut socket) = send(
+            &peer,
+            &rpc,
+            cmd(&dir).args(["--tip-digest", &digest, "--verify-batches", "3"]),
+            &first,
+        );
+        socket
+            .write_all(&frame(
+                &encode_replay_block(&next.block, Some(&next.attachments)).unwrap(),
+            ))
+            .unwrap();
+        if expected > 1 {
+            socket
+                .write_all(&frame(
+                    &encode_replay_block(&third[0].block, Some(&third[0].attachments)).unwrap(),
+                ))
+                .unwrap();
+        }
+        drop(socket);
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        let rows: Vec<Value> = String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .map(|s| serde_json::from_str(s).unwrap())
+            .collect();
+        println!(
+            "native wait stake={stake} committed={committed} emitted={} {}",
+            rows.len(),
+            out.status
+        );
+        assert_eq!(rows.len(), expected, "{err}");
+        assert_eq!(rows[0]["verified_height"], 14);
+        assert_eq!(rows[0]["last_round"], 2051);
+        if error.is_empty() {
+            assert!(out.status.success(), "{err}");
+            assert_eq!(rows[1]["verified_height"], 15);
+            assert_eq!(rows[2]["verified_height"], 16);
+        } else {
+            assert_eq!(out.status.code(), Some(4));
+            assert!(err.contains(error), "{err}");
+        }
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+}
+
 #[test]
 fn startup_directory_does_not_trust_a_receipt_or_silently_fall_back_to_file_mode() {
     use bincode_fork::{encode_to_vec, standard};
@@ -912,7 +1047,7 @@ fn admitted_bytes_anchor_the_first_timeout_without_rereading_the_snapshot() {
     let checked = admitted();
     fs::write(&path, ALT).unwrap();
     let open = |snapshot, root| NamedVerifier::from_admitted(chain, &trusted, snapshot, None, root);
-    let verifier = open(checked, None).unwrap();
+    let mut verifier = open(checked, None).unwrap();
     assert_eq!(verifier.tip(), (52, [109, 50]));
     assert_eq!(verifier.matched_root(), Some(last));
     assert!(verifier.signed_snapshot() && verifier.uses_parent_certificate());
@@ -935,8 +1070,8 @@ fn admitted_bytes_anchor_the_first_timeout_without_rereading_the_snapshot() {
     );
     let mut swapped = sidecar();
     swapped["accounts_hash"]["n_elements"] = json!(777);
-    let paired = hl_node::checkpoint_root::evm_db_lt_hashes::read_lt_hashes_sidecar(&trusted)
-        .unwrap();
+    let paired =
+        hl_node::checkpoint_root::evm_db_lt_hashes::read_lt_hashes_sidecar(&trusted).unwrap();
     fs::write(cache, swapped.to_string()).unwrap();
     assert_eq!(verifier.matched_evm_hashes(), Some(&paired));
     assert!(

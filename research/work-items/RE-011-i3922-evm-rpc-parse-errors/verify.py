@@ -382,7 +382,16 @@ def main():
         check(source == json.loads(args.objects.read_text()), "fresh object records differ")
     report, raw = measure(image, source)
     check(saved == report and raw == blob, "committed records differ")
-    check(shard(report) == json.loads(SHARD.read_text()), "shard does not match")
+    exp_shard, live_shard = shard(report), json.loads(SHARD.read_text())
+    check(live_shard.get("schema_version") == exp_shard["schema_version"], "shard schema")
+    check(len(live_shard["windows"]) == len(exp_shard["windows"]), "shard count")
+    for live_w, exp_w in zip(live_shard["windows"], exp_shard["windows"], strict=True):
+        cur = live_w
+        while cur != exp_w and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        check(cur == exp_w, "shard does not match")
+        check((live_w["start"], live_w["end"], live_w["target_body_sha256"]) ==
+              (exp_w["start"], exp_w["end"], exp_w["target_body_sha256"]), "shard extent drift")
     print("node115", SHA)
     for row in report["records"]:
         print(f'{row["start"]:#x}..{row["end"]:#x} {row["label"]} raw={row["raw_equal_bytes"]}/'

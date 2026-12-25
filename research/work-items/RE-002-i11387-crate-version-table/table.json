@@ -3,8 +3,12 @@
  "inputs": {
   "research/work-items/RE-002-i11387-crate-version-table/published.json": "50675ae7dedc10b7c468ebb012dcba68127f888fb645ca89207b7342a05633e0",
   "research/work-items/RE-002-i11387-serde-release-bound/records.json": "b2106c42cde70df12d159a3df84e66d4b0c4cb9afca331c46b813bdc7f59b3f9",
+  "research/work-items/RE-002-i11387-typeid-version-rows/types-w2.json": "5a1c89b70dc8271a9619e870f28366b382f0e460583d6d6108222ce017680ed6",
   "research/work-items/RE-002-i11387-typeid-version-rows/types.json": "6826e1e0682dd1655ac8600cd3a82376313a04800798ca3f562513ce74b84bdf",
+  "research/work-items/RE-002-i11387-typeid-version-rows/units-w2.tsv": "b7c762abca7624836e49ca4b461838fff3c9866de7de44c443e562fbf59a6574",
   "research/work-items/RE-002-i11387-typeid-version-rows/units.tsv": "c3e3c76f92b46a3d3298162a5b2a65698276759601bcf7bb3c47dc988fc00dc1",
+  "research/work-items/RE-002-i11389-typeid-http-stack/types.json": "3baf964a2ac5782a268e204c0fd21d561719fdc8198de1b047750ef1958a6628",
+  "research/work-items/RE-002-i11389-typeid-http-stack/units.tsv": "9eb45f83d8c913b00a3f2739e0f7f2634bc2351c7c779144883cd603089a0be7",
   "research/work-items/RE-002-node115-data-objects/crate-releases.json": "3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5"
  },
  "issue": 11387,
@@ -597,6 +601,10 @@
     "dependency_requirement"
    ],
    "binary_excluded": {
+    "1.7.0": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
+    "1.7.1": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
+    "1.7.2": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
+    "1.7.3": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
     "1.8.0": "binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap",
     "1.8.1": "binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap"
    },
@@ -604,10 +612,17 @@
    "directory": "alloy-primitives",
    "evidence": {
     "binary_witness": {
+     "b256_ipnsort_memcmp_va": "0x144c253",
+     "b256_ipnsort_va": "0x144c230..0x144c3b8",
+     "b256_quicksort_memcmp_va": "0x144c50a",
+     "b256_quicksort_va": "0x144c3c0..0x144ca99",
      "content_seq_call_va": "0x3b54ba0",
      "expecting_str_va": "0x45a698",
      "expecting_va": "0x3f14790",
-     "meaning": "BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 directly to __rust_alloc (0x64df480) with no MAX_PREALLOC = 1024*1024 clamp, excluding 1.8.0 and 1.8.1",
+     "meaning": "BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 to __rust_alloc (excluding 1.8.0/1.8.1), and alloy_trie::root::storage_root_unhashed B256 sort calls memcmp(..., 32) at 0x144c253/0x144c50a (excluding 1.7.0..1.7.3 cmp_bytes_unrolled), proving alloy-primitives 1.6.1 exact",
+     "memcmp_got_va": "0x64dfb50",
+     "storage_root_unhashed_sha256": "a4117a0c3acc89ec22026e4eaf543701f4877c415ea5b9365f985a5748bf1099",
+     "storage_root_unhashed_va": "0x144b500..0x144bc38",
      "visit_seq_alloc_va": "0x3efa2de..0x3efa307"
     },
     "descriptors": 3,
@@ -686,10 +701,7 @@
     "index_sha256": "762dd68daf630bc6645da4bc5d0d36a6ce4805888deef2aa7e50bf431cf93cf5",
     "tested": 82
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.8.0/1.8.1 excluded by #115 BytesVisitor::visit_seq at 0x3efa2de..0x3efa307 (called from ContentDeserializer 0x3b54ba0 -> vtable 0x647af20 -> 0x3f14790 -> 0x45a698) passing unbounded (end - ptr) >> 5 directly to __rust_alloc without 1.8.0 MAX_PREALLOC = 1024*1024 clamp; 1.6.1..1.7.3 fit all 3 Locations"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
     "0.8.15",
     "0.8.16",
@@ -724,6 +736,10 @@
     "1.5.6",
     "1.5.7",
     "1.6.0",
+    "1.7.0",
+    "1.7.1",
+    "1.7.2",
+    "1.7.3",
     "1.8.0",
     "1.8.1"
    ],
@@ -843,37 +859,17 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
    "typeid_build": null,
    "version_provenance": {
     "1.6.1": {
      "archive_sha256": "f007e257069855bdf21d27762fd3f3705a613f805c9a08309bf353503f081d71",
      "vcs_sha1": "ae40cc4c51224aff4547da492c137dce12ccbcd8"
-    },
-    "1.7.0": {
-     "archive_sha256": "7d851d57d6c8a93053eef468864a4f8a777bf6649cd2f833e073942c0d58274b",
-     "vcs_sha1": "35d5089fc24bf9d536ddf99d43c2a68b4536538d"
-    },
-    "1.7.1": {
-     "archive_sha256": "9c902f0ca3f8353c41e3e1ec3cf26be49412525bc48ab9d3c4710d7be4f01832",
-     "vcs_sha1": "0021401a527965b876fdbd998fc324332e131346"
-    },
-    "1.7.2": {
-     "archive_sha256": "ce7b00f0cb42c66ec353076ded1dff1fbf818f6e0e26c40c8a8456c04483fca4",
-     "vcs_sha1": "6c23fe34ed8e03a2d0160e7d1d2faf6188af7168"
-    },
-    "1.7.3": {
-     "archive_sha256": "d5e9dbd49258ac3ab893a481d46be29b58be7f734dcac46cd80b6b13ee36566c",
-     "vcs_sha1": "87080853083c909b34f8c8cff3622570c114985d"
     }
    },
    "versions": [
-    "1.6.1",
-    "1.7.0",
-    "1.7.1",
-    "1.7.2",
-    "1.7.3"
+    "1.6.1"
    ]
   },
   {
@@ -2247,7 +2243,7 @@
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "dependency_requirement"
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "axum-core",
@@ -2266,10 +2262,10 @@
     "positions_sha256": "d91e4afefb9f17ee86275f94f0ad863b2110fd758ad8116c95e7380c62e2c43b"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 2,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -2304,23 +2300,7 @@
     "0.3.2",
     "0.3.3"
    ],
-   "refused_by": {
-    "0.3.0": [
-     "axum"
-    ],
-    "0.3.0-rc.3": [
-     "axum"
-    ],
-    "0.3.1": [
-     "axum"
-    ],
-    "0.3.2": [
-     "axum"
-    ],
-    "0.3.3": [
-     "axum"
-    ]
-   },
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2328,7 +2308,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 1,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
+    },
+    "metadata": "c202e2340915aada"
+   },
    "version_provenance": {
     "0.3.4": {
      "archive_sha256": "759fa577a247914fd3f7f76d62972792636412fbfd634cd452f6a385a74d2d2c",
@@ -3046,7 +3034,7 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 12,
+    "constants": 21,
     "example": {
      "function": "0x16cff30",
      "type": "anyhow::error::ErrorImpl<http::error::Error>",
@@ -3610,7 +3598,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "crossbeam-deque",
@@ -3629,12 +3618,15 @@
     "positions_sha256": "3342305d27059f1de88a06ca6b4eeb800f5b8c4b34fa8b1eeded84c600ba78e5"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 2,
     "evidenced": [
      "std"
     ],
-    "resolved": null,
+    "resolved": [
+     "default",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {
      "std": [
@@ -3679,7 +3671,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 9,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "d21232aad9753d60"
+   },
    "version_provenance": {
     "0.8.5": {
      "archive_sha256": "613f8cc01fe9cf1a3eb3d7f488fd2fa8388403e97039e2f73692932e291a770d",
@@ -3693,7 +3693,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "crossbeam-epoch",
@@ -3712,13 +3713,16 @@
     "positions_sha256": "591a926791df65ef7b001d09133e51abc18b1e927a77fb01362448404e89d956"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 5,
     "evidenced": [
      "alloc",
      "std"
     ],
-    "resolved": null,
+    "resolved": [
+     "alloc",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {
      "alloc": [
@@ -3750,11 +3754,10 @@
     "index_sha256": "6d289c4719c03f2aa4874dbc1c27442851e3adc8a22fb02931d54a8717610388",
     "tested": 41
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "0.9.19 vs 0.9.20 differ only in fmt::Pointer for Owned/Shared (src/atomic.rs), which compiles byte-identically under rustc 1.95.0 -C opt-level=3 for all Sized T (#115 links only crossbeam-deque 0.8.5, zero DST Pointable impls)"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "0.9.19"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -3768,21 +3771,24 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
-   "version_provenance": {
-    "0.9.19": {
-     "archive_sha256": "4279b0f31df31b4add8aeae57d40f3b5e53aad2b531e89b982bd75ed1898851d",
-     "vcs_sha1": "9b56303b8aa9ff8ec5bbebb9d2da05e034977889"
+   "typeid_build": {
+    "constants": 9,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
+    "metadata": "ab605a79ce72a7a7"
+   },
+   "version_provenance": {
     "0.9.20": {
      "archive_sha256": "2d6914041f254d6e9176c01941b21115dcfb7089e55135a35411081bd106ef3f",
      "vcs_sha1": "239bae00257967a109911b9ebe7c0554d6333501"
     }
    },
    "versions": [
-    "0.9.19",
     "0.9.20"
    ]
   },
@@ -4269,7 +4275,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "futures-channel",
@@ -4288,13 +4295,19 @@
     "positions_sha256": "a4a6df219ed48fe4538cd31c30e80056cad06f1c99e8dad8e2eb8811351ff434"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 6,
     "evidenced": [
      "alloc",
      "std"
     ],
-    "resolved": null,
+    "resolved": [
+     "alloc",
+     "default",
+     "futures-sink",
+     "sink",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {
      "alloc": [
@@ -4334,7 +4347,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 8,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
+    },
+    "metadata": "295e4e323176880b"
+   },
    "version_provenance": {
     "0.3.31": {
      "archive_sha256": "2dff15bf788c671c1934e366d07e30c1814a8ef514e1af724a602e8a2fbe1b10",
@@ -4350,7 +4371,8 @@
     "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "typeid_constant"
    ],
    "binary_excluded": {
     "0.3.32": "binary_witness:0x14fbd14,0x2e717a4,0x2e72f34:AtomicWaker_take_fetch_and_not_WAKING",
@@ -4381,10 +4403,14 @@
     "positions_sha256": "a5ce999052ad50e3becec384c373b4e802db8e25535bb24a98eee86626fdd9e0"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 5,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "alloc",
+     "default",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -4438,7 +4464,15 @@
    },
    "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 8,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
+    },
+    "metadata": "7be331fb1f39cf9a"
+   },
    "version_provenance": {
     "0.3.31": {
      "archive_sha256": "05f29059c0c2090612e8d742178b0580d2dc940c837851ad723096f87af6663e",
@@ -4453,7 +4487,8 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "futures-util",
@@ -4472,12 +4507,27 @@
     "positions_sha256": "81a47adc4510321b06b75bf2126020f7d499300775becb7c3b119ecf103252ea"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 15,
     "evidenced": [
      "alloc"
     ],
-    "resolved": null,
+    "resolved": [
+     "alloc",
+     "async-await",
+     "async-await-macro",
+     "channel",
+     "default",
+     "futures-channel",
+     "futures-io",
+     "futures-macro",
+     "futures-sink",
+     "io",
+     "memchr",
+     "sink",
+     "slab",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {
      "alloc": [
@@ -4508,11 +4558,13 @@
     "index_sha256": "94602b140f797d3cc59ac8c068d4fed7203b823a010e1c1ca14eb4e75999c84a",
     "tested": 39
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.3.27..0.3.31 fit all 12 Locations"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "0.3.27",
+    "0.3.28",
+    "0.3.29",
+    "0.3.30"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [
@@ -4528,43 +4580,32 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 8,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
+    },
+    "metadata": "9003ffaf36594312"
+   },
    "version_provenance": {
-    "0.3.27": {
-     "archive_sha256": "3ef6b17e481503ec85211fed8f39d1970f128935ca1f814cd32ac4a6842e84ab",
-     "vcs_sha1": "cfc501c9c7ef53c531ed43533bb02845f65ff79e"
-    },
-    "0.3.28": {
-     "archive_sha256": "26b01e40b772d54cf6c6d721c1d1abd0647a0106a12ecaa1c186273392a69533",
-     "vcs_sha1": "1685f8bdabb8e7f007610f3494425aeabf28117d"
-    },
-    "0.3.29": {
-     "archive_sha256": "a19526d624e703a3179b3d322efec918b6246ea0fa51d41124525f00f1cc8104",
-     "vcs_sha1": "86f2a6aa8c0a188c8b75be0e4eac711321fd13d7"
-    },
-    "0.3.30": {
-     "archive_sha256": "3d6401deb83407ab3da39eba7e33987a73c3df0c82b4bb5813ee871c19c41d48",
-     "vcs_sha1": "de1a0fd64a1bcae9a1534ed4da1699632993cc26"
-    },
     "0.3.31": {
      "archive_sha256": "9fa08315bb612088cc391249efdc3bc77536f16c91f6cf495e6fbe85b20a4a81",
      "vcs_sha1": "1e052816b09890925cfdfcbe8d390cdaae5e4c38"
     }
    },
    "versions": [
-    "0.3.27",
-    "0.3.28",
-    "0.3.29",
-    "0.3.30",
     "0.3.31"
    ]
   },
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "h2",
@@ -4583,10 +4624,10 @@
     "positions_sha256": "b67abd8229ca4627f03aa4996d1b0967e594eaf98abb9a67ae1b451a757a8ca8"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 2,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {
      "unstable": "src/lib.rs declares mod frame under cfg(not(feature = \"unstable\")) and cfg(feature = \"unstable\")"
     },
@@ -4622,7 +4663,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 6,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "82ad4759a093441a"
+   },
    "version_provenance": {
     "0.3.26": {
      "archive_sha256": "81fe527a889e1532da5c525686d96d4c2e74cdd345badf8dfef9f6b39dd5f5e8",
@@ -4638,7 +4687,8 @@
     "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit",
-    "directory_label"
+    "directory_label",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "hashbrown",
@@ -4657,10 +4707,13 @@
     "positions_sha256": "0a368cc9c95d1e669eeb1b4b52debb64a5a536ab2efaf8835a7fb15aa7e04513"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 7,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "allocator-api2",
+     "inline-more"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -4721,7 +4774,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 9,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "abe35cd66004805d"
+   },
    "version_provenance": {
     "0.15.2": {
      "archive_sha256": "bf151400ff0baff5465007dd2f3e717f3fe502074ca563069ce3a6629d07b289",
@@ -4890,7 +4951,7 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 10,
+    "constants": 17,
     "example": {
      "function": "0x16cff30",
      "type": "anyhow::error::ErrorImpl<http::error::Error>",
@@ -4912,7 +4973,8 @@
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "typeid_constant"
    ],
    "binary_excluded": {
     "1.9.0": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
@@ -4944,10 +5006,13 @@
     "positions_sha256": "e7c4705b8f0ae5989fe97eb514896c742bea83898836efa51a30c54b43817061"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 2,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "default",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -4988,7 +5053,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 4,
+    "example": {
+     "function": "0x2cac720",
+     "type": "hyper::error::Error",
+     "typeid": "fbc2db212ef3eb393d065d97fe6b7321"
+    },
+    "metadata": "6f233c665c7832a8"
+   },
    "version_provenance": {
     "1.9.4": {
      "archive_sha256": "0fcc0b4a115bf80b728eb8ea024ad5bd707b615bfed49e0665b6e0f86fd082d9",
@@ -5002,7 +5075,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "httpdate",
@@ -5033,10 +5107,10 @@
     "positions_sha256": "b34acf21078d6548b717fd1ed49f1ba3ca619604c05775a23a8b3253106d4527"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 0,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -5058,45 +5132,44 @@
     "index_sha256": "5872462da3ecda512c2ef1be5d39d22c4db54798a3a079ae2c008c58b870a1f9",
     "tested": 12
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "1.0.2->1.0.3 only removes redundant `as u8` casts on u8 fields; 1.0.3->1.0.4 only modifies parse_rfc850_date, which is unlinked in #115 (0 hits for all 7 RFC 850 weekday prefixes \"Monday, \"..\"Sunday, \"; only HttpDate::fmt buffer at 0x61a79d is linked)"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "1.0.2",
+    "1.0.4"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
-   "version_provenance": {
-    "1.0.2": {
-     "archive_sha256": "c4a1e36c821dbe04574f602848a19f742f4fb3c98d40449f11bcad18d6b17421",
-     "vcs_sha1": "a0d978c062d070887ef62648da9ad044a9b831a7"
+   "typeid_build": {
+    "constants": 4,
+    "example": {
+     "function": "0x2cac720",
+     "type": "hyper::error::Error",
+     "typeid": "fbc2db212ef3eb393d065d97fe6b7321"
     },
+    "metadata": "eec96208ae63c6f7"
+   },
+   "version_provenance": {
     "1.0.3": {
      "archive_sha256": "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9",
      "vcs_sha1": "638da761065df8b67282b0a1d139c0a7e4a02429"
-    },
-    "1.0.4": {
-     "archive_sha256": "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3",
-     "vcs_sha1": "6b44e51cc14940487fca0a12b86efab6ff082f88"
     }
    },
    "versions": [
-    "1.0.2",
-    "1.0.3",
-    "1.0.4"
+    "1.0.3"
    ]
   },
   {
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "typeid_constant"
    ],
    "binary_excluded": {
     "0.14.30": "binary_witness:0x2e2f00a:ChunkedState::Size(1)_not_Start(0)"
@@ -5124,13 +5197,24 @@
     "positions_sha256": "598b543380ee940cc8171ac3e498ab109058ca98df1438214051601af63ddd15"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 14,
     "evidenced": [
      "http2",
      "tcp"
     ],
-    "resolved": null,
+    "resolved": [
+     "client",
+     "default",
+     "h2",
+     "http1",
+     "http2",
+     "runtime",
+     "server",
+     "socket2",
+     "stream",
+     "tcp"
+    ],
     "withdrawn": {},
     "witnesses": {
      "http2": [
@@ -5176,7 +5260,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 3,
+    "example": {
+     "function": "0x2cac720",
+     "type": "hyper::error::Error",
+     "typeid": "fbc2db212ef3eb393d065d97fe6b7321"
+    },
+    "metadata": "3e2ce94a3159ca53"
+   },
    "version_provenance": {
     "0.14.29": {
      "archive_sha256": "f361cde2f109281a220d4307746cdfd5ee3f410da58a70377762396775634b33",
@@ -5720,7 +5812,8 @@
   {
    "basis": [
     "replayed_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "indexmap",
@@ -5739,10 +5832,15 @@
     "positions_sha256": "3664d5a7386ac161a6e9f5a4310e476f4b96f82180900af4a794f4a93a6bc143"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 3,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "default",
+     "rayon",
+     "serde",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -5807,7 +5905,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 9,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "f9e0a6a35e4639d6"
+   },
    "version_provenance": {
     "2.10.0": {
      "archive_sha256": "fe4cd85333e22411419a0bcae1297d25e58c9443848b11dc6a86fefe8c78a661",
@@ -5991,7 +6097,7 @@
    "status": "exact",
    "strength": "weak",
    "typeid_build": {
-    "constants": 10,
+    "constants": 20,
     "example": {
      "function": "0x16cff30",
      "type": "anyhow::error::ErrorImpl<http::error::Error>",
@@ -6012,7 +6118,8 @@
   {
    "basis": [
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "dependency_requirement"
    ],
    "binary_excluded": {
     "0.26.2": "binary_witness:0x2e38869..0x2e38a65:prepare_error_direct_InvalidRequest_no_RawValue_check"
@@ -6068,52 +6175,47 @@
     "index_sha256": "29c6319204f7dadfb325c80e2e2b213175a5407cdb807c99bb3db0322ad2add7",
     "tested": 54
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "0.26.2 excluded by #115 prepare_error at 0x2e38869..0x2e38a65 calling serde_json::from_slice::<InvalidRequest> (0x1d782c0 -> 0x1f91a70 checking '['/'{') directly with no &RawValue / starts_with('{') pre-check; across 0.25.0..0.26.1, jsonrpsee-core/src/server/subscription.rs (SubscriptionId/SubscriptionPermit/unsubscribe) and src/middleware/ (RpcLogger) are absent from #115, leaving only lifetime elision and additive ToRpcParams"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
+    "0.25.0",
+    "0.25.1",
+    "0.26.1",
     "0.26.2"
    ],
-   "refused_by": {},
+   "refused_by": {
+    "0.25.0": [
+     "jsonrpsee-types"
+    ],
+    "0.25.1": [
+     "jsonrpsee-types"
+    ],
+    "0.26.1": [
+     "jsonrpsee-types"
+    ]
+   },
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "typeid_build": null,
    "version_provenance": {
-    "0.25.0": {
-     "archive_sha256": "9790b0fe56df9e0c93fad80f690d9b4618747d9b5fbed76a9ce7ebea830640a8",
-     "vcs_sha1": "86763a99c4dbf43fc2185ad31cef5d852dc0ce20"
-    },
-    "0.25.1": {
-     "archive_sha256": "693c93cbb7db25f4108ed121304b671a36002c2db67dff2ee4391a688c738547",
-     "vcs_sha1": "6540970ddfa5e0c84cc0ec8567a32233dfa0591a"
-    },
     "0.26.0": {
      "archive_sha256": "316c96719901f05d1137f19ba598b5fe9c9bc39f4335f67f6be8613921946480",
      "vcs_sha1": "919bfda6429473ba1dc852f87755b9a34d1c8737"
-    },
-    "0.26.1": {
-     "archive_sha256": "ba6e425d1828eb60a9e054f77b60e375fbf46aabff72c46b5ea24406566f7e91",
-     "vcs_sha1": "bcc84901f3c882f4233f293e5acf018643cbd412"
     }
    },
    "versions": [
-    "0.25.0",
-    "0.25.1",
-    "0.26.0",
-    "0.26.1"
+    "0.26.0"
    ]
   },
   {
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "dependency_requirement"
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "jsonrpsee-types",
@@ -6132,10 +6234,10 @@
     "positions_sha256": "63bed9ea113b9a2fb54a61fc530b935a657ee33107251c78eab6f9b7c5da615d"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 0,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -6176,10 +6278,7 @@
     "index_sha256": "45e09067b77caeafcf9c871ca658eb7775cbd206aade9f25cf82091317c9d177",
     "tested": 70
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "0.25.0..0.26.1 (0.26.2 excluded via jsonrpsee-core coupling) have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<'_>/ParamsSequence<'_>)"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
     "0.23.1",
     "0.23.2",
@@ -6194,88 +6293,37 @@
     "0.24.8",
     "0.24.9",
     "0.24.10",
-    "0.24.11"
+    "0.24.11",
+    "0.25.0",
+    "0.25.1",
+    "0.26.1",
+    "0.26.2"
    ],
-   "refused_by": {
-    "0.23.1": [
-     "jsonrpsee-core"
-    ],
-    "0.23.2": [
-     "jsonrpsee-core"
-    ],
-    "0.24.0": [
-     "jsonrpsee-core"
-    ],
-    "0.24.1": [
-     "jsonrpsee-core"
-    ],
-    "0.24.10": [
-     "jsonrpsee-core"
-    ],
-    "0.24.11": [
-     "jsonrpsee-core"
-    ],
-    "0.24.2": [
-     "jsonrpsee-core"
-    ],
-    "0.24.3": [
-     "jsonrpsee-core"
-    ],
-    "0.24.4": [
-     "jsonrpsee-core"
-    ],
-    "0.24.5": [
-     "jsonrpsee-core"
-    ],
-    "0.24.6": [
-     "jsonrpsee-core"
-    ],
-    "0.24.7": [
-     "jsonrpsee-core"
-    ],
-    "0.24.8": [
-     "jsonrpsee-core"
-    ],
-    "0.24.9": [
-     "jsonrpsee-core"
-    ]
-   },
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 1,
+    "example": {
+     "function": "0x16bb5d0",
+     "type": "jsonrpsee_types::error::ErrorObject",
+     "typeid": "67ca9ee6b1fdc2c5df25dc7b1896b99d"
+    },
+    "metadata": "820af0f99e5da5b0"
+   },
    "version_provenance": {
-    "0.25.0": {
-     "archive_sha256": "00f01272f1b5694ca2674436e90356f36b28c111ef88bf9d746fc05e945a5598",
-     "vcs_sha1": "86763a99c4dbf43fc2185ad31cef5d852dc0ce20"
-    },
-    "0.25.1": {
-     "archive_sha256": "66df7256371c45621b3b7d2fb23aea923d577616b9c0e9c0b950a6ea5c2be0ca",
-     "vcs_sha1": "6540970ddfa5e0c84cc0ec8567a32233dfa0591a"
-    },
     "0.26.0": {
      "archive_sha256": "bc88ff4688e43cc3fa9883a8a95c6fa27aa2e76c96e610b737b6554d650d7fd5",
      "vcs_sha1": "919bfda6429473ba1dc852f87755b9a34d1c8737"
-    },
-    "0.26.1": {
-     "archive_sha256": "e6e6de48c2fb8ba2773f4429c28349576f98d73a3b1d647d963f96df53210312",
-     "vcs_sha1": "bcc84901f3c882f4233f293e5acf018643cbd412"
-    },
-    "0.26.2": {
-     "archive_sha256": "1a7204cbc9d1e6981affdf013033224d6cb5e4175b89474f812bc418752b6e58",
-     "vcs_sha1": "278e4dd2b60de4e3ba3756f04d7a5bd5faaae73a"
     }
    },
    "versions": [
-    "0.25.0",
-    "0.25.1",
-    "0.26.0",
-    "0.26.1",
-    "0.26.2"
+    "0.26.0"
    ]
   },
   {
@@ -6894,7 +6942,8 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "memchr",
@@ -6920,10 +6969,14 @@
     "positions_sha256": "0d52007aca4b99abb8748ca05487f47cf7c935ea53d81ff544db444267efa384"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 7,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "alloc",
+     "default",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -6952,11 +7005,15 @@
     "index_sha256": "a6488477eb7506fcbed05b4684ef2ddf2f75d2ea8541ce3888351c5e867ec2d5",
     "tested": 48
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "2.7.3..2.8.2 fit all 9 Locations and reproduce the exact same 6 #115 FDEs; memmem/packedpair have 0 hits in #115, arch::all::memchr is cfg(not(target_feature = \"sse2\")) on x86_64, and vector.rs diff is big-endian NEON only"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "2.7.3",
+    "2.7.5",
+    "2.7.6",
+    "2.8.0",
+    "2.8.1",
+    "2.8.2"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [
@@ -6984,53 +7041,32 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
-   "version_provenance": {
-    "2.7.3": {
-     "archive_sha256": "6d0d8b92cd8358e8d229c11df9358decae64d137c5be540952c5ca7b25aea768",
-     "vcs_sha1": "ad08893ecd23a21dc2fdb27cdaf04f64f4834270"
+   "typeid_build": {
+    "constants": 11,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
     },
+    "metadata": "8202484af4fe6a33"
+   },
+   "version_provenance": {
     "2.7.4": {
      "archive_sha256": "78ca9ab1a0babb1e7d5695e3530886289c18cf2f87ec19a575a0abdce112e3a3",
      "vcs_sha1": "8ad339524d857a2dd9e7231b497ed92aa0f5c334"
-    },
-    "2.7.5": {
-     "archive_sha256": "32a282da65faaf38286cf3be983213fcf1d2e2a58700e808f83f4ea9a4804bc0",
-     "vcs_sha1": "3962118774ac511580c5b40fd14323e31629fa52"
-    },
-    "2.7.6": {
-     "archive_sha256": "f52b00d39961fc5b2736ea853c9cc86238e165017a493d1d5c8eac6bdc4cc273",
-     "vcs_sha1": "9ba486e4ba7e865c0510305c5dacba73988d9f31"
-    },
-    "2.8.0": {
-     "archive_sha256": "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79",
-     "vcs_sha1": "886ca4ca4820297191c6e9f7b023dc356f31a4d1"
-    },
-    "2.8.1": {
-     "archive_sha256": "6b947ae49db0d222b1dbc6b113ce7248a3fc3a6ca21b696717bfc000ba4484d8",
-     "vcs_sha1": "ff7dca72388ade97ec536f550271fe5acab0a05f"
-    },
-    "2.8.2": {
-     "archive_sha256": "88904434abc2901f197fe8cc55f0445e7ded921dba5911dad2e2b39b48e663c4",
-     "vcs_sha1": "a61ac1a3638e8b6bdc42226ad38431e626a02c72"
     }
    },
    "versions": [
-    "2.7.3",
-    "2.7.4",
-    "2.7.5",
-    "2.7.6",
-    "2.8.0",
-    "2.8.1",
-    "2.8.2"
+    "2.7.4"
    ]
   },
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "mime",
@@ -7049,10 +7085,10 @@
     "positions_sha256": "a25a3517216ff52b4ca5dc0d93fcbe4773bb91548bf96c72b6c27a54c7db4ba6"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 0,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -7084,7 +7120,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 1,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
+    },
+    "metadata": "b940a2835760537d"
+   },
    "version_provenance": {
     "0.3.17": {
      "archive_sha256": "6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a",
@@ -7246,11 +7290,11 @@
    "status": "exact",
    "strength": "weak",
    "typeid_build": {
-    "constants": 2,
+    "constants": 9,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "a82e09dfa034912c"
    },
@@ -7267,7 +7311,8 @@
   {
    "basis": [
     "replayed_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "native-tls",
@@ -7286,10 +7331,10 @@
     "positions_sha256": "d6147e8fc25a05b43d52daaf142f5522bd95ada20fb351610f8243a2eecc64fc"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 2,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -7329,7 +7374,15 @@
    },
    "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 2,
+    "example": {
+     "function": "0x15e0e50",
+     "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+     "typeid": "95a727f1d3d72f57e8275279f5bf1507"
+    },
+    "metadata": "c1ab9c6d8f0679c3"
+   },
    "version_provenance": {
     "0.2.12": {
      "archive_sha256": "a8614eb2c83d59d1c8cc974dd3f920198647674a0a035e1af1fa58707e317466",
@@ -7596,11 +7649,11 @@
    "status": "exact",
    "strength": "weak",
    "typeid_build": {
-    "constants": 3,
+    "constants": 10,
     "example": {
-     "function": "0x14c5a30",
-     "type": "openssl::error::ErrorStack",
-     "typeid": "755129b01e352aeab469aa9702d6dfe8"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "2cfc4ccaadc8a52a"
    },
@@ -7714,11 +7767,11 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 2,
+    "constants": 4,
     "example": {
-     "function": "0x14c5a30",
-     "type": "openssl::error::ErrorStack",
-     "typeid": "755129b01e352aeab469aa9702d6dfe8"
+     "function": "0x15e0e50",
+     "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+     "typeid": "95a727f1d3d72f57e8275279f5bf1507"
     },
     "metadata": "b1e8e88583ccfadc"
    },
@@ -7819,11 +7872,11 @@
    "status": "exact",
    "strength": "weak",
    "typeid_build": {
-    "constants": 2,
+    "constants": 4,
     "example": {
-     "function": "0x14c5a30",
-     "type": "openssl::error::ErrorStack",
-     "typeid": "755129b01e352aeab469aa9702d6dfe8"
+     "function": "0x15e0e50",
+     "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+     "typeid": "95a727f1d3d72f57e8275279f5bf1507"
     },
     "metadata": "d9a575ea720c708e"
    },
@@ -7911,11 +7964,11 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 2,
+    "constants": 9,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "6beec0d8988738c1"
    },
@@ -8020,11 +8073,11 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 2,
+    "constants": 9,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "fd7ccf88e1d6c43c"
    },
@@ -8495,7 +8548,8 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "rayon",
@@ -8514,10 +8568,10 @@
     "positions_sha256": "fa4f21b10d8ef47acd7e213fbfa40ba5dcbe50d5cb397ae3ba508cbcfe50799f"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 1,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -8558,7 +8612,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 9,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "171f3bbcfed4c2c6"
+   },
    "version_provenance": {
     "1.10.0": {
      "archive_sha256": "b418a60154510ca1a002a752ca9714984e21e4241e804d32555251faf8b78ffa",
@@ -8573,7 +8635,8 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "rayon-core",
@@ -8592,10 +8655,10 @@
     "positions_sha256": "577cf040d62bdc0e51c50bad2d55800d5f9ba5b2511668ff02a8fc870c3e43e6"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 1,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -8636,7 +8699,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 9,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "c3f9f1cf832b75bf"
+   },
    "version_provenance": {
     "1.12.1": {
      "archive_sha256": "1465873a3dfdaa8ae7cb14b4383657caab0b3e8a0aa9ae8e04b044854c8dfce2",
@@ -10348,7 +10419,7 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 16,
+    "constants": 27,
     "example": {
      "function": "0x14c5900",
      "type": "anyhow::error::ErrorImpl<chrono::format::ParseError>",
@@ -10461,7 +10532,7 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 18,
+    "constants": 30,
     "example": {
      "function": "0x14c5900",
      "type": "anyhow::error::ErrorImpl<chrono::format::ParseError>",
@@ -10484,7 +10555,8 @@
     "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "typeid_constant"
    ],
    "binary_excluded": {
     "1.0.149": "binary_witness:0x158f635,0x158f64c:next_key_seed_1.0.150+_quote_brace_check"
@@ -10512,10 +10584,18 @@
     "positions_sha256": "ef02adee644d39deef971aa1438e0a7c2eb952dae42d927ab725f795113e647a"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 8,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "alloc",
+     "default",
+     "indexmap",
+     "preserve_order",
+     "raw_value",
+     "std",
+     "unbounded_depth"
+    ],
     "withdrawn": {
      "std": "src/lib.rs declares mod ser under cfg(feature = \"std\") and cfg(not(feature = \"std\"))"
     },
@@ -10545,12 +10625,11 @@
     "index_sha256": "b4f9b0408b017f789a1d0eff4f2b7d07df9989f9d0de25413eb35a8b5c3f52d9",
     "tested": 189
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); across 1.0.150..1.0.152, $serde_json::private::Number is absent from #115 (cfg(feature=\"arbitrary_precision\") OFF, neutralizing de.rs:948 buf!=\"-0\"), 0 cvtsd2ss instructions exist across all 83,719,936 B of #115 .text (proving Number::as_f32 N::Float(n)=>Some(n as f32) is uninstantiated), and remaining diffs are doc URL, unused RawValue::from_string_unchecked (debug_assert! only), and identical-codegen usize::max_value->usize::MAX"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
-    "1.0.149"
+    "1.0.149",
+    "1.0.150",
+    "1.0.152"
    ],
    "refused_by": {},
    "replayed": {
@@ -10579,34 +10658,33 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
-   "version_provenance": {
-    "1.0.150": {
-     "archive_sha256": "e8014e44b4736ed0538adeecded0fce2a272f22dc9578a7eb6b2d9993c74cfb9",
-     "vcs_sha1": "a1ae73ac6a6940a4a57c673aebaa13ed4dfe3e8c"
+   "typeid_build": {
+    "constants": 3,
+    "example": {
+     "function": "0x16bb5d0",
+     "type": "jsonrpsee_types::error::ErrorObject",
+     "typeid": "67ca9ee6b1fdc2c5df25dc7b1896b99d"
     },
+    "metadata": "4564f208c6a7d1ac"
+   },
+   "version_provenance": {
     "1.0.151": {
      "archive_sha256": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
      "vcs_sha1": "de8500740cdcabffb9734f503e4889def823cf10"
-    },
-    "1.0.152": {
-     "archive_sha256": "1741ab7a6cc54a03a89b5d563ed60075c277d9e3cfa73ad0c1f23f23974703c6",
-     "vcs_sha1": "c9f1e3b0216328591262889d9a1c2771f3dd5fff"
     }
    },
    "versions": [
-    "1.0.150",
-    "1.0.151",
-    "1.0.152"
+    "1.0.151"
    ]
   },
   {
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "typeid_constant"
    ],
    "binary_excluded": {
     "0.1.12": "binary_witness:0x5c5f130,0x5c5f3e0:serde_path_to_error_0.1.16+_Segment_Display_and_Path_fmt",
@@ -10636,10 +10714,10 @@
     "positions_sha256": "57f945c3f22c66b4caca6a6a760f23af2869b1bf539beff5ba883a23115d1af9"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 0,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -10669,15 +10747,15 @@
     "index_sha256": "51a9b2134ddc0164734220c44663065de3b1834e5337238dcbb89b2e69caeb5b",
     "tested": 21
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "0.1.12..0.1.15 excluded by #115 Path::fmt (0x5c5f3e0) + Segment::fmt (0x5c5f130) added in 0.1.16; 0.1.16..0.1.19 differ only in #![doc(html_root_url)] and #![allow(clippy::...)]"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
     "0.1.12",
     "0.1.13",
     "0.1.14",
-    "0.1.15"
+    "0.1.15",
+    "0.1.17",
+    "0.1.18",
+    "0.1.19"
    ],
    "refused_by": {},
    "replayed": {
@@ -10685,32 +10763,25 @@
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 1,
+    "example": {
+     "function": "0x2cac740",
+     "type": "serde_path_to_error::Error<serde_json::error::Error>",
+     "typeid": "3375c13e8cedeebe0f6cabf1faefce81"
+    },
+    "metadata": "be6905caaf159db6"
+   },
    "version_provenance": {
     "0.1.16": {
      "archive_sha256": "af99884400da37c88f5e9146b7f1fd0fbcae8f6eec4e9da38b67d05486f814a6",
      "vcs_sha1": "e58a63177fd7b5683100575e48e008a4e2dbb11b"
-    },
-    "0.1.17": {
-     "archive_sha256": "59fab13f937fa393d08645bf3a84bdfe86e296747b506ada67bb15f10f218b2a",
-     "vcs_sha1": "9cb82546aaba7371a9b0c486d2aeab2e3ea23a2b"
-    },
-    "0.1.18": {
-     "archive_sha256": "e363a19444e52a24e64f137c53443134f6140e906f299c0f1da45ed60b885f0c",
-     "vcs_sha1": "9e9c2982a9101ba25818a47aaf935e5f757f176e"
-    },
-    "0.1.19": {
-     "archive_sha256": "a30a8abed938137c7183c173848e3c9b3517f5e038226849a4ecc9b21a4b4e2a",
-     "vcs_sha1": "6b45d3d50dd3a833f54c52fe88063fe2a75d82c5"
     }
    },
    "versions": [
-    "0.1.16",
-    "0.1.17",
-    "0.1.18",
-    "0.1.19"
+    "0.1.16"
    ]
   },
   {
@@ -11111,11 +11182,11 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 2,
+    "constants": 9,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "ee72455332eedd61"
    },
@@ -11132,7 +11203,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "slab",
@@ -11151,10 +11223,13 @@
     "positions_sha256": "6a250317c50f3684c4af10f1beede9f3e134a9de49e26f1363de5ad9c00377a5"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 2,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "default",
+     "std"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -11186,7 +11261,15 @@
    },
    "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 8,
+    "example": {
+     "function": "0x2cac760",
+     "type": "axum_core::error::Error",
+     "typeid": "a90891846a296a86e8235bb4a1ae857d"
+    },
+    "metadata": "fcc855e8a3f31695"
+   },
    "version_provenance": {
     "0.4.9": {
      "archive_sha256": "8f92a496fb766b417c996b9c5e57daf2f7ad3b0bebe1ccfca4856390e3d3bb67",
@@ -11289,11 +11372,11 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 3,
+    "constants": 10,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "49c984d36476c838"
    },
@@ -11443,11 +11526,11 @@
    "status": "exact",
    "strength": "weak",
    "typeid_build": {
-    "constants": 2,
+    "constants": 9,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "0e80d0b6a2a2f7b2"
    },
@@ -11465,7 +11548,8 @@
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "directory_label"
+    "directory_label",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "socket2",
@@ -11484,10 +11568,10 @@
     "positions_sha256": "922d24a8a9e601e261ba3d27a6944a0c3ce55b1a70f2f31501d7968d3388671d"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 1,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -11548,7 +11632,15 @@
    },
    "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 1,
+    "example": {
+     "function": "0x15e0e50",
+     "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+     "typeid": "95a727f1d3d72f57e8275279f5bf1507"
+    },
+    "metadata": "fcdf6e7456498f13"
+   },
    "version_provenance": {
     "0.4.10": {
      "archive_sha256": "9f7916fc008ca5542385b89a3d3ce689953c143e9304a9bf8beec1de48994c0d",
@@ -11564,7 +11656,8 @@
     "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit",
-    "directory_label"
+    "directory_label",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "socket2",
@@ -11583,10 +11676,12 @@
     "positions_sha256": "b13807268d01986527191559a2e2b231fd97b84c35a6ad155a3a89ddabd05d8b"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 1,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [
+     "all"
+    ],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -11648,7 +11743,15 @@
    },
    "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 3,
+    "example": {
+     "function": "0x2cac720",
+     "type": "hyper::error::Error",
+     "typeid": "fbc2db212ef3eb393d065d97fe6b7321"
+    },
+    "metadata": "1097d10f09c4d73e"
+   },
    "version_provenance": {
     "0.5.7": {
      "archive_sha256": "ce305eb0b4296696835b71df73eb912e0f1ffd2556a501fcede6e0c50349191c",
@@ -12163,11 +12266,11 @@
    "status": "exact",
    "strength": "positions",
    "typeid_build": {
-    "constants": 2,
+    "constants": 9,
     "example": {
-     "function": "0x2e85720",
-     "type": "tokio::runtime::task::error::JoinError",
-     "typeid": "c7ff6decdfe2cc78d15d3b43ab008231"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "5ee94ad16a6ba172"
    },
@@ -12185,7 +12288,8 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "tokio-native-tls",
@@ -12204,10 +12308,10 @@
     "positions_sha256": "f1521dca4efe77a73630b6d56deef5cdb70492812b289d3c1946dd9cbdcf2c31"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 1,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -12246,7 +12350,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 1,
+    "example": {
+     "function": "0x15e0e50",
+     "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+     "typeid": "95a727f1d3d72f57e8275279f5bf1507"
+    },
+    "metadata": "a048b92bc42da576"
+   },
    "version_provenance": {
     "0.3.1": {
      "archive_sha256": "bbae76ab933c85776efabc971569dd6119c580d8f5d448769dec1764bf796ef2",
@@ -12260,7 +12372,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "tokio-util",
@@ -12279,12 +12392,19 @@
     "positions_sha256": "b6a92dd8823947cc5e72c824398faf2071218580891b331900fee4f278d80345"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 10,
     "evidenced": [
      "codec"
     ],
-    "resolved": null,
+    "resolved": [
+     "codec",
+     "default",
+     "futures-util",
+     "hashbrown",
+     "io",
+     "rt"
+    ],
     "withdrawn": {},
     "witnesses": {
      "codec": [
@@ -12323,7 +12443,15 @@
    },
    "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 7,
+    "example": {
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
+    },
+    "metadata": "421cf2b97e415b7c"
+   },
    "version_provenance": {
     "0.7.11": {
      "archive_sha256": "9cf6b47b3771c49ac75ad09a6162f53ad4b8088b76ac60e8ec1455b31a189fe1",
@@ -12496,11 +12624,11 @@
    "status": "exact",
    "strength": "weak",
    "typeid_build": {
-    "constants": 1,
+    "constants": 7,
     "example": {
-     "function": "0x1454c20",
-     "type": "tracing_core::callsite::DefaultCallsite",
-     "typeid": "ebf4b2e9725e7cdd7fbf57da0630677f"
+     "function": "0x14c5a50",
+     "type": "h2::error::Error",
+     "typeid": "fccaef4d219b50c2c30662e35728e033"
     },
     "metadata": "af32733853156f17"
    },
@@ -12668,7 +12796,8 @@
    "basis": [
     "imported_location_fit",
     "published_location_fit",
-    "binary_code_or_data_witness"
+    "binary_code_or_data_witness",
+    "typeid_constant"
    ],
    "binary_excluded": {
     "0.3.0": "binary_witness:0x5d0df80:want_0.3.1+_Giver_poll_want_no_log_trace"
@@ -12694,10 +12823,10 @@
     "positions_sha256": "adca38ea28c90ebb8fad58d99bd386ab5c0d7f1f6a0fb31270eb2bd13416734a"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 0,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -12720,12 +12849,10 @@
     "index_sha256": "95e0ade7c0c0749a637d7070f704ac859fe2be3694e05df267d8fd0aba12ea5c",
     "tested": 12
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "0.3.0 excluded by raw-equal 274 B want::Giver::poll_want at 0x5d0df80 (no log::trace! calls/strings); 0.3.1 vs 0.3.2 differ only by adding #[inline] pub fn unwant(&mut self), uncalled by hyper 0.14.29"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
-    "0.3.0"
+    "0.3.0",
+    "0.3.2"
    ],
    "refused_by": {},
    "replayed": {
@@ -12733,29 +12860,33 @@
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
-   "typeid_build": null,
+   "typeid_build": {
+    "constants": 4,
+    "example": {
+     "function": "0x2cac720",
+     "type": "hyper::error::Error",
+     "typeid": "fbc2db212ef3eb393d065d97fe6b7321"
+    },
+    "metadata": "b7ec5320d2370c36"
+   },
    "version_provenance": {
     "0.3.1": {
      "archive_sha256": "bfa7760aed19e106de2c7c0b581b509f2f25d3dacaf737cb82ac61bc6d760b0e",
      "vcs_sha1": "6e65401c71fa55c75b6fb52f595a692ef3643939"
-    },
-    "0.3.2": {
-     "archive_sha256": "ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b",
-     "vcs_sha1": "322291ce5a87c72ecfd83d383d0d7f5245cf72c6"
     }
    },
    "versions": [
-    "0.3.1",
-    "0.3.2"
+    "0.3.1"
    ]
   },
   {
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "typeid_constant"
    ],
    "binary_excluded": {},
    "crate": "zmij",
@@ -12774,10 +12905,10 @@
     "positions_sha256": "1e738698f912090257cc9565e23091e51e9a03e01d833f9c906a994cae9a1f78"
    },
    "features": {
-    "closure": "unrecovered",
+    "closure": "typeid_proven",
     "declared_count": 0,
     "evidenced": [],
-    "resolved": null,
+    "resolved": [],
     "withdrawn": {},
     "witnesses": {}
    },
@@ -12798,11 +12929,10 @@
     "index_sha256": "bf81df6dbb5da354e0b03658806f2ab9e549f8ad331cf567de3ad7b06e048b0e",
     "tested": 37
    },
-   "range_resolution": {
-    "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "1.0.22 vs 1.0.23 differ only in #![doc(html_root_url)] and not(miri) cfg"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "1.0.22"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [
@@ -12818,21 +12948,24 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
-   "typeid_build": null,
-   "version_provenance": {
-    "1.0.22": {
-     "archive_sha256": "bd2f034a4bebf216c9e4b7083603e024cf930873fd67830cfb083c9fa33129d9",
-     "vcs_sha1": "37351d0e4a1547c703ed61e96a4ef263ba443df9"
+   "typeid_build": {
+    "constants": 3,
+    "example": {
+     "function": "0x16bb5d0",
+     "type": "jsonrpsee_types::error::ErrorObject",
+     "typeid": "67ca9ee6b1fdc2c5df25dc7b1896b99d"
     },
+    "metadata": "163fa7c5a90cf966"
+   },
+   "version_provenance": {
     "1.0.23": {
      "archive_sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
      "vcs_sha1": "7b7cc48b58028e8af7be87e94c0c1c8936f1a57c"
     }
    },
    "versions": [
-    "1.0.22",
     "1.0.23"
    ]
   }
@@ -12840,14 +12973,14 @@
  "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line); scored exhaustively across all crates.io releases (7,269 total) and narrowed by offline-verified binary code/data witnesses and sparse-index dependency requirements",
  "schema_version": 2,
  "summary": {
-  "exact": 100,
-  "range": 31,
-  "range_open_code_diff": 2,
-  "range_proven_indistinguishable": 29,
+  "exact": 111,
+  "range": 20,
+  "range_open_code_diff": 0,
+  "range_proven_indistinguishable": 20,
   "total_published_releases_scored": 7269,
   "unknown": 0,
   "with_evidenced_features": 18,
-  "with_typeid_proven_build": 31
+  "with_typeid_proven_build": 58
  },
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "task": "RE-002"

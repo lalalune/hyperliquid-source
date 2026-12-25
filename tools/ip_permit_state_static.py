@@ -38,7 +38,7 @@ def read(data,va,n):
         raise ValueError('permit read address must be an exact u64 integer')
     if type(n) is not int or not 0<=n<=U64:
         raise ValueError('permit read length must be an exact u64 integer')
-    rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
+    rows=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
     s=rows[0];off=s['offset']+va-s['address']

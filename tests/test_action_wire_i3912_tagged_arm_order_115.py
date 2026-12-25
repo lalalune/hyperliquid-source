@@ -11,7 +11,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
+from replaced_rows import unfilled  # noqa: E402
 from byte_progress import load_registry
 
 PACKET = ROOT / "research/work-items/RE-005-i3912-tagged-arm-order"
@@ -78,7 +79,7 @@ class TestActionWireI3912TaggedArmOrder115(unittest.TestCase):
             hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
         )
         for r in doc["records"]:
-            w = by_id[r["id"]]
+            w = unfilled(by_id[r["id"]])
             self.assertEqual(w["component"], "action-wire")
             self.assertNotIn("dependency", w)
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))

@@ -1,0 +1,19 @@
+1 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+1 transport windows, 414 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+2 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x2ce1590: cfa differs)
+control rejected: CIE bit (0x2ce1590: cie differs)
+control rejected: code digest bit (0x2ce1590: code outside relocation fields)
+control rejected: range (0x2ce1590: range)
+control rejected: personality (0x2ce1590: personality)
+control rejected: exception table (0x2ce1590: lsda differs)
+control rejected: four DW_CFA_nop more (0x2ce1590: cfa differs)
+control rejected: relocation field removed (0x2ce1590: code outside relocation fields)
+control rejected: branch field (0x2ce1590+0x5f: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x2ce1590: .eh_frame_hdr entry)
+the four data operands name "TcpId", "BroadcastGroup" and the ranges 0..=0 and 0..=1
+control rejected: data operand bit (+243: a range is aligned to 4 bytes)
+control rejected: data operand bit (+252: other content)
+control rejected: data operand bit (+352: other content)
+control rejected: data operand bit (+364: a range is aligned to 4 bytes)

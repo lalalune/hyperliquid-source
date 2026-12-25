@@ -1,0 +1,37 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "profile.release.package.chan.codegen-units=3"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Constructor of a Tokio broadcast channel, at 0x5964590",
+  "issues": "#11389 #11390",
+  "notes": "The function is `tokio::sync::broadcast::channel` of tokio 1.53.1 for an event of 24 bytes.\n\nObserved in the node code\n\n* Arguments: result slot, capacity and the caller's location. Capacity 0 and capacities with the top bit set panic with the two texts of Tokio.\n* The capacity is rounded up to a power of two. The slot buffer comes from 0x4e00a30 (48-byte slots) and is released by 0x594de60 in both landing pads.\n* The shared part is one block of 0x88 bytes: strong and weak count, buffer pointer and length, capacity minus one at +0x20, and two counters that start at 1, at +0x38 and +0x58.\n* `handle_alloc_error` stands before the two capacity panics.\n\nWhat decided the match: the order of these cold blocks. With the usual build the test for a failed allocation has a branch weight of 1 to 2,000, like the two assertions, and its block comes after them. A `Box::new(())` in the same codegen unit moves the block to the front, presumably because the weight is then missing (the weights of that second build were not printed). So the unit of the node probably also builds a box of size zero. This is an inference from the block order.\n\nBuild devices, no claim about the node: the channel is made in a library crate with 3 codegen units under a thin driver. A second caller keeps the constructor a function. `EmptyBox` puts the empty box into the unit of `tokio::sync::broadcast`. `Event` is a stand-in with the size, niche and unwinding destructor of the real event."
+ },
+ "bindings": {
+  "^_ZN5alloc5boxed4iter117_\\$LT\\$impl\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$I\\$GT\\$\\$u20\\$for\\$u20\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$\\$u5b\\$I\\$u5d\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e00a30",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_ZN4core3ptr147drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$\\$u5b\\$tokio\\.\\.loom\\.\\.std\\.\\.parking_lot\\.\\.Mutex\\$LT\\$tokio\\.\\.sync\\.\\.broadcast\\.\\.Slot\\$LT\\$chan\\.\\.Event\\$GT\\$\\$GT\\$\\$u5d\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x594de60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5964590",
+   "build": "main",
+   "symbol": "^_ZN5tokio4sync9broadcast7channel17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "tokio::sync::broadcast::channel [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

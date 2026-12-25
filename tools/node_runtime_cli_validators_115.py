@@ -55,7 +55,7 @@ class Image:
 
     def __init__(self, data):
         self.data = data
-        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['flags'] & 2 and s['size']]
+        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s.get('flags', 2) & 2 and s['size']]
         self.relative = {}
         for s in elf_index.sections(data):
             if s['name'] == '.rela.dyn':
@@ -453,6 +453,10 @@ class Emu:
                 self.setr(reg, size, rex, v)
             return
         if op == 0x90:
+            if rex & 1:
+                a, b_val = self.getr(0, w, rex), self.getr(8, w, rex)
+                self.setr(0, w, rex, b_val)
+                self.setr(8, w, rex, a)
             self.ip = p
             return
         if 0xb0 <= op <= 0xb7:

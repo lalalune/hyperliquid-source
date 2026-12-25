@@ -5,6 +5,15 @@ bytes; the #115 function is 10,297 bytes (0x5378220..0x537aa59). Masked instruct
 (offline.log): 2,084 against 2,080 instructions, mnemonic ratio 0.8967, ratio 0.865 with registers,
 immediates, stack offsets, RIP displacements and branch targets masked (0.7248 with registers kept).
 
+## Correction (2026-12-25)
+
+The function is matched now: RE-001-i3914-global-vote-add-5378220 has a body of the same 10,297 bytes,
+equal outside the relocation fields, and carries the window. This packet stays as the record of the negative results. Two points below are superseded:
+
+- This harness maps the result to the digest. #115 returns a struct with the digest and both vote maps: the call at 0x537a97b
+  copies 0x130 bytes to the saved result pointer.
+- The split of the signer slot at byte 20, listed as unknown, comes from the signer types and the loop form given there.
+
 ## Owner
 
 Component l1-shared. RE-001-node115-function-owners/owners.tsv.gz row: proved, own-location

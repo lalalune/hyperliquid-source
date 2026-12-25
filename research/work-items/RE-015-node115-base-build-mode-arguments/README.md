@@ -1,6 +1,9 @@
 # RE-015 node #115 base build_mode argument summary 0x1568de0 (partial)
 
-Status: **partial, not matched.** The rebuild agrees with the node in frame size and in the ordered list of calls,
+Status: superseded. [build-mode-initializer](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md) matches all
+2,364 bytes with this source; the grouping in codegen units was missing. The text below is the state before that.
+
+Partial, not matched. The rebuild agrees with the node in frame size and in the ordered list of calls,
 but not in register assignment or block placement, and it is 35 bytes longer. Since run 11 (2026-12-22) it is registered
 as the unmatched extent-mismatch candidate node115-foundation-build-mode-arguments-1568de0 (fp-foundation.json):
 the source is the committed linked body ours.bin (2,399 B) of the default harness build, checked by extract.py --check.

@@ -1,0 +1,18 @@
+[package]
+name = "action_reply_answer"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+chrono = { version = "=0.4.41", default-features = false, features = ["std", "clock"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 5

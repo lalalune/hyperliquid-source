@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / 'research/work-items/RE-002-node115-p11-trading-state-extra'
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import ReplacedRows  # noqa: E402
 SHARD = ROOT / 'research/byte-windows/fp-p11-trading-state-extra.json'
 
 
@@ -22,7 +24,10 @@ class P11TradingStateExtra(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        # A later packet may have filled the fields; the rows it replaced must be the ones of this packet.
+        chain = ReplacedRows(ROOT, json.loads((ROOT / 'research/byte-windows.json').read_text()))
+        ours = lambda w: w['source']['path'].startswith(rel)
+        mine = [chain.pinned(w, ours) for w in json.loads(SHARD.read_text())['windows'] if any(map(ours, chain.chain(w, ())))]
         records = json.loads((HERE / 'comparison.json').read_text())['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:

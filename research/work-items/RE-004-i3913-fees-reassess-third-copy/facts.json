@@ -1,0 +1,109 @@
+{
+ "sizes": {
+  "0x2bed270": 2610,
+  "0x54c7b10": 3067,
+  "0x54c6f10": 3067
+ },
+ "state_offsets": {
+  "copy": 33,
+  "twin": 39,
+  "only_copy": [],
+  "only_twin": [
+   "0x898",
+   "0x8a0",
+   "0x8a8",
+   "0xa0",
+   "0xe8",
+   "0xf8"
+  ],
+  "copy_not_in_0x54c6f10": [
+   "0x7c8",
+   "0x7d0",
+   "0x884",
+   "0x888",
+   "0x890",
+   "0x8c0",
+   "0x8c8",
+   "0x970",
+   "0xb9a"
+  ]
+ },
+ "constants": {
+  "copy": 8,
+  "only_copy": [],
+  "only_twin": [
+   [
+    "cmp",
+    -16
+   ],
+   [
+    "cmp",
+    65535
+   ]
+  ]
+ },
+ "calls": {
+  "binary_search_by of the day map": [
+   "0x45547e0",
+   "0x45547e0",
+   "one function"
+  ],
+  "14-day volume of the spot state": [
+   "0x22f06c0",
+   "0x5b012a0",
+   "equal instructions"
+  ],
+  "14-day volume of a perp dex": [
+   "0x276d1d0",
+   "0x5b015a0",
+   "equal instructions"
+  ],
+  "BTreeMap IntoIter::dying_next of the changes": [
+   "0x24432e0",
+   "0x51dcf80",
+   "equal instructions"
+  ],
+  "IndexMap::hash of the user map": [
+   "0x2b6e540",
+   "0x4ef4560",
+   "equal instructions"
+  ],
+  "L1Map::entry of the token ledger": [
+   "0x3cd7aa0",
+   "0x3cd7aa0",
+   "one function"
+  ],
+  "Entry::or_default of the token ledger": [
+   "0x3f14bc0",
+   "0x3f14bc0",
+   "one function"
+  ],
+  "L1Map::entry of the collected sums": [
+   "0x2dbaf90",
+   "0x4dc0cd0",
+   "equal instructions"
+  ],
+  "Entry::or_default of the collected sums": [
+   "0x24247b0",
+   "0x4da6840",
+   "equal instructions"
+  ],
+  "drop of the iterator": [
+   "0x2c94b90",
+   "0x562f7c0",
+   "equal instructions"
+  ]
+ },
+ "calls_without_counterpart": {
+  "0x2bed270": {
+   "0x2d55bf0": "changes: search and map in one function",
+   "0x26fe590": "RawTable::find",
+   "0x26f6360": "Entry::or_default of the user map"
+  },
+  "0x54c7b10": {
+   "0x5b33d50": "changes: search",
+   "0x4dbfd70": "changes: map",
+   "0x4ef4ce0": "RefMut::insert_unique, below Entry::or_default"
+  }
+ }
+}

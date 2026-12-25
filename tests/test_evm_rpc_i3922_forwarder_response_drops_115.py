@@ -50,6 +50,11 @@ class TestEvmRpcI3922ForwarderResponseDrops115(unittest.TestCase):
             current = hits[0]
             row = rec["records"][i]
             self.assertEqual(current["target_body_sha256"], row["target_body_sha256"])
+            while current["evidence"] not in (evidence, original) and "prior_candidate" in current:
+                nxt = current["prior_candidate"]
+                self.assertEqual((current["start"], current["end"], current["target_body_sha256"]),
+                                 (nxt["start"], nxt["end"], nxt["target_body_sha256"]))
+                current = nxt
             if start in promoted:
                 index = promoted[start]
                 active = report["records"][index]

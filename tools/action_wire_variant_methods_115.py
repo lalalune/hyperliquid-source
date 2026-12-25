@@ -25,7 +25,7 @@ def load(path):
         raise ValueError(f'wrong node #115 digest: {digest}')
     secs = sections(data)
     chunks = [(s['address'], data[s['offset']:s['offset'] + s['size']])
-              for s in secs if s['type'] != 8 and s['flags'] & 2
+              for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
               and s['name'] in ('.text', '.rodata')]
 
     def read(va, size):

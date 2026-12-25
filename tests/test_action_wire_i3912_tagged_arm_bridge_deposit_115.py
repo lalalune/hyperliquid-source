@@ -5,12 +5,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import runpy
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-005-i3912-tagged-arm-bridge-deposit"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -84,7 +88,7 @@ class TestActionWireI3912TaggedArmBridgeDeposit115(unittest.TestCase):
                 hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
             )
             for r in doc["records"]:
-                w = by_id[r["id"]]
+                w = unfilled(before([by_id[r["id"]]])[0])
                 self.assertEqual(w["component"], "action-wire")
                 self.assertNotIn("dependency", w)
                 self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))

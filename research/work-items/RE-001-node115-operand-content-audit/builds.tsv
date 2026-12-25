@@ -1,0 +1,44 @@
+build	objects	audited windows with the same body	command (W is research/work-items, P the tools of RE-005-node115-action-wire-rodata-low, O the output folder)
+aw-byte-census	1	681	mkdir -p $O; for u in 1 16; do rustc --edition=2021 --crate-type=rlib --crate-name=node115_first_party_byte_census -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=$u --emit=obj src/node115-first-party-byte-census/src/lib.rs -o $O/c$u.o; done
+aw-debug-wave1	20	585	mkdir -p $O; rustc --edition=2021 --crate-name fp_debug_w1 -Copt-level=3 -Coverflow-checks=yes -Clto=thin $W/RE-001-node115-first-party-debug-wave1-census/main.rs -o $O/x
+aw-debug-wave2	40	62	bash $P/hb.sh RE-001-node115-first-party-debug-wave2-census/harness/Cargo.toml -
+aw-expecting	20	567	rustc --edition=2021 --crate-name expecting -Copt-level=3 -Coverflow-checks=yes -Clto=thin expecting.rs
+aw-field-names	79	13	cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path names/Cargo.toml --bin field_names -- -C save-temps
+aw-global-votes	57	1177	bash $P/hb.sh RE-008-alt-global-votes/harness/Cargo.toml -
+aw-o-09-i3923-abci-rmp-serde-wave12	91	17	bash $P/hb.sh RE-009-i3923-abci-rmp-serde-wave12/abci_rmp_harness/Cargo.toml -
+aw-rmp-actions	140	772	bash $W/RE-002-node115-elf-rmp-action-readers/build.sh $O
+kept-arb	124	38	kept objects of RE-001-i3917-bridge-arbitrum-contract-registry/probe
+kept-display	1	1	kept object of RE-010-i3912-error-display-match: generate.source() against src/action-wire
+tr-abci-decode	617	16	kept objects of harness abci-decode, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-alert	89	14	kept objects of harness alert, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-blocking	235	25	kept objects of harness blocking, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-blocking-recv	256	13	kept objects of harness blocking-recv, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-body	157	29	kept objects of harness body, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-channel-error	20	10	kept objects of harness channel-error, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-consensus-decode	497	14	kept objects of harness consensus-decode, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-evm-decode	499	13	kept objects of harness evm-decode, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-forward-loop	83	12	kept objects of harness forward-loop, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-frame-poll	88	21	kept objects of harness frame-poll, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-getters	263	15	kept objects of harness getters, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-gossip-request	33	10	kept objects of harness gossip-request, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-greeting-decode	1	1	kept objects of harness greeting-decode, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-ip-semaphore	151	36	kept objects of harness ip-semaphore, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-listener-frame-poll	89	21	kept objects of harness listener-frame-poll, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-lz4-decoder	98	29	kept objects of harness lz4-decoder, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-lz4-locations	22	18	kept objects of harness lz4-locations, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-lz4-poll	74	13	kept objects of harness lz4-poll, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-lz4-timing	140	11	kept objects of harness lz4-timing, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-profiled-mutex	151	39	kept objects of harness profiled-mutex, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-rate-charge	209	10	kept objects of harness rate-charge, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-rate-new	212	13	kept objects of harness rate-new, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-response-decode	615	16	kept objects of harness response-decode, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-rw-action-factory	32	10	kept objects of harness rw-action-factory, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-sampler	1	1	kept objects of harness sampler, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-ser2	53	46	kept objects of harness ser2, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-ser3	49	40	kept objects of harness ser3, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-tcp-reports	280	14	kept objects of harness tcp-reports, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-tcp-stream-polls	231	13	kept objects of harness tcp-stream-polls, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-timed	159	19	kept objects of harness timed, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-tracker-load	140	42	kept objects of harness tracker-load, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-traffic-order	281	15	kept objects of harness traffic-order, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4
+tr-traffic-poll	82	13	kept objects of harness traffic-poll, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4

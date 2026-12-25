@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import struct
 import subprocess
 import sys
@@ -23,6 +24,10 @@ from fde_extents import eh_frame_records  # noqa: E402
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["-C", "save-temps", "-C", "link-arg=-Wl,--unresolved-symbols=ignore-all"]
+# The objects compared here are Linux x86-64. On that host the commands are the recorded ones; any other host has to name the
+# target, and has no linker for it. Only compiler objects are read, never the linked file.
+TARGET = "x86_64-unknown-linux-gnu"
+NATIVE = sys.platform == "linux" and platform.machine() == "x86_64"
 PC32, CALL, GOT = 2, 4, (9, 41, 42)
 RESUME = 0x63F0A50
 
@@ -63,14 +68,15 @@ def build(tmp: Path):
     cmd = [
         "cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
         "--manifest-path", str(HERE / "Cargo.toml"),
-        "--target-dir", str(tmp / "target"), "--lib", "--", *FLAGS,
+        "--target-dir", str(tmp / "target"), *([] if NATIVE else ["--target", TARGET]), "--lib", "--", *FLAGS,
+        *([] if NATIVE else ["-Clinker=true"]),
     ]
     env = dict(os.environ, CARGO_HOME=str(tmp / "cargo-home"), CARGO_BUILD_JOBS="8")
     subprocess.run(cmd, cwd=ROOT, check=True, env=env)
 
     bodies: dict[str, list[tuple[bytes, list[tuple[int, int, int, str]], dict]]] = {}
     global_data: dict[str, tuple[bytes, list[tuple[int, int, int, str]]]] = {}
-    deps = tmp / "target" / "release" / "deps"
+    deps = tmp / "target" / ("." if NATIVE else TARGET) / "release" / "deps"
     for path in sorted(deps.glob("*.rcgu.o")):
         raw = path.read_bytes()
         secs = sections(raw)

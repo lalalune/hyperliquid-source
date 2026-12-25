@@ -107,6 +107,8 @@ def place(node, owners, x, objects):
 
 
 def kind_of(x):
+    if x["section"] == ".data":
+        return "static"
     if x["cells"]:
         return "jump table"
     if x["links"]:
@@ -122,7 +124,8 @@ def label_of(x):
     if k in ("string", "literal") and re.fullmatch(rb"[\x20-\x7e]{1,}\0?", raw):
         return f"{k} {raw.rstrip(bytes(1)).decode()[:60]!r}"
     if k == "vtable":
-        return "vtable for " + next(s[1] for s in x["links"] if s[1] != "data")[:90]
+        first = next(s for s in x["links"] if s[1] != "data")
+        return f"vtable with {(first[1] or hex(first[2]))[:90]}"
     return f"{k} at {x['start']:#x}"
 
 

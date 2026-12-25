@@ -16,6 +16,7 @@ SUPERSEDED = {
     "assets-token-info-decoders.json",
     "dep-rust-alloc-book-trigger-collect.json",
     "deps-pc-serialize.json",
+    "fp-storage-3910-dec24-row-count-u64.json",  # 0x51eb190, counted in fp-storage.json since 9b47f3206e
     "order-admission-b99.json",
     "re-001-i3912-outcome-deploy-clone-units.json",
     "rust-core-p05-reply-niche-drops.json",

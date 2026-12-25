@@ -6,6 +6,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 HERE = ROOT / 'research/work-items/RE-010-node115-signed-action-json'
 SHARD = ROOT / 'research/byte-windows/fp-action-wire.json'
 
@@ -22,7 +24,8 @@ class SignedActionJson(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        rows = [unfilled(w) for w in json.loads(SHARD.read_text())['windows'] if w['start'] in (0x2d3dd50, 0x5923350)]
+        mine = [w for w in rows if w['source']['path'].startswith(rel)]
         self.assertEqual(sorted(w['start'] for w in mine), [0x2d3dd50, 0x5923350])
         for w in mine:
             self.assertEqual(w['component'], 'action-wire')

@@ -1,0 +1,53 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2d5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]+_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2d4lock4fees(\\.llvm\\.\\d+)?$": "0x297b000",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2d4lock5write(\\.llvm\\.\\d+)?$": "0x273bd20",
+  "^_ZN7sampler7summary17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c3ae00",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_18profiled_reads_r2d4lock5TimedTNtB[0-9A-Za-z]+_4FeesINtNtB[0-9A-Za-z]+_6option6OptiondEEE.*$": "0x29e7300",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_18profiled_reads_r2d4lock4FeesEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x29eeca0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_18profiled_reads_r2d4lock4FeesINtNtB[0-9A-Za-z]+_6option6OptiondEE.*$": "0x29e2640",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvNtCs[0-9A-Za-z]+_18profiled_reads_r2d5reads9r_2a417800EB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x29ec020",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^memcpy$": "memcpy"
+ },
+ "cases": [
+  {
+   "address": "0x2a41e60",
+   "symbol": "^_RNCINvM.*r_2a41e60",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: fee summary of a user, a 0x120-byte reply with four vectors"
+  },
+  {
+   "address": "0x2a41780",
+   "symbol": "^_RNCINvM.*r_2a41780",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: request with a name, a destination and a flag, consumed by the read"
+  },
+  {
+   "address": "0x2a5a490",
+   "symbol": "^_RNCINvM.*r_2a5a490",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: staked amounts of a user in units of the native token"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+$ python3 -B research/work-items/RE-005-i3912-branch-port/place.py --check
+0x18138b0 action-wire 1113 bytes: object 976 raw, 969/969 outside 36 fields; placed 1113/1113; {'data': 16, 'got': 5, 'plt': 1, 'text': 14}
+0x2aa9de0 foundation 508 bytes: object 444 raw, 444/444 outside 16 fields; placed 508/508; {'got': 8, 'plt': 2, 'text': 6}
+0x2c92630 foundation 508 bytes: object 444 raw, 444/444 outside 16 fields; placed 508/508; {'got': 8, 'plt': 2, 'text': 6}
+0x36c3180 action-wire 8648 bytes: object 8561 raw, 8560/8560 outside 22 fields; placed 8648/8648; {'data': 1, 'got': 20, 'text': 1}
+0x36c5720 action-wire 851 bytes: object 790 raw, 787/787 outside 16 fields; placed 851/851; {'data': 1, 'got': 10, 'plt': 2, 'text': 3}
+0x3d37e80 action-wire 1709 bytes: object 1569 raw, 1557/1557 outside 38 fields; placed 1709/1709; {'data': 6, 'got': 12, 'plt': 4, 'text': 16}
+0x44b7020 action-dispatch 1720 bytes: object 1592 raw, 1588/1588 outside 33 fields; placed 1720/1720; {'data': 4, 'got': 21, 'plt': 1, 'text': 7}
+0x44bd910 action-wire 1926 bytes: object 1686 raw, 1682/1682 outside 61 fields; placed 1926/1926; {'data': 28, 'got': 10, 'plt': 1, 'text': 22}
+0x46b9320 action-wire 6937 bytes: object 5891 raw, 5797/5797 outside 285 fields; placed 6937/6937; {'data': 128, 'text': 157}
+0x46d1dd0 action-wire 5480 bytes: object 4905 raw, 4876/4876 outside 151 fields; placed 5480/5480; {'data': 31, 'got': 53, 'plt': 4, 'text': 63}
+0x47eafa0 action-wire 1407 bytes: object 1263 raw, 1255/1255 outside 38 fields; placed 1407/1407; {'data': 16, 'got': 7, 'plt': 1, 'text': 14}
+0x4d90ee0 action-wire 1751 bytes: object 1699 raw, 1695/1695 outside 14 fields; placed 1751/1751; {'got': 5, 'plt': 1, 'text': 8}
+0x4d915c0 action-wire 1751 bytes: object 1700 raw, 1695/1695 outside 14 fields; placed 1751/1751; {'got': 5, 'plt': 1, 'text': 8}
+0x4ed87c0 foundation 1413 bytes: object 1311 raw, 1307/1307 outside 25 fields; placed 1413/1413; {'data': 3, 'got': 8, 'plt': 1, 'text': 11, 'tls': 2}
+0x4ee08d0 foundation 988 bytes: object 900 raw, 894/894 outside 22 fields; placed 988/988; {'data': 3, 'got': 8, 'plt': 1, 'text': 8, 'tls': 2}
+0x4ee1950 foundation 1186 bytes: object 1097 raw, 1092/1092 outside 22 fields; placed 1186/1186; {'data': 3, 'got': 7, 'plt': 1, 'text': 9, 'tls': 2}
+0x4ee2410 foundation 1127 bytes: object 1034 raw, 1029/1029 outside 23 fields; placed 1127/1127; {'data': 3, 'got': 8, 'plt': 1, 'text': 9, 'tls': 2}
+0x4fdbd10 action-wire 1290 bytes: object 1282 raw, 1282/1282 outside 2 fields; placed 1290/1290; {'data': 1, 'got': 1}
+0x5201f30 action-wire 6304 bytes: object 5864 raw, 5836/5836 outside 117 fields; placed 6304/6304; {'data': 6, 'got': 78, 'plt': 3, 'text': 30}
+0x561b850 action-wire 481 bytes: object 475 raw, 473/473 outside 2 fields; placed 481/481; {'data': 1, 'got': 1}
+0x5921480 abci 2450 bytes: object 2355 raw, 2346/2346 outside 26 fields; placed 2450/2450; {'data': 3, 'got': 6, 'plt': 1, 'text': 16}
+0x5921e20 abci 2450 bytes: object 2355 raw, 2346/2346 outside 26 fields; placed 2450/2450; {'data': 3, 'got': 6, 'plt': 1, 'text': 16}
+0x5b58140 action-wire 6219 bytes: object 5840 raw, 5755/5755 outside 116 fields; placed 6219/6219; {'data': 5, 'got': 79, 'plt': 3, 'text': 29}
+23 functions, 58217 bytes placed, fields {'data': 262, 'got': 366, 'plt': 32, 'text': 453, 'tls': 8}
+$ python3 -B research/work-items/RE-005-i3912-branch-port/data.py --check
+0x79b120 jump table 368 bytes equal, read at 0x36c3180+0x39
+0x79b570 jump table 368 bytes equal, read at 0x36c5720+0x35
+0x7cfa20 jump table 112 bytes equal, read at 0x44bd910+0x93
+0x7d701c jump table 456 bytes equal, read at 0x46b9320+0x22
+0x7d7b58 jump table 28 bytes equal, read at 0x46d1dd0+0x3c
+0x91dfb4 jump table 100 bytes equal, read at 0x5201f30+0x1d
+0x93def8 jump table 100 bytes equal, read at 0x5b58140+0x1d
+0x7bbe12 literal 18 bytes equal, read at 0x3d37e80+0x2a6
+0x7bbe24 literal 14 bytes equal, read at 0x3d37e80+0x308
+0x7bbe32 literal 12 bytes equal, read at 0x3d37e80+0x3ec
+0x7d2b95 literal 13 bytes equal, read at 0x44b7020+0x5d
+0x7d2ba2 literal 11 bytes equal, read at 0x44b7020+0x92
+0x458ff0 literal 8 bytes equal, read at 0x44b7020+0x2db
+0x93801d literal 20 bytes equal, read at 0x5921480+0x50c, 0x5921e20+0x50c
+0x938031 literal 20 bytes equal, read at 0x5921480+0x528, 0x5921e20+0x528
+15 data objects, 1648 bytes

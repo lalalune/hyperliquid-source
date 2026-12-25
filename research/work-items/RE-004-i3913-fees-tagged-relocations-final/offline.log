@@ -1,0 +1,141 @@
+$ python3 research/work-items/RE-004-i3913-fees-tagged-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 104,
+ "bytes": 322839,
+ "raw_equal_windows": 83,
+ "raw_equal_bytes": 322678,
+ "fields": 5482,
+ "placed": 5441,
+ "predicted_independently": 384,
+ "read_from_115": 5057,
+ "left_open": {
+  "contradicted": 41
+ },
+ "by_rule": {
+  "got-import": 61,
+  "got-peer-symbol": 104,
+  "got-window-symbol": 153,
+  "jump-table": 28,
+  "plt": 27,
+  "read": 5057,
+  "unique-constant": 11
+ },
+ "read_fields_also_checked_by": {
+  "body": 52,
+  "constant": 110,
+  "constant of another release": 6,
+  "nothing else": 4717,
+  "peer": 8,
+  "table": 164
+ },
+ "by_type": {
+  "GOTPCREL": 1056,
+  "PC32": 1950,
+  "PLT32": 2435
+ },
+ "by_destination": {
+  ".data.rel.ro": 802,
+  ".rodata": 683,
+  "function": 2629,
+  "got function": 976,
+  "got import": 80,
+  "jump table": 192,
+  "plt": 79
+ },
+ "fields_with_addend_other_than_-4": 141
+}
+open node115-w20-serde-core-1803930 0x1803930+75: contradicted: #115 has "struct MmFees with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-1803930 0x1803930+97: contradicted: #115 has "struct MmFees with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-180c300 0x180c300+31: contradicted: #115 has "struct StakeDiscount with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-180c300 0x180c300+168: contradicted: #115 has "struct StakeDiscount with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-deps-wave-content-2041770 0x2041770+270: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-2041770 0x2041770+3155: contradicted: #115 has "struct SubBuilder"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-20b0e70 0x20b0e70+1465: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-20b0e70 0x20b0e70+2523: contradicted: #115 has "struct SubBuilder"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-i3929-hse-22a71e0 0x22a71e0+244: contradicted: #115 has "FeeTiers"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-i3929-hse-22a71e0 0x22a71e0+251: contradicted: #115 has "vip"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-i3929-hse-22aa1d0 0x22aa1d0+237: contradicted: #115 has "StakeDiscountTiers"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-i3929-hse-22aa1d0 0x22aa1d0+244: contradicted: #115 has "tiers"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-rmp-json-w13-267bab0 0x267bab0+61: contradicted: #115 has "MmFees"; the source of this body (RE-002-node115-rmp-serde-json-monomorph-census) has no such text
+open node115-rmp-json-w13-267bab0 0x267bab0+68: contradicted: #115 has "maker_fraction_cutoff"; the source of this body (RE-002-node115-rmp-serde-json-monomorph-census) has no such text
+open node115-i3929-hse-2684070 0x2684070+175: contradicted: #115 has "SubBuilder"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-i3929-hse-268d6a0 0x268d6a0+75: contradicted: #115 has "ntl_cutoff"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-i3929-hse-268d6a0 0x268d6a0+202: contradicted: #115 has "VipFees"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-w20-serde-core-2f880f0 0x2f880f0+75: contradicted: #115 has "struct MmFees with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-2f880f0 0x2f880f0+97: contradicted: #115 has "struct MmFees with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-2f910b0 0x2f910b0+31: contradicted: #115 has "struct StakeDiscount with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-2f910b0 0x2f910b0+168: contradicted: #115 has "struct StakeDiscount with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-i3929-hse-38a8ea0 0x38a8ea0+75: contradicted: #115 has "ntl_cutoff"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-i3929-hse-38a8ea0 0x38a8ea0+202: contradicted: #115 has "VipFees"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-rmp-json-w13-38aaac0 0x38aaac0+61: contradicted: #115 has "MmFees"; the source of this body (RE-002-node115-rmp-serde-json-monomorph-census) has no such text
+open node115-rmp-json-w13-38aaac0 0x38aaac0+68: contradicted: #115 has "maker_fraction_cutoff"; the source of this body (RE-002-node115-rmp-serde-json-monomorph-census) has no such text
+open node115-i3929-hse-38ac6b0 0x38ac6b0+175: contradicted: #115 has "SubBuilder"; the source of this body (RE-002-i3929-harness-same-extent-census) has no such text
+open node115-deps-wave-content-3995890 0x3995890+270: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-3995890 0x3995890+3155: contradicted: #115 has "struct SubBuilder"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-3a15da0 0x3a15da0+1465: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-3a15da0 0x3a15da0+2523: contradicted: #115 has "struct SubBuilder"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open alt-trading-json-40b1dc0 0x40b1dc0+1600: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-010-alt-trading-state-json-decoders) has no such text
+open alt-trading-json-40b1dc0 0x40b1dc0+1744: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-010-alt-trading-state-json-decoders) has no such text
+open alt-trading-json-40b1dc0 0x40b1dc0+1910: contradicted: #115 has "struct SubBuilder"; the source of this body (RE-010-alt-trading-state-json-decoders) has no such text
+open node115-w20-serde-core-47dacb0 0x47dacb0+75: contradicted: #115 has "struct MmFees with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-47dacb0 0x47dacb0+97: contradicted: #115 has "struct MmFees with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-47e3ab0 0x47e3ab0+31: contradicted: #115 has "struct StakeDiscount with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-w20-serde-core-47e3ab0 0x47e3ab0+168: contradicted: #115 has "struct StakeDiscount with 2 elements"; the source of this body (RE-005-node115-wave20-serde-core-census) has no such text
+open node115-deps-wave-content-572a570 0x572a570+270: contradicted: #115 has "struct SubBuilder with 2 elements"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-deps-wave-content-572a570 0x572a570+3155: contradicted: #115 has "struct SubBuilder"; the source of this body (RE-002-node115-deps-wave-content) has no such text
+open node115-rmp-json-w13-58cca80 0x58cca80+61: contradicted: #115 has "MmFees"; the source of this body (RE-002-node115-rmp-serde-json-monomorph-census) has no such text
+open node115-rmp-json-w13-58cca80 0x58cca80+68: contradicted: #115 has "maker_fraction_cutoff"; the source of this body (RE-002-node115-rmp-serde-json-monomorph-census) has no such text
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-tagged-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 104,
+ "flipped code byte refused": 104,
+ "moved destination refused (function)": 25,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved destination refused (predicted)": 139,
+ "moved destination refused (.rodata)": 25,
+ "refuted window left unfilled": 86,
+ "moved destination refused (plt)": 25,
+ "moved destination refused (jump table)": 12,
+ "moved jump table NOT noticed": 13,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 25,
+ "moved witness refused": 10
+}
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-tagged-relocations-final/rebuild.py --content
+{
+ "Location: library": 389,
+ "object: in the source of a packet that it names": 48,
+ "object: library or serde derive message": 95,
+ "object: name in the source": 76,
+ "object: text in the source": 8,
+ "text: in the source of a packet that it names": 121,
+ "text: library or serde derive message": 12,
+ "text: name in the packet's record": 26,
+ "text: name in the source": 145,
+ "text: not in the packet": 2,
+ "text: text in the source": 44,
+ "visitor: in the source of a packet that it names": 4,
+ "visitor: library or serde derive message": 25,
+ "visitor: name in the source": 29,
+ "visitor: text in the source": 1
+}
+{
+ "hashbrown-0.15.2/src/raw/mod.rs:169:43": 2,
+ "hashbrown-0.15.2/src/raw/mod.rs:2489:9": 2,
+ "rmp-serde/src/decode.rs:569:17": 55,
+ "rmp-serde/src/decode.rs:574:61": 10,
+ "rmp-serde/src/decode.rs:588:17": 55,
+ "rmp-serde/src/decode.rs:593:61": 3,
+ "rmp-serde/src/decode.rs:621:17": 55,
+ "serde/src/private/de.rs:1575:21": 3,
+ "serde/src/private/de.rs:1641:21": 5,
+ "serde/src/private/de.rs:1716:31": 10,
+ "serde_core/src/de/value.rs:1096:17": 13,
+ "serde_json/src/de.rs:1838:17": 60,
+ "serde_json/src/de.rs:1849:17": 60,
+ "serde_json/src/read.rs:570:9": 54,
+ "serde_json/src/ser.rs:664:42": 2
+}
+exit 0

@@ -353,7 +353,7 @@ def read(data, va, n):
     if n <= 0:
         raise ValueError('read requires positive n')
     for sec in sections(data):
-        if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
+        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
     raise ValueError(f'unmapped read {va:#x}+{n}')
 
@@ -375,12 +375,28 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
-    st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
-    start = strs['offset'] + st_name
-    return data[start:data.index(b'\0', start)].decode()
-
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    ds = secs[ds_idx]
+    if index < 0 or (index + 1) * 24 > ds['size']:
+        raise ValueError(f'dynsym index {index} out of range')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize, count = struct.unpack_from('<HH', data, 58)
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    st = secs[sh_link]
+    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    if name_off >= st['size']:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
+    start = st['offset'] + name_off
+    limit = st['offset'] + st['size']
+    end = data.find(b'\0', start, limit)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
+    return data[start:end].decode('utf-8')
 
 def _pin(body, base, va, hexbytes, what):
     # Malformed operands (bool address/offset, subclass
@@ -599,7 +615,10 @@ def registration_census(data, rels):
         if (w[0] == 8 and text['address'] <= w[1] < text['address'] + text['size']
                 and 0 < w[3] < 300 and (w[4] >> 32) < 10000
                 and 0 < (w[4] & 0xffffffff) < 100000):
-            fname = read(data, w[2], w[3])
+            try:
+                fname = read(data, w[2], w[3])
+            except ValueError:  # no file name: the third word is not an address
+                fname = b''
             if fname.endswith(b'.rs') and all(32 <= c < 127 for c in fname):
                 hits.append({'record': va, 'fn': w[1], 'file': fname.decode(),
                              'file_va': w[2], 'file_len': w[3],

@@ -30,7 +30,7 @@ use crate::quote_tokens::{
     ArmRefusal, EnableArmInputs, QuoteRefusal, QuoteRow, QuoteTokenState, ReserveAccumulator, TAG_ARM_FLAG_UNSET,
     TAG_NOT_ELIGIBLE, TAG_TEXT,
 };
-use crate::spot_deploy::{DeployGate, DeployRefusal, TAG_NO_TOKEN};
+use crate::spot_deploy::{DeployGate, DeployRefusal, TAG_NO_TOKEN, TokenRecords};
 use crate::spot_pairs::{PairBook, PairRefusal, PairToken, Registrant, SpotPair, SpotPairs};
 #[cfg(test)]
 use crate::sub_accounts::moment;
@@ -74,6 +74,8 @@ pub struct SpotMarketInputs {
     pub reserves: BTreeMap<u64, ReserveAccumulator>,
     /// Token row `+0x10`: the frozen users of each token that has the freeze privilege.
     pub frozen: BTreeMap<usize, BTreeSet<Address>>,
+    /// `None` until a state gives them.
+    pub records: Option<TokenRecords>,
 }
 
 type Entry = SpotQuoteTokenStakeEntry<ExchangeTime>;
@@ -113,6 +115,12 @@ impl SpotMarketInputs {
         }
         if self.frozen.keys().any(|&token| token >= spot.tokens.len()) {
             return Err("spotDeploy freeze set of an unknown token".into());
+        }
+        if let Some(records) = &self.records {
+            let (texts, set, asked) = (records.annotations.keys(), records.evm_contracts.keys(), records.evm_requests.keys());
+            if texts.chain(set).chain(asked).any(|&token| spot.tokens.len() <= token) {
+                return Err("spotDeploy record of an unknown token".into());
+            }
         }
         for pair in &self.pairs.pairs {
             if pair.base >= spot.tokens.len() || pair.quote >= spot.tokens.len() {
@@ -518,8 +526,8 @@ impl SpotMarketInputs {
                 },
             );
         }
-        // The freeze sets have their own section: `Deployment::decode_tokens`.
-        Ok(Self { switched_off, outcome_fixed, outcome_links, pairs, reserves, frozen: BTreeMap::new() })
+        // The freeze sets and records have their own section: `Deployment::decode_tokens`.
+        Ok(Self { switched_off, outcome_fixed, outcome_links, pairs, reserves, ..Self::default() })
     }
 }
 

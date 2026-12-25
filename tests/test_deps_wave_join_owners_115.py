@@ -4,10 +4,13 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-deps-wave-join-owners"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class JoinOwnerTests(unittest.TestCase):
@@ -60,7 +63,7 @@ class JoinOwnerTests(unittest.TestCase):
         self.assertTrue(all(owner(r["symbol"]) == r["crate"] for r in self.doc["records"]))
 
     def test_registry_rows(self):
-        live = {w["id"]: w for w in self.m.join.load_registry(ROOT)["windows"]}
+        live = {w["id"]: w for w in as_registered(self.m.join.load_registry(ROOT)["windows"], PACKET.name)}
         rows = [w for w in self.m.join.windows(self.doc) if w["id"] in live]
         self.assertGreater(len(rows), 0)
         for w in rows:

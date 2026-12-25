@@ -7,7 +7,7 @@ mod risk_case_115;
 
 use clearinghouse::backstop_takeover::TakeoverError;
 use clearinghouse::Address;
-use exchange::takeover_step::{dex_address, liquidation_update, named_dex_backstop, TakeoverStop};
+use exchange::takeover_step::{dex_address, liquidation_update, named_dex_backstop, BackstopWords, TakeoverStop};
 use risk_case_115::{asset_or_none, push, push_state, read_case, refusal, Words};
 
 const VECTORS: &str = include_str!(
@@ -34,21 +34,20 @@ fn outcome(line: &str) -> String {
     for users in [&mut case.ch.active_users, &mut case.ch.touched_users] {
         *users = std::mem::take(users).into_iter().map(address).collect();
     }
-    let mut next_trade = w.next();
+    let next_trade = w.next();
     let mode = w.next();
     let candidates = w.list(Words::user).into_iter().map(address).collect();
     assert!(w.0.next().is_none(), "words left over");
 
     let mut diags = Vec::new();
-    let result = named_dex_backstop(
-        &mut case.ch,
-        mode,
-        &candidates,
-        &mut next_trade,
-        &mut case.next_id,
-        &mut case.adl_shortfall_remaining,
-        &mut diags,
-    );
+    let mut words = BackstopWords {
+        next_trade,
+        next_id: case.next_id,
+        adl_shortfall_remaining: case.adl_shortfall_remaining,
+    };
+    let result = named_dex_backstop(&mut case.ch, mode, &candidates, &mut words, &mut diags, |_, _, _| Ok(()));
+    (case.next_id, case.adl_shortfall_remaining) = (words.next_id, words.adl_shortfall_remaining);
+    let next_trade = words.next_trade;
     let attempts = match result {
         Ok(attempts) => attempts,
         Err(TakeoverStop::Notional) => return "panic l1/src/exchange/impl_trading.rs:903:14".into(),

@@ -42,6 +42,18 @@ Release profile sets `overflow-checks = true` per `RE-002-node115-private-forks-
 - **EVM blocks (`evm_blocks.rs`)**: An executed block has the header, the roots and the hash that #115 seals, and the block and transaction replies have [all fields of #115](../../research/work-items/RE-012-i11361-block-seal/README.md). Senders are not checked against the signatures, and a caller may give none. Blocks of older checkpoints keep their local hashes.
 - **Loopback TCP Peer Sync (`peer_loopback.rs`)**: Synchronizes `GossipRpc` (`Peers`, `Status`, `ClientBlocks`), `AbciStream` greeting handshake, and `EvmKvs` batches over real `127.0.0.1` TCP sockets (`node-runtime` + `net-utils` + `bincode-fork`), converging follower and seed engines to byte-identical 32-byte BLAKE3 ABCI state roots.
 
+### Return checks on loopback streams
+
+For a local node serving signed blocks, the [inferred stream check](../../research/work-items/RE-012-peer-ingress/periodic.md)
+uses the listener's IP for both return connections. A successful greeting
+adds a connection to the peer list. The first successful ten-second
+recheck sets its verified flag. This flag describes connectivity and
+confers no validator authority. A failed recheck closes that stream.
+The connection writer records the first success under
+`node_logs/gossip_connections` in the normal `data` directory. With a
+custom directory whose name differs from `data`, the writer uses
+`data/node_logs/gossip_connections` inside that directory.
+
 ## Reading peer traffic with the source build
 
 The [RE-012 observer](../../research/work-items/RE-012-peer-ingress/README.md)
@@ -56,8 +68,7 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator --observe-gos
 With permission for public traffic, remove `--dry-run`. Testnet uses the two
 #115 roots unless the working directory contains `override_gossip_config.json`.
 For Mainnet supply that file with explicit root addresses and a matching
-chain. The process takes one snapshot of the roots. By default only those
-addresses are used.
+chain. By default only configured roots are used.
 
 | Value of `--observe-gossip` | Network behavior |
 | --- | --- |
@@ -66,6 +77,17 @@ addresses are used.
 | `latest` | Request just the reported consensus round from the same peer. Require one matching round and hardfork. A refusal exits with an error after the status line. |
 | Positive integer | Negotiate a live stream on 4001 and read that many typed frames. A greeting alone does not count. |
 | `follow` | Keep reading the stream, reconnecting on loss. |
+
+When started with an override file, both `--observe-gossip follow` and
+`--sync-gossip follow` [check for a replacement](../../research/work-items/RE-012-peer-ingress/reload.md)
+at the first peer search and after an accepted stream ends. Failed
+greetings retry the same list. If every greeting fails, restart to select
+a new list. File checks require more than five seconds since the last
+check and a newer whole-second modification time. A missing or malformed
+file leaves the previous list in use. A decoded change of chain, an empty
+or invalid list, or adding a remote root to a loopback-only start stops
+the command. Fixed roots, status polling and bounded reads keep the
+startup list.
 
 For `status` or `watch`, the inferred [release check](../../research/work-items/RE-012-peer-ingress/release.md)
 compares the reported fork version with signed metadata. For example,
@@ -83,19 +105,35 @@ with `--dry-run`. A mismatch skips that peer. A long-running watcher
 keeps the original pin until restarted. Agreement covers the version
 only. The height, round and peer identity remain unauthenticated.
 
-Only stream modes (including checkpoint sync below) accept `--gossip-bind <IPv4>`. This opens local
-ports 4001 and 4002 to answer return checks from the selected root. It requires
-both ports to be reachable at the source address seen by that root. There
+Stream modes and startup transfer accept `--gossip-bind <IPv4>`. This opens local
+ports 4001 and 4002 to answer return checks from the selected peer. Both
+ports must be reachable at the source address seen by that peer. There
 is no listener by default. Local-chain observations require loopback.
+The [listener pair](../../research/work-items/RE-012-peer-ingress/listeners.md)
+stays open during discovery, retries and the handoff from a saved checkpoint
+to the live stream. A reconnect to the same IP preserves pending checks.
+Selecting a different IP cancels pending checks from the previous peer.
+The [inferred callback handler](../../research/work-items/RE-012-peer-ingress/callbacks.md)
+allows two simultaneous RPCs from the selected peer. It answers only
+`Peers` with an empty list. A log entry for a connection on 4002 means
+the socket reached the listener. A separate line records a successful
+reply. Port 4001 accepts the connection and closes it without a payload.
 
 Stream modes also accept `--discover-gossip` when the configuration enables
 `try_new_peers` (the Testnet default). This opts into the [inferred fallback
 path](../../research/work-items/RE-012-peer-ingress/named.md). After a failed
 greeting the node may request `Peers` on port 4002 once per configured root.
-It tries at most four distinct additional addresses per run. Only flagged
-entries are eligible. A flag proves no identity. Public chains exclude private
-and special-use ranges, and Local accepts only loopback. The node never asks
+For discovery and [status requests](../../research/work-items/RE-012-peer-ingress/callbacks.md)
+the [connection retry](../../research/work-items/RE-012-peer-ingress/peers-dial.md)
+waits two seconds between failed dials. One ten-second deadline covers
+all dials, sleeps and the exchange. Once connected, the request is sent once.
+Discovery tries at most four distinct additional addresses per run. Only flagged
+entries are eligible. A flag proves no identity. Public roots exclude private
+and special-use referrals. Local and loopback-only roots stay on loopback. The node never asks
 referred addresses for further referrals. Rate-limit replies skip discovery.
+Reloading cannot enable discovery without the command flag or reset the
+four-address limit. Checkpoint streams with only loopback roots refuse
+public discovery, since local fixtures can omit signed release metadata.
 For example, to attempt to read one frame from Testnet with discovery enabled
 and public networking authorized, run
 
@@ -122,9 +160,13 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
 ```
 
 Remove `--dry-run` for one shuffled pass over the configured roots.
-The [inferred retry path](../../research/work-items/RE-012-peer-ingress/retry.md)
-waits five seconds between attempts. A refused greeting, interrupted page
-transfer or mismatched state digest can move to the next root. Each
+The [inferred greeting loop](../../research/work-items/RE-012-peer-ingress/redial.md)
+shares a 60-second deadline across attempts at the same root. A failed
+connect, write, read or bincode decode waits two seconds before redialing.
+Decoded refusals, size limits and compression errors end that loop.
+The [inferred root rotation](../../research/work-items/RE-012-peer-ingress/retry.md)
+waits five seconds before trying another root. An interrupted page
+transfer or mismatched state digest can also move to the next root. Each
 attempt starts a fresh transfer and repeats admission. A local bind or
 storage error stops startup. Testnet has built-in roots. Mainnet
 requires an override. On a host with reachable
@@ -132,6 +174,16 @@ inbound TCP ports 4001 and 4002, `--gossip-bind <local IPv4>` enables
 the selected peer's return checks. Keep the destination private and allow
 enough space for the database, staging files and compaction. The verifier
 reads the persisted EVM rows one at a time.
+
+Add `--discover-gossip` with `try_new_peers` enabled for the
+[inferred startup fallback](../../research/work-items/RE-012-peer-ingress/state-peers.md).
+After a failed greeting, rejected state or incomplete remote transfer,
+the node can ask that configured root for `Peers` on TCP 4002. A rate-limit
+reply skips the lookup. At most four distinct flagged referrals join the
+remaining shuffled queue across all roots. Each goes through fresh state
+and quorum checks. Referrals cannot supply more referrals or change the
+roots used by `--verify-first-batch`. Both discovery and return listeners
+are off by default.
 
 Map signatures require a verified policy. Supply `node_artifact_2.json`
 in the working directory or let the public bootstrap fetch the active
@@ -143,13 +195,53 @@ After signature, linked digest, chain, height and complete paired-root
 checks, the node publishes `new-checkpoint/verified/` with `state.rmp`,
 `lt_hashes.json`, the EVM database, `greeting_hash.bin` and `receipt.json`.
 Only that final directory denotes success. A crash can leave an unpublished
-`.incoming` tree. The CLI accepts canonical named snapshots and uses
-256 MiB limits for the greeting and charged EVM rows separately. Real
-snapshots may exceed these limits. The command stops before execution.
+`.incoming` tree. The CLI accepts canonical named snapshots and stops
+before execution.
+
+The [inferred state reader](../../research/work-items/RE-012-peer-ingress/state-wire.md)
+defaults to 256 MiB per greeting. Use `--gossip-state-bytes N` with
+`--bootstrap-gossip` to select 1 through 4,000,000,000 bytes. This bounds
+the wire body, decompressed payload and decoder separately. Allow memory
+for multiple copies and the parsed state. The header gets 40 seconds
+and each 4,000,000-byte body chunk gets 20 seconds, within the same
+60-second root deadline. When reopening a larger signed directory with
+`--verify-gossip`, supply enough bytes again for the saved proof and
+state together. The receipt cannot increase the limit.
+
+EVM rows stream to disk with a separate 256 MiB default budget per
+snapshot. With `--bootstrap-gossip`, the [inferred EVM budget](../../research/work-items/RE-012-peer-ingress/evm-budget.md)
+option `--bootstrap-evm-bytes N` accepts 1 through 99,999,999,999 bytes.
+Each row costs 32 bytes plus its key and value lengths. Allow additional
+disk space for RocksDB and compaction. The 4,000,000-byte frame limit and
+600-second transfer deadline still apply. Reopening an existing directory
+checks the stored rows up to the #115 ceiling without reading a budget
+from the receipt.
+
 Adding `--gossip-release active` or a numeric pin as above checks the
 state version before receiving EVM pages and publishes the signed
 `node_metadata.json` alongside the verified pair. The output reports
 `release_index`. No predecessor block digest is supplied.
+
+To [verify the first live batch](../../research/work-items/RE-012-peer-ingress/handoff.md)
+in the same run, select a signed release and add the inferred
+`--verify-first-batch` option. This example contacts public Testnet.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --bootstrap-gossip ./new-checkpoint --gossip-release active --verify-first-batch
+```
+
+The first JSON line (`startup_checkpoint`) confirms publication. The node
+releases the state connection, checks the saved EVM rows against the
+admitted state, checks peer status and requests a fresh live stream.
+Successful verification emits a second line (`verified_batch`) and exits.
+For several batches in this same run use `--verify-batches 3` in place of
+`--verify-first-batch`. Both options require a signed release at bootstrap.
+The batch can include missing parents fetched by round. It leaves the
+engine and checkpoint height unchanged. If a later check fails, keep
+`new-checkpoint/verified` and use `--verify-gossip` with the original
+numeric release index to retry. A status reply alone cannot establish
+peer admission, block delivery or the resulting network state root.
 
 ## Following verified batches from a trusted checkpoint
 
@@ -181,8 +273,14 @@ src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
 Supply a matching working-directory override as above. The dry run inspects
 the checkpoint without opening a writer or connecting. Remove `--dry-run`
 only to connect and advance that copy. A positive number counts complete,
-verified batches. `follow` reconnects after a lost stream and discards
-pending rows. Both forms can use `--gossip-bind` for return checks. Neither
+verified batches. The [inferred reconnect path](../../research/work-items/RE-012-peer-ingress/follow.md)
+in `follow` retries a lost stream, rejected block proof or failed gap
+request after 100 ms. It drops the failed peer's pending rows and split
+transactions. The next connection starts at the last saved batch, even
+if it ended partway through a page. A live fork mismatch, excessive
+replay span or local execution or storage failure still stops the process.
+Bounded runs report the first replay failure. Both forms can use
+`--gossip-bind` for return checks. Neither
 starts an API server or relays transactions.
 
 Each output line identifies the saved height, round, fork and local ABCI
@@ -192,7 +290,7 @@ directory again, use `--chain Mainnet check-reachability /path/to/trusted-copy`.
 The metadata authenticates a version. Checkpoint trust is a separate input.
 Live public block sync and native state-root parity remain unverified.
 
-## Checking one batch from a named checkpoint
+## Checking batches from a named checkpoint
 
 The [RE-012 verifier](../../research/work-items/RE-012-peer-ingress/named.md)
 is inferred integration code. It reads the canonical named subset of the
@@ -251,16 +349,61 @@ with a valid quorum certificate for a nonzero parent digest. The verifier
 still requires the complete commit proof. An optional block digest adds an
 independent check on that parent.
 
-A dry run checks local inputs and the proposer schedule. With
-network access authorized, remove `--dry-run` to verify the first complete
-batch, including any missing parents fetched from the same peer.
-The process then exits. A `verified_batch` line means the batch passed
+A dry run checks local inputs and the proposer schedule. With network
+access authorized, remove `--dry-run` to verify one complete batch by
+default. Add the [inferred batch limit](../../research/work-items/RE-012-peer-ingress/advance.md)
+`--verify-batches N` to check a positive number of complete batches.
+The count includes proofs in missing parents fetched from the same peer.
+Each subsequent batch must extend the preceding verified round and digest.
+The node stops on a scheduled freeze or insufficient validator history.
+If the requested count cannot be reached it exits with an error. Earlier
+results remain valid for the supplied inputs.
+
+A `verified_batch` line means the batch passed
 the reconstructed consensus checks against the supplied state.
 `matched_checkpoint_root` gives the checked root or `null` if skipped.
 `signed_snapshot` identifies a reauthenticated directory. `parent_from_qc`
 indicates whether the initial parent came from the certificate alone and
 `first_parent_digest` reports the value. `executed` and
-`network_root_verified` remain false.
+`network_root_verified` remain false in verification-only mode. `verified_height` counts blocks from
+the original height, including when a timeout skips rounds. The verifier
+leaves checkpoint files, execution history and the checkpoint position
+unchanged. A new invocation restarts from the supplied checkpoint.
+
+### Check an expected root after replay
+
+With independently supplied initial and final state roots, the
+[inferred replay path](../../research/work-items/RE-012-peer-ingress/execute.md)
+can run the supported actions in memory. Choose the expected root at the
+end of the requested proof batches. A saved startup directory already
+supplies the authenticated initial root. The file form requires
+`--checkpoint-root` even when a tip digest is pinned.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --verify-gossip ./new-checkpoint/verified --gossip-release "$RELEASE_INDEX" \
+  --verify-batches 2 --replay-root "$EXPECTED_FINAL_ABCI_ROOT" --dry-run
+```
+
+The dry run checks admission and the lossless starting-state conversion.
+Remove `--dry-run` to receive blocks. Each successful batch reports
+`executed=true`, `execution_scope=named_checkpoint_subset` and the
+projected `local_abci_root`. Only the last requested batch can report
+`matched_replay_root=true`. A mismatch exits with an error before emitting
+that result. No engine checkpoint is saved. `network_root_verified`
+stays false because the caller supplies the comparison root.
+
+The [state-file executor](../../research/work-items/RE-012-i11358-state-file-start/README.md)
+advances eight fields. It supports noop, display name, EVM user settings,
+unnamed agent approval and conversion to a multisig user. Only agent
+maintenance runs among the periodic tasks. Other fields carry over from
+the input, including the paired EVM records. Unsupported actions, due
+scheduled cancellations, non-increasing clocks and leap-second block
+timestamps stop this mode. Signed block times retain nanosecond precision
+across batches. The inferred local checkpoint format uses a new tag only
+when either of its last two times needs sub-millisecond precision. Older
+builds cannot read that tag. Full exchange and EVM replay remain open.
+
 The file form of `check-reachability` reports the decoded position and
 reconstructs the root using a paired sidecar or adjacent EVM shard.
 Success means the local state reduced to an ABCI root. The output marks

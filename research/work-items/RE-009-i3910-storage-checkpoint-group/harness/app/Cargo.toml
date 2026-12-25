@@ -1,0 +1,22 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+base = { path = "../base" }
+db = { path = "../db" }
+evm_hub = { path = "../evm_hub" }
+evm_db = { path = "../evm" }
+gossip_db = { path = "../gossip" }
+core_db = { path = "../core" }
+tikv-jemallocator = "=0.6.0"
+
+[features]
+neg_unwrap_or = ["base/neg_unwrap_or"]
+neg_empty_slice = ["base/neg_empty_slice"]
+neg_inline_ok = ["base/neg_inline_ok"]
+neg_inline_new = ["base/neg_inline_new"]
+neg_property_name = ["db/neg_property_name"]

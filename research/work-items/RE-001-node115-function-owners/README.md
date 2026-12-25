@@ -39,6 +39,7 @@ differ (2,576 from the *Sysroot impls* correction and 34 out-of-scope rows remov
 | `owners-patch.tsv` | the rows of `owners.tsv.gz` that the *Sysroot impls* correction changed, in full |
 | `blind.tsv`, `blind-promoted.tsv` | each rule scored on functions registered after the table was built, and the functions that correction moved to proved |
 | `type-owners.tsv` | 533 types named by serde strings, their owner and its basis |
+| `type-rulings.tsv` | six later corrections of `type-owners.tsv`, with the old answer |
 | `per-owner.tsv` | functions, bytes and compared share per component, crate, sysroot and native library |
 | `dex-registry-inventory.tsv` | the missing inventory, with class and rule per row |
 | `double-claims.tsv` | functions that two or more inventories list |
@@ -102,6 +103,16 @@ Of the 58 types the earlier tables kept as `pattern` (named like actions), 46 ar
 also reach a real action). `DelayedActionId` is decoded inside `DelayedAction`
 only; it is not an `Action` variant, so it stays `split`.
 
+### Rows corrected on 2026-12-25
+
+The rules of [RE-001-node115-ownership-rules](../RE-001-node115-ownership-rules/README.md) contradict some rows of `type-owners.tsv`. Six are corrected. `type-rulings.tsv` gives the old and the
+new answer and the evidence: `EvmContract`, `MarginMode` and `GrowthMode` are assets, `UniqueKeyState` l1-shared, `Share` exchange, `NodeMetadata` foundation. `EvmContract`, `MarginMode` and
+`NodeMetadata` have two independent signs and the basis `reviewed`; the other three have one sign and the basis `split`, a lead. More types are decided in `types.tsv` of that packet but keep
+the old row here, because the other side is transport, bridge, fees or action-wire, or because a landed packet rebuilds its table from the old row. The other tables of this packet (`owners.tsv.gz` and what is counted
+from it) are from before the correction. `owners.py`
+takes it back before it rebuilds them, so its input is the old table, row for row. `owners.py --check` still stopped on 2026-12-25 with "owners.tsv: the rebuilt table differs"; with the same input
+the cause is not this correction, and it was not looked for. No window was moved.
+
 ### Sysroot impls
 
 Corrected 2026-12-23 (reported by the rust-alloc review, issue #11390). `labels.py` gave `<A as B>` to the crate of the trait B whenever A was a sysroot
@@ -142,7 +153,8 @@ Packets that judged single cases reach the same answer (the Exchange visitor in 
 `ApiSecrets` visitor in RE-001-i11362-w10), RE-001-node115-vendored-crates-owner-evidence asked for this rule and found both labellings in the registry,
 and a search of the packet READMEs found none that argues the other way. `own-type` already applies this rule, and its hold-out agrees with first-party labels in 1,278 / 1,278.
 `proposed-moves.tsv` lists the 1,442 registered windows (5,086,107 bytes) that still carry a tag on such code: 1,441 `vendored-crates` and 1,
-`rust-alloc`. 889 of them go to action-wire. They are not moved yet; see Next.
+`rust-alloc`. 889 of them go to action-wire. On 2026-12-25, 372 of the 1,442 had lost the tag (moves of the exchange, orderbook, l1-shared and vaults
+leads, and the first batch under *Moves made after review*); 1,070 (3,939,022 bytes) still have it.
 
 ## Accuracy
 
@@ -620,6 +632,44 @@ so it now moves to staking too. The row of SignatureTrackerName in `type-owners.
 `VoteGlobalAction` (`l1/src/action/vote_global.rs`), and l1 cannot hold a type of the node crate. See
 [RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md).
 
+2026-12-25 (issue #11362), first batch of rule 1 (*Dependency tag on derived code* above): **232 windows (848,481 B) lose their `vendored-crates` tag** and
+belong to the owner of their type. It is every tagged window of the registry whose own code names a type with basis `file`, except three (below).
+Each function loads the length error of exactly one type, and a panic Location names the source file of that type.
+[tag_moves.py](tag_moves.py) derives [tag-moves.tsv](tag-moves.tsv) (extent, digest, text, file, old and new owner) and checks it; callers are not used.
+
+| Source file | Windows | Bytes | Before | Now |
+| --- | ---: | ---: | --- | --- |
+| `l1/src/action/vote_global.rs` | 189 | 540,639 | foundation 134, action-wire 55 | action-wire |
+| `l1/src/action/user_outcome.rs` | 8 | 28,289 | action-wire | action-wire |
+| `l1/src/action/withdraw3.rs`, `vault_transfer.rs` | 10 | 53,836 | foundation | action-wire |
+| `l1/src/clearinghouse/oracle/`, `spot_clearinghouse.rs` | 8 | 111,419 | risk | risk |
+| `l1/src/raw_signature_tracker.rs`, `hyperliquidity.rs` | 8 | 35,834 | l1-shared | l1-shared |
+| `l1/src/spot_meta.rs` | 1 | 30,958 | assets | assets |
+| `l1/src/abci/hash_signature_tracker.rs` | 2 | 19,266 | foundation | abci |
+| `l1/src/staking.rs` | 2 | 17,312 | staking | staking |
+| `node/src/gossip_config.rs` | 1 | 8,702 | foundation | node-runtime |
+| `base/src/time.rs` | 3 | 2,226 | foundation | foundation |
+
+- No window is added and no comparison result changes. The bytes move from dependency credit to first-party credit, 451,666 of them out of foundation.
+- **Three windows that the rule also selects keep their tag**, because another packet reviewed them one by one: `0x17785d0` (`StaticConfig`, tagged on
+  purpose by the constants list) and the `RawSignatureTracker` decoders `0x1e68620` and `0x1f89dd0`. RE-001-node115-foundation-serde-dependency-tags
+  tagged those two with 62 others on 2026-12-23, because "the tag follows the symbol" of a library generic. That is the opposite of rule 1. The six
+  sibling decoders of `RawSignatureTracker` are untagged here, so one of the two rules has to give way; the maintainer decides which.
+- 1,070 windows of `proposed-moves.tsv` still carry a tag. Basis of their type: `payload` 428 (1,931,407 B), `reviewed` 448 (1,425,247 B),
+  `payload-part` 67, `split` 80, `pattern` 33, `layer` 12, and two others (`0x17785d0` above and one by Location). The first two are proved classes and come next.
+
+2026-12-25 (issue #11362): 14 decoders (55,524 B) listed in `moved-windows.tsv` no longer had the owner of their last row, although no review had changed
+them; later commits wrote back an older copy of a registry file. They have their reviewed owner again:
+
+| Windows | Undone by | Owner restored |
+| --- | --- | --- |
+| `0x19119f0`, `0x1dffc60`, `0x1e02230`, `0x1f28d90`, `0x1f469c0`, `0x1f9d710`, `0x2090cc0`, `0x3a1b0b0`, `0x4a6c710` | merge af1dc4c376, which brought an older `fp-action-wire.json` | exchange |
+| `0x1e53e00`, `0x1f14f70`, `0x1f47e20`, `0x1f7ae10` | 7f5a88f2ca, which rewrote `vendored-p05-json-access.json` for a new window | orderbook |
+| `0x1ee7330` ("struct PerpDex with 4 elements", `l1/src/dex_registry/perp_dex.rs`) | not found in the last 60 changes of `fp-exchange.json` | dex-registry |
+
+`0x1768aa0` also differs from its last row, and is right as it stands: 2f5002fa4b moved it from rust-alloc to rust-core on purpose and added no row here.
+The copy search keeps reviewed copies in place by itself (rule `recorded-move`); a commit that writes back an old registry file can still undo a move.
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
@@ -655,3 +705,8 @@ the abci visitor placement and the node-runtime expecting placements. The stakin
   (rule `recorded-move` in RE-001-node115-exact-copy-registration), so a move of a `node115-xcopy-*` or `node115-dcopy-*` window needs a
   row here to last. Added the missing row of 0x154f790 (transport to foundation): its direct callers are the foundation latency
   observer constructor 0x1548bb0 and the drop glue 0x154f4c0 of `timing::Timing`.
+
+## Holder rule (2026-12-25)
+
+- Fifteen types that two components claimed follow the one first-party type that holds them in #115 (basis `holder` in type-owners.tsv, `HOLDERS` in
+  type_table.py); [RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) has the evidence and the moved rows.

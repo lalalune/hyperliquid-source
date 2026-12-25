@@ -6818,7 +6818,7 @@
     {
       "id": "node115-fp-serde2-dex-registry-269ffd0",
       "label": "dex-registry dex-registry struct visit_bytes [venueName] (0x269ffd0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 40501200,
       "end": 40501412,
@@ -6863,7 +6863,7 @@
     {
       "id": "node115-fp-serde2-dex-registry-288d760",
       "label": "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d760)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 42522464,
       "end": 42522751,
@@ -7178,7 +7178,7 @@
     {
       "id": "node115-fp-serde2-dex-registry-44db290",
       "label": "dex-registry dex-registry struct visit_bytes [venueName] (0x44db290)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 72200848,
       "end": 72201060,
@@ -7223,7 +7223,7 @@
     {
       "id": "node115-fp-serde2-dex-registry-4697730",
       "label": "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x4697730)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 74020656,
       "end": 74020943,
@@ -7268,7 +7268,7 @@
     {
       "id": "node115-fp-serde2-dex-registry-535c8c0",
       "label": "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x535c8c0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 87410880,
       "end": 87411167,
@@ -7448,7 +7448,7 @@
     {
       "id": "node115-fp-serde2-dex-registry-5a2bf10",
       "label": "dex-registry dex-registry struct visit_bytes [venueName] (0x5a2bf10)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 94551824,
       "end": 94552036,
@@ -7538,7 +7538,7 @@
     {
       "id": "node115-fp-serde3-dex-registry-26a00b0",
       "label": "dex-registry dex-registry struct visit_bytes [venueName] (0x26a00b0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 40501424,
       "end": 40501610,
@@ -7898,7 +7898,7 @@
     {
       "id": "node115-fp-serde3-dex-registry-288d640",
       "label": "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d640)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 42522176,
       "end": 42522449,
@@ -8258,7 +8258,7 @@
     {
       "id": "node115-fp-serde3-dex-registry-44db1d0",
       "label": "dex-registry dex-registry struct visit_bytes [venueName] (0x44db1d0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 72200656,
       "end": 72200842,
@@ -8393,7 +8393,7 @@
     {
       "id": "node115-fp-serde3-dex-registry-4697850",
       "label": "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x4697850)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 74020944,
       "end": 74021217,
@@ -9916,38 +9916,57 @@
       "end": 43026470,
       "target_body_sha256": "503e09a212bfcbb7c2b7eac59ba8dc66a0cba2d1dc9d953548647e6a38344cc7",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 18923,
+        "offset": 427640,
         "length": 326,
-        "body_sha256": "eabf0349de66ac4c7dd58109fe97f2fd8a1a7cdd54b542c8b99221d3956493a5"
+        "body_sha256": "503e09a212bfcbb7c2b7eac59ba8dc66a0cba2d1dc9d953548647e6a38344cc7"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          34,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-29086e0",
+        "label": "action-wire struct serialize RegisterTokensAndOutcomeArgs (0x29086e0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 43026144,
+        "end": 43026470,
+        "target_body_sha256": "503e09a212bfcbb7c2b7eac59ba8dc66a0cba2d1dc9d953548647e6a38344cc7",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 24087,
-          "body_sha256": "3dc4d18dc6966d1d7369fee7a2c4051a2ce41b5b464af54cfb4815dc4fb3a7e3"
+          "offset": 18923,
+          "length": 326,
+          "body_sha256": "eabf0349de66ac4c7dd58109fe97f2fd8a1a7cdd54b542c8b99221d3956493a5"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            51,
+            34,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 24087,
+            "body_sha256": "3dc4d18dc6966d1d7369fee7a2c4051a2ce41b5b464af54cfb4815dc4fb3a7e3"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              51,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -9960,38 +9979,57 @@
       "end": 43031293,
       "target_body_sha256": "469868925d9fc08d9888fcb577b85169299760467030ad0e4494b45b90b9b437",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 19249,
+        "offset": 431510,
         "length": 573,
-        "body_sha256": "9c38b1c0203c3f78df5348ce9d5fe0546a4be5768cfb939152bdba47e115c3ae"
+        "body_sha256": "469868925d9fc08d9888fcb577b85169299760467030ad0e4494b45b90b9b437"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          35,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-29098c0",
+        "label": "action-wire struct serialize OutcomeTemplateKeyword (0x29098c0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 43030720,
+        "end": 43031293,
+        "target_body_sha256": "469868925d9fc08d9888fcb577b85169299760467030ad0e4494b45b90b9b437",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 24413,
-          "body_sha256": "2468dcff07569775f49dca2c275f39583e4c65a06f08f225c00b74e4460bd544"
+          "offset": 19249,
+          "length": 573,
+          "body_sha256": "9c38b1c0203c3f78df5348ce9d5fe0546a4be5768cfb939152bdba47e115c3ae"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            52,
+            35,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 24413,
+            "body_sha256": "2468dcff07569775f49dca2c275f39583e4c65a06f08f225c00b74e4460bd544"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              52,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10004,38 +10042,57 @@
       "end": 43031900,
       "target_body_sha256": "d23e79f97099989fb0c03126be7619e500b1dcf0cbfd9a2b3047e6f6ddf762cf",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 19822,
+        "offset": 432083,
         "length": 284,
-        "body_sha256": "83550da3db1f401c8f5e69fad02dd1cf26ca4e8f38548db8d2981b0fc0ebe0c6"
+        "body_sha256": "d23e79f97099989fb0c03126be7619e500b1dcf0cbfd9a2b3047e6f6ddf762cf"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          36,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-2909c40",
+        "label": "action-wire struct serialize OutcomeTemplateKeyword (0x2909c40)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 43031616,
+        "end": 43031900,
+        "target_body_sha256": "d23e79f97099989fb0c03126be7619e500b1dcf0cbfd9a2b3047e6f6ddf762cf",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 24986,
-          "body_sha256": "e506c2b9c905ffd7e37882598bbaa91aaada6e4d801e212c5696f3c9933f4d98"
+          "offset": 19822,
+          "length": 284,
+          "body_sha256": "83550da3db1f401c8f5e69fad02dd1cf26ca4e8f38548db8d2981b0fc0ebe0c6"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            53,
+            36,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 24986,
+            "body_sha256": "e506c2b9c905ffd7e37882598bbaa91aaada6e4d801e212c5696f3c9933f4d98"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              53,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10048,38 +10105,57 @@
       "end": 47299075,
       "target_body_sha256": "cf2ad096af0da1b412f5009908cbff4fc945242629ba7d504efc389d6442cffe",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 20106,
+        "offset": 234015,
         "length": 323,
-        "body_sha256": "7891423c861e38dff3450dcacc3a34a422935c643678d3305c1217a7459f5249"
+        "body_sha256": "cf2ad096af0da1b412f5009908cbff4fc945242629ba7d504efc389d6442cffe"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          37,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-2d1b8c0",
+        "label": "action-wire outcome SetSubDeployerInput JSON serialize, keys variant user allowed (0x2d1b8c0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 47298752,
+        "end": 47299075,
+        "target_body_sha256": "cf2ad096af0da1b412f5009908cbff4fc945242629ba7d504efc389d6442cffe",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 28516,
-          "body_sha256": "a0a42a47279feec115803a4b3aec2307d3d1c68205a7c9314469c5fb90b3a222"
+          "offset": 20106,
+          "length": 323,
+          "body_sha256": "7891423c861e38dff3450dcacc3a34a422935c643678d3305c1217a7459f5249"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            61,
+            37,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 28516,
+            "body_sha256": "a0a42a47279feec115803a4b3aec2307d3d1c68205a7c9314469c5fb90b3a222"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              61,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10224,38 +10300,57 @@
       "end": 49359302,
       "target_body_sha256": "c031a150d518990ab12b90d8e4206007a00a25e2d000a4de5adec4a7453519bb",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 21362,
+        "offset": 291701,
         "length": 326,
-        "body_sha256": "e46c7d65fdf9ef961219a4141c7a3d2ce38eb67182d40ab121ff076943fa493e"
+        "body_sha256": "c031a150d518990ab12b90d8e4206007a00a25e2d000a4de5adec4a7453519bb"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          41,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-2f12880",
+        "label": "action-wire struct serialize RegisterTokensAndOutcomeArgs (0x2f12880)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 49358976,
+        "end": 49359302,
+        "target_body_sha256": "c031a150d518990ab12b90d8e4206007a00a25e2d000a4de5adec4a7453519bb",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 36280,
-          "body_sha256": "3dc4d18dc6966d1d7369fee7a2c4051a2ce41b5b464af54cfb4815dc4fb3a7e3"
+          "offset": 21362,
+          "length": 326,
+          "body_sha256": "e46c7d65fdf9ef961219a4141c7a3d2ce38eb67182d40ab121ff076943fa493e"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            83,
+            41,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 36280,
+            "body_sha256": "3dc4d18dc6966d1d7369fee7a2c4051a2ce41b5b464af54cfb4815dc4fb3a7e3"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              83,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10268,38 +10363,57 @@
       "end": 49359596,
       "target_body_sha256": "4b63f950085ddb97c919b4d4d1609c929b41477786d652ac426b58d4f25bb271",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 21688,
+        "offset": 292027,
         "length": 284,
-        "body_sha256": "3eca0bb5c8b6fe7eadd15d54b78afb5e672809aff2e00a516340c1bf3cf98b72"
+        "body_sha256": "4b63f950085ddb97c919b4d4d1609c929b41477786d652ac426b58d4f25bb271"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          42,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-2f129d0",
+        "label": "action-wire struct serialize OutcomeTemplateKeyword (0x2f129d0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 49359312,
+        "end": 49359596,
+        "target_body_sha256": "4b63f950085ddb97c919b4d4d1609c929b41477786d652ac426b58d4f25bb271",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 36606,
-          "body_sha256": "e506c2b9c905ffd7e37882598bbaa91aaada6e4d801e212c5696f3c9933f4d98"
+          "offset": 21688,
+          "length": 284,
+          "body_sha256": "3eca0bb5c8b6fe7eadd15d54b78afb5e672809aff2e00a516340c1bf3cf98b72"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            84,
+            42,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 36606,
+            "body_sha256": "e506c2b9c905ffd7e37882598bbaa91aaada6e4d801e212c5696f3c9933f4d98"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              84,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10356,38 +10470,57 @@
       "end": 49371011,
       "target_body_sha256": "55727e02987b077cb1c1e1b5c74334ff1d33d579344349d56e6ae433687ff391",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 22256,
+        "offset": 292311,
         "length": 323,
-        "body_sha256": "7a028ac7dfe2a41e3b25485013f28cc89d95ef505a75cad1ee2ad1f1411cb011"
+        "body_sha256": "55727e02987b077cb1c1e1b5c74334ff1d33d579344349d56e6ae433687ff391"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          44,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-2f15640",
+        "label": "action-wire outcome SetSubDeployerInput JSON serialize, keys variant user allowed (0x2f15640)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 49370688,
+        "end": 49371011,
+        "target_body_sha256": "55727e02987b077cb1c1e1b5c74334ff1d33d579344349d56e6ae433687ff391",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 37742,
-          "body_sha256": "a0a42a47279feec115803a4b3aec2307d3d1c68205a7c9314469c5fb90b3a222"
+          "offset": 22256,
+          "length": 323,
+          "body_sha256": "7a028ac7dfe2a41e3b25485013f28cc89d95ef505a75cad1ee2ad1f1411cb011"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            88,
+            44,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 37742,
+            "body_sha256": "a0a42a47279feec115803a4b3aec2307d3d1c68205a7c9314469c5fb90b3a222"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              88,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10488,38 +10621,57 @@
       "end": 72090765,
       "target_body_sha256": "1f4f2f531c0f07c418ad75ef5a8f69b863af12a3735600905a8b10c1a439cd25",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 23457,
+        "offset": 227444,
         "length": 573,
-        "body_sha256": "a1c868379c25cba5021f90332eb081355dbc22550bacdb4232a50c0189d9bf2d"
+        "body_sha256": "1f4f2f531c0f07c418ad75ef5a8f69b863af12a3735600905a8b10c1a439cd25"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          47,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-44c0250",
+        "label": "action-wire struct serialize OutcomeTemplateKeyword (0x44c0250)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 72090192,
+        "end": 72090765,
+        "target_body_sha256": "1f4f2f531c0f07c418ad75ef5a8f69b863af12a3735600905a8b10c1a439cd25",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 60200,
-          "body_sha256": "2468dcff07569775f49dca2c275f39583e4c65a06f08f225c00b74e4460bd544"
+          "offset": 23457,
+          "length": 573,
+          "body_sha256": "a1c868379c25cba5021f90332eb081355dbc22550bacdb4232a50c0189d9bf2d"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            130,
+            47,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 60200,
+            "body_sha256": "2468dcff07569775f49dca2c275f39583e4c65a06f08f225c00b74e4460bd544"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              130,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10532,38 +10684,57 @@
       "end": 87435715,
       "target_body_sha256": "04dc0a4f9bb949059d897c84ac5684f9d40fcaaacd7695f017ba6ac3ce01be1c",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 24030,
+        "offset": 277300,
         "length": 323,
-        "body_sha256": "6d0eaf3b089af1f589e2f29fc01b286c4dfff79d29afff12e3f889d6e627086e"
+        "body_sha256": "04dc0a4f9bb949059d897c84ac5684f9d40fcaaacd7695f017ba6ac3ce01be1c"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          48,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "id": "node115-fp-ser2-dex-registry-5362880",
+        "label": "action-wire outcome SetSubDeployerInput JSON serialize, keys variant user allowed (0x5362880)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 87435392,
+        "end": 87435715,
+        "target_body_sha256": "04dc0a4f9bb949059d897c84ac5684f9d40fcaaacd7695f017ba6ac3ce01be1c",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 70594,
-          "body_sha256": "a0a42a47279feec115803a4b3aec2307d3d1c68205a7c9314469c5fb90b3a222"
+          "offset": 24030,
+          "length": 323,
+          "body_sha256": "6d0eaf3b089af1f589e2f29fc01b286c4dfff79d29afff12e3f889d6e627086e"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            155,
+            48,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 70594,
+            "body_sha256": "a0a42a47279feec115803a4b3aec2307d3d1c68205a7c9314469c5fb90b3a222"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+            "pointer": [
+              "records",
+              155,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10620,38 +10791,57 @@
       "end": 42996447,
       "target_body_sha256": "224603b19a5e726f841f7b17bcfe54b26abd351162472e88292f8699e9334ddf",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 25028,
+        "offset": 399244,
         "length": 335,
-        "body_sha256": "2940fd8077d38857c3f046bb93fb9ebd1ec99ce456478e877e1d6903d3b17ae0"
+        "body_sha256": "224603b19a5e726f841f7b17bcfe54b26abd351162472e88292f8699e9334ddf"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          50,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-dex-registry-2901190",
+        "label": "action-wire struct serialize RegisterTemplateArgs (0x2901190)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 42996112,
+        "end": 42996447,
+        "target_body_sha256": "224603b19a5e726f841f7b17bcfe54b26abd351162472e88292f8699e9334ddf",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 21255,
-          "body_sha256": "b370502168ea679481bb793bfb28ce6327f25525ee394e7e30c553ead8aa68cd"
+          "offset": 25028,
+          "length": 335,
+          "body_sha256": "2940fd8077d38857c3f046bb93fb9ebd1ec99ce456478e877e1d6903d3b17ae0"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            33,
+            50,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 21255,
+            "body_sha256": "b370502168ea679481bb793bfb28ce6327f25525ee394e7e30c553ead8aa68cd"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              33,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10664,38 +10854,57 @@
       "end": 42997009,
       "target_body_sha256": "5fe795b149e91b22de4312af952531c5775efe6555202d6faba5fca7f9bea2cf",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 25363,
+        "offset": 399579,
         "length": 561,
-        "body_sha256": "b68e2875663db016efc3cffd5c255ffbcba6c82587915b94ba8ccb548ce5bd1b"
+        "body_sha256": "5fe795b149e91b22de4312af952531c5775efe6555202d6faba5fca7f9bea2cf"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          51,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-dex-registry-29012e0",
+        "label": "action-wire struct serialize RegisterTemplateArgs (0x29012e0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 42996448,
+        "end": 42997009,
+        "target_body_sha256": "5fe795b149e91b22de4312af952531c5775efe6555202d6faba5fca7f9bea2cf",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 21590,
-          "body_sha256": "b365afdc7e53064835121d48659e597a4c156fc607c5c80f47e861c65ec7cbd2"
+          "offset": 25363,
+          "length": 561,
+          "body_sha256": "b68e2875663db016efc3cffd5c255ffbcba6c82587915b94ba8ccb548ce5bd1b"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            34,
+            51,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 21590,
+            "body_sha256": "b365afdc7e53064835121d48659e597a4c156fc607c5c80f47e861c65ec7cbd2"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              34,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10708,38 +10917,57 @@
       "end": 43027246,
       "target_body_sha256": "1c48e459c76dd57788f017dea43671577f4eec3bf2cd5418b289c38a36c4c8af",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 25924,
+        "offset": 427966,
         "length": 766,
-        "body_sha256": "690ed6ca969a6099696b3fa58fc6a6c3412acdfb7e9278b48eca3a254dc42f08"
+        "body_sha256": "1c48e459c76dd57788f017dea43671577f4eec3bf2cd5418b289c38a36c4c8af"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          52,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-dex-registry-2908830",
+        "label": "action-wire struct serialize RegisterTokensAndOutcomeArgs (0x2908830)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 43026480,
+        "end": 43027246,
+        "target_body_sha256": "1c48e459c76dd57788f017dea43671577f4eec3bf2cd5418b289c38a36c4c8af",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 22151,
-          "body_sha256": "ab406be370a42868fa0279a85c937a2ed7717760f4948b3a362ea33986b87473"
+          "offset": 25924,
+          "length": 766,
+          "body_sha256": "690ed6ca969a6099696b3fa58fc6a6c3412acdfb7e9278b48eca3a254dc42f08"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            35,
+            52,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 22151,
+            "body_sha256": "ab406be370a42868fa0279a85c937a2ed7717760f4948b3a362ea33986b87473"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              35,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -10972,38 +11200,57 @@
       "end": 49352047,
       "target_body_sha256": "1553552be91733bec4aa2e4f09d085d4c8dc4767d770423ee1179bfed8b14fcb",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 29392,
+        "offset": 284791,
         "length": 335,
-        "body_sha256": "cc2736ceec38fa607b130faa5780124b410bd0175a0116db0296a04b1127991e"
+        "body_sha256": "1553552be91733bec4aa2e4f09d085d4c8dc4767d770423ee1179bfed8b14fcb"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          58,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-dex-registry-2f10c20",
+        "label": "action-wire struct serialize RegisterTemplateArgs (0x2f10c20)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 49351712,
+        "end": 49352047,
+        "target_body_sha256": "1553552be91733bec4aa2e4f09d085d4c8dc4767d770423ee1179bfed8b14fcb",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 35808,
-          "body_sha256": "b370502168ea679481bb793bfb28ce6327f25525ee394e7e30c553ead8aa68cd"
+          "offset": 29392,
+          "length": 335,
+          "body_sha256": "cc2736ceec38fa607b130faa5780124b410bd0175a0116db0296a04b1127991e"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            61,
+            58,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 35808,
+            "body_sha256": "b370502168ea679481bb793bfb28ce6327f25525ee394e7e30c553ead8aa68cd"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              61,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -11280,38 +11527,57 @@
       "end": 72064641,
       "target_body_sha256": "ec65b0a63f9d2c3502b8863e2343cfa349ce3452960d60316a63140c5ba2828e",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 33010,
+        "offset": 205350,
         "length": 561,
-        "body_sha256": "3d20446b87444e9123f3348643a33b01c8923e5f45357411faa91f45b56692e8"
+        "body_sha256": "ec65b0a63f9d2c3502b8863e2343cfa349ce3452960d60316a63140c5ba2828e"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          65,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-dex-registry-44b9c50",
+        "label": "action-wire struct serialize RegisterTemplateArgs (0x44b9c50)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 72064080,
+        "end": 72064641,
+        "target_body_sha256": "ec65b0a63f9d2c3502b8863e2343cfa349ce3452960d60316a63140c5ba2828e",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 62831,
-          "body_sha256": "b365afdc7e53064835121d48659e597a4c156fc607c5c80f47e861c65ec7cbd2"
+          "offset": 33010,
+          "length": 561,
+          "body_sha256": "3d20446b87444e9123f3348643a33b01c8923e5f45357411faa91f45b56692e8"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            107,
+            65,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 62831,
+            "body_sha256": "b365afdc7e53064835121d48659e597a4c156fc607c5c80f47e861c65ec7cbd2"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              107,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -11324,38 +11590,57 @@
       "end": 72086720,
       "target_body_sha256": "111bb65d99deeab8e50a71e27e1844d5768b1b8f55b43ea0e28cce23202cd62c",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 33571,
+        "offset": 223994,
         "length": 672,
-        "body_sha256": "a88d4beaddfad08f37d0332d5c4f36df53bb2ac79c9e83e2e55d8ee0411220cb"
+        "body_sha256": "111bb65d99deeab8e50a71e27e1844d5768b1b8f55b43ea0e28cce23202cd62c"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          66,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-dex-registry-44bf220",
+        "label": "action-wire struct serialize RegisterTokensAndOutcomeArgs (0x44bf220)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 72086048,
+        "end": 72086720,
+        "target_body_sha256": "111bb65d99deeab8e50a71e27e1844d5768b1b8f55b43ea0e28cce23202cd62c",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 63392,
-          "body_sha256": "a88d481433456b4ada1b6aa7426e2adef42fa498ca6b8bbadf83675aa3aa26db"
+          "offset": 33571,
+          "length": 672,
+          "body_sha256": "a88d4beaddfad08f37d0332d5c4f36df53bb2ac79c9e83e2e55d8ee0411220cb"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            108,
+            66,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 63392,
+            "body_sha256": "a88d481433456b4ada1b6aa7426e2adef42fa498ca6b8bbadf83675aa3aa26db"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              108,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -11544,38 +11829,57 @@
       "end": 42991165,
       "target_body_sha256": "7b56890ec9c82e968bab5e3452a7b259fef869258d536c5c77a948f62c860305",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 36706,
+        "offset": 394264,
         "length": 365,
-        "body_sha256": "d50be8da05d8df1bdd970570d54e5c8845f61797426dce94c7308e87cf43f22c"
+        "body_sha256": "7b56890ec9c82e968bab5e3452a7b259fef869258d536c5c77a948f62c860305"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          71,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "id": "node115-fp-ser4-dex-registry-28ffcd0",
+        "label": "action-wire struct serialize OutcomeMetaDetails (0x28ffcd0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 42990800,
+        "end": 42991165,
+        "target_body_sha256": "7b56890ec9c82e968bab5e3452a7b259fef869258d536c5c77a948f62c860305",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 10462,
-          "body_sha256": "5d7842d18f47a95125cd9ecfbe1bfb9872de85235e6048ebbb827a87de8cacff"
+          "offset": 36706,
+          "length": 365,
+          "body_sha256": "d50be8da05d8df1bdd970570d54e5c8845f61797426dce94c7308e87cf43f22c"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            14,
+            71,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 10462,
+            "body_sha256": "5d7842d18f47a95125cd9ecfbe1bfb9872de85235e6048ebbb827a87de8cacff"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+            "pointer": [
+              "records",
+              14,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -11588,38 +11892,57 @@
       "end": 42991665,
       "target_body_sha256": "20acd436881905e0441a78071c8287e4718cb9225c2747ba819f892954827d09",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 37071,
+        "offset": 394629,
         "length": 497,
-        "body_sha256": "58bd444504a3653be0cafffa94815785eed9371b9eba6bfe141ba1d6ce1ff2c6"
+        "body_sha256": "20acd436881905e0441a78071c8287e4718cb9225c2747ba819f892954827d09"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          72,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "id": "node115-fp-ser4-dex-registry-28ffe40",
+        "label": "action-wire struct serialize OutcomeMetaDetails (0x28ffe40)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 42991168,
+        "end": 42991665,
+        "target_body_sha256": "20acd436881905e0441a78071c8287e4718cb9225c2747ba819f892954827d09",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 10827,
-          "body_sha256": "1c27ea9d20075ea2c474062928476210f5bc04a1935f5bf3acec8c91f29ed145"
+          "offset": 37071,
+          "length": 497,
+          "body_sha256": "58bd444504a3653be0cafffa94815785eed9371b9eba6bfe141ba1d6ce1ff2c6"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            15,
+            72,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 10827,
+            "body_sha256": "1c27ea9d20075ea2c474062928476210f5bc04a1935f5bf3acec8c91f29ed145"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+            "pointer": [
+              "records",
+              15,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -11676,38 +11999,57 @@
       "end": 49351709,
       "target_body_sha256": "ecd6bc78ea0de179720b8c43f8671668037df4b938b60563fe6758ed16ddac49",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 37930,
+        "offset": 284426,
         "length": 365,
-        "body_sha256": "5dfd4e7d38001ebb9e8466c3f35b54e5c92bd30101b5c7c38d2c0f9d7a7213c3"
+        "body_sha256": "ecd6bc78ea0de179720b8c43f8671668037df4b938b60563fe6758ed16ddac49"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          74,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "id": "node115-fp-ser4-dex-registry-2f10ab0",
+        "label": "action-wire struct serialize OutcomeMetaDetails (0x2f10ab0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 49351344,
+        "end": 49351709,
+        "target_body_sha256": "ecd6bc78ea0de179720b8c43f8671668037df4b938b60563fe6758ed16ddac49",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 19549,
-          "body_sha256": "5d7842d18f47a95125cd9ecfbe1bfb9872de85235e6048ebbb827a87de8cacff"
+          "offset": 37930,
+          "length": 365,
+          "body_sha256": "5dfd4e7d38001ebb9e8466c3f35b54e5c92bd30101b5c7c38d2c0f9d7a7213c3"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            29,
+            74,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 19549,
+            "body_sha256": "5d7842d18f47a95125cd9ecfbe1bfb9872de85235e6048ebbb827a87de8cacff"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+            "pointer": [
+              "records",
+              29,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -11852,38 +12194,57 @@
       "end": 72059201,
       "target_body_sha256": "5c14904088f4232dbc8c40780159caa793abab70f8870862da87f81d966efe7c",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 39713,
+        "offset": 200297,
         "length": 497,
-        "body_sha256": "60ed0378834205f1f1865ff61948df730f81e56c13d645c774b2d4e90ff97c3c"
+        "body_sha256": "5c14904088f4232dbc8c40780159caa793abab70f8870862da87f81d966efe7c"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
-        "pointer": [
-          "records",
-          78,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "id": "node115-fp-ser4-dex-registry-44b8750",
+        "label": "action-wire struct serialize OutcomeMetaDetails (0x44b8750)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 72058704,
+        "end": 72059201,
+        "target_body_sha256": "5c14904088f4232dbc8c40780159caa793abab70f8870862da87f81d966efe7c",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 29147,
-          "body_sha256": "1c27ea9d20075ea2c474062928476210f5bc04a1935f5bf3acec8c91f29ed145"
+          "offset": 39713,
+          "length": 497,
+          "body_sha256": "60ed0378834205f1f1865ff61948df730f81e56c13d645c774b2d4e90ff97c3c"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json",
           "pointer": [
             "records",
-            42,
+            78,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 29147,
+            "body_sha256": "1c27ea9d20075ea2c474062928476210f5bc04a1935f5bf3acec8c91f29ed145"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+            "pointer": [
+              "records",
+              42,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -12030,39 +12391,58 @@
       "end": 43178985,
       "target_body_sha256": "bde6b8ddc599303c4c6217cee0eae24ea5f85cd8fe23ecf3dfae04d204b15116",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations/placed.bin",
+        "path": "research/work-items/RE-001-node115-operand-content-audit/placed.bin",
         "encoding": "binary",
-        "offset": 86789,
+        "offset": 2175,
         "length": 25,
         "body_sha256": "bde6b8ddc599303c4c6217cee0eae24ea5f85cd8fe23ecf3dfae04d204b15116"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json",
+      "boundary_basis": "Exact node #115 .text FDE; rustc 1.95.0 rebuild with the real text, its operand placed at that text",
+      "evidence": "research/work-items/RE-001-node115-operand-content-audit/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-dbg-w1-dex-registry-292dbd0",
-        "label": "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)",
-        "component": "dex-registry",
+        "label": "action-wire Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)",
+        "component": "action-wire",
         "target": "node115",
         "start": 43178960,
         "end": 43178985,
         "target_body_sha256": "bde6b8ddc599303c4c6217cee0eae24ea5f85cd8fe23ecf3dfae04d204b15116",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 845,
-          "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+          "offset": 86789,
+          "length": 25,
+          "body_sha256": "bde6b8ddc599303c4c6217cee0eae24ea5f85cd8fe23ecf3dfae04d204b15116"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
-        "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
-          "pointer": [
-            "windows",
-            185,
-            "relocations"
-          ]
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-dbg-w1-dex-registry-292dbd0",
+          "label": "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)",
+          "component": "dex-registry",
+          "target": "node115",
+          "start": 43178960,
+          "end": 43178985,
+          "target_body_sha256": "bde6b8ddc599303c4c6217cee0eae24ea5f85cd8fe23ecf3dfae04d204b15116",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 845,
+            "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
+          "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+            "pointer": [
+              "windows",
+              185,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -12366,7 +12746,7 @@
     {
       "id": "node115-fp-dbg-w1-dex-registry-2d4a0a0",
       "label": "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x2d4a0a0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 47489184,
       "end": 47489209,
@@ -12392,7 +12772,7 @@
     {
       "id": "node115-fp-dbg-w1-dex-registry-2d4a6b0",
       "label": "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x2d4a6b0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 47490736,
       "end": 47490761,
@@ -12775,39 +13155,58 @@
       "end": 74020585,
       "target_body_sha256": "95f70746353d81a63aca3090f2a9996d0b6d0f8c9c9169fea6f29618c9f11b74",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations/placed.bin",
+        "path": "research/work-items/RE-001-node115-operand-content-audit/placed.bin",
         "encoding": "binary",
-        "offset": 87114,
+        "offset": 4265,
         "length": 25,
         "body_sha256": "95f70746353d81a63aca3090f2a9996d0b6d0f8c9c9169fea6f29618c9f11b74"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json",
+      "boundary_basis": "Exact node #115 .text FDE; rustc 1.95.0 rebuild with the real text, its operand placed at that text",
+      "evidence": "research/work-items/RE-001-node115-operand-content-audit/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-dbg-w1-dex-registry-46976d0",
-        "label": "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)",
-        "component": "dex-registry",
+        "label": "action-wire Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)",
+        "component": "action-wire",
         "target": "node115",
         "start": 74020560,
         "end": 74020585,
         "target_body_sha256": "95f70746353d81a63aca3090f2a9996d0b6d0f8c9c9169fea6f29618c9f11b74",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 845,
-          "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+          "offset": 87114,
+          "length": 25,
+          "body_sha256": "95f70746353d81a63aca3090f2a9996d0b6d0f8c9c9169fea6f29618c9f11b74"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
-        "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
-          "pointer": [
-            "windows",
-            481,
-            "relocations"
-          ]
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-dbg-w1-dex-registry-46976d0",
+          "label": "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)",
+          "component": "dex-registry",
+          "target": "node115",
+          "start": 74020560,
+          "end": 74020585,
+          "target_body_sha256": "95f70746353d81a63aca3090f2a9996d0b6d0f8c9c9169fea6f29618c9f11b74",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 845,
+            "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
+          "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+            "pointer": [
+              "windows",
+              481,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -12850,7 +13249,7 @@
     {
       "id": "node115-fp-dbg-w1-dex-registry-46ddfd0",
       "label": "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddfd0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 74309584,
       "end": 74309609,
@@ -12876,7 +13275,7 @@
     {
       "id": "node115-fp-dbg-w1-dex-registry-46ddff0",
       "label": "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddff0)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 74309616,
       "end": 74309641,
@@ -12989,46 +13388,65 @@
       "end": 87908105,
       "target_body_sha256": "5bab32e0f22574993cc026f04f5aaa5bd74d719e0f68dfc8c128cc7994e1cd80",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations/placed.bin",
+        "path": "research/work-items/RE-001-node115-operand-content-audit/placed.bin",
         "encoding": "binary",
-        "offset": 87164,
+        "offset": 6665,
         "length": 25,
         "body_sha256": "5bab32e0f22574993cc026f04f5aaa5bd74d719e0f68dfc8c128cc7994e1cd80"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json",
+      "boundary_basis": "Exact node #115 .text FDE; rustc 1.95.0 rebuild with the real text, its operand placed at that text",
+      "evidence": "research/work-items/RE-001-node115-operand-content-audit/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-dbg-w1-dex-registry-53d5ef0",
-        "label": "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)",
-        "component": "dex-registry",
+        "label": "action-wire Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)",
+        "component": "action-wire",
         "target": "node115",
         "start": 87908080,
         "end": 87908105,
         "target_body_sha256": "5bab32e0f22574993cc026f04f5aaa5bd74d719e0f68dfc8c128cc7994e1cd80",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 845,
-          "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+          "offset": 87164,
+          "length": 25,
+          "body_sha256": "5bab32e0f22574993cc026f04f5aaa5bd74d719e0f68dfc8c128cc7994e1cd80"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
-        "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
-          "pointer": [
-            "windows",
-            673,
-            "relocations"
-          ]
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-dbg-w1-dex-registry-53d5ef0",
+          "label": "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)",
+          "component": "dex-registry",
+          "target": "node115",
+          "start": 87908080,
+          "end": 87908105,
+          "target_body_sha256": "5bab32e0f22574993cc026f04f5aaa5bd74d719e0f68dfc8c128cc7994e1cd80",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 845,
+            "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
+          "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+            "pointer": [
+              "windows",
+              673,
+              "relocations"
+            ]
+          }
         }
       }
     },
     {
       "id": "node115-fp-dbg-w1-dex-registry-53d6330",
       "label": "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6330)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 87909168,
       "end": 87909193,
@@ -13054,7 +13472,7 @@
     {
       "id": "node115-fp-dbg-w1-dex-registry-53d6790",
       "label": "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6790)",
-      "component": "dex-registry",
+      "component": "action-wire",
       "target": "node115",
       "start": 87910288,
       "end": 87910313,
@@ -21934,8 +22352,7 @@
     {
       "id": "node115-dex-decode9-32fd620",
       "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x32fd620)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "component": "abci",
       "target": "node115",
       "start": 53466656,
       "end": 53476289,
@@ -21962,8 +22379,7 @@
     {
       "id": "node115-dex-decode9-33b2a30",
       "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x33b2a30)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "component": "abci",
       "target": "node115",
       "start": 54209072,
       "end": 54218705,
@@ -29508,22 +29924,41 @@
       "target": "node115",
       "label": "action-wire RegisterTokensAndOutcomeArgs MessagePack encoder (0x2908e60)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 429544,
         "length": 432,
-        "body_sha256": "3012c1b94621b68b4fe4986485ac9e584e502e3e1a44e1bde9d4a85c174f9a10"
+        "body_sha256": "03a467f64f6b517c33507ebaf3215cd27f9dc57b03dfd3c56f54f373d699a173"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-args-2908e60",
+        "start": 43028064,
+        "end": 43028496,
+        "target_body_sha256": "03a467f64f6b517c33507ebaf3215cd27f9dc57b03dfd3c56f54f373d699a173",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterTokensAndOutcomeArgs MessagePack encoder (0x2908e60)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 432,
+          "body_sha256": "3012c1b94621b68b4fe4986485ac9e584e502e3e1a44e1bde9d4a85c174f9a10"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29535,22 +29970,41 @@
       "target": "node115",
       "label": "action-wire RegisterTokensAndOutcomeArgs MessagePack encoder (0x44bf7f0)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 225478,
         "length": 432,
-        "body_sha256": "3012c1b94621b68b4fe4986485ac9e584e502e3e1a44e1bde9d4a85c174f9a10"
+        "body_sha256": "55f5e3e3a8175ae4aee681bbfb2934c7470a519f4a4aa52a2c2221bb3322483c"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-args-44bf7f0",
+        "start": 72087536,
+        "end": 72087968,
+        "target_body_sha256": "55f5e3e3a8175ae4aee681bbfb2934c7470a519f4a4aa52a2c2221bb3322483c",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterTokensAndOutcomeArgs MessagePack encoder (0x44bf7f0)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 432,
+          "body_sha256": "3012c1b94621b68b4fe4986485ac9e584e502e3e1a44e1bde9d4a85c174f9a10"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29562,22 +30016,41 @@
       "target": "node115",
       "label": "action-wire OutcomeArgs MessagePack encoder (0x2908b30)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 432,
+        "offset": 428732,
         "length": 812,
-        "body_sha256": "38e283b08a4edb88a4b1e2ffe0f4dcef06154f5c8b81f3d0df3d27670f6aa5ae"
+        "body_sha256": "66e3909940245b7c7e385d415837254c5a46c3b8aac502b3927750f715094661"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-args-2908b30",
+        "start": 43027248,
+        "end": 43028060,
+        "target_body_sha256": "66e3909940245b7c7e385d415837254c5a46c3b8aac502b3927750f715094661",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire OutcomeArgs MessagePack encoder (0x2908b30)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 432,
+          "length": 812,
+          "body_sha256": "38e283b08a4edb88a4b1e2ffe0f4dcef06154f5c8b81f3d0df3d27670f6aa5ae"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29589,22 +30062,41 @@
       "target": "node115",
       "label": "action-wire OutcomeArgs MessagePack encoder (0x44bf4c0)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 432,
+        "offset": 224666,
         "length": 812,
-        "body_sha256": "38e283b08a4edb88a4b1e2ffe0f4dcef06154f5c8b81f3d0df3d27670f6aa5ae"
+        "body_sha256": "bcfd8bd3ae7585fa15677c9d3ecab9c0169250603796d3040875d4c4074d8195"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-args-44bf4c0",
+        "start": 72086720,
+        "end": 72087532,
+        "target_body_sha256": "bcfd8bd3ae7585fa15677c9d3ecab9c0169250603796d3040875d4c4074d8195",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire OutcomeArgs MessagePack encoder (0x44bf4c0)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 432,
+          "length": 812,
+          "body_sha256": "38e283b08a4edb88a4b1e2ffe0f4dcef06154f5c8b81f3d0df3d27670f6aa5ae"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29616,22 +30108,41 @@
       "target": "node115",
       "label": "action-wire RegisterTokensAndQuestionArgs MessagePack encoder (0x2909480)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1244,
+        "offset": 430959,
         "length": 551,
-        "body_sha256": "128afc7a2a02edcc71d3ee2d6bbe7b1ad8c69cd107ff227e36e333df4b5bce19"
+        "body_sha256": "09e19ab746869094b266997cfe78408f118cdfb38578835d3e93f771c6914e55"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-register-question-2909480",
+        "start": 43029632,
+        "end": 43030183,
+        "target_body_sha256": "09e19ab746869094b266997cfe78408f118cdfb38578835d3e93f771c6914e55",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterTokensAndQuestionArgs MessagePack encoder (0x2909480)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1244,
+          "length": 551,
+          "body_sha256": "128afc7a2a02edcc71d3ee2d6bbe7b1ad8c69cd107ff227e36e333df4b5bce19"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29643,22 +30154,41 @@
       "target": "node115",
       "label": "action-wire RegisterTokensAndQuestionArgs MessagePack encoder (0x44bfe10)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1244,
+        "offset": 226893,
         "length": 551,
-        "body_sha256": "128afc7a2a02edcc71d3ee2d6bbe7b1ad8c69cd107ff227e36e333df4b5bce19"
+        "body_sha256": "febba0bca7f012edc4cbe8ab3da83bd6007444095ff7c27da86cec7ebd84708d"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-register-question-44bfe10",
+        "start": 72089104,
+        "end": 72089655,
+        "target_body_sha256": "febba0bca7f012edc4cbe8ab3da83bd6007444095ff7c27da86cec7ebd84708d",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterTokensAndQuestionArgs MessagePack encoder (0x44bfe10)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1244,
+          "length": 551,
+          "body_sha256": "128afc7a2a02edcc71d3ee2d6bbe7b1ad8c69cd107ff227e36e333df4b5bce19"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29670,22 +30200,41 @@
       "target": "node115",
       "label": "action-wire RegisterQuestion MessagePack encoder (0x29090a0)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1795,
+        "offset": 429976,
         "length": 983,
-        "body_sha256": "1d56e7d42bf98ec6c2e47686e668379d0248bd54ebb74861f6c2cfb8cdf73c09"
+        "body_sha256": "545290b072f3235752ff86198a75e9cd633d3000ba08025130eddd091289ab5f"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          6,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-register-question-29090a0",
+        "start": 43028640,
+        "end": 43029623,
+        "target_body_sha256": "545290b072f3235752ff86198a75e9cd633d3000ba08025130eddd091289ab5f",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterQuestion MessagePack encoder (0x29090a0)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1795,
+          "length": 983,
+          "body_sha256": "1d56e7d42bf98ec6c2e47686e668379d0248bd54ebb74861f6c2cfb8cdf73c09"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29697,22 +30246,41 @@
       "target": "node115",
       "label": "action-wire RegisterQuestion MessagePack encoder (0x44bfa30)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1795,
+        "offset": 225910,
         "length": 983,
-        "body_sha256": "1d56e7d42bf98ec6c2e47686e668379d0248bd54ebb74861f6c2cfb8cdf73c09"
+        "body_sha256": "8c553499820c1f6c761c8b004560d1559194ea70f50fbdd3cfaaeb3602f27948"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          7,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-register-question-44bfa30",
+        "start": 72088112,
+        "end": 72089095,
+        "target_body_sha256": "8c553499820c1f6c761c8b004560d1559194ea70f50fbdd3cfaaeb3602f27948",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterQuestion MessagePack encoder (0x44bfa30)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1795,
+          "length": 983,
+          "body_sha256": "1d56e7d42bf98ec6c2e47686e668379d0248bd54ebb74861f6c2cfb8cdf73c09"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29859,22 +30427,49 @@
       "target": "node115",
       "label": "info-api OutcomeMeta JSON encoder (0x2f16a00)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 3610,
+        "offset": 149691,
         "length": 378,
-        "body_sha256": "bfcab9584f659e0f6dcb1dfc189658169b9873b02a03e526d3f4087fddfcc4ca"
+        "body_sha256": "69fe95fee60493afa778bf9c5e948f4084c28175f73cf0f5b3fdcc7dde7c0ee1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          13,
+          117,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-meta-json-2f16a00",
+        "start": 49375744,
+        "end": 49376122,
+        "target_body_sha256": "d345901e63ca6dff67adb6c4e13b885ff22af981a2ced856f85ea5fbf2e8141f",
+        "component": "info-api",
+        "target": "node115",
+        "label": "info-api OutcomeMeta JSON encoder (0x2f16a00)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3610,
+          "length": 378,
+          "body_sha256": "bfcab9584f659e0f6dcb1dfc189658169b9873b02a03e526d3f4087fddfcc4ca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29886,22 +30481,49 @@
       "target": "node115",
       "label": "info-api OutcomeSpec JSON encoder (0x2f16b80)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 3988,
+        "offset": 150069,
         "length": 514,
-        "body_sha256": "6b820601b04322b67e398b5218af53a700f2cef91d40d2240ffddcf9585cfb00"
+        "body_sha256": "3ae3d0df5f1cef3dce202de47b1593e9ecc3231224718b8a2988158f081cda19"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          14,
+          118,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-spec-json-2f16b80",
+        "start": 49376128,
+        "end": 49376642,
+        "target_body_sha256": "444bbf5b268bedcebbb84e5b5c71178cf570c6d32014d9db286d3c2eb851e41a",
+        "component": "info-api",
+        "target": "node115",
+        "label": "info-api OutcomeSpec JSON encoder (0x2f16b80)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3988,
+          "length": 514,
+          "body_sha256": "6b820601b04322b67e398b5218af53a700f2cef91d40d2240ffddcf9585cfb00"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29913,22 +30535,49 @@
       "target": "node115",
       "label": "info-api OutcomeSpec JSON encoder (0x2f16d90)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 3988,
+        "offset": 150583,
         "length": 514,
-        "body_sha256": "6b820601b04322b67e398b5218af53a700f2cef91d40d2240ffddcf9585cfb00"
+        "body_sha256": "69990e08101b6c39e597f30218a1b13f5b9b83d1b44a08d298018b338008c6d4"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          15,
+          119,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3920-outcome-spec-json-2f16d90",
+        "start": 49376656,
+        "end": 49377170,
+        "target_body_sha256": "5a0aa19d6e9f4fcd7f41b7082bb6199deeda4e7ee14a2fe40b3ec10ed9c6b0c4",
+        "component": "info-api",
+        "target": "node115",
+        "label": "info-api OutcomeSpec JSON encoder (0x2f16d90)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3988,
+          "length": 514,
+          "body_sha256": "6b820601b04322b67e398b5218af53a700f2cef91d40d2240ffddcf9585cfb00"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29994,22 +30643,41 @@
       "target": "node115",
       "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6f10)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6805,
+        "offset": 680832,
         "length": 163,
-        "body_sha256": "7108461ed2a65d003b05f814530ba12d35fffafcc89c526b63191e72e184fb37"
+        "body_sha256": "91483c43e229fd931cb8c12fb0b375dd272766322d7969ab54d7978d57850b87"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          18,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-string-pair-22e6f10",
+        "start": 36597520,
+        "end": 36597683,
+        "target_body_sha256": "91483c43e229fd931cb8c12fb0b375dd272766322d7969ab54d7978d57850b87",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6f10)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6805,
+          "length": 163,
+          "body_sha256": "7108461ed2a65d003b05f814530ba12d35fffafcc89c526b63191e72e184fb37"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30021,22 +30689,41 @@
       "target": "node115",
       "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x3675c30)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6805,
+        "offset": 53767,
         "length": 163,
-        "body_sha256": "7108461ed2a65d003b05f814530ba12d35fffafcc89c526b63191e72e184fb37"
+        "body_sha256": "dc390dce54311580a5397c98910bd2d11def656d5f74fb7b912f2979a0119789"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          19,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-string-pair-3675c30",
+        "start": 57105456,
+        "end": 57105619,
+        "target_body_sha256": "dc390dce54311580a5397c98910bd2d11def656d5f74fb7b912f2979a0119789",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x3675c30)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6805,
+          "length": 163,
+          "body_sha256": "7108461ed2a65d003b05f814530ba12d35fffafcc89c526b63191e72e184fb37"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            19,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30048,22 +30735,41 @@
       "target": "node115",
       "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6fc0)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6968,
+        "offset": 680995,
         "length": 156,
-        "body_sha256": "b2ce544b05b9c3a970771794019b2a3d6e2126deef4e4ed982ea6ffa937b70d0"
+        "body_sha256": "9d48e08a856e149c4766f1a0c7a80d5037850ac9b7a8883f3245c7339103b198"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          20,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-string-pair-22e6fc0",
+        "start": 36597696,
+        "end": 36597852,
+        "target_body_sha256": "9d48e08a856e149c4766f1a0c7a80d5037850ac9b7a8883f3245c7339103b198",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6fc0)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6968,
+          "length": 156,
+          "body_sha256": "b2ce544b05b9c3a970771794019b2a3d6e2126deef4e4ed982ea6ffa937b70d0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            20,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30075,22 +30781,41 @@
       "target": "node115",
       "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x3675b90)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6968,
+        "offset": 53611,
         "length": 156,
-        "body_sha256": "b2ce544b05b9c3a970771794019b2a3d6e2126deef4e4ed982ea6ffa937b70d0"
+        "body_sha256": "852f9e08e99edfbaf83bc11eeeb0378484e0936b77672a93404c076a127f6b52"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          21,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-string-pair-3675b90",
+        "start": 57105296,
+        "end": 57105452,
+        "target_body_sha256": "852f9e08e99edfbaf83bc11eeeb0378484e0936b77672a93404c076a127f6b52",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x3675b90)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6968,
+          "length": 156,
+          "body_sha256": "b2ce544b05b9c3a970771794019b2a3d6e2126deef4e4ed982ea6ffa937b70d0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30102,22 +30827,41 @@
       "target": "node115",
       "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x50bc720)",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6968,
+        "offset": 43419,
         "length": 156,
-        "body_sha256": "b2ce544b05b9c3a970771794019b2a3d6e2126deef4e4ed982ea6ffa937b70d0"
+        "body_sha256": "0cd7339c0941344ba7fd417e8af51ffd7ab85b04d65e4a999ba85ad1d3a12510"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
-        "pointer": [
-          "records",
-          22,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fp-i3920-string-pair-50bc720",
+        "start": 84657952,
+        "end": 84658108,
+        "target_body_sha256": "0cd7339c0941344ba7fd417e8af51ffd7ab85b04d65e4a999ba85ad1d3a12510",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0x50bc720)",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6968,
+          "length": 156,
+          "body_sha256": "b2ce544b05b9c3a970771794019b2a3d6e2126deef4e4ed982ea6ffa937b70d0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-outcome-encoders/records.json",
+          "pointer": [
+            "records",
+            22,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30970,23 +31714,69 @@
       "end": 87436515,
       "target_body_sha256": "767bc0bc68864db7991ab88324ea8d2fcc3db85150e80ea00f54fbca33a545bd",
       "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (owned Vec) (0x53629d0)",
-      "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json",
       "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
       "source": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/placed.bin",
         "encoding": "binary",
+        "offset": 277623,
         "length": 787,
-        "offset": 0,
-        "body_sha256": "56e006ec88a0a47f59c03d89c632ce8fd7b066fa6ac4f90fe26530c3b17aef94"
+        "body_sha256": "767bc0bc68864db7991ab88324ea8d2fcc3db85150e80ea00f54fbca33a545bd"
       },
       "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-outcome-subdeployer-53629d0",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 87435728,
+        "end": 87436515,
+        "target_body_sha256": "767bc0bc68864db7991ab88324ea8d2fcc3db85150e80ea00f54fbca33a545bd",
+        "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (owned Vec) (0x53629d0)",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2395239,
+          "length": 787,
+          "body_sha256": "3711ae935d699e7f825f922b91e0a429af1c4a5d17d0549e1e506c20e18f916e"
+        },
+        "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1259,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-outcome-subdeployer-53629d0",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 87435728,
+          "end": 87436515,
+          "target_body_sha256": "767bc0bc68864db7991ab88324ea8d2fcc3db85150e80ea00f54fbca33a545bd",
+          "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (owned Vec) (0x53629d0)",
+          "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+          "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
+          "source": {
+            "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+            "encoding": "binary",
+            "length": 787,
+            "offset": 0,
+            "body_sha256": "56e006ec88a0a47f59c03d89c632ce8fd7b066fa6ac4f90fe26530c3b17aef94"
+          },
+          "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -30997,23 +31787,69 @@
       "end": 87439442,
       "target_body_sha256": "4cc87f34c31ea1ad56d07deef133652162e8485e6236c2599a1bdd5918c29648",
       "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (borrowed fallible buffer) (0x5363610)",
-      "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json",
       "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
       "source": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-g-relocations-final/placed.bin",
         "encoding": "binary",
+        "offset": 280716,
         "length": 578,
-        "offset": 787,
-        "body_sha256": "97c221b2766fc861f4590666952716e9e036530069c50d927dfc6e53013de8bb"
+        "body_sha256": "4cc87f34c31ea1ad56d07deef133652162e8485e6236c2599a1bdd5918c29648"
       },
       "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-outcome-subdeployer-5363610",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 87438864,
+        "end": 87439442,
+        "target_body_sha256": "4cc87f34c31ea1ad56d07deef133652162e8485e6236c2599a1bdd5918c29648",
+        "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (borrowed fallible buffer) (0x5363610)",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2396806,
+          "length": 578,
+          "body_sha256": "6c18616f6938cc2dc5a70371862c3340c5b74b4daf6178d0e69c4d40f3bc1610"
+        },
+        "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1261,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-outcome-subdeployer-5363610",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 87438864,
+          "end": 87439442,
+          "target_body_sha256": "4cc87f34c31ea1ad56d07deef133652162e8485e6236c2599a1bdd5918c29648",
+          "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (borrowed fallible buffer) (0x5363610)",
+          "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+          "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
+          "source": {
+            "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+            "encoding": "binary",
+            "length": 578,
+            "offset": 787,
+            "body_sha256": "97c221b2766fc861f4590666952716e9e036530069c50d927dfc6e53013de8bb"
+          },
+          "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -31021,52 +31857,71 @@
       "component": "action-wire",
       "target": "node115",
       "label": "action-wire Outcome template role pretty JSON writer (0x44be0a0)",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/comparison.json",
       "start": 72081568,
       "end": 72082028,
       "target_body_sha256": "ddf4c50fdc91179cd83183100050666426ffafc86279fbe23a679089b4cdd221",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-e-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1025079,
+        "offset": 220712,
         "length": 460,
-        "body_sha256": "6144712803bb624dc68e5b44f7f8594b81b189a6e1c1dd514b12a965c7efe229"
+        "body_sha256": "ddf4c50fdc91179cd83183100050666426ffafc86279fbe23a679089b4cdd221"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          813,
-          "relocations"
-        ]
-      },
       "prior_candidate": {
         "id": "node115-dex-template-role-44be0a0",
         "component": "action-wire",
         "target": "node115",
         "label": "action-wire Outcome template role pretty JSON writer (0x44be0a0)",
-        "evidence": "research/work-items/RE-010-dex-role/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "start": 72081568,
         "end": 72082028,
         "target_body_sha256": "ddf4c50fdc91179cd83183100050666426ffafc86279fbe23a679089b4cdd221",
         "source": {
-          "path": "research/work-items/RE-010-dex-role/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 1025079,
           "length": 460,
-          "body_sha256": "a1b68e25d9c4a4b089513f74cc1f2defdc4fb4b6b13cd8b7bff9bb18ee69a9f0"
+          "body_sha256": "6144712803bb624dc68e5b44f7f8594b81b189a6e1c1dd514b12a965c7efe229"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
         "relocations": {
-          "path": "research/work-items/RE-010-dex-role/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            813,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dex-template-role-44be0a0",
+          "component": "action-wire",
+          "target": "node115",
+          "label": "action-wire Outcome template role pretty JSON writer (0x44be0a0)",
+          "evidence": "research/work-items/RE-010-dex-role/census.json",
+          "start": 72081568,
+          "end": 72082028,
+          "target_body_sha256": "ddf4c50fdc91179cd83183100050666426ffafc86279fbe23a679089b4cdd221",
+          "source": {
+            "path": "research/work-items/RE-010-dex-role/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 460,
+            "body_sha256": "a1b68e25d9c4a4b089513f74cc1f2defdc4fb4b6b13cd8b7bff9bb18ee69a9f0"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+          "relocations": {
+            "path": "research/work-items/RE-010-dex-role/census.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -32095,21 +32950,48 @@
       "target_body_sha256": "2270b11fcd63ea72d1f5d0487a4cd169ad7c4770e316801b754bd6bcaa66faf5",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 15461,
         "length": 710,
-        "body_sha256": "59880ccd28c22609cd5c1b8fae79d5d7492f83c4a6c1645541ba64d8c30ce6d8"
+        "body_sha256": "6073472560d979a3f89e9958c0462fbbbf00e334e9f4aad9a50ac5a8521d66ec"
       },
       "relocations": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          38,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-config-median-state-173fb60",
+        "label": "visit_seq of EvmRpcConfig over a byte sequence, missing elements from the default record",
+        "target": "node115",
+        "component": "evm-rpc",
+        "start": 24378208,
+        "end": 24378918,
+        "target_body_sha256": "2270b11fcd63ea72d1f5d0487a4cd169ad7c4770e316801b754bd6bcaa66faf5",
+        "source_kind": "Rust 1.95.0",
+        "boundary_basis": "Complete FDE and STT_FUNC",
+        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 710,
+          "body_sha256": "59880ccd28c22609cd5c1b8fae79d5d7492f83c4a6c1645541ba64d8c30ce6d8"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32122,21 +33004,48 @@
       "target_body_sha256": "7b008101d6a83db5982323dc48457158e4f9982e76b2b1d78d48149027f71a68",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 710,
+        "offset": 16171,
         "length": 857,
-        "body_sha256": "c46c9a48cdc9232572dc5c64126b3e2a7c1c5b94b96f96f8643d0a5e3c11dd85"
+        "body_sha256": "834f45788d9abcd526d914b970e8c0ac9518cf97a1d036243c54012799ed3ba7"
       },
       "relocations": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          39,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-config-median-state-1740070",
+        "label": "read_from_file::<EvmRpcConfig>: path expansion, .rmp or JSON",
+        "target": "node115",
+        "component": "evm-rpc",
+        "start": 24379504,
+        "end": 24380361,
+        "target_body_sha256": "7b008101d6a83db5982323dc48457158e4f9982e76b2b1d78d48149027f71a68",
+        "source_kind": "Rust 1.95.0",
+        "boundary_basis": "Complete FDE and STT_FUNC",
+        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 710,
+          "length": 857,
+          "body_sha256": "c46c9a48cdc9232572dc5c64126b3e2a7c1c5b94b96f96f8643d0a5e3c11dd85"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32149,21 +33058,48 @@
       "target_body_sha256": "2a5be5db3b0ffa089cf42caadd4a747406ba18dfa4c979592c37587c2f1c4434",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 1567,
+        "offset": 17028,
         "length": 5494,
-        "body_sha256": "3ebb899c077d4bbee07b21467ff4a54e992e4c1019eb302651d7965842ab0e85"
+        "body_sha256": "be9e4c6acd0b17df579945e556fb29d21ea536a1e37fc36b168ff29d86000aeb"
       },
       "relocations": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          40,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-config-median-state-17433f0",
+        "label": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of EvmRpcConfig",
+        "target": "node115",
+        "component": "evm-rpc",
+        "start": 24392688,
+        "end": 24398182,
+        "target_body_sha256": "2a5be5db3b0ffa089cf42caadd4a747406ba18dfa4c979592c37587c2f1c4434",
+        "source_kind": "Rust 1.95.0",
+        "boundary_basis": "Complete FDE and STT_FUNC",
+        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 1567,
+          "length": 5494,
+          "body_sha256": "3ebb899c077d4bbee07b21467ff4a54e992e4c1019eb302651d7965842ab0e85"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32419,21 +33355,13 @@
       "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 13342,
+        "offset": 22522,
         "length": 4428,
-        "body_sha256": "c03312d8f58d05a8268b12ea3ab684cb6a3003011e8c5b12421033eb3d4b201e"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          19,
-          "surviving_relocations"
-        ]
+        "body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813"
       },
       "prior_candidate": {
         "id": "node115-config-median-state-4761d30",
@@ -32445,21 +33373,48 @@
         "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
         "source_kind": "Rust 1.95.0",
         "boundary_basis": "Complete FDE and STT_FUNC",
-        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "source": {
-          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 36683,
+          "offset": 13342,
           "length": 4428,
-          "body_sha256": "01c34d64bb13989f8fe1c48b6dafdd05a9636ddb44027bf448d2dd7f2c5bd4a0"
+          "body_sha256": "c03312d8f58d05a8268b12ea3ab684cb6a3003011e8c5b12421033eb3d4b201e"
         },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            9,
-            "relocations"
+            19,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-config-median-state-4761d30",
+          "label": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of AlertConfig (IP limiter alert)",
+          "target": "node115",
+          "component": "transport",
+          "start": 74849584,
+          "end": 74854012,
+          "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
+          "source_kind": "Rust 1.95.0",
+          "boundary_basis": "Complete FDE and STT_FUNC",
+          "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "source": {
+            "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 36683,
+            "length": 4428,
+            "body_sha256": "01c34d64bb13989f8fe1c48b6dafdd05a9636ddb44027bf448d2dd7f2c5bd4a0"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+            "pointer": [
+              "records",
+              9,
+              "relocations"
+            ]
+          }
         }
       }
     },

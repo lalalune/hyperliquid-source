@@ -280,12 +280,21 @@ fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result
     stream.send_bincode(reply).map_err(|e| e.to_string())
 }
 
-/// Dial the peer back on 4002 and 4001, as the #115 listener does before it
-/// admits a stream (`0x2ae0920`).
-fn dial_back(ip: Ipv4Addr) -> bool {
-    let checked = block_on(verify_peer(
+/// INFERRED #115 RE-012-peer-ingress. One host can represent several
+/// loopback nodes. Both checks at 0x2ae0920 must identify this listener.
+fn dial_back(local: Ipv4Addr, ip: Ipv4Addr) -> Result<(), String> {
+    use socket2::{Domain, Socket, Type};
+    if !ip.is_loopback() || !local.is_loopback() {
+        return Err("return check requires two loopback addresses".into());
+    }
+    block_on(verify_peer(
         ip,
-        async |addr| dial_addr(addr, SMALL_MESSAGE),
+        async |addr| {
+            let socket = Socket::new(Domain::IPV4, Type::STREAM, None).map_err(|e| e.to_string())?;
+            socket.bind(&SocketAddrV4::new(local, 0).into()).map_err(|e| e.to_string())?;
+            socket.connect_timeout(&addr.into(), CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
+            framed(socket.into(), SMALL_MESSAGE).map_err(|e| e.to_string())
+        },
         async |stream: &mut FramedTcpStream, body, _| {
             stream.send_bytes(body, None, None).map_err(|e| e.to_string())
         },
@@ -294,8 +303,8 @@ fn dial_back(ip: Ipv4Addr) -> bool {
             stream.recv_bytes(None, None).map_err(|e| e.to_string())
         },
         sleep,
-    ));
-    checked.is_ok()
+    ))
+    .map_err(|e| e.to_string())
 }
 
 /// Serve one connection to 4001. The greeting replies and limits are those of
@@ -304,11 +313,18 @@ fn serve_gossip(
     stream: TcpStream,
     ip: Ipv4Addr,
     connections: &Mutex<ConnectionRegistry>,
+    log: &node_runtime::gossip_rpc::GossipConnectionLog,
     engine: &SharedEngine,
     relay: &Arc<Relay>,
     handshake: IpSemaphorePermit,
 ) -> Result<(), String> {
     let error = |e: &dyn fmt::Display| e.to_string();
+    // INFERRED #115 RE-012-peer-ingress. Keep the accepted local endpoint
+    // for the admission callback and the stream's periodic checks.
+    let SocketAddr::V4(local) = stream.local_addr().map_err(|e| error(&e))? else {
+        return Err("gossip requires IPv4".into());
+    };
+    let verify = |peer| dial_back(*local.ip(), peer);
     let started = Instant::now();
     let watch = stream.try_clone().map_err(|e| error(&e))?;
     let mut stream = framed(stream, REQUEST_LIMIT).map_err(|e| error(&e))?;
@@ -323,7 +339,7 @@ fn serve_gossip(
     let session = listener
         .serve_gossip_greeting_with(
             &mut stream,
-            dial_back,
+            |peer| verify(peer).is_ok(),
             // No state is offered to peers. #115 answers the same without one.
             || GossipSnapshot::from_client_block(None),
             || unreachable!("this listener has a registry"),
@@ -340,8 +356,23 @@ fn serve_gossip(
     let (GossipNext::Stream, Some(subscription)) = (session.next, subscription) else {
         return Ok(());
     };
+    // INFERRED #115 RE-012-peer-ingress. The registered paths at 0x2ad028b
+    // and 0x2ad42b3 start a separate check count after the initial claim.
+    // Poll on this stream's thread, including during idle periods. The
+    // local sleep future has no waker. Never hold the table while dialing.
+    let mut checks = log.checks(ip);
+    let mut ticks = std::pin::pin!(checks.run(
+        sleep,
+        |peer| std::future::ready(verify(peer)),
+        node115_base::time::utc_now,
+    ));
+    let mut context = std::task::Context::from_waker(std::task::Waker::noop());
     let mut result = Ok(());
     while result.is_ok() && started.elapsed() < lifetime && still_open(&watch) {
+        if let std::task::Poll::Ready(reason) = ticks.as_mut().poll(&mut context) {
+            result = Err(reason);
+            break;
+        }
         match subscription.messages.recv_timeout(STREAM_POLL) {
             Ok(message) => {
                 result = stream.send_bytes(message.as_bytes(), None, None).map_err(|e| error(&e));
@@ -396,6 +427,26 @@ pub fn serve_with_gossip(
     }
     // The peers of 4001 are the ones that 4002 lists and knows.
     let peers = Arc::new(connections.gossip_rpc());
+    // INFERRED #115 RE-012-peer-ingress. Share the table with the
+    // registered listener's first-success writer, inside the data dir.
+    let connection_log = if has_stakes {
+        let dir = engine.read().unwrap().data_dir().to_owned();
+        let home = if dir.file_name().is_some_and(|name| name == "data") {
+            dir.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(std::path::Path::new("."))
+        } else {
+            &dir
+        };
+        let home = home.to_str().ok_or("gossip connection log requires a UTF-8 directory")?;
+        std::fs::create_dir_all(std::path::Path::new(home).join("data/node_logs/gossip_connections"))
+            .map_err(|e| format!("cannot prepare gossip connection log: {e}"))?;
+        Some(Arc::new(connections.gossip_connection_log(
+            home,
+            node115_base::time::utc_now,
+            || crate::live_stream::random_word() as u32,
+        )))
+    } else {
+        None
+    };
     let connections = Arc::new(Mutex::new(connections));
     let mut ports = vec![NodePort::GossipRpc, NodePort::AbciStream];
     if has_stakes {
@@ -407,6 +458,7 @@ pub fn serve_with_gossip(
             TcpListener::bind(addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?;
         let engine = Arc::clone(engine);
         let rpc = (port == NodePort::GossipRpc).then(|| Arc::new(GossipLimits::default()));
+        let log = connection_log.clone().filter(|_| port == NodePort::Gossip);
         let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
         let relay = Arc::clone(&relay);
         let slots = IpSemaphore::new("loopback_sync", MAX_CONNECTIONS, MAX_CONNECTIONS);
@@ -427,11 +479,12 @@ pub fn serve_with_gossip(
                 let Some(permit) = permit else { continue };
                 let engine = Arc::clone(&engine);
                 let rpc = rpc.clone();
+                let log = log.clone();
                 let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
                 let relay = Arc::clone(&relay);
                 let _ = thread::Builder::new().spawn(move || {
-                    if port == NodePort::Gossip {
-                        return serve_gossip(stream, peer, &connections, &engine, &relay, permit);
+                    if let Some(log) = log {
+                        return serve_gossip(stream, peer, &connections, &log, &engine, &relay, permit);
                     }
                     let _permit = permit;
                     if let Some(limits) = rpc {

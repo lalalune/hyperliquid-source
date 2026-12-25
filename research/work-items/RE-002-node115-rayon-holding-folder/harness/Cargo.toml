@@ -1,0 +1,24 @@
+[package]
+name = "rayon_user_rows"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }
+
+[dependencies]
+user-state = { path = "user-state" }
+crossbeam-deque = "=0.8.5"
+indexmap = { version = "=2.7.1", default-features = false, features = ["std", "rayon"] }
+rayon = "=1.10.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 4

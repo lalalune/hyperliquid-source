@@ -30,9 +30,11 @@ class LockFeatureJoin(unittest.TestCase):
             self.assertTrue(bounds.bounds(self.man, changed)[3], crate)
 
     def test_h2_unstable_is_off(self):
-        low, out = bounds.bounds(self.man, self.nodes)[:2]
-        self.assertIn("unstable", out["h2", (0, 3)])
-        self.assertNotIn("unstable", low["h2", (0, 3)])
+        key = ("h2", (0, 3))
+        self.assertNotIn("unstable", self.nodes[key]["proven"])   # the TypeId build
+        low, out = bounds.bounds(self.man, self.nodes, hide={key})[:2]   # and without it
+        self.assertIn("unstable", out[key])
+        self.assertNotIn("unstable", low[key])
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

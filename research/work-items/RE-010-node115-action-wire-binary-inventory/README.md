@@ -1,0 +1,147 @@
+# RE-010: the action-wire function list, decided from the binary (issue 3912)
+
+- Component: `action-wire`. No gate changes; the identity gate stays false. Part of #3912.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never run.
+- Question: which functions of #115 are action-wire, without taking the registry as the answer?
+- Reason: the [independent review of the fees gate](../RE-004-node115-fees-independent-review/README.md) found functions that a count
+  derived from the registry could not see. The [older action-wire count](../RE-010-node115-action-wire-function-inventory/README.md)
+  has the same weakness.
+- No function was matched and no registry row was changed.
+
+## After the owner moves
+
+[RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
+The tables and the offline log of this packet are recomputed after it: **5,919 functions**, 5,674 raw-equal, 239 equal outside relocation fields
+(compare states of that day). Types that belong to action-wire by the holder rule (`NewPriorityRateDelayParams` and others) came in, 22 rows that share a type with a five-component owner wait in [rulings.tsv](rulings.tsv), and `ActionDelayer` went to exchange.
+The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
+
+## Result
+
+| | Functions | Bytes |
+| --- | ---: | ---: |
+| Counted as action-wire | **5,885** | 9,097,883 |
+| of these raw-equal | 1,339 | |
+| equal outside relocation fields | 4,540 | |
+| without any window | 6 | 151,337 |
+
+`research/progress.json` had 4,650 functions, 1,126 raw-equal and 3,522 equal outside fields. Raw-equal is the compare state of
+`tools/byte_progress.py` on the registry of main bd2f3a848b (2026-12-25); this packet did not produce it, and it does not say how operands were made.
+
+Functions that still have no matching body, largest first ([to-match.tsv](to-match.tsv)):
+
+| Start | Bytes | Why it is action-wire |
+| --- | ---: | --- |
+| `0x28cd7a0`, `0x538cd30`, `0x5397b50` | 45,860, 44,573, 44,573 | the only three functions that hold the Location l1/src/action/vote_global.rs:1504. Their other first-party Locations sit in small accessors that 61 or more functions inline |
+| `0x4e11020` | 11,018 | passes the names of 89 action types |
+| `0x20f00b0` | 4,570 | its derive text names `MultiSigPayload` |
+| `0x46c6460` | 743 | passes only the type name `GasAuctionChangeParams` |
+
+The older count held one of these six. The 4,540 functions that are equal only outside fields are in
+[equal-outside-fields.tsv](equal-outside-fields.tsv), largest first.
+
+## Where the higher total comes from
+
+4,651 counted functions are registered to action-wire without a dependency tag. The other 1,234:
+
+| Registry owner | Functions | Bytes |
+| --- | ---: | ---: |
+| foundation/vendored-crates | 712 | 2,853,153 |
+| action-wire/vendored-crates | 258 | 1,091,189 |
+| risk | 69 | 19,490 |
+| orderbook | 42 | 10,513 |
+| staking | 25 | 13,022 |
+| assets | 21 | 5,314 |
+| bridge | 20 | 6,794 |
+| evm | 15 | 4,638 |
+| foundation | 14 | 57,754 |
+| consensus | 12 | 21,994 |
+| abci | 11 | 50,149 |
+| dex-registry | 10 | 2,415 |
+| fees | 10 | 2,784 |
+| exchange | 9 | 16,377 |
+| no window | 6 | 151,337 |
+
+- **Tagged vendored-crates (970):** serde, rmp and serde_json generics compiled for an action type. They hold the derive text of that type, or in a few cases its bare name.
+  [RE-001 function owners](../RE-001-node115-function-owners/README.md) gives such code to the owner of the type, without a tag.
+- **First-party windows of other components (258):** mostly field visitors under a guessed owner. The nearest callers that name a type are only
+  decoders of an action, and the names they compare are the fields of that action. An earlier packet moved 172 windows here by the
+  same kind of evidence ([owned inventory](../RE-010-node115-action-wire-owned-inventory/README.md)).
+
+**These 1,228 registered functions still carry their old owner.** Until the registry rows move, the 258 first-party ones are counted in two components.
+[owner-moves.tsv](owner-moves.tsv) lists them, with three rows registered here (`0x2773d50`, `0x36cd510`, `0x51adcb0`, 25 bytes each)
+that name `ActionTracker`, which only `ValidatorL1VoteTracker` (staking) holds. Those three stay counted here until they move.
+
+## How each function was decided
+
+`basis` in [action-wire.tsv](action-wire.tsv), strongest first:
+
+| Basis | Functions | Bytes | Meaning |
+| --- | ---: | ---: | --- |
+| location | 15 | 147,163 | a panic Location of l1/src/action, and no Location that belongs to another component |
+| type | 1,872 | 5,472,533 | loads the derive text of an action type ("struct X with n elements") |
+| anchor | 9 | 70,735 | job shown by an earlier packet ([tool/anchors.tsv](tool/anchors.tsv)) |
+| type-name | 644 | 954,858 | passes the bare name of an action type and of no other type, or the same names as such a function |
+| visitor | 229 | 71,009 | compares the field or variant names of an action type; reached only from its decoders |
+| kept: binary | 2,110 | 1,661,867 | registered here, and a weaker rule links it to an action type |
+| kept: landed match | 373 | 397,146 | registered here; only its match names an action type |
+| kept: neighbour | 364 | 196,155 | registered here; one call away from the rows above, or linked by a chain of such calls |
+| kept: open | 214 | 102,429 | registered here; no evidence found |
+| kept: points elsewhere | 55 | 23,988 | registered here; its only type-naming callers belong to one other component |
+
+`location`, `type` and `type-name` are observations about the binary; that the named type is action-wire comes from the landed type table of
+RE-001. `visitor` is an inference from names and callers. The `kept` rows are registered here on main, and no landed packet says otherwise:
+
+- `binary`: a rule finds a link, for example it names an action type beside another type.
+- `landed match`: only the label of its registered match names an action type. That repeats the registry.
+- `neighbour`: calls, or is called by, a function with evidence. A lead, not an owner.
+- `open` and `points elsewhere`: no evidence for action-wire. The latter are reached only from decoders of one other component.
+
+Rules that keep functions out:
+
+- 12 types are owned here only because #115 decodes them only inside action types (`types_by_containment` in [summary.json](summary.json)). A type that
+  the table gives to another component stays there, even when the table calls it `split`: `UnvalidatedTemplateRole` (exchange) for example.
+- Visitors of `L1Map` and other containers that name an action type stay with foundation.
+- A function without a window that a counted function calls is in the table. It is counted only on its own evidence, never because of its callers.
+
+## Open
+
+[undecided.tsv](undecided.tsv) has 680 rows, largest first, each with what would decide it:
+
+- 269 counted rows (`kept: open`, `kept: points elsewhere`).
+- 411 functions that are not counted. 132 of them (411,634 bytes) have no window. For 32 of these (49,205 bytes) every caller is
+  counted; the largest are `0x369be70`, `0x46c73f0` and the helpers of the three vote_global bodies. Most likely they are ours or inlined
+  accessors of `spot_meta` and `clearinghouses`; nothing in them says which.
+- `0x5397b50` and the other two vote_global bodies cannot be closed without those helpers, whoever owns them.
+
+The true total can therefore still move in both directions.
+
+## Files and commands
+
+| File | Content |
+| --- | --- |
+| [action-wire.tsv](action-wire.tsv) | extent, decision, counted, basis, evidence, what would decide it, registry owner, tag, id, compare state |
+| [to-match.tsv](to-match.tsv), [equal-outside-fields.tsv](equal-outside-fields.tsv), [undecided.tsv](undecided.tsv), [owner-moves.tsv](owner-moves.tsv), [summary.json](summary.json) | derived from the table |
+| [registry-snapshot.tsv](registry-snapshot.tsv) | action type in the label of each registered match, and registered callees outside the table, so the check does not depend on today's registry |
+| [tool/](tool/) | decoder, call graph and candidate rules, copied from the inventory tool shared by four components; they never open the registry |
+| [inventory.py](inventory.py), [checks.py](checks.py) | decisions and checks |
+| [apply.py](apply.py) | the landing edits: three counters and two evidence entries, and two older tests that now compare with this count |
+
+```sh
+python3 -B research/work-items/RE-010-node115-action-wire-binary-inventory/inventory.py --check   # needs capstone; first run about a minute
+python3 -B research/work-items/RE-010-node115-action-wire-binary-inventory/inventory.py --drift   # what moved in the registry since
+python3 -B -m unittest tests.test_action_wire_binary_inventory_115
+```
+
+[offline.log](offline.log) is the output of `--check`: all extents against a second .eh_frame reader, all tables recomputed, the list decided
+again with an empty registry (2,983 functions are still counted), and five corruption controls (missing Locations, missing derive text,
+changed type owner, added foreign caller, changed size).
+
+## Limits
+
+- Calls through registers and vtables are not followed, except pointer slots that a function names. Functions without an
+  .eh_frame record are not seen.
+- The type table of RE-001 decides who owns a type. An error there moves every function of that type.
+- The rules were not tested against ground truth; there is none. The evidence lines of sixteen random `type-name` and `visitor` rows were read by hand, not their code.
+- The older packet can be refreshed from the registry (last done in 7208493c96). Such a refresh must not write its total to
+  `research/progress.json` again; three tests fail if it does.

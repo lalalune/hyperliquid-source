@@ -10,6 +10,8 @@
 //!
 //! The payload framing is local. The batch inside it is the #115 record form.
 
+pub mod account_class;
+pub mod move_token;
 mod claim_rewards;
 pub use claim_rewards::{ClaimEvent, RewardPrices};
 pub(crate) use claim_rewards::Claims;
@@ -67,6 +69,8 @@ use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
 use crate::global_votes::{Choice, DisabledNodes, Freeze};
 use crate::l1_validators::{self, L1Validators};
+use crate::l1_to_evm::{L1ToEvm, Route};
+use crate::global_prices;
 use crate::l1_votes::{self, L1Votes};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
@@ -83,6 +87,7 @@ use crate::spot_orders::{self, FIRST_SPOT_ASSET};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
+use crate::state_start::Started;
 use crate::sub_accounts::{self, SubAccounts};
 use crate::user_vaults::{self, Vaults};
 use crate::usd;
@@ -106,6 +111,8 @@ pub(crate) const TAG_BUILDER_BALANCE: u16 = 0x138;
 pub(crate) const STAKING_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 pub(crate) const TAG_STAKING_LIMIT: u16 = 0x154;
 const TAG_NO_NATIVE_TOKEN: u16 = 0x10a;
+/// `0x2c1d590`, if `evm_enabled` (Exchange `+0x42ad`) is off.
+const TAG_NO_EVM: u16 = 0x92;
 const TAG_NOTHING_TO_WITHDRAW: u16 = 0x31;
 const TAG_NOTHING_TO_DEPOSIT: u16 = 0x30;
 pub(crate) const TAG_SPOT_BALANCE: u16 = 0x2d;
@@ -129,6 +136,8 @@ pub enum ActionResult {
     Cancelled(Vec<Result<u64, CancelError>>),
     /// One order ID or rejection per order, in the order of the action.
     Placed(Vec<Result<u64, OrderError>>),
+    /// The warnings of a `setGlobal`.
+    PricesSet(Vec<String>),
 }
 
 /// Payload of a block at `time_ms` with these actions.
@@ -180,10 +189,14 @@ enum Step {
     VoteGlobal(Choice),
     /// A `validatorL1Vote`.
     L1Vote(l1_votes::Request),
+    SetGlobal(global_prices::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
     ConvertMultiSig(Result<Option<MultiSigSigners>, u16>),
+    /// One of the five actions that call the class setter `0x2c767d0`: the
+    /// account named by a user action, its mode and the setter's flag.
+    Abstraction { user: Option<Address>, mode: u8, flag: bool },
 }
 
 #[derive(Debug)]
@@ -202,6 +215,9 @@ struct Planned {
 pub(crate) struct Plan {
     chain: ChainName,
     time_ms: u64,
+    // INFERRED #115 RE-012-peer-ingress. The remainder belongs to the
+    // signed clock. Nonce windows and bucket indices still use millis.
+    sub_ms_ns: u32,
     actions: Vec<Planned>,
 }
 
@@ -209,10 +225,10 @@ pub(crate) struct Plan {
 /// and the usage to the account that it acts for (`0x59222b8`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct ReplayLedger {
-    time_ms: u64,
-    counters: ReplayCounters,
-    rings: BTreeMap<Address, NonceRing>,
-    usage: BTreeMap<Address, ExpiryUsage>,
+    pub(crate) time_ms: u64,
+    pub(crate) counters: ReplayCounters,
+    pub(crate) rings: BTreeMap<Address, NonceRing>,
+    pub(crate) usage: BTreeMap<Address, ExpiryUsage>,
 }
 
 impl ReplayLedger {
@@ -224,6 +240,11 @@ impl ReplayLedger {
     /// charged, five times over when expired (RE-012-i11361-action-usage-charge).
     pub(crate) fn charged(&self, user: &Address) -> u64 {
         self.usage.get(user).map_or(0, |usage| usage.weight)
+    }
+
+    /// An admitted or expired action of `user` was charged.
+    pub(crate) fn has_usage(&self, user: &Address) -> bool {
+        self.usage.contains_key(user)
     }
 }
 
@@ -300,6 +321,7 @@ pub(crate) fn plan(
 ) -> Result<Option<Plan>, String> {
     static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
     let mut bundles = Vec::new();
+    let mut sub_ms_ns = 0;
     let (time_ms, records) = if let Some(rest) = payload.strip_prefix(&MAGIC) {
         let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
         let time_ms = u64::from_le_bytes(*time);
@@ -309,7 +331,18 @@ pub(crate) fn plan(
         bundles.extend(client_payload.attachments.iter().filter_map(|(_, attachment)| {
             crate::client_block_sync::decode_signed_action_bundle(attachment, &CURVE)
         }));
-        if bundles.is_empty() {
+        if ledgers.started.is_some() {
+            // Such a state follows the clock of #115, also through empty blocks.
+            if bundles.len() != client_payload.attachments.len() {
+                return Err("an attachment cannot be read".into());
+            }
+            // The millisecond projection would alias a leap second
+            // with the next minute. The timer domains cannot represent it.
+            if client_payload.timestamp_nanos >= 1_000_000_000 {
+                return Err("leap-second block time unsupported on a state file".into());
+            }
+            sub_ms_ns = client_payload.timestamp_nanos % 1_000_000;
+        } else if bundles.is_empty() {
             return Ok(None);
         }
         let records = bundles.iter().flat_map(|bundle| bundle.actions()).collect();
@@ -399,13 +432,19 @@ pub(crate) fn plan(
             {
                 Step::VoteGlobal(choice)
             }
-            // Arm 21, without its choice `O`.
+            // Arm 21.
             ("validatorL1Vote", _)
                 if ledgers.l1_votes.is_some()
                     && ledgers.epochs.is_set()
                     && let Some(request) = l1_votes::Request::decode(record.action) =>
             {
                 Step::L1Vote(request)
+            }
+            // Arm 25.
+            ("SetGlobalAction", _)
+                if ledgers.l1_validators.store.is_some() && !ledgers.perps.markets.is_empty() =>
+            {
+                Step::SetGlobal(global_prices::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
@@ -511,6 +550,24 @@ pub(crate) fn plan(
                     .ok_or_else(|| refuse("unsupported spotDeploy"))?
             }
             ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
+            // The modes that `0x2c1bcb0`, `0x2c048a0` and `0x2c0e420` pass (RE-010-node115-user-abstraction).
+            ("userDexAbstraction" | "userPortfolioMargin" | "userSetAbstraction", _) => {
+                let (user, mode) = match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::UserDexAbstraction { user, enabled, .. }) => (user, u8::from(enabled) + 1),
+                    Some(UserAction::UserPortfolioMargin { user, enabled, .. }) => (user, 3 * u8::from(enabled) + 1),
+                    Some(UserAction::UserSetAbstraction { user, abstraction, .. }) => (user, abstraction as u8),
+                    _ => return Err(refuse("malformed")),
+                };
+                Step::Abstraction { user: Some(user), mode, flag: true }
+            }
+            // `0x2c1e920` passes 2 and `0x2c15660` the low byte (RE-010-node115-empty-key-handlers).
+            ("agentEnableDexAbstraction" | "agentSetAbstraction", _) => match body.l1_action() {
+                Some(L1Action::AgentEnableDexAbstraction {}) => Step::Abstraction { user: None, mode: 2, flag: false },
+                Some(L1Action::AgentSetAbstraction { abstraction }) => {
+                    Step::Abstraction { user: None, mode: abstraction as u8, flag: false }
+                }
+                _ => return Err(refuse("malformed")),
+            },
             ("convertToMultiSigUser", _) => match body.user_signed().map(|signed| signed.action) {
                 Some(UserAction::ConvertToMultiSigUser { signers, .. }) => {
                     Step::ConvertMultiSig(multi_sig_users::parse(signers))
@@ -639,7 +696,7 @@ pub(crate) fn plan(
             step,
         });
     }
-    Ok(Some(Plan { chain, time_ms, actions }))
+    Ok(Some(Plan { chain, time_ms, sub_ms_ns, actions }))
 }
 
 /// The action has one other field, and one encoding for each of its values.
@@ -669,6 +726,37 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
 }
 
 impl Plan {
+    /// Whether a state from a #115 state file has all that these actions need
+    /// (`state_start`).
+    pub(crate) fn check_started(&self, ledgers: &Ledgers) -> Result<(), String> {
+        // 0x54838a6 compares the last word when date and seconds agree.
+        // Keep the existing stricter policy of refusing a non-advance.
+        let start = ledgers.started.as_ref().ok_or("missing state-file clock")?;
+        if (self.time_ms, self.sub_ms_ns) <= (ledgers.replay.time_ms, start.current_ns) {
+            return Err("the block time is not after that of the state".into());
+        }
+        for (index, action) in self.actions.iter().enumerate() {
+            let known = match &action.step {
+                Step::Noop | Step::BigBlocks(_) | Step::DisplayName(_) | Step::ConvertMultiSig(_) => true,
+                // A named one needs the volume of the account.
+                Step::ApproveAgent { name, .. } => name.is_none(),
+                _ => false,
+            };
+            if !known || action.named.is_some() {
+                return Err(format!("action {index}: it needs more of the state file than hl-node uses"));
+            }
+        }
+        let now = schedule_cancel::moment(self.time_ms).ok_or("block time out of range")?;
+        let (days, secs, ns) = now.fields();
+        let now = exchange::action_dispatch::schedule_cancel::Moment::new(days, secs, ns + self.sub_ms_ns)
+            .ok_or("block time out of range")?;
+        let due = |deadline| deadline <= now;
+        if ledgers.scheduled_cancels.entries.values().any(|entry| entry.deadline.is_some_and(due)) {
+            return Err("a scheduled cancel is due, and hl-node does not use the orders of the state file".into());
+        }
+        Ok(())
+    }
+
     #[cfg(test)]
     pub(crate) fn run(self, ledgers: &mut Ledgers, round: u64) -> Result<Vec<ActionResult>, String> {
         self.run_with_claims(ledgers, (round, round), &mut Vec::new())
@@ -685,7 +773,13 @@ impl Plan {
         // 0x5483850 moves the clock only for a later block time.
         let previous_ms = ledgers.replay.time_ms;
         ledgers.replay.time_ms = previous_ms.max(self.time_ms);
-        let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
+        if let Some(started) = &mut ledgers.started {
+            started.previous_ms = previous_ms;
+            started.previous_ns = started.current_ns;
+            started.current_ns = self.sub_ms_ns;
+        }
+        let mut clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
+        clock.nanos += self.sub_ms_ns;
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let new_bucket = begin_block(ledgers, previous_ms, self.time_ms, (now, clock), |l1| l1.begin_block(round, self.chain, clock));
         // Without a period, each block begins one for trades.
@@ -697,8 +791,16 @@ impl Plan {
         };
         let cancel_at_cap = (new_bucket || ledgers.begin_block.bucket_millis == 0)
             && advance(&mut ledgers.perps.oi_caps.cancel_guard, ledgers.replay.time_ms);
+        let now_ms = ledgers.replay.time_ms;
+        let block_time = perp_ledger::exchange_time(now_ms).ok_or("block time out of range")?;
+        let refresh_prices = (new_bucket || ledgers.begin_block.bucket_millis == 0)
+            && !ledgers.perps.markets.is_empty()
+            && ledgers.perps.prices.refresh_is_due(block_time, now_ms);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
+            if let Some(deployment) = &mut ledgers.deployment {
+                deployment.roll_daily_prices(previous_ms, ledgers.replay.time_ms);
+            }
         }
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it, nor a key for a
@@ -730,7 +832,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -755,6 +857,9 @@ impl Plan {
                     previous_ms,
                     time_ms,
                 )?;
+            }
+            if refresh_prices {
+                global_prices::refresh(venue, block_time, triggers.iter().next().is_some())?;
             }
             // A registration sees fee credits from earlier fills in this very block.
             std::mem::swap(venue.live.referrals(), referrals);
@@ -784,9 +889,12 @@ impl Plan {
                 vaults,
                 multi_sig,
                 quote_tokens,
+                l1_to_evm,
                 freeze,
                 disabled_nodes,
                 l1_votes,
+                outcomes,
+                started,
                 deployment,
                 has_twaps,
                 chain: self.chain,
@@ -861,6 +969,58 @@ fn account(ledgers: &Ledgers, signer: Address, known_user: bool) -> Result<Who, 
     Ok(Who { signer, account })
 }
 
+/// The handlers of the five abstraction actions up to the class setter
+/// `0x2c767d0`, and the setter's checks. A class transition refuses the block.
+fn abstraction(state: &State<'_>, caller: Address, user: Option<Address>, mode: u8, flag: bool) -> Result<ActionResult, String> {
+    // The central entries resolve a vault override (`0x2a8ab70`) and a
+    // sub-account alias (+0x3ca0) of the caller, which are not reconstructed.
+    if state.vaults.get(&caller).is_some() || state.sub_accounts.owner(&caller).is_some() {
+        return Err("an abstraction action of a vault or a sub-account is not implemented".into());
+    }
+    // `0x2c00d20`: another account must be a sub-account of the caller.
+    let account = match user {
+        Some(user) if user != caller => {
+            if state.sub_accounts.owner(&user) != Some(caller) {
+                return Ok(ActionResult::Rejected(crate::vault_address::TAG_NOT_THE_OWNER));
+            }
+            if state.is_restricted(&user) {
+                return Err("an abstraction action for a restricted sub-account is not implemented".into());
+            }
+            user
+        }
+        _ => caller,
+    };
+    let deployment = state.deployment.as_ref();
+    // Only the setter writes the class; without the inputs every row has class 0.
+    let class = deployment.and_then(|d| d.inputs.classes.get(&account).copied()).unwrap_or(0);
+    let vault = state.vaults.get(&account).is_some();
+    // The deployer checks run only from mode 2 on. A match whose record
+    // `0x2c767d0` may skip, or a store hl-node does not keep, refuses the block.
+    let deployer = if !vault && mode >= 2 {
+        let deployment = deployment.ok_or("the deployers of the account are not known")?;
+        let tokens = deployment.spot_market.as_ref().map(|market| &market.pairs.tokens);
+        let tokens = tokens.filter(|rows| rows.len() >= state.staking.spot.tokens.len());
+        let tokens = tokens.ok_or("the token deployers are not known")?;
+        if deployment.hip3_dexes().next().is_some() {
+            return Err("an abstraction action with a HIP-3 DEX is not implemented".into());
+        }
+        if tokens.iter().any(|row| row.deployer == Some(account))
+            || deployment.inputs.active_outcome_deployers.contains(&account)
+        {
+            return Err("an abstraction action of a deployer is not implemented".into());
+        }
+        false
+    } else {
+        false
+    };
+    let facts = account_class::Facts { vault, deployer, class };
+    Ok(match account_class::admit(facts, mode, flag) {
+        account_class::Outcome::Rejected(tag) => ActionResult::Rejected(tag),
+        account_class::Outcome::Unchanged => ActionResult::Applied,
+        account_class::Outcome::Transition => return Err("an abstraction transition is not implemented".into()),
+    })
+}
+
 /// What actions change. `books` has the books of markets that `perps` does not
 /// list, and `venue` has the others.
 struct State<'a> {
@@ -891,11 +1051,15 @@ struct State<'a> {
     multi_sig: &'a mut MultiSigUsers,
     /// `quote_token_to_status`, when hl-node knows it.
     quote_tokens: &'a mut Option<QuoteTokenState>,
+    /// The queues of the EVM, when hl-node knows what fills them.
+    l1_to_evm: &'a mut Option<L1ToEvm>,
     deployment: &'a mut Option<perp_deploy::Deployment>,
     has_twaps: bool,
     freeze: &'a mut Freeze,
     disabled_nodes: &'a mut DisabledNodes,
     l1_votes: &'a mut Option<L1Votes>,
+    outcomes: &'a mut Option<l1_votes::Outcomes>,
+    started: &'a mut Option<Started>,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -907,6 +1071,15 @@ fn in_pair<'a>(deployment: Option<&'a perp_deploy::Deployment>, books: &'a Books
         Some(market) => market.pairs.tokens.get(token).is_some_and(|row| !row.listed.is_empty()),
         // Books without the pairs do not say what they trade.
         None => books.iter().any(|(&asset, _)| asset >= crate::spot_orders::FIRST_SPOT_ASSET),
+    }
+}
+
+/// `0x3bf61d0` for the native token, as [`Route`] has it.
+fn native_price(token: Option<usize>, claims: &Claims, in_pair: impl Fn(usize) -> bool) -> Option<Option<u64>> {
+    let token = token?;
+    match claims.prices.valuation.get(&token) {
+        Some(&price) => Some(Some(price)),
+        None => (!in_pair(token)).then_some(None),
     }
 }
 
@@ -958,6 +1131,8 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
     trading.select_fees(&users, &ledgers.sub_accounts, level, now_ms)
 }
 
+const DAY_MS: u64 = 86_400_000;
+
 /// `0x5483850` does this work before the actions of the first block in each
 /// period. Staking withdrawals that are due go to the spot balance
 /// (`0x54bc780`). Its other parts act on state that is not kept here, or need
@@ -982,7 +1157,7 @@ fn begin_block(
     if let Some(epoch) = publish(&mut ledgers.l1_validators) {
         let _ = ledgers.bridge.open_signature_round(epoch);
     }
-    for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms) {
+    for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms, clock.nanos % 1_000_000) {
         // The nonces stay if the key has used an account of its own.
         if !ledgers.replay.usage.contains_key(&agent) {
             ledgers.replay.rings.remove(&agent);
@@ -994,6 +1169,12 @@ fn begin_block(
     // `0x2be5ce0`, the next step there.
     if let Some(votes) = &mut ledgers.l1_votes {
         votes.begin_block(time_ms, now);
+    }
+    // `0x2be5ebb`: the next one, if the previous block was on an earlier day.
+    if previous_ms / DAY_MS < time_ms / DAY_MS
+        && let Some(outcomes) = &mut ledgers.outcomes
+    {
+        outcomes.new_day();
     }
     // `0x54c03d3`: near the end, and on every path to the return. Nothing else
     // in this function reads what it changes.
@@ -1167,12 +1348,14 @@ impl Planned {
             | Step::SubAccount(_)
             | Step::Vault(_)
             | Step::ConvertMultiSig(_)
+            | Step::Abstraction { .. }
             | Step::WithdrawalVote(_)
             | Step::ValidatorSetVote(_)
             // `0x36c5a80` weighs arm 9 as one.
             | Step::ForceEpoch(_)
             | Step::VoteGlobal(_)
-            | Step::L1Vote(_) => ActionWeight::ONE,
+            | Step::L1Vote(_)
+            | Step::SetGlobal(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -1297,7 +1480,7 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::L1Vote(request) => {
-                let Staking { validators, delegations, epochs, chain, now, spot, .. } = &mut state.staking;
+                let Staking { validators, delegations, epochs, chain, now, spot, native_token, .. } = &mut state.staking;
                 let voters = l1_votes::Voters {
                     validators,
                     delegations,
@@ -1309,12 +1492,32 @@ impl Planned {
                 let targets = l1_votes::Targets {
                     restricted: state.restricted,
                     deployment: state.deployment.as_mut(),
+                    outcomes: state.outcomes.as_mut(),
                     perps: state.perps,
-                    tokens: spot.tokens.len(),
+                    spot,
+                    ids: state.token_ids,
+                    books: state.books,
+                    quotes: state.quote_tokens.as_ref(),
+                    validators: state.l1_validators,
+                    vaults: state.vaults,
+                    native: *native_token,
+                    chain: state.chain,
+                    venue: state.venue,
+                    unnamed_orders: state.has_twaps || !state.triggers.is_empty(),
                     now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid vote clock")?,
                 };
                 let votes = state.l1_votes.as_mut().ok_or("unknown votes of the L1")?;
                 votes.run(&request, signer, voters, targets)?.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::SetGlobal(request) => {
+                // `0x36c8430`.
+                let epoch = state.l1_validators.epoch();
+                let is_validator = epoch.is_some_and(|epoch| epoch.entries.iter().any(|entry| entry.signer == signer));
+                let now = perp_ledger::exchange_time(state.time_ms).ok_or("invalid block clock")?;
+                let has_triggers = state.triggers.iter().next().is_some();
+                request
+                    .run(state.venue, is_validator, now, has_triggers)?
+                    .map_or_else(ActionResult::Rejected, ActionResult::PricesSet)
             }
             Step::SubAccount(request) => {
                 match state.sub_accounts.run(state.venue, state.staking.spot, &mut moves, signer, state.time_ms, &request)? {
@@ -1323,6 +1526,7 @@ impl Planned {
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
                 }
             }
+            Step::Abstraction { user, mode, flag } => abstraction(state, signer, user, mode, flag)?,
             Step::ConvertMultiSig(Err(tag)) => ActionResult::Rejected(tag),
             Step::ConvertMultiSig(Ok(request)) => {
                 // As for the fee of a new account, `0x2bfad60`.
@@ -1443,7 +1647,10 @@ impl Planned {
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
                 let market = state.deployment.as_ref().and_then(|d| d.spot_market.as_ref());
                 let tokens = (*native_token, quote, market);
-                let paid = spot_send::send(&dex.clearinghouse, spot, &mut moves, state.token_ids, state.vaults, tokens, (signer, unpaid), &request)?;
+                let native_price = native_price(*native_token, state.claims, in_pair(state.deployment.as_ref(), state.books));
+                let mainnet = state.chain == ChainName::Mainnet;
+                let mut route = Route { state: state.l1_to_evm.as_mut(), multi_sig: Some(state.multi_sig), mainnet, native_price };
+                let paid = spot_send::send(&dex.clearinghouse, spot, &mut moves, state.token_ids, state.vaults, tokens, (signer, unpaid), &request, &mut route)?;
                 if paid == Ok(true) {
                     state.l1_validators.unpaid.remove(&signer);
                 }
@@ -1458,7 +1665,10 @@ impl Planned {
                 // new account from a quote token, and paying it clears the sender's mark.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
                 let market = state.deployment.as_ref().and_then(|d| d.spot_market.as_ref());
-                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, &mut moves, tables, (*native_token, quote, market), unpaid, signer, &request)?;
+                let native_price = native_price(*native_token, state.claims, in_pair(state.deployment.as_ref(), state.books));
+                let mainnet = state.chain == ChainName::Mainnet;
+                let mut route = Route { state: state.l1_to_evm.as_mut(), multi_sig: Some(state.multi_sig), mainnet, native_price };
+                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, &mut moves, tables, (*native_token, quote, market), unpaid, signer, &request, &mut route)?;
                 if paid == Ok(true) {
                     let from = if request.is_deposit { signer } else { request.account };
                     state.l1_validators.unpaid.remove(&from);
@@ -1466,7 +1676,13 @@ impl Planned {
                 paid.map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             // `0x2c1d590`
+            Step::BigBlocks(_) if state.started.as_ref().is_some_and(|started| !started.evm_enabled) => {
+                ActionResult::Rejected(TAG_NO_EVM)
+            }
             Step::BigBlocks(on) => {
+                if let Some(started) = state.started {
+                    started.evm_users.insert(signer);
+                }
                 let users = &mut state.settings.big_block_users;
                 if on { users.insert(signer) } else { users.remove(&signer) };
                 ActionResult::Applied
@@ -1497,7 +1713,7 @@ impl Planned {
                 let volume = state.sub_accounts.lend(&[signer]).scaled_volume(signer, &state.venue.open_orders.volumes);
                 state
                     .agents
-                    .approve(state.chain, state.time_ms, signer, volume, (agent, has_account), name.as_deref())?
+                    .approve_at(state.chain, (state.time_ms, clock.nanos % 1_000_000), signer, volume, (agent, has_account), name.as_deref())?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
@@ -1746,9 +1962,11 @@ mod tests {
     mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
+    mod halt_market;
     mod link_staking;
     mod linked_trades;
     mod register_referrer;
+    mod set_global;
     mod set_referrer;
 
     use super::*;
@@ -1822,7 +2040,7 @@ mod tests {
             step,
         };
         let actions = rows.into_iter().enumerate().map(plan).collect();
-        Plan { chain: ChainName::Testnet, time_ms, actions }.run(ledgers, 1).unwrap()
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions }.run(ledgers, 1).unwrap()
     }
 
     const APPLIED: ActionResult = ActionResult::Applied;
@@ -1865,7 +2083,7 @@ mod tests {
             step,
         };
         let actions = rows.into_iter().map(plan).collect();
-        Plan { chain: ChainName::Testnet, time_ms, actions }.run(ledgers, 1)
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions }.run(ledgers, 1)
     }
 
     fn approve(agent: Address, name: Option<&str>) -> Step {
@@ -1911,7 +2129,7 @@ mod tests {
             named: None,
             step: Step::Noop,
         };
-        let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
+        let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
         assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
         assert_eq!(ledgers.replay.usage.keys().copied().collect::<Vec<_>>(), [OWNER]);
     }
@@ -1938,7 +2156,7 @@ mod tests {
             };
             let step = Step::Modify(modify::Request::new(&vec![row; rows], false, is_batch).unwrap());
             let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, step };
-            let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
+            let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
             assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
             // An expired action is charged five times its weight.
             assert_eq!(ledgers.replay.usage[&OWNER].weight, 5 * weight);
@@ -2370,7 +2588,7 @@ mod tests {
             named,
             step,
         };
-        Plan { chain: ChainName::Testnet, time_ms, actions: rows.into_iter().map(plan).collect() }.run(ledgers, 1)
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions: rows.into_iter().map(plan).collect() }.run(ledgers, 1)
     }
 
     #[test]
@@ -3775,5 +3993,117 @@ mod tests {
         assert_eq!(at(&mut ledgers, now, vec![vote([1; 20]), vote([2; 20])]), [APPLIED, APPLIED]);
         assert!(!ledgers.freeze.withdrawals_stopped);
         assert_eq!(at(&mut ledgers, now + 1, vec![vote([4; 20])]), [ActionResult::Rejected(0x95)]);
+    }
+
+    fn abstraction_step(user: Option<Address>, mode: u8, flag: bool) -> Step {
+        Step::Abstraction { user, mode, flag }
+    }
+
+    #[test]
+    fn the_abstraction_actions_reach_the_class_setter() {
+        use action_wire::eip712::AbstractionKind;
+        use action_wire::user::{DataMode, UserSignedAction};
+        let ledgers = traded();
+        let account = [0xc7; 20];
+        let mut id = [0; 32];
+        id[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let user = |action| {
+            UserSignedAction { signature_chain_id_le: id, chain: ChainSelector::Testnet, action }
+                .encode(ContainerMode::Map, DataMode::Binary)
+                .unwrap()
+        };
+        let l1 = |action: L1Action<'_>| action.encode(ContainerMode::Map).unwrap();
+        let bodies = [
+            user(UserAction::UserDexAbstraction { user: account, enabled: true, nonce: START }),
+            user(UserAction::UserDexAbstraction { user: account, enabled: false, nonce: START }),
+            user(UserAction::UserPortfolioMargin { user: account, enabled: true, nonce: START }),
+            user(UserAction::UserPortfolioMargin { user: account, enabled: false, nonce: START }),
+            user(UserAction::UserSetAbstraction { user: account, abstraction: AbstractionKind::UnifiedAccount, nonce: START }),
+            l1(L1Action::AgentEnableDexAbstraction {}),
+            l1(L1Action::AgentSetAbstraction { abstraction: AbstractionKind::PortfolioMargin }),
+        ];
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let sign = |action| SignedAction {
+            signature,
+            vault_address: None,
+            action,
+            is_frontend: false,
+            nonce: START,
+            expires_after: None,
+        };
+        let payload = encode_payload(START, &bodies.each_ref().map(|body| sign(&body[..]))).unwrap();
+        let read = plan(&payload, ChainName::Testnet, &ledgers).unwrap().unwrap().actions;
+        let some = Some(account);
+        let expected = [(some, 2, true), (some, 1, true), (some, 4, true), (some, 1, true), (some, 3, true), (None, 2, false), (None, 4, false)];
+        assert_eq!(read.len(), expected.len());
+        for (action, &(user, mode, flag)) in read.iter().zip(&expected) {
+            assert!(
+                matches!(action.step, Step::Abstraction { user: u, mode: m, flag: f } if (u, m, f) == (user, mode, flag)),
+                "{action:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn abstraction_actions_end_where_node_115_changes_nothing() {
+        let mut ledgers = traded();
+        let rejected = ActionResult::Rejected;
+        let first = sub_account(0, START);
+        stored(&mut ledgers, OWNER, START, [create("a")]);
+        let before = ledgers.encode();
+        // Flag 1: the class is 0, so only "default" is accepted, and "dexAbstraction" is refused.
+        // Another account must be a sub-account of the caller (0xeb).
+        let steps = [
+            abstraction_step(Some(OWNER), 0, true),
+            abstraction_step(Some(first), 0, true),
+            abstraction_step(Some(USER), 0, true),
+            abstraction_step(Some(USER), 2, true),
+        ];
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, steps), [APPLIED, APPLIED, rejected(0xeb), rejected(0xeb)]);
+        // Flag 0 refuses every mode but 3 from class 0. Modes below 2 do not need the deployers.
+        let steps = [abstraction_step(None, 0, false), abstraction_step(None, 1, false)];
+        assert_eq!(stored(&mut ledgers, OWNER, START + 20, steps), [rejected(0x181), rejected(0x181)]);
+        // The replay counters move; nothing else does.
+        let mut after = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        after.replay = Ledgers::decode(ChainName::Testnet, &before).unwrap().replay;
+        assert_eq!(after.encode(), before);
+    }
+
+    #[test]
+    fn abstraction_transitions_and_unknown_deployers_refuse_the_block() {
+        let mut ledgers = traded();
+        let error = try_at(&mut ledgers, START, vec![(OWNER, START + 10, abstraction_step(None, 1, true))]);
+        assert_eq!(error.unwrap_err(), "action 0: an abstraction transition is not implemented");
+        // From mode 2 on the setter reads the deployers, which need the deployment state.
+        assert!(ledgers.deployment.is_none());
+        let modes = [(2, true), (3, true), (4, true), (2, false), (3, false), (4, false)];
+        for (nonce, (mode, flag)) in (START + 20..).zip(modes) {
+            let error = try_at(&mut ledgers, START, vec![(OWNER, nonce, abstraction_step(None, mode, flag))]);
+            assert_eq!(error.unwrap_err(), "action 0: the deployers of the account are not known", "{mode} {flag}");
+        }
+    }
+
+    #[test]
+    fn abstraction_actions_read_the_token_deployers() {
+        let mut ledgers = with_spot_orders();
+        let rejected = ActionResult::Rejected;
+        // No token has a deployer: mode 2 is refused, modes 3 and 4 would change the class.
+        let steps = [abstraction_step(None, 2, true), abstraction_step(None, 2, false), abstraction_step(None, 4, false)];
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, steps), [rejected(0x181), rejected(0x181), rejected(0x181)]);
+        for (nonce, (mode, flag)) in (START + 30..).zip([(3, true), (4, true), (3, false)]) {
+            let error = try_at(&mut ledgers, START + 30, vec![(OWNER, nonce, abstraction_step(None, mode, flag))]);
+            assert_eq!(error.unwrap_err(), "action 0: an abstraction transition is not implemented", "{mode} {flag}");
+        }
+        // Which tokens 0x2c767d0 lists is not known, so a deployer refuses the block from mode 2 on.
+        let market = ledgers.deployment.as_mut().unwrap().spot_market.as_mut().unwrap();
+        market.pairs.tokens[1].deployer = Some(OWNER);
+        let error = try_at(&mut ledgers, START + 40, vec![(OWNER, START + 40, abstraction_step(None, 2, true))]);
+        assert_eq!(error.unwrap_err(), "action 0: an abstraction action of a deployer is not implemented");
+        assert_eq!(stored(&mut ledgers, OWNER, START + 50, [abstraction_step(None, 0, true)]), [APPLIED]);
+        // A class given by the deployment inputs is read.
+        ledgers.deployment.as_mut().unwrap().inputs.classes.insert(USER, 2);
+        let steps = [abstraction_step(None, 0, true), abstraction_step(None, 1, false)];
+        assert_eq!(stored(&mut ledgers, USER, START + 60, steps), [rejected(0x181), rejected(0x181)]);
     }
 }

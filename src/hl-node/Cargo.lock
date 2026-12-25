@@ -163,7 +163,7 @@ dependencies = [
 
 [[package]]
 name = "cfg-if"
-version = "1.0.5"
+version = "1.0.4"
 
 [[package]]
 name = "chrono"
@@ -233,6 +233,7 @@ dependencies = [
 name = "evm"
 version = "0.1.0"
 dependencies = [
+ "node115-abci-blake3",
  "node115-child-reserve-fold",
  "node115-evm-precompile-outcome-names",
  "node115-evm-tx-type-names",
@@ -478,6 +479,7 @@ dependencies = [
  "serde",
  "serde_json",
  "socket2",
+ "tikv-jemallocator",
  "tokio",
  "tokio-native-tls",
  "vaults",
@@ -2731,6 +2733,22 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+dependencies = [
+ "cc",
+ "libc",
+]
+
+[[package]]
+name = "tikv-jemallocator"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "tikv-jemalloc-sys",
 ]
 
 [[package]]

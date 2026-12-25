@@ -1,0 +1,41 @@
+two builds agree with bodies.bin and records.json
+0x3d09390..0x3d0975a 970 bytes, 859 raw-equal, 0 differences outside 116 operand bytes
+  +31 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +184 kind 4 _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$ -> 0x393d320: compiled callee equals the 339-byte destination outside its operands
+  +219 kind 4 _ZN4core3ptr215drop_in_place$LT$$u5b$$LP$alt_state_decode..b -> 0x4531f20: compiled callee equals the 311-byte destination outside its operands
+  +230 kind 4 _ZN4core3ptr215drop_in_place$LT$$u5b$$LP$alt_state_decode..b -> 0x4531f20: compiled callee equals the 311-byte destination outside its operands
+  +262 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +379 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +423 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x390f750: compiled callee equals the 938-byte destination outside its operands
+  +460 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +484 kind 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x3932310: compiled callee equals the 849-byte destination outside its operands
+  +510 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +522 kind 4 _ZN4core3ptr246drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cff560: compiled callee equals the 321-byte destination outside its operands
+  +534 kind 4 _ZN4core3ptr227drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cfc440: NOT PROVEN: compiled callee has [216] bytes, destination 321 (core::ptr::drop_in_place<VoteTrackerInner<ColdHardQuorumPolicy,UserNonce,Hash32,Validator,)
+  +645 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +695 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x390b960: compiled callee equals the 938-byte destination outside its operands
+  +715 kind 4 _ZN4core3ptr206drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cfc770: compiled callee equals the 333-byte destination outside its operands
+  +741 kind 4 _ZN4core3ptr187drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cfa790: NOT PROVEN: compiled callee has [224] bytes, destination 333 (core::ptr::drop_in_place<VoteTrackerInner<ColdHardQuorumPolicy,u64,(),Validator,NoVoter,())
+  +768 kind 4 _ZN4core3ptr215drop_in_place$LT$$u5b$$LP$alt_state_decode..b -> 0x4531f20: compiled callee equals the 311-byte destination outside its operands
+  +800 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +808 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +823 kind 4 _ZN4core3ptr132drop_in_place$LT$alt_state_decode..L1Map$LT$a -> 0x3cef250: compiled callee equals the 155-byte destination outside its operands
+  +855 kind 4 _ZN4core3ptr206drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cfc770: compiled callee equals the 333-byte destination outside its operands
+  +870 kind 4 _ZN4core3ptr187drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cfa790: NOT PROVEN: compiled callee has [224] bytes, destination 333 (core::ptr::drop_in_place<VoteTrackerInner<ColdHardQuorumPolicy,u64,(),Validator,NoVoter,())
+  +878 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +910 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +922 kind 4 _ZN4core3ptr121drop_in_place$LT$alt_state_decode..L1Map$LT$a -> 0x3cf24f0: compiled callee equals the 39-byte destination outside its operands
+  +934 kind 4 _ZN4core3ptr246drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cff560: compiled callee equals the 321-byte destination outside its operands
+  +946 kind 4 _ZN4core3ptr227drop_in_place$LT$alt_state_decode..VoteTracke -> 0x3cfc440: NOT PROVEN: compiled callee has [216] bytes, destination 321 (core::ptr::drop_in_place<VoteTrackerInner<ColdHardQuorumPolicy,UserNonce,Hash32,Validator,)
+  +958 kind 4 _ZN4core3ptr104drop_in_place$LT$alt_state_decode..L1Map$LT$a -> 0x3d16410: compiled callee equals the 171-byte destination outside its operands
+  +966 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (19)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (29)
+rejected: one-bit code changes (854)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)

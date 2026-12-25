@@ -1,0 +1,16 @@
+control: `#[inline]` on the writer: {"0x2ddea30": ["0x3c", "0x70"], "0x3d4c7c0": ["0xdc"], "0x3d4cbe0": ["0xdc"], "0x3d4d000": ["0xdc"], "0x51b2d90": ["0x3c", "0x70"], "0x57c58d0": ["0xdc"], "0x57c5cf0": ["0xdc"], "0x57c6110": ["0xdc"], "0x5b0a510": ["0x3c", "0x70"], "0x5b0d4b0": ["0x3c", "0x70"], "0x5b27940": ["0x3c", "0x70"]}
+harness built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+PASS 11 windows, 7101 B, 262 fields: 100 code, 30 data, 0 table, 52 symbol, 24 location, 48 cell, 0 position, 0 callees, 8 other; every reference equal in 4 windows, 612 B
+control rejected: one bit of the code digest
+control rejected: one bit of a callee digest
+control rejected: one bit of a call destination
+control rejected: one bit of a constant
+control rejected: one bit of a source line
+control rejected: one bit of an operand delta
+control rejected: one bit of a field offset
+control rejected: open field recorded as equal
+control rejected: dropped field
+control rejected: extent one byte short
+control rejected: start moved by 16
+control rejected: writer drop recorded as equal

@@ -36,25 +36,25 @@ class CliShiftTest(unittest.TestCase):
 class GateShiftTest(unittest.TestCase):
     def machine(self):
         m = gate.Machine.__new__(gate.Machine)
-        m.flags = [True, True, True, True]
+        m.flags = [True, True, True, True, False]
         m.pc = 0
         return m
     def test_count_masked_and_zero_preserves_flags(self):
         m = self.machine()
         out = m.shift(gate.const(0x40000000), 4, 32, 32)  # masked to 0
         self.assertEqual(out.v, 0x40000000)
-        self.assertEqual(m.flags, [True, True, True, True])
+        self.assertEqual(m.flags[:4], [True, True, True, True])
         m = self.machine()
         out = m.shift(gate.const(5), 5, 64, 64)  # masked to 0
         self.assertEqual(out.v, 5)
-        self.assertEqual(m.flags, [True, True, True, True])
+        self.assertEqual(m.flags[:4], [True, True, True, True])
     def test_shl_shr_cf_of(self):
         m = self.machine()
         out = m.shift(gate.const(0x40000000), 4, 1, 32)
-        self.assertEqual((out.v, m.flags), (0x80000000, [False, False, True, True]))
+        self.assertEqual((out.v, m.flags[:4]), (0x80000000, [False, False, True, True]))
         m = self.machine()
         out = m.shift(gate.const(1 << 63), 5, 1, 64)
-        self.assertEqual((out.v, m.flags), (1 << 62, [False, False, False, True]))
+        self.assertEqual((out.v, m.flags[:4]), (1 << 62, [False, False, False, True]))
         m = self.machine()
         out = m.shift(gate.const(0xFFFF), 4, 17, 16)
         self.assertEqual((out.v, m.flags[0]), (0, False))

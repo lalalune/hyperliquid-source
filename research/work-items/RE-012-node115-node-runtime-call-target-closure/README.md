@@ -10,6 +10,13 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Rerun of 2026-12-25 (#3929)
+
+On main `10aff042f7` the inventory counts 889 functions (866 in the previous run) with 2,392 distinct targets
+(2,343 before): 424 counted, 1,945 registered elsewhere or as library code, and **23 without a window**
+(84,065 B; 46 with 104,045 B before). GNU objdump agrees and both controls are detected. The tables and
+[offline.log](offline.log) are from this run. The numbers in the sections below are from the earlier run.
+
 ## Method
 
 The counted set is the 866 functions of sets A, B and C of the

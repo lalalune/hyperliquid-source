@@ -1,0 +1,50 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "wide",
+   "start": 64641728,
+   "end": 64642089,
+   "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "source_offset": 0,
+   "source_body_sha256": "24d88b3d28753bb2b34bc5b3e70e10412cf0669527f454dc9f194506c872bbf9",
+   "target_body_sha256": "ed27ad9cca8e024e4fc98b552e2f03dc119ebbaaf693dc1291a825d49d13acba",
+   "raw_equal_bytes": 357,
+   "relocation_bytes": 4,
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    }
+   ]
+  },
+  {
+   "case": "narrow",
+   "start": 64646352,
+   "end": 64646710,
+   "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "source_offset": 361,
+   "source_body_sha256": "cecda90657146a414e224533cb7dc638d1be66b1f2252ecd8cefa4410af4fcc1",
+   "target_body_sha256": "58a7a4fa60945f8ac94d282fbe826208059b520b4c3a053ce6f299bef3d20b64",
+   "raw_equal_bytes": 354,
+   "relocation_bytes": 4,
+   "relocations": [
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    }
+   ]
+  }
+ ]
+}

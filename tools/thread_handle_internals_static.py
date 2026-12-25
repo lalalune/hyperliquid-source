@@ -331,13 +331,20 @@ class Elf:
                 self.loads.append((p_va, p_off, p_filesz))
         self.sections = {}
         sh = shoff + shstrndx * shentsize
-        str_off = struct.unpack_from('<Q', d, sh + 0x18)[0]
+        str_off, str_size = struct.unpack_from('<QQ', d, sh + 0x18)
+        if str_off + str_size > len(d):
+            raise ValueError('.shstrtab escapes ELF image')
+        str_end = str_off + str_size
         for i in range(shnum):
             sh = shoff + i * shentsize
             name_off, _t = struct.unpack_from('<II', d, sh)
             addr, off, size = struct.unpack_from('<QQQ', d,
                                                  sh + 0x10)
-            end = d.index(b'\0', str_off + name_off)
+            if name_off >= str_size:
+                raise ValueError(f'section name offset {name_off} outside .shstrtab')
+            end = d.find(b'\0', str_off + name_off, str_end)
+            if end < 0:
+                raise ValueError('unterminated section name in .shstrtab')
             name = d[str_off + name_off:end].decode()
             self.sections[name] = (addr, off, size)
 
@@ -417,21 +424,40 @@ class Elf:
         def shdr(i):
             o = shoff + i * shentsize
             vals = struct.unpack_from('<IIQQQQIIQQ', d, o)
-            return {'name': vals[0], 'off': vals[4],
-                    'size': vals[5]}
+            return {'name': vals[0], 'type': vals[1], 'off': vals[4],
+                    'size': vals[5], 'link': vals[6]}
         shstr = shdr(shstrndx)
+        shstr_end = shstr['off'] + shstr['size']
+        if shstr_end > len(d):
+            raise ValueError('.shstrtab escapes ELF image')
 
         def secname(s):
+            if s['name'] >= shstr['size']:
+                raise ValueError(f"section name offset {s['name']} outside .shstrtab")
             o = shstr['off'] + s['name']
-            e = d.index(b'\0', o)
+            e = d.find(b'\0', o, shstr_end)
+            if e < 0:
+                raise ValueError('unterminated section name in .shstrtab')
             return d[o:e].decode()
         secs = {secname(shdr(i)): shdr(i) for i in range(shnum)}
-        dsym, dstr = secs['.dynsym'], secs['.dynstr']
+        dsym = secs['.dynsym']
+        if dsym['link'] >= shnum:
+            raise ValueError(f"invalid .dynsym sh_link {dsym['link']}")
+        dstr = shdr(dsym['link'])
+        if dstr['type'] != 3 or dstr['off'] + dstr['size'] > len(d):
+            raise ValueError(f"invalid .dynsym string table section {dsym['link']}")
+        dstr_end = dstr['off'] + dstr['size']
 
         def sym_name(idx):
+            if idx < 0 or (idx + 1) * 24 > dsym['size']:
+                raise ValueError(f'dynsym index {idx} out of range')
             o = dsym['off'] + idx * 24
             noff = struct.unpack_from('<I', d, o)[0]
-            e = d.index(b'\0', dstr['off'] + noff)
+            if noff >= dstr['size']:
+                raise ValueError(f'dynsym name offset {noff} outside string table')
+            e = d.find(b'\0', dstr['off'] + noff, dstr_end)
+            if e < 0:
+                raise ValueError('unterminated dynsym name in string table')
             return d[dstr['off'] + noff:e].decode()
         out = {}
         for secn in ('.rela.dyn', '.rela.plt'):

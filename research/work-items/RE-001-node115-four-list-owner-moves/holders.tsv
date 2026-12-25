@@ -1,0 +1,21 @@
+type	owner_before	basis_before	owner_after	step	decoders	found_inside	reason
+SubBuilder	fees	reviewed	orderbook	step 2	16	OrderBuilderInfo: 10	read and written only inside OrderBuilderInfo
+UnvalidatedHip3DeployerFee	fees	reviewed	action-wire	step 2	8	dispatcher naming 90 types: 5; dispatcher naming 95 types: 3; dispatcher naming 98 types: 5	read only inside enum Action
+UnvalidatedReferenceOracleConfigChange	action-wire	payload-part	action-wire	step 2	16	ReferenceOracleScalar: 3; VoteGlobalAction: 13	read only inside VoteGlobalAction
+ReferenceOracleConfigChange	risk	split	risk	step 2	11	ReferenceOracleConfigs: 5; ReferenceOracleKey: 3	read only inside ReferenceOracleConfigs of ReferenceOracle
+UnvalidatedTemplateRole	exchange	split	action-wire	step 2	35	RegisterTemplateArgs: 13	read only inside RegisterTemplateArgs
+UnvalidatedTemplateInstance	exchange	split	action-wire	step 2	16	OutcomeDeployOperation: 16; dispatcher naming 6 types: 7; dispatcher naming 7 types: 3	read only inside OutcomeDeployOperation
+UnvalidatedOutcomeNameAndDescription	exchange	split	exchange	step 3	16	RegisterTemplateArgs: 13; RegisterTokensAndOutcomeArgs: 13; RegisterTokensAndQuestionArgs: 13; SettleOutcomeArgs: 13; SettleQuestionArgs: 13	held by five argument types; type-owners.tsv decides
+SetSubDeployerInput	dex-registry	split	action-wire	step 2	24	Hip3DeployAction: 5; OutcomeDeployOperation: 3; dispatcher naming 7 types: 10	two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation
+NewPriorityRateDelayParams	node-runtime	split	action-wire	step 2	16	RawMarginTable+RegisterAssetRequest2+VoteGlobalVaultModification: 2; dispatcher naming 7 types: 3; dispatcher naming 90 types: 5; dispatcher naming 95 types: 3; dispatcher naming 98 types: 5	read only inside VoteGlobalAction
+VoteGlobalVaultModification	vaults	split	action-wire	step 2	16	NewPriorityRateDelayParams+RawMarginTable+RegisterAssetRequest2: 2; dispatcher naming 7 types: 3; dispatcher naming 90 types: 5; dispatcher naming 95 types: 3; dispatcher naming 98 types: 5	read only inside VoteGlobalAction
+UsdcRouting	exchange	reviewed	bridge	step 2	14	Bridge2: 8	read only inside Bridge2
+UserAndNonce	l1-shared	reviewed	bridge	step 2	11	Bridge2: 5	read only inside Bridge2
+TotalWithdrawal	bridge	reviewed	staking	step 2	11	PendingWithdrawals: 5	read only inside PendingWithdrawals
+PendingWithdrawals	bridge	split	staking	step 2	11	BucketGuard+Wei: 3; CStaking: 7	read only inside CStaking
+ActionTracker	action-wire	split	staking	step 2	11	ValidatorL1VoteAction: 3; ValidatorL1VoteTracker: 5	read only inside ValidatorL1VoteTracker
+DestinationChainId	bridge	reviewed	evm	step 2	3	SendToEvmData: 3	read only inside SendToEvmData
+DelayedActionId	action-wire	split	action-wire	step 2	11	DelayedAction: 8	read only inside DelayedAction
+TestnetReassessFeesAction	action-wire	pattern	action-wire	step 2	3	dispatcher naming 89 types: 5; dispatcher naming 94 types: 3; dispatcher naming 97 types: 5	read only inside enum Action
+GossipPriorityGasAuctionChange	transport	reviewed	action-wire	step 2	16	dispatcher naming 4 types: 2; dispatcher naming 7 types: 3; dispatcher naming 90 types: 5; dispatcher naming 95 types: 3; dispatcher naming 98 types: 5	read only inside VoteGlobalAction
+ActionDelayer	action-wire	split	exchange	step 2	11	Exchange: 7; dispatcher naming 5 types: 3	read only inside Exchange; the path l1/src/action_delayer.rs is not in #115

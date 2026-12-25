@@ -32,8 +32,16 @@ class TestEvmRpcAlloyRecoverSigner115(unittest.TestCase):
     def test_registry_entries(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text())
-        by_start = {w["start"]: w for w in shard["windows"]
-                    if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
+        prefix = "research/work-items/" + PACKET.name
+        by_start = {}
+        for w in shard["windows"]:
+            cur = w
+            while cur and not cur["source"]["path"].startswith(prefix):
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                by_start[cur["start"]] = cur
         self.assertEqual(sorted(by_start), STARTS)
         main = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
         self.assertFalse(any(w["start"] in STARTS for w in main))

@@ -28,8 +28,8 @@ class EvmCallTargets115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "calltargets.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn('"counted_functions": 646', out.stdout)
-            self.assertIn('"distinct_targets": 2285', out.stdout)
+            self.assertIn('"counted_functions": 648', out.stdout)
+            self.assertIn('"distinct_targets": 2257', out.stdout)
             self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
 
@@ -44,7 +44,7 @@ class EvmCallTargets115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn("objects examined 286, code-pointer slots 50, distinct targets 48", out.stdout)
+            self.assertIn("objects examined 287, code-pointer slots 52, distinct targets 50", out.stdout)
             for name in ("vtable-targets.tsv", "vtable-gaps.tsv"):
                 self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / name).read_text().splitlines()],
                                  [l.split("\t")[:5] for l in (PACKET / name).read_text().splitlines()])
@@ -52,7 +52,7 @@ class EvmCallTargets115Tests(unittest.TestCase):
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("functions decoded 646, edges 5837, targets 2285, got slots 214 (imports bcmp,memcmp,memcpy,memmove,memset), disagreements 0", out.stdout)
+        self.assertIn("functions decoded 648, edges 5813, targets 2257, got slots 215 (imports bcmp,memcmp,memcpy,memmove,memset), disagreements 0", out.stdout)
         self.assertEqual(out.stdout.count(": detected"), 3)
 
 

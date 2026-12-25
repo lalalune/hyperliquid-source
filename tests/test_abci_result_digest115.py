@@ -151,7 +151,7 @@ class StaticEvidenceTests(unittest.TestCase):
             m.function_records(self.data, self.secs, changed, self.fdes)
 
     def test_section_mapping_rejects_nobits_ambiguity_and_boundaries(self):
-        section = {'type': 1, 'flags': 4, 'address': 100, 'offset': 20, 'size': 10}
+        section = {'type': 1, 'flags': 6, 'address': 100, 'offset': 20, 'size': 10}
         self.assertEqual(m.map_range([section], 109, 1, True), 29)
         for address, size in ((99, 1), (109, 2), (100, 0), (-1, 1)):
             with self.subTest(address=address, size=size), self.assertRaises(ValueError):

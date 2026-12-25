@@ -1,0 +1,68 @@
+{
+ "builds": {
+  "header": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg=p_sealed",
+    "--cfg=p_heads",
+    "--cfg=p_map",
+    "--cfg=p_wide",
+    "--cfg=p_wide2",
+    "--cfg=p_wide3",
+    "--cfg=p_sig",
+    "--cfg=p_auth",
+    "--cfg=p_legacy",
+    "--cfg=p_tx",
+    "--cfg=p_tx2",
+    "--cfg=p_tx4",
+    "--cfg=p_data",
+    "--cfg=p_small",
+    "--cfg=p_wd",
+    "--cfg=p_late",
+    "--cfg=p_hashes",
+    "--cfg=w_json",
+    "--cfg=w_fmt"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Block header as indented JSON, second copy (0x432a7f0)",
+  "issues": "#11389, #3918",
+  "notes": "\n`0x432a7f0` (1,472 bytes) is `<alloy_consensus::Header as Serialize>::serialize` of alloy-consensus 2.1.1 through serde_json 1.0.154 with\n`PrettyFormatter` into a `Vec<u8>`. Its callers are 0x44f1570 (the sealed header) and 0x4656350 (an entry that holds a list).\n\nObserved: the registered copy 0x22db3b0 (1,492 bytes, RE-002-i11389-alloy-header-owned-writer) writes the same keys in the same order. The two\ndiffer in what is called. Here `extraData` goes through `SerializeStruct::serialize_field` (0x43ca9d0) and the closing bracket through\n`SerializeStruct::end` (0x43cae50); the other copy calls `serialize_entry` and `end_object`. In both, `difficulty` goes through\n`serialize_entry` (0x4665180) after a test of the compound's state that is written in place.\n\nBuild devices, not claims about the node: 5 codegen units; records with further 256-bit numbers, hashes and byte strings and four transaction\ntypes as users of the same field writers; two bodies of plain statements (`w_json`, `w_fmt`) that keep the unit of serde_json apart.\nBuilds at 4, 8 and 16 units with similar users but without the weights gave 1,450 bytes: `difficulty` then goes through a `serialize_field`\ninstance of its own. Which of the two weights and which users are needed was not reduced further.\nThe names of the harness records are ours. No address of a transaction or number writer of the harness is claimed.\n"
+ },
+ "bindings": {
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x4713ba0",
+  "^_RINvXNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB5_5fixed10FixedBytesKj20_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2g_15PrettyFormatterEECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x3d3f8d0",
+  "^_RINvXNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB5_5fixed10FixedBytesKj14_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2g_15PrettyFormatterEECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x3d40320",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x4660650",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5bloom5BloomECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43ca900",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtCs[0-9A-Za-z]+_5ruint4UintKj100_Kj4_EECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x4665180",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serialize15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cad30",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43ca7e0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes0_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43ca5e0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes1_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43ca6c0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_16alloy_primitives6bytes_5BytesECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43ca9d0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj8_EECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cac20",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes2_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cab60",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x4655040",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes3_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cacf0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes4_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cabe0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB31_6HeaderNtB1Q_9Serialize9serializes5_15___SerializeWithECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cae10",
+  "^_RNvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct3endCs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43cae50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x432a7f0",
+   "build": "header",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB5_6HeaderNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB21_15PrettyFormatterEECs[0-9A-Za-z]+_11header_json(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_consensus::block::header::Header as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyForm",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

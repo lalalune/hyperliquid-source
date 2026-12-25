@@ -1,7 +1,8 @@
-//! Signed spotDeploy arms 2, 3, 7, 11, 12 and 13 of #115's `0x2948700`: `userGenesis`, `genesis`,
-//! `setFullName` and the three freeze actions. [`DeployGate`] has their rules, compared row by row
+//! Signed spotDeploy arms 2, 3, 6 to 8 and 10 to 13 of #115's `0x2948700`: `userGenesis`, `genesis`,
+//! `requestEvmContract`, `setFullName`, `setTokenAnnotation`, `setDeployerLabel` and the three freeze actions. [`DeployGate`] has their rules, compared row by row
 //! with the target; this module lends it the ledgers of a signed block.
-//! Evidence: `research/work-items/RE-004-i3908-spot-token-actions-block`.
+//! Evidence: `research/work-items/RE-004-i3908-spot-token-actions-block` and
+//! `RE-004-i3908-spot-token-records`.
 //!
 //! Not kept here: the ledger event of each genesis balance, and the tokens each user was ever
 //! credited with (exchange `+0x610`), which no credit in hl-node records.
@@ -30,7 +31,7 @@ const FREEZE_CANCEL_CODE: u8 = 16;
 /// `r9d` at `0x23e87e8`: the same for `disableQuoteToken`.
 const DISABLE_CANCEL_CODE: u8 = 12;
 
-/// The bytes of one of the six actions, which `decode` has read.
+/// The bytes of one of the nine actions, which `decode` has read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Request(Vec<u8>);
 
@@ -42,10 +43,13 @@ fn read(bytes: &[u8]) -> Option<(SpotDeploy<'_>, usize)> {
     let token = match &action {
         UserGenesis { token, .. }
         | Genesis { token, .. }
+        | RequestEvmContract { token, .. }
         | SetFullName { token, .. }
+        | SetTokenAnnotation { token, .. }
         | EnableFreezePrivilege { token }
         | FreezeUser { token, .. }
         | RevokeFreezePrivilege { token } => (*token).try_into().ok()?,
+        SetDeployerLabel { .. } => 0, // it names no token, and `admit` asks for none
         _ => return None,
     };
     Some((action, token))
@@ -68,13 +72,20 @@ pub(crate) struct Accounts<'a> {
     pub has_twaps: bool,
 }
 
+/// The names besides the deployer labels that a new label may not repeat (`0x446a8e0`).
+pub(crate) struct Names<'a> {
+    pub used: &'a dyn Fn(&str) -> bool,
+    /// Some of them are labels whose deployer is not known.
+    pub unowned_labels: bool,
+}
+
 /// The inner error is a #115 tag. The outer one refuses the block. The caller has to [`cancel`]
 /// what this returns.
 pub(crate) fn apply(
     Request(bytes): Request,
     signer: Address,
     block: &Block<'_>,
-    accounts: Accounts<'_>,
+    (accounts, names): (Accounts<'_>, Names<'_>),
     market: Option<&mut SpotMarketInputs>,
     tokens: Option<&mut SpotTokenInputs>,
     class: (u8, bool, bool),
@@ -113,6 +124,17 @@ pub(crate) fn apply(
         SpotDeploy::UserGenesis { .. } => {
             let owned = |user: &Address| is_vault(user) || block.sub_accounts.owner(user).is_some();
             Ok(gate.user_genesis(&market.pairs, state, owned, by, &action)?.map(|()| None).map_err(deploy_tag))
+        }
+        SpotDeploy::RequestEvmContract { .. }
+        | SpotDeploy::SetTokenAnnotation { .. }
+        | SpotDeploy::SetDeployerLabel { .. } => {
+            let records = market.records.as_mut().ok_or("spotDeploy token records are not known")?;
+            let at = (network(block.chain) as u8, block.now);
+            let result = gate.store_record(&market.pairs, records, at, names.used, by, &action)?;
+            if names.unowned_labels && result.is_ok() && matches!(action, SpotDeploy::SetDeployerLabel { .. }) {
+                return Err("a deployer label without its deployer".into());
+            }
+            Ok(result.map(|()| None).map_err(deploy_tag))
         }
         _ => {
             if quotes.is_none() && matches!(action, SpotDeploy::EnableFreezePrivilege { .. }) {
@@ -207,7 +229,7 @@ mod tests {
 
     /// Both forms of the 192 records that #115 decodes: RE-005-node115-spot-deploy.
     #[test]
-    fn six_arms_are_read_in_both_forms() {
+    fn nine_arms_are_read_in_both_forms() {
         let wire = include_str!("../../../research/work-items/RE-005-node115-spot-deploy/actions.tsv");
         let mut count = [0; 16];
         for line in wire.lines().skip(1) {
@@ -217,7 +239,7 @@ mod tests {
                 let byte = |i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap();
                 let mut bytes: Vec<u8> = (0..hex.len()).step_by(2).map(byte).collect();
                 let request = Request::decode(&bytes);
-                assert_eq!(request.is_some(), matches!(arm, 2 | 3 | 7 | 11..=13), "arm {arm}");
+                assert_eq!(request.is_some(), matches!(arm, 2 | 3 | 6..=8 | 10..=13), "arm {arm}");
                 // Every action has one reader in the block path.
                 let others = crate::spot_deployment::Request::decode(&bytes).is_some()
                     || crate::spot_token_deployment::Request::decode(&bytes).is_some();
@@ -227,6 +249,6 @@ mod tests {
                 assert_eq!(Request::decode(&bytes), None);
             }
         }
-        assert_eq!(count, [0, 0, 24, 24, 0, 0, 0, 24, 0, 0, 0, 24, 24, 24, 0, 0]);
+        assert_eq!(count, [0, 0, 24, 24, 0, 0, 24, 24, 24, 0, 24, 24, 24, 24, 0, 0]);
     }
 }

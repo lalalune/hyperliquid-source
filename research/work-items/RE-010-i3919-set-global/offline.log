@@ -1,0 +1,10 @@
+$ python3 -B research/work-items/RE-010-i3919-set-global/verify.py
+22 runs with 99 actions and 13 activations match, 2333177 instructions
+the copy 0x5434da0 for the other layout: the same lines, 2329059 instructions
+the copy 0x2830710 for the other layout: the same lines, 2315773 instructions
+control 0x5435d2e detected: only a sender that signs for a validator of the epoch changes prices; reply global ok
+control 0x5435ad3 detected: a name of an external price has at most 100 bytes; reply global ok
+control 0x5435e55 detected: nativePx is written first, and to +0x7a8; scalars 4607182418800017408 0
+control 0x54df5e3 detected: 100 rows of history stay; history 99
+control 0x53811c1 detected: a single price has at most 100 bytes; reply global 0xb0
+control 0x54cfdee detected: a repetition keeps the update and its time; updated -

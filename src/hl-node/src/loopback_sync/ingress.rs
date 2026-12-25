@@ -14,8 +14,8 @@ use node_runtime::{
     gossip_config::GossipConfigInner,
     gossip_rpc::wire::{Client, replay_parent_projection},
     peer_sync::{
-        BootstrapReply, ExecutionWait, NvExecution, NvProposers, NvReplay, NvStreamIo,
-        ReplayOutcome,
+        BootstrapReply, ExecutionWait, NvExecution, NvProposers, NvReplay, NvStreamError,
+        NvStreamIo, ReplayOutcome,
     },
 };
 use node115_base::time::{NaiveDateTime, utc_now};
@@ -33,6 +33,24 @@ pub struct CheckpointSync {
     follower: QcFollower,
     // Held until all writable engine handles have been dropped.
     _lock: File,
+}
+
+/// INFERRED #115 RE-012-peer-ingress. A failed peer can be replaced
+/// before execution. A local failure may leave a published checkpoint
+/// ahead of the in-memory engine, so never retry it in this process.
+#[derive(Debug)]
+pub enum SyncFailure {
+    Disconnect(String),
+    Stop(io::Error),
+}
+
+impl From<SyncFailure> for io::Error {
+    fn from(failure: SyncFailure) -> Self {
+        match failure {
+            SyncFailure::Disconnect(reason) => io::Error::other(reason),
+            SyncFailure::Stop(error) => error,
+        }
+    }
 }
 
 /// Published only after the detached replay was persisted and adopted.
@@ -59,7 +77,7 @@ fn startup_version(config: &GossipConfigInner, dir: &Path) -> io::Result<(u64, b
     }
 }
 
-fn signed_version(chain: node_runtime::Chain, dir: &Path) -> io::Result<Option<u64>> {
+pub(crate) fn signed_version(chain: node_runtime::Chain, dir: &Path) -> io::Result<Option<u64>> {
     // Engine execution is always bound to the reconstruction target.
     signed_version_at(chain, dir, 115)
 }
@@ -82,7 +100,11 @@ fn signed_version_at(
         index,
         &node115_consensus::verification_primitives().curve,
     )
-    .map_err(io::Error::other)?;
+    .map_err(|error| match error {
+        // The text of 0x50d9c50, which the startup check prints as it is.
+        NodeError::Config(text) => io::Error::other(text),
+        error => io::Error::other(error),
+    })?;
     Ok(Some(doc.metadata.hv))
 }
 
@@ -297,7 +319,7 @@ impl CheckpointSync {
         &mut self,
         replay: NvReplay<'a>,
         query: impl FnOnce(u64, u64, Duration) -> Result<BootstrapReply, NodeError>,
-    ) -> io::Result<(ControlFlow<ReplayOutcome, NvReplay<'a>>, Option<Applied>)> {
+    ) -> Result<(ControlFlow<ReplayOutcome, NvReplay<'a>>, Option<Applied>), SyncFailure> {
         // A checkpoint at the fork boundary has a zero predecessor. After
         // that boundary the engine checks its persisted verified tip again.
         let parent = self
@@ -318,9 +340,12 @@ impl CheckpointSync {
         }
         self.follower
             .execute(clients, None)
-            .map_err(io::Error::other)?
+            .map_err(|e| SyncFailure::Stop(io::Error::other(e)))?
             .map_err(|refusal| match refusal {
-                Refusal::Blocks(e) | Refusal::Claim(e) | Refusal::Storage(e) => io::Error::other(e),
+                Refusal::Blocks(e) | Refusal::Claim(e) => SyncFailure::Stop(io::Error::other(e)),
+                Refusal::Storage(e) => SyncFailure::Stop(io::Error::other(format!(
+                    "cannot store the checkpoint: {e}"
+                ))),
             })?;
         let engine = self.follower.engine.read().unwrap();
         Ok((
@@ -350,7 +375,7 @@ fn admit<'a>(
     query: impl FnOnce(u64, u64, Duration) -> Result<BootstrapReply, NodeError>,
     consensus: &std::sync::Mutex<NvExecution<NvProposers>>,
     parent: ParentAnchor,
-) -> io::Result<(ControlFlow<ReplayOutcome, NvReplay<'a>>, Vec<Client>)> {
+) -> Result<(ControlFlow<ReplayOutcome, NvReplay<'a>>, Vec<Client>), SyncFailure> {
     let mut batch = Batch::default();
     let result = replay.step(
         query,
@@ -359,9 +384,21 @@ fn admit<'a>(
         crate::gossip::verify_execution,
     );
     if batch.stalled {
-        return Err(io::Error::other("checkpoint stake history is not ready"));
+        return Err(SyncFailure::Stop(io::Error::other(
+            "checkpoint stake history is not ready",
+        )));
     }
-    let flow = result.map_err(|error| io::Error::other(format!("NV admission: {error:?}")))?;
+    // #115 0x5a87d54 stops on local client-block send failure (tag 57).
+    // Other replay errors take the disconnected path at 0x5a87a05.
+    let flow = result.map_err(|error| {
+        let reason = format!("NV admission: {error:?}");
+        match error {
+            NvStreamError::Node(NodeError::NvStreamClientBlockSend(_)) => {
+                SyncFailure::Stop(io::Error::other(reason))
+            }
+            _ => SyncFailure::Disconnect(reason),
+        }
+    })?;
     let Some(first) = batch.clients.first() else {
         return Ok((flow, batch.clients));
     };
@@ -374,8 +411,8 @@ fn admit<'a>(
         ParentAnchor::Certified => found != [0; 32],
     };
     if !extends {
-        return Err(io::Error::other(
-            "batch does not extend the checkpoint digest",
+        return Err(SyncFailure::Disconnect(
+            "batch does not extend the checkpoint digest".into(),
         ));
     }
     Ok((flow, batch.clients))

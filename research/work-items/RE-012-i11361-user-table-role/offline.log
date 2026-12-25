@@ -1,0 +1,44 @@
+Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B verify.py > observations.txt
+written
+control 0x2b7cfe9=0x85, the table is read only when it is empty: rejected
+control 0x2b7d009=0x40, the key at another place of the row: rejected
+control 0x2b7d028=0x0, a user with a row is missing: rejected
+22 calls insert a row
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- user_role cum_ledger ledgers
+test cum_ledger::tests::each_move_is_truncated_to_cents_on_its_own ... ok
+test cum_ledger::tests::a_token_counts_only_with_a_known_price ... ok
+test cum_ledger::tests::a_file_without_the_mark_gives_no_value ... ok
+test cum_ledger::tests::a_move_of_nothing_leaves_a_row ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test block_actions::tests::moves_between_accounts_and_vaults_add_to_cum_ledger ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test engine::user_role_tests::an_address_without_a_known_row_is_missing_only_if_nothing_names_it ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 449 filtered out; finished in 4.14s
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test activation_fee --test agents
+test a_fee_without_a_rest_skips_the_routes ... ok
+test without_validators_the_fee_goes_to_the_routes ... ok
+test refused_withdrawals_change_nothing ... ok
+test validators_share_the_fee_by_stake_first ... ok
+test the_fee_clears_the_mark_of_a_deposit ... ok
+test a_withdrawal_goes_to_the_bridge_without_its_fee ... ok
+test a_send_makes_users_of_both_accounts ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+$ bash research/work-items/RE-012-i11361-user-table-role/controls.sh
+a move of 0 cents leaves no row: rejected
+a token without a price leaves no row: rejected
+charged actions do not count: rejected
+missing also with an old file: rejected
+the mark is not stored: rejected
+a validator is missing: rejected
+a user with a balance is missing: rejected
+an unpaid account is no user: rejected

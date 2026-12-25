@@ -468,10 +468,26 @@ def find_relocations(data, secs):
 
 def dynamic_symbol(data, secs, index):
     tables = [s for s in secs if s['name'] == '.dynsym' and s['type'] != 8]
-    strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
-    if len(tables) != 1 or len(strings) != 1:
+    if len(tables) != 1:
         raise ValueError('missing dynamic symbol table')
-    sym, st = tables[0], strings[0]
+    sym = tables[0]
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is sym), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        st = secs[_sh_link]
+    else:
+        strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
+        if len(strings) != 1:
+            raise ValueError('missing dynamic symbol table')
+        st = strings[0]
     if index < 0 or 24 * (index + 1) > sym['size']:
         raise ValueError('symbol outside dynsym')
     name_off = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]

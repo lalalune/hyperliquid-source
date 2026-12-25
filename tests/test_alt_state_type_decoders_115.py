@@ -1,12 +1,14 @@
 """Recheck the RE-008 state type decoder windows against node #115."""
 import json
 import re
+import runpy
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry
@@ -51,7 +53,7 @@ class StateTypeDecoders(unittest.TestCase):
         for va, prefix in moved.items():
             self.assertEqual(original[va]["dependency"], "vendored-crates")
             self.assertTrue(original[va]["symbol"].startswith(prefix))
-        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency")) for w in shard["windows"]],
+        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency")) for w in before(shard["windows"])],
                          [(w["start"], w["end"], w["component"], w["dependency"]) for w in doc["windows"]])
         named = {w["start"] for w in json.loads((PACKET / "census.json").read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3914-hash-set-collect-53485b0",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 87328176,
+      "end": 87328586,
+      "target_body_sha256": "919b5f178a20f3327c8bf8cbbc816fdf0c5a7095f5cb20d0b2396a9995b97cac",
+      "label": "alloc BTreeSet<[u8; 32]>::from_iter over the keys of a vote map",
+      "source": {
+        "path": "research/work-items/RE-001-i3914-hash-set-collect-53485b0/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 410,
+        "body_sha256": "79dfa3c4cf56c47c9303c9db97bbd06ed9233b9bf76e690b0012923e0ac12d1f"
+      },
+      "source_kind": "rustc 1.95.0 standard library instance (offline locked harness)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; all 9 relocation fields checked by type, addend, symbol and exact destination",
+      "evidence": "research/work-items/RE-001-i3914-hash-set-collect-53485b0/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3914-hash-set-collect-53485b0/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ]
+}

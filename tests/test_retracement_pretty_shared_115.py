@@ -2,10 +2,13 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-005-i3912-retracement-pretty-shared"
 
 
@@ -48,7 +51,7 @@ class RetracementPrettyShared(unittest.TestCase):
                 if w.get("target") == "node115" and w["start"] < 0x2915860 + 999 and 0x2915860 < w["end"]:
                     found.append((shard, w))
         self.assertEqual(len(found), 1)
-        shard, w = found[0]
+        w = unfilled(found[0][1])
         self.assertEqual((w["component"], w["source"]["path"]), ("action-wire", PACKET.relative_to(ROOT).as_posix() + "/unlinked.bin"))
         self.assertNotIn("dependency", w)
 

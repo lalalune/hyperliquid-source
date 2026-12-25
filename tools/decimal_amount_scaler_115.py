@@ -51,13 +51,25 @@ class Machine(cpu.Machine):
             reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
             operand = self.operand(insn)
             if key[1] == 0x7e:
-                self.write(operand, 32, struct.unpack("<I", self.xmm[reg][:4])[0])
+                src = self.xmm[reg]
+                self.write(operand, 32,
+                           None if src is None else struct.unpack("<I", src[:4])[0])
                 return
             if operand[0] == "r":
                 src = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
-                src = struct.pack("<QQ", self.load(at, 8), self.load(at + 8, 8))
+                # pand/pshufd m128 fault on a misaligned operand,
+                # like the other legacy-SSE forms in this evaluator.
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or (key[1] == 0xdb and self.xmm[reg] is None):
+                # An unknown source makes the destination unknown,
+                # as the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
             if key[1] == 0xdb:
                 self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
             else:
@@ -79,7 +91,7 @@ class Machine(cpu.Machine):
             for reg in cpu.CALLER_SAVED:
                 self.put(reg, 64, None)
             self.xmm = [None] * 16
-            self.flags = [None, None, None, None]
+            self.flags = [None, None, None, None, None]
             return
         return super().call(target, where)
 

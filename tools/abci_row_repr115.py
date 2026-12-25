@@ -547,7 +547,7 @@ def mapping(sections, va, size, executable=False):
     require(type(va) is int and type(size) is int and type(executable) is bool
             and va >= 0 and size > 0,
             'invalid address or length')
-    matches = [s for s in sections if s['type'] != 8 and s['flags'] & 2 and s['size'] and
+    matches = [s for s in sections if s['type'] != 8 and s.get('flags', 2) & 2 and s['size'] and
                (not executable or s['flags'] & 4) and s['address'] <= va and
                va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'address is not uniquely file-backed')
@@ -757,7 +757,20 @@ def relocations(data, sections, wanted):
             raise ValueError('unsupported selected relocation')
     rela = section_named(sections, '.rela.dyn')
     dynsym = section_named(sections, '.dynsym')
-    dynstr = section_named(sections, '.dynstr')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(sections) if _s is dynsym or (_s['name'] == '.dynsym' and _s['offset'] == dynsym['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(sections) or sections[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        dynstr = sections[_sh_link]
+    else:
+        dynstr = section_named(sections, '.dynstr')
     require(rela['size'] % 24 == 0 and dynsym['size'] % 24 == 0
             and rela['offset'] + rela['size'] <= len(data)
             and dynsym['offset'] + dynsym['size'] <= len(data)

@@ -1375,11 +1375,17 @@ def _messages(data, secs):
 
 
 def _uleb(data, i):
+    if i < 0 or i >= len(data):
+        raise ValueError("truncated ULEB128")
     result = 0
     shift = 0
     while True:
+        if i >= len(data):
+            raise ValueError("truncated ULEB128")
         byte = data[i]
         i += 1
+        if shift >= 64 or (shift == 63 and (byte & 0x7F) > 1):
+            raise ValueError("ULEB128 overflow")
         result |= (byte & 0x7F) << shift
         shift += 7
         if not byte & 0x80:
@@ -1394,33 +1400,41 @@ def _eh_frame_record(data, target):
     _require_fields('_bin_path', 'struct', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-SW", str(_bin_path())]).decode()
+    eh_va = None
     off = None
     size = None
     for line in out.splitlines():
-        p = line.split()
-        if len(p) >= 6 and p[1] == ".eh_frame":
-            off = int(p[4], 16)
-            size = int(p[5], 16)
-    assert off is not None
+        if "]" not in line:
+            continue
+        p = line.split("]", 1)[1].split()
+        if len(p) >= 5 and p[0] == ".eh_frame":
+            eh_va = int(p[2], 16)
+            off = int(p[3], 16)
+            size = int(p[4], 16)
+            break
+    assert off is not None and eh_va is not None and size is not None
     i = 0
-    while i < size:
-        length, cie = struct.unpack_from("<II", data, off + i)
+    while i + 4 <= size:
+        length, = struct.unpack_from("<I", data, off + i)
         if length == 0:
             break
+        if i + 4 + length > size or length < 4:
+            raise ValueError("truncated .eh_frame record at offset 0x%x" % i)
+        cie, = struct.unpack_from("<I", data, off + i + 4)
         if cie != 0:
             field = off + i + 8
+            field_va = eh_va + i + 8
             disp, = struct.unpack_from("<i", data, field)
             rng, = struct.unpack_from("<I", data, field + 4)
-            if field + disp == target:
+            if field_va + disp == target:
                 aug_len = data[field + 8]
                 lsda = None
                 if aug_len == 4:
                     d, = struct.unpack_from("<i", data, field + 9)
-                    lsda = field + 9 + d
+                    lsda = field_va + 9 + d
                 return (i, length, rng, aug_len, lsda)
         i += 4 + length
     raise ValueError("FDE not found for 0x%x" % target)
-
 
 def _lsda(data, secs):
     _require_fields('COLD_LSDA_ADDR', 'COLD_LSDA_ENTRIES', 'COLD_START', 'LSDA_ADDR', 'LSDA_ENTRIES', 'START', '_eh_frame_record', '_read_va', '_uleb')

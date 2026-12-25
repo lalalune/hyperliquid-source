@@ -222,6 +222,8 @@ def read(va, data, size=None):
         raise ValueError(
             'read requires exact int va, bytes data, int size')
     for section in sections(data):
+        if section.get('type') == 8 or not (section.get('flags', 2) & 2):
+            continue
         start = section['address']
         if start <= va < start + section['size']:
             off = section['offset'] + (va - start)

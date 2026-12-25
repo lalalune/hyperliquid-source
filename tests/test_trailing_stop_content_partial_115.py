@@ -7,6 +7,7 @@ import runpy
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py'))['before']  # owners of that packet's rows before it moved them
 PACKET = ROOT / 'research/work-items/RE-010-p15-trailing-stop-content-partial'
 
 
@@ -56,15 +57,18 @@ class TrailingStopContentTests(unittest.TestCase):
 
     def test_registered_window_preserves_partial_comparison(self):
         shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-p15.json').read_text())
-        rows = [w for w in shard['windows'] if w['id'] == 'node115-vc15-content-3a8cb60']
+        rows = before([w for w in shard['windows'] if w['id'] == 'node115-vc15-content-3a8cb60'])
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['dependency'], 'vendored-crates')
-        prior = rows[0]['prior_candidate']
-        self.assertEqual(prior['source']['body_sha256'], self.doc['records'][0]['source_body_sha256'])
-        self.assertEqual(prior['target_body_sha256'], rows[0]['target_body_sha256'])
         packet = ROOT / 'research/work-items/RE-002-trailing-stop-size'
         new = json.loads((packet / 'records.json').read_text())['records'][0]
-        self.assertEqual(rows[0]['source']['body_sha256'], new['source_body_sha256'])
+        cur = rows[0]
+        while cur['source']['body_sha256'] != new['source_body_sha256'] and 'prior_candidate' in cur:
+            cur = cur['prior_candidate']
+        self.assertEqual(cur['source']['body_sha256'], new['source_body_sha256'])
+        prior = cur['prior_candidate']
+        self.assertEqual(prior['source']['body_sha256'], self.doc['records'][0]['source_body_sha256'])
+        self.assertEqual(prior['target_body_sha256'], rows[0]['target_body_sha256'])
         self.assertEqual(new['equal_non_relocation_bytes'], 5573)
         self.assertTrue(new['relocation_qualified'])
 

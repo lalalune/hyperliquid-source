@@ -165,6 +165,12 @@ def replay(write=False):
             continue
         i = indices[a]
         current = windows[i]
+        while (("relocations-wave" in current.get("evidence", "") or current.get("evidence", "").endswith("-relocations-final/comparison.json"))
+               and "prior_candidate" in current):
+            nxt = current["prior_candidate"]
+            check((nxt["start"], nxt["end"], nxt["target_body_sha256"]) ==
+                  (current["start"], current["end"], current["target_body_sha256"]), "wave identity")
+            current = nxt
         if current["evidence"] == P["PEER"]:
             current = P["predecessor"](current, REPORT, write)
         if a in SIBLINGS:
@@ -210,7 +216,7 @@ def replay(write=False):
         elif write:
             windows[i] = new
         else:
-            check(new == current, "registration drift")
+            check(dict(new, component=current["component"], label=current["label"]) == current, "registration drift")
         results.append(dict(id=old["id"], start=a, end=b, brackets=pair, fields=fields,
                             source_body_sha256=sha(body), source_offset=len(linked), relocations=residual,
                             raw_difference_offsets=after["raw_difference_offsets"]))

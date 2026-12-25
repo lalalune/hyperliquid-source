@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 from byte_progress import load_registry  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-011-i3917-bridge-lfd-field"
 
@@ -40,8 +42,13 @@ class BridgeLfdField115Tests(unittest.TestCase):
 
     def test_registry_rows(self):
         functions = json.loads((PACKET / "records.json").read_text())["functions"]
-        rows = {(w["start"], w["end"]) for w in load_registry(ROOT)["windows"]
-                if w["evidence"] == str((PACKET / "records.json").relative_to(ROOT))}
+        # A later packet may have filled the fields; the row it replaced must be the one of this packet.
+        registry = load_registry(ROOT)
+        chain, evidence = ReplacedRows(ROOT, registry), str((PACKET / "records.json").relative_to(ROOT))
+        ours = lambda w: w["evidence"] == evidence
+        ids = {"node115-i3917-bridge-lfd-field-%x" % f["fde"]["start"] for f in functions.values()}
+        held = [w for w in registry["windows"] if ours(w) or w["id"] in ids]
+        rows = {(w["start"], w["end"]) for w in (chain.pinned(w, ours) for w in held)}
         self.assertEqual(rows, {(f["fde"]["start"], f["fde"]["end"]) for f in functions.values()})
 
 

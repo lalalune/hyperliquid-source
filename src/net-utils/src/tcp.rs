@@ -593,6 +593,12 @@ impl FramedTcpStream {
         self.peer_addr
     }
 
+    /// INFERRED #115 RE-012-peer-ingress. Transfer the admitted socket
+    /// to the NV reader. This wrapper does not buffer bytes between frames.
+    pub fn into_inner(self) -> StdTcpStream {
+        self.stream
+    }
+
     /// Traffic counts each attempted wire chunk once, even on failure.
     /// LZ4 counts completed compression independently of write success.
     pub fn send_bytes(

@@ -8,6 +8,7 @@ spec = importlib.util.spec_from_file_location("root_scalars", HERE / "verify_sca
 r = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
 from byte_progress import load_registry
+from packet_files import as_registered, unchanged
 
 ROOT, v, check = r.ROOT, r.v, r.check
 ABCI = "research/work-items/RE-009-node115-abci-low-root-writers"
@@ -29,7 +30,8 @@ def verify_owners(target, rows, registry):
     check(report["target_sha256"] == v.SHA and v.sha(bodies) == report["bodies_sha256"], "ABCI bodies")
     historical = r.shard(rows)["windows"]
     check([w["start"] for w in historical] == [*VISITORS, 0x141ADB0], "scalar rows")
-    check(json.loads(r.SHARD.read_bytes()) == dict(schema_version=1, windows=[historical[-1]]), "storage shard")
+    shard = json.dumps(dict(schema_version=1, windows=[historical[-1]])).encode()
+    check(unchanged(r.SHARD.relative_to(ROOT), shard), "storage shard")
     raw = bytes.fromhex(pinned(registry, str(HERE.relative_to(ROOT)) + "/rebuilt.hex").decode())
     results = []
     for old in historical:
@@ -37,13 +39,15 @@ def verify_owners(target, rows, registry):
         owners = [w for w in registry["windows"] if w["target"] == "node115"
                   and w["start"] < end and w["end"] > start]
         check(len(owners) == 1, "owner count")
-        owner = owners[0]
+        owner, = as_registered(owners, (HERE if start == 0x141ADB0 else Path(ABCI)).name)
+        # The registered owner must be the one this packet proves, also on a row that replaced it.
+        same_owner = all(owners[0].get(k) == owner.get(k) for k in ("component", "dependency"))
         if start == 0x141ADB0:
-            check(owner == old, "storage writer")
+            check(owner == old and same_owner, "storage writer")
             continue
         index, role, width = VISITORS[start]
         record = report["records"][index]
-        check(owner["component"] == "abci" and owner["id"] == f"node115-fp-abci-low-root-{start:x}"
+        check(same_owner and owner["component"] == "abci" and owner["id"] == f"node115-fp-abci-low-root-{start:x}"
               and "dependency" not in owner and owner["evidence"] == evidence and owner["relocations"] ==
               dict(path=evidence, pointer=["records", index, "relocations"]), "ABCI binding")
         frame = target.frames[start]

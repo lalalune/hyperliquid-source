@@ -225,6 +225,7 @@ fn check(line: &str) -> bool {
             cancellations: counted,
             part: outcomes,
             everything: outcomes,
+            ..Default::default()
         },
         by_account: BTreeMap::new(),
     };

@@ -1,0 +1,119 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  },
+  "lookup-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "lookup-call"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Spot deploy handler, three copies",
+  "issues": "#3924",
+  "notes": "**What the function does** (offsets from the code; 0x5439240 works on the longer state layout, 0x5439d70 on the shorter one). `fn(out: &mut Result<Reply, Error>, action, user, state)`, the handler\nof the sixteen spot deploy actions. The error record has 0x70 bytes; an error is stored under reply tag 0xf.\n\n1. State flag at +0x42ac (long layout +0x4e1c) set: error 0x108.\n2. Owner check of the action (0x55cee20 or 0x55cf140, RE-004-node115-spot-deployer-check).\n3. The signer's row in the index map at +0x968 (long +0x14d8), or a lazily built empty row. Byte +0x3c of the row is the account kind. Kind 4 needs the setting at +0x7b8 to be 1; the\n   others pass if the byte at +0x7b9 is not 0 or the kind is below 3. Otherwise error 0x185.\n4. Token class check (0x55cd180 or 0x55cd510, RE-004-node115-spot-token-class-check).\n5. A match over the action (niche in the first word, jump table of 16 blocks). \"Token\" below means that the token index is tested against the length of the token vector (+0xb8), error 0xfa.\n\n| Variant | Steps | Callee (0x5439240 / 0x5439d70) |\n| --- | --- | --- |\n| 0 | clone of the token specification, its guard 0x50bb890, registration with 100,000 and two `None`; reply 8 with the new token | 0x55c1f80 / 0x55c19f0 |\n| 1 | specification, optional text and a number; reply 8 | 0x55cb700 / 0x55cb9e0 |\n| 2 | 0x3bfa810 on the token; a third list is refused in mode 3 (error 0x91); at most 10,000 rows in each of the three lists (error 0x158) | 0x55c9dd0 / 0x55c8fe0 |\n| 3 | 0x3bfa810, text of at most 100 bytes, a flag, the mode | 0x55c2db0 / 0x55c2510 |\n| 4 | two tokens; reply 9 with the new pair | 0x55caf60 / 0x55cae20 |\n| 5 | pair index below 10,000 and below the number of pairs (error 0x66), two texts of at most 100 bytes, two numbers; three numbers must stay below 0x0ccccccccccccccc (error 0x154); then 0x54c6a10 / 0x54c6c90 with 1 | 0x55cbcc0 / 0x55cc610 |\n| 6 | mode 3 needs the state byte +0x37d9 (long +0x4349), else error 0x91; token, address, EVM extra wei decimals (signed byte at action +0x24; the callee accepts -2 to 18, else the text \"EVM extra wei decimals must be between -2 and 18\" under error 0xee) | 0x55c5f40 / 0x55c6080 |\n| 7 | token, clone of a text of at most 100 bytes | 0x55c5da0 / 0x55c5e70 |\n| 8 | token, clone (0x542bad0) of an annotation record of 0x60 bytes | 0x55c6310 / 0x55c61c0 |\n| 9 | token, text of at most 100 bytes read by 0x421e240 | 0x55ced50 / 0x55cec80 |\n| 10 | text of at most 100 bytes, cloned, tested by 0x446ab10; three messages under error 0xee: \"deployer label must be between 2 and 4 characters long\", \"deployer label cannot use canonical name\", \"deployer label only accepts lower case characters\" | 0x55c8e20 / 0x55c8c60 |\n| 11 | token, not tested here | 0x55cb3d0 / 0x55cb0a0 |\n| 12 | token, address, flag | 0x55c7b00 / 0x55c7e10 |\n| 13 | token | 0x55cd070 / 0x55ccf60 |\n| 14 | token, constant 0 | 0x55c3ea0 / 0x55c3680 |\n| 15 | token below the token count; the callee disables a quote token (error text \"quote token is not currently enabled\"; 0x2c53550 in the third copy) | 0x55c49c0 / 0x55c46c0 |\n\nVariants without a stated reply answer with tag 0xe.\n\n**Observed**: offsets, sizes, constants, texts, error tags, order of the steps, call targets. **Inferred**: all names (action, field and callee names), and the types behind the two setting bytes: +0x7b8 is modelled\nas an enum of which only the comparison with 1 is observed, +0x7b9 as a bool.\n\n**What decided the match**: every step is `?`; the checks 1 to 4 are one helper that returns `Result<(), Error>` and that LLVM, not rustc, inlines; the account lookup happens inside the function that\ndecides about the kind; the texts of variant 5 and the pair test are small helpers of the same sort; state type and helpers are in a module of their own.\n\nA third copy, 0x2948700 (2,759 bytes, shorter layout), calls the account lookup with its empty-row default (0x2a8a770) where the other two contain it. All three come from one source; for this copy the feature\n`lookup-call` puts `#[inline(never)]` on the lookup. Its callees are a set of their own: 0x2c58950 (owner check), 0x2c57b00 (token class), 0x25d5bb0, 0x2c51f20, 0x2c56db0, 0x2c55a20, 0x2c52480, 0x2c56940, 0x2c57090, 0x2becfd0,\n0x2c54260, 0x2c54190, 0x2c543a0, 0x2c58880, 0x2c55890, 0x2c56a80, 0x2c55040, 0x2c579f0, 0x2c52d30, 0x2c53550. The test of the kind has to be written `(kind == 4 && setting == 1) || (kind != 4 && (byte || kind < 3))`:\nas `if`/`else` or `match` the same condition gives another branch in 0x2948700 (`cmp cl, 1; jne` for `je` on the flags of the `or`), because the accepting block then follows the test directly at instruction selection.\n\n**Build devices**: the feature `lookup-call` (above); size tests in small helpers that vanish once the types are known (macro `fat`) keep rustc's MIR inliner away from them; `#[inline(never)]` on the callees that the node calls out of line, whose\nbodies are stand-ins; `keep_all` takes the addresses of the callees, so that their constant arguments stay; the crate `lower` stands for the callees of other crates. The result is the same with 2, 4, 8 and 16 codegen units; at 1 unit none is equal (0x5439240 and 0x5439d70 come out at 2,830 bytes)."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14check_deployerKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55cee20",
+  "^_RNvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state8user_row(\\.llvm\\.\\d+)?$": "0x4ef4480",
+  "^_ZN5lower5EMPTY17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fd9b0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state11check_classKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55cd180",
+  "^_RNvXs4_NtCs[0-9A-Za-z]+_5alloc6stringNtB5_6StringNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x141e750",
+  "^_RNvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state10spec_guard(\\.llvm\\.\\d+)?$": "0x50bb890",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14register_tokenKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c1f80",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12enable_quoteKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c3ea0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13enable_freezeKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55cb3d0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13register_spotKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55caf60",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state11freeze_userKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c7b00",
+  "^_ZN5lower11parse_share17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421e240",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13set_fee_shareKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55ced50",
+  "^_ZN5lower16validate_genesis17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3bfa810",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13disable_quoteKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c49c0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13set_full_nameKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c5da0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state15register_token2Kjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55cb700",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13revoke_freezeKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55cd070",
+  "^_RNvXNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5stateNtB2_10AnnotationNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x542bad0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14set_annotationKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c6310",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state17register_contractKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c5f40",
+  "^_ZN5lower10label_rule17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446ab10",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state7genesisKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c2db0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state9set_labelKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c8e20",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12user_genesisKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55c9dd0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state23register_hyperliquidityKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x55cbcc0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state9fee_sweepKjd1e_EB4_(\\.llvm\\.\\d+)?$": "0x54c6a10",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14check_deployerKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cf140",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state11check_classKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cd510",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14register_tokenKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c19f0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12enable_quoteKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c3680",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13enable_freezeKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cb0a0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13register_spotKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cae20",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state11freeze_userKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c7e10",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13set_fee_shareKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cec80",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13disable_quoteKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c46c0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13set_full_nameKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c5e70",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state15register_token2Kj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cb9e0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13revoke_freezeKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55ccf60",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14set_annotationKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c61c0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state17register_contractKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c6080",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state7genesisKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c2510",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state9set_labelKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c8c60",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12user_genesisKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55c8fe0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state23register_hyperliquidityKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x55cc610",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state9fee_sweepKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x54c6c90",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state10user_stateKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2a8a770"
+ },
+ "cases": [
+  {
+   "address": "0x2948700",
+   "build": "lookup-u16",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers11spot_deploy11spot_deployKj1ae_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "node115_spot_deploy_handlers::spot_deploy::spot_deploy::<430> [probe names]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14check_deployerKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c58950",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state11check_classKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c57b00",
+    "^_RNvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state10spec_guard(\\.llvm\\.\\d+)?$": "0x25d5bb0",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14register_tokenKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c51f20",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12enable_quoteKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c52d30",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13enable_freezeKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c56a80",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13register_spotKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c56940",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state11freeze_userKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c55040",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13set_fee_shareKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c58880",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13disable_quoteKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c53550",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13set_full_nameKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c54190",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state15register_token2Kj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c56db0",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state13revoke_freezeKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c579f0",
+    "^_RNvXNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5stateNtB2_10AnnotationNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x2935220",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14set_annotationKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c543a0",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state17register_contractKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c54260",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state7genesisKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c52480",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state9set_labelKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c55890",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12user_genesisKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c55a20",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state23register_hyperliquidityKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2c57090",
+    "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state9fee_sweepKj1ae_EB4_(\\.llvm\\.\\d+)?$": "0x2becfd0"
+   }
+  },
+  {
+   "address": "0x5439240",
+   "build": "main-u16",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers11spot_deploy11spot_deployKjd1e_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "node115_spot_deploy_handlers::spot_deploy::spot_deploy::<3358> [probe names]"
+  },
+  {
+   "address": "0x5439d70",
+   "build": "main-u16",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers11spot_deploy11spot_deployKj1ae_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "node115_spot_deploy_handlers::spot_deploy::spot_deploy::<430> [probe names]"
+  }
+ ]
+}

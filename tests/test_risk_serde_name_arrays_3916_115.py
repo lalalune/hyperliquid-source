@@ -2,10 +2,12 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-007-i3916-risk-serde-name-arrays"
 sys.path[:0] = [str(PACKET), str(ROOT / "tools")]
 import names  # noqa: E402
@@ -33,7 +35,7 @@ class RiskSerdeNameArrays115(unittest.TestCase):
 
     def test_owner_rule_snapshot(self):
         windows = {}
-        for w in byte_progress.load_registry(ROOT)["windows"]:
+        for w in before(byte_progress.load_registry(ROOT)["windows"]):
             if w.get("target") == "node115":
                 windows.setdefault(w["id"], (w["component"], w.get("dependency")))
         for r in json.loads((PACKET / "target.json").read_text())["records"]:

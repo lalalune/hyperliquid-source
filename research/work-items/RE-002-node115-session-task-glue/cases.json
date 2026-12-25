@@ -1,0 +1,94 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "profile.release.package.tasks.codegen-units=5"
+   ]
+  },
+  "four": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "profile.release.package.tasks.codegen-units=4"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Destructors of the session, its limited task and a stream exchange",
+  "issues": [
+   "#11390",
+   "#3929"
+  ],
+  "notes": "The harness holds ordinary Rust futures whose destructors compile to the node's bytes. Names, type arguments and\nthe purpose of each future are inferred; offsets, sizes, call targets, drop order and state numbers are observed.\n\n* `0x5a5b3b0` (918 bytes, `tasks/src/session.rs`, `session`): state byte at +0x140. It owns a 0x98-byte stream at +0,\n  a log handle at +0xb8, two more handles at +0xc0 and +0xc8 and a last one at +0xd0. State 3 waits for a frame\n  (future at +0x178, tag +0x3c1, inner read tag +0x1c0). State 4 writes an answer: optional vector of 0x190-byte rows at\n  +0x170, encoded bytes at +0x198, innermost work at +0x1d8. The byte at +0x141 is a drop flag that only state 4 clears.\n* `0x5a5b750` (304 bytes, `task`): that session under a time limit, with a log handle at +0x20 and two semaphore permits\n  at +0x28; state byte at +0x14a0, nested tags at +0x1498 and +0x1492. The registered unequal row\n  `node115-duplicated-landing-tail-5a5b750` modelled only the shape of its landing pads.\n* `0x5a3ae50` (596 bytes, `exchange`): one question on a borrowed stream under a time limit; it also owns the sending end\n  of a Tokio broadcast channel at +0x98, whose release closes the channel. State byte at +0x918, nested tags at\n  +0x910, +0x908 and +0x902.\n\nWhat decided the match: the release of the handle at +0xd0 has no landing pad in the node (exception table, 0x36b to\n0x396). The compiler knew that this release cannot unwind, although it calls it through a slot. That happens when the\nfirst instance of `Arc<Version>::drop_slow` lies in the library crate that holds the task, and its content cannot unwind.\n\nBuild devices, no claim about the node: the tasks are a library crate with 5 codegen units (4 for the exchange) under a thin driver; the\ncrate `base` releases the other shared handles once, so that they are called there; `Work`, `Bulk`, `Pair` and `Single`\nare stand-ins with the size, niche and unwinding destructor of parts that are separate node functions; `Behind` and\n`Before` put plain words beside a future; `parts`, `waits` and `sockets` are extra users of nested destructors; the\nfutures of `limits!` are repeated per module; plain word arrays only fix offsets.\n\n`tasks/src/follow.rs` is an unfinished model of `0x5a5c610` (1,151 bytes). All offsets agree, but the blocks of the states\nhave another order; it is not registered and stays in the crate because the unit partition was found with it."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKja_Kh0_NtBJ_4LeadEEBL_(\\.llvm\\.\\d+)?$": "0x5a50650",
+  "^_RNvMs4_NtNtCs[0-9A-Za-z]+_5tokio4sync9broadcastINtB5_6SharedNtCs[0-9A-Za-z]+_4base5EventE9notify_rxCs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x5963c70",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj2d_Kh32_yyEEBL_(\\.llvm\\.\\d+)?$": "0x5a47120",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj58_Kh34_INtNtB4_6option6OptionAyj4_EyEEBL_(\\.llvm\\.\\d+)?$": "0x5a45860",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj24_Kh33_yyEEBL_(\\.llvm\\.\\d+)?$": "0x5a462f0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb59d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5tokio4sync9broadcast6SenderNtCs[0-9A-Za-z]+_4base5EventEECs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x5a3d650",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvNtCs[0-9A-Za-z]+_10task_drops7session7session0EBM_(\\.llvm\\.\\d+)?$": "0x5a5b3b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtNtCs[0-9A-Za-z]+_5tokio4sync9semaphore20OwnedSemaphorePermitBH_EECs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x5a51a80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKja4_Kh36_INtNtB4_6option6OptionuEyEEBL_(\\.llvm\\.\\d+)?$": "0x5a41a80",
+  "^_ZN4core3ptr75drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$84_usize\\$C\\$53_u8\\$C\\$u64\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a59590",
+  "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b50990",
+  "^_ZN4core3ptr75drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$45_usize\\$C\\$50_u8\\$C\\$u64\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a47120",
+  "^_ZN4core3ptr83drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Bulk\\$LT\\$10_usize\\$C\\$0_u8\\$C\\$tasks\\.\\.parts\\.\\.Lead\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a50650",
+  "^_ZN4core3ptr75drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$36_usize\\$C\\$51_u8\\$C\\$u64\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a462f0",
+  "^_ZN4core3ptr91drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$tasks\\.\\.session\\.\\.Row\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a55ef0",
+  "^_ZN4core3ptr43drop_in_place\\$LT\\$tasks\\.\\.session\\.\\.Shared\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a4dd90",
+  "^_ZN4core3ptr73drop_in_place\\$LT\\$tasks\\.\\.session\\.\\.session\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a5b3b0",
+  "^_ZN4core3ptr120drop_in_place\\$LT\\$\\$LP\\$tokio\\.\\.sync\\.\\.semaphore\\.\\.OwnedSemaphorePermit\\$C\\$tokio\\.\\.sync\\.\\.semaphore\\.\\.OwnedSemaphorePermit\\$RP\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a51a80",
+  "^_ZN4core3ptr109drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$164_usize\\$C\\$54_u8\\$C\\$core\\.\\.option\\.\\.Option\\$LT\\$\\$LP\\$\\$RP\\$\\$GT\\$\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a41a80",
+  "^_ZN5tokio4sync9broadcast15Shared\\$LT\\$T\\$GT\\$9notify_rx17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5963c70",
+  "^_ZN4core3ptr124drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$88_usize\\$C\\$52_u8\\$C\\$core\\.\\.option\\.\\.Option\\$LT\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$4\\$u5d\\$\\$GT\\$\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a45860",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a8e5b0",
+  "^_ZN4core3ptr70drop_in_place\\$LT\\$tokio\\.\\.sync\\.\\.broadcast\\.\\.Sender\\$LT\\$base\\.\\.Event\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a3d650"
+ },
+ "cases": [
+  {
+   "address": "0x5a3ae50",
+   "build": "four",
+   "symbol": "^_ZN4core3ptr75drop_in_place\\$LT\\$tasks\\.\\.exchange\\.\\.exchange\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place<tasks::exchange::exchange::{{closure}}> [stand-in type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x5a5b3b0",
+   "build": "main",
+   "symbol": "^_ZN4core3ptr73drop_in_place\\$LT\\$tasks\\.\\.session\\.\\.session\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place<tasks::session::session::{{closure}}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5a8c110",
+     "0x5a8ddb0",
+     "0x5a8e320",
+     "0x5a8e800"
+    ]
+   }
+  },
+  {
+   "address": "0x5a5b750",
+   "build": "main",
+   "symbol": "^_ZN4core3ptr130drop_in_place\\$LT\\$tasks\\.\\.session\\.\\.task\\$LT\\$tasks\\.\\.session\\.\\.session\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place<tasks::session::task<tasks::session::session::{{closure}}>::{{closure}}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a8c110"
+   }
+  }
+ ]
+}

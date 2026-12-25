@@ -1,0 +1,25 @@
+Initial ceiling. Failure expected before making the budget explicit.
+     Running unittests src/main.rs (<RAM>/target/debug/deps/hl_node-aa53f06b72813bd5)
+running 1 test
+thread 'observe::bootstrap::tests::streamed_pages_can_cross_256_mib_without_holding_the_snapshot' (174371648) panicked at src/observe/bootstrap.rs:970:33:
+called `Result::unwrap()` on an `Err` value: "local EVM budget exceeded"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test observe::bootstrap::tests::streamed_pages_can_cross_256_mib_without_holding_the_snapshot ... FAILED
+failures:
+failures:
+    observe::bootstrap::tests::streamed_pages_can_cross_256_mib_without_holding_the_snapshot
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--bin hl-node`
+Initial 60s page deadline. Failure expected before adjusting header and body.
+     Running unittests src/main.rs (<RAM>/target/debug/deps/hl_node-aa53f06b72813bd5)
+running 1 test
+EVM read timeouts in seconds: 59.999922 59.999939 59.999996 2.999996
+thread 'observe::bootstrap::tests::evm_page_socket_uses_separate_header_and_body_deadlines' (174586933) panicked at src/observe/bootstrap.rs:562:13:
+assertion failed: (actual - expected).abs() < 0.5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test observe::bootstrap::tests::evm_page_socket_uses_separate_header_and_body_deadlines ... FAILED
+failures:
+failures:
+    observe::bootstrap::tests::evm_page_socket_uses_separate_header_and_body_deadlines
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--bin hl-node`

@@ -354,7 +354,7 @@ class ExactTypeControls(unittest.TestCase):
 class ExactSpanTest(unittest.TestCase):
     def test_span_requires_exact_int_va_and_size(self):
         data = bytes(range(16))
-        sec = {'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0,
+        sec = {'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0,
                'size': len(data), 'name': '.text'}
         class Va(int):
             pass

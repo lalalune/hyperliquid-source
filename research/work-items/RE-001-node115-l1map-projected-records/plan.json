@@ -1,0 +1,18 @@
+{
+ "builds": {
+  "rows": {
+   "codegen_units": 5,
+   "driver": "p"
+  }
+ },
+ "title": "L1Map of selected, cloned records",
+ "windows": [
+  {
+   "role": "from-iter",
+   "start": "0x2cfb930",
+   "build": "rows",
+   "symbol": "L1Map.*FromIterator.*from_iter.*select",
+   "label": "L1Map::from_iter over selected rows with a cloned 128-byte record"
+  }
+ ]
+}

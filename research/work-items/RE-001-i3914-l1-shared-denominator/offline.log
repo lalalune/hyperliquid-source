@@ -1229,3 +1229,120 @@ open ['0x1efc350', '0x27740d0', '0x28ae260', '0x28ae690', '0x38d3490', '0x3c4d07
   }
 }
 
+
+# 2026-12-25, rerun on main b2feeec38f with the real owners.tsv.gz
+$ sha256sum owners.tsv.gz
+37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  owners.tsv.gz
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 18,
+      "bytes": 13544
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 6,
+      "bytes": 4753
+    },
+    "packet-proved-compared": {
+      "functions": 268,
+      "bytes": 197130
+    },
+    "proved-compared": {
+      "functions": 238,
+      "bytes": 614682
+    },
+    "proved-uncompared": {
+      "functions": 10,
+      "bytes": 64062
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 49,
+      "bytes": 41353
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 38,
+      "bytes": 27071
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 516,
+    "bytes": 875874
+  },
+  "first_party_upper_bound": {
+    "functions": 540,
+    "bytes": 894171
+  },
+  "open_leads": {
+    "functions": 24,
+    "bytes": 18297
+  }
+}
+
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   # real owners.tsv.gz, main b2975835b2, 2026-12-25
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 18,
+      "bytes": 13544
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 6,
+      "bytes": 4753
+    },
+    "packet-proved-compared": {
+      "functions": 268,
+      "bytes": 197130
+    },
+    "proved-compared": {
+      "functions": 240,
+      "bytes": 627684
+    },
+    "proved-uncompared": {
+      "functions": 8,
+      "bytes": 51060
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 50,
+      "bytes": 44285
+    },
+    "registered-with-dependency-tag": {
+      "functions": 106,
+      "bytes": 96721
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 38,
+      "bytes": 27071
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 516,
+    "bytes": 875874
+  },
+  "first_party_upper_bound": {
+    "functions": 540,
+    "bytes": 894171
+  },
+  "open_leads": {
+    "functions": 24,
+    "bytes": 18297
+  }
+}

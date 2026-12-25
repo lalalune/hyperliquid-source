@@ -137,10 +137,28 @@ class Image:
         for i in range(rp['size'] // 24):
             off, info, _ = struct.unpack_from('<QQq', self.data, rp['offset'] + i * 24)
             if off == slot and info & 0xffffffff == 7:
-                dynsym, dynstr = self.by_name['.dynsym'], self.by_name['.dynstr']
-                name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * (info >> 32))[0]
-                start = dynstr['offset'] + name
-                return self.data[start:self.data.index(b'\0', start)].decode()
+                all_secs = sections(self.data)
+                ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+                if ds_idx is None:
+                    raise ValueError('missing .dynsym section')
+                dynsym = all_secs[ds_idx]
+                sym_idx = info >> 32
+                if (sym_idx + 1) * 24 > dynsym['size']:
+                    raise ValueError(f'dynsym index {sym_idx} out of range')
+                shoff = struct.unpack_from('<Q', self.data, 40)[0]
+                entsize = struct.unpack_from('<H', self.data, 58)[0]
+                sh_link = struct.unpack_from('<I', self.data, shoff + ds_idx * entsize + 40)[0]
+                if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
+                    raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+                st = all_secs[sh_link]
+                name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * sym_idx)[0]
+                if name >= st['size']:
+                    raise ValueError(f'dynsym name offset {name} outside string table')
+                start = st['offset'] + name
+                end = self.data.find(b'\0', start, st['offset'] + st['size'])
+                if end < 0:
+                    raise ValueError('unterminated dynamic symbol name in string table')
+                return self.data[start:end].decode()
         raise Fault(f'no JUMP_SLOT relocation for {slot:#x}')
 
     def call_sites(self, lsda, func_start):
@@ -185,7 +203,7 @@ def sx(v, bits):
 
 
 class Insn:
-    __slots__ = ('va', 'size', 'op', 'a', 'b', 'w', 'raw', 'rel', 'immlen', 'cc')
+    __slots__ = ('va', 'size', 'op', 'a', 'b', 'w', 'raw', 'rel', 'immlen', 'cc', 'aligned')
 
 
 ALU_NAMES = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')
@@ -206,6 +224,7 @@ def decode(img, va):
     width = 64 if W else (opsz or 32)
     ins = Insn()
     ins.va, ins.w, ins.a, ins.b, ins.rel, ins.immlen = va, width, None, None, None, 0
+    ins.aligned = False
 
     def modrm():
         nonlocal p
@@ -341,9 +360,9 @@ def decode(img, va):
         ins.op, ins.a = 'mov', ('r', (op - 0xb8) | B << 3)
         ins.b = ('i', imm(8 if W else 2 if width == 16 else 4))
     elif 0x50 <= op <= 0x57:
-        ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 64
+        ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 16 if (width == 16 and not W) else 64
     elif 0x58 <= op <= 0x5f:
-        ins.op, ins.a, ins.w = 'pop', ('r', (op - 0x58) | B << 3), 64
+        ins.op, ins.a, ins.w = 'pop', ('r', (op - 0x58) | B << 3), 16 if (width == 16 and not W) else 64
     elif 0x70 <= op <= 0x7f:
         ins.op, ins.a = 'j', op & 15
         ins.b = sx(imm(1), 8)
@@ -355,7 +374,10 @@ def decode(img, va):
     elif op == 0xc3:
         ins.op = 'ret'
     elif op == 0x90:
-        ins.op = 'nop'
+        if rex & 1:
+            ins.op, ins.a, ins.b = 'xchg', ('r', 0), ('r', 8)
+        else:
+            ins.op = 'nop'
     elif op == 0x0f:
         op2 = b[p]
         p += 1
@@ -369,13 +391,13 @@ def decode(img, va):
             if op2 == 0xb6:
                 low8(rm)
         elif op2 in (0x10, 0x28) and not rep and opsz is None:
-            reg, rm = modrm()  # movups / movaps load (alignment is not modelled)
-            ins.op, ins.a, ins.b = 'xload', reg, rm
+            reg, rm = modrm()  # movups (0f 10) / movaps (0f 28) load
+            ins.op, ins.a, ins.b, ins.aligned = 'xload', reg, rm, op2 == 0x28
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
-            reg, rm = modrm()  # movups / movaps store
-            ins.op, ins.a, ins.b = 'xstore', rm, reg
-        elif 0xc8 <= op2 <= 0xcf and not W:
-            ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
+            reg, rm = modrm()  # movups (0f 11) / movaps (0f 29) store
+            ins.op, ins.a, ins.b, ins.aligned = 'xstore', rm, reg, op2 == 0x29
+        elif 0xc8 <= op2 <= 0xcf:
+            ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
             ins.op = 'ud2'
         elif op2 == 0x1f:
@@ -416,10 +438,28 @@ def reloc_name(img, slot):
         if info & 0xffffffff == 8:
             return ('relative', add)
         if info & 0xffffffff == 6:
-            dynsym, dynstr = img.by_name['.dynsym'], img.by_name['.dynstr']
-            name = struct.unpack_from('<I', img.data, dynsym['offset'] + 24 * (info >> 32))[0]
-            start = dynstr['offset'] + name
-            return ('glob_dat', img.data[start:img.data.index(b'\0', start)].decode())
+            all_secs = sections(img.data)
+            ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+            if ds_idx is None:
+                raise ValueError('missing .dynsym section')
+            dynsym = all_secs[ds_idx]
+            sym_idx = info >> 32
+            if (sym_idx + 1) * 24 > dynsym['size']:
+                raise ValueError(f'dynsym index {sym_idx} out of range')
+            shoff = struct.unpack_from('<Q', img.data, 40)[0]
+            entsize = struct.unpack_from('<H', img.data, 58)[0]
+            sh_link = struct.unpack_from('<I', img.data, shoff + ds_idx * entsize + 40)[0]
+            if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
+                raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+            st = all_secs[sh_link]
+            name = struct.unpack_from('<I', img.data, dynsym['offset'] + 24 * sym_idx)[0]
+            if name >= st['size']:
+                raise ValueError(f'dynsym name offset {name} outside string table')
+            start = st['offset'] + name
+            end = img.data.find(b'\0', start, st['offset'] + st['size'])
+            if end < 0:
+                raise ValueError('unterminated dynamic symbol name in string table')
+            return ('glob_dat', img.data[start:end].decode())
     return None
 
 
@@ -676,6 +716,9 @@ class Machine:
                 self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
                 self.flags['c'] = int((v >> (w - n)) & 1) if n <= w else 0
                 self.flags['o'] = ((r >> (w - 1)) & 1) ^ self.flags['c'] if n == 1 else None
+        elif op == 'bswap':
+            v = self.get(ins.a, w, nxt)
+            self.put(ins.a, w, int.from_bytes(v.to_bytes(w // 8, 'little'), 'big'), nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
@@ -687,11 +730,18 @@ class Machine:
             src, dw = ins.b
             self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
-            self.r[4] -= 8
-            self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))
+            nb = ins.w // 8
+            val = self.r[ins.a[1]] & ((1 << ins.w) - 1)
+            self.r[4] -= nb
+            self.store(self.r[4], val.to_bytes(nb, 'little'))
         elif op == 'pop':
-            self.r[ins.a[1]] = int.from_bytes(self.load(self.r[4], 8), 'little')
-            self.r[4] += 8
+            nb = ins.w // 8
+            val = int.from_bytes(self.load(self.r[4], nb), 'little')
+            self.r[4] += nb
+            if ins.w == 16:
+                self.r[ins.a[1]] = (self.r[ins.a[1]] & ~0xffff) | val
+            else:
+                self.r[ins.a[1]] = val
         elif op == 'j':
             return nxt + ins.b if self.cond(ins.a) else None
         elif op == 'jmp':
@@ -703,13 +753,23 @@ class Machine:
         elif op in ('call', 'callr'):
             return self.call(ins, nxt)
         elif op == 'xload':
+            # movaps (0f 28) faults on an unaligned memory operand (#GP);
+            # only movups (0f 10) tolerates it.
+            if ins.aligned and ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault(f'unaligned movaps load at {ins.va:#x}')
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op == 'xstore':
             if ins.a[0] != 'm':
                 raise Fault('register-to-register xmm move not modelled')
+            if ins.aligned and self.addr(ins.a, nxt) % 16:
+                raise Fault(f'unaligned movaps store at {ins.va:#x}')
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Stop('ud2')
+        elif op == 'xchg':
+            a, b = self.get(ins.a, w, nxt), self.get(ins.b, w, nxt)
+            self.put(ins.a, w, b, nxt)
+            self.put(ins.b, w, a, nxt)
         elif op == 'nop':
             pass
         else:

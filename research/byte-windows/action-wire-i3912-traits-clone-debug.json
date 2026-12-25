@@ -64,21 +64,40 @@
       "end": 40039626,
       "target_body_sha256": "f655beddd1d62ec757383b4e56662e2e7e5deeb1c9a76e7faaa6df57458add8d",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 226,
-        "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+        "offset": 40877,
+        "length": 74,
+        "body_sha256": "f655beddd1d62ec757383b4e56662e2e7e5deeb1c9a76e7faaa6df57458add8d"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-262f480",
+        "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 40039552,
+        "end": 40039626,
+        "target_body_sha256": "f655beddd1d62ec757383b4e56662e2e7e5deeb1c9a76e7faaa6df57458add8d",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 226,
+          "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -144,23 +163,15 @@
       "end": 47125082,
       "target_body_sha256": "0d3ed7237415b5278fc8a464df322b6df07e41ce12f535dd28e87752c3afcf97",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 237093,
+        "offset": 230364,
         "length": 74,
-        "body_sha256": "d707fe82e9d56b43a0a5e017980368f398595b8d47243ad46dcbedc8ebffdcfa"
+        "body_sha256": "0d3ed7237415b5278fc8a464df322b6df07e41ce12f535dd28e87752c3afcf97"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          391,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-c-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-traits-2cf1210",
         "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
@@ -170,21 +181,48 @@
         "end": 47125082,
         "target_body_sha256": "0d3ed7237415b5278fc8a464df322b6df07e41ce12f535dd28e87752c3afcf97",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 226,
-          "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          "offset": 237093,
+          "length": 74,
+          "body_sha256": "d707fe82e9d56b43a0a5e017980368f398595b8d47243ad46dcbedc8ebffdcfa"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "sources",
-            2,
+            "records",
+            391,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-2cf1210",
+          "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 47125008,
+          "end": 47125082,
+          "target_body_sha256": "0d3ed7237415b5278fc8a464df322b6df07e41ce12f535dd28e87752c3afcf97",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 226,
+            "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -244,23 +282,15 @@
       "end": 56378250,
       "target_body_sha256": "a1daa8e60eafeecc2ed5c34d682a1b0b96a0aed411bc8f5f98504770595c30be",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 660262,
+        "offset": 458,
         "length": 74,
-        "body_sha256": "fe5e139deba8ec4c3b7d59371a6a1ab291bca2931d58c4345ac6fecad3f2d9c3"
+        "body_sha256": "a1daa8e60eafeecc2ed5c34d682a1b0b96a0aed411bc8f5f98504770595c30be"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          538,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-traits-35c4340",
         "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
@@ -270,21 +300,48 @@
         "end": 56378250,
         "target_body_sha256": "a1daa8e60eafeecc2ed5c34d682a1b0b96a0aed411bc8f5f98504770595c30be",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 226,
-          "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          "offset": 660262,
+          "length": 74,
+          "body_sha256": "fe5e139deba8ec4c3b7d59371a6a1ab291bca2931d58c4345ac6fecad3f2d9c3"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "sources",
-            2,
+            "records",
+            538,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-35c4340",
+          "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 56378176,
+          "end": 56378250,
+          "target_body_sha256": "a1daa8e60eafeecc2ed5c34d682a1b0b96a0aed411bc8f5f98504770595c30be",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 226,
+            "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -465,23 +522,15 @@
       "end": 62407098,
       "target_body_sha256": "79b8b763a6be555c61544c6d661bd2fafa2b65e3939297e3bacf3449c1840812",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 903158,
+        "offset": 575428,
         "length": 74,
-        "body_sha256": "c0f648c71bb5b7a4438ffeccc03bf3c35c86477bc5f55b7bc3153d93a538a4ae"
+        "body_sha256": "79b8b763a6be555c61544c6d661bd2fafa2b65e3939297e3bacf3449c1840812"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          651,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-traits-3b84170",
         "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
@@ -491,21 +540,48 @@
         "end": 62407098,
         "target_body_sha256": "79b8b763a6be555c61544c6d661bd2fafa2b65e3939297e3bacf3449c1840812",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 226,
-          "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          "offset": 903158,
+          "length": 74,
+          "body_sha256": "c0f648c71bb5b7a4438ffeccc03bf3c35c86477bc5f55b7bc3153d93a538a4ae"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "sources",
-            2,
+            "records",
+            651,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-3b84170",
+          "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 62407024,
+          "end": 62407098,
+          "target_body_sha256": "79b8b763a6be555c61544c6d661bd2fafa2b65e3939297e3bacf3449c1840812",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 226,
+            "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -653,23 +729,15 @@
       "end": 80995402,
       "target_body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1266168,
+        "offset": 633759,
         "length": 74,
-        "body_sha256": "f0818cc77fe0f8d09a860919a8fbab0d16ab5e669c18e4e2cce63294033fd816"
+        "body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          1117,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-traits-4d3e400",
         "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
@@ -679,21 +747,48 @@
         "end": 80995402,
         "target_body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 226,
-          "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          "offset": 1266168,
+          "length": 74,
+          "body_sha256": "f0818cc77fe0f8d09a860919a8fbab0d16ab5e669c18e4e2cce63294033fd816"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "sources",
-            2,
+            "records",
+            1117,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-4d3e400",
+          "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 80995328,
+          "end": 80995402,
+          "target_body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 226,
+            "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -976,23 +1071,15 @@
       "end": 88259741,
       "target_body_sha256": "b41d665c86033d48fc795dd4a63aea7212ec0cb24794fba20d4cb70037c00d11",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1460086,
+        "offset": 44817,
         "length": 461,
-        "body_sha256": "2243a2b4afe38b4d72674a836835735475e545a4d7e86e70f978fee158774584"
+        "body_sha256": "b41d665c86033d48fc795dd4a63aea7212ec0cb24794fba20d4cb70037c00d11"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          1455,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-traits-542bad0",
         "label": "Action Clone/Debug/PartialEq trait impl (alidatedAnnotation$u20$as$u20$core..clone..Clone$GT$5clone)",
@@ -1002,21 +1089,48 @@
         "end": 88259741,
         "target_body_sha256": "b41d665c86033d48fc795dd4a63aea7212ec0cb24794fba20d4cb70037c00d11",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 4555,
-          "body_sha256": "c2fbbf3f4287c3052290aa1adbed8beb6e57938e88417fa29522e8132b03cf3c"
+          "offset": 1460086,
+          "length": 461,
+          "body_sha256": "2243a2b4afe38b4d72674a836835735475e545a4d7e86e70f978fee158774584"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "sources",
-            17,
+            "records",
+            1455,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-542bad0",
+          "label": "Action Clone/Debug/PartialEq trait impl (alidatedAnnotation$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 88259280,
+          "end": 88259741,
+          "target_body_sha256": "b41d665c86033d48fc795dd4a63aea7212ec0cb24794fba20d4cb70037c00d11",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 4555,
+            "body_sha256": "c2fbbf3f4287c3052290aa1adbed8beb6e57938e88417fa29522e8132b03cf3c"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              17,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1212,21 +1326,67 @@
       "end": 95132836,
       "target_body_sha256": "4ab9fc7d1c8ed461d56627c45082565fe01ebf90454efe8c865db4805eebc3eb",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 5261,
-        "body_sha256": "aca352e01aa1e555415356cfa292e390be234cc33ba3207d72eb4441ef8791dc"
+        "offset": 344619,
+        "length": 228,
+        "body_sha256": "4ab9fc7d1c8ed461d56627c45082565fe01ebf90454efe8c865db4805eebc3eb"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          20,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5ab9bc0",
+        "label": "Action Clone/Debug/PartialEq trait impl (ultPositionsAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95132608,
+        "end": 95132836,
+        "target_body_sha256": "4ab9fc7d1c8ed461d56627c45082565fe01ebf90454efe8c865db4805eebc3eb",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2582937,
+          "length": 228,
+          "body_sha256": "5e0189716e775c71d6324f750e92bf91a062327032e1607fa97b7828107baa7e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1377,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5ab9bc0",
+          "label": "Action Clone/Debug/PartialEq trait impl (ultPositionsAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95132608,
+          "end": 95132836,
+          "target_body_sha256": "4ab9fc7d1c8ed461d56627c45082565fe01ebf90454efe8c865db4805eebc3eb",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 5261,
+            "body_sha256": "aca352e01aa1e555415356cfa292e390be234cc33ba3207d72eb4441ef8791dc"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              20,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1238,21 +1398,67 @@
       "end": 95133119,
       "target_body_sha256": "caed4217e1974d1937f4dc4b9c88ae6649a1a596c628a90a817d5d9b493fa02d",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 5489,
-        "body_sha256": "262d3dce27792ff3a3181bff25bc44ffb1fa3e3436c5e509d1feb74c3d4ac714"
+        "offset": 344847,
+        "length": 271,
+        "body_sha256": "caed4217e1974d1937f4dc4b9c88ae6649a1a596c628a90a817d5d9b493fa02d"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          21,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5ab9cb0",
+        "label": "Action Clone/Debug/PartialEq trait impl (SpotTransferAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95132848,
+        "end": 95133119,
+        "target_body_sha256": "caed4217e1974d1937f4dc4b9c88ae6649a1a596c628a90a817d5d9b493fa02d",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2583165,
+          "length": 271,
+          "body_sha256": "ca3d9aba3bccaba4c852d6ae85b0ea87f955c31f7a4113eea09d74c32af803e3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1378,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5ab9cb0",
+          "label": "Action Clone/Debug/PartialEq trait impl (SpotTransferAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95132848,
+          "end": 95133119,
+          "target_body_sha256": "caed4217e1974d1937f4dc4b9c88ae6649a1a596c628a90a817d5d9b493fa02d",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 5489,
+            "body_sha256": "262d3dce27792ff3a3181bff25bc44ffb1fa3e3436c5e509d1feb74c3d4ac714"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              21,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1372,21 +1578,40 @@
       "end": 95723027,
       "target_body_sha256": "4afbb5283d1bc757f65d5db5df73623322f097d4862503822fd7bfc76845b40b",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6387,
-        "body_sha256": "ed509b41db90a54532011229b6b04a05d96ad7eb7aff78742bcb3b10fa5ff4e0"
+        "offset": 358162,
+        "length": 147,
+        "body_sha256": "4afbb5283d1bc757f65d5db5df73623322f097d4862503822fd7bfc76845b40b"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          25,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b49d80",
+        "label": "Action Clone/Debug/PartialEq trait impl (..bole..BoleAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95722880,
+        "end": 95723027,
+        "target_body_sha256": "4afbb5283d1bc757f65d5db5df73623322f097d4862503822fd7bfc76845b40b",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 6387,
+          "body_sha256": "ed509b41db90a54532011229b6b04a05d96ad7eb7aff78742bcb3b10fa5ff4e0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            25,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1425,21 +1650,67 @@
       "end": 95753658,
       "target_body_sha256": "281015627415702a1df90b9cb998dacd5245eaa2bd94a98787aed4f320f9d1a8",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6622,
-        "body_sha256": "e2955cc558a4c367055ddef91dc80b81745f11a96bd0b1c1ef6bc453b1013a36"
+        "offset": 359052,
+        "length": 282,
+        "body_sha256": "281015627415702a1df90b9cb998dacd5245eaa2bd94a98787aed4f320f9d1a8"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          27,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b514a0",
+        "label": "Action Clone/Debug/PartialEq trait impl (end..UsdSendAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95753376,
+        "end": 95753658,
+        "target_body_sha256": "281015627415702a1df90b9cb998dacd5245eaa2bd94a98787aed4f320f9d1a8",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2594529,
+          "length": 282,
+          "body_sha256": "c7f11c59fceef59ed43067f444212ef43f426e36fee9d61aa49e8424cde303ec"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1383,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5b514a0",
+          "label": "Action Clone/Debug/PartialEq trait impl (end..UsdSendAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95753376,
+          "end": 95753658,
+          "target_body_sha256": "281015627415702a1df90b9cb998dacd5245eaa2bd94a98787aed4f320f9d1a8",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 6622,
+            "body_sha256": "e2955cc558a4c367055ddef91dc80b81745f11a96bd0b1c1ef6bc453b1013a36"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              27,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1451,21 +1722,67 @@
       "end": 95767918,
       "target_body_sha256": "e717e56d4c3b3f3e8e3e73261a4349d8e11af56b11a04e72e10be0f2f9d85d94",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 6904,
-        "body_sha256": "e77fdc6ad66aa3dcc20dea4f4056972327c2fdc0078e02cc360401b27cc5b45d"
+        "offset": 359334,
+        "length": 430,
+        "body_sha256": "e717e56d4c3b3f3e8e3e73261a4349d8e11af56b11a04e72e10be0f2f9d85d94"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          28,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b54bc0",
+        "label": "Action Clone/Debug/PartialEq trait impl (ig..MultiSigAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95767488,
+        "end": 95767918,
+        "target_body_sha256": "e717e56d4c3b3f3e8e3e73261a4349d8e11af56b11a04e72e10be0f2f9d85d94",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2594811,
+          "length": 430,
+          "body_sha256": "683a9d8160541972b61ae0343eeac984b7ebda3baee4272863a9cdbedda9e6e3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1384,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5b54bc0",
+          "label": "Action Clone/Debug/PartialEq trait impl (ig..MultiSigAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95767488,
+          "end": 95767918,
+          "target_body_sha256": "e717e56d4c3b3f3e8e3e73261a4349d8e11af56b11a04e72e10be0f2f9d85d94",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 6904,
+            "body_sha256": "e77fdc6ad66aa3dcc20dea4f4056972327c2fdc0078e02cc360401b27cc5b45d"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              28,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1477,21 +1794,40 @@
       "end": 95768373,
       "target_body_sha256": "b74cef4edbb8f8bb9ce763efdb0a1a63ec4118434b29b8bdf669d665055e9587",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 7334,
-        "body_sha256": "f5f0eaf3bd4cd899aa2b7ac1ccd3c8dcf3b95b72367eafcbbb791370aea780ed"
+        "offset": 359764,
+        "length": 453,
+        "body_sha256": "b74cef4edbb8f8bb9ce763efdb0a1a63ec4118434b29b8bdf669d665055e9587"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          29,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b54d70",
+        "label": "Action Clone/Debug/PartialEq trait impl (nd..SpotSendAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95767920,
+        "end": 95768373,
+        "target_body_sha256": "b74cef4edbb8f8bb9ce763efdb0a1a63ec4118434b29b8bdf669d665055e9587",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 7334,
+          "body_sha256": "f5f0eaf3bd4cd899aa2b7ac1ccd3c8dcf3b95b72367eafcbbb791370aea780ed"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1503,21 +1839,40 @@
       "end": 95770672,
       "target_body_sha256": "246d8ec7cb1c63dd0d766983f51ac045c31d0ca89179e272cec839aeac5f8956",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 7787,
-        "body_sha256": "86a1040c9de3c1e21e6462d74c4d6f5728f79de332e90a63539a272a0171e7fd"
+        "offset": 360217,
+        "length": 288,
+        "body_sha256": "246d8ec7cb1c63dd0d766983f51ac045c31d0ca89179e272cec839aeac5f8956"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          30,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b55710",
+        "label": "Action Clone/Debug/PartialEq trait impl (e..LiquidateAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95770384,
+        "end": 95770672,
+        "target_body_sha256": "246d8ec7cb1c63dd0d766983f51ac045c31d0ca89179e272cec839aeac5f8956",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 7787,
+          "body_sha256": "86a1040c9de3c1e21e6462d74c4d6f5728f79de332e90a63539a272a0171e7fd"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            30,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1529,21 +1884,40 @@
       "end": 95771887,
       "target_body_sha256": "9019f80debf3e05fbae0f008f97bf18969a1bfbd08f6df5767ed5109f3a4367b",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 8075,
-        "body_sha256": "802aaffbe372a0eba093e316c95365a232d3bfaa699f0e0c8e8c1d28d9a812b1"
+        "offset": 360505,
+        "length": 879,
+        "body_sha256": "9019f80debf3e05fbae0f008f97bf18969a1bfbd08f6df5767ed5109f3a4367b"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          31,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b55980",
+        "label": "Action Clone/Debug/PartialEq trait impl (t..SendAssetAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95771008,
+        "end": 95771887,
+        "target_body_sha256": "9019f80debf3e05fbae0f008f97bf18969a1bfbd08f6df5767ed5109f3a4367b",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 8075,
+          "body_sha256": "802aaffbe372a0eba093e316c95365a232d3bfaa699f0e0c8e8c1d28d9a812b1"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            31,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1555,21 +1929,40 @@
       "end": 95772771,
       "target_body_sha256": "4a6e9d009cebe1767a8b4cf6801d583c0a4f4dc20ffa96496194b5802fcaf252",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 8954,
-        "body_sha256": "7215edd8174682dd91844f07f11e2af08ed5abb42247e94632565ed8a68353bf"
+        "offset": 361918,
+        "length": 339,
+        "body_sha256": "4a6e9d009cebe1767a8b4cf6801d583c0a4f4dc20ffa96496194b5802fcaf252"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          32,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b55f10",
+        "label": "Action Clone/Debug/PartialEq trait impl (r..TwapOrderAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95772432,
+        "end": 95772771,
+        "target_body_sha256": "4a6e9d009cebe1767a8b4cf6801d583c0a4f4dc20ffa96496194b5802fcaf252",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 8954,
+          "body_sha256": "7215edd8174682dd91844f07f11e2af08ed5abb42247e94632565ed8a68353bf"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            32,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1581,21 +1974,67 @@
       "end": 95781172,
       "target_body_sha256": "a7282217964e8a6d3d0c9283f57d82c71cbc223daf8ac53bee068dbd7c9d5dfd",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 9293,
-        "body_sha256": "63205a4905c8a04c339402cda287ffa4a99148894e20efd7f23e70008d3e188c"
+        "offset": 362257,
+        "length": 292,
+        "body_sha256": "a7282217964e8a6d3d0c9283f57d82c71cbc223daf8ac53bee068dbd7c9d5dfd"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          33,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b58010",
+        "label": "Action Clone/Debug/PartialEq trait impl (..GovProposeAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95780880,
+        "end": 95781172,
+        "target_body_sha256": "a7282217964e8a6d3d0c9283f57d82c71cbc223daf8ac53bee068dbd7c9d5dfd",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2595241,
+          "length": 292,
+          "body_sha256": "5a25f5ba42b9352edee1d5b5619a90ab185b9b4110df723f12bbc246a7c8c12b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1385,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5b58010",
+          "label": "Action Clone/Debug/PartialEq trait impl (..GovProposeAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95780880,
+          "end": 95781172,
+          "target_body_sha256": "a7282217964e8a6d3d0c9283f57d82c71cbc223daf8ac53bee068dbd7c9d5dfd",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 9293,
+            "body_sha256": "63205a4905c8a04c339402cda287ffa4a99148894e20efd7f23e70008d3e188c"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              33,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1607,21 +2046,40 @@
       "end": 95794403,
       "target_body_sha256": "a08cd04f37086ff18323d9efa1148d5473f54efdc2e041ede99318e1164aed30",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 9585,
-        "body_sha256": "f4e1847208aae48e31c8e4cd99f9a812b578bd1c31334f25d8dba54a571ba104"
+        "offset": 369141,
+        "length": 211,
+        "body_sha256": "a08cd04f37086ff18323d9efa1148d5473f54efdc2e041ede99318e1164aed30"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          34,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b5b410",
+        "label": "Action Clone/Debug/PartialEq trait impl (.BatchModifyAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95794192,
+        "end": 95794403,
+        "target_body_sha256": "a08cd04f37086ff18323d9efa1148d5473f54efdc2e041ede99318e1164aed30",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 9585,
+          "body_sha256": "f4e1847208aae48e31c8e4cd99f9a812b578bd1c31334f25d8dba54a571ba104"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            34,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1633,21 +2091,67 @@
       "end": 95794666,
       "target_body_sha256": "a58225e11f499962a230bcbb8be8b8ae4cc5e6980e6c1cae9a8da7aef9ccd3c1",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 9796,
-        "body_sha256": "8b0afd8abd1cd694ffd3233f3cbd980ab0aed899359f28202ace0fd2af533793"
+        "offset": 369352,
+        "length": 250,
+        "body_sha256": "a58225e11f499962a230bcbb8be8b8ae4cc5e6980e6c1cae9a8da7aef9ccd3c1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          35,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b5b4f0",
+        "label": "Action Clone/Debug/PartialEq trait impl (.CreateVaultAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95794416,
+        "end": 95794666,
+        "target_body_sha256": "a58225e11f499962a230bcbb8be8b8ae4cc5e6980e6c1cae9a8da7aef9ccd3c1",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2600197,
+          "length": 250,
+          "body_sha256": "f31814e92f334d42b3c8d146282d46d69e11392a80aad23d224d255e085f26eb"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1387,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5b5b4f0",
+          "label": "Action Clone/Debug/PartialEq trait impl (.CreateVaultAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95794416,
+          "end": 95794666,
+          "target_body_sha256": "a58225e11f499962a230bcbb8be8b8ae4cc5e6980e6c1cae9a8da7aef9ccd3c1",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 9796,
+            "body_sha256": "8b0afd8abd1cd694ffd3233f3cbd980ab0aed899359f28202ace0fd2af533793"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              35,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1659,21 +2163,40 @@
       "end": 95797495,
       "target_body_sha256": "bdbeb921a705b5ba8650c4d774c50daeea5cbcdaba606f2b9e0255a06626ff2f",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 10046,
-        "body_sha256": "17cc2198fc066f9d10ef40cb268f10c785b7a1f9e3dd56fdafe88f91d3c4c26b"
+        "offset": 370344,
+        "length": 183,
+        "body_sha256": "bdbeb921a705b5ba8650c4d774c50daeea5cbcdaba606f2b9e0255a06626ff2f"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          36,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b5c040",
+        "label": "Action Clone/Debug/PartialEq trait impl (pproveAgentAction3$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95797312,
+        "end": 95797495,
+        "target_body_sha256": "bdbeb921a705b5ba8650c4d774c50daeea5cbcdaba606f2b9e0255a06626ff2f",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 10046,
+          "body_sha256": "17cc2198fc066f9d10ef40cb268f10c785b7a1f9e3dd56fdafe88f91d3c4c26b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            36,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1685,21 +2208,40 @@
       "end": 95800098,
       "target_body_sha256": "0accad136af65216524e370b609ef4127ca8ff9b51362ab75bae0aa1abfbd826",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 10229,
-        "body_sha256": "0b37193321e00bb10cb265f4fa5f29b935206de05e12711b15c817abb503977b"
+        "offset": 371958,
+        "length": 514,
+        "body_sha256": "0accad136af65216524e370b609ef4127ca8ff9b51362ab75bae0aa1abfbd826"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          37,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b5c920",
+        "label": "Action Clone/Debug/PartialEq trait impl (tartFeeTrialAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95799584,
+        "end": 95800098,
+        "target_body_sha256": "0accad136af65216524e370b609ef4127ca8ff9b51362ab75bae0aa1abfbd826",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 10229,
+          "body_sha256": "0b37193321e00bb10cb265f4fa5f29b935206de05e12711b15c817abb503977b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            37,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1711,21 +2253,40 @@
       "end": 95800928,
       "target_body_sha256": "27e7e52bbc1a3cee08b91decadc0c91cb946c9f9e40aed320eb8200b1bf8172e",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 10743,
-        "body_sha256": "ebb2f33e49c54e487f13d4bce40685a3bd896bbda6d70dde7c088431aea152ea"
+        "offset": 372472,
+        "length": 816,
+        "body_sha256": "27e7e52bbc1a3cee08b91decadc0c91cb946c9f9e40aed320eb8200b1bf8172e"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          38,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b5cb30",
+        "label": "Action Clone/Debug/PartialEq trait impl (entSendAssetAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95800112,
+        "end": 95800928,
+        "target_body_sha256": "27e7e52bbc1a3cee08b91decadc0c91cb946c9f9e40aed320eb8200b1bf8172e",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 10743,
+          "body_sha256": "ebb2f33e49c54e487f13d4bce40685a3bd896bbda6d70dde7c088431aea152ea"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            38,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1737,21 +2298,67 @@
       "end": 95835751,
       "target_body_sha256": "c17d7e7b45ce4d69adf34f07a2329c43cd26470478cc182522335ce02636dc5c",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 11559,
-        "body_sha256": "91cc7361795ce03c72ed4084b0851809f625e9292d1e271dfde9d68e347d48cf"
+        "offset": 377304,
+        "length": 311,
+        "body_sha256": "c17d7e7b45ce4d69adf34f07a2329c43cd26470478cc182522335ce02636dc5c"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          39,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b65530",
+        "label": "Action Clone/Debug/PartialEq trait impl (al..RawMarginTable$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95835440,
+        "end": 95835751,
+        "target_body_sha256": "c17d7e7b45ce4d69adf34f07a2329c43cd26470478cc182522335ce02636dc5c",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2604463,
+          "length": 311,
+          "body_sha256": "33a69b74beec5a67892d98321469244940d38468c30b4f1b182bcb9ea18fce67"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            1389,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-5b65530",
+          "label": "Action Clone/Debug/PartialEq trait impl (al..RawMarginTable$u20$as$u20$core..clone..Clone$GT$5clone)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95835440,
+          "end": 95835751,
+          "target_body_sha256": "c17d7e7b45ce4d69adf34f07a2329c43cd26470478cc182522335ce02636dc5c",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 11559,
+            "body_sha256": "91cc7361795ce03c72ed4084b0851809f625e9292d1e271dfde9d68e347d48cf"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              39,
+              "relocations"
+            ]
+          }
+        }
       }
     },
     {
@@ -1763,21 +2370,40 @@
       "end": 95846688,
       "target_body_sha256": "d9318585d981ef9d2d54deeb40c2a93acc9444c9c8d798376facc5d71d1556be",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 11870,
-        "body_sha256": "6f7350ce708bd860f09f3b1e2424ddc4b5b104d23d3c20fbd7103c3bbb27dcb0"
+        "offset": 377615,
+        "length": 144,
+        "body_sha256": "d9318585d981ef9d2d54deeb40c2a93acc9444c9c8d798376facc5d71d1556be"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          40,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b68090",
+        "label": "Action Clone/Debug/PartialEq trait impl (ccountModifyAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95846544,
+        "end": 95846688,
+        "target_body_sha256": "d9318585d981ef9d2d54deeb40c2a93acc9444c9c8d798376facc5d71d1556be",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 11870,
+          "body_sha256": "6f7350ce708bd860f09f3b1e2424ddc4b5b104d23d3c20fbd7103c3bbb27dcb0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            40,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1789,21 +2415,40 @@
       "end": 95866561,
       "target_body_sha256": "ac321b3b0a647986a0082004d98f745963f1f06a276bf4f4a8bfb91456189413",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 12014,
-        "body_sha256": "e7ab11d0d02a662cf7cbd9f73fa618db4493387ee5a3e495fcdb6e32b1f2343e"
+        "offset": 378215,
+        "length": 577,
+        "body_sha256": "ac321b3b0a647986a0082004d98f745963f1f06a276bf4f4a8bfb91456189413"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          41,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b6cc80",
+        "label": "Action Clone/Debug/PartialEq trait impl (ingStopOrderAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95865984,
+        "end": 95866561,
+        "target_body_sha256": "ac321b3b0a647986a0082004d98f745963f1f06a276bf4f4a8bfb91456189413",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 12014,
+          "body_sha256": "e7ab11d0d02a662cf7cbd9f73fa618db4493387ee5a3e495fcdb6e32b1f2343e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            41,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1815,21 +2460,40 @@
       "end": 95870883,
       "target_body_sha256": "06e4bbacff1cad11c7cb137e6f2d562a45d1aff07f145cc99eb1c100854da2ce",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 12591,
-        "body_sha256": "bd6f0dcf447f7274d5bd197742ffd915be41d43cf6af4a936b56c0e0c0fe95fb"
+        "offset": 379255,
+        "length": 179,
+        "body_sha256": "06e4bbacff1cad11c7cb137e6f2d562a45d1aff07f145cc99eb1c100854da2ce"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
-        "pointer": [
-          "sources",
-          42,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-traits-5b6def0",
+        "label": "Action Clone/Debug/PartialEq trait impl (ncreaseEpochAction$u20$as$u20$core..clone..Clone$GT$5clone)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95870704,
+        "end": 95870883,
+        "target_body_sha256": "06e4bbacff1cad11c7cb137e6f2d562a45d1aff07f145cc99eb1c100854da2ce",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 12591,
+          "body_sha256": "bd6f0dcf447f7274d5bd197742ffd915be41d43cf6af4a936b56c0e0c0fe95fb"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            42,
+            "relocations"
+          ]
+        }
       }
     },
     {

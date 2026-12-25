@@ -68,10 +68,17 @@ def sections(data):
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
     raw = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
-    stroff = raw[shstrndx][4]
+    stroff, strsize = raw[shstrndx][4], raw[shstrndx][5]
+    if stroff + strsize > len(data):
+        raise EvidenceError('.shstrtab escapes ELF image')
+    strend = stroff + strsize
     out = {}
     for name, typ, _flags, addr, off, size, *_ in raw:
-        end = data.index(b'\0', stroff + name)
+        if name >= strsize:
+            raise EvidenceError(f'section name offset {name} outside .shstrtab')
+        end = data.find(b'\0', stroff + name, strend)
+        if end < 0:
+            raise EvidenceError('unterminated section name in .shstrtab')
         out[data[stroff + name:end].decode()] = (addr, off, size, typ)
     return out
 
@@ -176,11 +183,16 @@ class Fdes:
 
     def cie_r_encoding(self, cie):
         img = self.img
-        body = img.read(cie + 4, 64)
+        cie_len = struct.unpack_from('<I', img.read(cie, 4), 0)[0]
+        if cie_len < 6:
+            raise EvidenceError('truncated CIE record')
+        body = img.read(cie + 4, min(64, cie_len))
         if struct.unpack_from('<I', body, 0)[0] != 0:
             raise EvidenceError('CIE id is not zero')
         version = body[4]
-        end = body.index(b'\0', 5)
+        end = body.find(b'\0', 5)
+        if end < 0:
+            raise EvidenceError('unterminated CIE augmentation string')
         aug = body[5:end].decode()
         i = end + 1
         _, i = uleb(body, i)
@@ -239,9 +251,14 @@ def decode_one(code, i, va):
     """Decode the instruction at code[i]; raise EvidenceError on any unlisted encoding."""
     start = i
     p66 = rep = False
+    mand = None
     while code[i] in (0x66, 0xf2, 0xf3, 0x2e):
         p66 |= code[i] == 0x66
         rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
+        # For legacy SSE the mandatory prefix closest to the opcode wins:
+        # 66 f3 0f 10 is movss, f3 66 0f 10 is movupd.
+        if code[i] in (0x66, 0xf2, 0xf3):
+            mand = code[i]
         i += 1
     rex = code[i] if code[i] & 0xf0 == 0x40 else 0
     i += 1 if rex else 0
@@ -300,21 +317,33 @@ def decode_one(code, i, va):
     if b == 0x0f:
         b2 = code[i]
         i += 1
-        sse = {(0x10, False): 'movups', (0x10, True): 'movupd', (0x28, False): 'movaps', (0x28, True): 'movapd'}
+        sse = {(0x10, None): 'movups', (0x10, 0x66): 'movupd',
+               (0x28, None): 'movaps', (0x28, 0x66): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
-            reg, rm = modrm(64 if rep else 128, True)
-            name = 'movsd' if rep == 'f2' else sse[b2 & 0xfe, p66]
+            if mand in (0xf2, 0xf3) and b2 in (0x28, 0x29):
+                raise EvidenceError(f'{va:#x}: f2/f3 prefix on 0f {b2:02x}')
+            if mand == 0xf3:
+                name, bits = 'movss', 32
+            elif mand == 0xf2:
+                name, bits = 'movsd', 64
+            else:
+                name, bits = sse[b2 & 0xfe, mand], 128
+            reg, rm = modrm(bits, True)
             x = ('x', reg | rr << 3)
-            return done(name, (x, rm) if not b2 & 1 else (rm, x), 64 if rep else 128)
+            return done(name, (x, rm) if not b2 & 1 else (rm, x), bits)
         if b2 == 0x1f:
             reg, rm = modrm(width)
             return done('nop', ())
         if b2 == 0x2a and rep == 'f2':
-            reg, rm = modrm(width)
-            return done('cvtsi2sd', (('x', reg | rr << 3), rm))
+            # CVTSI2SD source is a signed doubleword, or a quadword with
+            # REX.W; a 66 prefix does not make it a word.
+            bits = 64 if w else 32
+            reg, rm = modrm(bits)
+            return done('cvtsi2sd', (('x', reg | rr << 3), rm), bits)
         if b2 == 0x2c and rep == 'f2':
+            bits = 64 if w else 32
             reg, rm = modrm(64, True)
-            return done('cvttsd2si', (gpr(reg | rr << 3, width), rm))
+            return done('cvttsd2si', (gpr(reg | rr << 3, bits), rm), bits)
         if b2 == 0x2e and p66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
@@ -362,7 +391,8 @@ def decode_one(code, i, va):
         g = gpr(reg | rr << 3, bits)
         return done(ALU[b >> 3], (rm, g) if not b & 2 else (g, rm), bits)
     if 0x50 <= b <= 0x5f:
-        return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, 64),), 64)
+        sz = 16 if (p66 and not w) else 64
+        return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, sz),), sz)
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
         v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
@@ -395,8 +425,8 @@ def decode_one(code, i, va):
     if b in (0xa8, 0x3c):
         v = imm(1)
         return done('test' if b == 0xa8 else 'cmp', (('r', 0, 8), ('i', v[1])), 8)
-    if b == 0x98 and w:
-        return done('cdqe', ())
+    if b == 0x98:
+        return done('cdqe' if w else 'cbw' if p66 else 'cwde', (), 64 if w else 16 if p66 else 32)
     if 0xb8 <= b <= 0xbf:
         v = imm(8 if w else 2 if width == 16 else 4)
         val = v[1] & (U64 if w else 0xffff if width == 16 else 0xffffffff)
@@ -646,17 +676,28 @@ class Machine:
             else:
                 self.store(self.ea(dst), 8, v[0])
                 self.store(self.ea(dst) + 8, 8, v[1])
-        elif op == 'movsd':
-            if ops[0][0] == 'x' and ops[1][0] == 'm':
-                self.xmm[ops[0][1]] = [self.load(self.ea(ops[1]), 8), 0]
+        elif op in ('movsd', 'movss'):
+            # Scalar forms: a memory load zeroes the upper bits, a register
+            # form merges only the low 64/32 bits (upper bits preserved),
+            # and a store writes only 8/4 bytes.
+            n = 8 if op == 'movsd' else 4
+            dst, src = ops
+            if dst[0] == 'x' and src[0] == 'm':
+                self.xmm[dst[1]] = [self.load(self.ea(src), n), 0]
+            elif dst[0] == 'x' and src[0] == 'x':
+                keep = ~((1 << (8 * n)) - 1)
+                self.xmm[dst[1]][0] = (self.xmm[dst[1]][0] & keep
+                                       | self.xmm[src[1]][0] & ~keep)
+            elif dst[0] == 'm' and src[0] == 'x':
+                self.store(self.ea(dst), n, self.xmm[src[1]][0])
             else:
-                raise Unmodelled(f'{ins.va:#x}: movsd form')
+                raise Unmodelled(f'{ins.va:#x}: {op} form')
         elif op in ('xorps', 'xorpd'):
             if ops[0] != ops[1]:
                 raise Unmodelled(f'{ins.va:#x}: xor of two registers')
             self.xmm[ops[0][1]] = [0, 0]
         elif op == 'cvtsi2sd':
-            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64)))
+            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), ins.width)))
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
@@ -696,8 +737,9 @@ class Machine:
             self.of = self.sf = False
         elif op == 'cvttsd2si':
             x = b2f(self.xrd64(ops[1]))
-            big = math.isnan(x) or math.isinf(x) or not -(2.0 ** 63) <= x < 2.0 ** 63
-            self.wr(ops[0], 1 << 63 if big else int(x) & U64)
+            bits = ins.width
+            big = math.isnan(x) or math.isinf(x) or not -(2.0 ** (bits - 1)) <= x < 2.0 ** (bits - 1)
+            self.wr(ops[0], 1 << (bits - 1) if big else int(x) & ((1 << bits) - 1))
         else:
             raise Unmodelled(f'{ins.va:#x}: {op}')
 
@@ -759,11 +801,21 @@ class Machine:
             elif op == 'movzx':
                 self.wr(ops[0], self.rd(ops[1]))
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], 8, self.rd(ops[0]))
+                nbytes = ins.width // 8
+                val = self.rd(ops[0])
+                self.regs[4] = (self.regs[4] - nbytes) & U64
+                self.store(self.regs[4], nbytes, val)
             elif op == 'pop':
-                self.wr(ops[0], self.load(self.regs[4], 8))
-                self.regs[4] += 8
+                nbytes = ins.width // 8
+                val = self.load(self.regs[4], nbytes)
+                self.regs[4] = (self.regs[4] + nbytes) & U64
+                self.wr(ops[0], val)
+            elif op == 'cbw':
+                self.wr(('r', 0, 16), signed(self.regs[0] & 0xff, 8) & 0xffff)
+            elif op == 'cwde':
+                self.wr(('r', 0, 32), signed(self.regs[0] & 0xffff, 16) & 0xffffffff)
+            elif op == 'cdqe':
+                self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
             elif op == 'ret':
                 self.regs[4] += 8
                 return

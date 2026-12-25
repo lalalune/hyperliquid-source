@@ -20,3 +20,21 @@
 - `python3 -O -B hdr.py --check` (1,177 entries)
 - `python3 -O -B hdr.py --self-test` (7/7 corruptions rejected)
 - `python3 -O -B -m unittest tests.test_elf_layout_data_w6_buildsh_unwinds`
+
+## Wave 5 expansion
+
+Added **+760 net-new FDEs (+34,532 B)**, **+246 net-new LSDAs (+16,289 B)**, and **+760 `.eh_frame_hdr` entries (+6,080 B)** (**+56,901 B net-new raw-equal**) harvested from cached native/Rust archives (`librocksdb.a`, `libsnappy.a`, `libjemalloc_pic.a`, sysroot `.rlib`s), standalone `.rs` probes, and the top 120 previously unswept `Cargo.toml` / `build.sh` packets.
+
+Cumulative totals: **2,730 FDEs (135,816 B, 1,664 windows)** + **1,141 LSDAs (65,048 B, 1,119 windows)** + **2,730 `.eh_frame_hdr` entries (21,840 B, 1,700 windows)** = **222,704 B across 4,483 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` overlaps).
+
+## Wave 7a (re-deduped against w3 wave 6)
+
+Re-deduped cleanly against `w3` wave 6 (`0` overlaps) and folded in the next batch of unswept `Cargo.toml` / `build.sh` packets.
+
+Cumulative totals: **3,476 FDEs (191,648 B, 2,321 windows)** + **1,658 LSDAs (102,421 B, 1,631 windows)** + **3,476 `.eh_frame_hdr` entries (27,808 B, 2,358 windows)** = **321,877 B across 6,310 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` overlaps).
+
+## Wave 7b expansion
+
+Completed the 350-packet unswept `Cargo.toml` / `build.sh` sweep plus exact-version vendored/revm `.rlib` harvest (**+28,933 B net-new raw-equal** over Wave 7a).
+
+Cumulative totals: **3,723 FDEs (210,352 B, 2,518 windows)** + **1,753 LSDAs (110,674 B, 1,726 windows)** + **3,723 `.eh_frame_hdr` entries (29,784 B, 2,559 windows)** = **350,810 B across 6,803 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` data-window overlaps).

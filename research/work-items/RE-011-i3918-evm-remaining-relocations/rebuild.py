@@ -44,7 +44,11 @@ def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
     if _tools not in _sys.path:
         _sys.path.insert(0, _tools)
     import byte_progress as _bp
-    return _bp.load_registry(_root, reg_path)
+    _sys.path.insert(0, str(_root / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before  # the owners of the day these records were made
+    _reg = _bp.load_registry(_root, reg_path)
+    _reg["windows"] = before(_reg["windows"])
+    return _reg
 
 
 PACKET_DIR = Path(__file__).resolve().parent

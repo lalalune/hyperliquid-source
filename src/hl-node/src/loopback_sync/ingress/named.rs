@@ -30,19 +30,29 @@ use node115_abci::state::{
 use node115_consensus::BlockProposerProvider;
 use std::{collections::BTreeMap, io, ops::ControlFlow, path::Path, sync::Mutex, time::Duration};
 
-/// This verifier deliberately ends at the first complete batch. Further
-/// batches can depend on execution updates absent from a fixed snapshot.
+mod execution;
+
+/// INFERRED #115. Keep the last proof separate from the immutable
+/// checkpoint. Delivery at 0x5a82670 does not advance execution history.
 pub struct NamedVerifier {
     position: LocalAbciCheckpoint,
     time: AdmittedTimestamp,
     parent: ParentAnchor,
+    verified: Option<Verified>,
     signed_snapshot: bool,
     matched: Option<([u8; 32], Box<node115_abci::lt_hash::LtHashes>)>,
     consensus: Mutex<NvExecution<NvProposers>>,
+    replay: Option<Box<execution::Replay>>,
 }
 
+#[derive(Clone, Copy)]
 pub struct Verified {
     pub checkpoint_height: u64,
+    pub checkpoint_round: u64,
+    pub verified_height: u64,
+    pub frozen: bool,
+    pub local_root: Option<[u8; 32]>,
+    pub parent_from_qc: bool,
     pub count: usize,
     pub first_round: u64,
     pub first_parent_digest: [u8; 32],
@@ -69,6 +79,24 @@ impl NamedVerifier {
         expected_root: Option<[u8; 32]>,
         release: u64,
     ) -> io::Result<Self> {
+        Self::open_with_replay(chain, path, parent, expected_root, release, None)
+    }
+
+    /// INFERRED #115. Optional comparison with an independently supplied
+    /// final state root. This never writes to the source checkpoint.
+    pub fn open_with_replay(
+        chain: ChainName,
+        path: &Path,
+        parent: Option<[u8; 32]>,
+        expected_root: Option<[u8; 32]>,
+        release: u64,
+        replay_root: Option<[u8; 32]>,
+    ) -> io::Result<Self> {
+        if replay_root.is_some() && expected_root.is_none() {
+            return Err(io::Error::other(
+                "--replay-root requires --checkpoint-root or an admitted startup directory",
+            ));
+        }
         if release != 115 && expected_root.is_none() {
             return Err(io::Error::other(
                 "explicit release requires --checkpoint-root or an admitted startup directory",
@@ -92,6 +120,7 @@ impl NamedVerifier {
             expected_root,
             None,
             release,
+            replay_root,
         )
     }
 
@@ -118,6 +147,20 @@ impl NamedVerifier {
         pin: Option<[u8; 32]>,
         release: u64,
     ) -> io::Result<Self> {
+        Self::from_admitted_with_replay(chain, dir, state, parent, pin, release, None)
+    }
+
+    /// Same admission requirements as from_admitted_at_release. The
+    /// optional post-state pin is supplied separately by the operator.
+    pub fn from_admitted_with_replay(
+        chain: ChainName,
+        dir: &Path,
+        state: node_runtime::connections::AdmittedState,
+        parent: Option<[u8; 32]>,
+        pin: Option<[u8; 32]>,
+        release: u64,
+        replay_root: Option<[u8; 32]>,
+    ) -> io::Result<Self> {
         if !matches!(chain, ChainName::Testnet | ChainName::Mainnet) {
             return Err(io::Error::other(
                 "signed startup requires Testnet or Mainnet",
@@ -136,6 +179,7 @@ impl NamedVerifier {
             Some(state.abci_digest),
             Some(state.height),
             release,
+            replay_root,
         )
     }
 
@@ -147,6 +191,7 @@ impl NamedVerifier {
         expected_root: Option<[u8; 32]>,
         signed_height: Option<u64>,
         release: u64,
+        replay_root: Option<[u8; 32]>,
     ) -> io::Result<Self> {
         // The #115 named writer includes every child and its canonical map
         // keys. The existing strict decoder also checks full consumption.
@@ -223,7 +268,7 @@ impl NamedVerifier {
         } else {
             None
         };
-        drop(bytes);
+        let replay_input = replay_root.map(|root| (root, bytes));
         // Local admission policy. Do not start with a future history or
         // rely solely on the home-key bonus for a missing profile table.
         let staking = &state.c_staking;
@@ -265,14 +310,21 @@ impl NamedVerifier {
                 _ => return Err(io::Error::other("missing scheduled freeze field")),
             },
         };
+        let time = AdmittedTimestamp {
+            packed_date: ctx.time.packed_date as u32,
+            second_of_day: ctx.time.seconds,
+            nanoseconds: ctx.time.nanos,
+        };
+        let replay = match replay_input {
+            Some((root, bytes)) => Some(execution::Replay::start(chain, dir, state, &bytes, root)?),
+            None => None,
+        };
         Ok(Self {
             position,
-            time: AdmittedTimestamp {
-                packed_date: ctx.time.packed_date as u32,
-                second_of_day: ctx.time.seconds,
-                nanoseconds: ctx.time.nanos,
-            },
+            time,
+            replay,
             parent,
+            verified: None,
             signed_snapshot: signed_height.is_some(),
             matched,
             consensus: Mutex::new(execution),
@@ -285,7 +337,7 @@ impl NamedVerifier {
 
     pub fn tip(&self) -> (u64, [u64; 2]) {
         (
-            self.position.round,
+            self.verified.map_or(self.position.round, |v| v.last_round),
             self.consensus.lock().unwrap().context.pair,
         )
     }
@@ -295,11 +347,15 @@ impl NamedVerifier {
     }
 
     pub fn uses_parent_certificate(&self) -> bool {
-        matches!(self.parent, ParentAnchor::Certified)
+        self.verified.is_none() && matches!(self.parent, ParentAnchor::Certified)
     }
 
     pub fn matched_root(&self) -> Option<[u8; 32]> {
         self.matched.as_ref().map(|(root, _)| *root)
+    }
+
+    pub fn replay_root(&self) -> Option<[u8; 32]> {
+        self.replay.as_ref().map(|replay| replay.expected)
     }
 
     /// EVM records used in the successful paired root comparison.
@@ -308,30 +364,70 @@ impl NamedVerifier {
     }
 
     pub fn step<'a>(
-        &self,
+        &mut self,
         replay: NvReplay<'a>,
         query: impl FnOnce(u64, u64, Duration) -> Result<BootstrapReply, NodeError>,
     ) -> io::Result<(ControlFlow<ReplayOutcome, NvReplay<'a>>, Option<Verified>)> {
-        let (flow, rows) = admit(replay, query, &self.consensus, self.parent)?;
+        // Only the first parent can be supplied by the checkpoint's QC.
+        // Later batches must extend the actual verified block, including
+        // when both proofs arrived in a single gap response.
+        let (height, round, parent) = match self.verified {
+            None => (self.position.height, self.position.round, self.parent),
+            Some(prev) => (
+                prev.verified_height,
+                prev.last_round,
+                ParentAnchor::Digest(prev.last_digest),
+            ),
+        };
+        let warnings = self.consensus.get_mut().unwrap().history.warnings.get();
+        let (flow, rows) = admit(replay, query, &self.consensus, parent)?;
         let Some(last) = rows.last() else {
             return Ok((flow, None));
         };
-        if client_parent_round(&rows[0].block.header.parent) != self.position.round {
+        if client_parent_round(&rows[0].block.header.parent) != round {
             return Err(io::Error::other(
                 "batch does not extend the checkpoint round",
             ));
         }
-        Ok((
-            flow,
-            Some(Verified {
-                checkpoint_height: self.position.height,
-                count: rows.len(),
-                first_round: client_block_round(&rows[0].block.header.parent),
-                first_parent_digest: client_parent_hash(&rows[0].block.header.parent),
-                last_round: client_block_round(&last.block.header.parent),
-                last_digest: client_block_digest(&last.block.header),
-            }),
-        ))
+        // INFERRED local policy. Unlike a running execution worker, a
+        // fixed checkpoint cannot refresh a stale stake or jailed lookup.
+        // The target counts these warnings. Do not publish a result on one.
+        if self.consensus.get_mut().unwrap().history.warnings.get() != warnings {
+            return Err(io::Error::other("batch needs newer checkpoint history"));
+        }
+        let verified_height = height
+            .checked_add(rows.len() as u64)
+            .ok_or_else(|| io::Error::other("verified height overflow"))?;
+        if self
+            .position
+            .scheduled_freeze_height
+            .is_some_and(|freeze| verified_height > freeze)
+        {
+            return Err(io::Error::other("batch exceeds scheduled freeze"));
+        }
+        let mut batch = Verified {
+            checkpoint_height: self.position.height,
+            checkpoint_round: self.position.round,
+            verified_height,
+            local_root: None,
+            frozen: self.position.scheduled_freeze_height == Some(verified_height),
+            parent_from_qc: self.uses_parent_certificate(),
+            count: rows.len(),
+            first_round: client_block_round(&rows[0].block.header.parent),
+            first_parent_digest: client_parent_hash(&rows[0].block.header.parent),
+            last_round: client_block_round(&last.block.header.parent),
+            last_digest: client_block_digest(&last.block.header),
+        };
+        if let Some(replay) = self.replay.as_mut() {
+            let (_, hashes) = self
+                .matched
+                .as_ref()
+                .ok_or_else(|| io::Error::other("missing paired checkpoint root"))?;
+            batch.local_root =
+                Some(replay.apply(rows, self.consensus.get_mut().unwrap(), &batch, hashes)?);
+        }
+        self.verified = Some(batch);
+        Ok((flow, self.verified))
     }
 }
 

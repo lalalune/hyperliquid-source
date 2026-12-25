@@ -1,0 +1,288 @@
+{
+ "status": "proposal, not applied by this packet",
+ "edits": [
+  {
+   "file": "research/byte-windows/storage-a-tracker-name.json",
+   "window_id": "node115-storage-a-tracker-name-14ceaa0",
+   "start": "0x14ceaa0",
+   "end": "0x14ceabb",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "medium",
+   "basis": "same descriptor use as its six copies. The code itself lies in the base run, beside the registered abci leaf forwarders 0x14ce9e0 and 0x14ce9f0"
+  },
+  {
+   "file": "research/byte-windows/storage-a-tracker-name.json",
+   "window_id": "node115-storage-a-tracker-name-14ceac0",
+   "start": "0x14ceac0",
+   "end": "0x14cead3",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "medium",
+   "basis": "same descriptor use as its six copies. The code itself lies in the base run, beside the registered abci leaf forwarders 0x14ce9e0 and 0x14ce9f0"
+  },
+  {
+   "file": "research/byte-windows/fp-storage-3910-dec24-shell-files.json",
+   "window_id": "node115-storage-3910-dec24-15024a0",
+   "start": "0x15024a0",
+   "end": "0x15026d1",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "base run; called by 0x1505a50, which base::fu code calls, and by five typed file writers of the base run; its template follows base file literals"
+  },
+  {
+   "file": "research/byte-windows/fp-storage-3910-dec24-shell-files.json",
+   "window_id": "node115-storage-3910-dec24-15028f0",
+   "start": "0x15028f0",
+   "end": "0x1502b78",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "base run; its literals lie packed between those of base::fu functions in the same order as the code. Its only caller is storage code, which uses base like any other crate"
+  },
+  {
+   "file": "research/byte-windows/fp-storage-3910-dec24-shell-files.json",
+   "window_id": "node115-storage-3910-dec24-1505a50",
+   "start": "0x1505a50",
+   "end": "0x1505b69",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "base run; called by 0x2b27960, which cites only base/src/fu.rs"
+  },
+  {
+   "file": "research/byte-windows/fp-storage-3910-dec24-shell-files.json",
+   "window_id": "node115-storage-3910-dec24-1535fd0",
+   "start": "0x1535fd0",
+   "end": "0x153661e",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "base run; called by 0x1561970, inside the run, which cites base/src/shell.rs"
+  },
+  {
+   "file": "research/byte-windows/fp-storage.json",
+   "window_id": "node115-fp-w4-25eaba0",
+   "start": "0x25eaba0",
+   "end": "0x25eace6",
+   "old": {
+    "component": "storage",
+    "dependency": null,
+    "label": "db_write_error_ref_fmt_25eaba0"
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "label": "rmp <&rmp::encode::ValueWriteError as core::fmt::Debug>::fmt (0x25eaba0)"
+   },
+   "confidence": "high",
+   "basis": "equal outside operands to <&rmp::encode::ValueWriteError as Debug>::fmt compiled from rmp 0.8.14 and 0.8.15; every caller equals Debug of rmp_serde::encode::Error"
+  },
+  {
+   "file": "research/byte-windows/exact-copies-differing-callees.json",
+   "window_id": "node115-dcopy-2ddea30",
+   "start": "0x2ddea30",
+   "end": "0x2ddeac9",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "node-runtime",
+    "dependency": null
+   },
+   "confidence": "medium",
+   "basis": "one caller, 0x2df9560; the drops at the same call offset in its three copies are registered node-runtime, as are 24 of the 31 identical bodies. The dropped type may be declared in db"
+  },
+  {
+   "file": "research/byte-windows/fp-storage.json",
+   "window_id": "node115-fp-w4-3d525a0",
+   "start": "0x3d525a0",
+   "end": "0x3d526e6",
+   "old": {
+    "component": "storage",
+    "dependency": null,
+    "label": "db_write_error_ref_fmt_3d525a0"
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "label": "rmp <&rmp::encode::ValueWriteError as core::fmt::Debug>::fmt (0x3d525a0)"
+   },
+   "confidence": "high",
+   "basis": "equal outside operands to <&rmp::encode::ValueWriteError as Debug>::fmt compiled from rmp 0.8.14 and 0.8.15; every caller equals Debug of rmp_serde::encode::Error"
+  },
+  {
+   "file": "research/byte-windows/exact-copies.json",
+   "window_id": "node115-xcopy-3ef3790",
+   "start": "0x3ef3790",
+   "end": "0x3ef37ab",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "descriptor slot; every reader of the descriptor is a state-root visitor and the chains reach functions citing l1/src/abci/abci_hash.rs"
+  },
+  {
+   "file": "research/byte-windows/exact-copies.json",
+   "window_id": "node115-xcopy-3ef37b0",
+   "start": "0x3ef37b0",
+   "end": "0x3ef37c3",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "descriptor slot; every reader of the descriptor is a state-root visitor and the chains reach functions citing l1/src/abci/abci_hash.rs"
+  },
+  {
+   "file": "research/byte-windows/exact-copies.json",
+   "window_id": "node115-xcopy-430a290",
+   "start": "0x430a290",
+   "end": "0x430a2ab",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "descriptor slot; every reader of the descriptor is a state-root visitor and the chains reach functions citing l1/src/abci/abci_hash.rs"
+  },
+  {
+   "file": "research/byte-windows/exact-copies.json",
+   "window_id": "node115-xcopy-430a2b0",
+   "start": "0x430a2b0",
+   "end": "0x430a2c3",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "descriptor slot; every reader of the descriptor is a state-root visitor and the chains reach functions citing l1/src/abci/abci_hash.rs"
+  },
+  {
+   "file": "research/byte-windows/exact-copies.json",
+   "window_id": "node115-xcopy-4671620",
+   "start": "0x4671620",
+   "end": "0x467163b",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "descriptor slot; every reader of the descriptor is a state-root visitor and the chains reach functions citing l1/src/abci/abci_hash.rs"
+  },
+  {
+   "file": "research/byte-windows/exact-copies.json",
+   "window_id": "node115-xcopy-4671640",
+   "start": "0x4671640",
+   "end": "0x4671653",
+   "old": {
+    "component": "storage",
+    "dependency": null
+   },
+   "new": {
+    "component": "abci",
+    "dependency": null
+   },
+   "confidence": "high",
+   "basis": "descriptor slot; every reader of the descriptor is a state-root visitor and the chains reach functions citing l1/src/abci/abci_hash.rs"
+  },
+  {
+   "file": "research/byte-windows/fp-storage.json",
+   "window_id": "node115-fp-w4-57d0ec0",
+   "start": "0x57d0ec0",
+   "end": "0x57d1006",
+   "old": {
+    "component": "storage",
+    "dependency": null,
+    "label": "db_write_error_ref_fmt_57d0ec0"
+   },
+   "new": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "label": "rmp <&rmp::encode::ValueWriteError as core::fmt::Debug>::fmt (0x57d0ec0)"
+   },
+   "confidence": "high",
+   "basis": "equal outside operands to <&rmp::encode::ValueWriteError as Debug>::fmt compiled from rmp 0.8.14 and 0.8.15; every caller equals Debug of rmp_serde::encode::Error"
+  }
+ ],
+ "moved_windows": {
+  "file": "research/work-items/RE-001-node115-function-owners/moved-windows.tsv",
+  "append": [
+   "0x14ceaa0\tnode115-storage-a-tracker-name-14ceaa0\tstorage\t\tabci\t\t",
+   "0x14ceac0\tnode115-storage-a-tracker-name-14ceac0\tstorage\t\tabci\t\t",
+   "0x15024a0\tnode115-storage-3910-dec24-15024a0\tstorage\t\tfoundation\t\t",
+   "0x15028f0\tnode115-storage-3910-dec24-15028f0\tstorage\t\tfoundation\t\t",
+   "0x1505a50\tnode115-storage-3910-dec24-1505a50\tstorage\t\tfoundation\t\t",
+   "0x1535fd0\tnode115-storage-3910-dec24-1535fd0\tstorage\t\tfoundation\t\t",
+   "0x25eaba0\tnode115-fp-w4-25eaba0\tstorage\t\tfoundation\tvendored-crates\tdb_write_error_ref_fmt_25eaba0",
+   "0x2ddea30\tnode115-dcopy-2ddea30\tstorage\t\tnode-runtime\t\t",
+   "0x3d525a0\tnode115-fp-w4-3d525a0\tstorage\t\tfoundation\tvendored-crates\tdb_write_error_ref_fmt_3d525a0",
+   "0x3ef3790\tnode115-xcopy-3ef3790\tstorage\t\tabci\t\t",
+   "0x3ef37b0\tnode115-xcopy-3ef37b0\tstorage\t\tabci\t\t",
+   "0x430a290\tnode115-xcopy-430a290\tstorage\t\tabci\t\t",
+   "0x430a2b0\tnode115-xcopy-430a2b0\tstorage\t\tabci\t\t",
+   "0x4671620\tnode115-xcopy-4671620\tstorage\t\tabci\t\t",
+   "0x4671640\tnode115-xcopy-4671640\tstorage\t\tabci\t\t",
+   "0x57d0ec0\tnode115-fp-w4-57d0ec0\tstorage\t\tfoundation\tvendored-crates\tdb_write_error_ref_fmt_57d0ec0"
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+#115: libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+probe, code names db, then http: order of #115=False
+probe, code names http, then db: order of #115=True
+probe, code names db, then http; --extern swapped: order of #115=False
+probe, code names http, then db; --extern swapped: order of #115=True
+probe, code names http, then db; use names db, then http: order of #115=False
+probe, code names db, then http; extern crate http: order of #115=True
+probe, one crate in between, db first: order of #115=False
+probe, one crate in between, http first: order of #115=True
+candidate: libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2 equal=True
+OK

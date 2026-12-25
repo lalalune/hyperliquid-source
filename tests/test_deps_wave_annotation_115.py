@@ -7,6 +7,7 @@ import runpy
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-002-node115-deps-wave-annotation"
 ANNOT = "struct variant Hip3DeployAction::SetPerpAnnotation with 5 elements"
 GENESIS = "struct variant SpotDeployAction::UserGenesis with 4 elements"
@@ -60,7 +61,7 @@ class AnnotationTests(unittest.TestCase):
     def test_registered_once(self):
         index = json.loads((ROOT / "research/byte-windows.json").read_text())
         rows = index["windows"] + [w for s in index["shards"] for w in json.loads((ROOT / s).read_text())["windows"]]
-        rows = [w for w in rows if w.get("target") == "node115"]
+        rows = [w for w in before(rows) if w.get("target") == "node115"]
         for r in self.doc["records"]:
             found = [w for w in rows if int(w["start"]) < r["end"] and r["start"] < int(w["end"])]
             self.assertEqual([w["id"] for w in found], ["node115-deps-wave-annotation-%x" % r["start"]])

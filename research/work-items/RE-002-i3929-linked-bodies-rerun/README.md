@@ -2,8 +2,8 @@
 
 - Component ID: none (#3929 Status, "Of 1,451 first-party functions in the linked `hl-node`, 19 have the bytes of a #115 function")
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Source commit / reference commit: `src/hl-node` at origin/main `a0165e0944` (the checkout changed only this packet). The
-  previous runs of this packet used `5de5e7f0fb` (`src/` tree `ecde6d0762`), `cc5c7fb130` (tree `67bb30b9e098`) and `662ff9571f`.
+- Source commit / reference commit: see "Current figures". Every section after it was measured on
+  `src/hl-node` at origin/main `a0165e0944`; the runs before that used `5de5e7f0fb` (`src/` tree `ecde6d0762`), `cc5c7fb130` (tree `67bb30b9e098`) and `662ff9571f`.
   The original measurement is
   [RE-002-node115-integrated-node-linked-bodies](../RE-002-node115-integrated-node-linked-bodies/README.md) at `f6cb654a5`
 - Claim status: observation. The self-match control passes again with `resolve.py` (0 of 20,615 bodies lost), so the figures
@@ -16,7 +16,45 @@
   that are not FDE starts and adds a full-extent `.rodata` constant check and a relocation-aware data check (below). It requests
   no gate and no byte windows.
 
-## Result
+## Current figures (round 7)
+
+`records.json` holds these three runs. The registry has 25,632 to 25,657 first-party windows (the checkout was rebased between the first run and the other two).
+
+| First-party code in `hl-node` | Release, no LTO | ThinLTO | ThinLTO with jemalloc |
+| --- | ---: | ---: | ---: |
+| Source | `ee091d3d1b` | `6f79356643` | `c7da829c53` + [jemalloc](../RE-002-i3929-hl-node-jemalloc/README.md) |
+| Functions | 3,999 | 3,674 | 3,669 |
+| Bytes | 3,831,632 | 4,052,783 | 4,157,578 |
+| Equal outside address operands | 194 (75,141 B) | 176 (76,747 B) | 398 (201,017 B) |
+| ... and references correspond | 16 (6,739 B) | 26 (8,174 B) | 25 (7,563 B) |
+| Registered first-party windows reached (consistent) | 37 | 439 | 439 |
+
+- main's release profile is ThinLTO with `strip = "symbols"` since `91ac97b963`, so the last column is the node as it would be delivered.
+  The measurement needs symbols: build with `CARGO_PROFILE_RELEASE_STRIP=none`. The first build also added the `zmij` lock edge that
+  `38046214e1` later put on main, because `ee091d3d1b` does not build with `--locked`.
+- At `a0165e0944` the first two columns had 15 (4,493 B) and 18 (4,682 B) (next section).
+- All 838 recorded first-party placements replay on #115.
+- "First-party" is decided by symbol name. In a ThinLTO build the `expecting` functions of our visitors are named `<T as Expected>::fmt`
+  and count as library code, so the ThinLTO columns are undercounted.
+
+### Constants behind a `.got` slot
+
+Until round 6 a `.got` slot was treated as its destination, and a constant behind one was not compared. `resolve.py` (`got='compare'`, the
+default) now treats the slot as part of the reference: a slot and a direct operand never correspond, and a `.rodata` constant behind a slot
+is compared under the same extent rule as a direct one. `--ignore-got` keeps the old rule. On the `ee091d3d1b` release and ThinLTO
+builds, both rules give the same figures in every group (first-party, library, native, windows), so no figure of this packet
+depended on the gap.
+
+Controls (`rerun.py --controls`, `ee091d3d1b` release build; 140 operands reach 19 `.rodata` constants and 58 reach 14 objects
+through a slot). Lost and expected agree in every row, and all earlier controls pass on this build too:
+
+| Change in the target copy | `.got` compared | `.got` ignored |
+| --- | ---: | ---: |
+| Flip a byte of `.rodata` `0x2ed100`, reached only behind a slot | 1,544 = 1,544 | 0 |
+| Operand `0x4da694` names `.rodata` `0x2e5ed0` instead of its slot | 16 = 16 | 0 |
+| Operand `0x4eb42e` names object `0x14d4bb8` instead of its slot | 8 = 8 | 0 |
+
+## Result at `a0165e0944` (round 6)
 
 | First-party code in `hl-node` | Release, `f6cb654a5` | Release, `662ff9571f` | Release, now | ThinLTO, `f6cb654a5` | ThinLTO, `662ff9571f` | ThinLTO, now |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -316,11 +354,13 @@ bodies reference no `.bss` either way.
 
 ```sh
 export CARGO_HOME=$(mktemp -d)
-CARGO_TARGET_DIR=$PWD/work/rel cargo +1.95.0 build --manifest-path src/hl-node/Cargo.toml --offline --locked --release
+export CARGO_PROFILE_RELEASE_STRIP=none
+CARGO_PROFILE_RELEASE_LTO=false CARGO_TARGET_DIR=$PWD/work/rel cargo +1.95.0 build --manifest-path src/hl-node/Cargo.toml --offline --locked --release
 CARGO_PROFILE_RELEASE_LTO=thin CARGO_TARGET_DIR=$PWD/work/thin cargo +1.95.0 build --manifest-path src/hl-node/Cargo.toml --offline --locked --release
 p=research/work-items/RE-002-i3929-linked-bodies-rerun
 python3 $p/rerun.py --controls work/rel/release/hl-node                 # 0 lost; flips and the redirect lose exactly their dependants
 python3 $p/rerun.py --run release=work/rel/release/hl-node thin-lto=work/thin/release/hl-node
+python3 $p/rerun.py --ignore-got --run ...                                # a .got slot is its destination, for the comparison
 python3 $p/rerun.py --section-data --run ...                              # the section-only data rule, for the comparison
 python3 $p/rerun.py --floor4-constants --run ...                          # the 4-byte floor for short constants, for the comparison
 python3 $p/rerun.py                                                       # replay only; needs Python and Capstone
@@ -334,10 +374,19 @@ python3 $p/bss_consistency.py work/rel/release/hl-node                    # .bss
 Both builds were made with rustc 1.95.0, offline and locked, in about 2 minutes each on 8 jobs. Executable digests depend on the
 checkout path, so they are recorded in `offline.log` and `records.json`, not pinned. The captured node was not executed.
 
-## Next step
+## Next step (as of round 6, done in round 7: "Constants behind a `.got` slot")
 
 `.bss` references are consistent across the surviving pairs, and a literal followed by padding is now bounded by #115's own
 next reference (above). A pair could still be wrong in ways this method does not test: `.rodata` reached through a `.got` slot
 of a non-object destination, TLS, and the initial values of zero-filled statics. The next bounded step is the `.got` case:
 name a `.got` slot whose RELATIVE addend lands in `.rodata` as that constant and compare it under the same rule, with a flip
 control on one such constant.
+
+## Next step
+
+The bodies that now fail only through a reference mostly reach `serde_json::error::make_error` or jemalloc. Two bounded steps follow:
+
+1. A thread-pointer rule: jemalloc addresses its TLS object at -4264 in #115 and at -3856 in ours, which breaks 54 of its functions and
+   every body that depends on them. `verify.py` in RE-002-i3929-hl-node-jemalloc compares those fields relative to the object; the same rule can go into `resolve.py`.
+2. `core::panic::Location` paths: line and column already agree (501:25 in `make_error`), but the file name is the checkout's in ours and
+   `/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/error.rs` in #115. Measure a build with `--remap-path-prefix`.

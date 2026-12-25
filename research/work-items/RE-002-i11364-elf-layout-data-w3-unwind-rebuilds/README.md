@@ -20,17 +20,18 @@ are registered). A census at `3ec973d625a` found 30,307 node FDEs (2,112,280 B) 
 `.text` window but whose FDE was not registered data. About 600 of them have a code twin with a registered FDE, so
 copying from twins is not the way forward. This packet rebuilds the harnesses behind those `.text` windows instead.
 
-## Result (waves 1 to 5)
+## Result (waves 1 to 6)
 
 | | Records | Windows | Bytes | Filled link-field bytes |
 |---|---:|---:|---:|---:|
-| `.eh_frame` FDEs | 10,909 | 8,673 | 756,984 | 109,588 |
-| `.gcc_except_table` tables | 4,293 | 4,206 | 220,899 | 0 |
+| `.eh_frame` FDEs | 11,933 | 9,320 | 831,052 | 120,152 |
+| `.gcc_except_table` tables | 4,886 | 4,789 | 243,831 | 0 |
 | `.eh_frame_hdr` entries, wave 1 ([hdr/](hdr/)) | 6,483 | 5,010 | 51,864 | — |
 | `.eh_frame_hdr` entries, wave 2 ([hdr-w2/](hdr-w2/)) | 3,427 | 2,928 | 27,416 | — |
 | `.eh_frame_hdr` entries, wave 3 ([hdr-w3/](hdr-w3/)) | 464 | 400 | 3,712 | — |
 | `.eh_frame_hdr` entries, wave 4 ([hdr-w4/](hdr-w4/)) | 310 | 224 | 2,480 | — |
 | `.eh_frame_hdr` entries, wave 5 ([hdr-w5/](hdr-w5/)) | 225 | 209 | 1,800 | — |
+| `.eh_frame_hdr` entries, wave 6 ([hdr-w6/](hdr-w6/)) | 1,024 | 656 | 8,192 | — |
 
 Wave 1 came from 176 harness builds and wave 2 from 740 (all crates of the plan, default profile). Six wave 1 FDEs
 left again in wave 2 because another packet registered their bytes in the meantime. Their hdr entries stay in
@@ -46,6 +47,19 @@ At plan time 685 such open functions had a packet with crates in their window's 
 matches against every open function. Wave 4 adds 310 FDEs (21,792 B), 148 tables (7,887 B) and 310 hdr entries
 (2,480 B): 32,159 B in all. Wave 5 is the rest of the same `chains.py --run` (all 467 crates of the plan, 403 kept
 build outputs). It adds 225 FDEs (15,856 B), 138 tables (7,240 B) and 225 hdr entries (1,800 B): 24,896 B.
+
+Wave 6 (2026-12-25, base `54f6e6eca8c`) covers packets that compile with their own scripts and have no crate
+(`verify.py`, `consolidate.py` and similar call `rustc +1.95.0` directly with packet flags). Neither `crates()` nor
+w6's `build.sh` replay reaches them. At plan time 9,594 matched functions still had open FDEs ([capture/plan.py](capture/plan.py)).
+[capture/drive.py](capture/drive.py) runs each packet's own compile commands (its `offline.log` `$ python3` lines, or its
+scripts that call rustc or cargo), in order of the open functions that reach the packet at the end of their
+`prior_candidate` chain. PATH and `RUSTC_WRAPPER` point at [capture/rustc](capture/rustc). It runs the real rustc 1.95.0
+with the packet's arguments plus `-C save-temps`, which keeps the temporary objects without changing code generation,
+and copies the relocatable objects. [capture/match.py](capture/match.py) gives them to the unchanged `Matcher` (same size, code
+equal outside relocation fields, unwind record equal). The 154 packets with the most open functions gave 46 kept
+outputs and 1,055 bound functions. Wave 6 adds 1,024 FDEs (74,068 B), 593 tables (22,932 B) and 1,024 hdr entries
+(8,192 B): 105,192 B. 29 FDEs and 25 tables were left out because another shard already had their bytes. The packet
+exact-copy registration (RE-001-node115-exact-copy-registration) is skipped: it searches for copies and compiles nothing.
 
 [hdr.py](hdr.py) runs the w2 method
 ([RE-002-i11364-elf-layout-data-w2-eh-frame-hdr](../RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/README.md)) unchanged.

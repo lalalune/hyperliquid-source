@@ -1,0 +1,21 @@
+#!/bin/bash
+# rustc 1.95.0 for direct calls of the packet scripts: add the Linux target, drop -Csave-temps and -threads (absent in
+# this LLVM build), name macOS proc-macro libraries, and use a link step that only keeps the objects
+real=$CROSS_TOOLCHAIN/rustc; here=$(cd "$(dirname "$0")" && pwd)
+[ "${1#+}" != "$1" ] && shift
+for x in "$@"; do [ "$x" = --test ] && { p=""; for y in "$@"; do [ "$p" = -o ] && { printf '#!/bin/bash\nexit 0\n' > "$y"; chmod +x "$y"; }; p=$y; done; exit 0; }; done
+t=1; a=(); p=""
+for x in "$@"; do
+  case "$x" in --target|--target=*|-vV|-V|--version|--print|--print=*) t=0;; esac
+  case "$x" in -Csave-temps|-Csave-temps=*|-Cllvm-args=-threads=*) p="$x"; continue;; save-temps) [ "$p" = -C ] && { unset 'a[${#a[@]}-1]'; continue; };; esac
+  case "$x" in *.so) k=${x%%=*}; f=${x#*=}; f=$(ls ${f%.so}.dylib 2>/dev/null | head -1); [ -n "$f" ] && x="$k=$f";; esac
+  a+=("$x"); p="$x"
+done
+[ $t = 1 ] && a+=(--target x86_64-unknown-linux-gnu)
+case " $* " in *" -Vv "*|*" -vV "*) "$real" "$@" | /usr/bin/sed 's/^host: .*/host: x86_64-unknown-linux-gnu/'; exit;; esac
+[ -n "${LT:-}" ] || exec "$real" "${a[@]}" -Clinker="$here/fakeld"
+# packet scripts that compile to objects in a temporary folder: keep a copy of the objects
+"$real" "${a[@]}" -Clinker="$here/fakeld"; rc=$?
+case "$*" in *--emit=*obj*) d=.; o=""; p=""; for x in "$@"; do [ "$p" = --out-dir ] && d=$x; [ "$p" = -o ] && o=$x; case "$x" in --out-dir=*) d=${x#*=};; esac; p=$x; done
+  mkdir -p "$OBJOUT"; for f in "$o" "$d"/*.o; do case "$f" in *.o) [ -s "$f" ] && cp "$f" "$OBJOUT/r$$-${f##*/}";; esac; done;; esac
+exit $rc

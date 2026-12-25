@@ -187,9 +187,9 @@ def locate(secs, va, size, *, executable=False):
     """Return a unique file-backed allocated section and its file offset."""
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid VA or size')
-    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    found = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
              and s['address'] <= va and va + size <= s['address'] + s['size']
-             and (not executable or s['flags'] & 4)]
+             and (not executable or s.get('flags', 2) & 4)]
     if len(found) != 1:
         raise ValueError('VA is not in one file-backed allocated section')
     s = found[0]

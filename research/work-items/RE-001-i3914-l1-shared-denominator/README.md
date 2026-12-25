@@ -44,16 +44,16 @@ registered-claim-moved-out and leaves the first-party bounds.
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 238 | 614,682 |
-| proved-uncompared: owner proved l1-shared, no window | 10 | 64,062 |
+| proved-compared: owner proved l1-shared, window registered | 240 | 627,684 |
+| proved-uncompared: owner proved l1-shared, no window | 8 | 51,060 |
 | packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 268 | 197,130 |
 | packet-proved-uncompared: same, no window | 0 | 0 |
 | lead-compared: owner is a lead, window registered | 18 | 13,544 |
 | owned-here-registered-elsewhere | 6 | 4,753 |
 | registered-claim-moved-out (not counted) | 27 | 14,417 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 38 | 27,071 |
-| registered-here-owned-elsewhere (not counted) | 48 | 40,690 |
-| registered-with-dependency-tag (not first-party credit) | 105 | 95,887 |
+| registered-here-owned-elsewhere (not counted) | 50 | 44,285 |
+| registered-with-dependency-tag (not first-party credit) | 106 | 96,721 |
 
 First-party bounds: lower 516 functions (875,874 B: owner proved, or packet-proved);
 upper 540 functions (894,171 B: plus open leads); open leads 24 functions (18,297 B).
@@ -68,10 +68,13 @@ only when the other user of the callee is. Since the last refresh three proved f
 sessions, and 0x3f0ed80 is registered here while the owner table calls it a foundation lead. The previous bounds were
 476 lower (839,437 B), 562 upper (910,850 B), 86 open (71,413 B).
 
-How this refresh was run: owners.tsv.gz was only a Git LFS pointer on the build box. build.py ran with the owner columns
-of the committed inventory.tsv, which came from the same table (the pointer oid equals owners_table_sha256), for its rows,
-and with a table rebuilt by owners.py for the rest; only the new row 0x3f0ed80 used the rebuilt one. Against the real file
-build.py has not been rerun.
+That refresh was first run with a partly rebuilt owner table, because owners.tsv.gz was only a Git LFS pointer on the build
+box. build.py now ran against the real file (SHA-256 equal to owners_table_sha256) on main b2975835b2. The bounds are the
+same. The eight proved functions still without a window are the bodies that inline l1/src/bole/user_state.rs:239.
+
+What changed since, all from windows registered by other packets: 0x38bc000 (2,705 B) and 0x5378220 (10,297 B) got windows;
+0x430a340 (663 B, no owner-table rule) and 0x4e40990 (2,932 B, owner-table lead for foundation) are registered l1-shared and
+are listed as registered-here-owned-elsewhere, not counted; 0x234ab40 (834 B) is registered with a dependency tag.
 
 Refresh of 2026-12-24 (l1-shared-lead): the residual-ownership seventh pass gives the agent sweep owner selection
 0x2a8ccc0 (1,653 B, the only lead-uncompared row; owner table rule inventory) to exchange: its caller is the exchange

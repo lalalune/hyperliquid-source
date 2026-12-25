@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-001-node115-five-expecting-texts/repair.py --check
+repair: 369 windows compiled with their text, all raw-equal; 67 of them replace another text
+replaced_by_component: {
+ "assets": 36,
+ "foundation": 3,
+ "l1-shared": 19,
+ "vaults": 9
+}
+replaced_by_basis: {
+ "derived from the text: its only copy; the text comes from the label": 28,
+ "derived: the deserializer names the type, one copy of the text": 22,
+ "read from #115: one of 13 copies of the text; the text is named by the deserializer": 3,
+ "read from #115: one of 2 copies of the text; the text comes from the label": 3,
+ "read from #115: one of 4 copies of the text; the text comes from the label": 6,
+ "read from #115: one of 6 copies of the text; the text comes from the label": 5
+}
+not_replaced_by_source: {
+ "assets: RE-001-node115-first-party-byte-census": 65,
+ "assets: RE-008-alt-chain-diagnostics": 3,
+ "foundation: RE-001-node115-visitor-diagnostics": 71,
+ "l1-shared: RE-001-node115-first-party-byte-census": 6,
+ "l1-shared: RE-001-node115-l1shared-high-visitors": 15,
+ "l1-shared: RE-008-alt-chain-diagnostics": 15,
+ "staking: RE-001-node115-first-party-byte-census": 7,
+ "staking: RE-008-alt-chain-diagnostics": 96,
+ "vaults: RE-001-node115-first-party-byte-census": 21,
+ "vaults: RE-010-i3925-vaults-seq-expected": 3
+}
+controls refused: {"a deserializer that names another type": 135, "a flipped byte outside the field": 1107, "a window moved by 16 bytes": 369, "another real text of the same length": 350, "run of x of the right length": 369}

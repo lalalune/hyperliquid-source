@@ -1,0 +1,94 @@
+start	decision	basis	evidence
+0x15041b0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x1504280	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x1505980	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x17409d0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x232b9b0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x232d9e0		kept	bincode encoder of signatures inside the ABCI greeting; its other encoders are registered to serialization
+0x24240b0	other:consensus	reviewed	registers a request with its log line; users are node/src/consensus/mempool.rs functions
+0x24b8a80		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x2600090		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x26745e0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x2674690		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x26a0fe0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x26a18b0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x26a4020	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x26a40c0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x26a4140	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x26a71c0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x26a7660		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x26a97a0		linked	drop of the message that 0x27005e0 decodes; no other user
+0x27005e0		linked	fifth of the size-limited decoders 0x26fe940..0x2700cb6; its caller 0x2af8be0 also calls the counted frame reader 0x2b788e0
+0x2a40320	other:info-api	reviewed	read closure under the profiled lock with l1/src/spot_meta.rs inlined; users are info_server functions
+0x2a5a490	other:info-api	reviewed	read closure under the profiled lock with l1/src/spot_meta.rs inlined; users are info_server functions
+0x2a8e070		doubtful	node-runtime: passes "struct NodeGossipPriorityConfig"; every reader above it ends in the file readers of node/src/connections.rs and node/src/hl_node.rs
+0x2a9dcd0		kept	drop of the accept future of the node port; users are node/src/connections.rs functions
+0x2afce10		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x2b40880		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2b415d0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2b698f0	transport		the registry tags it vendored-crates because the outer function is the tokio timeout; the body is Stream::read_exact of net_utils inlined into it, like the counted 0x5ab3a50
+0x2c7bc50		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2c7ca40		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2ca4090	other:node-runtime	reviewed	drop of the gossip RPC exchange future: all 10 callees are among the callees of 0x2c8a330, the exchange itself, which a landed packet moved to node-runtime
+0x2caaf60		kept	drop of the connect future inside the gossip RPC exchange 0x2c8a330
+0x2cc9a70		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x2cd3e80		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2cd48d0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2cd80f0		kept	bincode encoder of signatures inside the ABCI greeting; its other encoders are registered to serialization
+0x2cd8270		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x2d4e520		kept	line writer, one of 8 copies; its user is the request registry of the consensus mempool
+0x2e220e0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x41fd080		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x41fd130		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x4229080		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x422eac0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x422ecc0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x422fe40		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x47613c0	library:vendored-crates	reviewed	serde Error::invalid_length with the AlertConfig text folded in; both callers are counted
+0x4783530	transport		returns 0; its address is stored only by the RateBuckets constructor 0x4784130 at +843, so it is a function value written in that constructor
+0x480c6f0	transport		visit_seq of the derived AlertConfig visitor; only caller 0x4bd33e0 is counted, and so is the other copy of this visitor, 0x4761430
+0x4f122c0	other:foundation	reviewed	lock scope of base/src/lock_id.rs with the acquisition inlined, like 0x4f11000 0x4f21a90 0x4f24a80 0x4f253f0 0x4f279d0 0x4f2a840, which are registered to foundation
+0x4f152a0	other:foundation	reviewed	lock scope of base/src/lock_id.rs with the acquisition inlined, like 0x4f11000 0x4f21a90 0x4f24a80 0x4f253f0 0x4f279d0 0x4f2a840, which are registered to foundation
+0x4f2d8c0		kept	drop of a decoded gossip reply or ABCI greeting
+0x4f33bb0		kept	drop of a decoded gossip reply or ABCI greeting
+0x4f34450		kept	drop of a decoded gossip reply or ABCI greeting
+0x50dd470		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
+0x50dd4f0		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
+0x50dd570		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
+0x50dd610		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
+0x50df4c0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x53caf10		doubtful	consensus: writes signed_actions, broadcaster, broadcaster_nonce; the only path up is 0x5075db0 (signed_action_bundles), then 0x4d6d5c0 (consensus block)
+0x5641e30	library:rust-core	reviewed	drop of a rayon job result: both users are rayon-core job functions and the only other callee is the allocator and one drop
+0x57d1010		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x57d12a0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x57d1630	other:consensus	reviewed	Debug of a (20-byte address, NodeIp) pair; its only user is reached from node/src/consensus/node_ips.rs
+0x57e2590		kept	drop of a decoded gossip reply or ABCI greeting
+0x581ea50		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x58238a0		kept	two-pass encoding of the rejection greeting; reached only from the counted encode wrapper 0x58619b0 through 0x4e49fc0
+0x5829720		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x58297a0		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x58298a0		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x58299a0		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x5829a20		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x5829b20		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x5829c20		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x582a1a0		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x582a2a0		kept	length-limited Debug adapter with "[...]", one of 87 copies of one generic helper
+0x5958200		kept	drop of a frame read or write future; users are consensus RPC functions
+0x59825e0	other:foundation	reviewed	MessagePack reader of an L1Map keyed by NodeIp, the second copy of 0x27a45f0, which is registered to foundation
+0x59fc2a0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x59fc350		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x5a2d200		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x5a2ead0		kept	Debug of a Result; library code with a first-party type inside
+0x5a2f1f0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x5a2f3f0		doubtful	node-runtime: passes "struct NodeGossipPriorityConfig"; every reader above it ends in the file readers of node/src/connections.rs and node/src/hl_node.rs
+0x5a2fa70		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x5a2ff40		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x5a5dbc0	other:node-runtime	reviewed	rate check of the gossip RPC server: only caller 0x5a60a50 (node/src/gossip_rpc.rs), callees contains_ip and the child peers map of node-runtime
+0x5a8b000		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
+0x5aa85a0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x5aa92e0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
+0x5aac6a0		kept	bincode decoder of GossipRpcRequest, reached only through the typed decoder 0x4e4a1e0; the request type is not a net_utils type
+0x5ab1ce0		linked	constructor of a profiled mutex: stores 0x5a35410, a copy of 0x476fee0 in the net_utils run
+0x5ab20d0		linked	constructor of a profiled mutex: stores 0x5a35410, a copy of 0x476fee0 in the net_utils run
+0x5b270c0		kept	drop of a frame read or write future; users are consensus RPC functions

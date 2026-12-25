@@ -130,11 +130,12 @@ class ReportLists(unittest.TestCase):
 
     def test_registry(self):
         from byte_progress import load_registry
+        from packet_files import as_registered
         registry = load_registry(ROOT)
         for case, (m, doc, row, raw) in self.rows.items():
             a = row["start"]
             with self.subTest(case=case):
-                active, = [w for w in registry["windows"] if w["target"] == "node115" and
+                active, = [w for w in as_registered(registry["windows"], HERE.name) if w["target"] == "node115" and
                            a < w["end"] and w["start"] < row["end"]]
                 body = (HERE / (case+".bin")).relative_to(ROOT).as_posix()
                 record = (HERE / (case+".json")).relative_to(ROOT).as_posix()

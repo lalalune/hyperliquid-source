@@ -1,0 +1,241 @@
+RE-005 / issue #3912. Offline static reads and Rust builds, Linux x86-64.
+No captured executable or compiler probe was run.
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux 7.0.0-44-generic x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+iced-x86 1.21.0
+Build completion lines from the original offline jobs, Dec 23 UTC
+The first path with a colon failed Cargo path parsing. All later job names use a dash.
+The first three jobs used cargo +1.95.0 build -j1 --offline --locked --release --target x86_64-unknown-linux-gnu
+with RUSTFLAGS=-C save-temps and CARGO_PROFILE_RELEASE_CODEGEN_UNITS as indicated.
+done s:24 Wed Dec 23 08:26:13 2026
+done d:16 Wed Dec 23 08:32:25 2026
+done d:5 Wed Dec 23 08:36:05 2026
+complete dispatch
+complete vote-16
+complete clone-16
+complete local-2
+complete multi-16
+complete rmp
+complete u8
+complete json
+complete user
+complete s-3-separate-unit,inline-maps_only_alt-action-harness+wide+pretty+named
+complete oldrmp-16_only_alt-action-harness+wide+named+owned+shared+extra_writers
+complete cancel
+complete map-2
+complete voteclone-16
+complete len-4
+complete direct-16
+complete typed
+complete s-2_only_alt-action-harness+wide+shared+owned+indented
+complete book-16
+complete contains-16
+complete limits-16
+complete requests-16
+complete outcome
+complete s-3_only_alt-action-harness+wide+pretty+named
+complete errors-16
+complete limits-16-v0
+complete family-rmp
+complete dispatch
+complete cancel
+complete maps
+complete partitions
+Other logged build attempts excluded from credited results
+error: failed to join paths from `$LD_LIBRARY_PATH` together
+  No such file or directory (os error 2)
+  = note: rust-lld: error: undefined symbol: _rjem_malloc
+error: cannot update the lock file /tmp/node115-re005-i3912-decoders/research/work-items/RE-005-i3912-decoders-unit-layouts/full/Cargo.lock because --locked was passed to prevent this
+32 named configurations, see build.py and builds.txt. Rechecked Dec 24 UTC.
+$ python3 "$p/compare.py" --objects work --output work/complete-results
+book-16 102 objects 1047 code hits 0 different records
+cancel 1 objects 2 code hits 1 different records
+clone-16 224 objects 218 code hits 10 different records
+contains-16 140 objects 45 code hits 1 different records
+d-16 251 objects 1837 code hits 94 different records
+d-5 132 objects 1715 code hits 21 different records
+direct-16 263 objects 826 code hits 0 different records
+dispatch 28 objects 27 code hits 1 different records
+errors-16 134 objects 45 code hits 28 different records
+family-rmp 134 objects 1095 code hits 0 different records
+json 226 objects 1333 code hits 72 different records
+len-4 34 objects 31 code hits 0 different records
+limits-16 37 objects 15 code hits 1 different records
+limits-16-v0 37 objects 15 code hits 2 different records
+local-2 120 objects 192 code hits 0 different records
+map-2 27 objects 39 code hits 0 different records
+maps 158 objects 789 code hits 45 different records
+multi-16 149 objects 115 code hits 0 different records
+oldrmp-16_only_alt-action-harness+wide+named+owned+shared+extra_writers 343 objects 930 code hits 1 different records
+outcome 144 objects 17 code hits 0 different records
+partitions 21 objects 80 code hits 9 different records
+requests-16 156 objects 1280 code hits 12 different records
+rmp 187 objects 1327 code hits 60 different records
+s-24 406 objects 822 code hits 1 different records
+s-2_only_alt-action-harness+wide+shared+owned+indented 76 objects 354 code hits 0 different records
+s-3-separate-unit,inline-maps_only_alt-action-harness+wide+pretty+named 88 objects 389 code hits 0 different records
+s-3_only_alt-action-harness+wide+pretty+named 89 objects 468 code hits 0 different records
+typed 345 objects 124 code hits 25 different records
+u8 145 objects 1016 code hits 60 different records
+user 252 objects 1834 code hits 88 different records
+vote-16 33 objects 257 code hits 0 different records
+voteclone-16 46 objects 82 code hits 0 different records
+{
+  "base": "7f21f18d2f99514a8d8d5c84635931ecb883bada",
+  "extra": {
+    "alternate_records": {
+      "padding": 1
+    },
+    "instruction_checks": {
+      "changes": 25,
+      "fallthrough": 1575,
+      "local_branches": 133,
+      "returns": 7,
+      "saves": 6,
+      "stack_adjustments": 19
+    },
+    "results": {
+      "bodies": 2,
+      "built": 2,
+      "built_bytes": 8840,
+      "code_bytes": 8840,
+      "equal": 2,
+      "exact_cleanup_abort_calls": 0,
+      "exact_cleanup_entries": 0,
+      "exact_code_bytes": 8840,
+      "exact_fde_bytes": 128,
+      "exact_filtered": 0,
+      "exact_header_bytes": 16,
+      "exact_lsda_bytes": 0,
+      "exact_lsda_padded_bytes": 0,
+      "exact_new_vs_bulk": 2,
+      "exact_protected_calls": 0,
+      "exact_resume_calls": 0,
+      "exact_rows": 0,
+      "exact_source": 2,
+      "exact_switches": 0,
+      "exact_tables": 0,
+      "exact_weak_code": 0,
+      "fde_bytes": 128,
+      "fresh_code_source": 2,
+      "fresh_fixed_bytes": 8736,
+      "fresh_raw_equal_bytes": 8737,
+      "lsda_bytes": 0,
+      "lsda_padded_bytes": 0,
+      "shared_cie_bytes": 24,
+      "tables": 0
+    }
+  },
+  "scope": {
+    "alternate_records": {
+      "padding": 531
+    },
+    "instruction_checks": {
+      "args_size": 4279,
+      "changes": 71659,
+      "cleanup": 8162,
+      "cleanup_abort_calls": 2076,
+      "cleanup_entries": 6369,
+      "cleanup_instructions": 42859,
+      "fallthrough": 916937,
+      "filter": 2410,
+      "local_branches": 146450,
+      "no_pad": 5074,
+      "post_return_nops": 3,
+      "protected_calls": 15762,
+      "restore": 308,
+      "resume_calls": 1863,
+      "returns": 11901,
+      "saves": 14836,
+      "stack_adjustments": 57648
+    },
+    "results": {
+      "archive_equal_bytes": 4005074,
+      "archive_fields": 89616,
+      "archive_qualified": 4503,
+      "archive_raw": 1005,
+      "bodies": 4504,
+      "built": 3741,
+      "built_bytes": 3411735,
+      "code_bytes": 4329987,
+      "equal": 3741,
+      "exact_cleanup_abort_calls": 1604,
+      "exact_cleanup_entries": 4997,
+      "exact_code_bytes": 3411735,
+      "exact_fde_bytes": 280644,
+      "exact_filtered": 1902,
+      "exact_header_bytes": 29928,
+      "exact_lsda_bytes": 79294,
+      "exact_lsda_padded_bytes": 81800,
+      "exact_new_vs_bulk": 422,
+      "exact_other": 239,
+      "exact_prior": 1422,
+      "exact_protected_calls": 12499,
+      "exact_resume_calls": 1487,
+      "exact_rows": 12273,
+      "exact_source": 2080,
+      "exact_switches": 34,
+      "exact_tables": 1217,
+      "exact_weak_code": 0,
+      "fde_bytes": 351452,
+      "fresh_code_other": 239,
+      "fresh_code_prior": 1422,
+      "fresh_code_source": 2080,
+      "fresh_fixed_bytes": 3111243,
+      "fresh_raw_equal_bytes": 3126463,
+      "jump_entries": 3128,
+      "jump_tables": 34,
+      "lsda_bytes": 101055,
+      "lsda_padded_bytes": 104168,
+      "shared_cie_bytes": 56,
+      "tables": 1460
+    }
+  },
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
+$ python3 "$p/runtime.py" >work/complete-results.runtime
+$ cmp work/complete-results.runtime "$p/runtime.json"
+$ python3 -O "$p/compare.py"
+verified #115 static Action Wire records
+$ python3 "$p/baseline.py" .
+4504 first-party starts, 89616 historical fields
+34 registered direct table references
+$ python3 "$p/repeat.py" work work/repeat
+dispatch 28 objects 27 code hits 1 different records
+dispatch 28 objects 27 code hits 1 different records
+dispatch 27 repeat pairs, 27 also have identical object digests
+cancel 1 objects 2 code hits 1 different records
+cancel 1 objects 2 code hits 1 different records
+cancel 2 repeat pairs, 2 also have identical object digests
+$ python3 -m unittest discover -s tests -p test_action_wire_unwind_bodies_115.py -v
+test_bad_landing_pc_stack_and_resume_reference_are_rejected (test_action_wire_unwind_bodies_115.ActionWireUnwind115.test_bad_landing_pc_stack_and_resume_reference_are_rejected) ... ok
+test_every_byte_of_both_record_formats_matters (test_action_wire_unwind_bodies_115.ActionWireUnwind115.test_every_byte_of_both_record_formats_matters) ... ok
+test_fixed_counts_without_a_registry_dependency (test_action_wire_unwind_bodies_115.ActionWireUnwind115.test_fixed_counts_without_a_registry_dependency) ... ok
+test_original_bodies_and_extras_do_not_overlap (test_action_wire_unwind_bodies_115.ActionWireUnwind115.test_original_bodies_and_extras_do_not_overlap) ... ok
+test_source_reference_certificates_and_archived_mismatch (test_action_wire_unwind_bodies_115.ActionWireUnwind115.test_source_reference_certificates_and_archived_mismatch) ... ok
+test_wrong_unwind_symbols_and_bad_code_fields_are_rejected (test_action_wire_unwind_bodies_115.ActionWireUnwind115.test_wrong_unwind_symbols_and_bad_code_fields_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.118s
+
+OK
+Comparison evidence digests
+fa0f2994b96821dc25b701b246ad2206974337f5fd386cb3c5f343de64c88ec1  extra.tsv
+1cc0fe7194ce56a6ab5a55402a42d2609e0a2b20941ead9aceef26425ce538c4  records.tsv
+95f4dd3092215d70d3f00d152e9c426cf3dc3264974897d63de7e39b168a0109  scope.tsv
+b77566585119749a759b1442d0836d2304a762422e88da347565fafe36b629ea  tables.tsv
+22ebf9fce1f9a4e6393672cd09835437b1a893affc12b10ca3eb343568697a60  results.json
+92a993208a757d43e65ac7016a3f4de353a3eec58ff37949f4ef73c6ada8ec9c  runtime.json
+beea60d18e3addb0797873b6a0371536b372fa37c5dfc2f8a7c538619b24945d  fields.bin
+6f8cad8840c5a66fc569727d9c078ed28f87a1074cd879b338fcd4099737c06a  objects.bin

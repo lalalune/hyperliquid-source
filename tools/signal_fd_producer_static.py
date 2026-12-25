@@ -202,14 +202,29 @@ def _sections(data):
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     e_shnum = struct.unpack_from('<H', data, 0x3c)[0]
     e_shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+    if e_shoff and (e_shnum == 0 or e_shstrndx == 0xffff):
+        if e_shentsize < 64 or e_shoff + e_shentsize > len(data):
+            raise ValueError('Invalid or unsupported ELF section table')
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff)
+        if e_shnum == 0:
+            e_shnum = _sh0_size
+        if e_shstrndx == 0xffff:
+            e_shstrndx = _sh0_link
     raw = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
         raw.append(struct.unpack_from('<IIQQQQIIQQ', data, off))
-    str_off = raw[e_shstrndx][4]
+    str_off, str_size = raw[e_shstrndx][4], raw[e_shstrndx][5]
+    if str_off + str_size > len(data):
+        raise ValueError('.shstrtab escapes ELF image')
+    str_end = str_off + str_size
     out = {}
     for s in raw:
-        end = data.index(b'\0', str_off + s[0])
+        if s[0] >= str_size:
+            raise ValueError(f'section name offset {s[0]} outside .shstrtab')
+        end = data.find(b'\0', str_off + s[0], str_end)
+        if end < 0:
+            raise ValueError('unterminated section name in .shstrtab')
         name = data[str_off + s[0]:end].decode()
         out[name] = s
     return out
@@ -228,11 +243,28 @@ def _rela_map(data):
 
 def _sym_name(data, secs, idx):
     dynsym = secs['.dynsym']
-    dynstr = secs['.dynstr']
-    off = dynsym[4] + idx * dynsym[9]
+    entsize = dynsym[9] or 24
+    if idx < 0 or (idx + 1) * entsize > dynsym[5]:
+        raise ValueError(f'dynsym index {idx} out of range')
+    e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
+    e_shentsize, e_shnum = struct.unpack_from('<HH', data, 0x3a)
+    if e_shoff and e_shnum == 0:
+        e_shnum = struct.unpack_from('<Q', data, e_shoff + 32)[0]
+    sh_link = dynsym[6]
+    if sh_link >= e_shnum:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    linked = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff + sh_link * e_shentsize)
+    if linked[1] != 3 or linked[4] + linked[5] > len(data):
+        raise ValueError(f'invalid .dynsym string table section {sh_link}')
+    str_off, str_size = linked[4], linked[5]
+    off = dynsym[4] + idx * entsize
     name_off = struct.unpack_from('<I', data, off)[0]
-    end = data.index(b'\0', dynstr[4] + name_off)
-    return data[dynstr[4] + name_off:end].decode()
+    if name_off >= str_size:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
+    end = data.find(b'\0', str_off + name_off, str_off + str_size)
+    if end < 0:
+        raise ValueError('unterminated dynsym name in string table')
+    return data[str_off + name_off:end].decode()
 
 
 def resolve_pointer(data, relas, va):

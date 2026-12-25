@@ -137,6 +137,22 @@ The tests show that:
   an extra positional argument exits with code 2. The `user_signed_commands`
   and `cli_and_workspace` suites still pass.
 
+## What the manifest binds
+
+[MANIFEST.sha256](MANIFEST.sha256) binds this packet's files, the handler
+`src/hl-node/src/approve_agent.rs` and `src/hl-node/tests/approve_non_expiring_agent.rs`.
+`check.py` binds the target digest and reads no source file.
+
+`src/hl-node/src/main.rs` and `src/hl-node/src/lib.rs` are not bound. Almost
+every `hl-node` change edits them, so a digest of the whole file went stale for
+reasons that have nothing to do with this command. The dispatch arm in `main.rs`
+is covered by behaviour instead: the bound test runs the `hl-node` binary and
+checks exit code 3, the stop line, the printed secret and agent address, and the
+chain that was signed for.
+Control: dropping the stop line, or printing another agent address, in the arm
+fails that test.
+A changed arm that keeps this behaviour is not reported by the manifest.
+
 ## Limitations
 
 - Nothing is sent. The HTTPS exchange request body and the reply handling of

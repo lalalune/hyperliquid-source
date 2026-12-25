@@ -145149,22 +145149,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "f77e9192cb87a9383ddcc59e6caa99847db185722d53f17223eca293696c729b",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for restore_drop_live_1",
-      "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 162,
+        "offset": 78871,
         "length": 153,
-        "body_sha256": "f6e0350529be6dfbc6c7150a6ceb87efec2200177c9a87be01325292e371185b"
+        "body_sha256": "5b6ceaa27fadab1f985d2dd37811681fc73e061eebfd4c412a0e71a1a3d81347"
       },
       "dependency": "rust-core",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          105,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-restore-drop-live-1-2aaf8d0",
+        "component": "abci",
+        "target": "node115",
+        "start": 44759248,
+        "end": 44759401,
+        "label": "Rust 1.95.0 ABCI restore drop live 1 (0x2aaf8d0)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "f77e9192cb87a9383ddcc59e6caa99847db185722d53f17223eca293696c729b",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for restore_drop_live_1",
+        "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+          "encoding": "binary",
+          "offset": 162,
+          "length": 153,
+          "body_sha256": "f6e0350529be6dfbc6c7150a6ceb87efec2200177c9a87be01325292e371185b"
+        },
+        "dependency": "rust-core",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -145177,22 +145205,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "4f7d2972398ae5ff425adaf25aeec49a186d6a4397642a17007ff0eeaff11936",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for restore_drop_live_2",
-      "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 315,
+        "offset": 80186,
         "length": 153,
-        "body_sha256": "f6e0350529be6dfbc6c7150a6ceb87efec2200177c9a87be01325292e371185b"
+        "body_sha256": "2d51c2d7c651ae3fc59f65755e4c64eb56c9b7ea48ac9f77c247287880f0c2fc"
       },
       "dependency": "rust-core",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          3,
+          110,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-restore-drop-live-2-2c95b10",
+        "component": "abci",
+        "target": "node115",
+        "start": 46750480,
+        "end": 46750633,
+        "label": "Rust 1.95.0 ABCI restore drop live 2 (0x2c95b10)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "4f7d2972398ae5ff425adaf25aeec49a186d6a4397642a17007ff0eeaff11936",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for restore_drop_live_2",
+        "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+          "encoding": "binary",
+          "offset": 315,
+          "length": 153,
+          "body_sha256": "f6e0350529be6dfbc6c7150a6ceb87efec2200177c9a87be01325292e371185b"
+        },
+        "dependency": "rust-core",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -145205,22 +145261,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "22a1440b1d466072631354afb89484dc3d590d3ae70c14132471904a11cd24b9",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for replay_root_drop",
-      "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 1048,
+        "offset": 314423,
         "length": 48,
-        "body_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb"
+        "body_sha256": "c079db063b0886dbadc0323463507d1d8056f2d09b71c2187255de4f20514edf"
       },
       "dependency": "rust-core",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          10,
+          359,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-replay-root-drop-5a4f110",
+        "component": "abci",
+        "target": "node115",
+        "start": 94695696,
+        "end": 94695744,
+        "label": "Rust 1.95.0 ABCI replay root drop (0x5a4f110)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "22a1440b1d466072631354afb89484dc3d590d3ae70c14132471904a11cd24b9",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for replay_root_drop",
+        "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+          "encoding": "binary",
+          "offset": 1048,
+          "length": 48,
+          "body_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb"
+        },
+        "dependency": "rust-core",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -145233,22 +145317,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for live_root_drop",
-      "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 1096,
+        "offset": 93304,
         "length": 59,
-        "body_sha256": "814bea9a1b682568fa225324b1239b04a6e0bfa43d8f07bd8084b218d1f1a609"
+        "body_sha256": "2d6fef098aeed336a36de8ad6f1e7f6169d8a8c0cc8347feeb54712b8de03c6a"
       },
       "dependency": "rust-core",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          11,
+          130,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-live-root-drop-2e02160",
+        "component": "abci",
+        "target": "node115",
+        "start": 48243040,
+        "end": 48243099,
+        "label": "Rust 1.95.0 ABCI live root drop (0x2e02160)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for live_root_drop",
+        "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+          "encoding": "binary",
+          "offset": 1096,
+          "length": 59,
+          "body_sha256": "814bea9a1b682568fa225324b1239b04a6e0bfa43d8f07bd8084b218d1f1a609"
+        },
+        "dependency": "rust-core",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -260915,22 +261027,50 @@
       "end": 31086295,
       "target_body_sha256": "4bb3952cd1b8e58faddaae334cd664df5a3ec4d3c962e08f12ba55fc003c8c55",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 50175,
         "length": 247,
-        "body_sha256": "c12f5550df45bacaf2a8af347e047a5c2cbbdc94bc1d6897a0170088dd980b5a"
+        "body_sha256": "7360eadd18c13772159220c4d53cf0496ef2cc43d69f321c630c2f13f3b6946d"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          0,
+          "records",
+          14,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-1da55e0",
+        "label": "core::ptr::drop_in_place::<core::result::Result<p05_json::EpochValues<alloc::collections::btree::set::BTreeSet<p05_json::User>>, serde_json::error::Error>> (0x1da55e0)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 31086048,
+        "end": 31086295,
+        "target_body_sha256": "4bb3952cd1b8e58faddaae334cd664df5a3ec4d3c962e08f12ba55fc003c8c55",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 247,
+          "body_sha256": "c12f5550df45bacaf2a8af347e047a5c2cbbdc94bc1d6897a0170088dd980b5a"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -260943,22 +261083,50 @@
       "end": 50511134,
       "target_body_sha256": "c422e19772eec47fe58c70fd29225ca336ed10359478e1ebc9162f077b521b40",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 247,
+        "offset": 157094,
         "length": 446,
-        "body_sha256": "7f08c0dc3f28e252db638fb89b66d1eaf55ab49b511495e91129f089056fda2e"
+        "body_sha256": "cc0f0f8cab1e60c6865876dd79d6d497d0dd49112357148e0b2794debdcfa35f"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          1,
+          "records",
+          58,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-302bb60",
+        "label": "core::ptr::drop_in_place::<p05_json::Delegations> (0x302bb60)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50510688,
+        "end": 50511134,
+        "target_body_sha256": "c422e19772eec47fe58c70fd29225ca336ed10359478e1ebc9162f077b521b40",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 247,
+          "length": 446,
+          "body_sha256": "7f08c0dc3f28e252db638fb89b66d1eaf55ab49b511495e91129f089056fda2e"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -260971,22 +261139,50 @@
       "end": 50517816,
       "target_body_sha256": "ab9587794f5bcaeb477d7c99136387a4afabf439e7b38ae63bf97cb1af09c047",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 693,
+        "offset": 157540,
         "length": 200,
-        "body_sha256": "00a7a3636ac1b09568dbbf879e843936d5fda01862cd59d5ee25c75586ecc3c8"
+        "body_sha256": "02d812e71f49d936fa5946fd2ae192617ee1425573b938f6866442d6ed9f7698"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          2,
+          "records",
+          59,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-302d670",
+        "label": "core::ptr::drop_in_place::<p05_json::EpochVote> (0x302d670)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50517616,
+        "end": 50517816,
+        "target_body_sha256": "ab9587794f5bcaeb477d7c99136387a4afabf439e7b38ae63bf97cb1af09c047",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 693,
+          "length": 200,
+          "body_sha256": "00a7a3636ac1b09568dbbf879e843936d5fda01862cd59d5ee25c75586ecc3c8"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -260999,22 +261195,50 @@
       "end": 50525123,
       "target_body_sha256": "4dab6d315b918086ef939f7cc560bb01730dc97b3cf5c56bddd7c302177fc35b",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 893,
+        "offset": 157740,
         "length": 707,
-        "body_sha256": "8619c59ad0a160d938734f1e6207b866323f751a3234ffc2aee7db483983a66c"
+        "body_sha256": "3e9c20c6803ba9966b76b57cf4156d6bfaf32941fd449ed256ed9f23d6420604"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          3,
+          "records",
+          60,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-302f100",
+        "label": "core::ptr::drop_in_place::<p05_json::PendingWithdrawals> (0x302f100)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50524416,
+        "end": 50525123,
+        "target_body_sha256": "4dab6d315b918086ef939f7cc560bb01730dc97b3cf5c56bddd7c302177fc35b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 893,
+          "length": 707,
+          "body_sha256": "8619c59ad0a160d938734f1e6207b866323f751a3234ffc2aee7db483983a66c"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -261195,22 +261419,50 @@
       "end": 66316750,
       "target_body_sha256": "3b1fc2c9b3d7ad52cd7034323bb5c88395e68d063f4187598de56f68107b77e6",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 247,
+        "offset": 209192,
         "length": 446,
-        "body_sha256": "7f08c0dc3f28e252db638fb89b66d1eaf55ab49b511495e91129f089056fda2e"
+        "body_sha256": "6b518238a8f9c765a55e8b710af92b95d16b8b598334dee6d0a46e22f38212b1"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          12,
+          "records",
+          87,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-3f3e810",
+        "label": "core::ptr::drop_in_place::<p05_json::Delegations> (0x3f3e810)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 66316304,
+        "end": 66316750,
+        "target_body_sha256": "3b1fc2c9b3d7ad52cd7034323bb5c88395e68d063f4187598de56f68107b77e6",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 247,
+          "length": 446,
+          "body_sha256": "7f08c0dc3f28e252db638fb89b66d1eaf55ab49b511495e91129f089056fda2e"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            12,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -261223,22 +261475,50 @@
       "end": 66330323,
       "target_body_sha256": "4494646e319c6c0241665d019640b22994f08e28e5905563bc20e64d55f99563",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 893,
+        "offset": 209638,
         "length": 707,
-        "body_sha256": "8619c59ad0a160d938734f1e6207b866323f751a3234ffc2aee7db483983a66c"
+        "body_sha256": "9992baf32df954378c71e93a5940b064fa5111e5dd4c4477492210e703273f5e"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          13,
+          "records",
+          88,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-3f41c10",
+        "label": "core::ptr::drop_in_place::<p05_json::PendingWithdrawals> (0x3f41c10)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 66329616,
+        "end": 66330323,
+        "target_body_sha256": "4494646e319c6c0241665d019640b22994f08e28e5905563bc20e64d55f99563",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 893,
+          "length": 707,
+          "body_sha256": "8619c59ad0a160d938734f1e6207b866323f751a3234ffc2aee7db483983a66c"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            13,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -261391,22 +261671,50 @@
       "end": 95495025,
       "target_body_sha256": "8fe1c7d0a479d7ece0229291753e3f98562bba4184a963a917dc1b9008e8a56b",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 4893,
+        "offset": 152102,
         "length": 417,
-        "body_sha256": "e06b3c0113d529bc8e559b3ece9103a5fc8379ad6d5a43e1ba32f100a579e0ed"
+        "body_sha256": "8552f1d7201c0960a1f9e8d94cf6b6448e180f99238f7f102567babdf68a2bb6"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          17,
+          "records",
+          123,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-5b121d0",
+        "label": "core::ptr::drop_in_place::<[p05_json::book::Half<p05_json::book::PerpMarket>; 2: usize]> (0x5b121d0)",
+        "component": "info-api",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95494608,
+        "end": 95495025,
+        "target_body_sha256": "8fe1c7d0a479d7ece0229291753e3f98562bba4184a963a917dc1b9008e8a56b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 4893,
+          "length": 417,
+          "body_sha256": "e06b3c0113d529bc8e559b3ece9103a5fc8379ad6d5a43e1ba32f100a579e0ed"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            17,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -262284,23 +262592,51 @@
       "target_body_sha256": "49e07222ae928737b293a140c803c8f3c41bcdb15c98035de6949d6f5a2a4afa",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-filters/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 99074,
         "length": 780,
-        "body_sha256": "e46acaebdf7d50d4ff895027e4b63e7d5772ba09c10735234a50b6d128dacbd9"
+        "body_sha256": "aa45e8bdf2caa6193b0fa596519830e84d2cb359c6f87b9864926f4bf5d8e90a"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
+          107,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-filter-436c390",
+        "label": "core insertion_sort_shift_left for EVM pool u64 ascending and u128 descending",
+        "target": "node115",
+        "component": "evm",
+        "start": 70697872,
+        "end": 70698652,
+        "target_body_sha256": "49e07222ae928737b293a140c803c8f3c41bcdb15c98035de6949d6f5a2a4afa",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-filters/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 780,
+          "body_sha256": "e46acaebdf7d50d4ff895027e4b63e7d5772ba09c10735234a50b6d128dacbd9"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-json-map-result-drop-1d93090",
@@ -262452,23 +262788,51 @@
       "target_body_sha256": "5875b86afa10e2ce605097bc33ec02ae1ca860de5bfac288b970a4523ab11949",
       "source_kind": "Rust 1.95.0 rlib, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 589,
+        "offset": 60506,
         "length": 2136,
-        "body_sha256": "6d234c021363d42a3c8ec9c79f285d6e52bd2b3e7f323f405d658a9d75a8e332"
+        "body_sha256": "621853dc0eea98ae78c405a2b22333e059d40c5cd0f78fc7ab67cef27123e451"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          68,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-insert-424eb60",
+        "label": "core stable quicksort for EVM pool items",
+        "target": "node115",
+        "component": "evm",
+        "start": 69528416,
+        "end": 69530552,
+        "target_body_sha256": "5875b86afa10e2ce605097bc33ec02ae1ca860de5bfac288b970a4523ab11949",
+        "source_kind": "Rust 1.95.0 rlib, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+          "encoding": "binary",
+          "offset": 589,
+          "length": 2136,
+          "body_sha256": "6d234c021363d42a3c8ec9c79f285d6e52bd2b3e7f323f405d658a9d75a8e332"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-pool-insert-435ee10",
@@ -262508,23 +262872,51 @@
       "target_body_sha256": "2e2756fdfdc850a97b98c7fa24bb52cdbda284b036df04f1d60dfbe113f31882",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 3088,
+        "offset": 59754,
         "length": 752,
-        "body_sha256": "728376aaf15da8130c641a750d52ec20b7ccd75054258c4c1a0861aa89458a78"
+        "body_sha256": "1f9414cd12adcbcd8ba3fa2f4717e4fa1994b9912a1dde89bbe2c9336cec4f49"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          3,
+          67,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-insert-4233530",
+        "label": "core drop_in_place for the signed transaction in EVM pool insertion",
+        "target": "node115",
+        "component": "evm",
+        "start": 69416240,
+        "end": 69416992,
+        "target_body_sha256": "2e2756fdfdc850a97b98c7fa24bb52cdbda284b036df04f1d60dfbe113f31882",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+          "encoding": "binary",
+          "offset": 3088,
+          "length": 752,
+          "body_sha256": "728376aaf15da8130c641a750d52ec20b7ccd75054258c4c1a0861aa89458a78"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-hyper-drop-3030f20",
@@ -262704,23 +263096,51 @@
       "target_body_sha256": "9a40b716a3b5e6ba34e88f5cb661580ba8313aa231f0c26d2e4e5c4f9c1a1e78",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 692,
+        "offset": 101704,
         "length": 655,
-        "body_sha256": "3471ed234347291e0c79f7dbb8a06be0a70ca8e9663da8acfb63582393e88277"
+        "body_sha256": "9828c2a0e2b06de3c24efb929c2ad147b43cebf09a1eadb6b6ea38e7667b01ae"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          109,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-queue-4376280",
+        "label": "core insertion_sort_shift_left for descending EVM pool nonces",
+        "target": "node115",
+        "component": "evm",
+        "start": 70738560,
+        "end": 70739215,
+        "target_body_sha256": "9a40b716a3b5e6ba34e88f5cb661580ba8313aa231f0c26d2e4e5c4f9c1a1e78",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+          "encoding": "binary",
+          "offset": 692,
+          "length": 655,
+          "body_sha256": "3471ed234347291e0c79f7dbb8a06be0a70ca8e9663da8acfb63582393e88277"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-pool-queue-42ee730",
@@ -262732,23 +263152,51 @@
       "target_body_sha256": "55d1df87dd1b2ba5965a43adc61d40dc68182b82cf4516e387a44894f9c44ac7",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1347,
+        "offset": 66469,
         "length": 1794,
-        "body_sha256": "78dd059c2b91e14f71e8ae6730d96c34538632383eaa83152f5f2b1ca7e8e950"
+        "body_sha256": "2797d3b2e2a68118b4e6813971f4a040d2c9ed785e0dd14cf08850add2cb8415"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
+          70,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-queue-42ee730",
+        "label": "core stable quicksort for descending EVM pool nonces",
+        "target": "node115",
+        "component": "evm",
+        "start": 70182704,
+        "end": 70184498,
+        "target_body_sha256": "55d1df87dd1b2ba5965a43adc61d40dc68182b82cf4516e387a44894f9c44ac7",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+          "encoding": "binary",
+          "offset": 1347,
+          "length": 1794,
+          "body_sha256": "78dd059c2b91e14f71e8ae6730d96c34538632383eaa83152f5f2b1ca7e8e950"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-evm-pool-drift-3de7110",
@@ -262761,20 +263209,48 @@
       "target_body_sha256": "bf5af0facc912bfd5fc50226992fdad4d31cb3e9e4702be2ac0480a48c1c80e0",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, both incoming transfers, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-drift/body.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 53602,
         "length": 2259,
-        "body_sha256": "8f45b22a37f1b321352c4455a8b117ddc108ae4f911d3136eb3c70ebc1975a3f"
+        "body_sha256": "e3d879404ca98b006710fb442b255a041d7338d9e98f491f887f40958bc3f4bc"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
-          "record",
+          "records",
+          59,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-pool-drift-3de7110",
+        "label": "core stable drift sort for EVM nonce ascending and fee descending",
+        "component": "evm",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 64909584,
+        "end": 64911843,
+        "target_body_sha256": "bf5af0facc912bfd5fc50226992fdad4d31cb3e9e4702be2ac0480a48c1c80e0",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, both incoming transfers, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-drift/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2259,
+          "body_sha256": "8f45b22a37f1b321352c4455a8b117ddc108ae4f911d3136eb3c70ebc1975a3f"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-drift/records.json",
+          "pointer": [
+            "record",
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -262981,24 +263457,52 @@
       "end": 58458460,
       "dependency": "rust-core",
       "label": "Map::fold counting open proposals for one address (0x37bfea0)",
-      "evidence": "research/work-items/RE-008-staking-proposal-count-37bfea0/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "target_body_sha256": "9efff0d56f7aa19956f0657871c943c99e2cf9582bda96455cca089b53a99ff9",
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 FDE, rlib STT_FUNC, proposal call, CFI and three Locations",
       "source": {
-        "path": "research/work-items/RE-008-staking-proposal-count-37bfea0/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 193211,
         "length": 700,
-        "body_sha256": "d4daae9bf3f838090118fbee76106b3baf1cfbf86a1986cc2fa86e7ad536f4d1"
+        "body_sha256": "e8a211e8f9e950407c54931e9958bca5d7f1a9c8afa41ea93d7b470effa452e8"
       },
       "relocations": {
-        "path": "research/work-items/RE-008-staking-proposal-count-37bfea0/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          72,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-staking-proposal-count-37bfea0",
+        "component": "staking",
+        "target": "node115",
+        "start": 58457760,
+        "end": 58458460,
+        "dependency": "rust-core",
+        "label": "Map::fold counting open proposals for one address (0x37bfea0)",
+        "evidence": "research/work-items/RE-008-staking-proposal-count-37bfea0/census.json",
+        "target_body_sha256": "9efff0d56f7aa19956f0657871c943c99e2cf9582bda96455cca089b53a99ff9",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 FDE, rlib STT_FUNC, proposal call, CFI and three Locations",
+        "source": {
+          "path": "research/work-items/RE-008-staking-proposal-count-37bfea0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 700,
+          "body_sha256": "d4daae9bf3f838090118fbee76106b3baf1cfbf86a1986cc2fa86e7ad536f4d1"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-staking-proposal-count-37bfea0/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -263009,24 +263513,52 @@
       "end": 64404518,
       "dependency": "rust-core",
       "label": "Inspect::next updating pending withdrawals (0x3d6b810)",
-      "evidence": "research/work-items/RE-008-staking-pending-step-3d6b810/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "target_body_sha256": "855eb3dce4aedd00598bb7410c6d4f0af03c980df284c379d7feab085006b5f0",
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 FDE, ThinLTO STT_FUNC, two collector edges, CFI and report data",
       "source": {
-        "path": "research/work-items/RE-008-staking-pending-step-3d6b810/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 201397,
         "length": 1046,
-        "body_sha256": "373285894c150432e87d888752830ef032e36ec0b69a9a68e3c88e59f916e478"
+        "body_sha256": "7c80e4c1a0b93dd050461b28e33f9a87719d6c635f45737e8e85f733d4d447e3"
       },
       "relocations": {
-        "path": "research/work-items/RE-008-staking-pending-step-3d6b810/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          79,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-staking-pending-step-3d6b810",
+        "component": "staking",
+        "target": "node115",
+        "start": 64403472,
+        "end": 64404518,
+        "dependency": "rust-core",
+        "label": "Inspect::next updating pending withdrawals (0x3d6b810)",
+        "evidence": "research/work-items/RE-008-staking-pending-step-3d6b810/census.json",
+        "target_body_sha256": "855eb3dce4aedd00598bb7410c6d4f0af03c980df284c379d7feab085006b5f0",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 FDE, ThinLTO STT_FUNC, two collector edges, CFI and report data",
+        "source": {
+          "path": "research/work-items/RE-008-staking-pending-step-3d6b810/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1046,
+          "body_sha256": "373285894c150432e87d888752830ef032e36ec0b69a9a68e3c88e59f916e478"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-staking-pending-step-3d6b810/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -263039,23 +263571,51 @@
       "target_body_sha256": "720cac0553e399b630e87481f504b678c0d4e9b6e60e77c68632ed08fd832713",
       "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
       "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-prune/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1984,
+        "offset": 48569,
         "length": 190,
-        "body_sha256": "04bf0e5caa2468358e182df0b977abdc3ab3df157e18ab1cab6eb64d5981cd9c"
+        "body_sha256": "81235ab0b85fffcfa9ccb09993ad7fcf3b6d3da4e8650de275c78a4d3e9d9e32"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          3,
+          50,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-pool-prune-3d56b90",
+        "label": "core drop_in_place for EVM pool in-place collection guard",
+        "target": "node115",
+        "component": "evm",
+        "start": 64318352,
+        "end": 64318542,
+        "target_body_sha256": "720cac0553e399b630e87481f504b678c0d4e9b6e60e77c68632ed08fd832713",
+        "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+        "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-prune/bodies.bin",
+          "encoding": "binary",
+          "offset": 1984,
+          "length": 190,
+          "body_sha256": "04bf0e5caa2468358e182df0b977abdc3ab3df157e18ab1cab6eb64d5981cd9c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-residual-spot-cleanup-2c89630",
@@ -267491,22 +268051,50 @@
       "end": 64554734,
       "target_body_sha256": "b9f2784274c6723f9bbd867e258f0ee2e590a3d4a01609381244e7923f16a836",
       "source": {
-        "path": "research/work-items/RE-008-staking-withdrawal-drop-3d904b0/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 203336,
         "length": 574,
-        "body_sha256": "5bb309e59d7ab8c0e18d17f89d6d031fb8542d85f12d1fa0258f7e3a3fe60f5b"
+        "body_sha256": "4fad1bf37d1086fd45a5dbab047c7e4a4de07ed03f2fbc2d0eaebbf4fb353ef9"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-008-staking-withdrawal-drop-3d904b0/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-008-staking-withdrawal-drop-3d904b0/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          0,
+          "records",
+          81,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-staking-withdrawal-drop-3d904b0",
+        "label": "Withdrawal Inspect<FlatMap> drop glue (0x3d904b0)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 64554160,
+        "end": 64554734,
+        "target_body_sha256": "b9f2784274c6723f9bbd867e258f0ee2e590a3d4a01609381244e7923f16a836",
+        "source": {
+          "path": "research/work-items/RE-008-staking-withdrawal-drop-3d904b0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 574,
+          "body_sha256": "5bb309e59d7ab8c0e18d17f89d6d031fb8542d85f12d1fa0258f7e3a3fe60f5b"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-staking-withdrawal-drop-3d904b0/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-staking-withdrawal-drop-3d904b0/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267631,22 +268219,50 @@
       "end": 50372179,
       "target_body_sha256": "6d313f5a2d7a5dc61771f68573c61d376e872d796bb96f5f087502f2e2b52208",
       "source": {
-        "path": "research/work-items/RE-008-staking-tracker-result-drop-3009d40/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 154917,
         "length": 275,
-        "body_sha256": "2da5bbefaaaeffd81b3a0b39bc64589d25834e56cced8986b75789df69768f4d"
+        "body_sha256": "5665b04d0a6d44887a561efde8200eda9ece502cce24bf297bdd093d0a27f7b7"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-008-staking-tracker-result-drop-3009d40/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-008-staking-tracker-result-drop-3009d40/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          0,
+          "records",
+          56,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-staking-tracker-result-drop-3009d40",
+        "label": "Result<ValidatorL1VoteTracker, rmp_serde::decode::Error> drop glue (0x3009d40)",
+        "component": "staking",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50371904,
+        "end": 50372179,
+        "target_body_sha256": "6d313f5a2d7a5dc61771f68573c61d376e872d796bb96f5f087502f2e2b52208",
+        "source": {
+          "path": "research/work-items/RE-008-staking-tracker-result-drop-3009d40/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 275,
+          "body_sha256": "2da5bbefaaaeffd81b3a0b39bc64589d25834e56cced8986b75789df69768f4d"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-staking-tracker-result-drop-3009d40/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-staking-tracker-result-drop-3009d40/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267743,22 +268359,50 @@
       "end": 41421056,
       "target_body_sha256": "71e79f406f21497456cf5cffc179c8363e83c776cb4abef50a2308a8d2eec611",
       "source": {
-        "path": "research/work-items/RE-001-node115-consensus-row-guard/bodies.bin",
-        "offset": 119,
-        "length": 288,
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
         "encoding": "binary",
-        "body_sha256": "520abe37199fbac4e8493bfa558a0d6155dd19d0163057a084bf8639aceef0ad"
+        "offset": 43825,
+        "length": 288,
+        "body_sha256": "72badb1e02d0cd2815b9379dbab9cc5a7461c870a15bc1b55f4ca1c9456168dd"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
-      "evidence": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "pointer": [
           "records",
-          1,
+          43,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-consensus-row-guard-27807e0",
+        "label": "core::ptr::drop_in_place for consensus row with optional block and shared byte entries (layout stand-in)",
+        "component": "consensus",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41420768,
+        "end": 41421056,
+        "target_body_sha256": "71e79f406f21497456cf5cffc179c8363e83c776cb4abef50a2308a8d2eec611",
+        "source": {
+          "path": "research/work-items/RE-001-node115-consensus-row-guard/bodies.bin",
+          "offset": 119,
+          "length": 288,
+          "encoding": "binary",
+          "body_sha256": "520abe37199fbac4e8493bfa558a0d6155dd19d0163057a084bf8639aceef0ad"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
+        "evidence": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267772,21 +268416,41 @@
       "target_body_sha256": "b1e85aa11ab7c07ae37a44e8b3f41fe1e693e64e77626442a4bef2eabf5047b1",
       "source_kind": "Rust 1.95.0 ThinLTO layout probe",
       "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 99854,
         "length": 1850,
-        "body_sha256": "b79788bb4c1a571ba5964abae1aca54d770728bf6d0e1aba54b2b79ed9cd3ed9"
+        "body_sha256": "b1e85aa11ab7c07ae37a44e8b3f41fe1e693e64e77626442a4bef2eabf5047b1"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-evm-pool-trim-4374920",
+        "label": "core insertion_sort_shift_left for EVM trim by descending gap and optional tip",
+        "target": "node115",
+        "component": "evm",
+        "dependency": "rust-core",
+        "start": 70732064,
+        "end": 70733914,
+        "target_body_sha256": "b1e85aa11ab7c07ae37a44e8b3f41fe1e693e64e77626442a4bef2eabf5047b1",
+        "source_kind": "Rust 1.95.0 ThinLTO layout probe",
+        "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1850,
+          "body_sha256": "b79788bb4c1a571ba5964abae1aca54d770728bf6d0e1aba54b2b79ed9cd3ed9"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267828,21 +268492,49 @@
       "target_body_sha256": "8ff395b835f08c56532d85bb2963197e35d89086cd651b66ecb019a0dd3f2286",
       "source_kind": "Rust 1.95.0 ThinLTO layout probe",
       "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 2818,
+        "offset": 62642,
         "length": 3827,
-        "body_sha256": "38165294275687d32bc7e17b7de315f69ea9f05cabb00bdc3ea6fb2ca04c35ad"
+        "body_sha256": "ae3e2b1d7007c40a02bd4ce6221ac4312b9cc0537e29f32e7458634e1156a7df"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
+          69,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-pool-trim-42db960",
+        "label": "core quicksort9quicksort for EVM trim by descending gap and optional tip",
+        "target": "node115",
+        "component": "evm",
+        "dependency": "rust-core",
+        "start": 70105440,
+        "end": 70109267,
+        "target_body_sha256": "8ff395b835f08c56532d85bb2963197e35d89086cd651b66ecb019a0dd3f2286",
+        "source_kind": "Rust 1.95.0 ThinLTO layout probe",
+        "boundary_basis": "Complete FDE and STT_FUNC, trim paths, CFI and operand checks",
+        "evidence": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/bodies.bin",
+          "encoding": "binary",
+          "offset": 2818,
+          "length": 3827,
+          "body_sha256": "38165294275687d32bc7e17b7de315f69ea9f05cabb00bdc3ea6fb2ca04c35ad"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-evm-pool-trim-order/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267936,25 +268628,53 @@
       "target": "node115",
       "start": 48174688,
       "end": 48174881,
-      "evidence": "research/work-items/RE-001-node115-list-guard/comparison.json",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
       "label": "core::ptr::drop_in_place of LinkedList<Vec<Entry>> DropGuard, 80-byte entries (layout representatives)",
       "boundary_basis": "Complete FDE, Rayon and list calls, STT_FUNC and unwind comparison",
       "source_kind": "Rust 1.95.0 fat LTO guard drop",
       "source": {
-        "path": "research/work-items/RE-001-node115-list-guard/bodies.bin",
-        "offset": 0,
-        "length": 193,
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "body_sha256": "15e974b2ecb6c7e25556c17644fdab3d8ed4ef653094d7b537287910cdc117fd"
+        "offset": 105000,
+        "length": 193,
+        "body_sha256": "5d967ab5d5f95a17eb82585c088e53a2cb31a4b1b62b40eb7d84bd779840379f"
       },
       "target_body_sha256": "9b6d9f67063c27fcf8e112bfe70137e9bbe19367d094c19c28fb7a4f1c532a06",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-list-guard/comparison.json",
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          77,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-list-guard-2df1660",
+        "component": "info-api",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 48174688,
+        "end": 48174881,
+        "evidence": "research/work-items/RE-001-node115-list-guard/comparison.json",
+        "label": "core::ptr::drop_in_place of LinkedList<Vec<Entry>> DropGuard, 80-byte entries (layout representatives)",
+        "boundary_basis": "Complete FDE, Rayon and list calls, STT_FUNC and unwind comparison",
+        "source_kind": "Rust 1.95.0 fat LTO guard drop",
+        "source": {
+          "path": "research/work-items/RE-001-node115-list-guard/bodies.bin",
+          "offset": 0,
+          "length": 193,
+          "encoding": "binary",
+          "body_sha256": "15e974b2ecb6c7e25556c17644fdab3d8ed4ef653094d7b537287910cdc117fd"
+        },
+        "target_body_sha256": "9b6d9f67063c27fcf8e112bfe70137e9bbe19367d094c19c28fb7a4f1c532a06",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-list-guard/comparison.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271215,20 +271935,48 @@
       "boundary_basis": "Complete #115 FDE and STT_FUNC with corresponding CFI and LSDA",
       "source_kind": "Rust 1.95.0 sysroot monomorphization, ThinLTO, 16 CGUs",
       "source": {
-        "path": "research/work-items/RE-001-node115-record-drops/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 77050,
         "length": 465,
-        "body_sha256": "81ab86c597bcb22f92db79f0e0fe39a2912e026a5a90737e07154b16e015c1d2"
+        "body_sha256": "50dadfbe3d5edd3127a66342fd3e4f4e1b216da444ad8b47b455b027cedb577f"
       },
-      "evidence": "research/work-items/RE-001-node115-record-drops/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-record-drops/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          100,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-record-drops-29ed6a0",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 43964064,
+        "end": 43964529,
+        "target_body_sha256": "8dfe5c2c6df98986ff4900f09d8fa248773abbabbe4a1244d9ba0b23c76cf040",
+        "label": "drop_in_place of ABCI three-table record (0x29ed6a0, layout stand-ins, external writer and database releases)",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC with corresponding CFI and LSDA",
+        "source_kind": "Rust 1.95.0 sysroot monomorphization, ThinLTO, 16 CGUs",
+        "source": {
+          "path": "research/work-items/RE-001-node115-record-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 465,
+          "body_sha256": "81ab86c597bcb22f92db79f0e0fe39a2912e026a5a90737e07154b16e015c1d2"
+        },
+        "evidence": "research/work-items/RE-001-node115-record-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-record-drops/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271243,20 +271991,48 @@
       "boundary_basis": "Complete #115 FDE and STT_FUNC with corresponding CFI and LSDA",
       "source_kind": "Rust 1.95.0 sysroot monomorphization, ThinLTO, 16 CGUs",
       "source": {
-        "path": "research/work-items/RE-001-node115-record-drops/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 586,
+        "offset": 291127,
         "length": 465,
-        "body_sha256": "81ab86c597bcb22f92db79f0e0fe39a2912e026a5a90737e07154b16e015c1d2"
+        "body_sha256": "ca67ef5c7033861b7620dc3eca4729816d57ad0d5c4ec227acd8bf6226ef9d1f"
       },
-      "evidence": "research/work-items/RE-001-node115-record-drops/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-record-drops/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          322,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-record-drops-56359d0",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 90397136,
+        "end": 90397601,
+        "target_body_sha256": "37feba13109f0ecef776dbdd244aa7de3f1e6eb6733c588c3569168a2a675c73",
+        "label": "drop_in_place of ABCI three-table record (0x56359d0, layout stand-ins, external writer and database releases)",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC with corresponding CFI and LSDA",
+        "source_kind": "Rust 1.95.0 sysroot monomorphization, ThinLTO, 16 CGUs",
+        "source": {
+          "path": "research/work-items/RE-001-node115-record-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 586,
+          "length": 465,
+          "body_sha256": "81ab86c597bcb22f92db79f0e0fe39a2912e026a5a90737e07154b16e015c1d2"
+        },
+        "evidence": "research/work-items/RE-001-node115-record-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-record-drops/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271271,20 +272047,48 @@
       "boundary_basis": "Complete #115 FDE and STT_FUNC with corresponding CFI and LSDA",
       "source_kind": "Rust 1.95.0 sysroot monomorphization, ThinLTO, 16 CGUs",
       "source": {
-        "path": "research/work-items/RE-001-node115-record-drops/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 1051,
+        "offset": 291592,
         "length": 827,
-        "body_sha256": "2735e5dd669fee4c01552bd53a2221ab39f2519629a0f327398dcc73926ca2af"
+        "body_sha256": "763c5d536d3ec09bae884869a80e5f854e4b6d289b712bbec5902ff2713c8ffa"
       },
-      "evidence": "research/work-items/RE-001-node115-record-drops/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-record-drops/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          3,
+          323,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-record-drops-5635bb0",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 90397616,
+        "end": 90398443,
+        "target_body_sha256": "32a51bbb6cfedaeb0ede83e7375b1e81f28e150d4109dffecfc35e338ce1b969",
+        "label": "drop_in_place of fifteen-field ABCI EVM root (0x5635bb0, layout stand-ins, external writer and database releases)",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC with corresponding CFI and LSDA",
+        "source_kind": "Rust 1.95.0 sysroot monomorphization, ThinLTO, 16 CGUs",
+        "source": {
+          "path": "research/work-items/RE-001-node115-record-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 1051,
+          "length": 827,
+          "body_sha256": "2735e5dd669fee4c01552bd53a2221ab39f2519629a0f327398dcc73926ca2af"
+        },
+        "evidence": "research/work-items/RE-001-node115-record-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-record-drops/census.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271383,20 +272187,48 @@
       "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
       "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45",
       "source": {
-        "path": "research/work-items/RE-001-node115-oracle-receiver/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 193017,
         "length": 1859,
-        "body_sha256": "9334de2529ce9c4df3157935dd990a75633b33b08e94b68e63bd66de98198dd5"
+        "body_sha256": "e4effaf1807c04c11aa772b8369d05fe22b737396e0a3dd272e74b218532e4f8"
       },
-      "evidence": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          237,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-oracle-receiver-44e2170",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 72229232,
+        "end": 72231091,
+        "target_body_sha256": "847c110192efdaff07a12eef6bb4ced6880b73f320532a3b321168134a14eed4",
+        "label": "core drop_in_place of 432-byte Oracle layout with outlined tree destructor (0x44e2170)",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
+        "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45",
+        "source": {
+          "path": "research/work-items/RE-001-node115-oracle-receiver/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1859,
+          "body_sha256": "9334de2529ce9c4df3157935dd990a75633b33b08e94b68e63bd66de98198dd5"
+        },
+        "evidence": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271411,20 +272243,48 @@
       "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
       "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45",
       "source": {
-        "path": "research/work-items/RE-001-node115-oracle-receiver/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 149109,
         "length": 1859,
-        "body_sha256": "9334de2529ce9c4df3157935dd990a75633b33b08e94b68e63bd66de98198dd5"
+        "body_sha256": "a40a65b70c2ebbfc600f7459c04c1b175b48763c47e1125dc1ae7883970df714"
       },
-      "evidence": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          204,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-oracle-receiver-3d91d30",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 64560432,
+        "end": 64562291,
+        "target_body_sha256": "ebef64ecfc40b169e06518124f6c919e73666db29abc414487b98675b41d551f",
+        "label": "core drop_in_place of 432-byte Oracle layout with outlined tree destructor (0x3d91d30)",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
+        "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45",
+        "source": {
+          "path": "research/work-items/RE-001-node115-oracle-receiver/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1859,
+          "body_sha256": "9334de2529ce9c4df3157935dd990a75633b33b08e94b68e63bd66de98198dd5"
+        },
+        "evidence": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-oracle-receiver/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271467,20 +272327,48 @@
       "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
       "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45, indexmap 2.7.1",
       "source": {
-        "path": "research/work-items/RE-001-node115-locus-drops/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 97940,
         "length": 1299,
-        "body_sha256": "e250bfe9a25b736132b5fe2929e8e0e775e4d189027a9d61665ab343b8a7a51b"
+        "body_sha256": "74f64ca1336e22077a7c814ac9cf08dc515f81511fc5820ccaa771321b9b86ef"
       },
-      "evidence": "research/work-items/RE-001-node115-locus-drops/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-locus-drops/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          134,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-locus-drops-3031ba0",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 50535328,
+        "end": 50536627,
+        "target_body_sha256": "13e8445594c7cefd84ae5f969933f1a1ff1c2496da3d3b01a8e75a65436fbfbb",
+        "label": "core drop_in_place of 2976-byte Locus layout (0x3031ba0)",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
+        "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45, indexmap 2.7.1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-locus-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1299,
+          "body_sha256": "e250bfe9a25b736132b5fe2929e8e0e775e4d189027a9d61665ab343b8a7a51b"
+        },
+        "evidence": "research/work-items/RE-001-node115-locus-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-locus-drops/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271495,20 +272383,48 @@
       "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
       "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45, indexmap 2.7.1",
       "source": {
-        "path": "research/work-items/RE-001-node115-locus-drops/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 132868,
         "length": 1299,
-        "body_sha256": "e250bfe9a25b736132b5fe2929e8e0e775e4d189027a9d61665ab343b8a7a51b"
+        "body_sha256": "fa2f735480d7d7e22b733cad7fbebb2ec87ff430353e953c1edea60eca0f8126"
       },
-      "evidence": "research/work-items/RE-001-node115-locus-drops/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-locus-drops/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          175,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-locus-drops-3d13b50",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 64043856,
+        "end": 64045155,
+        "target_body_sha256": "b755bd9dbd427871116cdae61772a5cf7e5c948f1c5645dc93c9427c1f6680d4",
+        "label": "core drop_in_place of 2976-byte Locus layout (0x3d13b50)",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
+        "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45, indexmap 2.7.1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-locus-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1299,
+          "body_sha256": "e250bfe9a25b736132b5fe2929e8e0e775e4d189027a9d61665ab343b8a7a51b"
+        },
+        "evidence": "research/work-items/RE-001-node115-locus-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-locus-drops/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271523,20 +272439,48 @@
       "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
       "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45, indexmap 2.7.1",
       "source": {
-        "path": "research/work-items/RE-001-node115-locus-drops/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 151474,
         "length": 1299,
-        "body_sha256": "e250bfe9a25b736132b5fe2929e8e0e775e4d189027a9d61665ab343b8a7a51b"
+        "body_sha256": "3c97cb07c85e6cc5ddcbdaac28b7e82338e0aa8b794293489c281c9a1affbc58"
       },
-      "evidence": "research/work-items/RE-001-node115-locus-drops/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-locus-drops/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          207,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-locus-drops-3f44450",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 66339920,
+        "end": 66341219,
+        "target_body_sha256": "b9efb544a7db5010125f2bf27895e4a0c0f298156212501c0841f9effbf409b9",
+        "label": "core drop_in_place of 2976-byte Locus layout (0x3f44450)",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
+        "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, import limit 45, indexmap 2.7.1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-locus-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1299,
+          "body_sha256": "e250bfe9a25b736132b5fe2929e8e0e775e4d189027a9d61665ab343b8a7a51b"
+        },
+        "evidence": "research/work-items/RE-001-node115-locus-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-locus-drops/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -271551,20 +272495,48 @@
       "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
       "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, v0 symbols",
       "source": {
-        "path": "research/work-items/RE-001-node115-large-state-owner/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 134167,
         "length": 3627,
-        "body_sha256": "550c493bb66d06f3a36da90ff9d7981b48a3fc9e49aef989450e91ce99323a40"
+        "body_sha256": "0e9f7102485c5a24e670f67ac289caf7f20b0268e6fd5cf98cb6891366e71a6a"
       },
-      "evidence": "research/work-items/RE-001-node115-large-state-owner/census.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-large-state-owner/census.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          176,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-large-state-owner-3d14c80",
+        "component": "abci",
+        "target": "node115",
+        "dependency": "rust-core",
+        "start": 64048256,
+        "end": 64051883,
+        "target_body_sha256": "62c9da85c835c2f6a8a27c60eaab820d6441a85b36d1b63732d71f2bf68cf398",
+        "label": "core drop_in_place of 0x42c8-byte state with opaque leaf calls (0x3d14c80)",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, CFA program and descriptor or caller bindings",
+        "source_kind": "Rust 1.95.0 sysroot drop over nested row layout, ThinLTO 16 CGUs, v0 symbols",
+        "source": {
+          "path": "research/work-items/RE-001-node115-large-state-owner/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 3627,
+          "body_sha256": "550c493bb66d06f3a36da90ff9d7981b48a3fc9e49aef989450e91ce99323a40"
+        },
+        "evidence": "research/work-items/RE-001-node115-large-state-owner/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-large-state-owner/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -272809,22 +273781,50 @@
       "end": 41375287,
       "target_body_sha256": "4857f242ea39b5a1dde09ed41057faa7c81f1892fd2592d39bda3944cb7a2bda",
       "source": {
-        "path": "research/work-items/RE-001-node115-consensus-row-guard/bodies.bin",
-        "offset": 0,
-        "length": 119,
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
         "encoding": "binary",
-        "body_sha256": "602a9f7dfb010478872d6e43d978102c07c91f185e35813682428e087f6c1f85"
+        "offset": 43334,
+        "length": 119,
+        "body_sha256": "fad801bb078ec629050cb2bf9baa205027efad37273f7c651ba76e241ac50422"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
-      "evidence": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "pointer": [
           "records",
-          0,
+          41,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-consensus-row-guard-27755c0",
+        "label": "core::ptr::drop_in_place for InPlaceDrop of 432-byte consensus rows (layout stand-in)",
+        "component": "consensus",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41375168,
+        "end": 41375287,
+        "target_body_sha256": "4857f242ea39b5a1dde09ed41057faa7c81f1892fd2592d39bda3944cb7a2bda",
+        "source": {
+          "path": "research/work-items/RE-001-node115-consensus-row-guard/bodies.bin",
+          "offset": 0,
+          "length": 119,
+          "encoding": "binary",
+          "body_sha256": "602a9f7dfb010478872d6e43d978102c07c91f185e35813682428e087f6c1f85"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
+        "evidence": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-consensus-row-guard/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

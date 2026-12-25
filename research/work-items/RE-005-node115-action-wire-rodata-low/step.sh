@@ -10,4 +10,5 @@ G=/opt/homebrew/opt/coreutils/libexec/gnubin; t=$SECONDS
 PATH=$P/cross:$G:$PATH BASH_ENV=$P/cross/env.sh bash -c "$cmd" > "$LOGS/$STEP" 2>&1
 echo "## $STEP $((SECONDS-t))s, $(ls "$OBJOUT" | wc -l) linked objects, $f MB free"
 python3 "$P/place.py" "$OBJOUT" "$O" | cut -c1-220 | head -14
+[ -z "${KEEPOBJ:-}" ] || { mkdir -p "$KEEPOBJ/$STEP"; find "$OBJOUT" "$O" -name "*.o" -size -3000k -exec cp {} "$KEEPOBJ/$STEP/" \; ; }
 rm -rf "$OBJOUT" "$OBJOUT.cargo.log" "$OBJOUT-default" "$T/o/$STEP"

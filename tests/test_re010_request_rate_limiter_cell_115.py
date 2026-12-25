@@ -54,7 +54,16 @@ class RequestRateLimiterCell(unittest.TestCase):
 
     def test_registered_window_is_the_packet_window(self):
         packet = json.loads((PACKET / "windows.json").read_text())["windows"]
-        shard = [w for w in json.loads(SHARD.read_text())["windows"] if w["id"].startswith("node115-re010-rrl-")]
+        shard = []
+        pkt_bin = (PACKET / "bodies.bin").relative_to(ROOT).as_posix()
+        for w in json.loads(SHARD.read_text())["windows"]:
+            orig = w
+            while orig and not (orig["id"].startswith("node115-re010-rrl-") and orig["source"]["path"] == pkt_bin):
+                orig = orig.get("prior_candidate")
+            if orig:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (orig["start"], orig["end"], orig["target_body_sha256"]))
+                shard.append(orig)
         self.assertEqual(shard, packet)
 
     def test_lockfile_has_no_registry_sources(self):

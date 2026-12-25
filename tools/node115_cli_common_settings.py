@@ -62,8 +62,7 @@ class Image:
         if type(va) is not int or type(size) is not int:
             raise ValueError('Image.offset requires exact int va and size')
         matches = [section['offset'] + va - section['address']
-                   for section in self.sections if section['type'] != 8
-                   and section['address'] <= va
+                   for section in self.sections if section['type'] != 8 and (section.get('flags', 2) & 2) and section['address'] <= va
                    and va + size <= section['address'] + section['size']]
         require(len(matches) == 1 and size >= 0, 'unambiguous mapped interval')
         return matches[0]

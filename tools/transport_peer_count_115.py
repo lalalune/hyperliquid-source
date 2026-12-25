@@ -159,21 +159,65 @@ def decode(code, base, va):
             raise EvidenceError("legacy high byte register not in subset")
 
     if opcode in (0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57):
-        return done("push", a=("r", (opcode & 7) | ((rex & 1) << 3)))
+        # 66 50 is PUSH r16: a 2-byte slot, not 8.
+        return done("push", a=("r", (opcode & 7) | ((rex & 1) << 3)), width=2 if width == 2 else 8)
     if 0x58 <= opcode <= 0x5F:
-        return done("pop", a=("r", (opcode & 7) | ((rex & 1) << 3)))
+        return done("pop", a=("r", (opcode & 7) | ((rex & 1) << 3)), width=2 if width == 2 else 8)
+    if opcode in (0x68, 0x6A):
+        # PUSH imm32/imm8, sign-extended; with 66 a 16-bit slot.
+        if opcode == 0x68:
+            value = imm(2 if opsize else 4)
+        else:
+            value = imm(1)
+        return done("push", a=("i", value), width=2 if width == 2 else 8)
+    if opcode in (0x86, 0x87):
+        reg, rm = modrm()
+        w = 1 if opcode == 0x86 else width
+        if w == 1:
+            byte_reg_check(rm)
+            byte_reg_check(("r", reg))
+        return done("xchg", a=rm, b=("r", reg), width=w)
+    if 0x90 <= opcode <= 0x97:
+        if opcode == 0x90 and not rex & 1:
+            return done("nop")
+        # XCHG accumulator, r16/r32/r64 (49 90 is XCHG RAX, R8,
+        # not a NOP).
+        return done("xchg", a=("r", 0), b=("r", (opcode & 7) | ((rex & 1) << 3)), width=width)
+    if opcode == 0x98:
+        return done("cbw", width=width)
+    if opcode == 0x99:
+        return done("cwd", width=width)
+    if opcode == 0x63:
+        # MOVSXD r32/r64, r/m32.
+        reg, rm = modrm()
+        return done("movsxd", a=("r", reg), b=rm, width=8 if rex & 8 else 4)
+    if opcode == 0x8F:
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("8f form not in subset")
+        return done("popm", a=rm, width=2 if width == 2 else 8)
     if opcode < 0x40 and (opcode & 7) < 4:
         op = ALU[opcode >> 3]
         reg, rm = modrm()
         w = 1 if (opcode & 1) == 0 else width
         if w == 1:
             byte_reg_check(rm)
+            # The ModRM reg field is a byte register too: without a
+            # REX prefix reg 4..7 spells AH/CH/DH/BH (bits 15:8),
+            # not the low byte of RSP/RBP/RSI/RDI the evaluator
+            # would read for ("r", 4..7) -- e.g. 00 e0 is add al, ah.
+            byte_reg_check(("r", reg))
         if opcode & 2:
             return done(op, a=("r", reg), b=rm, width=w)
         return done(op, a=rm, b=("r", reg), width=w)
-    if opcode < 0x40 and (opcode & 7) == 5:
-        value = imm(2 if width == 2 else 4)
-        return done(ALU[opcode >> 3], a=("r", 0), b=("i", value & MASK[width] if width < 8 else value), width=width)
+    if opcode < 0x40 and (opcode & 7) in (4, 5):
+        # Accumulator immediate: &7 == 4 is the AL, imm8 form
+        # (04/0c/14/1c/24/2c/34/3c) and &7 == 5 the AX/EAX/RAX
+        # form with an imm16/imm32. Only the latter was decoded,
+        # so e.g. 3c 01 (cmp al, 1) was refused as out of subset.
+        w = 1 if (opcode & 7) == 4 else width
+        value = imm(1 if w == 1 else 2 if w == 2 else 4)
+        return done(ALU[opcode >> 3], a=("r", 0), b=("i", value & MASK[w] if w < 8 else value), width=w)
     if opcode in (0x80, 0x81, 0x83):
         reg, rm = modrm()
         w = 1 if opcode == 0x80 else width
@@ -182,33 +226,72 @@ def decode(code, base, va):
     if opcode in (0x84, 0x85):
         reg, rm = modrm()
         w = 1 if opcode == 0x84 else width
+        if w == 1:
+            byte_reg_check(rm)
+            byte_reg_check(("r", reg))
         return done("test", a=rm, b=("r", reg), width=w)
+    if opcode in (0xA8, 0xA9):
+        # TEST AL, imm8 / TEST AX/EAX/RAX, imm16/imm32.
+        w = 1 if opcode == 0xA8 else width
+        value = imm(1 if w == 1 else 2 if w == 2 else 4)
+        return done("test", a=("r", 0), b=("i", value & MASK[w] if w < 8 else value), width=w)
     if opcode in (0x88, 0x89, 0x8A, 0x8B):
         reg, rm = modrm()
         w = 1 if opcode in (0x88, 0x8A) else width
         if w == 1:
             byte_reg_check(rm)
+            byte_reg_check(("r", reg))
         return done("mov", a=rm, b=("r", reg), width=w) if opcode in (0x88, 0x89) else done("mov", a=("r", reg), b=rm, width=w)
     if opcode == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand not in subset")
         return done("lea", a=("r", reg), b=rm, width=width)
-    if opcode == 0xC7:
+    if opcode in (0xC6, 0xC7):
         reg, rm = modrm()
-        return done("mov", a=rm, b=("i", imm(2 if width == 2 else 4)), width=width)
+        if reg & 7:
+            raise EvidenceError("c6/c7 form not in subset")
+        w = 1 if opcode == 0xC6 else width
+        if w == 1:
+            byte_reg_check(rm)
+        return done("mov", a=rm, b=("i", imm(1 if w == 1 else 2 if w == 2 else 4)), width=w)
     if 0xB8 <= opcode <= 0xBF:
-        value = int.from_bytes(window[pos:pos + (8 if width == 8 else 4)], "little")
-        pos += 8 if width == 8 else 4
+        # B8+rd: imm16 with 66, imm32 plain, imm64 with REX.W (width is 2/4/8)
+        value = int.from_bytes(window[pos:pos + width], "little")
+        pos += width
         return done("mov", a=("r", (opcode & 7) | ((rex & 1) << 3)), b=("i", value), width=width)
-    if opcode == 0xB0 or opcode == 0xB1:
-        return done("mov", a=("r", (opcode & 7) | ((rex & 1) << 3)), b=("i", imm(1) & 0xFF), width=1)
-    if opcode == 0xC1:
+    if 0xB0 <= opcode <= 0xB7:
+        # MOV r8, imm8 for every byte register, not only AL/CL:
+        # B2/B3 are DL/BL. Without a REX prefix B4..B7 spell
+        # AH/CH/DH/BH, which byte_reg_check refuses; with any REX
+        # they are SPL/BPL/SIL/DIL (or R12B..R15B with REX.B).
+        reg = (opcode & 7) | ((rex & 1) << 3)
+        byte_reg_check(("r", reg))
+        return done("mov", a=("r", reg), b=("i", imm(1) & 0xFF), width=1)
+    if opcode in (0xC0, 0xC1, 0xD0, 0xD1, 0xD2, 0xD3):
+        # Group 2 shifts/rotates: rol/ror/rcl/rcr/shl/shr/sal/sar
+        # by imm8, by 1, or by CL, byte and wider forms (only
+        # C1 shl/shr decoded before).
         reg, rm = modrm()
-        return done({4: "shl", 5: "shr"}[reg & 7], a=rm, b=("i", imm(1) & 0xFF), width=width)
-    if opcode == 0xF7:
+        w = 1 if opcode in (0xC0, 0xD0, 0xD2) else width
+        if w == 1:
+            byte_reg_check(rm)
+        count = ("i", imm(1) & 0xFF) if opcode in (0xC0, 0xC1) else (("i", 1) if opcode in (0xD0, 0xD1) else ("r", 1))
+        name = ("rol", "ror", "rcl", "rcr", "shl", "shr", "shl", "sar")[reg & 7]
+        return done("shift", a=rm, b=count, width=w, cc=name)
+    if opcode in (0xF6, 0xF7):
+        # Group 3: /0 test imm, /2 not, /3 neg, /4 mul, /5 imul,
+        # /6 div, /7 idiv (only F7 neg decoded before).
         reg, rm = modrm()
-        if reg & 7 != 3:
-            raise EvidenceError("f7 form not in subset")
-        return done("neg", a=rm, width=width)
+        w = 1 if opcode == 0xF6 else width
+        if w == 1:
+            byte_reg_check(rm)
+        sub = reg & 7
+        if sub == 0:
+            return done("test", a=rm, b=("i", imm(1 if w == 1 else 2 if w == 2 else 4)), width=w)
+        if sub == 1:
+            raise EvidenceError("f6/f7 /1 not in subset")
+        return done(("test", "", "not", "neg", "mul", "imul", "div", "idiv")[sub], a=rm, width=w)
     if opcode == 0xFF:
         reg, rm = modrm()
         sub = reg & 7
@@ -216,6 +299,10 @@ def decode(code, base, va):
             return done("inc" if sub == 0 else "dec", a=rm, width=width)
         if sub == 2:
             return done("call", a=rm)
+        if sub == 4:
+            return done("jmpm", a=rm)
+        if sub == 6:
+            return done("push", a=rm, width=2 if width == 2 else 8)
         raise EvidenceError("ff form not in subset")
     if opcode == 0xE8:
         rel = imm(4)
@@ -229,10 +316,10 @@ def decode(code, base, va):
     if 0x70 <= opcode <= 0x7F:
         rel = imm(1)
         return done("jcc", cc=CC[opcode & 15], target=va + pos + rel)
+    if opcode == 0xC2:
+        return done("ret", a=("i", imm(2) & 0xFFFF))
     if opcode == 0xC3:
         return done("ret")
-    if opcode == 0x90:
-        return done("nop")
     if opcode == 0xCC:
         return done("int3")
     if opcode == 0x0F:
@@ -434,13 +521,13 @@ class Machine:
                 "g": not f["z"] and f["s"] == f["o"]}[cc]
 
     # execution ------------------------------------------------------
-    def push(self, value):
-        self.regs[4] -= 8
-        self.mem.put(self.regs[4], value, 8)
+    def push(self, value, width=8):
+        self.regs[4] -= width
+        self.mem.put(self.regs[4], value & MASK[width], width)
 
-    def pop(self):
-        value = self.mem.u(self.regs[4], 8)
-        self.regs[4] += 8
+    def pop(self, width=8):
+        value = self.mem.u(self.regs[4], width)
+        self.regs[4] += width
         return value
 
     def run(self, entry, args, ranges):
@@ -482,9 +569,30 @@ class Machine:
     def step(self, i):
         op, w = i.op, i.width
         if op == "push":
-            self.push(self.regs[i.a[1]])
-        elif op == "pop":
-            self.regs[i.a[1]] = self.pop()
+            # Read the operand before RSP moves (push rsp and
+            # push [rsp] use the original value).
+            self.push(self.get(i.a, w, i), w)
+        elif op in ("pop", "popm"):
+            value = self.pop(w)
+            self.put(i.a, value, w, i)
+        elif op == "xchg":
+            x, y = self.get(i.a, w, i), self.get(i.b, w, i)
+            self.put(i.a, y, w, i)
+            self.put(i.b, x, w, i)
+        elif op == "cbw":
+            src = 1 if w == 2 else 2 if w == 4 else 4
+            v = self.get(("r", 0), src, i)
+            if v & SIGN[src]:
+                v |= MASK[8] & ~MASK[src]
+            self.put(("r", 0), v, w, i)
+        elif op == "cwd":
+            sign = self.get(("r", 0), w, i) & SIGN[w]
+            self.put(("r", 2), MASK[8] if sign else 0, w, i)
+        elif op == "movsxd":
+            v = self.get(i.b, 4, i)
+            if v & SIGN[4]:
+                v |= MASK[8] & ~MASK[4]
+            self.put(i.a, v, w, i)
         elif op in ("add", "sub", "and", "or", "xor", "adc", "sbb", "cmp", "test"):
             if i.lock:
                 raise Fault("lock on alu")
@@ -503,25 +611,111 @@ class Machine:
             if op == "movsx" and v & SIGN[i.cc]:
                 v |= MASK[8] & ~MASK[i.cc]
             self.put(i.a, v, w, i)
-        elif op == "shl" or op == "shr":
-            v, n = self.get(i.a, w, i), i.b[1] & (63 if w == 8 else 31)
-            r = (v << n if op == "shl" else v >> n) & MASK[w]
-            if n:
-                self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
-                self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
-                bits = 8 * w
-                if op == "shl":
-                    cf = bool(v >> (bits - n) & 1) if n <= bits else False
-                else:
-                    cf = bool(v >> (n - 1) & 1) if n <= bits else False
-                self.f["c"] = int(cf)
-                if n == 1:
-                    self.f["o"] = int(bool(r & SIGN[w]) != cf) if op == "shl" else int(bool(v & SIGN[w]))
-            self.put(i.a, r, w, i)
-        elif op == "neg":
+        elif op == "shift":
+            bits = 8 * w
+            mask = MASK[w]
             v = self.get(i.a, w, i)
-            r = self.alu("sub", 0, v, w)
-            self.put(i.a, r, w, i)
+            n = self.get(i.b, 1, i) & (63 if w == 8 else 31)
+            name = i.cc
+            if not n:  # flags stay; a 32-bit register's upper half clears
+                self.put(i.a, v, w, i)
+            if n:
+                if name in ("rol", "ror"):
+                    m = n % bits
+                    r = ((v << m) | (v >> (bits - m))) & mask if name == "rol" and m else ((v >> m) | (v << (bits - m))) & mask if m else v
+                    cf = (r & 1) if name == "rol" else (r >> (bits - 1)) & 1
+                    self.f["c"] = int(cf)
+                    if n == 1:
+                        self.f["o"] = int(cf ^ ((r >> (bits - 1)) & 1)) if name == "rol" else int(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1)) if bits > 1 else 0
+                elif name in ("rcl", "rcr"):
+                    period = bits + 1
+                    m = n % period
+                    ext = (self.f["c"] << bits) | v
+                    if m:
+                        ext = ((ext << m) | (ext >> (period - m))) & ((1 << period) - 1) if name == "rcl" else ((ext >> m) | (ext << (period - m))) & ((1 << period) - 1)
+                    r = ext & mask
+                    self.f["c"] = int(ext >> bits)
+                    if n == 1:
+                        self.f["o"] = int(self.f["c"] ^ ((r >> (bits - 1)) & 1)) if name == "rcl" else int(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1)) if bits > 1 else 0
+                else:
+                    if name == "shl":
+                        r = (v << n) & mask
+                        cf = (v >> (bits - n)) & 1 if n <= bits else 0
+                    elif name == "shr":
+                        r = v >> n if n < bits else 0
+                        cf = (v >> (n - 1)) & 1 if n <= bits else 0
+                    else:
+                        sv = v - (1 << bits) if v & SIGN[w] else v
+                        r = (sv >> n) & mask
+                        cf = (sv >> (n - 1)) & 1
+                    self.f["c"] = int(cf)
+                    self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
+                    self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
+                    if n == 1:
+                        self.f["o"] = int(bool(r & SIGN[w]) != bool(cf)) if name == "shl" else int(bool(v & SIGN[w])) if name == "shr" else 0
+                self.put(i.a, r, w, i)
+        elif op in ("not", "neg", "mul", "imul", "div", "idiv"):
+            bits = 8 * w
+            mask = MASK[w]
+            v = self.get(i.a, w, i)
+            def sxv(x, b):
+                return x - (1 << b) if x >> (b - 1) & 1 else x
+            if op == "not":
+                self.put(i.a, ~v & mask, w, i)
+            elif op == "neg":
+                r = self.alu("sub", 0, v, w)
+                self.put(i.a, r, w, i)
+            elif op in ("mul", "imul"):
+                if w == 1:
+                    a = self.get(("r", 0), 1, i)
+                    full = sxv(a, 8) * sxv(v, 8) if op == "imul" else a * v
+                    self.put(("r", 0), full & 0xFFFF, 2, i)
+                    cf = full != (sxv(full & 0xFF, 8) if op == "imul" else full & 0xFF)
+                else:
+                    a = self.get(("r", 0), w, i)
+                    full = sxv(a, bits) * sxv(v, bits) if op == "imul" else a * v
+                    self.put(("r", 0), full & mask, w, i)
+                    self.put(("r", 2), (full >> bits) & mask, w, i)
+                    cf = full != (sxv(full & mask, bits) if op == "imul" else full & mask)
+                self.f["c"] = self.f["o"] = int(cf)
+                low = full & mask
+                self.f["z"], self.f["s"] = int(low == 0), int(bool(low & SIGN[w]))
+                self.f["p"] = 1 - bin(low & 0xFF).count("1") % 2
+            else:
+                if v == 0:
+                    raise Fault("division by zero")
+                if w == 1:
+                    dvd = self.get(("r", 0), 2, i)
+                    if op == "idiv":
+                        sd, sv = sxv(dvd, 16), sxv(v, 8)
+                        q = abs(sd) // abs(sv)
+                        if (sd < 0) != (sv < 0):
+                            q = -q
+                        rem = sd - q * sv
+                        if not -128 <= q <= 127:
+                            raise Fault("division overflow")
+                    else:
+                        q, rem = divmod(dvd, v)
+                        if q > 0xFF:
+                            raise Fault("division overflow")
+                    self.put(("r", 0), q & 0xFF, 1, i)
+                    self.regs[0] = (self.regs[0] & ~0xFF00 & MASK[8]) | ((rem & 0xFF) << 8)
+                else:
+                    dvd = (self.get(("r", 2), w, i) << bits) | self.get(("r", 0), w, i)
+                    if op == "idiv":
+                        sd, sv = sxv(dvd, 2 * bits), sxv(v, bits)
+                        q = abs(sd) // abs(sv)
+                        if (sd < 0) != (sv < 0):
+                            q = -q
+                        rem = sd - q * sv
+                        if not -(1 << (bits - 1)) <= q < (1 << (bits - 1)):
+                            raise Fault("division overflow")
+                    else:
+                        q, rem = divmod(dvd, v)
+                        if q > mask:
+                            raise Fault("division overflow")
+                    self.put(("r", 0), q & mask, w, i)
+                    self.put(("r", 2), rem & mask, w, i)
         elif op in ("inc", "dec"):
             carry = self.f["c"]
             v = self.get(i.a, w, i)
@@ -559,6 +753,8 @@ class Machine:
             self.xmm[i.a[1]] ^= self.xmm[i.b[1]]
         elif op == "jmp":
             return i.target
+        elif op == "jmpm":
+            return self.get(i.a, 8, i)
         elif op == "jcc":
             return i.target if self.cond(i.cc) else None
         elif op == "call":
@@ -567,7 +763,10 @@ class Machine:
                 return i.target
             return self.step_import(self.addr(i.a, i))
         elif op == "ret":
-            return self.pop()
+            value = self.pop()
+            if i.a is not None:
+                self.regs[4] += i.a[1]
+            return value
         elif op == "nop":
             pass
         elif op in ("ud2", "int3"):

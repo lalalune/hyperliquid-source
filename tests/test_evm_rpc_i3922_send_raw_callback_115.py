@@ -44,10 +44,15 @@ class SendRawCallbackTest(unittest.TestCase):
             win, = wins
             own += 1
             self.assertEqual(win["end"], row["end"])
-            self.assertEqual(win["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
-            self.assertEqual(win["source"]["offset"], row["source_offset"])
-            self.assertEqual(win["relocations"], {
-                "path": str((PACKET / "records.json").relative_to(ROOT)),
+            self.assertEqual(win["target_body_sha256"], row["target_body_sha256"])
+            pkt_ev = str((PACKET / "records.json").relative_to(ROOT))
+            orig = win
+            while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
+            self.assertEqual(orig["source"]["offset"], row["source_offset"])
+            self.assertEqual(orig["relocations"], {
+                "path": pkt_ev,
                 "pointer": ["records", i, "relocations"]})
         self.assertGreater(own, 0)
 

@@ -10,6 +10,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import unfilled
 
 PACKET = ROOT / 'research/work-items/RE-005-node115-pretty-newtype-entry'
 ELF = ROOT / 'artifacts/node/115/hl-node'
@@ -63,7 +65,7 @@ class PrettyNewtypeEntry115(unittest.TestCase):
     def test_registered_windows_use_these_bodies(self):
         reg = {w['id']: w for w in load_registry(ROOT)['windows']}
         for i, va in enumerate(['506b0f0', '5086250']):
-            w = reg['node115-aw-pretty-newtype-entry-' + va]
+            w = unfilled(reg['node115-aw-pretty-newtype-entry-' + va])  # a later packet filled the relocation fields
             r = self.doc['records'][i]
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
             self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])

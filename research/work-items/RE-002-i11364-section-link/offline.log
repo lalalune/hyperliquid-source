@@ -1,0 +1,14 @@
+$ python3 research/work-items/RE-002-i11364-section-link/layout.py --toolchain
+rustc: 720 of 720 table sections (probe and std rlibs) have alignment 4 and a size divisible by 4
+g++ table section alignment: {'_Z7cleanupv': 1, '_Z7catchesv': 4}
+--gc-sections: 28 table bytes, 1 FDEs
+--no-gc-sections: 28 table bytes, 4 FDEs
+cies.bin: 88 bytes compiled again
+$ python3 research/work-items/RE-002-i11364-section-link/layout.py 
+.gcc_except_table: 2900276 of 2900276 bytes equal, 2900276 linked
+.eh_frame_hdr: 1082516 of 1082516 bytes equal, 1082516 linked
+.eh_frame: 7803772 of 7803772 bytes equal, 7803772 linked
+control: FDEs in plain .text order: rejected {'.gcc_except_table': 0, '.eh_frame_hdr': 4726, '.eh_frame': 174269}
+control: unreferenced tables left out: rejected {'.gcc_except_table': 2670851, '.eh_frame_hdr': 0, '.eh_frame': 137324}
+control: Rust tables without their last zero bytes: rejected {'.gcc_except_table': 3, '.eh_frame_hdr': 0, '.eh_frame': 0}
+bytes by origin now: {'FDE bytes compiled': 5959392, 'FDE bytes placeholder': 551056, 'FDE link fields': 1293232, 'table bytes: compiled': 2187877, 'table bytes: placeholder': 479453, 'table bytes: type entries, linked': 20, 'table bytes: unreferenced, placeholder': 116840, 'table bytes: zero after a Rust table': 115669}

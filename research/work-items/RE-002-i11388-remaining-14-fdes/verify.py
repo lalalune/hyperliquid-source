@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-002 #11388: Binary-backed written-reason ledger for the 14 remaining uncompared z_forks Location-FDEs.
+"""RE-002 #11388: Binary-backed written-reason ledger for the 6 remaining uncompared z_forks Location-FDEs.
 
 Static only. Authenticates Linux x86-64 node #115 (a6e2897c...b5301), verifies exact
 .eh_frame FDE extents, .text body SHA-256 digests, .rela.dyn vtable slots, direct
@@ -22,7 +22,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
-# Explicit per-FDE binary-backed technical reasons why each of the 14 remaining
+# Explicit per-FDE binary-backed technical reasons why each of the 6 remaining
 # Location-referencing z_forks FDEs is not yet relocation-qualified.
 REASONS = {
     0x2A9A390: {
@@ -38,34 +38,6 @@ REASONS = {
             "into the 243 B drop glue (already matched at 0x16b6980) with a shared multi-pad LSDA "
             "(0x256ef8, 21 call-site rows) across 23 direct caller sites; isolated hyper-fork builds "
             "emit the drop glue and Drop::drop out of line instead of fusing them."
-        ),
-    },
-    0x1723760: {
-        "fork": "hyper-fork",
-        "family": "pool_drop_and_insert",
-        "inferred_role": "hyper_fork::client::pool::Checkout::poll (vtable slot 0x640e100)",
-        "prior_packets": [
-            "research/work-items/RE-002-node115-i11388-pair-a",
-        ],
-        "reason": (
-            "Async pool::Checkout::poll instantiation (src/client/pool.rs:450,755,764) behind "
-            "vtable slot 0x640e100; ThinLTO inlines caller-specific WeakOpt/Mutex lock guards and "
-            "tracing log branches across crate boundaries that standalone hyper-fork probes outline."
-        ),
-    },
-    0x173BE30: {
-        "fork": "hyper-fork",
-        "family": "h2_and_conn_handshake",
-        "inferred_role": "hyper_fork::proto::h2::client::handshake poll",
-        "prior_packets": [
-            "research/work-items/RE-001-node115-h2-writer-poll",
-            "research/work-items/RE-001-node115-http-client-units",
-        ],
-        "reason": (
-            "5,484 B h2 client handshake coroutine spanning src/common/exec.rs and "
-            "src/proto/h2/client.rs (7 Location xrefs, 25 direct callees); its state layout and "
-            "inline decisions depend on the enclosing node's concrete h2/tokio/TLS stream type "
-            "and cross-crate ThinLTO partition."
         ),
     },
     0x2B0B1C0: {
@@ -96,63 +68,6 @@ REASONS = {
             "inlining of futures-channel, h2, and tokio IO traits diverges from isolated probe CGUs."
         ),
     },
-    0x15B1340: {
-        "fork": "hyper-fork",
-        "family": "client_connect_to_triple",
-        "inferred_role": "hyper_fork::client::Client::connect_to future poll (instantiation 1)",
-        "prior_packets": [
-            "research/work-items/RE-002-node115-hyper-client-objects",
-            "research/work-items/RE-002-node115-hyper-fork-unit-sweep",
-        ],
-        "reason": (
-            "11,321 B Client::connect_to async state machine (9 Location xrefs across client.rs, "
-            "conn.rs, h1/io.rs, h2/client.rs); randomized CGU/driver sweep in "
-            "RE-002-node115-hyper-client-objects reached 11,199 B (-122 B) because the full node's "
-            "ThinLTO partition and connector/executor inlining graph are not reproduced by isolated probes."
-        ),
-    },
-    0x16F7EC0: {
-        "fork": "hyper-fork",
-        "family": "client_connect_to_triple",
-        "inferred_role": "hyper_fork::client::Client::connect_to future poll (instantiation 2)",
-        "prior_packets": [
-            "research/work-items/RE-002-node115-hyper-client-objects",
-        ],
-        "reason": (
-            "11,346 B sibling Client::connect_to async state machine (10 Location xrefs across "
-            "client.rs, conn.rs, h1/io.rs, h2/client.rs); randomized CGU/driver sweep in "
-            "RE-002-node115-hyper-client-objects reached 11,243 B (-103 B) under the same cross-crate "
-            "ThinLTO partition and connector/executor inlining boundary as 0x15b1340."
-        ),
-    },
-    0x15C5390: {
-        "fork": "hyper-fork",
-        "family": "client_send_request_triple",
-        "inferred_role": "hyper_fork::client::Client::retryably_send_request poll (vtable 0x64008b0)",
-        "prior_packets": [
-            "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census",
-            "research/work-items/RE-012-node115-vault-summaries-cache-writers",
-        ],
-        "reason": (
-            "11,698 B Future::poll behind vtable 0x64008b0 (7 Location xrefs in client.rs and "
-            "pool.rs, 0 direct callsites); couples hyper-fork client retry/pool state with "
-            "caller-specific Connector/Body types and tracing+log branches under whole-node ThinLTO."
-        ),
-    },
-    0x1737FC0: {
-        "fork": "hyper-fork",
-        "family": "client_send_request_triple",
-        "inferred_role": "hyper_fork::client::Client::retryably_send_request poll (vtable 0x640e010)",
-        "prior_packets": [
-            "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census",
-            "research/work-items/RE-012-node115-vault-summaries-cache-writers",
-        ],
-        "reason": (
-            "12,868 B Future::poll behind vtable 0x640e010 (8 Location xrefs in client.rs, pool.rs, "
-            "and exec.rs, 0 direct callsites); sibling instantiation of 0x15c5390 with boxed executor "
-            "and cross-crate tracing+log ThinLTO inlining not reproducible in single-crate probes."
-        ),
-    },
     0x2B43290: {
         "fork": "hyper-fork",
         "family": "client_connect_to_triple",
@@ -181,20 +96,6 @@ REASONS = {
             "with cross-crate ThinLTO inlining of tokio IO, native-tls, and tracing+log instrumentation."
         ),
     },
-    0x14DDB10: {
-        "fork": "hyper-fork",
-        "family": "h1_dispatcher_twin",
-        "inferred_role": "hyper_fork::proto::h1::dispatch::Dispatcher::poll_inner (stream twin 2)",
-        "prior_packets": [
-            "research/work-items/RE-002-h1-poll-catch",
-            "research/work-items/RE-002-i3929-elf-body-switches",
-        ],
-        "reason": (
-            "17,202 B HTTP/1 client dispatcher poll (identical 26 Location xrefs to 0x2b05410); "
-            "second concrete IO stream specialization whose body depends on cross-crate ThinLTO "
-            "inlining of tokio/TLS read-write loops and tracing+log branches."
-        ),
-    },
     0x2B0CC50: {
         "fork": "hyper-fork",
         "family": "client_send_request_triple",
@@ -207,24 +108,6 @@ REASONS = {
             "18,818 B Future::poll behind vtable 0x6449070 (12 Location xrefs across client.rs, "
             "conn.rs, pool.rs, exec.rs, 0 direct callsites); largest retryably_send_request "
             "instantiation fusing conn setup, pool management, and boxed executor under whole-node ThinLTO."
-        ),
-    },
-    0x2A1FD20: {
-        "fork": "reth-rpc-eth-types",
-        "family": "eth_fee_history_poll",
-        "inferred_role": "eth_feeHistory async handler poll (inlining src/fee_history.rs:68,70)",
-        "prior_packets": [
-            "research/work-items/RE-002-i11388-fee-history-drop-inlining",
-            "research/work-items/RE-001-node115-fee-history-reward-construction",
-        ],
-        "reason": (
-            "8,013 B outer eth_feeHistory coroutine (vtable 0x64455a8) that inlines "
-            "reth-rpc-eth-types/src/fee_history.rs:68:13 and 70:43; 9-configuration negative study in "
-            "RE-002-i11388-fee-history-drop-inlining reached 7,862 B (0.7481 skeleton ratio) because "
-            "#115 outlines 7 drop/helper callees (0x29e4c10, 0x29eaf30, 0x29e7380, 0x29ef330, "
-            "0x230e6e0, 0x2310540, 0x14258d0) that isolated harnesses inline. Core reward construction "
-            "and ordered percentile selection semantics are independently verified in "
-            "RE-011-node115-fee-history-reward-source and implemented in src/reth-rpc-eth-types."
         ),
     },
 }
@@ -420,8 +303,8 @@ def assert_invariants(doc: dict, repo_root: pathlib.Path | None = None) -> None:
     if doc["summary"]["claims_byte_match_or_gate_change"] is not False:
         raise ValueError("packet must not claim byte match or gate change")
     entries = doc["entries"]
-    if len(entries) != 14:
-        raise ValueError(f"expected 14 remaining z_forks FDEs, got {len(entries)}")
+    if len(entries) != 6:
+        raise ValueError(f"expected 6 remaining z_forks FDEs, got {len(entries)}")
     seen = set()
     total_bytes = 0
     for r in entries:
@@ -513,7 +396,7 @@ def main() -> int:
     s = live["summary"]
     print(
         f"VERIFIED RE-002-i11388-remaining-14-fdes: "
-        f"{s['uncompared_location_fdes_total']}/14 uncompared z_forks Location-FDEs "
+        f"{s['uncompared_location_fdes_total']}/6 uncompared z_forks Location-FDEs "
         f"({s['uncompared_bytes_total']} B: {s['uncompared_by_fork']}), "
         f"all_have_written_reason={s['all_have_written_reason']}."
     )

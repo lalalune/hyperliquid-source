@@ -1,0 +1,8 @@
+$ python3 -B research/work-items/RE-010-node115-halt-market-positions/verify.py
+26 markets halted, 2708633 instructions
+control 0x58fab0f detected: the status of the orders is 12; status E ABC Limit 105 1704067225000 16580630/25/0 4013fdf3b645a1cb 4000cccccccccccd 4000c; returns
+control 0x44734a6 detected: the price is the mark price at +0x20 of the row; fill 0000000000000000000000000000000000000000 103 -600 - B 103 600 - 50000 600 30000000 16; returns
+control 0x4473709 detected: a position of size 0 is left out; fill C 105 0 - 0000000000000000000000000000000000000000 105 0 - 50100 0 0 16580630/25/0 0; returns
+control 0x44737e9 detected: each fill takes the next order number; fewer lines; stops at 0x54c9f84: AssertionError
+control 0x44738cb detected: the side of the taker is the sign of the change; fill 0000000000000000000000000000000000000000 103 -600 - B 103 600 - 50000 600 30000000 16; returns
+control 0x54c9d26 detected: a halted market is left alone; fill 0000000000000000000000000000000000000000 109 -600 - B 109 600 - 50000 600 30000000 16; returns

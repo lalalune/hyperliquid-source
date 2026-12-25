@@ -69,18 +69,22 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
         import byte_progress
 
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        shard_doc = json.loads((ROOT / SHARD).read_text())
+        needed = {
+            SHARD,
+            "research/work-items/RE-012-node115-agy-infoapi-batch3/bodies.bin",
+            "research/work-items/RE-012-node115-agy-infoapi-batch3/records.json",
+        }
+        for w in shard_doc["windows"]:
+            needed.add(w["evidence"])
+            needed.add(w["source"]["path"])
+            if w.get("relocations"):
+                needed.add(w["relocations"]["path"])
         mini = {
             "schema_version": reg["schema_version"],
             "targets": reg["targets"],
             "shards": [SHARD],
-            "evidence_sha256": {
-                rel: reg["evidence_sha256"][rel]
-                for rel in (
-                    SHARD,
-                    "research/work-items/RE-012-node115-agy-infoapi-batch3/bodies.bin",
-                    "research/work-items/RE-012-node115-agy-infoapi-batch3/records.json",
-                )
-            },
+            "evidence_sha256": {rel: reg["evidence_sha256"][rel] for rel in sorted(needed)},
         }
         tmp_rel = "work/tmp_agy_infoapi_b3_reg.json"
         tmp_path = ROOT / tmp_rel

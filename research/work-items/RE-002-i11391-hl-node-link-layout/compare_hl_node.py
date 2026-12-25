@@ -42,7 +42,6 @@ DT_NEEDED = 1
 EXPECTED_PROFILE_RELEASE = {
     "opt-level": "3",
     "overflow-checks": "true",
-    "codegen-units": "16",
     "lto": '"thin"',
     "panic": '"unwind"',
     "strip": '"symbols"',
@@ -208,6 +207,8 @@ def check_cargo_profile_release(cargo_toml_text: str) -> dict[str, str]:
             parsed.get(k) == expected,
             f"src/hl-node/Cargo.toml [profile.release] {k}={parsed.get(k)!r} != {expected!r}",
         )
+    # #115 was built without this setting (RE-002-i11391-unset-codegen-units).
+    require("codegen-units" not in parsed, "src/hl-node/Cargo.toml [profile.release] sets codegen-units")
     return parsed
 
 
@@ -280,6 +281,15 @@ def run_self_test(lc) -> int:
         controls += 1
     else:
         raise SystemExit("FAILED: profile.release strip=none control was not rejected")
+
+    # Control 0b: an explicit codegen-units must fail.
+    bad_toml = (ROOT / "src/hl-node/Cargo.toml").read_text().replace('strip = "symbols"', 'strip = "symbols"\ncodegen-units = 16')
+    try:
+        check_cargo_profile_release(bad_toml)
+    except SystemExit:
+        controls += 1
+    else:
+        raise SystemExit("FAILED: profile.release codegen-units control was not rejected")
 
     # Control 1: committed layout JSON tamper (extra verneed) must fail invariant.
     committed = json.loads(OUT.read_text())

@@ -1,0 +1,11 @@
+unwind 4ef8240 result equal
+unwind 4ef8e20 result equal
+unwind 4efb270 result equal
+two offline builds with an empty CARGO_HOME: identical
+without the other write: insert differs at 23 bytes, +13 to +37
+without the other write: remove differs at 23 bytes, +4 to +28
+controls {"one_bit_flips_rejected": 2333, "structural_controls_rejected": 14}
+4ef8240 509 bytes, 501 raw-equal, 8 in relocation fields, insert
+4ef8e20 414 bytes, 414 raw-equal, 0 in relocation fields, remove
+4efb270 1450 bytes, 1418 raw-equal, 32 in relocation fields, reserve
+PASS 3 windows, 2373 bytes

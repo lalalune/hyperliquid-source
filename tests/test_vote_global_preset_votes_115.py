@@ -57,7 +57,16 @@ class PresetVotes(unittest.TestCase):
 
     def test_windows_come_from_the_records(self):
         shard = json.loads(packet.SHARD.read_text())['windows']
-        mine = {w['start']: w for w in shard if w['source']['path'].startswith(packet.REL + '/')}
+        prefix = packet.REL + '/'
+        mine = {}
+        for w in shard:
+            cur = w
+            while cur and not cur['source']['path'].startswith(prefix):
+                cur = cur.get('prior_candidate')
+            if cur:
+                self.assertEqual((w['start'], w['end'], w['target_body_sha256']),
+                                 (cur['start'], cur['end'], cur['target_body_sha256']))
+                mine[cur['start']] = cur
         self.assertEqual(set(mine), {r['start'] for r in self.records})
         for record in self.records:
             window = mine[record['start']]

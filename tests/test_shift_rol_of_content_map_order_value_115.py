@@ -45,7 +45,7 @@ def step_content(op, width, value, count, flags=None):
 def shift_lookups(kind, value, count, bits, flags=None):
     m = lookups.Machine.__new__(lookups.Machine)
     m.pc = 0
-    m.flags = [False, False, False, False]
+    m.flags = [False, False, False, False, False]
     if flags:
         m.flags = list(flags)
     return m.shift(kind, value, count, bits), m.flags
@@ -108,13 +108,13 @@ class OrderValueLookupsShiftOfTest(unittest.TestCase):
         self.assertEqual(f[3], True)
         _, f = shift_lookups(4, 0x40000000, 2, 32)  # OF undefined
         self.assertIsNone(f[3])
-        res, f = shift_lookups(4, 0x40000000, 32, 32, flags=[True, True, True, True])
-        self.assertEqual((res, f), (0x40000000, [True, True, True, True]))
+        res, f = shift_lookups(4, 0x40000000, 32, 32, flags=[True, True, True, True, True])
+        self.assertEqual((res, f), (0x40000000, [True] * 5))
 
     def test_unknown_value_stays_unknown(self):
         res, f = shift_lookups(4, None, 1, 32)
         self.assertIsNone(res)
-        self.assertEqual(f, [None, None, None, None])
+        self.assertEqual(f, [None] * 5)
 
 
 if __name__ == "__main__":

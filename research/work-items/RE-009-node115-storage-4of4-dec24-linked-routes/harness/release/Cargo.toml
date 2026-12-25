@@ -1,0 +1,13 @@
+[package]
+name = "release"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+db_routes = { path = "../db" }
+base_liner = { path = "../base" }

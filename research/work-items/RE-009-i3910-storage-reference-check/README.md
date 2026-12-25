@@ -10,21 +10,21 @@ not show that it is what our compiled code refers to. Here both sides are compar
 
 ## Result
 
-126 windows (104,014 B, 2,977 fields) were rebuilt and compared, 63 of the 71 among them. The reference is equal in
-2,470 fields, and in every field of 45 windows (18,712 B). Eight more windows (184 B) have no field to compare.
-[differences.tsv](differences.tsv) lists the 356 fields that differ; the other 151 name writable statics, whose content
+139 windows (112,275 B, 3,157 fields) were rebuilt and compared, all 71 among them. The reference is equal in
+2,730 fields, and in every field of 51 windows (21,347 B). Eight more windows (184 B) have no field to compare.
+[differences.tsv](differences.tsv) lists the 276 fields that differ; the other 151 name writable statics, whose content
 is not comparable.
 
 | Class | Fields | Meaning |
 |---|---:|---|
-| code | 1,090 | same function size and bytes, and its callees agree as well |
-| data, table | 342 | same constant; pointer words and relative tables compared by what they lead to |
-| symbol | 927 | same import, jemalloc entry point or registered librocksdb function |
-| location | 111 | panic `Location` with the same file, line and column |
-| position | 37 | panic `Location` of a harness file; the table gives the original file and line |
+| code | 1,232 | same function size and bytes, and its callees agree as well |
+| data, table | 391 | same constant; pointer words and relative tables compared by what they lead to |
+| symbol | 973 | same import, jemalloc entry point or registered librocksdb function |
+| location | 134 | panic `Location` with the same file, line and column |
+| position | 18 | panic `Location` of a harness file; the table gives the original file and line |
 | cell | 151 | writable static, only its section is compared |
-| callees | 11 | same function bytes, a callee differs |
-| other | 308 | the harness has something else than #115, mostly a stand-in for a first-party callee |
+| callees | 12 | same function bytes, a callee differs |
+| other | 246 | the harness has something else than #115, mostly a stand-in for a first-party callee |
 
 No credit is taken away here. The table is the work list for the linked `identity` claim: a window is done when its
 harness calls the reconstructed callee and no line is left.
@@ -48,16 +48,31 @@ harness calls the reconstructed callee and no line is left.
   [raw-equal-wave3](../RE-009-node115-storage-4of4-dec24-raw-equal-wave3/README.md) (three byte vectors and the children)
   their code is unchanged, and every reference of 0x22b6220 and of the node drops 0x230af10, 0x277fc00, 0x2ee7a10 and
   0x3d8fc80 is equal. In 0x22b6070 one is left, `do_reserve_and_handle` (142 B in #115, 117 B here).
-- **0x5a007c0** is now recorded from
-  [RE-009-node115-db-shard-guards](../RE-009-node115-db-shard-guards/README.md), which has the text of #115
-  (`db_home contains db_bundle in path: {}`, 0x44dbf5). The harness used before had another text. A static and a source
-  position are left.
+- **Checkpoint writer.** [RE-009-i3910-storage-checkpoint-group](../RE-009-i3910-storage-checkpoint-group/README.md)
+  builds it with the callees it had stand-ins for. 22 of the records come from there now: in 0x1505a50, 0x16961b0,
+  0x1696b10, 0x1698c00, 0x44699c0 every reference is equal, and in 0x1692ca0, 0x1692ff0, 0x1696780, 0x38b3830, 0x57c4420
+  and 0x5a007c0 all but the writable statics. The scan and restore functions 0x4468e30, 0x25d3f20, 0x59ffa30 and
+  0x44681e0 went from 57, 69, 72 and 82 equal fields to 70, 77, 80 and 104.
+- **0x422ebf0** is recorded from [RE-009-i3910-storage-reference-fixes](../RE-009-i3910-storage-reference-fixes/README.md),
+  which has the text of #115 (`serde_json::from_str: {}: {}`, 0x434554). One field is left, the drop of `io::Error`.
+
+- **13 windows that had no harness record.** Built from the packets that registered them, unchanged and with their
+  recorded locks:
+
+| Windows | Harness | Differing fields |
+|---|---|---|
+| 0x1fba100 | [RE-008-alt-state-type-decoders](../RE-008-alt-state-type-decoders/README.md), `misc --features snapshot` | 2: one callee |
+| 0x2ddea30, 0x51b2d90, 0x5b0a510, 0x5b0d4b0, 0x5b27940 | [dec24-route-release](../RE-009-i3910-storage-dec24-route-release/README.md) | 1, 3, 5, 3, 3 |
+| 0x25eaba0, 0x3d525a0, 0x57d0ec0 | [abci-debug-byte-matches](../RE-009-node115-storage-abci-debug-byte-matches/README.md) | 2 each: one callee, 9 B in #115, 267 B here |
+| 0x27731f0 | [abci-byte-matches](../RE-009-node115-storage-abci-byte-matches/README.md) | none |
+| 0x3d4bb90, 0x3d4be10, 0x3d4c090 | `folds` of [raw-equal-wave5](../RE-009-node115-storage-4of4-dec24-raw-equal-wave5/README.md) | 1 each: `par_extend` of rayon |
+
+  The five route releases have the same code, and so have the three folds: the harness does not say which window is
+  which. In the route releases the writer drop differs in all but 0x2ddea30: #115 calls a form of 360 B, the harness has
+  the one of 163 B. Each fold is recorded from the lane that wave5 assigns to it.
 
 Differences that are errors of a harness, not only stand-ins:
 
-- 0x1696b10 +0x24 and 0x1692ca0 +0x1e9 pass a constant to the empty-file helper 0x1505a50; #115 passes the caller
-  `Location` `base/src/fu.rs:256:23` (0x63fc108).
-- 0x422ebf0 +0x33 has the text of its twin 0x422f670; #115 has `serde_json::from_str: {}: {}` (0x434554).
 - 0x38dc850 and 0x3916360 use a const-hex whose `encode_inner` has 171 B; #115 has the 387-byte one of
   const-hex 1.14.0 (0x4592490).
 - 0x5b57860 +0x150 calls 0x5828a30 (1,355 B). That function is matched now, with 20 of 29 references equal: nine are
@@ -65,11 +80,9 @@ Differences that are errors of a harness, not only stand-ins:
 
 ## Not covered
 
-- 8 windows with operands filled from #115, for which no harness was built here: 0x1fba100, 0x25eaba0, 0x3d525a0,
-  0x51b2d90, 0x57d0ec0, 0x5b0a510, 0x5b0d4b0 and 0x5b27940. Nothing is said about them.
-- 12 further storage windows. The recorded lock files of the harnesses of 0x232e7d0, 0x38c2e00, 0x3c29090, 0x3c29210 and
-  0x3c29370 name crates that are neither vendored nor cached here. 0x27731f0, 0x2ddea30, 0x3d4bb90, 0x3d4be10, 0x3d4c090,
-  0x3d4c310 and 0x3d4c440 were not built for this check.
+- 7 storage windows. The recorded lock files of the harnesses of 0x232e7d0, 0x38c2e00, 0x3c29090, 0x3c29210 and
+  0x3c29370 name crates that are neither vendored nor cached here. The harness of 0x3d4c310 needs base64 and that of
+  0x3d4c440 a crate of version 43.0.0, which are not cached either.
 - `code` compares callees recursively with [deep.py](../RE-009-node115-storage-4of4-dec24-raw-equal-wave3/deep.py).
   verify.py checks the callee's own bytes again, but takes the result for the callees of the callee from the record.
 
@@ -80,7 +93,10 @@ python3 -B research/work-items/RE-009-i3910-storage-reference-check/verify.py --
 ```
 
 It reads every destination from #115 again, recomputes the classes and refuses 11 damaged records.
-[records.json](records.json) names the harness of each window; `verify.py --record NAME=FOLDER` compares the objects of
+[records.json](records.json) and, for the 13 windows added later, [added.json](added.json) name the harness of each window;
+the byte-window registry pins the first. A record of a later harness replaces it when it has more
+equal fields: 0x422ebf0 from [later.json](later.json), 22 from the checkpoint group. `verify.py --record NAME=FOLDER`
+compares the objects of
 a new build. The harnesses are those of the packets that registered the windows, built offline with rustc 1.95.0 and
 their own `build.sh`, manifest or `verify.py`; `snapshot-drops` is the harness of raw-equal-wave3. Two things differed from their recipes: several harness lock files no longer
 satisfied `--locked` on main 6f79356643, because commit 585dbfbc23 vendored shlex 1.3.0 and `cc` gained that edge, so they were

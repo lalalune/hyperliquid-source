@@ -146,7 +146,7 @@ def read_va(data, va, size):
         raise ValueError('read_va needs exact bytes, int va and size >= 0')
     va &= MASK64
     hits = [s for s in sections(data)
-            if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+            if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
