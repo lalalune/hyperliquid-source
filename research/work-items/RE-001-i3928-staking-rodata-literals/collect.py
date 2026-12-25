@@ -32,7 +32,11 @@ def main():
     table = out / "builds.tsv"
     rows = dict(line.split("\t", 1) for line in table.read_text().splitlines()) if table.exists() else {}
     for k, (packet, commands) in enumerate(BUILDS.items(), 1):
-        if (only and packet not in only) or (not only and str(k) in rows):
+        # builds.tsv is keyed by position k; only skip when the row still
+        # names this packet. Inserting/reordering builds.json entries
+        # otherwise reuses the previous packet's objects under a new name.
+        if (only and packet not in only) or (not only and str(k) in rows
+                                             and rows[str(k)].split("\t")[0] == packet):
             continue
         scratch = out / "scratch"
         shutil.rmtree(scratch, ignore_errors=True)
@@ -42,6 +46,14 @@ def main():
         env = dict(os.environ, PYTHONPATH=str(CAPTURE), UNWIND_CAPTURE=str(objs), TMPDIR=str(tmp),
                    UNWIND_CAPTURE_STOP=os.pathsep.join([str(tree), str(Path.home())]))
         began, notes = time.time(), []
+        work_before = {}
+        if (tree / "work").is_dir():
+            for q in (tree / "work").rglob("*.o"):
+                try:
+                    st = q.stat()
+                except OSError:
+                    continue
+                work_before[q] = (st.st_mtime_ns, st.st_size)
         for command in commands:
             words = [w.replace("{out}", str(work)) for w in command]
             try:
@@ -53,8 +65,12 @@ def main():
         for rlib in sorted(objs.glob("*.rlib")):
             blobs += list(compare.archive(rlib))
         if (tree / "work").is_dir():
-            blobs += [p.read_bytes() for p in (tree / "work").rglob("*.o")
-                      if p.stat().st_mtime >= began - 1 and p.read_bytes()[:4] == b"\x7fELF"]
+            # Only objects this packet's commands wrote: the old began-1
+            # window also swept up the previous packet's last-second
+            # objects from the persistent worktree work/ tree.
+            blobs += [p.read_bytes() for p in sorted((tree / "work").rglob("*.o"))
+                      if work_before.get(p) != (p.stat().st_mtime_ns, p.stat().st_size)
+                      and p.read_bytes()[:4] == b"\x7fELF"]
         deps = out / f"b{100 + k}" / "x86_64-unknown-linux-gnu/release/deps"
         shutil.rmtree(out / f"b{100 + k}", ignore_errors=True)
         deps.mkdir(parents=True)
