@@ -11,9 +11,6 @@ SHARD = ROOT / "research/byte-windows/agy-fees-solvency-rayon-helper.json"
 REGISTRY = ROOT / "research/byte-windows.json"
 TARGET = ROOT / "artifacts/node/115/hl-node"
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from replaced_rows import unfilled  # noqa: E402
-
 
 class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
@@ -27,13 +24,17 @@ class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
         shard = json.loads(SHARD.read_text())
         self.assertEqual(shard.get("schema_version"), 1)
         self.assertEqual(len(shard["windows"]), 1)
-        win = unfilled(shard["windows"][0])
+        win = shard["windows"][0]
         self.assertEqual(win["component"], "fees")
         self.assertNotIn("dependency", win)
         self.assertEqual(win["start"], 0x3EBFDB0)
         self.assertEqual(win["end"], 0x3EC0251)
-        self.assertEqual(win["source"]["offset"], 0)
-        self.assertEqual(win["source"]["length"], 1185)
+        cur = win
+        while cur["source"]["offset"] != 0 and "prior_candidate" in cur:
+            self.assertEqual((cur["start"], cur["end"], cur["target_body_sha256"]), (cur["prior_candidate"]["start"], cur["prior_candidate"]["end"], cur["prior_candidate"]["target_body_sha256"]))
+            cur = cur["prior_candidate"]
+        self.assertEqual(cur["source"]["offset"], 0)
+        self.assertEqual(cur["source"]["length"], 1185)
         reg = json.loads(REGISTRY.read_text())
         shard_rel = str(SHARD.relative_to(ROOT))
         self.assertIn(shard_rel, reg["shards"])

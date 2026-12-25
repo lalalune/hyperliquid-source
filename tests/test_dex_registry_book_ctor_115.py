@@ -35,7 +35,10 @@ class DexRegistryBookCtor115Test(unittest.TestCase):
         new_w = json.loads((MATCH_PKT / "windows.json").read_text())["windows"]
         superseded = [w for w in new_w if w["start"] == 0x38cca40]
         self.assertEqual(len(superseded), 1)
-        self.assertEqual(superseded[0]["prior_candidate"], old_w[0])
+        cur = superseded[0].get("prior_candidate")
+        while cur and cur.get("id") != old_w[0]["id"] and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        self.assertEqual(cur, old_w[0])
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 - Component: `transport`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read as data, never run.
-- This packet changes the body of three registry rows and the label of 22, named below. It changes no owner and no gate.
+- This packet changes the body of three registry rows and the label of 20, named below. It changes no owner and no gate.
 
 ## Question
 
@@ -10,7 +10,8 @@ Which points of the identity bar do the counted transport functions meet on main
 
 The functions are those that [the list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) counts: 238, 148,917 bytes. Ten file reader and
 writer closures left it on 2026-12-25, when the owner moves landed; [transport-function-inventory](../RE-012-node115-transport-function-inventory/README.md),
-which counts from the registry, now has the same 238.
+which counts from the registry, now has the same 238. **This list is provisional**: a check of the ownership rule across
+transport, bridge, fees and action-wire is under way, and functions may still move in or out.
 
 ## Result: points 2 and 5 are not met
 
@@ -19,11 +20,11 @@ versions of this packet; the measurement got stricter each time.
 
 | Point | Result | Measured |
 | --- | --- | --- |
-| 1. Extents | met | 238 of 238 have one registered window with the extent of their unwind entry; no overlap |
-| 2. Raw-equal | **not met** | 238 of 238 registered bodies equal #115 in every byte, but 16 of them come from no build that fits #115: 13 need an edited library source, one an added compiler pass, two a library release that #115 contradicts |
+| 1. Extents | met for the provisional list | 238 of 238 have one registered window with the extent of their unwind entry; no overlap |
+| 2. Raw-equal | **not met** | 238 of 238 registered bodies equal #115 in every byte, but 14 of them come from no build that fits #115: 13 need an edited library source, one an added compiler pass |
 | 3. Relocation operands | met | 4,435 recorded fields, each on an operand of #115 that can hold it. All 4,343 operands that leave their function have one. 117 thread-local immediates: 85 have a recorded field, for 32 a compiled body holds the load that the linker rewrites to these bytes |
 | 4. Code destinations | met | 616 functions, all registered with their full extent, and 8 named imports |
-| 5. Data destinations | **not met** | 473 addresses, 472 in a registered data window whose bytes equal #115. Open: 36 panic Locations that only a probe compiled, 472 operands without recorded compiled content, 20 operands whose compiled content differs, one data packet whose rebuild never ran |
+| 5. Data destinations | **not met** | 473 addresses, 472 in a registered data window whose bytes equal #115. Open: 32 panic Locations that only a probe compiled, and 44 operands to 7 statics whose function is a stand-in in the build |
 | 6. Unwind | met | 238 of 238 frame records, CIEs, personalities and exception tables are called equal by a ledger; the digest is computed again from #115 |
 | 7. Limits | met | the unusual builds are named in their rows; the rest is stated below |
 
@@ -32,23 +33,23 @@ panic Location. [measure.json](measure.json) lists every open object by address.
 
 ## Point 2: builds that are not ordinary
 
-[builds.tsv](builds.tsv) names 22 functions, each with a quote from its packet. The same words are in `label` and `source_kind` of the row.
+[builds.tsv](builds.tsv) names 20 functions, each with a quote from its packet. The same words are in `label` and `source_kind` of the row.
 
 | Functions | What the build needs | Without it |
 | --- | --- | --- |
-| 0x2cee240 to 0x2ceeea0 (7) | **edited Tokio 1.53.1**, `sync/mpsc/block.rs`; `-import-instr-limit=500` | right length, 32 bytes differ |
-| 0x2cef0b0 to 0x2cef6e0 (4) | **the same edit**; `-inline-threshold=800` | 484 bytes instead of 517 |
+| 0x2cee240 to 0x2ceeea0 (7), 0x2cef0b0 to 0x2cef6e0 (4) | **one edited expression in Tokio 1.53.1**, `sync/mpsc/block.rs` | right length, one failure path stands before the other two instead of after them |
 | 0x26a71c0 and its copy 0x5a2ff40 | **edited serde_core 1.0.229**: `#[inline(always)]` on `serialize_entry` | not recorded |
 | 0x2ce1590 | **an added pass**: `-Cno-prepopulate-passes -Cpasses=function(sroa,memcpyopt),default<O3>` | right length, 34 bytes differ |
-| 0x2b7a290, 0x5ab5be0 | **lz4_flex 0.14.0**; the lz4_flex Locations of #115 fit 0.11.4 to 0.11.7 | not recorded |
 | 0x5a5ba50 | `-force-import-all -inline-threshold=225` | 128 bytes instead of 123 |
 | 0x4785a10 | `-inline-threshold=205 -inlinehint-threshold=205` | 1,163 bytes instead of 1,021 |
 | 0x47855c0 | `-disable-nounwind-inference` | right length, one address is computed earlier |
 | 0x2ceda40, 0x2cedc50, 0x2cedf60 | `-inline-threshold=275` | Tokio's send is not inlined |
 
-The first 16 are open: nobody shows that the node was built from such sources. The two lz4_flex polls came out with no byte different from the unmodified
-release 0.11.6 in one trial build, after their stand-in crate got a second user of the compressor; they stay open here until a packet records that. The other 6 use unmodified sources with a flag and count as matched; a
-build with plain rustc would be better evidence. No plain attempt was made for this packet, because the build queue waited for disk space.
+The first 14 are open: nobody shows that the node was built from such sources. For the eleven channel constructors
+[channel-constructors](../RE-006-node115-transport-4of4-dec24-channel-constructors/README.md) removed the two LLVM options that the version before named; the edit stays.
+0x2b7a290 and 0x5ab5be0 were open because their registered bodies were compiled with lz4_flex 0.14.0, a release that #115 contradicts.
+[lz4-release](../RE-006-node115-transport-4of4-dec24-lz4-release/README.md) gets the same code from the unmodified 0.11.6, so they count now.
+The other 6 use unmodified sources with a flag and count as matched; a build with plain rustc would be better evidence. No plain attempt was made for this packet.
 
 ## Point 5: what is open
 
@@ -56,25 +57,31 @@ build with plain rustc would be better evidence. No plain attempt was made for t
 
   | How the Location was compiled | Objects | Operands |
   | --- | ---: | ---: |
-  | emitted by a transport build at the right line | 23 | 83 |
+  | emitted by a transport build at the right line | 29 | 119 |
   | emitted by the packet of its window | 28 | 90 |
-  | by a probe; the unmodified library source (Tokio 1.53.1, serde_json 1.0.152, serde_core 1.0.229) has a call that can panic there | 29 | 87 |
+  | by a probe; the unmodified library source (Tokio 1.53.1, serde_json 1.0.152, serde_core 1.0.229) has a call that can panic there | 27 | 55 |
   | by matched source, laid out at the line and column of #115 | 21 | 76 |
-  | **only by a probe that was given path, line and column read from #115: open** | **36** | **119** |
+  | **only by a probe that was given path, line and column read from #115: open** | **32** | **115** |
 
   The 21 come from [own-window-placement](../RE-006-i3911-transport-dec24-own-window-placement/README.md): its `layout.py` moves matched functions,
   unchanged but for white space, to the positions of #115 and compiles them there. The code at each position is matched, but the position itself was read
-  from #115. The version before counted these 21 as open. Of the 36, 32 with 115 operands are in `net_utils/src` and `base/src`; 4 are in the standard
-  library, whose source is not on this machine.
-- **Operands without content.** The [content audit](../RE-001-node115-operand-content-audit/README.md) has the compiled content of 805 of 1,277 data operands:
-  580 equal, 205 with only another path or line in a Location, 20 different. For **458 it found none**, and 14 are in 0x2b698f0 and 0x480c6f0, which it does
-  not list under transport.
-- **Operands with other content.** All 20 name an object that points to a function, and the harness has a stand-in for that function.
-  [statics.tsv](statics.tsv) names the function of #115 behind each. All 20 are matched by packets of their own now, 0x1568de0 since
-  [build-mode-initializer](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md). They stay open, because no build has the transport
-  function and the real object together. The static 0x64f01c0, which points to 0x1568de0, is named by 30 operands in 28 functions; the version before said
-  7, which is only the number of operands the audit found different.
-- **Rebuild.** [transport-named-data](../RE-012-node115-transport-named-data/README.md) holds 17 data windows. `verify.py --rebuild` has not run since it landed.
+  from #115. The 32 are all in `net_utils/src` and `base/src`.
+- **Operands without content.** None is left. The [content audit](../RE-001-node115-operand-content-audit/README.md) and
+  [operand-content](../RE-006-node115-transport-4of4-dec24-operand-content/README.md) have the compiled content of all 1,277 data operands: 931 equal, 302 with only
+  another path, line or column in a Location (that is what the table above is about), 44 to a stand-in.
+- **Stand-ins.** The 44 name 7 statics that hold a pointer to a function, and the build has another function there. [statics.tsv](statics.tsv) names the function of
+  #115 behind each. All are matched by packets of their own, but no build has the transport function and the real static together.
+
+  | Static | Function in #115 | Operands |
+  | --- | --- | ---: |
+  | 0x64f01c0 | 0x1568de0, matched by [build-mode-initializer](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md) | 30, in 28 functions |
+  | 0x64fdc70 | 0x47834c0 | 8 |
+  | 0x64f0190 | 0x15689d0, equal outside its fields | 2 |
+  | 0x64f06c0 | 0x17785f0 | 1 |
+  | 0x64965c8 | 0x4772530 | 1 |
+  | 0x64fdc60, 0x64fdcb0 | 0x4780990, 0x47833c0, equal outside their fields | 1 each |
+
+- **Rebuild.** Done: `verify.py --rebuild` of [transport-named-data](../RE-012-node115-transport-named-data/README.md) gave all 18 recorded sections again.
 
 The one data address without a window is 0x64c6ef8, the waker vtable of tokio's parker. It holds four pointers and no other byte, so the registry
 cannot compare it. [Data wave 8](../RE-006-node115-transport-4of4-dec24-data-wave8/README.md) compares the entries with a compiled object.
@@ -90,11 +97,16 @@ cannot compare it. [Data wave 8](../RE-006-node115-transport-4of4-dec24-data-wav
 | predicted by [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md) | 83 |
 | read; the compiled name is that import | 16 |
 | read; the same compiled name was placed at the same address elsewhere | 117 |
-| read; the audit found the compiled content equal | 182 |
+| read; the compiled function there has equal code | 296 |
+| read; the compiled content there is equal | 218 |
+| read; the compiled name is that entry point of the allocator | 30 |
 | read, an import | 31 |
-| **read, nothing else than the operand's type supports it** | **624** |
+| **read, nothing else than the operand's type supports it** | **262** |
 
-Correction: the version before gave 290 read operands and left 1,646 unclassified. [placements.tsv](placements.tsv) now says for each packet behind the 1,646
+Equal code, equal content and the allocator names come from [compiled-operands](../RE-012-i3911-transport-compiled-operands/README.md), which followed the operands of
+the compiled functions. That does not choose between copies: if #115 has the same code twice, the operand could mean the other one.
+
+Correction: an earlier version gave 290 read operands and left 1,646 unclassified. [placements.tsv](placements.tsv) now says for each packet behind the 1,646
 whether it read its fields, with a quote. 0x5ab5be0, 0x2b7a290, 0x4781880 and 0x4784e90 were filled from #115 completely. Where a packet used bindings
 of unclear origin, its fields count as read. The 966 rest on the word of their packets; they were not placed again here.
 
@@ -104,9 +116,8 @@ Another 8 read fields stay inside their function and are not in the table.
 
 - *Names.* 1,237 operands to functions have a recorded compiled name, 217 names in all. 205 names lead to one body each in #115. The other 12 are
   generic names without their type arguments, or stand-in message types; `NAMES_OF_SEVERAL` lists them. No other name leads to two different bodies.
-- *Contents.* Of the 22 operands that the first run of the audit found different, the wrong `savep` closure and the path template of 0x4784130 are replaced by
-  [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md). The other 20 reach an object whose function has another body in the harness.
-  All of those functions are matched by packets of their own.
+- *Contents.* The wrong `savep` closure and the path template of 0x4784130, which the audit found, are replaced by
+  [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md). The 44 stand-ins above are what is left.
 - *Predictions.* 46 values of the read-fields waves were wrong. [predictions.tsv](predictions.tsv) has the reason for each, and none shows a wrong source: 18
   name another copy of the same code, 8 an equal constant, 12 another compiled form of the function (for example 209 and 173 bytes of
   `drop_in_place<io::Error>`), 5 miss the drop function that frees the fields of `Observer`, and 3 miss the error closure with the right text. For the
@@ -116,7 +127,7 @@ Another 8 read fields stay inside their function and are not in the table.
   0x2d4e520 still has the body of 0x476f710; a wave placed 6 of its fields without reading, one of them a callee in which the two differ.
   0x47614a0 has the body of 0x4810da0, and only the shape supports that.
 
-**Function list.** 3 of the 238 are doubtful as transport (0x2a8e070, 0x5a2f3f0, 0x53caf10) and 62 are kept only because nothing contradicts their owner on
+**Function list.** It is provisional, as said above. 3 of the 238 are doubtful as transport (0x2a8e070, 0x5a2f3f0, 0x53caf10) and 62 are kept only because nothing contradicts their owner on
 main. All of them are raw-equal, so no open point disappears if they leave. 305 rows registered to transport with a library tag are not counted.
 
 **0x5649680** (1,899 bytes, the constructor of the slow ABCI engine) is not counted. Two packets disagree on it:

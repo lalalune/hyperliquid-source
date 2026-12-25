@@ -19,9 +19,6 @@ def load_census():
     spec.loader.exec_module(module)
     return module
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from replaced_rows import unfilled  # noqa: E402
-
 
 class AgyFeesDayParentTest(unittest.TestCase):
     def test_replay(self):
@@ -36,15 +33,19 @@ class AgyFeesDayParentTest(unittest.TestCase):
 
     def test_registry_entry_and_pins(self):
         shard = json.loads((ROOT / "research/byte-windows/agy-fees-day-parent.json").read_text())
-        hits = [unfilled(w) for w in shard["windows"] if w["start"] == 0x5499f70]
+        hits = [w for w in shard["windows"] if w["start"] == 0x5499f70]
         self.assertEqual(len(hits), 1)
         w = hits[0]
         self.assertEqual(w["id"], "node115-agy-fees-day-parent-5499f70")
         self.assertEqual((w["end"], w["component"], w.get("dependency")), (0x549a427, "fees", None))
         self.assertNotIn("comparison_mode", w)
         body = (HERE / "bodies.bin").read_bytes()
+        cur = w
+        while cur["source"]["path"] != REL + "/bodies.bin" and "prior_candidate" in cur:
+            self.assertEqual((cur["start"], cur["end"], cur["target_body_sha256"]), (cur["prior_candidate"]["start"], cur["prior_candidate"]["end"], cur["prior_candidate"]["target_body_sha256"]))
+            cur = cur["prior_candidate"]
         self.assertEqual(
-            w["source"],
+            cur["source"],
             dict(
                 path=REL + "/bodies.bin",
                 encoding="binary",
@@ -53,7 +54,7 @@ class AgyFeesDayParentTest(unittest.TestCase):
                 body_sha256=hashlib.sha256(body).hexdigest(),
             ),
         )
-        self.assertEqual(w["relocations"], dict(path=REL + "/census.json", pointer=["record", "relocations"]))
+        self.assertEqual(cur["relocations"], dict(path=REL + "/census.json", pointer=["record", "relocations"]))
         # Ensure stale extent-mismatch entry was removed from fp-fees.json
         fp_shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text())
         self.assertEqual([x for x in fp_shard["windows"] if x["start"] == 0x5499f70], [])

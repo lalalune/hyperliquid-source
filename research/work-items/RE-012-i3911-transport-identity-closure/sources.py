@@ -93,8 +93,10 @@ def predictions(world):
 
 def statics(world):
     text = io.StringIO(lzma.open(AUDIT, 'rt').read())
+    later = [{'window': w['start'], 'field': x['offset'], 'class': x['class'], 'note': x['note']}
+             for w in json.loads(closure.CONTENTS.read_text())['windows'] for x in w['fields']]
     counted, out = {hex(a) for a, _, _ in world.counted}, []
-    for r in csv.DictReader(text, delimiter='\t', quoting=csv.QUOTE_NONE):
+    for r in [*csv.DictReader(text, delimiter='\t', quoting=csv.QUOTE_NONE), *later]:
         if r['window'] not in counted or r['class'] != 'differs' or 'function body' not in r['note']:
             continue
         place = int(r['note'].split(':')[0])
