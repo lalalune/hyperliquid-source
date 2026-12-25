@@ -433,27 +433,63 @@ def toff(va):
 
 def strict_lines(text):
     _text(text, "objdump text")
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    stage = 0
+    label_addr = None
     out = []
-    last_addr = 0
-    for line in text.split("\n"):
-        if not line:
+    expect = None
+    prev_full = False
+    for line in lines:
+        if stage < 3 and not line:
             continue
-        if line.endswith(":     file format elf64-x86-64") \
-                or re.match(r"Disassembly of section \S+:\Z", line) \
-                or _LABEL_RE.match(line):
+        if stage == 0 and line.endswith(":     file format elf64-x86-64"):
+            stage = 1
             continue
+        if stage == 1 and re.match(r"Disassembly of section \S+:\Z", line):
+            stage = 2
+            continue
+        if stage == 2 and _LABEL_RE.match(line):
+            label_addr = _va(int(line.split(" ", 1)[0], 16), "label address")
+            stage = 3
+            continue
+        if stage < 3:
+            raise ValueError(
+                "objdump exhibit preamble is not canonical: %r" % line)
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
-            if addr <= last_addr:
-                raise ValueError("objdump addresses are not increasing")
-            last_addr = addr
+            addr_text = cont.group(1)
+            if len(addr_text) > 1 and addr_text.startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
+            addr = _va(int(addr_text, 16), "continuation address")
+            nbytes = len(line.split("\t")[1].strip().split(" "))
+            if not prev_full or addr != expect or nbytes > 7:
+                raise ValueError(
+                    "objdump continuation does not tile: %r" % line)
+            expect = addr + nbytes
+            prev_full = False
             continue
         addr, _mnemonic, _operands = _insn_line(line)
-        if addr <= last_addr:
-            raise ValueError("objdump addresses are not increasing")
-        last_addr = addr
+        shown = len(_INSN_RE.match(line).group(2).split(" "))
+        if shown > 7:
+            raise ValueError(
+                "instruction byte column overlong: %r" % line)
+        if expect is None:
+            if addr != label_addr:
+                raise ValueError(
+                    "first instruction does not match label: %r" % line)
+        elif addr != expect:
+            raise ValueError(
+                "instruction addresses do not tile: %r" % line)
+        expect = addr + shown
+        prev_full = shown == 7
         out.append(line)
+    if stage < 3:
+        raise ValueError("objdump exhibit preamble is incomplete")
+    if not out:
+        raise ValueError("objdump exhibit has no instructions")
     return out
 
 
@@ -864,7 +900,15 @@ def main(argv=()):
     objdump = _decode_text(read(os.path.join(
         PACKET, "lu_miss_caller_1site_lookup.objdump.txt")),
         "objdump exhibit")
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines parse", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for failure in FAILURES:
+            print(" - " + failure)
+        return 1
     check("strict lines 75", len(lines) == 75, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
