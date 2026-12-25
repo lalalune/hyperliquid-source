@@ -575,4 +575,32 @@ _v = OptionsVector()
 _v.destroy()
 check(not _v.buffer_freed, "destroy skips a null buffer (0x5fcf54e)")
 
+# Zero pointer qwords (0 and 1<<64) match test %reg,%reg / cmpq $0x0.
+for _np in (0, 1 << 64):
+    _sp = SharedPtr(_np, _np)
+    check(_sp.copy().control == _np, "SharedPtr.copy skips zero qword control")
+    eq(_sp.release(), [], "SharedPtr.release skips zero qword control")
+    eq(release_with_prior_decrement(_np), [], "release_with_prior_decrement skips zero qword (0x5fe291c)")
+    _ce = CompositeEnv.install(CompositeEnv(), _np, _np)
+    check(_ce.sp_a is None and _ce.sp_b is None, "install treats zero qword sp_a/sp_b as null")
+    _ce.sp_a = _np
+    _ce.sp_b = _np
+    _ce.dtor_d2()
+    _cw = CompositeEnvWrapper()
+    _cw.sp_c = _np
+    _cw.sp_a = _np
+    _cw.sp_b = _np
+    _cw.dtor_d2()
+    _src_a = SharedPtr("sa", ControlBlock(1, 1))
+    _src_b = SharedPtr("sb", ControlBlock(1, 1))
+    _wrapped_env = Env(sp_a=_src_a, sp_b=_src_b)
+    _holder = Env(wrapped=_wrapped_env)
+    _target = Env(wrapped=_np, sp_a=SharedPtr(_np, _np), sp_b=SharedPtr(_np, _np), sp_c=SharedPtr(_np, _np))
+    _ev = _cw.prepare_options(_target, None, holder=_holder)
+    check("wrapped-from-holder" in _ev and "sp-a-copied-in" in _ev and "sp-b-copied-in" in _ev,
+          "prepare_options treats zero qword pointers as null (0x5fd7594/0x5fd759b)")
+    _fcb = FactoryControlBlock(_np)
+    _fcb.dispose()
+    check(_fcb.disposed, "FactoryControlBlock.dispose skips zero qword managed pointer")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)
