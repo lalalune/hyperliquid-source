@@ -10,23 +10,15 @@
       "end": 69264485,
       "target_body_sha256": "78500a73ba7ff655e51c3f4d13495c4661343c70699cf670af90b7e32938abe1",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 22185,
+        "offset": 693825,
         "length": 789,
-        "body_sha256": "97474760796f1e397d68b807c1ddcb7650ca54f62e9b16a256dbec9bea3813f8"
+        "body_sha256": "78500a73ba7ff655e51c3f4d13495c4661343c70699cf670af90b7e32938abe1"
       },
-      "source_kind": "Independent rustc 1.95.0 zero-external-crate clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          47,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-outcome-find-active-venue-420e150",
         "target": "node115",
@@ -36,22 +28,49 @@
         "end": 69264485,
         "target_body_sha256": "78500a73ba7ff655e51c3f4d13495c4661343c70699cf670af90b7e32938abe1",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave2/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 22185,
           "length": 789,
-          "body_sha256": "d53d562890d427e09dff06e88546fc40d7c809754c6c4b9696fd9b2130764c52"
+          "body_sha256": "97474760796f1e397d68b807c1ddcb7650ca54f62e9b16a256dbec9bea3813f8"
         },
         "source_kind": "Independent rustc 1.95.0 zero-external-crate clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave2/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave2/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            47,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-outcome-find-active-venue-420e150",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch OutcomeTracker::find_active_venue (0x420e150, 789 B)",
+          "start": 69263696,
+          "end": 69264485,
+          "target_body_sha256": "78500a73ba7ff655e51c3f4d13495c4661343c70699cf670af90b7e32938abe1",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 789,
+            "body_sha256": "d53d562890d427e09dff06e88546fc40d7c809754c6c4b9696fd9b2130764c52"
+          },
+          "source_kind": "Independent rustc 1.95.0 zero-external-crate clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave2/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }
