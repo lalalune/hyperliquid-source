@@ -421,9 +421,9 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
+        if two in (0xA3, 0xB3):
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -431,10 +431,11 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 6):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish("bt" if reg & 7 == 4 else "btr", rm,
+                          ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -850,7 +851,30 @@ class Machine:
             self.cf = bool(value >> bit & 1)
             self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            if row.b[0] == "i":
+                # Immediate form (0f ba /6): the index is masked to
+                # the operand width and clears that bit within the
+                # operand at the base address, unlike the register
+                # form's signed bit offset for a memory destination.
+                bit = row.b[1] & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value & ~(1 << bit))
+            elif row.a[0] == "m":
+                index = self.get(row.b, width)
+                # Memory destination: the index is a signed bit offset
+                # from the base address, not masked to the operand
+                # width; clear that single bit in its byte.
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+                self.memory.write(addr, 1, byte & ~(1 << (signed & 7)))
+            else:
+                bit = self.get(row.b, width) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value & ~(1 << bit))
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -865,7 +889,21 @@ class Machine:
             value = self.get(row.a, width)
             self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            # BT copies the selected bit to CF without modifying the
+            # destination; the index is an immediate (0f ba /4) or a
+            # register (0f a3).
+            if row.b[0] != "i" and row.a[0] == "m":
+                # Memory destination with a register index: the index
+                # is a signed bit offset from the base address, not
+                # masked to the operand width (the immediate form
+                # stays masked, as does a register destination).
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                self.cf = bool(self.memory.read(addr, 1) >> (signed & 7) & 1)
+            else:
+                bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
