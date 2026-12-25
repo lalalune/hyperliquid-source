@@ -52,6 +52,23 @@ impl Uri {
             None => (rest, "/".to_string()),
         };
 
+        // A fragment (RFC 3986 §3.5) is neither path nor query, so it must
+        // not leak into `path_and_query` (the HTTP request target). A
+        // query-only URI likewise needs the same "/" path default as the
+        // no-delimiter case above, e.g. `https://host?type=meta` is
+        // `/?type=meta`, not `?type=meta`.
+        let path_and_query = match path_and_query.split_once('#') {
+            Some((before_fragment, _)) => before_fragment.to_string(),
+            None => path_and_query,
+        };
+        let path_and_query = if path_and_query.is_empty() {
+            "/".to_string()
+        } else if path_and_query.starts_with('?') {
+            format!("/{path_and_query}")
+        } else {
+            path_and_query
+        };
+
         // Authority is `[userinfo@]host[:port]` (RFC 3986 §3.2): drop any
         // userinfo so `host()` returns the host, not `user:pass@host`. #115
         // links http 0.2.12, which rejects an authority ending in `@`.
@@ -154,6 +171,18 @@ mod tests {
     fn empty_host_after_userinfo_is_rejected() {
         assert!(Uri::parse("https://@/info").is_err());
         assert!(Uri::parse("https://user:pass@/info").is_err());
+    }
+
+    #[test]
+    fn fragment_is_not_part_of_path_and_query() {
+        let uri = Uri::parse("https://api.hyperliquid.xyz/info?type=meta#section").unwrap();
+        assert_eq!(uri.path_and_query(), "/info?type=meta");
+
+        let uri = Uri::parse("https://api.hyperliquid.xyz?type=meta").unwrap();
+        assert_eq!(uri.path_and_query(), "/?type=meta");
+
+        let uri = Uri::parse("https://api.hyperliquid.xyz#section").unwrap();
+        assert_eq!(uri.path_and_query(), "/");
     }
 
     #[test]

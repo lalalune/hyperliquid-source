@@ -46,6 +46,11 @@ class BoleThreeAttemptPartial(unittest.TestCase):
         size, same, total, ratio = m.groups()
         self.assertNotEqual(size, "4772", "a same-length probe would need a candidate window")
         self.assertIn(f"| 0x5491190 | 4772 | {size} | {same} of {total} | {ratio} |", self.readme)
+        shape = re.search(r"^probe shape: equal in order (\d+) of (\d+) \| shape ratio ([0-9.]+) \| equal as multiset (\d+) of",
+                          self.log, re.M)
+        self.assertIsNotNone(shape)
+        order, total2, sratio, multi = shape.groups()
+        self.assertIn(f"| 0x5491190 | {order} of {total2} | {sratio} | {multi} of {total2} |", self.readme)
         self.assertIn("no window is registered", self.readme)
         self.assertIn("PARTIAL", self.readme)
 
