@@ -159,3 +159,39 @@ def test_surrogate_refusal_text_stays_utf8_1815():
     assert destroy_holder([], "heap", 1) == [
         ("memset_buffer", 8), ("zero_fields", ["+0x10", "+0x18"]),
         ("free_buffer", 8)]
+
+
+def test_shared_heap_string_or_node_refused():
+    # A and B are distinct embedded strings: one heap dict in
+    # both slots freed the same allocation twice, as did the
+    # same node dict twice in the list (a cycle in the binary).
+    shared = {"inline": False, "capacity": 7}
+    for make in (lambda: destroy_node({"a": shared, "b": shared}),
+                 lambda: destroy_holder(
+                     [{"a": shared, "b": {"inline": True}},
+                      {"a": {"inline": True}, "b": shared}],
+                     "heap", 1)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("shared heap string accepted")
+    node = {"a": {"inline": False, "capacity": 7},
+            "b": {"inline": True}}
+    try:
+        destroy_holder([node, node], "heap", 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("shared node accepted")
+    # Distinct equal heap dicts and a shared inline dict stay
+    # valid: they are distinct strings / free nothing.
+    assert destroy_node(
+        {"a": {"inline": False, "capacity": 7},
+         "b": {"inline": False, "capacity": 7}}) == [
+        ("free_string", "a", 8), ("free_string", "b", 8),
+        ("free_node", 0x68)]
+    inline = {"inline": True}
+    assert destroy_node({"a": inline, "b": inline}) == [
+        ("free_node", 0x68)]
