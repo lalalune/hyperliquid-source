@@ -3,7 +3,8 @@
 //! [`DeployGate::switch_token`] has the arms that change a token's full name or frozen users:
 //! `research/work-items/RE-004-i3908-spot-token-switches`. [`DeployGate::genesis`] is the `genesis`
 //! arm: `research/work-items/RE-004-i3908-spot-genesis`; [`DeployGate::user_genesis`] stages it:
-//! `research/work-items/RE-004-i3908-spot-user-genesis`.
+//! `research/work-items/RE-004-i3908-spot-user-genesis`. [`DeployGate::store_record`] has the arms that
+//! store a record of a token or deployer: `research/work-items/RE-004-i3908-spot-token-records`.
 //!
 //! Signed actions enter via `spot_deployment`, `spot_token_deployment` and `spot_token_actions` when
 //! their inputs are known.
@@ -15,6 +16,9 @@ use action_dispatch::set_referrer::Moment;
 use action_dispatch::spot_classes::token_class;
 use action_wire::user::nested::SpotDeploy;
 use clearinghouse::spot_clearinghouse::{SpotClearinghouse, SpotClearinghouseError};
+use dex_registry::registry::{DexNameStatus, check_dex_short_name};
+use exchange::annotation::Annotation;
+use exchange::clock::ExchangeTime;
 use exchange::token_scaling::{TokenDecimals, scaled_mul_div};
 use node115_staking::delegation::DelegationState;
 
@@ -59,6 +63,26 @@ pub const TOO_MANY_FROZEN: &str = "exceeded user limit";
 pub const NO_FREEZE_PRIVILEGE: &str = "already revoked token freeze privilege";
 /// `0x7bc344`
 pub const STILL_FROZEN: &str = "cannot revoke token freeze privilege when there are frozen users";
+/// `0x2948df1`: on chain 3 a contract may be asked for only with the switch at exchange `+0x37d9`.
+pub const TAG_NO_EVM_REQUESTS: u16 = 0x91;
+/// `0x7bc2d5`
+pub const EVM_CONTRACT_USED: &str = "Address is already used as EVM contract";
+/// `0x7bc2fc`
+pub const EVM_CONTRACT_SET: &str = "evm contract already set";
+/// `0x7bc314`
+pub const EVM_DECIMALS: &str = "EVM extra wei decimals must be between -2 and 18";
+/// `0x7bc26f`
+pub const ANNOTATION_TOO_SOON: &str = "can only change token annotation once per day";
+/// `0x5ff58e`
+pub const LABEL_LENGTH: &str = "deployer label must be between 2 and 4 characters long";
+/// `0x5ff5c4`
+pub const LABEL_CANONICAL: &str = "deployer label cannot use canonical name";
+/// `0x5ff5ec`
+pub const LABEL_CHARACTERS: &str = "deployer label only accepts lower case characters";
+/// `0x60e67d`
+pub const LABEL_USED: &str = "duplicate deployer label";
+/// `0x60e663`
+pub const LABEL_SET: &str = "deployer label already set";
 /// `0x2c58b94`: pair indices end here, whatever the number of pairs.
 const PAIR_INDICES: u64 = 10_000;
 
@@ -133,6 +157,21 @@ pub struct TokenSwitches<'a> {
     /// exchange `+0x590`, `SpotClearinghouse::token_to_max_supply`: the tokens whose genesis has
     /// happened
     pub max_supplies: &'a BTreeMap<usize, u64>,
+}
+
+/// What [`DeployGate::store_record`] writes, and what it reads besides the names in use.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TokenRecords {
+    /// row `+0x80`
+    pub annotations: BTreeMap<usize, Annotation>,
+    /// row `+0x12c`: the contract of a token that has one
+    pub evm_contracts: BTreeMap<usize, Address>,
+    /// exchange `+0x5f0`: the contract asked for and its extra wei decimals, by token
+    pub evm_requests: BTreeMap<usize, (Address, i8)>,
+    /// exchange `+0x2b0`
+    pub deployer_labels: BTreeMap<Address, String>,
+    /// exchange `+0x37d9`; only chain 3 looks at it
+    pub evm_requests_open: bool,
 }
 
 /// The orders `freezeUser` cancels: this user's, in these pairs in this order (`0x23e3680`,
@@ -475,6 +514,90 @@ impl DeployGate {
             _ => return Err("not one of the four switches".into()),
         }
         Ok(Ok(None))
+    }
+
+    /// The arms `requestEvmContract` `0x2948dce`, `setTokenAnnotation` `0x2948e1c` and
+    /// `setDeployerLabel` `0x2948dfc`, after the checks. `name_used` stands for the names besides the
+    /// labels that `0x446a8e0` searches. `Err` is a #115 panic, or another action.
+    pub fn store_record(
+        &self,
+        pairs: &SpotPairs,
+        records: &mut TokenRecords,
+        (chain, now): (u8, ExchangeTime),
+        name_used: impl Fn(&str) -> bool,
+        by: Registrant,
+        action: &SpotDeploy<'_>,
+    ) -> Result<Result<(), DeployRefusal>, String> {
+        if let Err(refusal) = self.admit(pairs, by, action)? {
+            return Ok(Err(refusal));
+        }
+        let refused = |text| Ok(Err(DeployRefusal::Text(TAG_TEXT, text)));
+        match action {
+            SpotDeploy::RequestEvmContract { token, address, evm_extra_wei_decimals } => {
+                let token = *token as usize; // the owner check found its row
+                if chain == 3 && !records.evm_requests_open {
+                    return Ok(Err(DeployRefusal::Tag(TAG_NO_EVM_REQUESTS)));
+                }
+                // 0x2c542ac looks at every token, this one too
+                if records.evm_contracts.values().any(|used| used == address) {
+                    return refused(EVM_CONTRACT_USED);
+                }
+                if records.evm_contracts.contains_key(&token) {
+                    return refused(EVM_CONTRACT_SET);
+                }
+                if !(-2..=18).contains(evm_extra_wei_decimals) {
+                    return refused(EVM_DECIMALS);
+                }
+                // 0x2dc8290: a later request replaces the one before
+                records.evm_requests.insert(token, (*address, *evm_extra_wei_decimals));
+            }
+            SpotDeploy::SetTokenAnnotation { token, annotation } => {
+                let token = *token as usize;
+                // 0x3be2390, the limits of `setPerpAnnotation`
+                if annotation.category.len() > 15
+                    || annotation.description.len() > 400
+                    || annotation.display_name.is_some_and(|name| name.len() > 9)
+                    || annotation.keywords.len() > 2
+                    || annotation.keywords.iter().any(|word| word.len() > 10)
+                {
+                    return Ok(Err(DeployRefusal::Tag(TAG_TEXT_TOO_LONG)));
+                }
+                // 0x3c4a4b4: exactly a day later is late enough
+                let day = std::time::Duration::from_secs(86_400);
+                if records.annotations.get(&token).is_some_and(|old| now < old.updated_at.deadline(day)) {
+                    return refused(ANNOTATION_TOO_SOON);
+                }
+                let row = Annotation {
+                    category: annotation.category.to_string(),
+                    description: annotation.description.to_string(),
+                    display_name: annotation.display_name.map(str::to_string),
+                    keywords: annotation.keywords.iter().map(|word| word.to_string()).collect(),
+                    updated_at: now,
+                };
+                records.annotations.insert(token, row);
+            }
+            SpotDeploy::SetDeployerLabel { label } => {
+                if label.len() > MAX_TEXT {
+                    return Ok(Err(DeployRefusal::Tag(TAG_TEXT_TOO_LONG)));
+                }
+                match check_dex_short_name(label) {
+                    DexNameStatus::InvalidLength => return refused(LABEL_LENGTH),
+                    DexNameStatus::Canonical => return refused(LABEL_CANONICAL),
+                    DexNameStatus::InvalidCharacters => return refused(LABEL_CHARACTERS),
+                    DexNameStatus::Accepted => {}
+                }
+                let labels = &mut records.deployer_labels;
+                if *label == "spot" || name_used(label) || labels.values().any(|used| used == label) {
+                    return refused(LABEL_USED);
+                }
+                if labels.contains_key(&by.sender) {
+                    return refused(LABEL_SET);
+                }
+                labels.insert(by.sender, label.to_string());
+            }
+            _ => return Err("not an action that stores a record".into()),
+        }
+        Ok(Ok(()))
     }
 }
 

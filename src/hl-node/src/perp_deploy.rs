@@ -79,6 +79,7 @@ pub struct DeployInputs {
     pub active_outcome_deployers: BTreeSet<Address>,
     /// Additional name sets searched by the creation constructor.
     pub names_68: BTreeSet<String>,
+    /// Deployer labels of which only the text is known. The others: `TokenRecords::deployer_labels`.
     pub names_38: BTreeSet<String>,
 }
 
@@ -777,6 +778,12 @@ impl Deployment {
         block: &Block<'_>,
         accounts: spot_token_actions::Accounts<'_>,
     ) -> Result<Result<Option<Cancels>, u16>, String> {
+        let (registry, inputs) = (&self.registry, &self.inputs);
+        let used = |name: &str| {
+            registry.pdi_by_name(name).is_some() || inputs.names_68.contains(name) || inputs.names_38.contains(name)
+        };
+        let unowned_labels = !inputs.names_38.is_empty();
+        let accounts = (accounts, spot_token_actions::Names { used: &used, unowned_labels });
         let (market, tokens) = (self.spot_market.as_mut(), self.spot_tokens.as_mut());
         spot_token_actions::apply(action, signer, block, accounts, market, tokens, self.inputs.class(signer))
     }
@@ -1019,7 +1026,9 @@ impl Deployment {
             Vec::new()
         };
         let names_68: Vec<_> = self.inputs.names_68.iter().map(String::as_str).collect();
-        let names_38: Vec<_> = self.inputs.names_38.iter().map(String::as_str).collect();
+        let labels = self.spot_market.iter().filter_map(|market| market.records.as_ref());
+        let labels = labels.flat_map(|records| records.deployer_labels.values());
+        let names_38: Vec<_> = self.inputs.names_38.iter().chain(labels).map(String::as_str).collect();
         let creation = schema.map(|s| CreationInputs {
             perp_count: count,
             full_name: &s.full_name,
