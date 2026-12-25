@@ -81,12 +81,21 @@ def nested_array_teardown(holder):
     begin = _begin_nonnull(holder)
     ops = []
     walked = False
+    seen_elements = set()
     for element in elements:
         if not begin:
             raise ValueError("null begin with elements")
         walked = True
         if element is None:
             continue
+        # Each slot holds a distinct 0x20-byte element struct:
+        # the same element dict twice is one struct (and its
+        # string) freed twice, not two structs. Distinct equal
+        # dicts stay valid, and repeated None slots above are
+        # two null pointers.
+        if id(element) in seen_elements:
+            raise ValueError("element shared between array slots")
+        seen_elements.add(id(element))
         if type(element) is not dict or not {
                 "string_alloc"} <= set(element) <= {
                 "string_alloc", "capacity"} or any(
