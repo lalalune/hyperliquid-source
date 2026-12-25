@@ -1,0 +1,17 @@
+$ gas/build.sh work/gas-a; gas/build.sh work/gas-b; multisig/build.sh work/ms-a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+$ compare.py --objects gas=work/gas-a/objects multisig=work/ms-a/objects
+gas: the fresh build gives the stored body, fields and unwind record
+multisig: the fresh build gives the stored body, fields and unwind record
+$ compare.py --objects gas=work/gas-b/objects
+gas: the fresh build gives the stored body, fields and unwind record
+$ compare.py --check
+0x46c6460: 743 bytes, same size; NOT a match: 24 bytes outside 20 relocation fields differ (+552 to +576); 4 of 181 instructions stand elsewhere; unwind fields that differ: none
+0x20f00b0: 4570 bytes, same size; NOT a match: 70 bytes outside 101 relocation fields differ (+4223 to +4497); 7 of 835 instructions stand elsewhere; unwind fields that differ: lsda
+controls refused 4737
