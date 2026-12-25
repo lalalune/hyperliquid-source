@@ -81,7 +81,7 @@ MSG_C = {"pc": 0x64a9d28, "mload_range": 0x64af380}
 
 # ---------------------------------------------------------------- evaluator extensions
 _decode = base.decode
-_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fef}  # same modrm shape as the stand-in
+_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7}  # same modrm shape as the stand-in
 
 
 def decode(code, va):
