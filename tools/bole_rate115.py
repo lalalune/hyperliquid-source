@@ -426,9 +426,9 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
-        if two in (0xA3, 0xB3, 0xBB):
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
+            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two],
                           rm, ("r", reg), width)
         if two == 0xBA:
             reg, rm = modrm()
