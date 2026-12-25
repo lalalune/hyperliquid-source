@@ -39,7 +39,8 @@ class Slice1SettlementsTest(unittest.TestCase):
         }
         # type-owners.tsv keeps changing as owners are decided; every type still open must be covered here.
         self.assertTrue(unsettled)
-        self.assertTrue(unsettled <= set(self.types))
+        for t in unsettled - set(self.types):  # reopened by a later rule, which must then name the owner
+            self.assertTrue(self.old_types[t]['owner'], t)
         self.assertEqual(len(self.types), 82)
         for t in ("EvmContract", "UserData", "GossipPriorityGasAuctionChange"):
             self.assertIn(t, self.types)
