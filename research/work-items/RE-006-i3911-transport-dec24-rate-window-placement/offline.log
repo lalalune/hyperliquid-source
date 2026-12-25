@@ -1,0 +1,20 @@
+4 packets built twice, registry-free, empty CARGO_HOME: bodies and placements identical
+rebuilt files equal bodies.bin, placed.bin, records.json
+0x47718a0 RE-012-i3911-writer-drain: 1293/1305 raw-equal, 3 of 25 relocations open
+0x477dea0 RE-012-i3911-rate-buckets-tracker-load-477dea0: 1004/1016 raw-equal, 3 of 40 relocations open
+0x4784130 RE-012-i3911-rate-buckets-new-4784130: 1536/1559 raw-equal, 5 of 48 relocations open
+0x5ab6df0 RE-012-i3911-b-blocking-recv: 1189/1221 raw-equal, 8 of 47 relocations open
+rule: equal to #115 / not equal: content 66/3, declared 11/0, group 20/0, library 2/1, near 10/0, near-ref 4/4, no rule 0/7, role 12/0, sibling 2/1, tls 4/0, unanimous 7/1, witness 3/2
+control rejected: placed value bit (0x47718a0: placed.bin)
+control rejected: wrong value called equal (0x47718a0: open fields)
+control rejected: field offset bit (0x47718a0: fields are not the relocations of the packet)
+control rejected: field removed (0x47718a0: fields are not the relocations of the packet)
+control rejected: open field hidden (0x47718a0: open fields)
+control rejected: rule name (0x47718a0: rule)
+control rejected: window start bit (0x47718b0: not a complete FDE)
+control rejected: window end bit (0x47718a0: not a complete FDE)
+control rejected: compiled digest bit (0x47718a0: not the matched body of the packet)
+control rejected: raw-equal count (0x47718a0: raw-equal count)
+control rejected: placed.bin bit at 0x0 (0x47718a0: placed.bin)
+control rejected: placed.bin bit at 0x28c (0x47718a0: placed.bin)
+control rejected: placed.bin bit at 0x518 (0x47718a0: placed.bin)
