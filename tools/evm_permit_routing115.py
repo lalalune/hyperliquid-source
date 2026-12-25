@@ -655,7 +655,20 @@ def dynamic_symbol(data, secs, index):
     _sections(secs, required=('name', 'type', 'offset', 'size'))
     _int(index, 'dynamic symbol index', 0, U64_MAX)
     syms = _named_section(secs, '.dynsym')
-    strs = _named_section(secs, '.dynstr')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is syms), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strs = secs[_sh_link]
+    else:
+        strs = _named_section(secs, '.dynstr')
     if (syms['size'] % 24 or (index + 1) * 24 > syms['size']
             or syms['offset'] + syms['size'] > len(data)
             or strs['offset'] + strs['size'] > len(data)):
