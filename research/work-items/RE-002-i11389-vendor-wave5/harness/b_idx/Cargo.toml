@@ -1,0 +1,12 @@
+[package]
+name = "b_idx"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+l_idx = { path = "../l_idx" }
+indexmap = "=2.7.1"
+hashbrown = "=0.15.2"
+tikv-jemallocator = "=0.6.0"
