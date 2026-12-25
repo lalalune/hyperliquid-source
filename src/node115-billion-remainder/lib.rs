@@ -274,6 +274,55 @@ pub fn timed_lock(
     stats.peak = stats.peak.max(queued);
 }
 
+/// Apply a complete mutex_max_spin value after key dispatch (#115 0x634aec7).
+/// The slice ends at the option boundary. Failed conversions and values
+/// below -1 leave the current budget untouched.
+pub fn set_spin_limit(limit: &mut i64, value: &[u8]) -> bool {
+    let mut digits = value;
+    while matches!(digits.first(), Some(9..=13 | 32)) {
+        digits = &digits[1..];
+    }
+    let negative = digits.first() == Some(&b'-');
+    if negative || digits.first() == Some(&b'+') {
+        digits = &digits[1..];
+    }
+    let base = match digits {
+        [b'0', b'x' | b'X', ..] => {
+            digits = &digits[2..];
+            16
+        }
+        [b'0', ..] => 8,
+        _ => 10,
+    };
+    if digits.is_empty() {
+        return false;
+    }
+    let mut magnitude = 0u64;
+    for &byte in digits {
+        let Some(digit) = char::from(byte).to_digit(base) else {
+            return false;
+        };
+        // 0x63be84f and 0x63be878 compare the wrapped sum to its predecessor.
+        let next = magnitude
+            .wrapping_mul(u64::from(base))
+            .wrapping_add(digit.into());
+        if next < magnitude {
+            return false;
+        }
+        magnitude = next;
+    }
+    let signed = if negative {
+        magnitude.wrapping_neg()
+    } else {
+        magnitude
+    } as i64;
+    if signed < -1 {
+        return false;
+    }
+    *limit = signed;
+    true
+}
+
 /// CPU word consumed by spin_lock, from #115 0x634f2c4..0x634f30c.
 /// Supply the initial scratch image explicitly. The affinity status is
 /// discarded even on failure, so do not assume a zero mask on that path.
