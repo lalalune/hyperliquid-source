@@ -423,6 +423,22 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0xC2 and rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cmpss", ("x", reg), rm, 4, target=immediate(1) & 7)
+        if two == 0xC2 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cmpps", ("x", reg), rm, 16, target=immediate(1) & 7)
+        if two == 0x2A and rep and not repne:
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, width)
+        if two in (0x2C, 0x2D) and rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cvttss2si" if two == 0x2C else "cvtss2si",
+                          ("r", reg), rm, width)
+        if two == 0x2D and repne:
+            reg, rm = modrm(True)
+            return finish("cvtsd2si", ("r", reg), rm, width)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1314,6 +1330,60 @@ class Machine:
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
             self.xmm[row.a[1]] |= self.vector(row.b)
+        elif op in ("cmpps", "cmpss", "cvtsi2ss", "cvttss2si",
+                    "cvtss2si", "cvtsd2si"):
+            # Single-precision compares and int conversions, the
+            # counterparts of cmppd/cmpeqsd and cvtsi2sd/cvttsd2si:
+            # all eight predicates, scalar forms preserving the
+            # upper destination lanes, round-to-nearest-even for
+            # cvt*2si, truncation for cvttss2si, and the indefinite
+            # integer for NaN or out-of-range results.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack(
+                    "<I", bits & MASK[4]))[0]
+            def pred(left, right):
+                return (left == right, left < right, left <= right,
+                        left != left or right != right, left != right,
+                        not left < right, not left <= right,
+                        left == left and right == right)[row.target]
+            def src32():
+                if row.b[0] == "x":
+                    return self.xmm[row.b[1]] & MASK[4]
+                return self.memory.read(self.address(row.b), 4)
+            if op == "cmpps":
+                right_vec = self.vector(row.b)
+                result = 0
+                for lane in range(4):
+                    left = f32(self.xmm[row.a[1]] >> (32 * lane))
+                    right = f32(right_vec >> (32 * lane))
+                    if pred(left, right):
+                        result |= MASK[4] << (32 * lane)
+                self.xmm[row.a[1]] = result
+            elif op == "cmpss":
+                lane = MASK[4] if pred(f32(self.xmm[row.a[1]]),
+                                       f32(src32())) else 0
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | lane
+            elif op == "cvtsi2ss":
+                value = self.get(row.b, row.width)
+                if value & SIGN[row.width]:
+                    value -= 1 << (8 * row.width)
+                bits = struct.unpack("<I", struct.pack(
+                    "<f", float(value)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
+            else:
+                value = (to_float(self.low(row.b)) if op == "cvtsd2si"
+                         else f32(src32()))
+                bound = 1 << (8 * row.width - 1)
+                if value != value or value in (float("inf"), float("-inf")):
+                    result = None
+                elif op == "cvttss2si":
+                    result = int(value)
+                else:
+                    result = round(value)
+                if result is None or not -bound <= result < bound:
+                    self.put(row.a, row.width, bound)
+                else:
+                    self.put(row.a, row.width, result)
         elif op == "subpd":
             right = self.vector(row.b)
             left = self.xmm[row.a[1]]
