@@ -20,6 +20,7 @@ ANSWERS = {"answer", "null", "refused", "missing", "-"}
 # The packet that compares the reply, or the refusal, with #115.
 I = "RE-012-i11361-"
 EVIDENCE = {
+    "webData2": "RE-015-i3921-web-data-state-115", "webData3": "RE-015-i3921-cum-ledger-writers-115",
     "fileSnapshot": I + "l4-snapshot-replies", "meta": I + "main-meta",
     "clearinghouseState": I + "dex-refusals", "openOrders": I + "dex-refusals",
     "frontendOpenOrders": I + "dex-refusals", "activeAssetData": "RE-015-i3921-active-asset-data-115",

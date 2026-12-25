@@ -38,6 +38,11 @@ use bridge::{
 };
 use global_constants::ChainName;
 
+/// The state image of the interpreted runs is zero bytes, also for `dvpd`, which #115 starts with 10.
+fn zeroed_state() -> Bridge2State {
+    Bridge2State { dvpd: 0.0, ..Bridge2State::new(ChainName::Mainnet, [0; 20]) }
+}
+
 const ORACLE: &str = include_str!("../../../research/work-items/RE-011-i3917-bridge-state-rmp/oracle.tsv");
 const SIGNATURES: &str =
     include_str!("../../../research/work-items/RE-011-i3917-bridge-withdrawal-signatures-rmp/oracle.tsv");
@@ -103,7 +108,7 @@ fn rows() -> Vec<Row> {
         .map(|line| {
             let f: Vec<&str> = line.split('\t').collect();
             assert_eq!(f.len(), 17, "{line}");
-            let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+            let mut s = zeroed_state();
             s.r = match f[3] {
                 "b" => StateR::B,
                 c => {
@@ -173,7 +178,7 @@ fn every_row_matches_interpreted_115_bytes() {
 #[test]
 fn every_member_is_varied_by_some_row() {
     let rows = rows();
-    let base = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    let base = zeroed_state();
     let varied = |pick: &dyn Fn(&Bridge2State, &Bridge2State) -> bool| rows.iter().any(|row| pick(&row.state, &base));
     assert!(varied(&|s, b| s.dvp != b.dvp));
     assert!(varied(&|s, b| s.dvpd.to_bits() != b.dvpd.to_bits()));
@@ -231,7 +236,7 @@ fn finished_rows_with_changed_values_differ() {
 
 #[test]
 fn a_state_with_invalid_rows_is_refused_and_all_five_trackers_encode() {
-    let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    let mut s = zeroed_state();
     assert!(encode_bridge2_msgpack(&s, true).is_some());
     // Deposit votes are now encoded row by row, including both validators and members.
     let id = rows().into_iter().find_map(|r| r.state.finished_deposits_data.keys().next().cloned()).unwrap();
@@ -243,20 +248,20 @@ fn a_state_with_invalid_rows_is_refused_and_all_five_trackers_encode() {
     s.eth_id_to_deposit_votes.entries.insert(bad_id, Default::default());
     assert_eq!(encode_bridge2_msgpack(&s, true), None);
     // The validator-set vote maps are written.
-    let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    let mut s = zeroed_state();
     s.validator_set_finalized_votes.insert(3, Default::default());
     s.validator_set_signatures.insert(3, Default::default());
     assert!(encode_bridge2_msgpack(&s, true).is_some());
     // A signature row without its pending withdrawal, and the reverse, are refused too.
     let key = BridgeRequestKey { address: [7; 20], word: 9 };
-    let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    let mut s = zeroed_state();
     s.withdrawal_signatures.insert(key.clone(), BTreeMap::new());
     assert_eq!(encode_bridge2_msgpack(&s, true), None);
     s.withdrawal_signatures.clear();
     s.pending_withdrawals.insert(key.clone(), pending(&key, WithdrawalVote { destination: [1; 20], usd: 5 }, false));
     assert_eq!(encode_bridge2_msgpack(&s, true), None);
     // Finalized votes are written whether or not the withdrawal is pending.
-    let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    let mut s = zeroed_state();
     s.withdrawal_finalized_votes.entry(key).or_default().entry([3; 32]).or_default().insert([4; 32]);
     assert!(encode_bridge2_msgpack(&s, true).is_some());
 }
@@ -323,7 +328,7 @@ fn withdrawal_finalized_vote_rows_match_interpreted_115_bytes() {
         let base = if *full {
             base_rows.iter().find(|b| b.name == "full" && b.named == *named).unwrap().state.clone()
         } else {
-            Bridge2State::new(ChainName::Mainnet, [0; 20])
+            zeroed_state()
         };
         let empty = encode_bridge2_msgpack(&base, *named).unwrap();
         if votes.is_empty() {
@@ -473,7 +478,7 @@ fn withdrawal_signature_rows_match_interpreted_115_bytes() {
         let base = if row.full {
             base_rows.iter().find(|b| b.name == "full" && b.named == row.named).unwrap().state.clone()
         } else {
-            Bridge2State::new(ChainName::Mainnet, [0; 20])
+            zeroed_state()
         };
         // #115 rows: the empty-map byte of withdrawal_signatures is replaced by the encoded map.
         let empty = encode_bridge2_msgpack(&base, row.named).unwrap();
@@ -639,7 +644,7 @@ fn validator_set_vote_map_rows_match_interpreted_115_bytes() {
         let base = if row.full {
             base_rows.iter().find(|b| b.name == "full" && b.named == row.named).unwrap().state.clone()
         } else {
-            Bridge2State::new(ChainName::Mainnet, [0; 20])
+            zeroed_state()
         };
         let empty = encode_bridge2_msgpack(&base, row.named).unwrap();
         if row.rows.is_empty() {
@@ -816,7 +821,7 @@ fn deposit_vote_rows_match_interpreted_115_bytes() {
         let mut base = if row.base_mode >= 1 {
             base_rows.iter().find(|b| b.name == "full" && b.named == row.named).unwrap().state.clone()
         } else {
-            Bridge2State::new(ChainName::Mainnet, [0; 20])
+            zeroed_state()
         };
         if row.base_mode == 2 {
             populate_other_four_trackers(&mut base);

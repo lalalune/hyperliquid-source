@@ -1,0 +1,5 @@
+wrote report.json
+default rustc .llvm_addrsig: False safe==none: True
+addrsig rustc .llvm_addrsig: True safe direct_distinct: 1 none direct_distinct: 2
+alignment probes: {'rocksdb_random_o_tbss_align': 16, 'rocksdb_random_o_has_llvm_addrsig': False, 'gcc_data_align': 32, 'gcc_data_rel_ro_align': 32, 'gcc_cacheline_bss_align': 64, 'rustc_repr_align128_rodata_align': 128}
+replay OK

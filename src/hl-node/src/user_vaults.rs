@@ -37,6 +37,7 @@ use node115_quantity_source::Context;
 use vaults::address::{CreateVaultRequest, caller_address};
 use vaults::deposit::DepositorRecord;
 
+use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{put, take};
 use crate::perp_ledger::{self, PerpLedger};
 use crate::sub_accounts::moment;
@@ -225,6 +226,7 @@ impl Vaults {
         venue: &mut Venue,
         perps: &PerpLedger,
         spot: &mut SpotClearinghouse,
+        moves: &mut Moves,
         chain: ChainName,
         user: Address,
         now_ms: u64,
@@ -339,16 +341,21 @@ impl Vaults {
             decimals: perps.markets.iter().map(|market| market.sz_decimals).collect(),
             stop: None,
         };
-        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| match result {
-            HandlerResult::VaultCreated(address) => Ok(Some(address)),
-            HandlerResult::Success => Ok(None),
-            HandlerResult::Forwarded(call) => match call.arguments {
-                HandlerArgs::VaultWithdrawal(pending) => {
-                    gate.finish_vault_withdrawal(pending, &mut book).map(|()| None)
-                }
+        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| {
+            let created = match result {
+                HandlerResult::VaultCreated(address) => Ok(Some(address)),
+                HandlerResult::Success => Ok(None),
+                HandlerResult::Forwarded(call) => match call.arguments {
+                    HandlerArgs::VaultWithdrawal(pending) => {
+                        gate.finish_vault_withdrawal(pending, &mut book).map(|()| None)
+                    }
+                    _ => Err(DispatchError::InvalidRows),
+                },
                 _ => Err(DispatchError::InvalidRows),
-            },
-            _ => Err(DispatchError::InvalidRows),
+            }?;
+            // `0x2c3e27a`, `0x2c3e5a1` and `0x2c405f5`.
+            moves.extend(gate.state.user_value.iter().map(|(&who, &cents)| Move::Cents(who, cents)));
+            Ok(created)
         });
 
         let VaultBook { venue, stop, .. } = book;
@@ -570,6 +577,7 @@ mod tests {
                 &mut venue,
                 &PerpLedger::default(),
                 &mut spot,
+                &mut Vec::new(),
                 ChainName::Testnet,
                 [156; 20],
                 u64::MAX,

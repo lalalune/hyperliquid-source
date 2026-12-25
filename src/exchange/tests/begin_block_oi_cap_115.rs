@@ -58,6 +58,7 @@ struct Host {
 }
 
 impl OiCapHost for Host {
+    type Events = Vec<u64>;
     fn at_cap(&mut self, row: usize, asset: u64) -> bool {
         self.calls.push(format!("cap:{row}:{asset:x}"));
         self.cap.contains(&(row, asset))
@@ -67,13 +68,13 @@ impl OiCapHost for Host {
         self.calls.push(format!("px:{dex}:{asset:x}:1={p}"));
         p
     }
-    fn collect(&mut self, dex: usize, book: u64, price: u64) -> Vec<u64> {
+    fn cancel(&mut self, dex: usize, book: u64, price: u64) -> Vec<u64> {
         let out = self.collect.get(&(dex, book)).cloned().unwrap_or_default();
         self.calls
             .push(format!("collect:{dex}:{book:x}:{price}={}", ids_text(&out)));
         out
     }
-    fn cancel(&mut self, dex: usize, orders: Vec<u64>) {
+    fn publish(&mut self, dex: usize, orders: Vec<u64>) {
         self.calls
             .push(format!("cancel:{dex}={}", ids_text(&orders)));
     }

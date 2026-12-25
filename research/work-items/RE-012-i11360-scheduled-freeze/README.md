@@ -59,7 +59,8 @@ Still different:
 - When a freeze is scheduled, #115 writes `visor_abci_state.json` again (`0x59ec380`). `hl-node` has no such file.
 - If a vote moves the freeze to a height inside a batch, blocks behind it were already relayed.
 - All other choices of `VoteGlobalAction` still refuse the block.
-- `hl-node` answers `GossipStatus` with `hardfork_height: 0`, as before.
+- What the next start does with the frozen state is in
+  [RE-012-i3927-hardfork-version-check](../RE-012-i3927-hardfork-version-check/README.md).
 - The panic texts are ours.
 
 ## Reproduce

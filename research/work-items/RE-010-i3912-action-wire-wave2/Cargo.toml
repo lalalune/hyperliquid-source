@@ -1,0 +1,22 @@
+[workspace]
+members = ["sig", "wire", "driver"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.tiny-keccak]
+codegen-units = 1
+
+[patch.crates-io]
+tiny-keccak = { path = "../../../src/node115-l1-block-number-precompile/vendor/tiny-keccak-2.0.2" }
+crunchy = { path = "../../../src/node115-l1-block-number-precompile/vendor/crunchy-0.2.4" }
+primitive-types = { path = "../../../src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2" }
+uint = { path = "../../../src/node115-risk-outcome-rmp/vendor/uint-0.9.5" }
+fixed-hash = { path = "../../../src/node115-risk-outcome-rmp/vendor/fixed-hash-0.8.0" }
+byteorder = { path = "../../../src/node-runtime/vendor/byteorder-1.5.0" }
+static_assertions = { path = "../../../src/node115-risk-outcome-rmp/vendor/static_assertions-1.1.0" }
+hex = { path = "../../../src/node115-risk-outcome-rmp/vendor/hex-0.4.3" }
