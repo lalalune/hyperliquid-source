@@ -452,6 +452,22 @@ class Emu:
                 p = r[op[1]]
             else:
                 raise EmuError('ff /%d' % sub)
+        elif b in (0x98, 0x99):
+            # 98 CWDE/CDQE sign-extends AX/EAX into EAX/RAX; 99 CDQ/CQO
+            # fills EDX/RDX with the sign of EAX/RAX.  No flags change.
+            # This interpreter has no 66h prefix, so the 16-bit CBW/CWD
+            # forms are not reachable here.
+            if b == 0x98:
+                if W == 8:
+                    v = r[0] & 0xffffffff
+                    r[0] = (v - (1 << 32) if v >> 31 else v) & M64
+                else:
+                    v = r[0] & 0xffff
+                    r[0] = (v - (1 << 16) if v >> 15 else v) & 0xffffffff
+            elif W == 8:
+                r[2] = M64 if r[0] >> 63 else 0
+            else:
+                r[2] = 0xffffffff if (r[0] >> 31) & 1 else 0
         else:
             raise EmuError('opcode %02x at %#x' % (b, self.rip))
         self.rip = p
