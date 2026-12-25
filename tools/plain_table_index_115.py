@@ -58,6 +58,11 @@ def _u64(value):
     return value & MASK64
 
 
+def _is_null_qword(value):
+    # 0x6198504 / 0x6198531: test %rax,%rax checks 64-bit chain node pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _u32(value):
     return value & MASK32
 
@@ -550,7 +555,7 @@ class PlainTableIndex:
                         "suffix_size", "allocate", "log_records")
         for head in heads:
             node = head
-            while node is not None:
+            while not _is_null_qword(node):
                 _require_fields(node, "arg4", "next")
                 node = node.next
         count = _u32(self.bucket_count)
@@ -588,9 +593,9 @@ class PlainTableIndex:
                 # otherwise walks at most `c` nodes placing node k at slot
                 # `c - 1 - k` down to slot 0 (stopping early on null node).
                 node = heads[index]
-                if c <= 0x80000000 and node is not None:
+                if c <= 0x80000000 and not _is_null_qword(node):
                     slot_idx = c - 1
-                    while node is not None and slot_idx >= 0:
+                    while not _is_null_qword(node) and slot_idx >= 0:
                         slot_pos = write_at + slot_idx * 4
                         buf[slot_pos:slot_pos + 4] = _u32(node.arg4).to_bytes(4, "little")
                         node = node.next

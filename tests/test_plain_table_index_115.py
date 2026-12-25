@@ -725,3 +725,25 @@ def test_histogram_to_string_hash_bar_u64_conversion_and_length_guard():
     hist.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> btc(indefinite) == 0
     rendered = hist.to_string()
     assert rendered.splitlines()[-1].endswith(" ")
+
+
+def test_serialize_zero_pointer_qword_terminates_chain():
+    # 0x6198504 / 0x6198531: test %rax,%rax treats 64-bit zero qwords (0 and 1<<64) as null nodes.
+    from plain_table_index_115 import Entry
+    for null_ptr in (0, 1 << 64):
+        idx = _small_index()
+        idx.bucket_count = 2
+        idx.total_keys = 1
+        idx.suffix_size = 9
+        head = Entry(0, 77)
+        head.next = null_ptr
+        buf = idx.serialize([null_ptr, head], [0, 2])
+        expected = (
+            b"\x02\x01"
+            + (0x7FFFFFFF).to_bytes(4, "little")
+            + (0x80000000).to_bytes(4, "little")
+            + b"\x02"
+            + (0).to_bytes(4, "little")
+            + (77).to_bytes(4, "little")
+        )
+        assert buf == expected
