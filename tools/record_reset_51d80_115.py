@@ -155,10 +155,12 @@ def record_reset(obj, record, build, emit, events):
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
              temp.pointer)
-    except Exception:
+    except BaseException:
         # Landing pad 0x5d51e62 -> cleanup 0x5d51d54: dispose
-        # the temp, then resume unwinding. The record reset
-        # below does not run on this path.
+        # the temp, then resume unwinding, for every unwind
+        # out of emit -- catching only Exception let a
+        # KeyboardInterrupt/SystemExit skip the disposal.
+        # The record reset below does not run on this path.
         _dispose_temp(temp, events)
         raise
     events.append("emit called")

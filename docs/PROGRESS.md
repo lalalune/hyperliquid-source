@@ -13,11 +13,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 113,732 | 142 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 144,763 | 243 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 355,711 | 752 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 575,886 | 814 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 576,828 | 815 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,082,340 | 2,387 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,723,719 | 4,624 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 711,472 | 714 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,218,531 | 1,162 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,219,738 | 1,165 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,072,809 | 1,650 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 766,454 | 977 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,027,681 | 997 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16200 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16204 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 77,060,466/83,719,936 | 92.04554% |
-| Target .text bytes raw-equal | 73,692,782/83,719,936 | 88.02298% |
-| Target .text bytes relocation-qualified | 76,967,257/83,719,936 | 91.93420% |
-| Non-.text file-backed bytes compared | 17,362,545/22,176,096 | 78.29397% |
-| Non-.text file-backed bytes raw-equal | 17,362,545/22,176,096 | 78.29397% |
-| Whole-ELF bytes compared | 94,423,011/105,896,032 | 89.16577% |
-| Whole-ELF bytes raw-equal | 91,055,327/105,896,032 | 85.98559% |
-| First-party .text bytes compared | 24,180,160/83,719,936 | 28.88220% |
-| Indexed unwind starts with a comparison window at the same address | 133,366/135,313 | 98.56111% |
+| Target .text bytes compared | 77,063,030/83,719,936 | 92.04860% |
+| Target .text bytes raw-equal | 73,695,166/83,719,936 | 88.02583% |
+| Target .text bytes relocation-qualified | 76,969,821/83,719,936 | 91.93727% |
+| Non-.text file-backed bytes compared | 17,363,183/22,176,096 | 78.29684% |
+| Non-.text file-backed bytes raw-equal | 17,363,183/22,176,096 | 78.29684% |
+| Whole-ELF bytes compared | 94,426,213/105,896,032 | 89.16879% |
+| Whole-ELF bytes raw-equal | 91,058,349/105,896,032 | 85.98844% |
+| First-party .text bytes compared | 24,182,309/83,719,936 | 28.88477% |
+| Indexed unwind starts with a comparison window at the same address | 133,371/135,313 | 98.56481% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,072/16,200 | 99.21% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,076/16,204 | 99.21% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
-| node115 | rust-alloc | 7,220,269/7,402,713 (97.54%) | 5,699/11,019 (51.72%) | 11,016/11,019 (99.97%) |
+| node115 | rust-alloc | 7,220,650/7,403,128 (97.54%) | 5,699/11,020 (51.72%) | 11,017/11,020 (99.97%) |
 | node115 | rust-core | 7,658,706/7,907,139 (96.86%) | 10,046/21,231 (47.32%) | 21,230/21,231 (100.00%) |
 | node115 | rust-std | 511,321/531,617 (96.18%) | 567/1,256 (45.14%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -156,11 +156,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 77,060,466/83,719,936 bytes (92.04554%). Raw-equal positions: 73,692,782/83,719,936 (88.02298%). Whole ELF reproduced: no.
+Compared .text: 77,063,030/83,719,936 bytes (92.04860%). Raw-equal positions: 73,695,166/83,719,936 (88.02583%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 17,362,545/22,176,096 bytes (78.29397%). Raw-equal positions: 17,362,545/22,176,096 (78.29397%).
+Compared non-.text file-backed data: 17,363,183/22,176,096 bytes (78.29684%). Raw-equal positions: 17,363,183/22,176,096 (78.29684%).
 
-Of 135,313 node #115 unwind-index entries, 133,366 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 133,371 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -128231,6 +128231,9 @@ Of 135,313 node #115 unwind-index entries, 133,366 start at the address of a com
 | [drop_in_place of A336 (0x6c8-byte record: rows vector, String, GOT-released field, two 680-byte fields, optional A97 record) (0x5a41320)](../research/work-items/RE-001-node115-p13-drop-layouts/records.json) | `0x5a41320..0x5a41470` | Independent Rust 1.95.0 layout model | 285/336 (84.82%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap::clone::clone_subtree, key ValidatorL1VoteAction (176 B, clone inlined), value ActionTracker (128 B): validator L1 vote tracker map of the exchange state [probe names] (0x520fa90)](../research/work-items/RE-002-node115-vote-tracker-clone-subtree/records.json) | `0x520fa90..0x521063e` | Rust 1.95.0 rebuild of a committed harness | 2,730/2,990 (91.30%) |
 | [serde_json 1.0.154 (raw_value) Compound<&mut Vec<u8>, CompactFormatter>::serialize_entry::<str, Vec<Option<H160>>> (impl-serde serialize_raw per element; caller serialize_field thunk 0x2e46ab0, ConsensusStatus key next_proposers) (0x259f8c0)](../research/work-items/RE-002-node115-p11-next-proposers-entry/records.json) | `0x259f8c0..0x259fc39` | published-crate rebuild | 838/889 (94.26%) |
+| [node115_exchange_median_and_any::reserves::any_first [probe names] (0x3693030)](../research/work-items/RE-010-node115-exchange-median-and-any/records.json) | `0x3693030..0x36931e0` | Independent Rust 1.95.0 probe | 429/432 (99.31%) |
+| [node115_exchange_median_and_any::reserves::any_open [probe names] (0x36943f0)](../research/work-items/RE-010-node115-exchange-median-and-any/records.json) | `0x36943f0..0x36945a3` | Independent Rust 1.95.0 probe | 432/435 (99.31%) |
+| [l1::median::median [probe names] (0x452aec0)](../research/work-items/RE-010-node115-exchange-median-and-any/records.json) | `0x452aec0..0x452b014` | Independent Rust 1.95.0 probe | 312/340 (91.76%) |
 | [L1Map<Ipv4Addr, FirewallEntry> JSON visit_map over StrRead, second copy: growth of the row vector through a slot [model  (0x596ceb0)](../research/work-items/RE-001-node115-l1map-ip-entry-json/records.json) | `0x596ceb0..0x596d0ed` | Independent Rust 1.95.0 probe | 527/573 (91.97%) |
 | [alloy-primitives FixedBytes<32> visit_seq over rmp-serde ExtDeserializer (0x26964e0)](../research/work-items/RE-002-node115-alloy-fixed-bytes-ext-seq/records.json) | `0x26964e0..0x2696619` | Independent Rust 1.95.0 probe | 290/313 (92.65%) |
 | [alloy-primitives FixedBytes<32> deserialize from rmp-serde ExtDeserializer, visit_seq inlined (0x3d41050)](../research/work-items/RE-002-node115-alloy-fixed-bytes-ext-seq/records.json) | `0x3d41050..0x3d411b2` | Independent Rust 1.95.0 probe | 331/354 (93.50%) |
@@ -128324,7 +128327,9 @@ Of 135,313 node #115 unwind-index entries, 133,366 start at the address of a com
 | [drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x5a3d030)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json) | `0x5a3d030..0x5a3d364` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 736/820 (89.76%) |
 | [<order::OrderCore as core::clone::Clone>::clone [probe names] (0x59678c0)](../research/work-items/RE-006-node115-order-core-clone-units/records.json) | `0x59678c0..0x5967b7f` | Rust 1.95.0 rebuild of a committed harness at another codegen-unit count | 676/703 (96.16%) |
 | [bs58::decode::decode_into (0x161b4d0)](../research/work-items/RE-010-node115-action-dispatch-hash32-parse-44daf80-units/records.json) | `0x161b4d0..0x161b85f` | Rust 1.95.0 rebuild of a committed harness at another codegen-unit count | 895/911 (98.24%) |
+| [<alloc::collections::btree::set::BTreeSet<[u8; 20]> as core::iter::traits::collect::FromIterator<[u8; 20] [stand-in type (0x5348950)](../research/work-items/RE-001-i3917-bridge-selection-sets-units/records.json) | `0x5348950..0x5348aef` | Rust 1.95.0 rebuild of a committed harness at another codegen-unit count | 381/415 (91.81%) |
 | [log_state configuration payload: lock, create on first use, logger check or construction, CGuard<Option<LogSettings>>::set (0x1544b00)](../research/work-items/RE-001-i3906-dec25-log-state-cguard/records.json) | `0x1544b00..0x1545388` | first-party clean-room rebuild | 1,975/2,184 (90.43%) |
+| [round tracker built from the state and filled from one snapshot (layout stand-in) (0x2cbfd10)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave30/records.json) | `0x2cbfd10..0x2cc00be` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 830/942 (88.11%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -291060,6 +291065,39 @@ Of 135,313 node #115 unwind-index entries, 133,366 start at the address of a com
 | [1 .eh_frame_hdr entries from function 0x5bd0a80](../research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w3/entries.tsv) | `.eh_frame_hdr` | `0xc8a324..0xc8a32c` | Search-table entries computed from rebuilt FDE windows and .text window starts | 8/8 (100.00%) | 0 |
 | [1 .eh_frame_hdr entries from function 0x5bd8670](../research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w3/entries.tsv) | `.eh_frame_hdr` | `0xc8a60c..0xc8a614` | Search-table entries computed from rebuilt FDE windows and .text window starts | 8/8 (100.00%) | 0 |
 | [1 .eh_frame_hdr entries from function 0x5c66b90](../research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w3/entries.tsv) | `.eh_frame_hdr` | `0xc8bf24..0xc8bf2c` | Search-table entries computed from rebuilt FDE windows and .text window starts | 8/8 (100.00%) | 0 |
+| [data named by 0x57c6530+0x70c: format template 'Failed to create RocksDB directory: `{}`.'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x44d94f..0x44d97a` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 43/43 (100.00%) | 0 |
+| [data named by 0x44681e0+0x39f: format template '{}/lt_hashes.json'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x44f3c9..0x44f3db` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 18/18 (100.00%) | 0 |
+| [data named by 0x1968f20+0x13b2: 16-byte SIMD chunk 'highest_precompi'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x451b80..0x451b90` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x25eaba0+0x2b: rmp_serde::encode::Error Debug variant 'InvalidDataWrite'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x451bf0..0x451c00` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x38dd130+0x164: KECCAK_EMPTY high 16 bytes (SIMD comparison constant)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x452020..0x452030` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x38dd130+0x172: KECCAK_EMPTY low 16 bytes (SIMD comparison constant)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x4537f0..0x453800` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x1968f20+0x1386: 16-byte SIMD chunk 'read_precompile_'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x453b10..0x453b20` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x1968f20+0x13bf: 16-byte SIMD chunk 'ecompile_address'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x454600..0x454610` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x1968f20+0x1393: 16-byte SIMD chunk 'precompile_calls'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x455760..0x455770` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 0 |
+| [data named by 0x2f92360+0x9c: KECCAK_EMPTY 32-byte constant](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x4585a0..0x4585c0` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 32/32 (100.00%) | 0 |
+| [data named by 0x1968f20+0x1814: serde field name 'receipts'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x459188..0x459190` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 8/8 (100.00%) | 0 |
+| [data named by 0x422f320+0xf8: command literal 'rm'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x4659e5..0x4659e7` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 2/2 (100.00%) | 0 |
+| [data named by 0x1692ca0+0x239: core Result::unwrap panic message](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x47b363..0x47b38e` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 43/43 (100.00%) | 0 |
+| [data named by 0x1968f20+0x3ef: serde field name 'block'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x5ca762..0x5ca767` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 5/5 (100.00%) | 0 |
+| [data named by 0x26985d0+0xf3: 7-entry drop_in_place<DecodeError> jump table in 0x26985d0](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x5f2b14..0x5f2b30` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 28/28 (100.00%) | 0 |
+| [data named by 0x38dd130+0x21f: account journal field tag 'b'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7a03fb..0x7a03fc` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 1/1 (100.00%) | 0 |
+| [data named by 0x4524660+0x38f: alloc BTreeMap::index panic message 'no entry found for key'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7a0590..0x7a05a6` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 22/22 (100.00%) | 0 |
+| [data named by 0x38dd130+0x347: account journal field tag 'c'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7a145c..0x7a145d` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 1/1 (100.00%) | 0 |
+| [data named by 0x38c51f0+0xf4: ISO-8601 timestamp format '%Y-%m-%dT%H:%M:%S%.3fZ'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7a1462..0x7a1478` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 22/22 (100.00%) | 0 |
+| [data named by 0x38b3ad0+0x365: core Result::unwrap panic message](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7a1618..0x7a1643` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 43/43 (100.00%) | 0 |
+| [data named by 0x38dcca0+0xd3: format template '{:#x}'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7cb39e..0x7cb3a4` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 6/6 (100.00%) | 0 |
+| [data named by 0x44e5d80+0xe: RocksDbShard Debug relative-offset name table (Exchange, Rpc, EvmState)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7d36d0..0x7d36dc` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 12/12 (100.00%) | 0 |
+| [data named by 0x4524660+0x335: core Result::unwrap panic message](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x7d3ca8..0x7d3cd3` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 43/43 (100.00%) | 0 |
+| [data named by 0x57c58d0+0x395: alloc BTreeMap::index panic message 'no entry found for key'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x918714..0x91872a` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 22/22 (100.00%) | 0 |
+| [data named by 0x5aa7780+0xe: RocksDbShard Debug relative-offset name table (Exchange, Rpc, EvmState)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x93c678..0x93c684` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 12/12 (100.00%) | 0 |
+| [data named by 0x5b57740+0xb6: EvmTxLookup camelCase field name 'index'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x93e2a0..0x93e2a5` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 5/5 (100.00%) | 0 |
+| [data named by 0x5b57a00+0x56: archive table directory name 'evm_block_and_receipts'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.rodata` | `0x93ed59..0x93ed6f` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 22/22 (100.00%) | 0 |
+| [data named by 0x1968f20+0x1563: &str fat pointer 'struct EvmArchiveBlock with 5 elements'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.data.rel.ro` | `0x641ef90..0x641efa0` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 8 |
+| [data named by 0x1fba100+0xce: &str fat pointer 'struct variant FileSnapshotRequest::L4Snapshots with 4 elements'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.data.rel.ro` | `0x642b4a8..0x642b4b8` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 8 |
+| [data named by 0x2a191e0+0x60: &str fat pointer 'evm_archive_block'](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.data.rel.ro` | `0x6445158..0x6445168` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 16/16 (100.00%) | 8 |
+| [data named by 0x38b3ad0+0x36c: anyhow::Error Debug vtable (size=8, align=8)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.data.rel.ro` | `0x646eaf8..0x646eb18` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 32/32 (100.00%) | 16 |
+| [data named by 0x3c29210+0x103: revm-bytecode panic Location (src/bytecode/mod.rs:342:25)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.data.rel.ro` | `0x646ec98..0x646ecb0` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 24/24 (100.00%) | 8 |
+| [data named by 0x4524660+0x33c: rocksdb::Error Debug vtable (size=24, align=8)](../research/work-items/RE-009-node115-agy-storage-data-wave4/records.json) | `.data.rel.ro` | `0x648f300..0x648f320` | rustc 1.95.0 zero-Cargo probe data; jump/relative tables computed at #115 addresses; .data.rel.ro .rela.dyn RELATIVE addends verified | 32/32 (100.00%) | 16 |
 | [x86-64 Linux ELF interpreter name](../research/work-items/RE-002-i11363-pair23-A-layout/proof.json) | `.interp` | `0x2e0..0x2fc` | Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry | 28/28 (100.00%) | 0 |
 | [GNU Linux ABI 3.2.0 note](../research/work-items/RE-002-i11363-pair23-A-layout/proof.json) | `.note.ABI-tag` | `0x2fc..0x31c` | Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry | 32/32 (100.00%) | 0 |
 | [GNU version requirements](../research/work-items/RE-002-i11363-pair23-A-layout/proof.json) | `.gnu.version_r` | `0x370c..0x3acc` | Rust 1.95.0 verneed object from w46 with placed name offsets | 960/960 (100.00%) | 0 |

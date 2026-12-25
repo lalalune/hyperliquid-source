@@ -1,0 +1,51 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "state_json_bin",
+   "cargo": [
+    "--config",
+    "profile.release.package.state_json.codegen-units=2"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "JSON reader of the set of pending agent removals, second copy",
+  "issues": "#11389 #3914",
+  "notes": "Observed: 0x3fce690 is `deserialize_seq` of `serde_json`'s string deserializer with the visitor of an ordered set inlined. Its one caller is 0x3f71750, a `next_element_seed`. Each element is an array of two values that 0x3fd1e90 and 0x3fd2100 read as strings; both are inserted as one key into a B-tree with 0x3900d60. A missing value gives `invalid length` 0x45a8f80. The panic locations are `serde_json/src/read.rs:570:9` and `de.rs:1750:17`.\nThe first copy 0x1e3c060 (1,730 bytes, RE-001-node115-p05-pending-removals-set) has the same calls and locations. The second copy is 80 bytes longer: the drop of a `serde_json` error is inlined down to the drop of its `io::Error` 0x3f38b20, which the readers from 0x3ee0000 to 0x4130000 share.\nInferred: the type `BTreeSet<(Address, Time)>` and its use for pending agent removals, taken over from the packet of the first copy.\nHarness: crates `u` and `l` hold the record types of RE-008-fam-a-order-decoders with the exchange records (this project). Crate `r` instantiates five readers, and `b` is a small driver, so that the readers are compiled as a library.\nBuild devices: 2 codegen units for crate `r`; four other readers (`ActionDelayer`, `PriorityTracker`, two more sets) that are not compared; and two functions that drop an `io::Error` in the unit of the deserializer, as in RE-006-i3915-book-json-second-band. They say nothing about the units or the calls of the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers.\n"
+ },
+ "bindings": {
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$10peek_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ef1a90",
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.SeqAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.SeqAccess\\$GT\\$17next_element_seed16has_next_element17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f4cb30",
+  "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x45a8f80",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ef3560",
+  "^_ZN5alloc11collections5btree3map25BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3900d60",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN4core3ptr42drop_in_place\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f38b20",
+  "^_ZN10serde_json5error5Error12fix_position17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4671240",
+  "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x392ffe0",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$17peek_invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ef2ab0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr174drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.set\\.\\.BTreeSet\\$LT\\$\\$LP\\$fam_a_decode\\.\\.Address\\$C\\$fam_a_decode\\.\\.Time\\$RP\\$\\$GT\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f2d730",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN4core3ptr123drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$\\$LP\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.Time\\$RP\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f1ba40"
+ },
+ "cases": [
+  {
+   "address": "0x3fce690",
+   "build": "main",
+   "symbol": "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "serde_json deserialize_seq over StrRead for BTreeSet<(Address, Time)> (pending agent removals), second copy [model names]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3fd1e90",
+     "0x3fd2100"
+    ]
+   }
+  }
+ ]
+}

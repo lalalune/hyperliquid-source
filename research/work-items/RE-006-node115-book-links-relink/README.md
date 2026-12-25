@@ -2,7 +2,7 @@
 
 - Component: orderbook; dependencies: none. Issues: #3915 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `58cc760154`.
+- Base: `origin/main` `9ba8014727`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -54,7 +54,8 @@ at the right length with ten bytes different, and the other one 13 bytes too sho
 - The parent link has a third variant whose arm calls an empty function marked `#[cold]`. Without it everything is equal except that the
   stack slots of the parent word and the peer word are swapped, in all four functions. The slots are ordered by spill weight, two weights differ
   in the last bit only, and any small change of a branch weight before the walk turns the order round. The arm changes the weight of the parent
-  test from 1:1 to 2001:2000. That such an arm exists in the original source is a guess; other causes of a slightly different weight are possible.
+  test from 1:1 to 2001:2000. This is a device, not a finding: 0x23e7280 and 0x58f9270 read the parent word as a two-valued tag
+  (RE-006-node115-book-modify-target). What gives the node a slightly different weight before the walk is not known.
 - Second copy: `IndexMap::get_index_of` must stay a function beside `get`, with the id passed by value. This needs further users of the id map
   (`more_ids`). The two frees in the landing pads of the add function stay apart at 5 units only.
 

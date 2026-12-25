@@ -1,0 +1,59 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 node #115: order placement of the borrow-lend backstop liquidator (three copies)",
+  "issues": "#3919, #3916, #3929",
+  "notes": "## What the function does\n\n`0x276e8c0`, `0x5939610` and `0x5939bb0` are one function for three layouts of the exchange state. They differ only in the routing function they call (`0x22e7620`, `0x5af1060`, `0x5af14e0`) and in the copies of two drop functions. The only caller of each is one copy of the backstop order function (`0x2c75420`, `0x560b5f0`, `0x560b7f0`).\n\n1. The size is multiplied by about `1 - exp(-interval / constant)`, computed as `1 - (1 + x + x*x/2)` with `x = -interval / constant`. Without a time constant, or with one shorter than the interval, it is the whole size. A result that is not a number from 0 to 1 counts as 1.\n2. The product is rounded towards zero, limited to the i64 range and to zero or more, and capped at `50,000,000,000,000 / price`.\n3. The size is raised to `1.2 * minimum value / price`, rounded up. The minimum value of the pair comes from `0x3d1a070`. Nothing happens if the size is still zero.\n4. An order (pair, side, price, size, reduce-only flag, time in force 1, no client id) goes to the routing function with the user and without extra inputs.\n5. The reply is dropped. For a success, and for error 200 with the ninth empty payload, the lazily initialized build mode (`0x64f01c0`) is read first; nothing uses the value.\n\nThe behaviour agrees with `backstop_order_size` in `src/exchange/src/set_bole.rs`. Layouts read from the node: the first argument is `{Option<f64> constant, f64 interval at +0x10, 20-byte user at +0x18}`, the second `{pair, size, price, state at +0x18, side at +0x20, reduce-only at +0x21}`; the spot metadata is at `+0x90` of the state. The order has 72 bytes: size option `+0`, order kind `+0x10` with its tag at `+0x19`, price `+0x20`, pair `+0x28`, side `+0x30`, flag `+0x31`, client id `+0x32`.\n\n## What the code shows about the source (inference)\n\n* The order is written in the field order pair, side, price, size, flag, kind, client id. The price lies before the pair in memory, which fits a nonzero price type.\n* The body is an inlined function that gets the user by value, and the user is still read after the order: only then is the user copied right before the call while its address is computed at the entry.\n* The order is a temporary of the call, and the reply is matched in the same function.\n* The build mode is a private static of its crate, reached through an inlined function.\n\n## Harness and build devices\n\n* `harness/errm` is the layout stand-in of the shared error (112 bytes, 418 variants) with more empty variants in the payload type of error 200. `harness/base` holds the build mode with a stand-in initializer. `harness/num` has the float helpers in a crate of their own, as in RE-004-i3908-qtys-finite-clamp-scale.\n* `min_value` (`0x3d1a070`) and `route` are stand-ins, their bodies are not modelled. The first returns the same two values as the node function, because the caller's code depends on that range. The success value of the route has the size and the leading vector of the node's; its other fields only give the drop function some size.\n* `note` is an empty function that keeps the user alive after the call; LLVM removes the call. `forget` is a second user of the success value's drop function. The two instances of `place` stand for the copies of the node; all three node functions are compared with the first."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_ZN2l18backstop9min_value17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d1a070",
+  "^_ZN4base10BUILD_MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x276e8c0",
+   "build": "main",
+   "symbol": "^_ZN2l18backstop5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::backstop::place [probe names]",
+   "bindings": {
+    "^_ZN2l15route5route17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x22e7620",
+    "^_ZN4core3ptr39drop_in_place\\$LT\\$l1\\.\\.route\\.\\.Receipt\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x27774f0",
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x277e390"
+   }
+  },
+  {
+   "address": "0x5939610",
+   "build": "main",
+   "symbol": "^_ZN2l18backstop5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::backstop::place [probe names]",
+   "bindings": {
+    "^_ZN2l15route5route17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5af1060",
+    "^_ZN4core3ptr39drop_in_place\\$LT\\$l1\\.\\.route\\.\\.Receipt\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59487f0",
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5951270"
+   }
+  },
+  {
+   "address": "0x5939bb0",
+   "build": "main",
+   "symbol": "^_ZN2l18backstop5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::backstop::place [probe names]",
+   "bindings": {
+    "^_ZN2l15route5route17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5af14e0",
+    "^_ZN4core3ptr39drop_in_place\\$LT\\$l1\\.\\.route\\.\\.Receipt\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59487f0",
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5951270"
+   }
+  }
+ ]
+}

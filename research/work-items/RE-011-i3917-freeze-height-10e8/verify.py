@@ -267,9 +267,15 @@ def main() -> None:
         ))
         objects.extend(body)
 
+    recorded_flags = [
+        "/usr/local/rustup/toolchains/" + f.split("/toolchains/", 1)[1]
+        if "/toolchains/" in f and "/lib/rustlib/src/rust=" in f
+        else f
+        for f in FLAGS
+    ]
     report = dict(
         sha256=SHA,
-        flags=FLAGS,
+        flags=recorded_flags,
         rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
         records=records,
     )

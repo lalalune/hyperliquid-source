@@ -68,6 +68,37 @@ class DataWindowTests(unittest.TestCase):
                 ROOT, str(Path(stream.name).relative_to(ROOT)), self.components)
         self.assertEqual(coverage['data_totals']['node115'], totals)
 
+    def test_named_r_x86_64_64_relocations_fail_closed(self):
+        # 16-byte C++ __class_type_info: vptr (kind 1 named symbol) + _ZTS ptr (kind 8 relative)
+        target = bytes(16)
+        dynamic = {
+            0x2000: (1, 16, '_ZTVN10__cxxabiv117__class_type_infoE'),
+            0x2008: (8, 0x96c500),
+        }
+        fields = [
+            {'offset': 0, 'width': 8, 'kind': 1, 'addend': 16, 'symbol': '_ZTVN10__cxxabiv117__class_type_infoE'},
+            {'offset': 8, 'width': 8, 'kind': 8, 'addend': 0x96c500},
+        ]
+        row = byte_progress.compare_data(target, target, fields, dynamic, 0x2000)
+        self.assertEqual((row['bytes'], row['raw_equal_bytes'], row['relocation_bytes'],
+                          row['non_relocation_bytes'], row['equal_non_relocation_bytes']),
+                         (16, 16, 16, 0, 0))
+        self.assertTrue(row['raw_equal'] and row['relocation_qualified'])
+        for bad_fields, bad_dynamic, message in (
+                ([{'offset': 0, 'width': 8, 'kind': 1, 'addend': 16}, fields[1]], dynamic, 'non-empty dynamic symbol name'),
+                ([{**fields[0], 'symbol': '__cxa_pure_virtual'}, fields[1]], dynamic, 'differs from the authenticated'),
+                ([{**fields[0], 'addend': 0}, fields[1]], dynamic, 'differs from the authenticated'),
+                ([fields[1]], dynamic, 'record every dynamic relocation'),
+                (fields, {0x2000: (1, 16), 0x2008: (8, 0x96c500)}, 'differs from the authenticated'),
+                # Pure R_X86_64_RELATIVE all-pointer window must still be rejected
+                ([{'offset': 0, 'width': 8, 'kind': 8, 'addend': 0x1}, {'offset': 8, 'width': 8, 'kind': 8, 'addend': 0x2}],
+                 {0x2000: (8, 0x1), 0x2008: (8, 0x2)}, 'No comparable non-relocation data bytes'),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                byte_progress.compare_data(target, target, bad_fields, bad_dynamic, 0x2000)
+        with self.assertRaisesRegex(ValueError, 'zero-filled'):
+            byte_progress.compare_data(b'\x01' + target[1:], target, fields, dynamic, 0x2000)
+
     def test_relative_relocations_fail_closed(self):
         target = bytes(8) + bytes(range(16))
         dynamic = {0x1000: (8, 0x5000)}

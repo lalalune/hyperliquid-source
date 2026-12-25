@@ -142,7 +142,8 @@ def register(packet):
     root = ROOT.resolve()
     try:
         path, registry, inline = _load_registry_file(
-            root, REGISTRY, "byte registry index", windows_required=False)
+            root, REGISTRY, "byte registry index", windows_required=False,
+            allow_shards=True)
         shard_rels = _shard_paths(registry)
     except (ValueError, OSError) as error:
         _fail(str(error))

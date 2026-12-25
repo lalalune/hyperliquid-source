@@ -1,0 +1,161 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave32",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "811e56f83546578aa48e6c14cbd92a9bae06f2e60fe2c38a13b4811752b67557",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w32-3d6dc40",
+   "key": "collect",
+   "label": "Vec<Ipv4Addr>::from_iter over a set of 20-byte keys, each looked up in the state (inlined closure) (0x3d6dc40)",
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "start": 64412736,
+   "end": 64413788,
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iterE",
+   "source_offset": 0,
+   "length": 1052,
+   "source_body_sha256": "811e56f83546578aa48e6c14cbd92a9bae06f2e60fe2c38a13b4811752b67557",
+   "target_body_sha256": "dd80a8440400cb1b771bba9509ae6a54eba4f011df9cdcc762100a288e9b69fe",
+   "raw_equal_bytes": 1007,
+   "relocation_bytes": 48,
+   "relocations": [
+    {
+     "offset": 29,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 68,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 315,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 388,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 528,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 675,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 795,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1008,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1040,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1048,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "symbol": "_ZN97_$LT$node_runtime_dec24_wave32..table..Keys$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "37c5980"
+    },
+    {
+     "offset": 68,
+     "symbol": "_ZN97_$LT$node_runtime_dec24_wave32..table..Keys$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "37c5980"
+    },
+    {
+     "offset": 211,
+     "symbol": "memcmp",
+     "destination": "64dfb50"
+    },
+    {
+     "offset": 315,
+     "symbol": "_ZN25node_runtime_dec24_wave325table5indexE",
+     "destination": "4554cb0"
+    },
+    {
+     "offset": 388,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 528,
+     "symbol": "_ZN97_$LT$node_runtime_dec24_wave32..table..Keys$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "37c5980"
+    },
+    {
+     "offset": 675,
+     "symbol": "memcmp",
+     "destination": "64dfb50"
+    },
+    {
+     "offset": 795,
+     "symbol": "_ZN25node_runtime_dec24_wave325table5indexE",
+     "destination": "4554cb0"
+    },
+    {
+     "offset": 914,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "destination": "43bd910"
+    },
+    {
+     "offset": 1008,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 1040,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1048,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    }
+   ]
+  }
+ ]
+}

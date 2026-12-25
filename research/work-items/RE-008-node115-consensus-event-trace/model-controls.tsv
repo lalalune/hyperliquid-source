@@ -1,0 +1,18 @@
+edit	first_failure
+baseline	pass
+no_early_refusal	faults 100:0 block b1 1 96:499000000 0/0/0/-/: checked
+certified_conflict	faults 100:120000000 block c1 1 100:20000000 0/0/0/-/: error
+block_signer_round	happy 100:300000000 block b1 1 100:200000000 0/0/0/-/: signer_rounds
+no_proposal_after_block	faults 100:180000000 block b4 0 100:80000000 3/2/1/x3/123: requests
+no_proposal_after_vote	ancestors 100:100000000 vote 2 3/2/1/b3: requests
+no_proposal_after_tc	ancestors 100:200000000 tc_message 7 6/5/4/x6/123 1=6,2=6,3=6: requests
+no_carried_qc	timeouts 106:440000000 timeout 1 13 12/11/10/b12/123: checked
+carried_qc_equal	timeouts 102:60000000 timeout 2 3 1/0/0/b1/123: checked
+carried_qc_unverified	timeouts 106:440000000 timeout 2 16 14/12/11/y14/12: error
+other_round_handled	timeouts 102:60000000 timeout 2 1 0/0/0/-/: checked
+tc_equal_round	timeouts 102:60000000 tc_message 3 1/0/0/b1/123 1=1,2=1: error
+tc_high_qc_skipped	timeouts 104:220000000 tc_message 7 5/2/1/b5/123 0=5,1=2,3=1: timers
+tc_not_kept	timeouts 102:60000000 tc_message 3 1/0/0/b1/123 1=1,2=0,3=1: last_tc
+leader_flag	happy 101:480000000 timer leader: messages
+proposed_round	happy 101:480000000 timer leader: proposed
+repeat_timeout	timeouts 102:60000000 timer primary: messages
