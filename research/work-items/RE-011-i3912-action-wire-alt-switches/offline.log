@@ -1,0 +1,29 @@
+main: f685242089
+inputs: $TMPDIR/sw/ser -> RE-011-i3912-action-wire-serializer-literals/build.sh output (14 settings), $TMPDIR/sw/de -> RE-011-i3912-action-wire-deserializer-literals/build.sh output (5 settings)
+$ python3 research/work-items/RE-011-i3912-action-wire-alt-switches/switches.py $TMPDIR/sw --register
+ser/bu24 0 0
+ser/bu3 1 16
+ser/bu3-sep-inl 0 0
+ser/bu16-inl 0 0
+ser/bu4-sep 0 0
+ser/bu15 0 0
+ser/bu12 0 0
+ser/bu6 0 0
+ser/bu2 0 0
+ser/bu7-inl 0 0
+ser/bu5-inl 0 0
+ser/bu4-inl 0 0
+ser/bu2-inl 0 0
+ser/bu3-sep 0 0
+de/bu24 0 0
+de/bu16 0 0
+de/bu5 4 1176
+de/bu4 0 0
+de/bu3 2 880
+already registered by other evidence, left out: 0 []
+builds that place a section: ['ser/bu3', 'de/bu5', 'de/bu3']
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'bytes': 2072, 'sections': 7, 'consumers': 7, 'cells': 518, 'references': 8, 'bases': 8, 'wrong_with_first_base': 18, 'small': 3, 'distinct_code_hashes': 6, 'multiple_bases': 1} f3ee9a354b4d07419d472f57de186cb074d9dc77484509b521814df380f7ba39
+All linked bytes equal without masks. Both shifts and three bit flips per section rejected.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 objdump ranges 7 tables 8 refs 518 cells 8 invalid targets with section base
+exit 0
