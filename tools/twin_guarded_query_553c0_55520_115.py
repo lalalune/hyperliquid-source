@@ -72,6 +72,22 @@ def _tag(value):
     return value & ((1 << 16) - 1)
 
 
+def _holder_field(holder, name):
+    # A modelled field deleted (or respelled under a str-subclass
+    # key) after construction is a malformed spelling like any
+    # other: refuse with ValueError instead of crashing raw with
+    # AttributeError -- for flag, after the entry zeroing had
+    # already landed, and for flag_at_reread, with the mutex held.
+    # Only an exact str key in the instance dict is the stored
+    # field; fields on unread arms stay unread (flag_at_reread is
+    # only read on the live arm below).
+    state = holder.__dict__
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
+        raise ValueError("holder is missing field %r" % name)
+    return state[name]
+
+
 def _check_holder_out(holder, out):
     """Exact modelled shapes before the entry zeroing lands.
 
@@ -84,9 +100,11 @@ def _check_holder_out(holder, out):
         raise ValueError("holder is not an exact modelled holder")
     if type(out) is not Triple:
         raise ValueError("out is not an exact modelled triple")
-    if type(holder.ops) is not list or type(holder.freed) is not list:
+    _holder_field(holder, "flag")
+    if type(_holder_field(holder, "ops")) is not list or \
+            type(_holder_field(holder, "freed")) is not list:
         raise ValueError("holder ops/freed must be exact lists")
-    if holder.locked is not False:
+    if _holder_field(holder, "locked") is not False:
         raise ValueError("holder mutex is not in the unlocked state")
 
 
@@ -116,12 +134,12 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     """
     _check_holder_out(holder, out)
     out.zero()  # step 1: unconditional entry zeroing
-    if _is_null(holder.flag):  # step 2
+    if _is_null(_holder_field(holder, "flag")):  # step 2
         return out
     holder.locked = True
     holder.ops.append("acquire")  # step 3
     try:
-        flag = holder.flag_at_reread
+        flag = _holder_field(holder, "flag_at_reread")
         if _is_null(flag):  # step 4: re-read null
             return out
         # The inner query is read only on this arm: a
@@ -131,7 +149,9 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         if not callable(inner):
             raise ValueError("inner query is not callable")
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
-        if type(holder.ops) is not list or holder.locked is not True:
+        if type(_holder_field(holder, "ops")) is not list or \
+                type(_holder_field(holder, "freed")) is not list or \
+                _holder_field(holder, "locked") is not True:
             raise ValueError("inner query broke the holder state")
         holder.ops.append("inner")  # step 5
         # The temp is the stack record the move reads: a fake
@@ -158,10 +178,20 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     finally:
         # Normal path releases here; the exception path releases via the
         # cleanup fragment and rethrows (the output stays zeroed).
-        if holder.locked is True:
-            holder.locked = False
-            if type(holder.ops) is list:
-                holder.ops.append("release")
+        # Read the state through the instance dict: an inner query
+        # that deleted locked/ops must not mask the refusal above
+        # with a raw AttributeError from this cleanup, and a
+        # deleted locked still held the mutex this call acquired.
+        state = holder.__dict__
+        if type(state) is dict:
+            locked = [state[key] for key in state
+                      if type(key) is str and key == "locked"]
+            ops = [state[key] for key in state
+                   if type(key) is str and key == "ops"]
+            if not locked or locked[0] is True:
+                holder.locked = False
+                if ops and type(ops[0]) is list:
+                    ops[0].append("release")
 
 
 def probe_call(holder, out, inner, key_struct, caller_arg, key16, pair16):
