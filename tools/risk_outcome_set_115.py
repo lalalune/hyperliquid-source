@@ -710,7 +710,8 @@ class Machine:
             raw = f["imm"] if op in (0xc0, 0xc1) else 1 if op in (0xd0, 0xd1) else self.regs[1] & 0xff
             count = raw & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if count:  # a masked count of 0 writes nothing and leaves every flag
+            res = a  # a masked count of 0 keeps the flags; a 32-bit write still clears the upper half
+            if count:
                 if kind in (0, 1):  # rol/ror: rotate modulo the width, CF/OF only
                     rot = count % size
                     if kind == 0:
@@ -749,7 +750,7 @@ class Machine:
                     self.of = ((bool(res >> (size - 1)) != self.cf if kind in (4, 6)
                                 else bool(a >> (size - 1)) if kind == 5 else False)
                                if count == 1 else None)  # OF undefined above count 1
-                self.put(f["rm"], size, res, f, va)
+            self.put(f["rm"], size, res, f, va)
         elif op == 0xf7:
             kind = f["reg"] & 7
             a = self.get(f["rm"], size, f, va)
