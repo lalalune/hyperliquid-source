@@ -476,6 +476,8 @@ class Machine:
             if getattr(self, "of", None) is None:
                 fail(f"overflow flag read without a defining mul at {va:#x}")
             return self.of if code == 0 else not self.of
+        if code in (2, 3, 6, 7) and getattr(self, "cf", None) is None:
+            fail(f"carry flag read without a defining instruction at {va:#x}")
         if code == 2:
             return self.cf
         if code == 3:
@@ -862,19 +864,6 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
-        elif op in (0x0f10, 0x0f11) and (f.get("f2") or f["rep"]):
-            # movsd/movss move 8/4 bytes: a load clears the rest of the
-            # destination, a register form keeps it, and a store touches
-            # only the scalar bytes (not the 16-byte movups form below).
-            rm, count = f["rm"], 8 if f.get("f2") else 4
-            low = (1 << (8 * count)) - 1
-            if rm[0] == "r":
-                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
-                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
-            elif op == 0x0f10:
-                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
-            else:
-                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             if rm[0] == "r":
