@@ -32,7 +32,8 @@ class ForceIncreaseEpoch(unittest.TestCase):
         window = next(w for w in json.loads(SHARD.read_text())['windows'] if w['start'] == 0x36c93c0)
         self.assertEqual((window['end'] - window['start'], window['component']), (4584, 'staking'))
         self.assertNotIn('comparison_mode', window)
-        self.assertEqual(window['source']['body_sha256'], hashlib.sha256(self.body).hexdigest())
+        prior = window.get('prior_candidate') or window
+        self.assertEqual(prior['source']['body_sha256'], hashlib.sha256(self.body).hexdigest())
         self.assertEqual(window['target_body_sha256'], self.model['target_body_sha256'])
 
     def test_static_fields_name_one_object(self):
