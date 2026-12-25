@@ -60,6 +60,9 @@ class AccImmAluTest(unittest.TestCase):
         # 2c 01: sub al, 1 -- 0 - 1 borrows
         m, _ = step(mod, b'\x2c\x01', 0x100)
         self.assertEqual((m.regs[0], m.cf, m.sf), (0x1ff, True, True))
+        # 34 ff: xor al, 0xff -- byte form, upper rax kept, CF/OF cleared
+        m, nxt = step(mod, b'\x34\xff', 0x112233445566770f, cf=True)
+        self.assertEqual((m.regs[0], nxt, m.cf, m.of, m.zf), (0x11223344556677f0, VA + 2, False, False, False))
         # 0d imm32: or eax, 0xf0 -- 32-bit result zero-extends
         m, nxt = step(mod, b'\x0d\xf0\x00\x00\x00', 0xffffffff0000000f)
         self.assertEqual((m.regs[0], nxt, m.cf, m.of), (0xff, VA + 5, False, False))
@@ -83,6 +86,7 @@ class AccImmAluTest(unittest.TestCase):
         self.assertEqual((m.regs[0], nxt, m.sf), (0x1122334455668001, VA + 4, True))
         # decode lengths: byte forms 2, imm32 forms 5, REX.W form 6
         self.assertEqual(mod.decode(b'\x04\x01' + b'\x90' * 14, VA)['len'], 2)
+        self.assertEqual(mod.decode(b'\x34\xff' + b'\x90' * 14, VA)['len'], 2)
         self.assertEqual(mod.decode(b'\x35\x01\x00\x00\x00' + b'\x90' * 11, VA)['len'], 5)
         self.assertEqual(mod.decode(b'\x48\x2d\x01\x00\x00\x00' + b'\x90' * 10, VA)['len'], 6)
 

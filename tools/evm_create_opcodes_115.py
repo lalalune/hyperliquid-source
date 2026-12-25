@@ -208,7 +208,7 @@ def decode(code, va):
         else:
             form["imm"] = struct.unpack_from("<i", code, p)[0]
             p += 4
-    elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x04, 0x14, 0x2c):
+    elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x34, 0x04, 0x14, 0x2c):
         form["imm"] = code[p]
         p += 1
     elif op == 0xc6:
@@ -698,6 +698,8 @@ class Machine:
             self.set_reg(0, 8, self.flags_logic((self.regs[0] | f["imm"]) & 0xff, 8), f)
         elif op == 0x24:
             self.set_reg(0, 8, self.flags_logic(self.regs[0] & f["imm"] & 0xff, 8), f)
+        elif op == 0x34:  # xor al, imm8
+            self.set_reg(0, 8, self.flags_logic((self.regs[0] ^ f["imm"]) & 0xff, 8), f)
         elif op == 0x1c:
             self.set_reg(0, 8, self.flags_sbb(self.regs[0] & 0xff, f["imm"], 8), f)
         elif op == 0x05:
