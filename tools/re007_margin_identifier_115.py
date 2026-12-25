@@ -476,11 +476,8 @@ class Machine:
                 self.store(self.regs[4], value, size)
             elif op == 'pop':
                 value = self.load(self.regs[4], size)
-                if ins.reg == 4:
-                    self.regs[4] = value if size == 8 else (self.regs[4] & ~0xffff) | value
-                else:
-                    self.put(('reg', ins.reg), value, size)
-                    self.regs[4] += size
+                self.regs[4] = u64(self.regs[4] + size)
+                self.put(('reg', ins.reg), value, size)
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
                 if key not in self.stubs:

@@ -55,5 +55,18 @@ class TestCodecEmulatorFixes(unittest.TestCase):
             self.assertEqual(m4.regs[0], sp0 - 0x10, mod.__name__)
 
 
+    def test_pop_sp_carry_boundary(self):
+        # mov rbx, rsp; mov rsp, rdi; 66 pop sp; mov rax, rsp; mov rsp, rbx; ret
+        code = b"\x48\x89\xe3\x48\x89\xfc\x66\x5c\x48\x89\xe0\x48\x89\xdc"
+        for mod in MODS:
+            base = (mod.STACK_TOP & ~0xffff) - 0x10000
+            sp_in = base - 2  # low 16 bits == 0xfffe; +2 carries into bit 16
+            m = mod.Machine(_make_img(mod, code), {})
+            m.regs[7] = sp_in  # rdi
+            m.store(sp_in, 0x1234, 2)
+            m.run(0x1000, limit=32)
+            self.assertEqual(m.regs[0], base | 0x1234, mod.__name__)
+
+
 if __name__ == "__main__":
     unittest.main()

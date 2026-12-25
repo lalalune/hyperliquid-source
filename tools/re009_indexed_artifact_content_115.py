@@ -982,11 +982,8 @@ class Machine:
                 self.store(self.regs[4], value, size)
             elif op == 'pop':
                 value = self.load(self.regs[4], size)
-                if ins.reg == 4:
-                    self.regs[4] = value if size == 8 else (self.regs[4] & ~0xffff) | value
-                else:
-                    self.put(('reg', ins.reg), value, size)
-                    self.regs[4] += size
+                self.regs[4] = u64(self.regs[4] + size)
+                self.put(('reg', ins.reg), value, size)
             elif op == 'call' and ins.target in self.inline:
                 self.entered.append(ins.target)
                 self.regs[4] -= 8
