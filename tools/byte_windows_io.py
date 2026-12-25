@@ -172,7 +172,8 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
             shards.append((path, shard))
             pending.difference_update(hit)
     hit = [row["id"] for row in index_rows if row["id"] in by_id]
-    index["windows"] = [by_id.get(row["id"], row) for row in index_rows]
+    if hit:
+        index["windows"] = [by_id.get(row["id"], row) for row in index_rows]
     pending.difference_update(hit)
     if pending:
         raise KeyError("windows not in registry: " + ", ".join(sorted(pending)))
@@ -187,10 +188,14 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
         (path, json.dumps(shard, separators=(",", ":"), allow_nan=False) + "\n")
         for path, shard in shards
     ]
-    payloads.append((
-        index_path,
-        json.dumps(index, separators=(",", ":"), ensure_ascii=False,
-                   allow_nan=False) + "\n",
-    ))
+    # The index is rewritten only when it holds a replaced entry or
+    # carries a new evidence digest: otherwise a shard-only replacement
+    # reformatted the index and added a "windows": [] key it never had.
+    if hit or evidence_sha256 is not None:
+        payloads.append((
+            index_path,
+            json.dumps(index, separators=(",", ":"), ensure_ascii=False,
+                       allow_nan=False) + "\n",
+        ))
     for path, payload in payloads:
         path.write_text(payload, encoding="utf-8")
