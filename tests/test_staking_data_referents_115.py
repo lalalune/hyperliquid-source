@@ -18,8 +18,11 @@ class StakingDataReferents115(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_recompute(self):
-        """Coverage follows the live registry; the referent set and use counts come from #115 and the inventory."""
-        rows = census.build()
+        """Coverage follows the live registry; the referent set and use counts come from #115 and the recorded inventory."""
+        snapshot = json.loads((PACKET / "summary.json").read_text())
+        starts = {int(va, 16) for va in snapshot["inventory_starts"]}
+        self.assertGreater(len(starts), 0)
+        rows = census.build(starts_set=starts)
         keys = ("va", "section", "kinds", "staking_users", "other_users", "staking_only")
         lines = (PACKET / "referents.tsv").read_text().splitlines()
         head = lines[0].split("\t")
@@ -27,7 +30,6 @@ class StakingDataReferents115(unittest.TestCase):
         self.assertEqual([tuple(str(r[k]) for k in keys) for r in rows],
                          [tuple(r[k] for k in keys) for r in committed])
         summary = census.summarize(rows)
-        snapshot = json.loads((PACKET / "summary.json").read_text())
         for part in ("referents", "staking_only"):
             self.assertEqual(summary["total"][part], snapshot["total"][part])
 
