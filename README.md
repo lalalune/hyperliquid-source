@@ -89,12 +89,12 @@ masking linked addresses. Another 3.0 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 613 of 644 | 1,225 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **85%** | 997 of 1,044 | 1,005 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **84%** | 188 of 193 | 299 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,665 of 1,745 | 2,600 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **81%** | 1,667 of 1,747 | 2,603 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **79%** | 623 of 688 | 970 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 627 of 679 | 443 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **65%** | 1,190 of 1,383 | 3,449 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **57%** | 769 of 813 | 662 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **48%** | 834 of 944 | 1,266 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **48%** | 835 of 944 | 1,266 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

@@ -81,7 +81,36 @@ python3 -B $P/verify.py -v       # every difference
 Raw output: [offline.log](offline.log). Numbers and call lists: [records.json](records.json). Test:
 `tests/test_staking_i3928_reward_lifecycle_attempt_115.py`.
 
+## The real callees instead of stubs (2026-12-25)
+
+[lifecycle_bodies.rs](lifecycle_bodies.rs) holds the source of the matched callees `0x3c3a700`, `0x3c35a10` and `0x3c36ba0` in the
+same crate, takes the addresses for the last two by value as their packets do, and picks the new signer through references.
+
+| | Stubs (`lifecycle.rs`) | Bodies (`lifecycle_bodies.rs`) |
+| --- | ---: | ---: |
+| Compiled bytes / instructions | 8,585 / 1,620 | 8,470 / 1,593 |
+| Equal instructions, exact | 674 | 793 |
+| Same, registers and slots blanked | 1,306 | 1,206 |
+| Frame (target `0x3d8`) | `0x398` | `0x3d8` |
+| Field loads before the commission check (target 14) | 6 | 14 |
+
+This does not settle the function. About 100 lifecycle builds were compared:
+
+- By-value addresses give the frame of the node. With references it is `0x378` to `0x3a8`.
+- `*signer.as_ref().unwrap_or(&old_signer)` keeps the optional signer in its own slot, as the node does at `0x3c3d569`. This stops the
+  compiler from moving the field loads below the check. The forms that take the value load 6 fields there.
+- With the by-value form and the bodies the blanked count is 1,302, so the bodies alone change little.
+- The node still differs in two larger places: the tree removal of the change-time row is a call (`0x3903310`), and the
+  constant `i64::MIN` stays in `r13`.
+
+**Unit count.** The node was built without a `codegen-units` setting. rustc then merges small units, which an explicit 16 does not.
+Without the option the reward probe is the same (1,143), the stub probe is further away (1,123 instead of 1,306), and the probe with
+bodies is the same. So leaving it out does not explain the remaining differences.
+
 ## Next step
 
-Build the lifecycle probe with the real bodies of `0x3c3a700`, `0x3c35a10` and `0x3c36ba0` from their matching packets instead of
-stubs, in the same module. That fixes the argument attributes that LLVM infers inside the unit, which the stubs only imitate.
+[Another packet](../RE-008-node115-staking-reward-distribution-identity/README.md) has since matched `0x422abf0` at its full extent, so the
+reward probe here is only a record of what did not work. `0x3c3d480` still has no match. That packet and the
+[jailing one](../RE-008-node115-staking-jailing-identity/README.md) got theirs from what this packet did not try: `L1Map` methods without
+`#[inline]`, `VecDeque::binary_search_by` in a codegen unit of its own, and a library crate under a small final crate. Try those
+three on `lifecycle_bodies.rs` next.

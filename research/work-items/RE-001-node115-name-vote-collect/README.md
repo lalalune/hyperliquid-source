@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: rust-alloc. Issues: #3906, #11390.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `bb38865523`.
+- Base: `origin/main` `71c9799195`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -19,7 +19,7 @@ Builds: `main` is `harness/Cargo.toml`, 6 units.
 Observed in the node code
 
 - 0x237d110 takes 32-byte rows from the step 0x294c420, which is registered in RE-010-i3919-exchange-vote-fold: it accepts keys of at most 100 bytes and writes an error (tag 0x158) through the
-  pointer at +0x48 of the iterator otherwise. The first word of the step's result is 1 << 63 for "no more rows" and (1 << 63) + 1 for "go on"; both end the loop here.
+  pointer at +0x48 of the iterator otherwise. The first word of the step's result is (1 << 63) + 1 when the source has no more rows and 1 << 63 when a key was too long and the error was stored; both end the loop here.
 - The source iterator is 72 bytes long: first word 2 = ring with 32-byte rows, otherwise a tree walked with 0x2441910. What is left in it is released inline on the normal path and in the first
   landing pad, and through 0x2308d40 in the pad of the loop.
 - The first vector has room for four rows (0x80 bytes) and grows through 0x231e050 with alignment 8 and row size 0x20.
