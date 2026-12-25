@@ -10,6 +10,7 @@
 //!
 //! The payload framing is local. The batch inside it is the #115 record form.
 
+pub mod account_class;
 mod claim_rewards;
 pub use claim_rewards::{ClaimEvent, RewardPrices};
 pub(crate) use claim_rewards::Claims;
@@ -184,6 +185,9 @@ enum Step {
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
     ConvertMultiSig(Result<Option<MultiSigSigners>, u16>),
+    /// One of the five actions that call the class setter `0x2c767d0`: the
+    /// account named by a user action, its mode and the setter's flag.
+    Abstraction { user: Option<Address>, mode: u8, flag: bool },
 }
 
 #[derive(Debug)]
@@ -511,6 +515,24 @@ pub(crate) fn plan(
                     .ok_or_else(|| refuse("unsupported spotDeploy"))?
             }
             ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
+            // The modes that `0x2c1bcb0`, `0x2c048a0` and `0x2c0e420` pass (RE-010-node115-user-abstraction).
+            ("userDexAbstraction" | "userPortfolioMargin" | "userSetAbstraction", _) => {
+                let (user, mode) = match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::UserDexAbstraction { user, enabled, .. }) => (user, u8::from(enabled) + 1),
+                    Some(UserAction::UserPortfolioMargin { user, enabled, .. }) => (user, 3 * u8::from(enabled) + 1),
+                    Some(UserAction::UserSetAbstraction { user, abstraction, .. }) => (user, abstraction as u8),
+                    _ => return Err(refuse("malformed")),
+                };
+                Step::Abstraction { user: Some(user), mode, flag: true }
+            }
+            // `0x2c1e920` passes 2 and `0x2c15660` the low byte (RE-010-node115-empty-key-handlers).
+            ("agentEnableDexAbstraction" | "agentSetAbstraction", _) => match body.l1_action() {
+                Some(L1Action::AgentEnableDexAbstraction {}) => Step::Abstraction { user: None, mode: 2, flag: false },
+                Some(L1Action::AgentSetAbstraction { abstraction }) => {
+                    Step::Abstraction { user: None, mode: abstraction as u8, flag: false }
+                }
+                _ => return Err(refuse("malformed")),
+            },
             ("convertToMultiSigUser", _) => match body.user_signed().map(|signed| signed.action) {
                 Some(UserAction::ConvertToMultiSigUser { signers, .. }) => {
                     Step::ConvertMultiSig(multi_sig_users::parse(signers))
@@ -861,6 +883,58 @@ fn account(ledgers: &Ledgers, signer: Address, known_user: bool) -> Result<Who, 
     Ok(Who { signer, account })
 }
 
+/// The handlers of the five abstraction actions up to the class setter
+/// `0x2c767d0`, and the setter's checks. A class transition refuses the block.
+fn abstraction(state: &State<'_>, caller: Address, user: Option<Address>, mode: u8, flag: bool) -> Result<ActionResult, String> {
+    // The central entries resolve a vault override (`0x2a8ab70`) and a
+    // sub-account alias (+0x3ca0) of the caller, which are not reconstructed.
+    if state.vaults.get(&caller).is_some() || state.sub_accounts.owner(&caller).is_some() {
+        return Err("an abstraction action of a vault or a sub-account is not implemented".into());
+    }
+    // `0x2c00d20`: another account must be a sub-account of the caller.
+    let account = match user {
+        Some(user) if user != caller => {
+            if state.sub_accounts.owner(&user) != Some(caller) {
+                return Ok(ActionResult::Rejected(crate::vault_address::TAG_NOT_THE_OWNER));
+            }
+            if state.is_restricted(&user) {
+                return Err("an abstraction action for a restricted sub-account is not implemented".into());
+            }
+            user
+        }
+        _ => caller,
+    };
+    let deployment = state.deployment.as_ref();
+    // Only the setter writes the class; without the inputs every row has class 0.
+    let class = deployment.and_then(|d| d.inputs.classes.get(&account).copied()).unwrap_or(0);
+    let vault = state.vaults.get(&account).is_some();
+    // The deployer checks run only from mode 2 on. A match whose record
+    // `0x2c767d0` may skip, or a store hl-node does not keep, refuses the block.
+    let deployer = if !vault && mode >= 2 {
+        let deployment = deployment.ok_or("the deployers of the account are not known")?;
+        let tokens = deployment.spot_market.as_ref().map(|market| &market.pairs.tokens);
+        let tokens = tokens.filter(|rows| rows.len() >= state.staking.spot.tokens.len());
+        let tokens = tokens.ok_or("the token deployers are not known")?;
+        if deployment.hip3_dexes().next().is_some() {
+            return Err("an abstraction action with a HIP-3 DEX is not implemented".into());
+        }
+        if tokens.iter().any(|row| row.deployer == Some(account))
+            || deployment.inputs.active_outcome_deployers.contains(&account)
+        {
+            return Err("an abstraction action of a deployer is not implemented".into());
+        }
+        false
+    } else {
+        false
+    };
+    let facts = account_class::Facts { vault, deployer, class };
+    Ok(match account_class::admit(facts, mode, flag) {
+        account_class::Outcome::Rejected(tag) => ActionResult::Rejected(tag),
+        account_class::Outcome::Unchanged => ActionResult::Applied,
+        account_class::Outcome::Transition => return Err("an abstraction transition is not implemented".into()),
+    })
+}
+
 /// What actions change. `books` has the books of markets that `perps` does not
 /// list, and `venue` has the others.
 struct State<'a> {
@@ -1167,6 +1241,7 @@ impl Planned {
             | Step::SubAccount(_)
             | Step::Vault(_)
             | Step::ConvertMultiSig(_)
+            | Step::Abstraction { .. }
             | Step::WithdrawalVote(_)
             | Step::ValidatorSetVote(_)
             // `0x36c5a80` weighs arm 9 as one.
@@ -1323,6 +1398,7 @@ impl Planned {
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
                 }
             }
+            Step::Abstraction { user, mode, flag } => abstraction(state, signer, user, mode, flag)?,
             Step::ConvertMultiSig(Err(tag)) => ActionResult::Rejected(tag),
             Step::ConvertMultiSig(Ok(request)) => {
                 // As for the fee of a new account, `0x2bfad60`.
@@ -3775,5 +3851,117 @@ mod tests {
         assert_eq!(at(&mut ledgers, now, vec![vote([1; 20]), vote([2; 20])]), [APPLIED, APPLIED]);
         assert!(!ledgers.freeze.withdrawals_stopped);
         assert_eq!(at(&mut ledgers, now + 1, vec![vote([4; 20])]), [ActionResult::Rejected(0x95)]);
+    }
+
+    fn abstraction_step(user: Option<Address>, mode: u8, flag: bool) -> Step {
+        Step::Abstraction { user, mode, flag }
+    }
+
+    #[test]
+    fn the_abstraction_actions_reach_the_class_setter() {
+        use action_wire::eip712::AbstractionKind;
+        use action_wire::user::{DataMode, UserSignedAction};
+        let ledgers = traded();
+        let account = [0xc7; 20];
+        let mut id = [0; 32];
+        id[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let user = |action| {
+            UserSignedAction { signature_chain_id_le: id, chain: ChainSelector::Testnet, action }
+                .encode(ContainerMode::Map, DataMode::Binary)
+                .unwrap()
+        };
+        let l1 = |action: L1Action<'_>| action.encode(ContainerMode::Map).unwrap();
+        let bodies = [
+            user(UserAction::UserDexAbstraction { user: account, enabled: true, nonce: START }),
+            user(UserAction::UserDexAbstraction { user: account, enabled: false, nonce: START }),
+            user(UserAction::UserPortfolioMargin { user: account, enabled: true, nonce: START }),
+            user(UserAction::UserPortfolioMargin { user: account, enabled: false, nonce: START }),
+            user(UserAction::UserSetAbstraction { user: account, abstraction: AbstractionKind::UnifiedAccount, nonce: START }),
+            l1(L1Action::AgentEnableDexAbstraction {}),
+            l1(L1Action::AgentSetAbstraction { abstraction: AbstractionKind::PortfolioMargin }),
+        ];
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let sign = |action| SignedAction {
+            signature,
+            vault_address: None,
+            action,
+            is_frontend: false,
+            nonce: START,
+            expires_after: None,
+        };
+        let payload = encode_payload(START, &bodies.each_ref().map(|body| sign(&body[..]))).unwrap();
+        let read = plan(&payload, ChainName::Testnet, &ledgers).unwrap().unwrap().actions;
+        let some = Some(account);
+        let expected = [(some, 2, true), (some, 1, true), (some, 4, true), (some, 1, true), (some, 3, true), (None, 2, false), (None, 4, false)];
+        assert_eq!(read.len(), expected.len());
+        for (action, &(user, mode, flag)) in read.iter().zip(&expected) {
+            assert!(
+                matches!(action.step, Step::Abstraction { user: u, mode: m, flag: f } if (u, m, f) == (user, mode, flag)),
+                "{action:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn abstraction_actions_end_where_node_115_changes_nothing() {
+        let mut ledgers = traded();
+        let rejected = ActionResult::Rejected;
+        let first = sub_account(0, START);
+        stored(&mut ledgers, OWNER, START, [create("a")]);
+        let before = ledgers.encode();
+        // Flag 1: the class is 0, so only "default" is accepted, and "dexAbstraction" is refused.
+        // Another account must be a sub-account of the caller (0xeb).
+        let steps = [
+            abstraction_step(Some(OWNER), 0, true),
+            abstraction_step(Some(first), 0, true),
+            abstraction_step(Some(USER), 0, true),
+            abstraction_step(Some(USER), 2, true),
+        ];
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, steps), [APPLIED, APPLIED, rejected(0xeb), rejected(0xeb)]);
+        // Flag 0 refuses every mode but 3 from class 0. Modes below 2 do not need the deployers.
+        let steps = [abstraction_step(None, 0, false), abstraction_step(None, 1, false)];
+        assert_eq!(stored(&mut ledgers, OWNER, START + 20, steps), [rejected(0x181), rejected(0x181)]);
+        // The replay counters move; nothing else does.
+        let mut after = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        after.replay = Ledgers::decode(ChainName::Testnet, &before).unwrap().replay;
+        assert_eq!(after.encode(), before);
+    }
+
+    #[test]
+    fn abstraction_transitions_and_unknown_deployers_refuse_the_block() {
+        let mut ledgers = traded();
+        let error = try_at(&mut ledgers, START, vec![(OWNER, START + 10, abstraction_step(None, 1, true))]);
+        assert_eq!(error.unwrap_err(), "action 0: an abstraction transition is not implemented");
+        // From mode 2 on the setter reads the deployers, which need the deployment state.
+        assert!(ledgers.deployment.is_none());
+        let modes = [(2, true), (3, true), (4, true), (2, false), (3, false), (4, false)];
+        for (nonce, (mode, flag)) in (START + 20..).zip(modes) {
+            let error = try_at(&mut ledgers, START, vec![(OWNER, nonce, abstraction_step(None, mode, flag))]);
+            assert_eq!(error.unwrap_err(), "action 0: the deployers of the account are not known", "{mode} {flag}");
+        }
+    }
+
+    #[test]
+    fn abstraction_actions_read_the_token_deployers() {
+        let mut ledgers = with_spot_orders();
+        let rejected = ActionResult::Rejected;
+        // No token has a deployer: mode 2 is refused, modes 3 and 4 would change the class.
+        let steps = [abstraction_step(None, 2, true), abstraction_step(None, 2, false), abstraction_step(None, 4, false)];
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, steps), [rejected(0x181), rejected(0x181), rejected(0x181)]);
+        for (nonce, (mode, flag)) in (START + 30..).zip([(3, true), (4, true), (3, false)]) {
+            let error = try_at(&mut ledgers, START + 30, vec![(OWNER, nonce, abstraction_step(None, mode, flag))]);
+            assert_eq!(error.unwrap_err(), "action 0: an abstraction transition is not implemented", "{mode} {flag}");
+        }
+        // Which tokens 0x2c767d0 lists is not known, so a deployer refuses the block from mode 2 on.
+        let market = ledgers.deployment.as_mut().unwrap().spot_market.as_mut().unwrap();
+        market.pairs.tokens[1].deployer = Some(OWNER);
+        let error = try_at(&mut ledgers, START + 40, vec![(OWNER, START + 40, abstraction_step(None, 2, true))]);
+        assert_eq!(error.unwrap_err(), "action 0: an abstraction action of a deployer is not implemented");
+        assert_eq!(stored(&mut ledgers, OWNER, START + 50, [abstraction_step(None, 0, true)]), [APPLIED]);
+        // A class given by the deployment inputs is read.
+        ledgers.deployment.as_mut().unwrap().inputs.classes.insert(USER, 2);
+        let steps = [abstraction_step(None, 0, true), abstraction_step(None, 1, false)];
+        assert_eq!(stored(&mut ledgers, USER, START + 60, steps), [rejected(0x181), rejected(0x181)]);
     }
 }
