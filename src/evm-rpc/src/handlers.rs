@@ -1489,6 +1489,30 @@ impl EvmRpcServer {
         }
     }
 
+    /// Fields of the call request these handlers read must not repeat.
+    /// `get_field` is last-wins, so a repeated `to` silently flips
+    /// create-vs-call in the estimate, a repeated `from` replaces the
+    /// sender used for the big-block cap, and a repeated
+    /// `authorizationList` drops the earlier authorizations from the
+    /// intrinsic-gas count. The typed hl-node `RawCallRequest`
+    /// (evm_call.rs) rejects a repeated known field as a duplicate-field
+    /// error; repeated `data`/`input` and `accessList` are handled with
+    /// their own parsers.
+    fn validate_call_request_fields(obj: &JsonVal, estimate: bool) -> Result<(), RpcError> {
+        let JsonVal::Object(entries) = obj else {
+            return Ok(());
+        };
+        for field in ["to", "from", "authorizationList"] {
+            if field == "authorizationList" && !estimate {
+                continue;
+            }
+            if entries.iter().filter(|(name, _)| name == field).count() > 1 {
+                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+            }
+        }
+        Ok(())
+    }
+
     /// The #115 simulation visitor caps `eth_call` at request, block,
     /// state overrides and block overrides, and `eth_estimateGas` at
     /// request, block and state override. Override values deserialize into
@@ -1771,6 +1795,7 @@ impl EvmRpcServer {
         };
         let _ = Self::call_request_data(obj)?;
         Self::validate_authorization_list(obj)?;
+        Self::validate_call_request_fields(obj, false)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1808,6 +1833,7 @@ impl EvmRpcServer {
         }
         let data = Self::call_request_data(obj)?;
         Self::validate_authorization_list(obj)?;
+        Self::validate_call_request_fields(obj, true)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
