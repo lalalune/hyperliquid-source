@@ -201,11 +201,13 @@ def decode(image, va):
             # REX.W overrides the 66 prefix: 66 48 c7 still takes an imm32.
             v = imm(2 if osz == 2 else 4)
             kw.update(mn='mov', a=rm, b=('i', (sx(v, 32) & MASK) if w else v))
-    elif not two and op == 0xc1:
+    elif not two and op in (0xc1, 0xd1, 0xd3):
         _, rm, sub = modrm()
-        if sub not in (0, 4, 5):
-            raise Reject('unsupported c1 form at 0x%x' % va)
-        kw.update(mn={0: 'rol', 4: 'shl', 5: 'shr'}[sub], a=rm, b=('i', imm(1)))
+        if sub not in (0, 1, 4, 5, 7):
+            raise Reject('unsupported group-2 form at 0x%x' % va)
+        # C1 takes an imm8 count, D1 counts by one, D3 counts by CL.
+        kw.update(mn={0: 'rol', 1: 'ror', 4: 'shl', 5: 'shr', 7: 'sar'}[sub],
+                  a=rm, b=('i', imm(1)) if op == 0xc1 else (('i', 1) if op == 0xd1 else ('r', 1)))
     elif not two and op == 0xf7:
         _, rm, sub = modrm()
         if sub not in (3, 4):
@@ -542,21 +544,39 @@ class Machine:
                 cf = self.cf
                 self.flags(r, size, cf, (a == sign - 1) if mn == 'inc' else (a == sign))
                 self.put(ins.a, r, size)
-            elif mn in ('shl', 'shr', 'rol'):
+            elif mn in ('shl', 'shr', 'rol', 'ror', 'sar'):
                 bits = 8 * size
                 cnt = self.get(ins.b, 1) & (63 if size == 8 else 31)
                 a = self.get(ins.a, size)
-                if mn == 'rol':
+                if mn in ('rol', 'ror'):
                     rot = cnt % bits
-                    r = ((a << rot) | (a >> (bits - rot))) & mask(size) if rot else a
+                    if not rot:
+                        r = a
+                    elif mn == 'rol':
+                        r = ((a << rot) | (a >> (bits - rot))) & mask(size)
+                    else:
+                        r = ((a >> rot) | (a << (bits - rot))) & mask(size)
                     if cnt:
-                        self.cf = bool(r & 1)
-                        self.of = bool(((r >> (bits - 1)) & 1) ^ (r & 1)) if cnt == 1 else None
+                        # CF is the last bit rotated out: the low bit for
+                        # ROL, the high bit for ROR.  OF is defined only
+                        # for a count of one; SF/ZF/PF are unaffected.
+                        self.cf = bool(r & 1) if mn == 'rol' else bool((r >> (bits - 1)) & 1)
+                        if cnt == 1:
+                            self.of = bool(((r >> (bits - 1)) & 1) ^ (r & 1)) if mn == 'rol' else bool(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1))
+                        else:
+                            self.of = None
                 elif cnt:
                     if mn == 'shl':
                         r = (a << cnt) & mask(size)
                         cf = bool((a >> (bits - cnt)) & 1) if cnt <= bits else False
                         of = bool(((r >> (bits - 1)) & 1) ^ cf) if cnt == 1 else None
+                    elif mn == 'sar':
+                        # Arithmetic shift sign-extends; once the count
+                        # reaches the width the result is all sign bits
+                        # and CF is the sign bit.  OF is clear for count 1.
+                        r = (sx(a, bits) >> cnt) & mask(size)
+                        cf = bool((a >> (cnt - 1)) & 1) if cnt <= bits else bool((a >> (bits - 1)) & 1)
+                        of = False if cnt == 1 else None
                     else:
                         r = a >> cnt
                         cf = bool((a >> (cnt - 1)) & 1)
