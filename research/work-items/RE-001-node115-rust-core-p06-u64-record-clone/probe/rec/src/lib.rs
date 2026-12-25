@@ -6,6 +6,7 @@
 //! - OrderCore.sz is a stand-in: 16 bytes, a 0/1 tag word and a word LLVM handles as a pointer;
 //! - TriggerOrder keeps the harness Trigger fields inline, with is_market and tpsl as one 2-byte scalar;
 //! - BuilderShare is Copy (its Vec is cloned with memcpy).
+//! project() holds the filter_map closure whose call_mut #115 has at 0x38de120 and 0x5944c30.
 use std::collections::{BTreeMap, VecDeque};
 use std::num::NonZeroU64;
 
@@ -129,4 +130,14 @@ pub fn clone_map(m: &BTreeMap<Oid, UntriggeredOrder>) -> BTreeMap<Oid, Untrigger
 #[inline(never)]
 pub fn clone_deque(m: &VecDeque<(Oid, UntriggeredOrder)>) -> VecDeque<(Oid, UntriggeredOrder)> {
     m.clone()
+}
+
+#[inline(never)]
+pub fn project(m: &BTreeMap<u64, UntriggeredOrder>) -> Vec<(u64, TriggerOrder)> {
+    m.iter()
+        .filter_map(|(k, v)| match v {
+            UntriggeredOrder::Trigger(t) => Some((*k, t.clone())),
+            _ => None,
+        })
+        .collect()
 }

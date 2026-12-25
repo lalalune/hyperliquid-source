@@ -1,0 +1,384 @@
+Wed Dec 23 10:48:01 AM UTC 2026
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+python 3.12.3 pyelftools 0.32
+e22fb081f144d9e76af9be412d0af64a76ea7ad6ef8bb6c3b637773666284e9e  fetch/hash/Cargo.lock
+2eb7e3ed666ed0c1ad9ecc5134d51e3f7c6f46ce69deb36cdffc4965085dbc67  fetch/hash/Cargo.toml
+78974dcc36e5ba96f0e265b1166ee170875ed19bdb33d4f1097ae342e060b3ae  fetch/hash/src/filler.rs
+c7d08b4041fc33c37cb8a0a0b9990c33858ac264d72a58f9ad77e634fed14e3b  fetch/hash/src/lib.rs
+d08fba0ae4da74c9cc4c65fe915ec26599bc2dd8c8703584dd3d2d75192b27cf  fetch/hash/src/main.rs
+e547dfd041bf95f3f1f2a05fc8c135f6cd17f54212cb020cc60f7526584266ef  fetch/fees/Cargo.lock
+3a1aa067c3f21f5d0537f186b43562eab1f3228a750ba1ac857622b92cf6a224  fetch/fees/Cargo.toml
+1da05c8ca361784cb8a691fb788ca3e75081f0cb50c9aceacc7d2efb8a13928a  fetch/fees/src/lib.rs
+e129114ce904f543557d7779f1daa3397748036fe8a214ae75005c43455794bb  fetch/fees/src/main.rs
+python3 -B research/work-items/RE-011-i3922-method-response/replay.py --rebuild --self-test
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.191
+   Compiling bytes v1.11.1
+   Compiling itoa v1.0.11
+   Compiling pin-project-lite v0.2.18
+   Compiling cpufeatures v0.2.17
+   Compiling paste v1.0.15
+   Compiling hybrid-array v0.4.15
+   Compiling alloy-rlp-derive v0.3.17
+   Compiling unicode-segmentation v1.13.3
+   Compiling ruint v1.21.1
+   Compiling version_check v0.9.5
+   Compiling arrayvec v0.7.8
+   Compiling generic-array v0.14.9
+   Compiling convert_case v0.10.0
+   Compiling alloy-rlp v0.3.17
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling ruint-macro v1.2.1
+   Compiling thiserror v2.0.21
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling unicode-xid v0.2.6
+   Compiling derive_more-impl v2.1.1
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.2
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-core v0.3.34
+   Compiling foldhash v0.2.0
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling derive_more v2.1.1
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.11.0
+   Compiling const-hex v1.14.1
+   Compiling smallvec v1.16.6
+   Compiling zmij v1.0.23
+   Compiling futures-sink v0.3.34
+   Compiling log v0.4.35
+   Compiling alloy-primitives v1.6.1
+   Compiling tracing-core v0.1.34
+   Compiling tracing-attributes v0.1.31
+   Compiling serde_json v1.0.154
+   Compiling futures-io v0.3.34
+   Compiling tracing v0.1.41
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling zerocopy v0.8.66
+   Compiling digest v0.10.7
+   Compiling http v1.5.0
+   Compiling slab v0.4.12
+   Compiling futures-channel v0.3.34
+   Compiling darling_core v0.24.1
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling tokio-macros v2.7.2
+   Compiling hashbrown v0.15.5
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.10.0
+   Compiling tokio v1.54.1
+   Compiling darling_macro v0.24.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling getrandom v0.3.4
+   Compiling darling_core v0.23.0
+   Compiling darling v0.24.1
+   Compiling futures-macro v0.3.34
+   Compiling heck v0.5.0
+   Compiling httparse v1.10.1
+   Compiling futures-task v0.3.34
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling futures-util v0.3.34
+   Compiling tokio-util v0.7.20
+   Compiling serde_with_macros v3.25.0
+   Compiling darling_macro v0.23.0
+   Compiling http-body v1.1.0
+   Compiling getrandom v0.2.17
+   Compiling either v1.19.0
+   Compiling parking_lot_core v0.9.12
+   Compiling rand_core v0.6.4
+   Compiling rand_core v0.9.5
+   Compiling serde_with v3.25.0
+   Compiling darling v0.23.0
+   Compiling alloy-eip2124 v0.2.0
+   Compiling alloy-serde v2.6.1
+   Compiling sha2 v0.10.9
+   Compiling alloy-eip7702 v0.6.3
+   Compiling alloy-eip7928 v0.4.13
+   Compiling alloy-eip2930 v0.2.4
+   Compiling nybbles v0.4.9
+   Compiling syn-solidity v1.7.3
+   Compiling macro-string v0.2.0
+   Compiling auto_impl v1.4.0
+   Compiling proc-macro-error-attr3 v3.0.1
+   Compiling fnv v1.0.7
+   Compiling winnow v1.0.5
+   Compiling tower-service v0.3.3
+   Compiling find-msvc-tools v0.1.16
+   Compiling scopeguard v1.2.0
+   Compiling dunce v1.0.5
+   Compiling atomic-waker v1.1.2
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling h2 v0.4.21
+   Compiling alloy-sol-macro-input v1.7.3
+   Compiling lock_api v0.4.14
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling proc-macro-error3 v3.0.1
+   Compiling alloy-eips v2.1.1
+   Compiling alloy-trie v0.9.9
+   Compiling alloy-tx-macros v2.6.1
+   Compiling rand_chacha v0.9.0
+   Compiling rand_chacha v0.3.1
+   Compiling pin-project-internal v1.2.0
+   Compiling httpdate v1.0.3
+   Compiling winnow v0.7.15
+   Compiling sync_wrapper v1.0.2
+   Compiling tower-layer v0.3.3
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling tower v0.5.3
+   Compiling pin-project v1.2.0
+   Compiling hyper v1.13.0
+   Compiling toml_edit v0.23.5
+   Compiling parking_lot v0.12.5
+   Compiling alloy-consensus v2.1.1
+   Compiling rand v0.8.8
+   Compiling rand v0.9.5
+   Compiling alloy-sol-macro-expander v1.7.3
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling http-body-util v0.1.5
+   Compiling futures v0.3.34
+   Compiling jsonrpsee-types v0.26.1
+   Compiling sha1 v0.10.7
+   Compiling async-trait v0.1.92
+   Compiling base64 v0.22.1
+   Compiling rustc-hash v2.1.3
+   Compiling soketto v0.8.1
+   Compiling jsonrpsee-core v0.26.1
+   Compiling alloy-sol-macro v1.7.3
+   Compiling hyper-util v0.1.21
+   Compiling proc-macro-crate v3.4.0
+   Compiling tokio-stream v0.1.19
+   Compiling route-recognizer v0.3.1
+   Compiling jsonrpsee-server v0.26.1
+   Compiling jsonrpsee-proc-macros v0.26.1
+   Compiling alloy-sol-types v1.6.1
+   Compiling alloy-consensus-any v2.1.1
+   Compiling alloy-network-primitives v2.1.1
+   Compiling itertools v0.14.0
+   Compiling alloy-rpc-types-eth v2.1.1
+   Compiling jsonrpsee v0.26.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling evm_rpc_probe v0.0.0 (<scratch>/tmp/tmpwb3lw9au/hash)
+warning: field `pad` is never read
+  --> src/lib.rs:83:26
+   |
+83 | pub struct ChainConfig { pad: [u64; 113], chain_id: U64 }
+   |            -----------   ^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+  --> src/lib.rs:86:15
+   |
+86 | pub struct SA(u64);
+   |            -- ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+
+warning: field `0` is never read
+  --> src/lib.rs:87:15
+   |
+87 | pub struct SB(u64);
+   |            -- ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+
+warning: fields `v1`, `v2`, `v3`, and `w` are never read
+  --> src/lib.rs:89:12
+   |
+89 | struct X { v1: Vec<String>, v2: Vec<String>, v3: Vec<String>, w: [u64; 6] }
+   |        -   ^^               ^^               ^^               ^
+   |        |
+   |        fields in this struct
+
+warning: fields `v` and `w` are never read
+  --> src/lib.rs:91:12
+   |
+91 | struct Y { v: [Vec<String>; 4], w: [[u64; 32]; 3] }
+   |        -   ^                    ^
+   |        |
+   |        fields in this struct
+
+warning: `evm_rpc_probe` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 1m 57s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling paste v1.0.15
+   Compiling hybrid-array v0.4.15
+   Compiling bytes v1.11.1
+   Compiling itoa v1.0.11
+   Compiling alloy-rlp-derive v0.3.17
+   Compiling libc v0.2.191
+   Compiling unicode-segmentation v1.13.3
+   Compiling arrayvec v0.7.8
+   Compiling alloy-rlp v0.3.17
+   Compiling convert_case v0.10.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling unicode-xid v0.2.6
+   Compiling ruint-macro v1.2.1
+   Compiling cpufeatures v0.2.17
+   Compiling ruint v1.18.0
+   Compiling digest v0.11.3
+   Compiling derive_more-impl v2.1.1
+   Compiling keccak v0.2.2
+   Compiling ident_case v1.0.1
+   Compiling foldhash v0.2.0
+   Compiling strsim v0.11.1
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.11.0
+   Compiling const-hex v1.14.0
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.6.1
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.9
+   Compiling zmij v1.0.23
+   Compiling smallvec v1.13.2
+   Compiling serde_json v1.0.152
+   Compiling once_cell v1.21.4
+   Compiling darling_core v0.24.1
+   Compiling memchr v2.8.2
+   Compiling pin-project-lite v0.2.18
+   Compiling darling_macro v0.24.1
+   Compiling darling_core v0.23.0
+   Compiling darling v0.24.1
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling tracing-core v0.1.34
+   Compiling tracing-attributes v0.1.32
+   Compiling crc-catalog v2.5.0
+   Compiling log v0.4.35
+   Compiling crc v3.4.0
+   Compiling tracing v0.1.41
+   Compiling darling_macro v0.23.0
+   Compiling digest v0.10.7
+   Compiling serde_with_macros v3.25.0
+   Compiling either v1.19.0
+   Compiling getrandom v0.3.4
+   Compiling zerocopy v0.8.66
+   Compiling serde_with v3.25.0
+   Compiling sha2 v0.10.9
+   Compiling darling v0.23.0
+   Compiling alloy-eip2124 v0.2.0
+   Compiling alloy-serde v2.6.1
+   Compiling alloy-eip7928 v0.4.5
+   Compiling nybbles v0.4.8
+   Compiling alloy-eip7702 v0.6.3
+   Compiling alloy-eip2930 v0.2.3
+   Compiling syn-solidity v1.7.3
+   Compiling macro-string v0.2.0
+   Compiling auto_impl v1.4.0
+   Compiling proc-macro-error-attr3 v3.0.1
+   Compiling parking_lot_core v0.9.12
+   Compiling dunce v1.0.5
+   Compiling find-msvc-tools v0.1.16
+   Compiling heck v0.5.0
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.15.2
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling indexmap v2.7.1
+   Compiling alloy-sol-macro-input v1.7.3
+   Compiling proc-macro-error3 v3.0.1
+   Compiling alloy-eips v2.1.1
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-tx-macros v2.6.1
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rand_core v0.9.5
+   Compiling alloy-consensus v2.1.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling alloy-sol-macro-expander v1.7.3
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.9
+   Compiling parking_lot v0.12.5
+   Compiling alloy-sol-macro v1.7.3
+   Compiling rand_chacha v0.9.0
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling http v1.4.2
+   Compiling pin-project-internal v1.2.0
+   Compiling tokio-macros v2.7.2
+   Compiling tower-service v0.3.3
+   Compiling foldhash v0.1.5
+   Compiling allocator-api2 v0.2.22
+   Compiling tower-layer v0.3.3
+   Compiling pin-utils v0.1.1
+   Compiling futures-task v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling futures-util v0.3.31
+   Compiling tower v0.5.3
+   Compiling tokio v1.53.1
+   Compiling pin-project v1.2.0
+   Compiling jsonrpsee-types v0.26.1
+   Compiling rand v0.9.5
+   Compiling alloy-sol-types v1.6.1
+   Compiling alloy-network-primitives v2.1.1
+   Compiling alloy-consensus-any v2.1.1
+   Compiling itertools v0.14.0
+   Compiling async-trait v0.1.92
+   Compiling rustc-hash v2.1.3
+   Compiling jsonrpsee-core v0.26.1
+   Compiling alloy-rpc-types-eth v2.1.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rpc v0.1.0 (<scratch>/tmp/tmpv5w3ilkp/fees)
+warning: unused variable: `s`
+  --> src/lib.rs:23:51
+   |
+23 |     m.register_async_method("eth_feeHistory", |p, s, _| async move { let h: U64 = p.one()?; RpcResult::Ok({ let mut f = FeeHistory::...
+   |                                                   ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> src/lib.rs:47:55
+   |
+47 | ...   m.register_async_method("evm_feeHistory", |p, s, _| async move { let h: U64 = p.one()?; RpcResult::Ok({ let mut f = FeeHistory...
+   |                                                     ^ help: if this is intentional, prefix it with an underscore: `_s`
+
+warning: `rpc` (lib) generated 2 warnings (run `cargo fix --lib -p rpc` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 07s
+0x17019e0..0x17023a5 2501 B, 2256 raw equal, 2217/2217 outside 71 relocations, 41 symbol bindings, LSDA 176 B equal, 1/6 same-size FDEs
+0x22d7a70..0x22d84d4 2660 B, 2385 raw equal, 2364/2364 outside 74 relocations, 42 symbol bindings, LSDA 164 B equal, 1/2 same-size FDEs
+Rebuild verified (numeric .llvm suffixes excluded from cross-build name checks).
+Rejected opcode, extent, mask, symbol, LSDA, switch, literal and location mutations per FDE.
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiler bodies 8da8b07dde97d2e09fa30b765f1762c7cfdf991582a0cdd80e24c41e6e8f59ce
+Wed Dec 23 10:51:09 AM UTC 2026

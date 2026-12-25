@@ -16,22 +16,26 @@ GOT slots (2,178 operands) are not data objects and are left out.
 
 ## Observations
 
-663 windows, 109 distinct data addresses, all inside a partition object. 109 objects, 7,109 B; 164 B are marked equal
+699 windows, 147 distinct data addresses, all inside a partition object. 147 objects, 8,153 B; 173 B are marked equal
 to a build. The 56 objects used only by action-dispatch ("exclusive", 4,386 B) have 0 B marked equal.
+(Refresh of 2026-12-24; the first run had 663 windows and 109 objects / 7,109 B. The 36 windows registered since add
+38 objects, all shared by the partition owner column, so the exclusive set is unchanged.)
 
 | Kind | Used by | Objects | Bytes | Equal bytes |
 | --- | --- | ---: | ---: | ---: |
-| Rust vtable | shared | 2 | 72 | 0 |
+| Rust vtable | shared | 3 | 104 | 0 |
 | binary data, referenced | exclusive | 2 | 24 | 0 |
+| binary data, referenced | shared | 5 | 209 | 0 |
 | constant loaded by code | exclusive | 25 | 400 | 0 |
-| constant loaded by code | shared | 25 | 356 | 64 |
+| constant loaded by code | shared | 28 | 380 | 64 |
 | jump table | exclusive | 22 | 3,692 | 0 |
-| jump table | shared | 5 | 1,840 | 0 |
-| panic location | shared | 9 | 216 | 96 |
+| jump table | shared | 6 | 1,900 | 0 |
+| panic location | shared | 13 | 312 | 96 |
 | relative string table | exclusive | 1 | 8 | 0 |
-| text, length from a slice | shared | 1 | 4 | 4 |
+| string slices | shared | 17 | 544 | 0 |
+| text, length from a slice | shared | 2 | 8 | 8 |
 | text, referenced | exclusive | 6 | 262 | 0 |
-| text, referenced | shared | 11 | 235 | 0 |
+| text, referenced | shared | 17 | 310 | 5 |
 
 Thirteen jump tables are 368 B: 92 entries of 4 B, one per action variant, read by the per-action selectors and
 routers. Eight carry the partition owner action-dispatch; the other five (0x60a1f0, 0x914eb8, 0x915028, 0x915b34, 0x915ca4,
@@ -50,7 +54,10 @@ extent equals the target), [RE-010-node115-vote-event-handlers](../RE-010-node11
 [RE-010-node115-admission-freeze](../RE-010-node115-admission-freeze/README.md) (table_relocations, cell = addend - offset). Each of those
 lists comes from the .rodata relocations of the packet's compiled object. Result in [jump-tables.tsv](jump-tables.tsv):
 
-- 27 jump tables, 5,532 B. All 27 equal a compiled table in every cell: the 92-cell tables 0x609f00
+- 28 jump tables, 5,592 B. All 28 equal a compiled table in every cell. Added 2026-12-24: the 15-cell FActionSuccess
+  table 0x914de4 of the line serializer 0x4d8e0a0, from RE-001-i3906-line-serializer-targets (ROLES_SOURCES: its
+  verify_lines.table() requires every .rodata relocation addend of the compiled offset array to equal the SUCCESS_TABLE
+  offsets in roles.py, read here with ast). The first 27: the 92-cell tables 0x609f00
   (central router), 0x60a360 (direct router), 0x927b08 (timed router 0x55f99b0), 0x927c78 (timed router 0x55faa80,
   +0xb70 layout build), 0x60a080 (key selector 0x2bdb5b0), 0x60a1f0 (low group router 0x2bdb920), 0x79afb0 (classifier
   0x36c30f0), 0x914eb8 / 0x915028 (nested group routers 0x4d90ba0 / 0x4d90d40), 0x92688c / 0x92671c (timed / recording
@@ -85,7 +92,7 @@ linked text at 0x937c0d, the trailing-stop-handler formatter table at 0x458ca8).
   constants 0x7c8803..0x7c89a7 (16 B each), 6 venue messages (0x5f3d49 / 0x5f3d7b / 0x5f3d9f and 0x93a17d / 0x93a1af /
   0x93a1d3), the linked text 0x937c0d / 0x937c1d, the formatter table 0x458ca8, 0x451050, and the two reassess
   literals 0x5ff7b8 / 0x924f14 (12 B each, 1a 40 f6 00 then zeros) read by the direct / timed routers.
-- All 82: 40 objects, 790 B. No kept string differs from the target.
+- All 119 (2026-12-24 refresh; 82 before): 40 objects, 790 B. No kept string differs from the target.
 - The reassess literals come from RE-010-node115-dispatch-switches: its verify.py requires the compiled
   .rodata..Lanon section that the router's reassess_data relocation names to equal pack('<III', 0xf6401a, 0, 0)
   ('wrong literal') and the 12 target bytes at that relocation's target_va to equal the same value ('reassess data

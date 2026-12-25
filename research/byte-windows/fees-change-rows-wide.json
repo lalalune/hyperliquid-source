@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-fees-change-rows-wide-5b3cdf0",
+   "target": "node115",
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper over IndexMap entries (0x60-byte buckets): users with a non-empty Vec of 0x98-byte fee changes, closure inlined; copy for the wider exchange state, fee updates 0x54c4510",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95669744,
+   "end": 95671174,
+   "target_body_sha256": "45f495f579ef47674999f1687ebbd0d059c68e01002cda0087d0a5257afeb7e1",
+   "evidence": "research/work-items/RE-009-node115-fee-change-rows-wide/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-node115-fee-change-rows-wide/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1430,
+    "body_sha256": "e7e326d08f8b61818c0c2515f8229a681692d314383292181793737c12ae9885"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-node115-fee-change-rows-wide/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

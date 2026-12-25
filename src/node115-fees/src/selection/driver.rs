@@ -142,6 +142,21 @@ impl RefreshGroup {
         Ok(Self::reduce(groups))
     }
 
+    /// Drain worker vectors in linked-list order (0x5b33e30..0x5b33fc6).
+    /// A single stable reduction across the concatenation lets the last
+    /// occurrence win even when duplicates span different workers.
+    pub fn reduce_workers(workers: Vec<Vec<Self>>) -> Vec<Self> {
+        let count: usize = workers.iter().map(Vec::len).sum();
+        if count == 0 {
+            return Vec::new();
+        }
+        let mut groups = Vec::with_capacity(count.max(4));
+        for mut worker in workers {
+            groups.append(&mut worker);
+        }
+        Self::reduce(groups)
+    }
+
     /// Both insertion sort and the driftsort call at 0x4dbfe50 preserve
     /// equal-owner order before the shared replacement pass at 0x4dbfd9c.
     pub fn reduce(mut groups: Vec<Self>) -> Vec<Self> {
@@ -194,8 +209,23 @@ impl RefreshGroup {
         collected: &mut BTreeMap<u64, u64>,
         sink: &mut impl OverflowSink,
     ) -> Result<(), Vec<Self>> {
+        if groups.len() > 20 {
+            return Err(groups);
+        }
+        Self::settle(groups, users, collected, sink);
+        Ok(())
+    }
+
+    /// Settle flattened worker groups through either stable sort path.
+    /// Replace duplicate owners before applying any record to a ledger.
+    pub fn settle(
+        groups: Vec<Self>,
+        users: &mut Vec<(UserAddress, UserEntry)>,
+        collected: &mut BTreeMap<u64, u64>,
+        sink: &mut impl OverflowSink,
+    ) {
         let mut total = 0;
-        for group in Self::reduce_small(groups)? {
+        for group in Self::reduce(groups) {
             let records: Vec<_> = group
                 .records
                 .into_iter()
@@ -204,6 +234,5 @@ impl RefreshGroup {
             total = apply_batch(users, &records, total, sink);
         }
         credit_collected(collected, total, sink);
-        Ok(())
     }
 }

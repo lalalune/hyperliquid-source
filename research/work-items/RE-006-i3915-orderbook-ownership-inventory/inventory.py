@@ -214,6 +214,11 @@ def build(work, recorded=()):
         if c and not one_caller_component(s):
             by_file["library" if kind == "library" else "orderbook" if name == "orderbook" else
                     "caller file component" if name == c else "third component"] += 1
+    only_ob = collections.Counter()  # every reviewed first-party callee is orderbook (measured, not used to settle rows)
+    for s, (kind, name) in reviewed.items():
+        owners = {reviewed[c][1] for c in callees[s] if reviewed.get(c, ("library",))[0] == "first-party"}
+        if owners == {"orderbook"} and s not in core:
+            only_ob["library" if kind == "library" else name] += 1
     stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
     records = {
         "target_sha256": ownership.SHA, "issue": 3915,
@@ -226,6 +231,7 @@ def build(work, recorded=()):
         "dispatch_callee_rule": dict(sorted(callee.items())),
         "caller_component_rule": dict(sorted(single.items())),
         "caller_file_rule": dict(sorted(by_file.items())),
+        "orderbook_callee_rule": dict(sorted(only_ob.items())),
         "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
                           "owned_windows_it_lacks": len(mine - old)},
         "total_function_windows": None,
@@ -319,6 +325,7 @@ def main():
     print("all callers reviewed action-dispatch, reviewed owner:", records["dispatch_callee_rule"])
     print("all callers reviewed first-party of one other component, reviewed owner:", records["caller_component_rule"])
     print("all callers name files of one other component, reviewed owner:", records["caller_file_rule"])
+    print("every reviewed first-party callee orderbook, reviewed owner:", records["orderbook_callee_rule"])
     print("old inventory:", records["old_inventory"]["functions"], "functions,",
           len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
           records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")

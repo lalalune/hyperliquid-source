@@ -320,6 +320,27 @@ fn action_with_format(
             return Some(out);
         }
         0x98 => b"scheduleCancel",
+        0xa2 => {
+            // 0x26125a0 flattens the external variant into a two-entry map.
+            // The requested container mode applies only to its payload.
+            let opt_out = match record.get(8)? {
+                0 => 0xc2,
+                1 => 0xc3,
+                _ => return None,
+            };
+            let mut out = prefix.to_vec();
+            out.push(0x82);
+            field_str(&mut out, ContainerMode::Map, "type", b"spotUser");
+            write_str(&mut out, b"toggleSpotDusting");
+            if mode == ContainerMode::Map {
+                out.push(0x81);
+                write_str(&mut out, b"optOut");
+            } else {
+                out.push(0x91);
+            }
+            out.push(opt_out);
+            return Some(out);
+        }
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
             let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);

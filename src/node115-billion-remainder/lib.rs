@@ -45,6 +45,137 @@ pub fn wait_deadline(sec: u64, usec: u64, interval_ns: u64) -> Option<(u64, u64)
 
 const MIN_WAIT_NS: u64 = 100_000_000;
 
+/// Projects the entire interval query at #115 0x63c0450. The first
+/// callback has already returned. Read the enable byte only for a nonzero
+/// result, then query the second source only if enabled. Closures allow
+/// the caller to preserve the observed ordering without a native layout.
+#[must_use]
+pub fn paired_interval(
+    first: u64,
+    enabled: impl FnOnce() -> u8,
+    second: impl FnOnce() -> u64,
+) -> u64 {
+    if first == 0 || enabled() == 0 {
+        first
+    } else {
+        first.min(second())
+    }
+}
+
+/// Logical mutex observations at #115 0x63611b4. The owner word
+/// records the last context even after unlock.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct VisitLock {
+    pub switches: u64,
+    pub last: u64,
+    pub acquisitions: u64,
+    pub busy: u8,
+}
+
+impl VisitLock {
+    fn acquired(&mut self, context: u64) {
+        self.acquisitions = self.acquisitions.wrapping_add(1);
+        if self.last != context {
+            self.switches = self.switches.wrapping_add(1);
+            self.last = context;
+        }
+    }
+}
+
+/// Requests issued by the visit before the interval query. Read counts
+/// after unlock. Only Pages and DecayMillis consume the supplied word.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VisitStep {
+    Purge,
+    Unlock,
+    Pages(usize),
+    DecayMillis,
+    Decay,
+    Shard,
+}
+
+/// Visit one non-null arena at #115 0x6361170 given the trylock result.
+/// The callback observes the current lock statistics. Shard denotes the
+/// unconditional tail dispatch, including on contention. No native locks.
+pub fn visit_arena(
+    lock: &mut VisitLock,
+    context: u64,
+    try_result: i32,
+    mut step: impl FnMut(VisitStep, &VisitLock) -> u64,
+) {
+    use VisitStep::*;
+    if try_result == 0 {
+        lock.acquired(context);
+        step(Purge, lock);
+        lock.busy = 0;
+        step(Unlock, lock);
+        let first = step(Pages(0x9bf0), lock);
+        let second = step(Pages(0xc1a8), lock);
+        if first.wrapping_add(second) != 0 || step(DecayMillis, lock) as i64 > 0 {
+            step(Decay, lock);
+        }
+    } else {
+        lock.busy = 1;
+    }
+    step(Shard, lock);
+}
+
+/// Calls reached through the Shard step at #115 0x63c0430.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShardStep {
+    TryLock,
+    SlowLock,
+    Work,
+    Unlock,
+}
+
+/// Project the enabled shard visit through #115 0x63b9440. Only TryLock
+/// consumes the returned status. SlowLock may change the observed counters
+/// before acquisition. It must return with the lock held.
+pub fn visit_shard(
+    enabled: u8,
+    lock: &mut VisitLock,
+    context: u64,
+    mut step: impl FnMut(ShardStep, &mut VisitLock) -> i32,
+) {
+    use ShardStep::*;
+    if enabled == 0 {
+        return;
+    }
+    if step(TryLock, lock) != 0 {
+        step(SlowLock, lock);
+        lock.busy = 1;
+    }
+    lock.acquired(context);
+    step(Work, lock);
+    lock.busy = 0;
+    step(Unlock, lock);
+}
+
+/// Select the raw interval at #115 0x636803b or 0x6368683 from slots
+/// supplied in visit order (including nulls). The caller supplies the
+/// strided traversal. A clear +0xac byte causes a visit before each
+/// non-null query and continues visits after queries stop. A set byte
+/// suppresses visits alone. Feed the result to [wait_plan] for flooring.
+#[must_use]
+pub fn scan_interval<T>(
+    wake_flag: u8,
+    slots: impl IntoIterator<Item = Option<T>>,
+    mut visit: impl FnMut(&T),
+    mut query: impl FnMut(&T) -> u64,
+) -> u64 {
+    let mut interval = u64::MAX;
+    for slot in slots.into_iter().flatten() {
+        if wake_flag == 0 {
+            visit(&slot);
+        }
+        if interval > MIN_WAIT_NS {
+            interval = interval.min(query(&slot));
+        }
+    }
+    interval
+}
+
 /// Logical effects of the two wait selections. The stored flag is independent
 /// of whether the condition variable actually receives a deadline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -97,7 +228,39 @@ pub fn wait_total_ns(total: u64, before: (u64, u64), after: (u64, u64)) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{remainder, wait_deadline, wait_plan, wait_total_ns};
+    use super::{
+        paired_interval, remainder, scan_interval, wait_deadline, wait_plan, wait_total_ns,
+    };
+
+    #[test]
+    fn floor_stops_queries_but_not_visits() {
+        let mut visits = 0;
+        let slots = [None, Some(100_000_000), Some(1)];
+        let interval = scan_interval(
+            0,
+            slots,
+            |_| visits += 1,
+            |&x| {
+                assert_ne!(x, 1);
+                x
+            },
+        );
+        assert_eq!((visits, interval), (2, 100_000_000));
+        assert_eq!(scan_interval(2, slots, |_| panic!(), |&x| x), interval);
+        assert_eq!(
+            scan_interval(0, [None::<u64>], |_| panic!(), |_| panic!()),
+            u64::MAX
+        );
+    }
+
+    #[test]
+    fn interval_queries_are_lazy_and_unsigned() {
+        assert_eq!(paired_interval(0, || panic!(), || panic!()), 0);
+        assert_eq!(paired_interval(7, || 0, || panic!()), 7);
+        assert_eq!(paired_interval(u64::MAX, || 128, || 5), 5);
+        assert_eq!(paired_interval(7, || 1, || 0), 0);
+        assert_eq!(paired_interval(7, || 1, || 1 << 63), 7);
+    }
 
     #[test]
     fn stored_sentinel_does_not_cancel_a_timed_wait() {

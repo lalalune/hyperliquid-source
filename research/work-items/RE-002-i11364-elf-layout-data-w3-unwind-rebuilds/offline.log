@@ -1,0 +1,51 @@
+# 2026-12-25T00:09:40Z base dd6e9dccb6e, Linux x86-64, python 3.12.3
+# input: extract.py output of 176 harness builds (rustc 1.95.0, cargo --offline --locked)
+$ W3_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py  # import run 1, no committed records
+4e4bcebfc8482fb96ffd33ca10e6a9c123997358e2546d853ed498ebbcb4f0ec  research/data-windows/elf-layout-data-w3-eh-frame.json
+8d2902f9fe40bf09c80fa7adc131f9c9ac42baaf2f7e8462e5bfdd966fc6ae3e  research/data-windows/elf-layout-data-w3-gcc-except-table.json
+6fa266c9b66dde2a8093ef3268746e703458e9a2dc1cc0ef8fa036b3a536407e  research/data-windows/elf-layout-data-w3-eh-frame-hdr.json
+ef5c169047a639fbfcc15f0d03d0a1cbbce7cc32ca342e7fa1632e92bf99f327  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/fde.bin
+249425f03c5ef61845b20e0267dbf96bfa50bdd86be248fcb7ae02e811f140ee  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/lsda.bin
+539bf122ebcff964e595689232a61c94221b71126f7bfbf71ec7facd992ddaa1  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv
+98ba11bded7f6a7530b874609238bb3f96292821bc0fa76955e3cfb042243059  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/summary.json
+31bd7655742465f04d86bfa43e52dab121c3cca3062b0a3a9510d0bfd2733c97  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/hdr.bin
+d6c70aaa713db02e94bd001ddf4e99ef41a111f87482e541c5d8c108f98d13ca  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/entries.tsv
+88303d71c577c64a7a1ada69fb0c41e0697e136454c7d45c1b6bcc9136f63798  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/summary.json
+$ W3_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py  # import run 2, over run 1's records
+4e4bcebfc8482fb96ffd33ca10e6a9c123997358e2546d853ed498ebbcb4f0ec  research/data-windows/elf-layout-data-w3-eh-frame.json
+8d2902f9fe40bf09c80fa7adc131f9c9ac42baaf2f7e8462e5bfdd966fc6ae3e  research/data-windows/elf-layout-data-w3-gcc-except-table.json
+6fa266c9b66dde2a8093ef3268746e703458e9a2dc1cc0ef8fa036b3a536407e  research/data-windows/elf-layout-data-w3-eh-frame-hdr.json
+ef5c169047a639fbfcc15f0d03d0a1cbbce7cc32ca342e7fa1632e92bf99f327  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/fde.bin
+249425f03c5ef61845b20e0267dbf96bfa50bdd86be248fcb7ae02e811f140ee  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/lsda.bin
+539bf122ebcff964e595689232a61c94221b71126f7bfbf71ec7facd992ddaa1  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv
+98ba11bded7f6a7530b874609238bb3f96292821bc0fa76955e3cfb042243059  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/summary.json
+31bd7655742465f04d86bfa43e52dab121c3cca3062b0a3a9510d0bfd2733c97  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/hdr.bin
+d6c70aaa713db02e94bd001ddf4e99ef41a111f87482e541c5d8c108f98d13ca  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/entries.tsv
+88303d71c577c64a7a1ada69fb0c41e0697e136454c7d45c1b6bcc9136f63798  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py --check
+8690 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py --check
+6483 committed entries verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py --self-test
+rejected: flipped CFA program byte: FDE differs after filling
+rejected: flipped exception table byte: table differs after filling
+rejected: record bound to another function: FDE differs after filling
+rejected: another node CIE: FDE differs after filling
+rejected: function .text window gone: function no longer registered with this extent
+rejected: function .text window one byte longer: function no longer registered with this extent
+self-test passed: 6 corruptions rejected, uncorrupted controls accepted
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w3_unwind_rebuilds tests.test_elf_layout_data_w2_eh_frame_hdr
+Ran 6 tests in 53.757s
+
+OK

@@ -314,6 +314,39 @@ def test_host_adopts_by_slot_0x90_name():
     check("slot-0x90 adopt installs", dest.obj is current.obj)
     check("slot-0x90 adopt empties status", out.is_empty())
 
+    # 0x5fd4750 / 0x5fd4a40 and 0x5d2e79f / 0x5d2e7c5 measure slot 0x70 and
+    # slot 0x90 const char* with strlen@plt (stopping at first NUL) and
+    # compare against std::string name_string length + memcmp.
+    nul_clock = m.Clock(name_70=b"SystemClock\x00tail",
+                        name_90=b"Alias\x00extra", slot_90_is_default=False)
+    check("predicate slot-0x70 truncates at first NUL",
+          m.default_slot_0x80_predicate(nul_clock, b"SystemClock") is True)
+    check("predicate slot-0x70 rejects embedded NUL in std::string input",
+          m.default_slot_0x80_predicate(nul_clock, b"SystemClock\x00tail") is False)
+    check("predicate slot-0x90 truncates at first NUL",
+          m.default_slot_0x80_predicate(nul_clock, b"Alias") is True)
+    check("predicate slot-0x90 rejects embedded NUL in std::string input",
+          m.default_slot_0x80_predicate(nul_clock, b"Alias\x00extra") is False)
+
+    cur_nul = _make_current(name_70=b"SystemClock\x00tail",
+                            name_90=b"Alias\x00extra", slot_90_default=False)
+    d1, o1 = m.SharedPtr(), m.Status(code=7)
+    m.create_host(o1, {"byte_1": False}, b"SystemClock", d1, cur_nul,
+                  _noop_translator(), _noop_factory(), _noop_second())
+    check("create_host adopts slot-0x70 truncated at first NUL",
+          d1.obj is cur_nul.obj and o1.is_empty())
+    d2, o2 = m.SharedPtr(), m.Status(code=7)
+    m.create_host(o2, {"byte_1": False}, b"Alias", d2, cur_nul,
+                  _noop_translator(), _noop_factory(), _noop_second())
+    check("create_host adopts slot-0x90 truncated at first NUL",
+          d2.obj is cur_nul.obj and o2.is_empty())
+    d3, o3 = m.SharedPtr(), m.Status()
+    m.create_host(o3, {"byte_1": False}, b"SystemClock\x00tail", d3, cur_nul,
+                  _noop_translator(status=m.Status(code=5)),
+                  _noop_factory(), _noop_second())
+    check("create_host does not adopt std::string carrying embedded NUL tail",
+          d3.obj is None and o3.code == 5)
+
 
 def test_host_predicate_false_goes_default():
     current = _make_current(predicate=lambda nm: False)

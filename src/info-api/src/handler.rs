@@ -1097,6 +1097,14 @@ impl InfoApiServer {
                     Ok(c) => c,
                     Err(resp) => return resp,
                 };
+                // #115 arm 12 resolves the coin like `perpAnnotation`
+                // (`0x2b7ca30`, coin lookup `0x421a8b0`): an unknown,
+                // unregistered-DEX, or over-long coin reaches the service
+                // error join (500 `null`), not a default 200 reply echoing
+                // a coin that does not exist.
+                if perp_coin_refused(&self.snapshot, &coin) {
+                    return InfoHttpResponse::service_error();
+                }
                 let data = self
                     .snapshot
                     .active_asset_data
@@ -1370,14 +1378,22 @@ impl InfoApiServer {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
                     return invalid_deserialize_request();
                 };
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: borrow_lend_reserve_state_json(
-                        self.snapshot
-                            .borrow_lend_reserve_states
-                            .get(&token)
-                            .and_then(Option::as_ref),
-                    ),
+                // #115 closure 0x2a40cc0 errors for a token without a
+                // reserve (0xf1 subtype 0, or 0xfa at/above the token
+                // count); the service error join answers 500 `null`
+                // (RE-012-i11361-empty-reserve-replies). Only a stored
+                // reserve is a 200 reply.
+                match self
+                    .snapshot
+                    .borrow_lend_reserve_states
+                    .get(&token)
+                    .and_then(Option::as_ref)
+                {
+                    Some(reserve) => InfoHttpResponse {
+                        status: HTTP_STATUS_OK,
+                        body: borrow_lend_reserve_state_json(Some(reserve)),
+                    },
+                    None => InfoHttpResponse::service_error(),
                 }
             }
             InfoRequestKind::AllBorrowLendReserveStates => InfoHttpResponse {

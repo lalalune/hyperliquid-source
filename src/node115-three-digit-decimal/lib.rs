@@ -251,3 +251,191 @@ pub fn write_method_header(
     out[64] = 3;
     true
 }
+
+/// Observed disposition of the input value on normal return.
+/// The release labels identify calls through slot +0x20, without invoking them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValueDisposition {
+    ReleaseInCaller,
+    ReleaseInTextHelper,
+    Transferred,
+}
+
+/// Project the empty-name and colon-prefixed branches at 0x17985c0.
+/// A nonempty ordinary name returns None without touching the output.
+/// As in write_text_header, the descriptor must denote the supplied value
+/// and have a nonzero first word. Method scratch and allocation are as in
+/// write_method_header. Only the output tag and defined stores are modeled.
+pub fn write_pseudo_header(
+    name: &[u8],
+    value: &[u8],
+    descriptor: &[u8; 32],
+    scratch: [u8; 24],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> Option<ValueDisposition> {
+    use ValueDisposition::*;
+    match name.first() {
+        None => {
+            out[0] = 0;
+            out[64] = 8;
+        }
+        Some(b':') => {
+            if let Some(ok) = write_text_header(name, value, descriptor, out) {
+                return Some(if ok { Transferred } else { ReleaseInTextHelper });
+            }
+            match seven_byte_header(name, value) {
+                Some(SevenByteHeader::Method) => {
+                    write_method_header(value, scratch, allocation, out);
+                }
+                other => other
+                    .unwrap_or(SevenByteHeader::UnknownName)
+                    .write_fields(out),
+            }
+        }
+        Some(_) => return None,
+    }
+    Some(ReleaseInCaller)
+}
+
+/// Normal return after ordinary name parsing. The input value is released
+/// by the caller in all cases. No callbacks or allocations are executed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum OrdinaryResult<'a> {
+    Rejected {
+        release_parsed_name: bool,
+    },
+    /// Bytes copied to the new allocation, empty for the static descriptor.
+    Accepted(&'a [u8]),
+}
+
+/// Project 0x1798696 onward. Supply None for name-helper error or the
+/// 32 bytes at helper output +8 (including any opaque scratch) on success.
+/// The allocation token models successful copying for a nonempty value.
+/// Descriptor tables use linked VAs with zero load bias.
+pub fn write_ordinary_header<'a>(
+    parsed_name: Option<&[u8; 32]>,
+    value: &'a [u8],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> OrdinaryResult<'a> {
+    let reject = |out: &mut [u8; 65], release_parsed_name| {
+        out[0] = 7;
+        out[64] = 8;
+        OrdinaryResult::Rejected {
+            release_parsed_name,
+        }
+    };
+    let Some(name) = parsed_name else {
+        return reject(out, false);
+    };
+    if value
+        .iter()
+        .any(|&byte| matches!(byte, 0..=8 | 10..=31 | 127))
+    {
+        return reject(out, name[..8] != [0; 8]);
+    }
+    let (table, data, owner): (u64, u64, u64) = if value.is_empty() {
+        (0x6403fc0, 1, 0)
+    } else {
+        let ptr = allocation.get();
+        let table = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        (table, ptr, ptr | 1)
+    };
+    out[..32].copy_from_slice(name);
+    out[32..40].copy_from_slice(&table.to_le_bytes());
+    out[40..48].copy_from_slice(&data.to_le_bytes());
+    out[48..56].copy_from_slice(&(value.len() as u64).to_le_bytes());
+    out[56..64].copy_from_slice(&owner.to_le_bytes());
+    out[64] = 0;
+    OrdinaryResult::Accepted(value)
+}
+
+/// Exact byte lookup at 0x2e51860. None denotes the 0x51 fallback,
+/// which still requires the caller's custom-name admission check.
+pub fn standard_name_id(name: &[u8]) -> Option<u8> {
+    Some(match name {
+        b"accept" => 0,
+        b"accept-charset" => 1,
+        b"accept-encoding" => 2,
+        b"accept-language" => 3,
+        b"accept-ranges" => 4,
+        b"access-control-allow-credentials" => 5,
+        b"access-control-allow-headers" => 6,
+        b"access-control-allow-methods" => 7,
+        b"access-control-allow-origin" => 8,
+        b"access-control-expose-headers" => 9,
+        b"access-control-max-age" => 10,
+        b"access-control-request-headers" => 11,
+        b"access-control-request-method" => 12,
+        b"age" => 13,
+        b"allow" => 14,
+        b"alt-svc" => 15,
+        b"authorization" => 16,
+        b"cache-control" => 17,
+        b"cache-status" => 18,
+        b"cdn-cache-control" => 19,
+        b"connection" => 20,
+        b"content-disposition" => 21,
+        b"content-encoding" => 22,
+        b"content-language" => 23,
+        b"content-length" => 24,
+        b"content-location" => 25,
+        b"content-range" => 26,
+        b"content-security-policy" => 27,
+        b"content-security-policy-report-only" => 28,
+        b"content-type" => 29,
+        b"cookie" => 30,
+        b"dnt" => 31,
+        b"date" => 32,
+        b"etag" => 33,
+        b"expect" => 34,
+        b"expires" => 35,
+        b"forwarded" => 36,
+        b"from" => 37,
+        b"host" => 38,
+        b"if-match" => 39,
+        b"if-modified-since" => 40,
+        b"if-none-match" => 41,
+        b"if-range" => 42,
+        b"if-unmodified-since" => 43,
+        b"last-modified" => 44,
+        b"link" => 45,
+        b"location" => 46,
+        b"max-forwards" => 47,
+        b"origin" => 48,
+        b"pragma" => 49,
+        b"proxy-authenticate" => 50,
+        b"proxy-authorization" => 51,
+        b"public-key-pins" => 52,
+        b"public-key-pins-report-only" => 53,
+        b"range" => 54,
+        b"referer" => 55,
+        b"referrer-policy" => 56,
+        b"refresh" => 57,
+        b"retry-after" => 58,
+        b"sec-websocket-accept" => 59,
+        b"sec-websocket-extensions" => 60,
+        b"sec-websocket-key" => 61,
+        b"sec-websocket-protocol" => 62,
+        b"sec-websocket-version" => 63,
+        b"server" => 64,
+        b"set-cookie" => 65,
+        b"strict-transport-security" => 66,
+        b"te" => 67,
+        b"trailer" => 68,
+        b"transfer-encoding" => 69,
+        b"user-agent" => 70,
+        b"upgrade" => 71,
+        b"upgrade-insecure-requests" => 72,
+        b"vary" => 73,
+        b"via" => 74,
+        b"warning" => 75,
+        b"www-authenticate" => 76,
+        b"x-content-type-options" => 77,
+        b"x-dns-prefetch-control" => 78,
+        b"x-frame-options" => 79,
+        b"x-xss-protection" => 80,
+        _ => return None,
+    })
+}

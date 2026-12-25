@@ -1,0 +1,21 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-001-node115-foundation-spot-user-state-drop/rebuild.py --build WORK --callees   (fresh build, 2026-12-24)
+build reproduces the stored result
+{"bytes": 282, "callees_equal_size": 4, "callees_unsized": 2, "functions": 1, "literal_operands_equal": 0, "raw_equal_bytes": 254}
+negative controls rejected: 5
+0x2ac5760 282 units16 _ZN4core3ptr84drop_in_place$LT$core..option..Option$LT$spot_user_state_drop..SpotUserState$GT$$GT$
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 938 -> 0x2441210 938 alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6cadc562587ca015E.llvm
+    _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 849 -> 0x2470e10 849 core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+    _ZN4core3ptr86drop_in_place$LT$spot_user_state_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$ 43 -> 0x2ab9b50 43 foundation node115-foundation-l1map-drop-w1-2ab9b50 (0x2ab9b50)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ python3 -B research/work-items/RE-001-node115-foundation-spot-user-state-drop/rebuild.py   (replay of bodies.bin)
+{"bytes": 282, "callees_equal_size": 4, "callees_unsized": 2, "functions": 1, "literal_operands_equal": 0, "raw_equal_bytes": 254}
+negative controls rejected: 5
+$ python3 research/work-items/RE-001-node115-foundation-spot-user-state-drop/callers.py 2ac5760 2ab9b50
+2ac5760 ['0x2b4c118', '0x2b4c15f', '0x2b58798', '0x2b587e0', '0x2b63500', '0x2b6355d']
+2ab9b50 ['0x2ac5743', '0x2ac5867']

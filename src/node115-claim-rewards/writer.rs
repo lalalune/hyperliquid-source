@@ -123,3 +123,30 @@ impl<B> ImmediateWriter<B> {
         )
     }
 }
+
+/// Projected liner built on rotation (0x14c3b30). A missing buffer
+/// represents a prepared destination that has yet to open its file.
+pub struct LedgerBackend<B> {
+    pub name: super::alloc::string::String,
+    pub buffer: Option<B>,
+    pub interval: f64,
+    pub last_flush: Option<[u8; 12]>,
+}
+
+impl<B> LedgerBackend<B> {
+    /// Pass the full name to the parent-directory helper. Preparation
+    /// failure unwinds before interval lookup or replacement of the old slot.
+    pub fn prepare<E: core::fmt::Debug>(
+        name: super::alloc::string::String,
+        ensure_dirs: impl FnOnce(&str) -> Result<(), E>,
+        interval: impl FnOnce() -> f64,
+    ) -> Self {
+        ensure_dirs(&name).unwrap();
+        Self {
+            name,
+            buffer: None,
+            interval: interval(),
+            last_flush: None,
+        }
+    }
+}

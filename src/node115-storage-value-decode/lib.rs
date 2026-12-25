@@ -7,6 +7,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod visitor;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Decoded {
     /// Four limbs, least-significant limb first, as in the selected native output.
@@ -50,11 +52,6 @@ pub fn decode(input: &[u8]) -> Result<Decoded, InvalidValue> {
     if string && core::str::from_utf8(payload).is_ok() {
         return Err(InvalidValue);
     }
-    let mut limbs = [0; 4];
-    for (index, bytes) in payload.chunks_exact(8).enumerate() {
-        let mut word = [0; 8];
-        word.copy_from_slice(bytes);
-        limbs[3 - index] = u64::from_be_bytes(word);
-    }
+    let limbs = visitor::visit_word(payload).map_err(|_| InvalidValue)?;
     Ok(Decoded { limbs, consumed })
 }

@@ -131,14 +131,14 @@ class ControlBlock:
     def get_deleter(self, typeinfo_name):
         if type(typeinfo_name) is not str:
             raise ValueError('get_deleter requires exact str typeinfo_name')
-        """_M_get_deleter: the _Sp_make_shared_tag typeinfo
-        returns the object; `*`-prefixed names return None;
-        otherwise the name must equal this block's typeinfo."""
-        if typeinfo_name == MAKE_SHARED_TAG:
-            return self
+        """_M_get_deleter (0x61f8180): returns this+0x10 iff the
+        argument typeinfo is _Sp_make_shared_tag (GOT 0x64ecdc8 or
+        strcmp against 0x96c770 "St19_Sp_make_shared_tag");
+        `*`-prefixed names and all other typeinfos (including the
+        control block's own typeinfo) return None."""
         if typeinfo_name.startswith("*"):
             return None
-        return self if typeinfo_name == CONTROL_BLOCK_TYPEINFO else None
+        return self if typeinfo_name == MAKE_SHARED_TAG else None
 
 
 class SharedPtr:
