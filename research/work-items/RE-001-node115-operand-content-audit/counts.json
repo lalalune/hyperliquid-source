@@ -1,6 +1,6 @@
 {
  "windows": {
-  "action-wire": 4857,
+  "action-wire": 4860,
   "bridge": 370,
   "fees": 434,
   "transport": 246
@@ -12,15 +12,11 @@
     "windows": 3
    },
    "equal": {
-    "fields": 26807,
-    "windows": 2832
-   },
-   "never compiled": {
-    "fields": 281,
-    "windows": 281
+    "fields": 27093,
+    "windows": 3115
    },
    "not recorded in the evidence": {
-    "fields": 13595,
+    "fields": 13594,
     "windows": 1889
    },
    "only a path or line difference": {
@@ -30,12 +26,8 @@
   },
   "bridge": {
    "equal": {
-    "fields": 892,
-    "windows": 112
-   },
-   "never compiled": {
-    "fields": 18,
-    "windows": 18
+    "fields": 910,
+    "windows": 130
    },
    "not recorded in the evidence": {
     "fields": 1050,
@@ -52,12 +44,8 @@
     "windows": 1
    },
    "equal": {
-    "fields": 1207,
-    "windows": 192
-   },
-   "never compiled": {
-    "fields": 11,
-    "windows": 11
+    "fields": 1218,
+    "windows": 203
    },
    "not recorded in the evidence": {
     "fields": 1546,
@@ -70,20 +58,20 @@
   },
   "transport": {
    "differs": {
-    "fields": 22,
-    "windows": 13
+    "fields": 20,
+    "windows": 11
    },
    "equal": {
     "fields": 584,
     "windows": 97
    },
    "not recorded in the evidence": {
-    "fields": 464,
-    "windows": 82
+    "fields": 467,
+    "windows": 84
    },
    "only a path or line difference": {
-    "fields": 206,
-    "windows": 32
+    "fields": 205,
+    "windows": 31
    }
   }
  },
@@ -91,12 +79,12 @@
   "action-wire": {
    "a specific callee agrees": 169,
    "a specific callee agrees, another differs": 35,
-   "a text or constant agrees": 730,
+   "a text or constant agrees": 729,
    "callees differ, no text or specific callee agrees": 38,
-   "no witness: only shape": 21,
-   "only general callees agree": 139,
-   "some texts agree, some differ": 5,
-   "texts or data differ, none agrees": 12,
+   "no witness: only shape": 23,
+   "only general callees agree": 137,
+   "some texts agree, some differ": 6,
+   "texts or data differ, none agrees": 11,
    "the row's own compiled content agrees": 2
   },
   "bridge": {
@@ -119,11 +107,11 @@
    "the row's own compiled content agrees": 2
   },
   "transport": {
-   "a specific callee agrees": 22,
+   "a specific callee agrees": 21,
    "a specific callee agrees, another differs": 3,
    "a text or constant agrees": 5,
    "no witness: only shape": 1,
-   "texts or data differ, none agrees": 4
+   "texts or data differ, none agrees": 3
   }
  },
  "not_recorded_by_origin": [
@@ -137,7 +125,7 @@
   ],
   [
    "RE-010-alt-action-deserializers",
-   1107
+   1113
   ],
   [
    "RE-002-node115-serde-family-b",
@@ -149,7 +137,7 @@
   ],
   [
    "RE-002-node115-deps-wave-requests",
-   427
+   627
   ],
   [
    "RE-002-node115-deps-wave-content",
@@ -157,11 +145,11 @@
   ],
   [
    "RE-010-alt-action-serializers",
-   414
+   419
   ],
   [
    "RE-008-alt-exchange-book-records",
-   343
+   346
   ],
   [
    "RE-008-i3912-oid-global-set-readers",
@@ -176,16 +164,8 @@
    243
   ],
   [
-   "RE-002-node115-harness-rematch-01",
-   230
-  ],
-  [
    "RE-001-node115-set-bole-content",
    229
-  ],
-  [
-   "RE-005-i3912-branch-port",
-   226
   ],
   [
    "RE-008-alt-bridge-records",
@@ -200,16 +180,16 @@
    189
   ],
   [
+   "RE-008-alt-top-state-trackers",
+   187
+  ],
+  [
    "RE-005-i3912-eip712-struct-hashes",
    180
   ],
   [
    "RE-005-action-reader-4d8bd80",
    179
-  ],
-  [
-   "RE-001-node115-first-party-wave4-consolidation",
-   171
   ],
   [
    "RE-001-node115-first-party-serde-wave3-census",
@@ -220,8 +200,8 @@
    140
   ],
   [
-   "RE-008-alt-top-state-trackers",
-   133
+   "RE-010-i3912-direct-action-serializers",
+   134
   ],
   [
    "RE-002-node115-deps-wave-deployments",
@@ -236,16 +216,12 @@
    128
   ],
   [
+   "RE-005-i3912-vote-direct-json",
+   128
+  ],
+  [
    "RE-005-i3912-vote-pretty",
    126
-  ],
-  [
-   "RE-010-i3912-direct-action-serializers",
-   119
-  ],
-  [
-   "RE-002-node115-harness-rematch-03",
-   112
   ],
   [
    "RE-010-i3917-bridge2-third-reader",
@@ -276,7 +252,7 @@
    80
   ],
   [
-   "RE-001-node115-first-party-wave5-consolidation",
+   "RE-007-node115-stream-e2-debug-byte-matches",
    77
   ],
   [
@@ -320,10 +296,6 @@
    54
   ],
   [
-   "RE-001-node115-first-party-wave8-consolidation",
-   54
-  ],
-  [
    "RE-001-node115-first-party-serialize-census",
    52
   ],
@@ -360,11 +332,27 @@
    46
   ],
   [
+   "RE-005-node115-transport-runtime-logic-wave2-byte-matches",
+   45
+  ],
+  [
+   "RE-010-alt-trading-state-json-trackers-and-value",
+   44
+  ],
+  [
    "RE-005-pretty-operation-50c35b0",
    44
   ],
   [
    "RE-001-node115-first-party-ws-thinlto-wave1-census",
+   42
+  ],
+  [
+   "RE-008-node115-consensus-staking-byte-matches",
+   42
+  ],
+  [
+   "RE-008-node115-consensus-staking-debug-byte-matches",
    42
   ],
   [
@@ -408,6 +396,10 @@
    39
   ],
   [
+   "RE-011-node115-stream-f-logic-byte-matches",
+   38
+  ],
+  [
    "RE-010-i3925-vault-modification-readers",
    38
   ],
@@ -432,12 +424,20 @@
    33
   ],
   [
+   "RE-005-i3912-run1-buffered-readers",
+   32
+  ],
+  [
    "RE-001-node115-first-party-serde-wave4-census",
    32
   ],
   [
    "RE-005-i3912-validator-pretty",
    32
+  ],
+  [
+   "RE-005-i3912-validator-vote-json-siblings",
+   31
   ],
   [
    "RE-004-node115-fee-referrer-state",
@@ -456,7 +456,7 @@
    28
   ],
   [
-   "RE-005-outcome-fallible-50c0580",
+   "RE-005-i3912-outcome-json-visit",
    28
   ],
   [
@@ -469,6 +469,10 @@
   ],
   [
    "RE-005-i3912-user-outcome-json",
+   27
+  ],
+  [
+   "RE-005-outcome-fallible-50c0580",
    27
   ],
   [
@@ -486,6 +490,10 @@
   [
    "RE-005-i3912-pretty-sends",
    25
+  ],
+  [
+   "RE-007-node115-stream-e2-logic-byte-matches",
+   24
   ],
   [
    "RE-012-node115-greeting-write",
@@ -516,6 +524,10 @@
    22
   ],
   [
+   "RE-008-alt-spot-evm-outcome",
+   21
+  ],
+  [
    "RE-008-alt-global-votes",
    21
   ],
@@ -537,6 +549,10 @@
   ],
   [
    "RE-009-i3923-abci-rmp-serde-wave8",
+   19
+  ],
+  [
+   "RE-010-i3912-direct-action-decoders",
    19
   ],
   [
@@ -624,6 +640,10 @@
    15
   ],
   [
+   "RE-006-node115-stream-e1-thinlto-byte-matches",
+   15
+  ],
+  [
    "RE-005-gov-propose-2407a90",
    14
   ],
@@ -666,10 +686,6 @@
   [
    "RE-012-node115-connect-poll",
    14
-  ],
-  [
-   "RE-012-node115-ip-config-reader",
-   13
   ],
   [
    "RE-001-node115-state-json-readers",
@@ -784,6 +800,10 @@
    11
   ],
   [
+   "RE-012-node115-ip-config-reader",
+   10
+  ],
+  [
    "RE-005-user-abstraction-240dc20",
    10
   ],
@@ -861,6 +881,10 @@
   ],
   [
    "RE-005-compact-template-50c2320",
+   10
+  ],
+  [
+   "RE-001-node115-first-party-wave4-consolidation",
    10
   ],
   [
@@ -948,10 +972,6 @@
    8
   ],
   [
-   "RE-002-node115-harness-rematch-05",
-   8
-  ],
-  [
    "RE-001-node115-pretty-counter",
    8
   ],
@@ -988,10 +1008,6 @@
    7
   ],
   [
-   "RE-002-node115-harness-rematch-07",
-   7
-  ],
-  [
    "RE-004-node115-start-fee-trial",
    7
   ],
@@ -1004,7 +1020,7 @@
    7
   ],
   [
-   "RE-001-node115-first-party-wave9-consolidation",
+   "RE-015-node115-stream-f-logic-wave3-byte-matches",
    7
   ],
   [
@@ -1056,10 +1072,6 @@
    6
   ],
   [
-   "RE-002-node115-harness-rematch-02",
-   6
-  ],
-  [
    "RE-005-i3912-broadcaster-widths",
    6
   ],
@@ -1069,6 +1081,10 @@
   ],
   [
    "RE-010-node115-abstraction-field-writer",
+   6
+  ],
+  [
+   "RE-010-node115-action-logic-byte-matches",
    6
   ],
   [
@@ -1248,6 +1264,14 @@
    5
   ],
   [
+   "RE-005-i3912-clone-wire",
+   5
+  ],
+  [
+   "RE-006-node115-transport-4of4-dec24-raw-equal-wave10",
+   4
+  ],
+  [
    "RE-007-node115-serde-field-visitors-2",
    4
   ],
@@ -1285,10 +1309,6 @@
   ],
   [
    "RE-012-node115-async-greeting",
-   4
-  ],
-  [
-   "RE-010-i3912-direct-action-decoders",
    4
   ],
   [
@@ -1488,10 +1508,6 @@
    3
   ],
   [
-   "RE-005-wire-objects-4d63870",
-   3
-  ],
-  [
    "RE-005-priced-instance-50c9430",
    3
   ],
@@ -1632,6 +1648,10 @@
    2
   ],
   [
+   "RE-015-node115-stream-f-logic-wave2-byte-matches",
+   2
+  ],
+  [
    "RE-005-i3912-owned-create-vault",
    2
   ],
@@ -1653,6 +1673,10 @@
   ],
   [
    "RE-010-i3924-delayed-action-rmp-serialize",
+   2
+  ],
+  [
+   "RE-005-outcome-eq-4e0a200",
    2
   ],
   [
@@ -1696,6 +1720,10 @@
    1
   ],
   [
+   "RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches",
+   1
+  ],
+  [
    "RE-009-node115-abci-signer-debit",
    1
   ],
@@ -1704,7 +1732,7 @@
    1
   ],
   [
-   "RE-002-i3929-harness-same-extent-census",
+   "RE-002-i3929-alloy-rlp-vendor-census",
    1
   ],
   [
@@ -1716,7 +1744,15 @@
    1
   ],
   [
+   "RE-010-i3912-multisig-payload-match",
+   1
+  ],
+  [
    "RE-010-i3912-action-user-sign",
+   1
+  ],
+  [
+   "RE-005-i3912-envelope-neighbors",
    1
   ],
   [
@@ -1812,6 +1848,10 @@
    1
   ],
   [
+   "RE-006-node115-transport-4of4-dec24-raw-equal-wave9",
+   1
+  ],
+  [
    "RE-012-node115-json-framing",
    1
   ],
@@ -1820,7 +1860,15 @@
    1
   ],
   [
+   "RE-005-settlement-4d3cf40",
+   1
+  ],
+  [
    "RE-005-compact-finalize-50d61a0",
+   1
+  ],
+  [
+   "RE-006-node115-transport-4of4-dec24-raw-equal-wave7",
    1
   ],
   [

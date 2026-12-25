@@ -1,5 +1,5 @@
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/audit.py --check
-audit: 5907 windows, 48228 data operands, {"judged again": 31573, "nothing stored": 16559, "stored content without a verdict": 96}
+audit: 5910 windows, 48232 data operands, {"judged again": 31575, "nothing stored": 16561, "stored content without a verdict": 96}
 {
  "action-wire": {
   "differs": {
@@ -7,15 +7,11 @@ audit: 5907 windows, 48228 data operands, {"judged again": 31573, "nothing store
    "windows": 3
   },
   "equal": {
-   "fields": 26807,
-   "windows": 2832
-  },
-  "never compiled": {
-   "fields": 281,
-   "windows": 281
+   "fields": 27093,
+   "windows": 3115
   },
   "not recorded in the evidence": {
-   "fields": 13595,
+   "fields": 13594,
    "windows": 1889
   },
   "only a path or line difference": {
@@ -25,12 +21,8 @@ audit: 5907 windows, 48228 data operands, {"judged again": 31573, "nothing store
  },
  "bridge": {
   "equal": {
-   "fields": 892,
-   "windows": 112
-  },
-  "never compiled": {
-   "fields": 18,
-   "windows": 18
+   "fields": 910,
+   "windows": 130
   },
   "not recorded in the evidence": {
    "fields": 1050,
@@ -47,12 +39,8 @@ audit: 5907 windows, 48228 data operands, {"judged again": 31573, "nothing store
    "windows": 1
   },
   "equal": {
-   "fields": 1207,
-   "windows": 192
-  },
-  "never compiled": {
-   "fields": 11,
-   "windows": 11
+   "fields": 1218,
+   "windows": 203
   },
   "not recorded in the evidence": {
    "fields": 1546,
@@ -65,35 +53,38 @@ audit: 5907 windows, 48228 data operands, {"judged again": 31573, "nothing store
  },
  "transport": {
   "differs": {
-   "fields": 22,
-   "windows": 13
+   "fields": 20,
+   "windows": 11
   },
   "equal": {
    "fields": 584,
    "windows": 97
   },
   "not recorded in the evidence": {
-   "fields": 464,
-   "windows": 82
+   "fields": 467,
+   "windows": 84
   },
   "only a path or line difference": {
-   "fields": 206,
-   "windows": 32
+   "fields": 205,
+   "windows": 31
   }
  }
 }
-controls refused: {"Location line changed": 753, "address moved by one": 14913, "flipped byte": 21242, "jump table entry moved": 1866, "run of one letter": 14976, "text behind a pointer changed": 4041, "word of an object changed (lengths, lines, sizes)": 3438}
+controls refused: {"Location line changed": 753, "address moved by one": 15224, "flipped byte": 21553, "jump table entry moved": 1870, "run of one letter": 15287, "text behind a pointer changed": 4041, "word of an object changed (lengths, lines, sizes)": 3438}
+
+$ python3 -B research/work-items/RE-001-node115-operand-content-audit/locations.py --check
+locations: 109 addresses, fields by the state of the path: {'recorded': 1737, 'only its length': 6}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/reuse.py
-reuse: 1331 rows that carry the body of another window
+reuse: 1328 rows that carry the body of another window
   action-wire  a specific callee agrees                             169
   action-wire  a specific callee agrees, another differs            35
-  action-wire  a text or constant agrees                            730
+  action-wire  a text or constant agrees                            729
   action-wire  callees differ, no text or specific callee agrees    38
-  action-wire  no witness: only shape                               21
-  action-wire  only general callees agree                           139
-  action-wire  some texts agree, some differ                        5
-  action-wire  texts or data differ, none agrees                    12
+  action-wire  no witness: only shape                               23
+  action-wire  only general callees agree                           137
+  action-wire  some texts agree, some differ                        6
+  action-wire  texts or data differ, none agrees                    11
   action-wire  the row's own compiled content agrees                2
   bridge       a specific callee agrees                             15
   bridge       a specific callee agrees, another differs            5
@@ -110,11 +101,11 @@ reuse: 1331 rows that carry the body of another window
   fees         some texts agree, some differ                        2
   fees         texts or data differ, none agrees                    10
   fees         the row's own compiled content agrees                2
-  transport    a specific callee agrees                             22
+  transport    a specific callee agrees                             21
   transport    a specific callee agrees, another differs            3
   transport    a text or constant agrees                            5
   transport    no witness: only shape                               1
-  transport    texts or data differ, none agrees                    4
+  transport    texts or data differ, none agrees                    3
 controls: the 4 known wrong transport copies are refused
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/repair.py --check

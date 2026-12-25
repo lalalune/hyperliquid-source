@@ -2,7 +2,7 @@
 Only formats that a packet writes from its own objects are read; addresses, rules and names decoded from #115 are not contents."""
 import collections, gzip, hashlib, json, lzma, re, struct
 import lib
-from origin import F, rows, origin, exact, pk
+from origin import F, rows, origin, exact, pk, NEW
 
 STARTS = ('start', 'start_hex', 'va', 'address', 'target_start', 'fde')
 
@@ -104,7 +104,7 @@ def harvest(W):
     want = collections.defaultdict(set)
     for w in W:
         for p in origin(w)[1]: want[p].add(w['start'])
-        for r in F.chain(w):
+        for r in () if w['start'] in NEW else F.chain(w):
             for k in ('relocations', 'evidence', 'source'):
                 v = r.get(k); v = v.get('path') if isinstance(v, dict) else v
                 if isinstance(v, str) and v.startswith('research/work-items/'): want[pk(v)].add(w['start'])

@@ -60,11 +60,23 @@ class OperandContentAudit(unittest.TestCase):
             older = [x["source"]["path"] for x in chain.chain(row, SAME)][1:]
             self.assertTrue(any("debug-wave1-census" in p or "abci-rmp-serde-wave12" in p for p in older), r["id"])
 
-    def test_a_placeholder_harness_is_what_the_old_rows_cite(self):
+    def test_the_repaired_rows_are_judged_by_their_new_source(self):
         doc = json.loads(lzma.decompress((PACKET / "evidence.json.xz").read_bytes()))
-        never = {w["start"] for w in doc["windows"] for f in w["fields"] if f[3] == "never compiled"}
         records = {r["start"] for r in json.loads((PACKET / "comparison.json").read_text())["records"]}
-        self.assertEqual(never, records)
+        classes = {(w["start"], f[3]) for w in doc["windows"] for f in w["fields"]}
+        self.assertNotIn("never compiled", {c for _, c in classes})
+        self.assertLessEqual(records, {s for s, c in classes if c == "equal"})
+
+    def test_every_other_path_or_line_has_a_window_with_the_one_of_115(self):
+        done = run(PACKET / "locations.py", "--check")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("open", done.stdout)
+
+    def test_no_less_is_recorded_than_in_the_first_run(self):
+        fields = json.loads((PACKET / "counts.json").read_text())["fields"]
+        first = {"transport": 464, "bridge": 1050, "fees": 1546, "action-wire": 13595}
+        for component, count in first.items():
+            self.assertLessEqual(fields[component]["not recorded in the evidence"]["fields"], count, component)
 
 
 if __name__ == "__main__":

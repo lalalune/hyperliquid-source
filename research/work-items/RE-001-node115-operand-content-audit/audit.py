@@ -7,7 +7,7 @@
 import collections, gzip, hashlib, json, lzma, os, struct, sys
 from pathlib import Path
 import lib, node as N, records, engine as E
-from origin import rows, origin, pk, F
+from origin import rows, origin, pk, F, NEW
 HERE = Path(__file__).resolve().parent
 AT = 'at the symbol, operand +%d'
 DATA = ('.rodata', '.data.rel.ro', '.data', '.bss')
@@ -72,7 +72,7 @@ def run():
         if not ops: continue
         best = None
         for tag, sym, fl in C.get(a, ()):
-            cited = org in T[tag] or bool(set(chain) & set(T[tag])) or tag.startswith('tr-') and tag[3:] not in ('ser2', 'ser3') and w['end'] - w['start'] >= 60
+            cited = org in T[tag] or bool(set(chain) & set(T[tag])) or tag.startswith('tr-') and a not in NEW and tag[3:] not in ('ser2', 'ser3') and w['end'] - w['start'] >= 60
             res = {off: (judge(nd, fl[off], va, a) if off in fl else (N.OPEN, 'no relocation in the build')) for off, va, _ in ops}
             score = (not cited, sum(N.RANK[r[0]] ** 2 for r in res.values()))
             if best is None or score < best[0]: best = score, tag, sym, fl, res, cited
@@ -118,7 +118,7 @@ def collect():
     out.sort(key=lambda r: (r['window'], r['field']))
     own = collections.Counter(r['window'] for r in out if informative(nd, r))
     table_text = HEAD + ''.join(map(line, out))
-    (lib.ROOT / 'work/four/literal-audit/findings.tsv').write_text(table_text)
+    (lib.ROOT / 'work/four/content-capture/findings.tsv').write_text(table_text)
     pack = HERE if HERE.name.startswith('RE-') else HERE / 'packet'
     (pack / 'findings.tsv.xz').write_bytes(lzma.compress(table_text.encode(), preset=9))
     (pack / 'notable.tsv').write_text(HEAD + ''.join(line(r) for r in out if r['cls'] in (N.DIFFERS, N.PLACE, N.PATHLINE)))
