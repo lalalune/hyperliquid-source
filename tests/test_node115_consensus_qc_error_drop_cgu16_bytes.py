@@ -1,9 +1,18 @@
+import sys
 import importlib.util
 import json
 import unittest
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+<<<<<<< HEAD
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
+=======
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
+>>>>>>> origin/main
 PACKET = ROOT / 'research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes'
 
 
@@ -42,7 +51,12 @@ class QcErrorDropCgu16Bytes(unittest.TestCase):
             rows = [w for w in reg['windows'] if w['id'] == wid]
             self.assertEqual(len(rows), 1)
             self.assertEqual((rows[0]['start'], rows[0]['end'], rows[0]['component']), (start, end, 'consensus'))
+<<<<<<< HEAD
+            self.assertEqual(packet_row(rows[0], PACKET.name)['relocations']['pointer'], ['records', i, 'relocations'])
+=======
+            rows = packet_rows(ROOT, rows, PACKET.name)
             self.assertEqual(rows[0]['relocations']['pointer'], ['records', i, 'relocations'])
+>>>>>>> origin/main
 
 
 if __name__ == '__main__':
