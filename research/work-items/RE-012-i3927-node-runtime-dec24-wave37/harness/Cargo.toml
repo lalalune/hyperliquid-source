@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec24-wave37"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+home = { path = "home" }
+
+[patch.crates-io]
+rocksdb = { path = "../../../../src/node115-db/vendor/rocksdb-0.21.0" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+librocksdb-sys = { path = "rocks-sys" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.home]
+codegen-units = 2

@@ -1,0 +1,34 @@
+$ codegen-unit survey (size of each compiled body; CARGO_PROFILE_RELEASE_CODEGEN_UNITS=N)
+units 1: 347 bytes drop_4e50550
+units 1: 510 bytes drop_5a41320
+units 1: 904 bytes _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb19f7f753adfdd35E
+units 2: 347 bytes drop_4e50550
+units 2: 510 bytes drop_5a41320
+units 2: 552 bytes _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha91e2c0fca75509dE
+units 4: 336 bytes drop_5a41320
+units 4: 338 bytes drop_4e50550
+units 4: 552 bytes _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h52f112e784d9b122E
+units 16: 336 bytes drop_5a41320
+units 16: 338 bytes drop_4e50550
+units 16: 552 bytes _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h3fdbc4aa2f44c122E
+$ LruCache::drop against 0x4ecece0, 12 key/value/hasher types: non-relocation differences
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06bfa
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h16d38
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h25847
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a7fe
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h79372
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17haa396
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc39bc
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hdbeee
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf72f1
+0x4ecece0 362 diff 15 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf7e9a
+0x4ecece0 362 diff 17 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1fd05
+0x4ecece0 362 diff 17 _ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfc72f
+$ python3 -B verify.py
+two fresh offline builds agree; the source control differs
+0x4e50550 338 bytes, 283 raw-equal, 15 fields: drop_in_place of a lock record { BTreeMap-or-Vec<40 B row> payload, String, lock registration, two 0x2a8 B observers, optional writer record }
+0x5a41320 336 bytes, 285 raw-equal, 16 fields: drop_in_place of a lock record { Vec<120 B row> payload, String, lock registration, two 0x2a8 B observers, optional writer record }
+0x2a9d3c0 336 bytes, 274 raw-equal, 16 fields: the same lock record drop, second copy
+0x2c8a8e0 336 bytes, 275 raw-equal, 16 fields: the same lock record drop, third copy
+0x5a8bec0 552 bytes, 459 raw-equal, 27 fields: Arc::drop_slow of a 0x1498 B allocation with three lock records (LruCache payload inlined, Vec<120 B row>, Arc payload)
+PASS 5 FDEs, 1898 bytes, 1576 raw-equal, 0 non-relocation differences, 1538 byte flips rejected

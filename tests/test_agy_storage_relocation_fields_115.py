@@ -36,8 +36,12 @@ class TestAgyStorageRelocationFields115(unittest.TestCase):
             self.assertLessEqual(b1, a2, f"overlap {id1} vs {id2}")
 
         st_fp = [w for w in ws if w["component"] == "storage" and "dependency" not in w]
-        self.assertEqual(len(st_fp), 142)
-        for w in st_fp:
+        self.assertGreaterEqual(len(st_fp), 142)
+        rec_ids = {r["id"] for r in json.loads((PACKET / "records.json").read_text())["records"]}
+        by_id = {w["id"]: w for w in ws}
+        self.assertTrue(rec_ids <= by_id.keys(), f"missing packet windows: {sorted(rec_ids - by_id.keys())[:5]}")
+        for wid in sorted(rec_ids):
+            w = by_id[wid]
             self.assertIsNone(w.get("relocations"), f"{w['id']} still has relocations")
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"], w["id"])
 

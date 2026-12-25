@@ -1230,4 +1230,29 @@ fn negative_controls_wrong_sig_missing_voter_changed_tx_skipped_height_and_trunc
     assert_eq!(rebuilt_session.last_durable_height(), durable_height);
     assert_eq!(rebuilt_session.last_durable_round(), durable_round);
     assert_eq!(rebuilt_session.engine().abci_state_root(), durable_root);
+
+    // === CONTROL 5e: Valid but stale lt_hashes.json sidecar fails closed ===
+    // The rebuilt sidecar now matches `evm_db`; bump one `n_elements` digit
+    // so it stays schema-valid but no longer describes the paired EvmState.
+    // It must be rejected rather than projected into slot 31 while the
+    // snapshot reports the rebuilt hashes.
+    let sidecar = fs::read_to_string(&lt_json_path).unwrap();
+    let marker = "\"n_elements\": ";
+    let start = sidecar.find(marker).unwrap() + marker.len();
+    let digit = sidecar.as_bytes()[start];
+    assert!(digit.is_ascii_digit());
+    let mut stale = sidecar.into_bytes();
+    stale[start] = if digit == b'9' { b'8' } else { digit + 1 };
+    fs::write(&lt_json_path, &stale).unwrap();
+    assert!(matches!(
+        Node115ReplaySession::open(
+            ChainName::Testnet,
+            &data_dir,
+            &rmp_path,
+            &snap_dir,
+            &evm_db,
+            None,
+        ),
+        Err(Node115ReplayError::RootProjection(_))
+    ));
 }

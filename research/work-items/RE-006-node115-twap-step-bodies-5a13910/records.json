@@ -1,0 +1,1342 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source_sha256": {
+  "Cargo.toml": "5c09ececc0e95b029c0062363f9ab9dce83cdcfc81fae194d2729703c77f1b63",
+  "Cargo.lock": "97172a6938bcde9785fb25faf64b0f1505b10aa55e4ad44a3d4bb1a923a9aa45",
+  "base/Cargo.toml": "d577beffc998aa22303be79bd8ee3c807d77eb82055b0384200bd13384b4f125",
+  "base/src/lib.rs": "9b55ee5dc2f8a51e7cfe66c0e53d965e2d5e4e573fc85e325ed578e307a9eebe",
+  "base/src/time.rs": "49db10ecfde4b8c3f4d55e1e9a2aaf9a19eb64e2968c698cc122c52a3c530c65",
+  "src/main.rs": "ac142ccabdf110ef7e536cbfcc514ef85662fd1691bb7c7f425734ca14ac428c",
+  "src/step.rs": "88ddbb1449c460d8ca7d59d1f4d4461bdd902c16b32e7a896ecb1e28951e86fb"
+ },
+ "got": {
+  "0x64e0f78": "0x162a9a0",
+  "0x64e0aa0": "0x16290d0",
+  "0x64e0fc0": "0x162a290",
+  "0x64e0f70": "0x15ed960",
+  "0x64e7858": "0x63f08e0"
+ },
+ "constants": {
+  "0x4679d0": "ded6ff7f7f510100ffc99a3b",
+  "0x458d50": "0000000065cdcd41",
+  "0x459010": "000000000000f07f",
+  "0x458cd8": "0000000000003e40",
+  "0x459718": "0000000000004e40",
+  "0x459090": "000000000000f043",
+  "0x459360": "000000000000e043",
+  "0x458d58": "ffffffffffffef43"
+ },
+ "direct_callers": {
+  "0x5a311d1": "0x5a145d0",
+  "0x5a34351": "0x5a13910",
+  "0x5a3218a": "0x5a13f70",
+  "0x5a3372a": "0x5a14c30"
+ },
+ "control": {
+  "edit": [
+   "src/step.rs",
+   "if due < now {",
+   "if due <= now {"
+  ],
+  "edited_size": 1625,
+  "differing_bytes": 3
+ },
+ "records": [
+  {
+   "start": 94451984,
+   "end": 94453609,
+   "role": "perpetual TWAP step",
+   "symbol": "_ZN9twap_step4step11PerpTracker7advance",
+   "source_body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35",
+   "target_body_sha256": "dbbac40b34ea9b3b898eae8a51f1427fa810d5000ea449818e4dca1fc6a909fe",
+   "relocations": [
+    {
+     "offset": 85,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 243,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 377,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 475,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 684,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 704,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 714,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 733,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 858,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 941,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1043,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1083,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1194,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1272,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1296,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1329,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1413,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1603,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "L1Map$LT$K$C$V$GT$5entry",
+     "destination": 81550032
+    },
+    {
+     "role": "or_default",
+     "destination": 81423728
+    },
+    {
+     "role": "binary_search_by",
+     "destination": 92223152
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": "NaiveDateTime21signed_duration_since",
+     "destination": 105779136
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558160
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558864
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "ceil",
+     "destination": 105805912
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "duration_from_seconds",
+     "destination": 105779056
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4560664
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558992
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4559712
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558168
+    },
+    {
+     "role": "finish_perp",
+     "destination": 94470544
+    },
+    {
+     "role": "BinaryHeap$LT$T$C$A$GT$4push",
+     "destination": 82622864
+    }
+   ],
+   "comparison": {
+    "bytes": 1625,
+    "raw_equal_bytes": 1546,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 1537,
+    "equal_non_relocation_bytes": 1537,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     85,
+     86,
+     87,
+     88,
+     93,
+     94,
+     95,
+     96,
+     243,
+     244,
+     245,
+     246,
+     377,
+     378,
+     379,
+     475,
+     476,
+     477,
+     515,
+     516,
+     517,
+     518,
+     631,
+     632,
+     633,
+     684,
+     685,
+     686,
+     687,
+     704,
+     705,
+     706,
+     707,
+     714,
+     715,
+     716,
+     717,
+     733,
+     734,
+     735,
+     755,
+     756,
+     757,
+     758,
+     858,
+     859,
+     860,
+     941,
+     942,
+     943,
+     1043,
+     1044,
+     1045,
+     1083,
+     1084,
+     1085,
+     1086,
+     1194,
+     1195,
+     1196,
+     1197,
+     1272,
+     1273,
+     1274,
+     1275,
+     1296,
+     1297,
+     1298,
+     1299,
+     1329,
+     1330,
+     1331,
+     1332,
+     1413,
+     1414,
+     1603,
+     1604,
+     1605,
+     1606
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 0
+  },
+  {
+   "start": 94453616,
+   "end": 94455241,
+   "role": "spot TWAP step",
+   "symbol": "_ZN9twap_step4step11SpotTracker7advance",
+   "source_body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35",
+   "target_body_sha256": "a0d5607718e5b6bc51b5e3c33c93cd288226b0be032956c544c06752957815ba",
+   "relocations": [
+    {
+     "offset": 85,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 243,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 377,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 475,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 684,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 704,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 714,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 733,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 858,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 941,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1043,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1083,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1194,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1272,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1296,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1329,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1413,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1603,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "L1Map$LT$K$C$V$GT$5entry",
+     "destination": 81535040
+    },
+    {
+     "role": "or_default",
+     "destination": 81425248
+    },
+    {
+     "role": "binary_search_by",
+     "destination": 92223152
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": "NaiveDateTime21signed_duration_since",
+     "destination": 105779136
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558160
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558864
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "ceil",
+     "destination": 105805912
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "duration_from_seconds",
+     "destination": 105779056
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4560664
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558992
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4559712
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558168
+    },
+    {
+     "role": "finish_spot",
+     "destination": 94471504
+    },
+    {
+     "role": "BinaryHeap$LT$T$C$A$GT$4push",
+     "destination": 82622864
+    }
+   ],
+   "comparison": {
+    "bytes": 1625,
+    "raw_equal_bytes": 1546,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 1537,
+    "equal_non_relocation_bytes": 1537,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     85,
+     86,
+     87,
+     88,
+     93,
+     94,
+     95,
+     96,
+     243,
+     244,
+     245,
+     246,
+     377,
+     378,
+     379,
+     475,
+     476,
+     477,
+     515,
+     516,
+     517,
+     518,
+     631,
+     632,
+     633,
+     684,
+     685,
+     686,
+     687,
+     704,
+     705,
+     706,
+     707,
+     714,
+     715,
+     716,
+     717,
+     733,
+     734,
+     735,
+     755,
+     756,
+     757,
+     758,
+     858,
+     859,
+     860,
+     941,
+     942,
+     943,
+     1043,
+     1044,
+     1045,
+     1083,
+     1084,
+     1085,
+     1086,
+     1194,
+     1195,
+     1196,
+     1197,
+     1272,
+     1273,
+     1274,
+     1275,
+     1296,
+     1297,
+     1298,
+     1299,
+     1329,
+     1330,
+     1331,
+     1332,
+     1413,
+     1414,
+     1603,
+     1604,
+     1605,
+     1606
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 1625
+  },
+  {
+   "start": 94455248,
+   "end": 94456873,
+   "role": "perpetual TWAP step, second copy",
+   "symbol": "_ZN9twap_step4step11PerpTracker7advance",
+   "source_body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35",
+   "target_body_sha256": "9395440d5f423f7c77251cdda2560fd04928f86c54463503b9305b846946ead7",
+   "relocations": [
+    {
+     "offset": 85,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 243,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 377,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 475,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 684,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 704,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 714,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 733,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 858,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 941,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1043,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1083,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1194,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1272,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1296,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1329,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1413,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1603,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "L1Map$LT$K$C$V$GT$5entry",
+     "destination": 81550032
+    },
+    {
+     "role": "or_default",
+     "destination": 81423728
+    },
+    {
+     "role": "binary_search_by",
+     "destination": 92223152
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": "NaiveDateTime21signed_duration_since",
+     "destination": 105779136
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558160
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558864
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "ceil",
+     "destination": 105805912
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "duration_from_seconds",
+     "destination": 105779056
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4560664
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558992
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4559712
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558168
+    },
+    {
+     "role": "finish_perp",
+     "destination": 94469584
+    },
+    {
+     "role": "BinaryHeap$LT$T$C$A$GT$4push",
+     "destination": 82622864
+    }
+   ],
+   "comparison": {
+    "bytes": 1625,
+    "raw_equal_bytes": 1546,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 1537,
+    "equal_non_relocation_bytes": 1537,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     85,
+     86,
+     87,
+     88,
+     93,
+     94,
+     95,
+     96,
+     243,
+     244,
+     245,
+     246,
+     377,
+     378,
+     379,
+     475,
+     476,
+     477,
+     515,
+     516,
+     517,
+     518,
+     631,
+     632,
+     633,
+     684,
+     685,
+     686,
+     687,
+     704,
+     705,
+     706,
+     707,
+     714,
+     715,
+     716,
+     717,
+     733,
+     734,
+     735,
+     755,
+     756,
+     757,
+     758,
+     858,
+     859,
+     860,
+     941,
+     942,
+     943,
+     1043,
+     1044,
+     1045,
+     1083,
+     1084,
+     1085,
+     1086,
+     1194,
+     1195,
+     1196,
+     1197,
+     1272,
+     1273,
+     1274,
+     1275,
+     1296,
+     1297,
+     1298,
+     1299,
+     1329,
+     1330,
+     1331,
+     1332,
+     1413,
+     1414,
+     1603,
+     1604,
+     1605,
+     1606
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 3250
+  },
+  {
+   "start": 94456880,
+   "end": 94458505,
+   "role": "spot TWAP step, second copy",
+   "symbol": "_ZN9twap_step4step11SpotTracker7advance",
+   "source_body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35",
+   "target_body_sha256": "e025acbe03ee4f6688dd9aeb9cddd966851cb2a74ae15ad522b784873fe787e4",
+   "relocations": [
+    {
+     "offset": 85,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 243,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 377,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 475,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 684,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 704,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 714,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 733,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 858,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 941,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1043,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1083,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1194,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1272,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1296,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1329,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1413,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1603,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "L1Map$LT$K$C$V$GT$5entry",
+     "destination": 81535040
+    },
+    {
+     "role": "or_default",
+     "destination": 81425248
+    },
+    {
+     "role": "binary_search_by",
+     "destination": 92223152
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": "NaiveDateTime21signed_duration_since",
+     "destination": 105779136
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558160
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558864
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "ceil",
+     "destination": 105805912
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558040
+    },
+    {
+     "role": "duration_from_seconds",
+     "destination": 105779056
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4560664
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558992
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4559712
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558168
+    },
+    {
+     "role": "finish_spot",
+     "destination": 94472256
+    },
+    {
+     "role": "BinaryHeap$LT$T$C$A$GT$4push",
+     "destination": 82622864
+    }
+   ],
+   "comparison": {
+    "bytes": 1625,
+    "raw_equal_bytes": 1546,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 1537,
+    "equal_non_relocation_bytes": 1537,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     85,
+     86,
+     87,
+     88,
+     93,
+     94,
+     95,
+     96,
+     243,
+     244,
+     245,
+     246,
+     377,
+     378,
+     379,
+     475,
+     476,
+     477,
+     515,
+     516,
+     517,
+     518,
+     631,
+     632,
+     633,
+     684,
+     685,
+     686,
+     687,
+     704,
+     705,
+     706,
+     707,
+     714,
+     715,
+     716,
+     717,
+     733,
+     734,
+     735,
+     755,
+     756,
+     757,
+     758,
+     858,
+     859,
+     860,
+     941,
+     942,
+     943,
+     1043,
+     1044,
+     1045,
+     1083,
+     1084,
+     1085,
+     1086,
+     1194,
+     1195,
+     1196,
+     1197,
+     1272,
+     1273,
+     1274,
+     1275,
+     1296,
+     1297,
+     1298,
+     1299,
+     1329,
+     1330,
+     1331,
+     1332,
+     1413,
+     1414,
+     1603,
+     1604,
+     1605,
+     1606
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 4875
+  }
+ ]
+}
