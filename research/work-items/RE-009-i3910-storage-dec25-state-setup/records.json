@@ -1,0 +1,128 @@
+{
+ "work_item": "RE-009-i3910-storage-dec25-state-setup",
+ "issue": 3910,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "45a6dbb1682349540282a7d58e544d6fc81f5a6c242de33ae25e01e2fadf04f8",
+ "records": [
+  {
+   "id": "node115-abci-dec25-state-setup-548ce30",
+   "key": "with",
+   "label": "Exchange state: move every field into a new box together with the 0xb70-byte setup (0x548ce30)",
+   "component": "abci",
+   "dependency": null,
+   "start": 88657456,
+   "end": 88660157,
+   "compiled_symbol": "_ZN4base21State$LT$$LP$$RP$$GT$4withE",
+   "source_offset": 0,
+   "length": 2701,
+   "source_body_sha256": "45a6dbb1682349540282a7d58e544d6fc81f5a6c242de33ae25e01e2fadf04f8",
+   "target_body_sha256": "6da478a11bd5f165cee5173e1273f0604412839e62b32a7d7c4ef74d375bb9b0",
+   "raw_equal_bytes": 2667,
+   "relocation_bytes": 36,
+   "relocations": [
+    {
+     "offset": 158,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2566,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2596,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2612,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2649,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2667,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2683,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2691,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2697,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 158,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 2566,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 2596,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 2612,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 2649,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "141e251"
+    },
+    {
+     "offset": 2667,
+     "symbol": "_ZN4core3ptr78drop_in_place$LT$base..State$LT$base..Part$LT$base..K4$C$365_usize$GT$$GT$$GT$E",
+     "destination": "563e6b0"
+    },
+    {
+     "offset": 2683,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 2691,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 2697,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}
