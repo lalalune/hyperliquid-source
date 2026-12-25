@@ -16,7 +16,7 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 | Code | 241 registered bodies equal #115 in every byte; 0x4773ef0 and 0x50df4c0 are equal once placed (raw-equal waves 9 and 7); **3 open** |
 | Unwind | 246 of 246 records called equal by an unwind packet, digest recomputed here from #115 |
 | Direct branches out | 940, each to an FDE start or the PLT |
-| Data references | 915, of which 896 are inside a registered data window; **14 addresses have none** |
+| Data references | 915, of which 908 are inside a registered data window; **2 addresses have none** |
 
 ## What stays open
 
@@ -35,7 +35,7 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
   this series are the blind part.
 - **Owners.** 0x1505980 and 0x17409d0 are called only by foundation windows, 0x50df4c0 only by state writers of other
   components. They are transport as copies of a transport function. If they moved, the 246 would become smaller.
-- **Data.** [unregistered.txt](unregistered.txt) lists the 14 addresses. No harness built so far gives them.
+- **Data.** [unregistered.txt](unregistered.txt) lists the 2 addresses, 0x64377f0 and 0x64c6ef8. No harness built so far gives them.
 - **Denominator.** This ledger lists the 246 functions registered to transport without a library tag. The
   [list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) replaced the older count of 245 in
   `research/progress.json` and has 248. The difference is two rows whose registry owner or tag it proposes to correct:
