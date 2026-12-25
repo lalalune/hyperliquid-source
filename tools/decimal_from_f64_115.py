@@ -47,7 +47,7 @@ class Machine(cpu.Machine):
             raise cpu.ToolError("ror outside the modelled 64-bit immediate domain")
         result = ((value >> count) | (value << (64 - count))) & U64
         of = (bool(result >> 63) != bool((result >> 62) & 1)) if count == 1 else None
-        self.flags = [bool(result >> 63), self.flags[1], self.flags[2], of]
+        self.flags = [bool(result >> 63), self.flags[1], self.flags[2], of, self.flags[4]]  # ror leaves PF unchanged
         return result
 
 
@@ -253,7 +253,7 @@ class Caller(Machine):
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
         self.xmm = [None] * 16
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
 
 
 def run_caller(image, case):
