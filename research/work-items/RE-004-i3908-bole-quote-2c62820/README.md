@@ -5,9 +5,10 @@ FDE 0x2c62820..0x2c64862 (8,258 B). Owner: l1-shared, own-location rule (Locatio
 l1/src/bole/user_state.rs:239:44, passed to the track_caller GOT callee 0x64e7830). Callers: the two-leg
 Wei settle 0x2c619b0 (RE-004-node115-wei-two-leg-settle, 2 calls) and 0x2c64870 (2 calls).
 
-**Status: partial.** No window is registered. The rebuild in harness/ is 8,263 B against 8,258 B; 913 of
-the node's 1,667 instructions align after normalising registers and stack offsets (offline.log). It is a
-working model of the function's logic, constants, layouts and call order, not a match.
+**Status: partial.** No window is registered. The rebuild in harness/ is 7,988 B against 8,258 B; 920 of
+the node's 1,667 instructions align after normalising registers and stack offsets (offline.log, run of
+2026-12-24; the first version of this packet was 8,263 B with 913 aligned). It is a working model of the
+function's logic, constants, layouts and call order, not a match.
 
 ## Observed (from the node 115 disassembly)
 
@@ -44,18 +45,42 @@ harness/l1/src/bole/user_state.rs; callees are opaque stand-ins (black_box bodie
 
 ## Known differences (open)
 
-1. Registry tree search: the node calls 0x35bf460 out of line at all five registry sites; the rebuild
-   inlines every search_tree instance (all sit in one codegen unit, and ThinLTO imports them).
+1. Registry lookups (narrowed 2026-12-24). The registry lookups now go through two non-generic base
+   methods, Registry::reserve and Registry::has (base built with 256 codegen units). The rebuild then calls
+   search_tree out of line as the node does at 0x35bf460, and keeps the ring search
+   (VecDeque::binary_search_by) out of line as the node does at 0x4556410 and 0x24cb0a0 (offline.log,
+   call lists). Inference, not measured here: the extra base-crate call level puts search_tree one ThinLTO
+   import level deeper, where the decayed import limit no longer admits it. Four of the five registry sites now have the node's shape (root
+   test inline, tree and ring calls). The fifth (the lookup before the equity call) is not inlined: the
+   inliner remark gives cost 180 against threshold 45 (offline.log, --inline-remarks). 45 is the LLVM
+   threshold for a call site it rates cold (block frequency below 2% of the function entry by default).
 2. Drop glue: the node inlines the user-bole drop (BTreeMap drop 0x24738f0 on error paths, an inlined
-   dying_next loop for the previous loop state); the rebuild calls drop_in_place out of line.
+   dying_next loop for the previous loop state); the rebuild calls drop_in_place out of line. The inliner
+   remarks show the same cause as the fifth registry site: the drop_in_place glue of UserBole, Applied and
+   the optional attempt result, and BTreeMap::clone, are refused at threshold 45 (cold sites).
 3. Health level test: the node keeps ((used > margin) xor 3) >= required, with required = flag xor 3 spilled
    at entry; the rebuild folds it to an and.
 4. Frame 0x9c8 in the node against 0x608 rebuilt: the node keeps more copies of the attempt state
    (memcpy calls of 0xa7, 0xdf and 0xff bytes).
 
+## Cold call sites (inference, 2026-12-24)
+
+The remaining inlining differences share one cause: in the rebuild the call sites in the later part of the
+attempt body have a static block frequency below 2% of the function entry, and in the node they evidently
+do not (the node inlines them). A plausible source of the low frequencies (inference) is the chain of early returns of the
+inlined mul_div helper (divisor test, u128 to u64 conversion), each of which the static branch heuristics
+predict at about even odds.
+As a diagnostic only, --extra-rustflags=-Cllvm-args=-cold-callsite-rel-freq=1 lowers the cut-off to 1%:
+the fifth registry site is then inlined, all five tree and all nine ring searches are out-of-line calls as
+in the node, and 949 of 1,667 instructions align (8,176 B; offline.log). That flag is not part of the recipe
+and nothing shows that #115 was built with it: the open question is which source shape gives the attempt
+body of the node its higher static frequencies (fewer or differently predicted early returns before the
+equity call).
+
 ## Reproduce
 
     python3 research/work-items/RE-004-i3908-bole-quote-2c62820/compare.py --build
+    python3 research/work-items/RE-004-i3908-bole-quote-2c62820/compare.py --build --inline-remarks
 
 Needs rustc 1.95.0 (rustup toolchain 1.95.0), the vendored crates under src/ named in harness/Cargo.toml,
 and git lfs pull for the node binary. Harness source is clean-room Rust under MIT.

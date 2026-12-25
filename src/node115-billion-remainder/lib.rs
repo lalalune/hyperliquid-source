@@ -120,6 +120,38 @@ pub fn visit_arena(
     step(Shard, lock);
 }
 
+/// Calls reached through the Shard step at #115 0x63c0430.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShardStep {
+    TryLock,
+    SlowLock,
+    Work,
+    Unlock,
+}
+
+/// Project the enabled shard visit through #115 0x63b9440. Only TryLock
+/// consumes the returned status. SlowLock may change the observed counters
+/// before acquisition. It must return with the lock held.
+pub fn visit_shard(
+    enabled: u8,
+    lock: &mut VisitLock,
+    context: u64,
+    mut step: impl FnMut(ShardStep, &mut VisitLock) -> i32,
+) {
+    use ShardStep::*;
+    if enabled == 0 {
+        return;
+    }
+    if step(TryLock, lock) != 0 {
+        step(SlowLock, lock);
+        lock.busy = 1;
+    }
+    lock.acquired(context);
+    step(Work, lock);
+    lock.busy = 0;
+    step(Unlock, lock);
+}
+
 /// Select the raw interval at #115 0x636803b or 0x6368683 from slots
 /// supplied in visit order (including nulls). The caller supplies the
 /// strided traversal. A clear +0xac byte causes a visit before each

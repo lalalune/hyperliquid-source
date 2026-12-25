@@ -1,0 +1,56 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xd9114c 0x2d18590+1535 instructions=356
+parent object identical to prior packet
+parent raw differences=118 relocation bytes=124 outside=0
+2d186ff e86cd78bff call 0x25d5e70
+Oracle+0x16f e800000000 PLT32 -4 Ror
+FDE 0xd2afc8 0x25d5e70+1345 instructions=342
+25d5eb3 e888160100 call 0x25e7540
+25d5ee4 e8271d0100 call 0x25e7c10
+25d6185 e816be1700 call 0x2751fa0
+25d61b3 e8a814d4ff call 0x2317660
+25d61c7 e89414d4ff call 0x2317660
+25d62a9 e8f233c3ff call 0x22096a0
+25d6191 4d85ed test r13, r13
+25d6194 0f841b010000 je 0x25d62b5
+25d62b5 4c8923 mov qword ptr [rbx], r12
+inverted target JE rejected
+25d61b8 488d353d3de8fd lea rsi, [rip - 0x217c2c3]
+0x459efc pxdg
+Ror object=1956 target=1345 extent mismatch
+25d5e91 4c8bae90000000 mov r13, qword ptr [rsi + 0x90]
+25d5e98 4983fd01 cmp r13, 1
+25d5e9c ba04000000 mov edx, 4
+25d5ea1 83da00 sbb edx, 0
+Ror+0x24 4c8bae900000004983fd01ba0400000083da00 raw equal, no relocations
+Ror+0x549 4d85ed0f84e000000041807e1b00741e488d3500000000ba040000004c89f7e8000000004883f8020f85c0000000 skip=+0x632
+  +0x55c PC32 pxdg -4
+  +0x569 PLT32 rmp::encode::write_str -4
+FDE 0xd911d8 0x2d18e80+1243 instructions=283
+parent object identical to prior packet
+parent raw differences=122 relocation bytes=128 outside=0
+2d18faf e80cd48bff call 0x25d63c0
+Oracle+0x12f e800000000 PLT32 -4 Ror
+FDE 0xd2b018 0x25d63c0+853 instructions=227
+25d6403 e868120100 call 0x25e7670
+25d643a e801150100 call 0x25e7940
+25d666c e89fc11700 call 0x2752810
+25d6697 e8b4200100 call 0x25e8750
+25d66b1 e80aa54a00 call 0x2a80bc0
+25d667c 4d85ed test r13, r13
+25d667f 743c je 0x25d66bd
+25d66bd 48892b mov qword ptr [rbx], rbp
+inverted target JE rejected
+25d6688 488d356d38e8fd lea rsi, [rip - 0x217c793]
+0x459efc pxdg
+Ror object=1608 target=853 extent mismatch
+25d63e1 4c8bae90000000 mov r13, qword ptr [rsi + 0x90]
+25d63e8 4983fd01 cmp r13, 1
+25d63ec ba04000000 mov edx, 4
+25d63f1 83da00 sbb edx, 0
+Ror+0x24 4c8bae900000004983fd01ba0400000083da00 raw equal, no relocations
+Ror+0x504 4d85ed0f841101000041807e0b00741a488d3500000000ba040000004c89f7e8000000004883f802752a skip=+0x61e
+  +0x517 PC32 pxdg -4
+  +0x524 PLT32 rmp::encode::write_str -4
+Rust reference_guard_count_and_payload PASS

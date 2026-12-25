@@ -21,6 +21,10 @@ class SmallDepsInventory(unittest.TestCase):
         self.assertEqual(n["fde_starts_without_window_start"], [])
         self.assertEqual(len(n["fde_less_windows"]), 13)
         self.assertEqual([r["start"] for r in n["non_padding_gaps"]], ["0x633a4d2"])
+        refs = n["data_refs_by_label_crate"]
+        closed = sorted(k for k, v in refs.items() if not v["file_backed_uncovered"])
+        self.assertEqual(closed, ["blake3", "blst", "bzip2-sys", "libz-sys", "lz4-sys", "secp256k1-sys", "sha3-asm", "zstd-sys"])
+        self.assertEqual(refs["bzip2-sys"]["sentinels"], {"0x987ffc": mod.json.loads(mod.SENTINELS.read_text())["sentinels"]["0x987ffc"]})
 
 
 if __name__ == "__main__":

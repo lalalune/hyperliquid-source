@@ -16,10 +16,33 @@ impl Display for Word {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+#[repr(u8)]
 pub enum Diagnostic {
-    InvalidLength(String),
-    /// Rejection before byte visitation, without reconstructing its message.
-    InvalidValue,
+    MissingMarker = 0,
+    Read(ReadFailure) = 1,
+    InvalidLength(String) = 6,
+}
+
+impl Diagnostic {
+    /// Inner message where the selected reader supplies explicit text.
+    /// The short-payload path stores a packed error instead of a string.
+    pub fn message(&self) -> Option<&str> {
+        match self {
+            Self::MissingMarker | Self::Read(ReadFailure::Length) => {
+                Some("failed to fill whole buffer")
+            }
+            Self::Read(ReadFailure::Payload) => None,
+            Self::InvalidLength(message) => Some(message),
+        }
+    }
+}
+
+/// The native read errors have distinct payloads. Keep the distinction
+/// without exposing a relocated pointer as a Rust error value.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReadFailure {
+    Length,
+    Payload,
 }
 
 #[doc(hidden)]

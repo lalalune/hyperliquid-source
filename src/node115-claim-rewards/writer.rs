@@ -150,3 +150,23 @@ impl<B> LedgerBackend<B> {
         }
     }
 }
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// First access at 0x14c3950. The projected buffer holds pending bytes,
+    /// the native +0x30 flag and the caller's file handle. The opener takes
+    /// an owned path and the 14 initialized option bytes in target order.
+    pub fn buffer_mut<E: core::fmt::Display>(
+        &mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+    ) -> &mut (Vec<u8>, bool, F) {
+        self.buffer.get_or_insert_with(|| {
+            let mut options = [0; 14];
+            options[4..8].copy_from_slice(&0o666u32.to_le_bytes());
+            options[10] = 1;
+            options[12] = 1;
+            let file = open(self.name.clone(), options)
+                .unwrap_or_else(|error| panic!("{}: {error}", self.name));
+            (Vec::with_capacity(16 * 1024), false, file)
+        })
+    }
+}

@@ -132,6 +132,28 @@
     "7counted7install": "0x59ed8f0",
     "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks8installs6Signed": "0x4f2fdd0"
    }
+  },
+  {
+   "address": "0x4fcb590",
+   "end": "0x4fcbe58",
+   "symbol": "lock5enter.*freezes",
+   "component": "node-runtime",
+   "mode": "extent-mismatch",
+   "label": "profiled RwLock compute_write (timed result passed through the write sampler): applies a request through the operation 0x56186c0, drops its 0xa8-byte result except one Vec, and returns a 0x50-byte freeze status of the exchange record (height, scheduled_freeze_height with the assert freeze_height >= self.locus.context.height(), base LazyLock 0x64f01c0 forced on the Some path)",
+   "bindings": {
+    "7freezes5apply": "0x56186c0",
+    "freezesNtB5_3ActNt": "0x5b1d0f0",
+    "freezesNtB5_3FinNt": "0x5b232a0",
+    "freezesNtB5_4HistNt": "0x4f33990",
+    "^anon\\.[0-9a-f]+\\.4\\.llvm": "0x64aa278",
+    "9panicking5panic$": "0x1680e60",
+    "drop_in_placeTNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes7Outcome": "0x4f31f60",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes7Outcome": "0x4f30fd0",
+    "drop_in_placeNCNCNvNtCs[A-Za-z0-9]+_14profiled_locks7freezes": "0x4f32fa0",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes4Item": "0x5b20c00",
+    "drop_in_placeINtNtB4_6option6Opt": "0x4f35280",
+    "3VecNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes2Ev": "0x4f2fd70"
+   }
   }
  ]
 }

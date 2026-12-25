@@ -299,6 +299,7 @@ where
     let mut idx = 0;
     let mut chains = Vec::new();
     let mut key: Option<String> = None;
+    let mut repeated_key = false;
     let mut repeated_pending_chain = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
@@ -354,6 +355,11 @@ where
                     if next == "--" && idx + 1 < items.len() {
                         continue;
                     }
+                    // A bare occurrence still counts at 0x163a239.
+                    if next == "--key" || next.starts_with("--key=") {
+                        repeated_key = true;
+                        continue;
+                    }
                     if next.starts_with("--") {
                         return Err(CliError::MissingOptionValue("key".into()));
                     }
@@ -363,9 +369,7 @@ where
                     next.clone()
                 }
             };
-            if key.replace(value).is_some() {
-                return Err(CliError::RepeatedOption("key".to_string()));
-            }
+            repeated_key |= key.replace(value).is_some();
             idx += 1;
             continue;
         }
@@ -593,6 +597,10 @@ where
     // Value callbacks and child results precede the count test at 0x1651a06.
     if repeated_pending_chain {
         return Err(CliError::RepeatedOption("chain".into()));
+    }
+
+    if repeated_key {
+        return Err(CliError::RepeatedOption("key".into()));
     }
 
     let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);

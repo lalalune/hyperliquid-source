@@ -19,16 +19,35 @@ name = "libc"
 version = "0.2.191"
 
 [[package]]
+name = "mio"
+version = "1.2.5"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "p04_drops"
 version = "0.0.0"
 dependencies = [
  "tikv-jemallocator",
+ "tokio",
  "up",
 ]
 
 [[package]]
+name = "pin-project-lite"
+version = "0.2.19"
+
+[[package]]
 name = "shlex"
 version = "2.0.1"
+
+[[package]]
+name = "socket2"
+version = "0.6.5"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "tikv-jemalloc-sys"
@@ -44,6 +63,16 @@ version = "0.6.0"
 dependencies = [
  "libc",
  "tikv-jemalloc-sys",
+]
+
+[[package]]
+name = "tokio"
+version = "1.53.1"
+dependencies = [
+ "libc",
+ "mio",
+ "pin-project-lite",
+ "socket2",
 ]
 
 [[package]]

@@ -31,7 +31,7 @@ class NodeRuntimeCallTargetClosureTests(unittest.TestCase):
     def test_binary_columns_reproduce(self):
         self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
                          [tuple(r[c] for c in COLS) for r in self.committed])
-        self.assertEqual(len(self.committed), 2360)
+        self.assertEqual(len(self.committed), 2343)
 
     def test_classes_only_move_towards_registered(self):
         order = {"unregistered": 0, "registered": 1, "counted": 1}

@@ -1,0 +1,21 @@
+source SHA256 of ordered binary SHA256s 398f2642609d93ddd364263822d44598efddb1c75bf38c71fa8a86adec0a8be2
+consumer lock 2.1.1 | vendor 2.6.1 Serialize via TaggedTxTypesRef
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+CIE 103d604 FDE 10ef0f8 50000000f81a0b00a0ac1e01ef09000004f7c911ff body 22d9da0..22da78f SHA256 aef7a6c09320b3c7efe1f40c4069c6ae4b1e48565210657330e37ef4ff09124a
+caller 299df3c inner +30 -> 22d9da0 | 22d9dbf -> 22b32a0 dst rsp+140
+22da045 5eaa10/13=TaggedTxTypes 5eaa1d/6=Legacy 45a144/4=type 5eaa23/3=0x0 22da0c9 e832e36a00 -> 0x2988400
+  22da461 memcpy@64df508 rsp -> rsp+140 n=a0 guard=+68
+22da414 5eaa10/13=TaggedTxTypes 5eaa26/7=Eip2930 45a144/4=type 5eaa2d/3=0x1 22da4e5 e866fc6a00 -> 0x298a150
+  22da21f memcpy@64df508 rsp -> rsp+140 n=b0 guard=+78
+22da1d2 5eaa10/13=TaggedTxTypes 5eaa30/7=Eip1559 45a144/4=type 5eaa37/3=0x2 22da2a3 e8d8f56a00 -> 0x2989880
+  22da35b memcpy@64df508 rsp -> rsp+140 n=120 guard=+0
+22da314 5eaa10/13=TaggedTxTypes 5eaa3a/7=Eip4844 45a144/4=type 5eaa41/3=0x3 22da3df e8ecf66a00 -> 0x2989ad0
+  22da126 memcpy@64df508 rsp -> rsp+140 n=c0 guard=+90
+22da0d6 5eaa10/13=TaggedTxTypes 5eaa44/7=Eip7702 45a144/4=type 5eaa4b/3=0x4 22da1aa e861f46a00 -> 0x2989610
+20bb1e a1060dd11300 [22da0c1,22da0ce) action=0 pad=22da771 local=0 shared=22da774
+20bb5a bf0e0be71200 [22da4df,22da4ea) action=0 pad=22da707 local=2303760 shared=22da774
+20bb3c fd090b971300 [22da29d,22da2a8) action=0 pad=22da737 local=23036b0 shared=22da774
+20bb48 b90c0bff1200 [22da3d9,22da3e4) action=0 pad=22da71f local=23042a0 shared=22da774
+20bb2a 84080baf1300 [22da1a4,22da1af) action=0 pad=22da74f local=230fec0 shared=22da774
+normal 22da5dc and unwind 22da77c -> 23013d0 rsp+2d0 | 22da784 -> PLT 63f0a50 slot 64ee178 _Unwind_Resume
+control swap LSDA fields 20bb5d/20bb3f rejected: variant 1 cleanup mismatch
