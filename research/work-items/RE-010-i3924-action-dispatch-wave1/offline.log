@@ -1,0 +1,18 @@
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+flags: --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=16
+deterministic_double_build: PASS
+PASS node115-i3924-exchange-set-rate-noop-2befe20: 0x2befe20..0x2bf00e8 (712 B), raw_eq=677/712, relocs=9, non_reloc_diffs=0
+PASS node115-i3924-exchange-set-rate-live-54cc950: 0x54cc950..0x54ccc18 (712 B), raw_eq=677/712, relocs=9, non_reloc_diffs=0
+PASS node115-i3924-exchange-set-rate-sim-54ccc20: 0x54ccc20..0x54ccee8 (712 B), raw_eq=677/712, relocs=9, non_reloc_diffs=0
+PASS node115-i3924-role-map-has-role-469dfb0: 0x469dfb0..0x469e162 (434 B), raw_eq=426/434, relocs=2, non_reloc_diffs=0
+PASS node115-i3924-exchange-check-users-noop-51a5e50: 0x51a5e50..0x51a60af (607 B), raw_eq=593/607, relocs=4, non_reloc_diffs=0
+PASS node115-i3924-exchange-check-users-live-51a60b0: 0x51a60b0..0x51a630f (607 B), raw_eq=594/607, relocs=4, non_reloc_diffs=0
+NEG_CONTROL PASS set_rate_len_bound_100_to_99: min_non_reloc_diffs=1
+NEG_CONTROL PASS set_rate_live_aux_shift_b70_to_b78: min_non_reloc_diffs=5
+NEG_CONTROL PASS has_role_invert_predicate: min_non_reloc_diffs=60
+NEG_CONTROL PASS check_users_err_tag_0x24_to_0x25: min_non_reloc_diffs=3
+NEG_CONTROL PASS check_users_live_aux_shift_b70_to_b78: min_non_reloc_diffs=6
+RUST_TEST set_rate: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RUST_TEST has_role: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RUST_TEST check_users: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
