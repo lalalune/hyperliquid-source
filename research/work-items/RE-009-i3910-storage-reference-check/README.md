@@ -51,7 +51,7 @@ Differences that are errors of a harness, not only stand-ins:
 - 0x422ebf0 +0x33 has the text of its twin 0x422f670; #115 has `serde_json::from_str: {}: {}` (0x434554).
 - 0x38dc850 and 0x3916360 use a const-hex whose `encode_inner` has 171 B; #115 has the 387-byte one of
   const-hex 1.14.0 (0x4592490).
-- 0x5b57860 +0x150 calls 0x5828a30 (1,355 B), which is still not registered.
+- 0x5b57860 +0x150 calls 0x5828a30 (1,355 B); its rebuild landed later (RE-009-i3910-storage-dec24-block-write).
 
 ## Not covered
 
