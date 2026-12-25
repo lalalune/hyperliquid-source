@@ -204,9 +204,6 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op == 0x88:
             kw['size'] = 1
-        if op == 0x63:
-            if not w:
-                raise Reject('movsxd without REX.W at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81):
         reg, rm, sub = modrm()
@@ -402,7 +399,10 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                if size == 8:
+                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                else:
+                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
