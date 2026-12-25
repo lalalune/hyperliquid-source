@@ -1,4 +1,4 @@
-# RE-001 #3914 · Users due at a step, collected in parallel: 0x2a8ccc0
+# RE-001 #3914 · Users kept at a step, collected in parallel: 0x2a8ccc0
 
 Linux x86-64 node #115, artifacts/node/115/hl-node, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF VAs, exclusive ends.
@@ -31,15 +31,16 @@ helper 0x29f97e0 (903 B) differs: the lookup that its leaf calls is a stand-in h
   of that capacity is made, and the random keys are read from the thread (std `RandomState`).
 * For each Vec: reserve its length, or half of it rounded up when the map is not empty; hash 20 raw bytes with SipHash-1-3,
   no length; insert without a value.
-* In the leaf 0x24e5f90 rows are 96 bytes with the 20-byte key at +0x48. A key passes when its bytes 12..20, read as a
-  little-endian u64, modulo 40 equal the u64 argument, five lookups through 0x2c32960 with kinds 0 to 4 are empty, and the
-  IndexMap at state+0x3c58 lacks it.
+* In the leaf 0x24e5f90 rows are 96 bytes with the 20-byte key at +0x48. A key is pushed when its bytes 12..20, read as a
+  little-endian u64, modulo 40 differ from the u64 argument (jne at 0x24e6005), or one of five lookups through 0x2c32960
+  with kinds 0 to 4 finds something, or the IndexMap at state+0x3c58 has it. Only a key in the slot with none of these is left
+  out (je at 0x24e60b5). Earlier versions of this packet stated the reverse; the body of 0x2a8ccc0 is the same for both.
 
 ## Inferences
 
 * The source is `rows.par_iter().map(..).filter(..).collect::<IndexMap<Address, ()>>()`. The leaf is read from the node's
   code; it is not matched here.
-* Users are spread over 40 slots by address, and the argument selects the slot of this step.
+* Users are spread over 40 slots by address. The argument selects the slot whose idle users this step leaves out.
 * Names are ours. What the five kinds and the map at +0x3c58 hold is open.
 
 ## What the match depends on

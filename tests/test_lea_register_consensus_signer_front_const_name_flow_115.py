@@ -19,7 +19,7 @@ def decode(module, code):
 class LeaRegisterOperandTests(unittest.TestCase):
     def test_lea_rejects_register_source(self):
         for module in MODULES:
-            for code in ([0x8D, 0xC0], [0x48, 0x8D, 0xFF], [0x8D, 0xF8]):
+            for code in ([0x8D, 0xC0], [0x48, 0x8D, 0xFF], [0x8D, 0xFF]):
                 with self.assertRaises(module.EvidenceError):
                     decode(module, code)
 
@@ -27,6 +27,8 @@ class LeaRegisterOperandTests(unittest.TestCase):
         for module in MODULES:
             row = decode(module, [0x8D, 0x00])
             self.assertEqual((row.op, row.a, row.b), ("lea", ("r", 0), ("m", 0, None, 1, 0, False)))
+            row = decode(module, [0x8D, 0x3F])
+            self.assertEqual((row.op, row.a, row.b), ("lea", ("r", 7), ("m", 7, None, 1, 0, False)))
             row = decode(module, [0x48, 0x8D, 0x45, 0x00])
             self.assertEqual((row.op, row.a, row.b, row.width), ("lea", ("r", 0), ("m", 5, None, 1, 0, False), 8))
 
