@@ -342,15 +342,6 @@ def decode(img, va):
             if rm[0] != 'r':
                 raise Fault(f'memory cvtss2sd at {va:#x}')
             ins.op, ins.a, ins.b = 'cvtss2sd', reg, rm[1]
-        elif op2 in (0x6f, 0x7f) and (opsz == 16) != rep and not repne:
-            reg, rm = modrm()
-            # 66h is MOVDQA (memory operand must be 16-byte aligned), f3 is
-            # MOVDQU (unaligned); bare 0f 6f/7f is the MMX MOVQ form, both
-            # mandatory prefixes together and any f2 stay refused.
-            if op2 == 0x6f:
-                ins.op, ins.a, ins.b = ('xload_a' if opsz == 16 else 'xload'), reg, rm
-            else:
-                ins.op, ins.a, ins.b = ('xstore_a' if opsz == 16 else 'xstore'), rm, reg
         elif 0xc8 <= op2 <= 0xcf:
             if opsz == 16 and not W:
                 raise Fault(f'bswap r16 result is undefined at {va:#x}')
@@ -637,6 +628,8 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
+        if f['o'] is None and cc in (0, 1, 12, 13, 14, 15):
+            raise Fault('overflow flag not modelled')
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
@@ -720,20 +713,7 @@ class Machine:
         elif op == 'xload':
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op == 'xstore':
-            if ins.a[0] == 'r':
-                self.x[ins.a[1]] = self.x[ins.b]
-            else:
-                self.store(self.addr(ins.a, nxt), self.x[ins.b])
-        elif op in ('xload_a', 'xstore_a'):
-            rm = ins.b if op == 'xload_a' else ins.a
-            if rm[0] == 'm' and self.addr(rm, nxt) % 16:
-                raise Fault(f'unaligned movdqa at {ins.va:#x}')
-            if op == 'xload_a':
-                self.x[ins.a] = self.load(self.addr(rm, nxt), 16) if rm[0] == 'm' else self.x[rm[1]]
-            elif rm[0] == 'r':
-                self.x[rm[1]] = self.x[ins.b]
-            else:
-                self.store(self.addr(rm, nxt), self.x[ins.b])
+            self.store(self.addr(ins.a, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Fault(f'ud2 reached at {ins.va:#x}')
         else:
