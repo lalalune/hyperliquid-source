@@ -11,11 +11,11 @@
 
 ## Result
 
-7,282 records in 7,192 windows, 445,034 bytes; 214,315 bytes belong to first-party functions.
+7,254 records in 7,164 windows, 443,421 bytes; 213,517 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 3,510 | 230,753 | as compiled |
+| Exception tables (`.gcc_except_table`) | 3,482 | 229,140 | as compiled |
 | Jump tables (`.rodata`) | 479 | 150,040 | case offsets compiled, **cells placed** |
 | Entries of mergeable sections (`.rodata`) | 299 | 4,490 | as compiled |
 | Complete data sections (`.rodata`, `.data.rel.ro`) | 2,994 | 59,751 | as compiled; 5,880 B are pointer slots recorded as relocations |
@@ -79,10 +79,10 @@
 | `RE-010-alt-trading-state-json-decoders/harness` | -@alt_trading_json_decode/second | 252 | 15,274 | 45 | 2,724 |
 | `RE-002-node115-serde-family-b/harness` | 16@json,content | 134 | 17,587 | 25 | 1,227 |
 | `RE-010-alt-action-serializers/harness` | 4@separate-unit | 311 | 6,330 | 2 | 40 |
-| `RE-010-i3919-exchange-state-readers/harness` | 10@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo | 123 | 50,618 | 187 | 18,057 |
+| `RE-010-i3919-exchange-state-readers/harness` | 10@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo | 123 | 50,618 | 161 | 16,510 |
 | `RE-010-i3919-exchange-state-readers/harness` | 16@no-default,rmp,json,book,exchange,fam_a_decode/sizes,second,walk-hi | 150 | 52,097 | 165 | 10,675 |
 | `RE-008-alt-state-type-decoders/harness/state` | -@json,vote-rows | 70 | 10,506 | 54 | 2,900 |
-| `RE-008-alt-state-type-decoders/harness/state` | -@full | 70 | 52,553 | 13 | 2,160 |
+| `RE-008-alt-state-type-decoders/harness/state` | -@full | 70 | 52,553 | 11 | 2,094 |
 | `RE-008-alt-state-type-decoders/harness/state` | -@json,io-drop-value | 70 | 8,246 | 17 | 1,040 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.

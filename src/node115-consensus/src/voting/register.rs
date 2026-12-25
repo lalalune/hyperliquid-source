@@ -56,6 +56,31 @@ pub struct RegisterBlockReport {
 }
 
 impl HotStuffVoteState {
+    fn pending_in_round(&self, round: u64) -> Option<[u8; 32]> {
+        self.pending_blocks
+            .values()
+            .find(|pending| pending.block_round == round)
+            .map(|pending| pending.block_hash)
+    }
+
+    /// The three refusals of `0x2e1da10`. The event handler makes the same tests before it checks
+    /// a block's signature (`0x2e0b4cd..0x2e0b550`, `0x2e0ec39..0x2e0edbb`).
+    pub(super) fn registration_refusal(&self, hash: &[u8; 32], round: u64) -> Option<RegisterBlockResult> {
+        if round < self.committed_round {
+            return Some(RegisterBlockResult::Stale {
+                round,
+                committed_round: self.committed_round,
+            });
+        }
+        if self.pending_blocks.contains_key(hash) {
+            return Some(RegisterBlockResult::NotNew);
+        }
+        let existing = self.pending_in_round(round)?;
+        let certified = self.certified_blocks.get(&round) == Some(hash);
+        (round <= self.committed_round || !certified)
+            .then_some(RegisterBlockResult::RoundConflict { existing })
+    }
+
     /// Reconstructs `0x2e1da10`.
     pub fn register_block(&mut self, block: PendingBlockHeader) -> RegisterBlockReport {
         let refused = |result| RegisterBlockReport {
@@ -63,29 +88,12 @@ impl HotStuffVoteState {
             ancestors: None,
             unknown_tx_hashes: Vec::new(),
         };
-        let round = block.block_round;
-        if round < self.committed_round {
-            return refused(RegisterBlockResult::Stale {
-                round,
-                committed_round: self.committed_round,
-            });
+        if let Some(result) = self.registration_refusal(&block.block_hash, block.block_round) {
+            return refused(result);
         }
-        if self.pending_blocks.contains_key(&block.block_hash) {
-            return refused(RegisterBlockResult::NotNew);
-        }
-        let same_round = self
-            .pending_blocks
-            .values()
-            .find(|pending| pending.block_round == round)
-            .map(|pending| pending.block_hash);
-        let mut displaced = None;
-        if let Some(existing) = same_round {
-            let certified = self.certified_blocks.get(&round) == Some(&block.block_hash);
-            if round <= self.committed_round || !certified {
-                return refused(RegisterBlockResult::RoundConflict { existing });
-            }
-            self.pending_blocks.remove(&existing);
-            displaced = Some(existing);
+        let displaced = self.pending_in_round(block.block_round);
+        if let Some(existing) = &displaced {
+            self.pending_blocks.remove(existing);
         }
         let ancestors = self.collect_uncommitted_ancestors(block.parent_hash);
         let unknown_tx_hashes = block
