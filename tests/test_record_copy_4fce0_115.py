@@ -271,5 +271,26 @@ class RecordCopyTest(unittest.TestCase):
             clone_string("hello", {Resp("strings"): {}})
 
 
+class TrackerAliasTest(unittest.TestCase):
+    def test_dest_or_src_aliasing_tracker_refused(self):
+        # Copying into the tracker's string table wrote the
+        # record fields into it, corrupting allocation
+        # lookups; the tracker itself is not a record either.
+        for alias_dest in (True, False):
+            tracker = {"strings": {"alloc0": "hello"},
+                       "freed": set()}
+            src = {"field32": 1, "field16": 2, "pad": 0,
+                   "text": "alloc0"}
+            dest = {"field32": 0, "field16": 0, "text": None}
+            args = (tracker["strings"], src, tracker) \
+                if alias_dest else (dest, tracker, tracker)
+            with self.assertRaises(ValueError):
+                copy_record(*args)
+            self.assertEqual(tracker["strings"],
+                             {"alloc0": "hello"})
+            self.assertEqual(
+                dest, {"field32": 0, "field16": 0, "text": None})
+
+
 if __name__ == "__main__":
     unittest.main()
