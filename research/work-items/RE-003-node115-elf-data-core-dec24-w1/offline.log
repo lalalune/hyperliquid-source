@@ -46,8 +46,19 @@ $ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7
 43 research/work-items/RE-002-node115-vendored-p20-rmp-containers (-): two equal builds, 202 objects, 5154 functions bound, 175 data ranges, 4236 bytes
 44 research/work-items/RE-001-node115-state-type-drop-glue/harness (-): two equal builds, 63 objects, 8507 functions bound, 231 data ranges, 8284 bytes
 45 research/work-items/RE-015-node115-info-api-identity-batch-11/harness (-): two equal builds, 294 objects, 2276 functions bound, 30 data ranges, 2359 bytes
+46 research/work-items/RE-002-node115-serde-family-b/harness (16@second,content): two equal builds, 134 objects, 17515 functions bound, 1254 data ranges, 53830 bytes
+47 research/work-items/RE-010-alt-action-serializers/harness (3@separate-unit,inline-maps): two equal builds, 293 objects, 4953 functions bound, 313 data ranges, 12473 bytes
+48 research/work-items/RE-002-node115-serde-family-b/harness (16@rmp,content): two equal builds, 134 objects, 53104 functions bound, 816 data ranges, 30026 bytes
+49 research/work-items/RE-010-alt-action-serializers/harness (7@inline-maps): two equal builds, 370 objects, 6377 functions bound, 341 data ranges, 6165 bytes
+50 research/work-items/RE-002-node115-elf-json-struct-readers (-@second): two equal builds, 87 objects, 3589 functions bound, 254 data ranges, 12910 bytes
+51 research/work-items/RE-002-node115-deps-wave-alloy-serde (8@pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped): two equal builds, 260 objects, 32275 functions bound, 281 data ranges, 6140 bytes
+52 research/work-items/RE-002-node115-deps-wave-tasks (1@blocks): two equal builds, 38 objects, 2325 functions bound, 55 data ranges, 935 bytes
+53 research/work-items/RE-010-alt-action-serializers/harness (4@inline-maps): two equal builds, 311 objects, 5676 functions bound, 256 data ranges, 4750 bytes
+54 research/work-items/RE-010-alt-trading-state-json-decoders/harness (-@alt_trading_json_decode/second): two equal builds, 252 objects, 15274 functions bound, 799 data ranges, 39515 bytes
+55 research/work-items/RE-002-node115-serde-family-b/harness (16@json,content): two equal builds, 134 objects, 17587 functions bound, 615 data ranges, 16159 bytes
+56 research/work-items/RE-010-alt-action-serializers/harness (4@separate-unit): two equal builds, 311 objects, 6330 functions bound, 227 data ranges, 3970 bytes
 $ verify.py --self-test --built
-5498 records, 342800 bytes, 5465 windows equal to node #115; 0 owners changed since registration
+6862 records, 410827 bytes, 6773 windows equal to node #115; 0 owners changed since registration
 control ok: jump: intact record accepted
 control ok: jump: every byte, one bit
 control ok: jump: address moved by one
@@ -112,15 +123,26 @@ harness 30: 8 records reproduced
 harness 31: 8 records reproduced
 harness 32: 11 records reproduced
 harness 33: 21 records reproduced
-harness 34: 15 records reproduced
-harness 35: 74 records reproduced
+harness 34: 0 records reproduced
+harness 35: 41 records reproduced
 harness 36: 4 records reproduced
-harness 37: 73 records reproduced
+harness 37: 28 records reproduced
 harness 38: 6 records reproduced
 harness 39: 6 records reproduced
 harness 40: 0 records reproduced
 harness 41: 54 records reproduced
-harness 42: 278 records reproduced
+harness 42: 263 records reproduced
 harness 43: 3 records reproduced
-harness 44: 42 records reproduced
+harness 44: 7 records reproduced
 harness 45: 12 records reproduced
+harness 46: 840 records reproduced
+harness 47: 77 records reproduced
+harness 48: 177 records reproduced
+harness 49: 68 records reproduced
+harness 50: 88 records reproduced
+harness 51: 133 records reproduced
+harness 52: 49 records reproduced
+harness 53: 3 records reproduced
+harness 54: 45 records reproduced
+harness 55: 25 records reproduced
+harness 56: 2 records reproduced

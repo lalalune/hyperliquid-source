@@ -11,14 +11,14 @@
 
 ## Result
 
-5,498 records in 5,465 windows, 342,800 bytes; 152,103 bytes belong to first-party functions.
+6,862 records in 6,773 windows, 410,827 bytes; 188,837 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 2,732 | 159,702 | as compiled |
-| Jump tables (`.rodata`) | 408 | 140,332 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 271 | 4,050 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,087 | 38,716 | as compiled; 3,312 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 3,309 | 207,948 | as compiled |
+| Jump tables (`.rodata`) | 451 | 142,144 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 294 | 4,410 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,808 | 56,325 | as compiled; 5,520 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -56,24 +56,35 @@
 | `RE-001-i3928-heartbeat-jailing-config-decode/harness` | - | 51 | 51,834 | 8 | 2,071 |
 | `RE-007-node115-serde-field-visitors-2/harness` | - | 1 | 32 | 11 | 1,488 |
 | `RE-002-node115-deps-wave-tasks` | - | 95 | 3,134 | 21 | 757 |
-| `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` | - | 241 | 52,872 | 15 | 1,251 |
-| `RE-008-node115-serde-json-newtype-variant/harness` | - | 331 | 2,993 | 74 | 1,995 |
+| `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` | - | 241 | 52,872 | 0 | 0 |
+| `RE-008-node115-serde-json-newtype-variant/harness` | - | 331 | 2,993 | 41 | 949 |
 | `RE-010-node115-signature-tracker-json/harness` | - | 271 | 12,941 | 4 | 236 |
-| `RE-001-node115-vendored-p05-json-access/harness` | - | 256 | 18,149 | 73 | 3,843 |
+| `RE-001-node115-vendored-p05-json-access/harness` | - | 256 | 18,149 | 28 | 730 |
 | `RE-001-node115-foundation-small-map-json-wave2` | - | 103 | 6,249 | 6 | 792 |
 | `RE-005-i3912-indexmap-clones/harness` | - | 72 | 4,899 | 6 | 174 |
 | `RE-001-node115-alloc-l1map-set-clone-subtree/probe` | - | 223 | 3,100 | 0 | 0 |
 | `RE-002-node115-vendored-p05-content-rows` | - | 78 | 32,700 | 54 | 2,601 |
-| `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 278 | 1,709 |
+| `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 263 | 1,309 |
 | `RE-002-node115-vendored-p20-rmp-containers` | - | 202 | 5,154 | 3 | 48 |
-| `RE-001-node115-state-type-drop-glue/harness` | - | 63 | 8,507 | 42 | 2,076 |
+| `RE-001-node115-state-type-drop-glue/harness` | - | 63 | 8,507 | 7 | 196 |
 | `RE-015-node115-info-api-identity-batch-11/harness` | - | 294 | 2,276 | 12 | 1,875 |
+| `RE-002-node115-serde-family-b/harness` | 16@second,content | 134 | 17,515 | 840 | 44,900 |
+| `RE-010-alt-action-serializers/harness` | 3@separate-unit,inline-maps | 293 | 4,953 | 77 | 6,803 |
+| `RE-002-node115-serde-family-b/harness` | 16@rmp,content | 134 | 53,104 | 177 | 10,006 |
+| `RE-010-alt-action-serializers/harness` | 7@inline-maps | 370 | 6,377 | 68 | 1,613 |
+| `RE-002-node115-elf-json-struct-readers` | -@second | 87 | 3,589 | 88 | 5,200 |
+| `RE-002-node115-deps-wave-alloy-serde` | 8@pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped | 260 | 32,275 | 133 | 2,390 |
+| `RE-002-node115-deps-wave-tasks` | 1@blocks | 38 | 2,325 | 49 | 751 |
+| `RE-010-alt-action-serializers/harness` | 4@inline-maps | 311 | 5,676 | 3 | 63 |
+| `RE-010-alt-trading-state-json-decoders/harness` | -@alt_trading_json_decode/second | 252 | 15,274 | 45 | 2,724 |
+| `RE-002-node115-serde-family-b/harness` | 16@json,content | 134 | 17,587 | 25 | 1,227 |
+| `RE-010-alt-action-serializers/harness` | 4@separate-unit | 311 | 6,330 | 2 | 40 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 140,332 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 142,144 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
@@ -86,6 +97,8 @@ Harnesses are added in waves with `register.py --add`; `--all` takes the results
 ## Method
 
 [harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository. No `Cargo.lock` has a `registry+` entry.
+Its last column is the build: `UNITS[@FEATURE,...]`, where `-` keeps the units of the profile and `no-default` turns the default
+features off. These are builds that the packet of the harness names, or its documented features at other unit counts.
 [rebuild.py](rebuild.py) builds each one twice, each time with a new empty `CARGO_HOME` and target directory, and requires
 the same object digests ([builds.tsv](builds.tsv)). All builds go through the link `/tmp/node115-elf-data-core`, because
 cargo hashes the checkout path into crate names and rustc orders codegen units by name.

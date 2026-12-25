@@ -52,7 +52,8 @@ def digest(blob):
 
 
 def harnesses():
-    """(crate, codegen units or '-' for the units of its profile) per line."""
+    """(crate, build) per line; a build is UNITS[@FEATURE,...]: '-' keeps the units of the profile, and the
+    feature no-default turns the default features off."""
     return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text().splitlines()[1:]]
 
 
@@ -75,10 +76,13 @@ def build(crate, units, slot):
     (base / 'home').mkdir(parents=True)
     env = dict(os.environ, CARGO_HOME=str(base / 'home'), CARGO_TARGET_DIR=str(base / 't'), CARGO_INCREMENTAL='0',
                CARGO_BUILD_JOBS=os.environ.get('JOBS', '3'), RUSTFLAGS=FLAGS)
+    units, _, features = units.partition('@')
     if units != '-':
         env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = units
+    names = [f for f in features.split(',') if f and f != 'no-default']
+    options = ['--no-default-features'] * ('no-default' in features.split(',')) + ['--features', ','.join(names)] * bool(names)
     run = subprocess.run(['nice', 'cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
-                          '--manifest-path', str(fixed() / crate / 'Cargo.toml')], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
+                          '--manifest-path', str(fixed() / crate / 'Cargo.toml'), *options], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
     blobs = {}
     for path in (base / 't').rglob('*.o'):

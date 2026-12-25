@@ -11,41 +11,41 @@
 
 ## Result
 
-2,392 FDEs in 2,044 windows, 176,136 bytes; 83,740 bytes belong to first-party functions.
-1,393 of the functions have an exception table.
+1,133 FDEs in 835 windows, 93,404 bytes; 42,132 bytes belong to first-party functions.
+907 of the functions have an exception table.
 
-**24,708 of these bytes are computed link fields, not compiled content**; 151,428 are compiled. The windows have
+**12,692 of these bytes are computed link fields, not compiled content**; 80,712 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
 |---|---:|---:|
 | `RE-010-alt-action-serializers/harness` (3) | 17 | 1,296 |
-| `RE-010-i3919-exchange-state-readers/harness` (4) | 465 | 35,700 |
-| `RE-008-alt-token-info-decoders/harness` (5) | 237 | 17,980 |
-| `RE-001-node115-foundation-l1-map-serde-visitors/harness` (6) | 326 | 25,672 |
-| `RE-008-alt-state-type-decoders/harness/evm` (11) | 57 | 3,836 |
-| `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 15 | 1,124 |
-| `RE-008-alt-state-type-decoders/harness/artifacts` (15) | 2 | 140 |
-| `RE-008-alt-state-type-decoders/harness/state` (17) | 63 | 4,884 |
-| `RE-001-node115-p06-l1map-readers/harness` (19) | 62 | 4,900 |
-| `RE-001-node115-state-rmp-readers/harness` (20) | 42 | 3,220 |
-| `RE-008-node115-vendored-p02-decoders/harness` (21) | 85 | 6,296 |
+| `RE-008-alt-token-info-decoders/harness` (5) | 117 | 8,404 |
+| `RE-001-node115-foundation-l1-map-serde-visitors/harness` (6) | 2 | 144 |
+| `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 14 | 1,044 |
+| `RE-008-alt-state-type-decoders/harness/state` (17) | 1 | 80 |
+| `RE-001-node115-state-rmp-readers/harness` (20) | 13 | 980 |
 | `RE-010-alt-action-deserializers/harness` (22) | 1 | 320 |
-| `RE-001-node115-state-json-readers/harness` (23) | 39 | 2,912 |
 | `RE-008-alt-userdata-reader-p02/harness` (25) | 6 | 444 |
-| `RE-008-alt-pair-contexts/harness` (26) | 62 | 4,416 |
 | `RE-008-node115-p02-px-level-pairs/harness` (27) | 11 | 732 |
 | `RE-008-node115-container-instances/harness` (28) | 10 | 736 |
 | `RE-001-node115-l1map-hinted-rows/harness` (29) | 37 | 3,108 |
 | `RE-002-node115-contract-address-overlay-reader/harness` (30) | 1 | 84 |
 | `RE-001-i3928-heartbeat-jailing-config-decode/harness` (31) | 3 | 172 |
-| `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` (34) | 15 | 1,260 |
-| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 56 | 4,164 |
-| `RE-001-node115-vendored-p05-json-access/harness` (37) | 51 | 3,868 |
+| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 11 | 924 |
 | `RE-005-i3912-indexmap-clones/harness` (39) | 6 | 432 |
-| `RE-002-node115-trading-state-encoders/harness` (42) | 666 | 44,288 |
-| `RE-001-node115-state-type-drop-glue/harness` (44) | 45 | 3,492 |
 | `RE-015-node115-info-api-identity-batch-11/harness` (45) | 12 | 660 |
+| `RE-002-node115-serde-family-b/harness 16@second,content` (46) | 480 | 37,616 |
+| `RE-010-alt-action-serializers/harness 3@separate-unit,inline-maps` (47) | 51 | 8,824 |
+| `RE-002-node115-serde-family-b/harness 16@rmp,content` (48) | 70 | 5,528 |
+| `RE-010-alt-action-serializers/harness 7@inline-maps` (49) | 89 | 8,860 |
+| `RE-002-node115-elf-json-struct-readers -@second` (50) | 23 | 1,932 |
+| `RE-002-node115-deps-wave-alloy-serde 8@pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped` (51) | 24 | 1,680 |
+| `RE-002-node115-deps-wave-tasks 1@blocks` (52) | 48 | 2,852 |
+| `RE-010-alt-action-serializers/harness 4@inline-maps` (53) | 45 | 3,416 |
+| `RE-010-alt-trading-state-json-decoders/harness -@alt_trading_json_decode/second` (54) | 8 | 672 |
+| `RE-002-node115-serde-family-b/harness 16@json,content` (55) | 12 | 976 |
+| `RE-010-alt-action-serializers/harness 4@separate-unit` (56) | 21 | 1,488 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
@@ -69,6 +69,10 @@ The FDE keeps its compiled bytes. Three PC-relative fields, zero in the object, 
 
 The FDE's own place and L are read from the node, so the LSDA pointer only repeats the node. It is used only if the
 compiled table equals the table at L.
+
+[elf-layout-data w3](../RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/README.md) registers the records of every harness in its
+default build. Records that it or another shard has are dropped here, so most of these come from builds with other features or
+codegen units.
 
 ## Limits
 

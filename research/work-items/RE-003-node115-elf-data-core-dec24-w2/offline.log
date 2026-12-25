@@ -45,8 +45,19 @@ $ frames.py 0 ... 45, 2026-12-24, objects of the builds in the offline.log of pa
 43 research/work-items/RE-002-node115-vendored-p20-rmp-containers: 105 FDEs, 9748 bytes
 44 research/work-items/RE-001-node115-state-type-drop-glue/harness: 306 FDEs, 22072 bytes
 45 research/work-items/RE-015-node115-info-api-identity-batch-11/harness: 25 FDEs, 1576 bytes
+46 research/work-items/RE-002-node115-serde-family-b/harness: 486 FDEs, 38048 bytes
+47 research/work-items/RE-010-alt-action-serializers/harness: 51 FDEs, 8824 bytes
+48 research/work-items/RE-002-node115-serde-family-b/harness: 93 FDEs, 7064 bytes
+49 research/work-items/RE-010-alt-action-serializers/harness: 110 FDEs, 10288 bytes
+50 research/work-items/RE-002-node115-elf-json-struct-readers: 84 FDEs, 6864 bytes
+51 research/work-items/RE-002-node115-deps-wave-alloy-serde: 29 FDEs, 1980 bytes
+52 research/work-items/RE-002-node115-deps-wave-tasks: 48 FDEs, 2852 bytes
+53 research/work-items/RE-010-alt-action-serializers/harness: 103 FDEs, 7620 bytes
+54 research/work-items/RE-010-alt-trading-state-json-decoders/harness: 358 FDEs, 28100 bytes
+55 research/work-items/RE-002-node115-serde-family-b/harness: 39 FDEs, 3072 bytes
+56 research/work-items/RE-010-alt-action-serializers/harness: 49 FDEs, 3360 bytes
 $ verify.py --self-test --built
-2392 records, 176136 bytes, 2044 windows equal to node #115; 0 owners changed since registration
+1133 records, 93404 bytes, 835 windows equal to node #115; 0 owners changed since registration
 control ok: no table: intact record accepted
 control ok: no table: every bit of every byte
 control ok: no table: compiled bytes without link fields
@@ -70,29 +81,29 @@ control ok: one bit in a call displacement
 control ok: record registered twice
 control ok: record over another shard
 harness 3: 17 records reproduced
-harness 4: 465 records reproduced
-harness 5: 237 records reproduced
-harness 6: 326 records reproduced
-harness 11: 57 records reproduced
-harness 13: 15 records reproduced
-harness 15: 2 records reproduced
-harness 17: 63 records reproduced
-harness 19: 62 records reproduced
-harness 20: 42 records reproduced
-harness 21: 85 records reproduced
+harness 5: 117 records reproduced
+harness 6: 2 records reproduced
+harness 13: 14 records reproduced
+harness 17: 1 records reproduced
+harness 20: 13 records reproduced
 harness 22: 1 records reproduced
-harness 23: 39 records reproduced
 harness 25: 6 records reproduced
-harness 26: 62 records reproduced
 harness 27: 11 records reproduced
 harness 28: 10 records reproduced
 harness 29: 37 records reproduced
 harness 30: 1 records reproduced
 harness 31: 3 records reproduced
-harness 34: 15 records reproduced
-harness 35: 56 records reproduced
-harness 37: 51 records reproduced
+harness 35: 11 records reproduced
 harness 39: 6 records reproduced
-harness 42: 666 records reproduced
-harness 44: 45 records reproduced
 harness 45: 12 records reproduced
+harness 46: 480 records reproduced
+harness 47: 51 records reproduced
+harness 48: 70 records reproduced
+harness 49: 89 records reproduced
+harness 50: 23 records reproduced
+harness 51: 24 records reproduced
+harness 52: 48 records reproduced
+harness 53: 45 records reproduced
+harness 54: 8 records reproduced
+harness 55: 12 records reproduced
+harness 56: 21 records reproduced
