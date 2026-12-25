@@ -468,6 +468,9 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x55 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("andnpd", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
@@ -1356,6 +1359,8 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op == "andnpd":
+            self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
