@@ -325,7 +325,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = False
+        self.zf = self.sf = self.cf = self.pf = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -423,6 +423,7 @@ class Machine:
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_add(self, a, b, size):
@@ -432,6 +433,7 @@ class Machine:
         hb = size - 1
         self.of = (a >> hb) == (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_adc(self, a, b, size):
@@ -439,6 +441,7 @@ class Machine:
         self.cf, self.of = res >> size != 0, None
         res &= (1 << size) - 1
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_sbb(self, a, b, size):
@@ -446,6 +449,7 @@ class Machine:
         self.cf, self.of = a < b + cin, None
         res = (a - b - cin) & ((1 << size) - 1)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_sub(self, a, b, size):
@@ -454,6 +458,7 @@ class Machine:
         hb = size - 1
         self.of = (a >> hb) != (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def cond(self, code, va):
@@ -477,6 +482,10 @@ class Machine:
             return self.sf
         if code == 9:
             return not self.sf
+        if code in (10, 11):
+            if getattr(self, "pf", None) is None:
+                fail(f"parity flag read without a defining instruction at {va:#x}")
+            return self.pf if code == 10 else not self.pf
         if code in (12, 13, 14, 15):
             if getattr(self, "of", None) is None:
                 fail(f"signed condition without a defined overflow flag at {va:#x}")
@@ -643,15 +652,24 @@ class Machine:
                 if count:
                     self.cf = bool(res & 1)
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            elif kind in (4, 5, 7):  # shl/shr/sar: CF is the last bit shifted out
+                if kind == 7:
+                    res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
+                elif kind == 4:
+                    res = (a << count) & mask
+                else:
+                    res = a >> count
+                if count:  # count 0 leaves every flag unchanged
+                    self.flags_logic(res, size)
+                    if kind == 4:
+                        self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    elif kind == 5:
+                        self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                    else:
+                        self.cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+                    if count == 1:  # OF is undefined for count > 1 (flags_logic left None)
+                        self.of = (bool(res >> (size - 1)) != self.cf if kind == 4
+                                   else bool(a >> (size - 1)) if kind == 5 else False)
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
