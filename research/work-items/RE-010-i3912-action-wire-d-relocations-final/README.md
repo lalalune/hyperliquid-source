@@ -130,6 +130,10 @@ Window and source window:
 
 0x3664810 (0x286ee50), 0x3664f90 (0x286e6e0), 0x36766f0 (0x23cb720), 0x36a8550 (0x28c25c0), 0x36a9460 (0x36a77e0), 0x36aa1d0 (0x28c6300), 0x36aa580 (0x28c5ee0), 0x36ad4e0 (0x2d43980), 0x36ad790 (0x2d43c30), 0x36adc90 (0x2d43420), 0x3b56ed0 (0x57cb780), 0x3b57150 (0x57cb780), 0x3b5c720 (0x28fc560), 0x3b5d0a0 (0x28fbc00), 0x3b5da00 (0x28fbc00), 0x3b83a80 (0x5ab9bc0), 0x3be2d80 (0x2892b80), 0x3be35f0 (0x2893510), 0x3c22880 (0x2918750), 0x3c23740 (0x291abc0), 0x3c25ac0 (0x51a58f0), 0x3c26000 (0x291df40), 0x3c27290 (0x2d44ef0), 0x3c27690 (0x2d45bd0), 0x3d1d8f0 (0x5b55710), 0x3d38c00 (0x5b6def0), 0x3f3a380 (0x3d58190), 0x4215940 (0x518e0e0), 0x4215bd0 (0x518da80), 0x421b4a0 (0x2d3bd10), 0x421b980 (0x2d3bfc0).
 
+**Correction.** The list above is not complete. `RE-001-node115-operand-content-audit` finds a callee with another body in 44 windows of this
+slice. 9 of them name their own compiled function, whose callees were never compared with #115. All 44 are filled, but the compiled
+instance is not proven to be the one of #115; they stay open. `RE-010-i3912-action-wire-right-callees-relocations-final/callees-differ.tsv` lists them.
+
 ## Limits
 
 - "nothing else" means that no name, constant, table or equal body in the evidence supports the destination beyond its type. A

@@ -37,7 +37,7 @@ class ActionWireRelocations(unittest.TestCase):
                 engine.write(packet, True)
 
     def test_corruption_controls(self):
-        packet = min(PACKETS, key=lambda p: self.result[p.name]["summary"]["fields"])
+        packet = next(p for p in PACKETS if "named-copies" in p.name)
         with contextlib.redirect_stdout(io.StringIO()):
             done = engine.self_test(packet)
         self.assertEqual(done["flipped code byte refused"], len(self.previous[packet.name]))
@@ -72,11 +72,31 @@ class ActionWireRelocations(unittest.TestCase):
                 self.assertNotIn("relocations", row)
                 self.assertEqual(row["prior_candidate"]["source"], old[r["id"]]["source"])
 
-    def test_named_copies_hold_the_texts_of_node_115(self):
-        path = ROOT / "research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/rebuild.py"
-        spec = importlib.util.spec_from_file_location("named_copies", path)
+    def load(self, name):
+        path = ROOT / ("research/work-items/RE-010-i3912-action-wire-%s-relocations-final/rebuild.py" % name)
+        spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
         packet = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(packet)
+        return packet
+
+    def test_right_callees(self):
+        packet = self.load("right-callees")
+        self.assertEqual(packet.proof(lambda line: None), 6)
+        real = packet.record
+
+        def other_size(start):
+            rec = json.loads(json.dumps(real(start)))
+            for ref in rec.get("references", []):
+                ref["direct"]["source_bytes"] += 1
+            return rec
+        with self.assertRaisesRegex(ValueError, "0x5a2fe40.*compiled callee is not the one"):
+            packet.proof(lambda line: None, other_size)
+        with self.assertRaisesRegex(ValueError, "0x53c9970\\+104"):
+            packet.proof(lambda line: None, lambda start: {**real(start), "references": [], "rodata_anchors": ["CreateSubAccountAction", "code"]}
+                         if start == 0x53C9970 else real(start))
+
+    def test_named_copies_hold_the_texts_of_node_115(self):
+        packet = self.load("named-copies")
         self.assertEqual(packet.texts(lambda line: None), 24)
         real = packet.constants
         packet.constants = lambda start: {off: (kind, want.replace("6e616d65", "636f6465") if kind == "bytes" else want)

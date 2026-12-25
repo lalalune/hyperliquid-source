@@ -1,0 +1,47 @@
+$ python3 research/work-items/RE-010-i3912-action-wire-right-callees-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 2,
+ "bytes": 752,
+ "raw_equal_windows": 2,
+ "raw_equal_bytes": 752,
+ "fields": 15,
+ "placed": 15,
+ "predicted_independently": 0,
+ "read_from_115": 15,
+ "left_open": {},
+ "by_rule": {
+  "read": 15
+ },
+ "read_fields_also_checked_by": {
+  "nothing else": 12,
+  "peer": 3
+ },
+ "by_type": {
+  "GOTPCREL": 3,
+  "PC32": 3,
+  "PLT32": 9
+ },
+ "by_destination": {
+  ".data.rel.ro": 1,
+  ".rodata": 2,
+  "function": 9,
+  "got function": 2,
+  "got import": 1
+ },
+ "fields_with_addend_other_than_-4": 0
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-right-callees-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 2,
+ "flipped code byte refused": 2,
+ "moved destination refused (function)": 9,
+ "wrong relocation type refused": 15,
+ "shifted field offset refused": 14
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-right-callees-relocations-final/rebuild.py --proof
+0x53c9970+20 'CreateSubAccountAction'
+0x53c9970+104 'name'
+0x5a2fe40+82 0x50a2c50 compiled callee equal, 995 B
+0x5a2fe40+124 0x5963a10 compiled callee equal, 142 B
+0x5a2fe40+172 0x5963a10 compiled callee equal, 142 B
+0x5a2fe40+227 0x5963a10 compiled callee equal, 142 B
