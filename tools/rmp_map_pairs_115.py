@@ -90,11 +90,28 @@ class Image:
 
     def import_name(self, slot):
         _require_fields(self, "data", "secs", "imports")
-        dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
-        dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
-        end = self.data.index(b"\0", dynstr["offset"] + name_off)
-        return self.data[dynstr["offset"] + name_off:end].decode("ascii")
+        ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
+        if ds_idx is None:
+            raise ValueError("missing .dynsym section")
+        dynsym = self.secs[ds_idx]
+        sym_idx = self.imports[slot]
+        if sym_idx < 0 or (sym_idx + 1) * 24 > dynsym["size"]:
+            raise ValueError(f"dynsym index {sym_idx} out of range")
+        shoff = struct.unpack_from("<Q", self.data, 40)[0]
+        entsize = struct.unpack_from("<H", self.data, 58)[0]
+        sh_link = struct.unpack_from("<I", self.data, shoff + ds_idx * entsize + 40)[0]
+        if sh_link >= len(self.secs) or self.secs[sh_link]["type"] != 3:
+            raise ValueError(f"invalid .dynsym sh_link {sh_link}")
+        st = self.secs[sh_link]
+        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
+        if name_off >= st["size"]:
+            raise ValueError(f"dynsym name offset {name_off} outside string table")
+        start = st["offset"] + name_off
+        limit = st["offset"] + st["size"]
+        end = self.data.find(b"\0", start, limit)
+        if end < 0:
+            raise ValueError("unterminated dynamic symbol name in string table")
+        return self.data[start:end].decode("ascii")
 
     def section_of(self, va):
         _require_fields(self, "mapped")
@@ -776,8 +793,11 @@ class Machine:
             a = self.get(f["rm"], size, f, va)
             a = a - (1 << size) if a >> (size - 1) else a
             prod = a * f["imm"]
-            self.set_reg(f["reg"], size, prod & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            # IMUL sets CF=OF iff the full product does not fit the truncated
+            # sign-extended result (Intel SDM); SF/ZF/PF are undefined.
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":

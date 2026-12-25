@@ -357,7 +357,7 @@ def decode(read, va):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
-        if kind == 0:
+        if kind in (0, 1):
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
@@ -495,6 +495,9 @@ def decode(read, va):
         if two == 0xB8 and rep and not repne:
             reg, rm = modrm()
             return finish("popcnt", ("r", reg), rm, width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -826,6 +829,12 @@ class Machine:
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
             self.put(row.b, width, first)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "call":
             self.push(row.next)
             if row.target in self.real:
@@ -1203,9 +1212,8 @@ class Machine:
         elif op == "bsf":
             source = self.get(row.b, row.width)
             self.zf = source == 0
-            if source == 0:
-                raise Halt("bsf of zero at %#x" % row.va)
-            self.put(row.a, row.width, (source & -source).bit_length() - 1)
+            if source:
+                self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "popcnt":
             source = self.get(row.b, row.width)
             self.cf = self.of = self.sf = self.pf = self.af = False

@@ -246,13 +246,20 @@ class Elf:
                 self.loads.append((p_va, p_off, p_filesz))
         self.sections = {}
         sh = shoff + shstrndx * shentsize
-        str_off = struct.unpack_from('<Q', d, sh + 0x18)[0]
+        str_off, str_size = struct.unpack_from('<QQ', d, sh + 0x18)
+        if str_off + str_size > len(d):
+            raise ValueError('.shstrtab escapes ELF image')
+        str_end = str_off + str_size
         for i in range(shnum):
             sh = shoff + i * shentsize
             name_off, _t = struct.unpack_from('<II', d, sh)
             addr, off, size = struct.unpack_from('<QQQ', d,
                                                  sh + 0x10)
-            end = d.index(b'\0', str_off + name_off)
+            if name_off >= str_size:
+                raise ValueError(f'section name offset {name_off} outside .shstrtab')
+            end = d.find(b'\0', str_off + name_off, str_end)
+            if end < 0:
+                raise ValueError('unterminated section name in .shstrtab')
             name = d[str_off + name_off:end].decode()
             self.sections[name] = (addr, off, size)
 

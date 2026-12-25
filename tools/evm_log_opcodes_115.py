@@ -743,8 +743,16 @@ class Machine:
         elif op == 0x38:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
         elif op == 0x0f57:
+            if f["f2"] or f["rep"]:  # xorps/xorpd take no F2/F3 prefix (#UD)
+                fail(f"xorps/xorpd with an F2/F3 prefix at {va:#x}")
             rm = f["rm"]
-            other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:  # xorps/xorpd m128 must be 16-byte aligned
+                    fail(f"xorps/xorpd from unaligned {at:#x} at {va:#x}")
+                other = self.load(at, 16)
             self.xmm[f["reg"]] ^= other
         elif op == 0x0f0b:
             fail(f"ud2 reached at {va:#x}")
@@ -805,6 +813,8 @@ class Machine:
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
         elif op in (0x0f10, 0x0f28):
+            if op == 0x0f28 and (f["f2"] or f["rep"]):  # movaps/movapd: F2/F3 is #UD
+                fail(f"movaps/movapd with an F2/F3 prefix at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 value = self.xmm[rm[1]]
@@ -817,6 +827,8 @@ class Machine:
                 value = self.load(at, 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
+            if op == 0x0f29 and (f["f2"] or f["rep"]):  # movaps/movapd: F2/F3 is #UD
+                fail(f"movaps/movapd with an F2/F3 prefix at {va:#x}")
             rm = f["rm"]
             at = None if rm[0] == "r" else self.ea(rm, f, va)
             if op == 0x0f29 and at is not None and at % 16:
@@ -860,6 +872,8 @@ class Machine:
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
         elif op == 0x0fef:
+            if not f["p66"] or f["f2"] or f["rep"]:  # plain 0F EF is MMX pxor, not xmm
+                fail(f"pxor xmm without a lone 66 prefix at {va:#x}")
             rm = f["rm"]
             if rm[0] != "r":
                 fail("pxor with a memory operand")

@@ -305,6 +305,8 @@ def decode_one(code, i, va):
         if b2 == 0x0b:
             return done('ud2', ())
         if b2 in (0x10, 0x11, 0x28, 0x29):
+            if rep and b2 in (0x28, 0x29):
+                raise EvidenceError(f'{va:#x}: rep-prefixed movaps/movapd')
             # F3 0F 10/11 is movss (4-byte scalar single), F2 0F 10/11 movsd.
             movss = rep == 'f3' and b2 in (0x10, 0x11)
             bits = 32 if movss else 64 if rep else 128
@@ -353,7 +355,7 @@ def decode_one(code, i, va):
         if b2 == 0x2e and p66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
-        if b2 == 0x57:
+        if b2 == 0x57 and not rep:
             reg, rm = modrm(128, True)
             return done('xorpd' if p66 else 'xorps', (('x', reg | rr << 3), rm), 128)
         if b2 in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f) and rep == 'f2':
@@ -366,7 +368,7 @@ def decode_one(code, i, va):
         if b2 == 0x15 and p66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x14 and not p66:
+        if b2 == 0x14 and not p66 and not rep:
             reg, rm = modrm(128, True)
             return done('unpcklps', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x62 and p66:
@@ -382,6 +384,8 @@ def decode_one(code, i, va):
             reg, rm = modrm(width)
             return done('cmov' + CC[b2 & 15], (gpr(reg | rr << 3, width), rm))
         if b2 & 0xf0 == 0x80:
+            if p66 and not w:
+                raise EvidenceError(f'{va:#x}: opsize16 near branch')
             rel = imm(4)[1]
             return done('j' + CC[b2 & 15], (('t', va + (i - start) + rel),))
         if b2 & 0xf0 == 0x90:
@@ -470,6 +474,8 @@ def decode_one(code, i, va):
             raise EvidenceError(f'{va:#x}: unlisted c7 /{reg}')
         return done('mov', (rm, imm(2 if width == 16 else 4)))
     if b in (0xe8, 0xe9):
+        if p66 and not w:
+            raise EvidenceError(f'{va:#x}: opsize16 near branch')
         rel = imm(4)[1]
         return done('call' if b == 0xe8 else 'jmp', (('t', va + (i - start) + rel),))
     if b == 0xeb:
@@ -492,6 +498,8 @@ def decode_one(code, i, va):
         if reg == 1:
             return done('dec', (rm,))
         if reg == 2:
+            if width == 16:
+                raise EvidenceError(f'{va:#x}: opsize16 indirect call')
             return done('call', (rm,), 64)
         raise EvidenceError(f'{va:#x}: unlisted ff /{reg}')
     raise EvidenceError(f'{va:#x}: unlisted opcode {b:02x}')

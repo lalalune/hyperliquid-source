@@ -128,10 +128,28 @@ class Image:
         for i in range(rp['size'] // 24):
             off, info, _ = struct.unpack_from('<QQq', self.data, rp['offset'] + i * 24)
             if off == slot and info & 0xffffffff == 7:
-                dynsym, dynstr = self.by_name['.dynsym'], self.by_name['.dynstr']
-                name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * (info >> 32))[0]
-                start = dynstr['offset'] + name
-                return self.data[start:self.data.index(b'\0', start)].decode()
+                all_secs = sections(self.data)
+                ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+                if ds_idx is None:
+                    raise ValueError('missing .dynsym section')
+                dynsym = all_secs[ds_idx]
+                sym_idx = info >> 32
+                if (sym_idx + 1) * 24 > dynsym['size']:
+                    raise ValueError(f'dynsym index {sym_idx} out of range')
+                shoff = struct.unpack_from('<Q', self.data, 40)[0]
+                entsize = struct.unpack_from('<H', self.data, 58)[0]
+                sh_link = struct.unpack_from('<I', self.data, shoff + ds_idx * entsize + 40)[0]
+                if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
+                    raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+                st = all_secs[sh_link]
+                name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * sym_idx)[0]
+                if name >= st['size']:
+                    raise ValueError(f'dynsym name offset {name} outside string table')
+                start = st['offset'] + name
+                end = self.data.find(b'\0', start, st['offset'] + st['size'])
+                if end < 0:
+                    raise ValueError('unterminated dynamic symbol name in string table')
+                return self.data[start:end].decode()
         raise Fault(f'no JUMP_SLOT relocation for {slot:#x}')
 
     def call_sites(self, lsda, func_start):
@@ -404,10 +422,28 @@ def reloc_name(img, slot):
         if info & 0xffffffff == 8:
             return ('relative', add)
         if info & 0xffffffff == 6:
-            dynsym, dynstr = img.by_name['.dynsym'], img.by_name['.dynstr']
-            name = struct.unpack_from('<I', img.data, dynsym['offset'] + 24 * (info >> 32))[0]
-            start = dynstr['offset'] + name
-            return ('glob_dat', img.data[start:img.data.index(b'\0', start)].decode())
+            all_secs = sections(img.data)
+            ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+            if ds_idx is None:
+                raise ValueError('missing .dynsym section')
+            dynsym = all_secs[ds_idx]
+            sym_idx = info >> 32
+            if (sym_idx + 1) * 24 > dynsym['size']:
+                raise ValueError(f'dynsym index {sym_idx} out of range')
+            shoff = struct.unpack_from('<Q', img.data, 40)[0]
+            entsize = struct.unpack_from('<H', img.data, 58)[0]
+            sh_link = struct.unpack_from('<I', img.data, shoff + ds_idx * entsize + 40)[0]
+            if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
+                raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+            st = all_secs[sh_link]
+            name = struct.unpack_from('<I', img.data, dynsym['offset'] + 24 * sym_idx)[0]
+            if name >= st['size']:
+                raise ValueError(f'dynsym name offset {name} outside string table')
+            start = st['offset'] + name
+            end = img.data.find(b'\0', start, st['offset'] + st['size'])
+            if end < 0:
+                raise ValueError('unterminated dynamic symbol name in string table')
+            return ('glob_dat', img.data[start:end].decode())
     return None
 
 
