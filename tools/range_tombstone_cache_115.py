@@ -403,6 +403,43 @@ class TombstoneList:
         self.destroyed = True
 
 
+def _internal_key_parts(key):
+    """(user key, packed trailer) as the cache ctor compares them.
+
+    A native internal key is user_key + an 8-byte little-endian
+    trailer (0x5f375ab/0x5f375b4 strip it, 0x5f37646 loads it). Any
+    other spelling is a symbolic user key with no trailer to compare.
+    """
+    if type(key) is bytes and len(key) >= 8:
+        return key[:-8], int.from_bytes(key[-8:], "little")
+    return key, 0
+
+
+def _count_before_unsorted(entries):
+    """The +0xd8 count left by the cache ctor's first walk.
+
+    0x5f37a40 bumps the count only after an entry passes the order
+    check. The first entry whose predecessor compares greater (user
+    key ascending, 0x5f37a08 jg; equal user keys trailer descending,
+    0x5f3764f jae not taken) leaves the walk for 0x5f37655. That arm
+    zeroes and re-sums +0xe0 over the whole list but never writes
+    +0xd8. User keys are compared in Python order, i.e. bytewise.
+    """
+    count = 0
+    last_user = last_trailer = None
+    for key, _size in entries:
+        user, trailer = _internal_key_parts(key)
+        if count != 0:
+            if last_user == user:
+                if last_trailer < trailer:
+                    break
+            elif last_user > user:
+                break
+        last_user, last_trailer = user, trailer
+        count += 1
+    return count
+
+
 class TombstoneCache:
     """The 0xe8-byte cache built by 0x5f37410 from a list.
 
@@ -421,15 +458,15 @@ class TombstoneCache:
 
     def __init__(self, entries):
         """entries: the list's (key, size) pairs, in iteration order.
-        The cache ctor's iteration counts them at +0xd8 and sums
-        their sizes at +0xe0."""
+        The cache ctor sums all their sizes at +0xe0; +0xd8 counts
+        them only up to the first out-of-order key."""
         self.field_68 = "self+0x58"
         self.field_70 = "self+0x58"
         self.field_80_head = "self+0x80"
         self.cleanable = Cleanable()
         self.flag_b8 = 0
         self.index = []  # the +0xc0/+0xc8/+0xd0 vector (entry layout open)
-        self.count_d8 = len(entries)
+        self.count_d8 = _count_before_unsorted(entries)
         self.total_size_e0 = sum(size for _key, size in entries)
         self.bound_08 = None  # populated by the iteration/finalize (open)
         self.bound_20 = None

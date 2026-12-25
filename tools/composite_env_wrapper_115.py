@@ -431,12 +431,19 @@ class CompositeEnvWrapper(CompositeEnv):
         if (target.sp_a is None or target.sp_a.obj is None) \
                 and target.wrapped is not None:
             src = target.wrapped.sp_a
+            if src is None and target.sp_a is not None:
+                # 0x5fd75fd..0x5fd7636 never test the source object: a
+                # null source is copied too, releasing the old control.
+                src = SharedPtr(None, None)
             if src is not None:
                 target.sp_a = _fill_null(target.sp_a, src)
                 events.append("sp-a-copied-in")
         if (target.sp_b is None or target.sp_b.obj is None) \
                 and target.wrapped is not None:
             src = target.wrapped.sp_b
+            if src is None and target.sp_b is not None:
+                # 0x5fd7649..0x5fd7681: the +0x38 twin.
+                src = SharedPtr(None, None)
             if src is not None:
                 target.sp_b = _fill_null(target.sp_b, src)
                 events.append("sp-b-copied-in")
