@@ -300,6 +300,18 @@ def decode(image, va):
             kw.update(op='jmp_reg', rm=rm)
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
+    elif not two and op in (0x68, 0x6a):
+        # PUSH imm: 68 takes imm16 under 66h (2-byte slot) else imm32
+        # sign-extended to the 8-byte slot (REX.W does not widen the
+        # immediate); 6a takes imm8 sign-extended to the slot size.
+        slot = 2 if opsize16 and not w else 8
+        if op == 0x6a:
+            v = sx(imm(1), 8)
+        elif slot == 2:
+            v = sx(imm(2), 16)
+        else:
+            v = sx(imm(4), 32)
+        kw.update(op='pushimm', imm=u64(v), size=slot)
     elif not two and 0x50 <= op <= 0x57:
         # REX.W overrides the 66h operand-size prefix: 66 48 50 is
         # PUSH RAX (8-byte slot), not PUSH AX.
@@ -503,6 +515,9 @@ class Machine:
                 value = self.regs[ins.reg]
                 self.regs[4] -= size
                 self.store(self.regs[4], value, size)
+            elif op == 'pushimm':
+                self.regs[4] -= size
+                self.store(self.regs[4], ins.imm, size)
             elif op == 'pop':
                 # POP RSP ends with the popped value (a 16-bit pop
                 # preserves the destination's upper bits via put).
