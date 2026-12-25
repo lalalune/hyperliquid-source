@@ -92,6 +92,8 @@ class Machine(cpu.Machine):
                 src = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
+                if at % 16:  # a legacy SSE m128 operand must be aligned (#GP)
+                    raise cpu.ToolError("unaligned m128 source at %#x" % at)
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             if dest is None or src is None:

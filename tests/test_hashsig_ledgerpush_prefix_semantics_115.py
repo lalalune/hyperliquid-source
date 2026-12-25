@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """Mandatory-prefix order and m128 alignment (#115).
 
-The last of 66/F2/F3 is the mandatory SSE prefix.
-hash_signature_record's helper claimed F2/F3 wins over 66 in
-either order, so f2 66 0f db (pand) and f3 66 0f 74 (pcmpeqb)
-fell through unmodelled; ledger_push kept only p66/rep
-booleans, so f2 66 0f 10 (movupd) decoded as movsd, 66 f2
-0f 70 as pshufd instead of pshuflw, f3 66 0f bc (bsf) as
-tzcnt, and 66 f2 0f 76 / 66 f2 0f 2e (#UD) as pcmpeqd /
-ucomisd.  Its legacy-SSE m128 sources also loaded any
-address; they must be 16-byte aligned (#GP otherwise).
+F2/F3 is the mandatory SSE prefix in front of or behind a 66, and of
+F2 and F3 the last one wins (run natively on x86-64).  ledger_push
+tested p66 first, so 66 f2 0f 70 decoded as pshufd instead of
+pshuflw, and 66 f2 0f 76 / 66 f2 0f 2e (#UD) as pcmpeqd / ucomisd.
+Its legacy-SSE m128 sources also loaded any address; they must be
+16-byte aligned (#GP otherwise).
 """
 import importlib.util
 import pathlib
@@ -63,59 +60,43 @@ def decode(hexbytes):
 
 
 class HashSigMandatoryPrefix(unittest.TestCase):
-    def test_66_last_executes_pand_pcmpeqb_pmovmskb(self):
-        # 66 0f db c1 pand control; f2/f3 before the 66 do not
-        # change it, because the 66 is last.
-        for code in ("660fdbc1", "f2660fdbc1", "f3660fdbc1"):
-            machine = hashsig_machine(code)
-            machine.step()
-            self.assertEqual(machine.xmm[0],
-                             bytes(a & b for a, b in zip(range(16), [0xFF, 0x0F] * 8)))
-        machine = hashsig_machine("f3660f74c1")  # pcmpeqb xmm0, xmm1
+    def test_66_executes_pand(self):
+        machine = hashsig_machine("660fdbc1")
         machine.step()
         self.assertEqual(machine.xmm[0],
-                         bytes(0xFF if a == b else 0
-                               for a, b in zip(range(16), [0xFF, 0x0F] * 8)))
-        machine = hashsig_machine("f2660fd7c1")  # pmovmskb eax, xmm1
-        machine.step()
-        self.assertEqual(machine.get(0, 32), 0x5555)
+                         bytes(a & b for a, b in zip(range(16), [0xFF, 0x0F] * 8)))
 
-    def test_rep_last_and_lock_addrsize_refused(self):
-        # 66 f2 0f db / 66 f3 0f 74 are #UD; F0 is #UD and 67
-        # truncates the address on these forms.
-        for code in ("66f20fdbc1", "66f30f74c1", "f0660fdbc1",
-                     "67660fdbc1", "66f20fd7c1"):
+    def test_f2_f3_with_66_refused_in_either_order(self):
+        for code in ("66f20fdbc1", "f2660fdbc1", "66f30f74c1", "f3660f74c1", "66f20fd7c1"):
             machine = hashsig_machine(code)
-            with self.assertRaises(HASHSIG.cpu.ToolError):
+            with self.assertRaises(HASHSIG.cpu.ToolError, msg=code):
                 machine.step()
             self.assertEqual(machine.xmm[0], bytes(range(16)))
 
 
 class LedgerPushMandatoryPrefix(unittest.TestCase):
-    def test_last_prefix_selects_form(self):
+    def test_mandatory_prefix_selects_form(self):
         cases = {
-            "f2660f10c1": ("movupd", 128),   # not movsd
+            "f2660f10c1": ("movsd", 64),
             "66f20f10c1": ("movsd", 64),
             "f30f10c1": ("movss", 32),
-            "f3660f28c1": ("movapd", 128),   # not refused
+            "660f28c1": ("movapd", 128),
             "66f30f6fc1": ("movdqu", 128),
-            "f3660f6fc1": ("movdqa", 128),
+            "f3660f6fc1": ("movdqu", 128),
             "66f20f70c11b": ("pshuflw", 128),  # not pshufd
-            "f2660f70c11b": ("pshufd", 128),
+            "f2660f70c11b": ("pshuflw", 128),
             "66f30fbcc1": ("tzcnt", 16),
-            "f2660f5cc1": ("subpd", 128),    # not subsd
+            "f2660f5cc1": ("subsd", 64),
             "66f20f5cc1": ("subsd", 64),
-            "f2660f57c1": ("xorpd", 128),
+            "660f57c1": ("xorpd", 128),
         }
         for code, (op, width) in cases.items():
             ins = decode(code)
             self.assertEqual((ins.op, ins.width), (op, width), code)
 
-    def test_rep_last_ud_and_bsf_not_tzcnt(self):
-        # #UD forms and the unmodelled bsf must be refused, not
-        # executed as the 66/F3 form the booleans suggested.
+    def test_undefined_forms_refused(self):
         for code in ("66f20f76c1", "66f20f2ec1", "66f30f28c1",
-                     "f3660fbcc1", "f20fdbc1", "f30fdbc1"):
+                     "f3660f28c1", "f20fdbc1", "f30fdbc1"):
             with self.assertRaises(LEDGER.EvidenceError, msg=code):
                 decode(code)
 

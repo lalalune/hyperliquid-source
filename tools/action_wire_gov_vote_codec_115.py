@@ -260,9 +260,12 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='xchg', reg=reg, rm=rm)
     elif not two and 0x90 <= op <= 0x97:
-        # XCHG rAX, reg (90h is xchg rAX, rAX, the NOP encoding);
-        # operand size follows 66h/REX.W, flags unchanged.
+        # XCHG rAX, reg; operand size follows 66h/REX.W, flags
+        # unchanged.  90h without REX.B is NOP, not xchg eax, eax:
+        # it keeps bits 63:32 of rax, so it swaps at 64 bits here.
         kw.update(op='xchg', reg=(op - 0x90) | (rex_b << 3), rm=('reg', 0))
+        if op == 0x90 and not rex_b:
+            kw['size'] = 8
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
         names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
