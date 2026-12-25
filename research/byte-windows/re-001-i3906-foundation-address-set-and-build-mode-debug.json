@@ -8,24 +8,44 @@
       "start": 22475024,
       "end": 22475651,
       "target_body_sha256": "6c2995902900ee777b195da685ee80e5f0a6354dbf23cac5d84958f0253022ee",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "label": "base::<BuildMode as core::fmt::Debug>::fmt (Test(Crate)|Debug(Mode)|Release(Mode), 0x156f110)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 136070,
         "length": 627,
-        "body_sha256": "8e8b4fd033b62e19451f95b221b913ecbb3f90b70b085c55d50717ff8693da35"
+        "body_sha256": "6c2995902900ee777b195da685ee80e5f0a6354dbf23cac5d84958f0253022ee"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-foundation-build-mode-debug-156f110",
+        "target": "node115",
+        "component": "foundation",
+        "start": 22475024,
+        "end": 22475651,
+        "target_body_sha256": "6c2995902900ee777b195da685ee80e5f0a6354dbf23cac5d84958f0253022ee",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "base::<BuildMode as core::fmt::Debug>::fmt (Test(Crate)|Debug(Mode)|Release(Mode), 0x156f110)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 627,
+          "body_sha256": "8e8b4fd033b62e19451f95b221b913ecbb3f90b70b085c55d50717ff8693da35"
+        }
       }
     },
     {
@@ -35,24 +55,44 @@
       "start": 87332384,
       "end": 87332838,
       "target_body_sha256": "b1c25fb447d8b3f1fda794146fc00dbee9301765e084b7233bb7d344638c719b",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "label": "alloc::collections::BTreeSet<[u8; 20]>::from_iter(array::IntoIter<[u8; 20], 2>) (0x5349620)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 627,
+        "offset": 4276681,
         "length": 454,
-        "body_sha256": "690ed1a6e8995a56f7e4b0767c709cc083f6304f2799a90f29749627e3278ad6"
+        "body_sha256": "b1c25fb447d8b3f1fda794146fc00dbee9301765e084b7233bb7d344638c719b"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-foundation-btreeset-addr-array-from-iter-5349620",
+        "target": "node115",
+        "component": "foundation",
+        "start": 87332384,
+        "end": 87332838,
+        "target_body_sha256": "b1c25fb447d8b3f1fda794146fc00dbee9301765e084b7233bb7d344638c719b",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "alloc::collections::BTreeSet<[u8; 20]>::from_iter(array::IntoIter<[u8; 20], 2>) (0x5349620)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 627,
+          "length": 454,
+          "body_sha256": "690ed1a6e8995a56f7e4b0767c709cc083f6304f2799a90f29749627e3278ad6"
+        }
       }
     }
   ]

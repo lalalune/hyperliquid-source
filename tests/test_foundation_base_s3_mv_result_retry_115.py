@@ -29,7 +29,7 @@ class BaseS3MvResultRetryTests(unittest.TestCase):
         w, = rows
         self.assertEqual((w["id"], w["start"], w["end"]), ("node115-foundation-shell-s3-mv-154a8a0", r["start"], r["end"]))
         self.assertNotIn("comparison_mode", w)
-        self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+        self.assertEqual((w.get("prior_candidate") or w)["source"]["body_sha256"], r["source_body_sha256"])
         self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
 
     def test_log_names_the_rejected_source_controls(self):

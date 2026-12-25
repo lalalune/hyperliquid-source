@@ -372,6 +372,11 @@ def check_rows(node, tw, rows, code=None, resume=None, table_shift=0, slot_shift
             rebuilt.append({'start': start, 'fde': fde, 'lsda': has, 'rec': rec})
     # new FDEs whose LSDA pointer was not kept are rows too (they hold no pointer here)
     tables, _ = lsda_tables(node, rebuilt)
+    # FDEs that later waves registered (e.g. w20) extend the layout chains; pointers those waves now hold
+    # are theirs, not predictions this wave missed
+    later = w14.data_intervals('.eh_frame', skip=OWN + w14.OWN)
+    tables = {st: t for st, t in tables.items()
+              if not covered(later, node.place[st][1] + LSDA_FIELD[0], node.place[st][1] + LSDA_FIELD[1])}
     want = {r['start']: r['table'] + table_shift for r in rows if r['table'] is not None}
     if tables != want:
         bad = sorted(set(tables.items()) ^ set(want.items()))

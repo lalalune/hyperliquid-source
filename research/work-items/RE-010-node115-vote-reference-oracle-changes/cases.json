@@ -1,0 +1,29 @@
+{
+ "shard": "four-vote-reference-oracle-changes",
+ "source_kind": "Independent Rust 1.95.0 probe",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "app",
+   "units": 16
+  }
+ },
+ "cases": [
+  {
+   "address": "0x42096d0",
+   "build": "main",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_3app13apply_changes(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Applies a change of the reference oracle settings: the common setting and the changes per key (0x42096d0)",
+   "bindings": {
+    "^_RNvMs1_Cs[0-9A-Za-z]+_4baseINtB5_5L1MapAyj2_NtCs[0-9A-Za-z]+_3app27ReferenceOracleConfigChangeE6insertBH_(\\.llvm\\.\\d+)?$": "0x3cdf1a0",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAyj2_NtCs[0-9A-Za-z]+_3app27ReferenceOracleConfigChangeE10dying_nextB1e_(\\.llvm\\.\\d+)?$": "0x3910260",
+    "^_RNvMs1_Cs[0-9A-Za-z]+_4baseINtB5_5L1MapAyj2_NtCs[0-9A-Za-z]+_3app27ReferenceOracleConfigChangeE6removeBH_(\\.llvm\\.\\d+)?$": "0x3ce49a0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_4base13L1MapIntoIterAyj2_NtCs[0-9A-Za-z]+_3app27ReferenceOracleConfigChangeEEB1o_(\\.llvm\\.\\d+)?$": "0x4231fb0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+   }
+  }
+ ]
+}

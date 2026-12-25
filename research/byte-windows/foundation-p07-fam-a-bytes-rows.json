@@ -10,58 +10,24 @@
       "end": 94143807,
       "target_body_sha256": "4da075d2176421690913470dc96e946a6b9ea2b65a41d4a42940be974b44efff",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4681749,
         "length": 1103,
-        "body_sha256": "337e3389a5119e27c729430fdebd52ea5424e9cef0b49fe19849eb0208ecc239"
+        "body_sha256": "4da075d2176421690913470dc96e946a6b9ea2b65a41d4a42940be974b44efff"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-p07-fam-a-bytes-rows-59c87e0",
-      "label": "foundation L1Map Rows<User, BookUserState<_>> visit_seq over serde_core SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> (MessagePack bytes handed to the map reader as a byte sequence); body equal to the fam_a_decode harness instances for PerpMarket and SpotMarket, which are identical to each other (no other K/V instance of the build has this body); market of this copy not established (0x59c87e0)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 94144480,
-      "end": 94145583,
-      "target_body_sha256": "fb15b7dd0b77af0c6bdaa184f5a1362ad36ef707aa8e043719d889b74c4793b0",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1397878,
-        "length": 1103,
-        "body_sha256": "c84e54767d2122c39196ac062936d9ff181b40dbdd0ff1ee436248533af57155"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2381,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-p07-fam-a-bytes-rows-59c87e0",
-        "label": "foundation L1Map Rows<User, BookUserState<_>> visit_seq over serde_core SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> (MessagePack bytes handed to the map reader as a byte sequence); body equal to the fam_a_decode harness instances for PerpMarket and SpotMarket, which are identical to each other (no other K/V instance of the build has this body); market of this copy not established (0x59c87e0)",
+        "id": "node115-p07-fam-a-bytes-rows-59c80f0",
+        "label": "foundation L1Map Rows<User, BookUserState<_>> visit_seq over serde_core SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> (MessagePack bytes handed to the map reader as a byte sequence); body equal to the fam_a_decode harness instances for PerpMarket and SpotMarket, which are identical to each other (no other K/V instance of the build has this body); market of this copy not established (0x59c80f0)",
         "component": "foundation",
         "target": "node115",
-        "start": 94144480,
-        "end": 94145583,
-        "target_body_sha256": "fb15b7dd0b77af0c6bdaa184f5a1362ad36ef707aa8e043719d889b74c4793b0",
+        "start": 94142704,
+        "end": 94143807,
+        "target_body_sha256": "4da075d2176421690913470dc96e946a6b9ea2b65a41d4a42940be974b44efff",
         "source": {
           "path": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/bodies.bin",
           "encoding": "binary",
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/census.json",
           "pointer": [
             "windows",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-p07-fam-a-bytes-rows-59c87e0",
+      "label": "foundation L1Map Rows<User, BookUserState<_>> visit_seq over serde_core SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> (MessagePack bytes handed to the map reader as a byte sequence); body equal to the fam_a_decode harness instances for PerpMarket and SpotMarket, which are identical to each other (no other K/V instance of the build has this body); market of this copy not established (0x59c87e0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94144480,
+      "end": 94145583,
+      "target_body_sha256": "fb15b7dd0b77af0c6bdaa184f5a1362ad36ef707aa8e043719d889b74c4793b0",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4683520,
+        "length": 1103,
+        "body_sha256": "fb15b7dd0b77af0c6bdaa184f5a1362ad36ef707aa8e043719d889b74c4793b0"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p07-fam-a-bytes-rows-59c87e0",
+        "label": "foundation L1Map Rows<User, BookUserState<_>> visit_seq over serde_core SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> (MessagePack bytes handed to the map reader as a byte sequence); body equal to the fam_a_decode harness instances for PerpMarket and SpotMarket, which are identical to each other (no other K/V instance of the build has this body); market of this copy not established (0x59c87e0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94144480,
+        "end": 94145583,
+        "target_body_sha256": "fb15b7dd0b77af0c6bdaa184f5a1362ad36ef707aa8e043719d889b74c4793b0",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1397878,
+          "length": 1103,
+          "body_sha256": "c84e54767d2122c39196ac062936d9ff181b40dbdd0ff1ee436248533af57155"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            2381,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p07-fam-a-bytes-rows-59c87e0",
+          "label": "foundation L1Map Rows<User, BookUserState<_>> visit_seq over serde_core SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> (MessagePack bytes handed to the map reader as a byte sequence); body equal to the fam_a_decode harness instances for PerpMarket and SpotMarket, which are identical to each other (no other K/V instance of the build has this body); market of this copy not established (0x59c87e0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94144480,
+          "end": 94145583,
+          "target_body_sha256": "fb15b7dd0b77af0c6bdaa184f5a1362ad36ef707aa8e043719d889b74c4793b0",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1103,
+            "body_sha256": "337e3389a5119e27c729430fdebd52ea5424e9cef0b49fe19849eb0208ecc239"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/census.json",
+            "pointer": [
+              "windows",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

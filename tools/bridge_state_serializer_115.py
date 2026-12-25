@@ -208,7 +208,11 @@ class Machine(B.Machine):
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'imul3':
-                r = (sx(self.get(ins.rm, size), 8 * size) * ins.imm) & m
+                full = sx(self.get(ins.rm, size), 8 * size) * ins.imm
+                r = full & m
+                # IMUL CF=OF=1 iff the full product does not fit the
+                # truncated sign-extended result; cmovb/setb read CF.
+                self.cf = self.of = full != sx(r, 8 * size)
                 self.put(('reg', ins.reg), r, size)
             elif op in ('cmovae', 'cmovb'):
                 take = (not self.cf) if op == 'cmovae' else self.cf

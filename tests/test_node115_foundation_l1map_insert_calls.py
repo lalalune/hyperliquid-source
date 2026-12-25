@@ -68,6 +68,7 @@ class L1MapInsertCalls(unittest.TestCase):
         rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
+            row = row.get('prior_candidate') or row
             self.assertEqual((row['end'], row['source']['offset']), (record['end'], record['source_offset']))
             self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])
 

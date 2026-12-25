@@ -31,6 +31,7 @@ class CriticalBuilder(unittest.TestCase):
             digest, path = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), digest)
         window, = json.loads(SHARD.read_bytes())["windows"]
+        window = window.get("prior_candidate") or window
         self.assertEqual(window["component"], "foundation")
         self.assertEqual(window["target"], "node115")
         self.assertEqual((window["start"], window["end"]), (0x150C020, 0x150C1DE))

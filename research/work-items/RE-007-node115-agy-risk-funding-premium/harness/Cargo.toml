@@ -1,0 +1,24 @@
+[package]
+name = "risk_funding_premium"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+hl_base = { path = "hl_base" }
+indexmap = "=2.10.0"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+overflow-checks = true
+lto = false
+
+[workspace]
+members = [".", "hl_base"]
+
+[patch.crates-io]
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

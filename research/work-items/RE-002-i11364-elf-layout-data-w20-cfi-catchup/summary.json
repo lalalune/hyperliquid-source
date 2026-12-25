@@ -1,0 +1,43 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "new_fdes": 37,
+ "new_lsda_fdes": 30,
+ "new_fdes_with_lsda_pointer": 13,
+ "w14_lsda_pointers": 8,
+ "fde_windows": 62,
+ "fde_bytes": 3008,
+ "hdr_entries": 37,
+ "hdr_windows": 37,
+ "hdr_bytes": 296,
+ "bytes": 3304,
+ "stats": {
+  "LSDA pointer from layout order: differs (left open)": 77,
+  "LSDA pointer from layout order: equal": 21,
+  "new: FDE": 7,
+  "new: LSDA FDE": 30,
+  "open FDEs of registered functions": 281,
+  "rebuilt FDE differs from the node": 114,
+  "refused: jump-table": 30,
+  "refused: jump-table-target": 3,
+  "refused: negative": 4,
+  "refused: predecessor-states": 28,
+  "refused: rsp-write": 3,
+  "refused: stack-adjust-in-body": 62
+ },
+ "owners": {
+  "assets/-": 9,
+  "info-api/-": 8,
+  "foundation/-": 7,
+  "action-dispatch/-": 7,
+  "evm/-": 2,
+  "staking/-": 2,
+  "l1-shared/-": 2,
+  "foundation/vendored-crates": 2,
+  "evm-rpc/-": 1,
+  "info-api/vendored-crates": 1,
+  "risk/-": 1,
+  "consensus/-": 1,
+  "node-runtime/-": 1,
+  "foundation/rust-alloc": 1
+ }
+}

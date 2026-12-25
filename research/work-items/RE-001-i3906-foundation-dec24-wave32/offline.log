@@ -1,0 +1,73 @@
+two builds agree with bodies.bin and records.json
+0x23fdb60..0x23fea14 3764 bytes, 3523 raw-equal, 0 differences outside 244 operand bytes
+  +49 kind 4 _ZN2up9triggered5Sides4best -> 0x22f6370: NOT PROVEN: compiled callee has [126] bytes, destination 650 (l1/book best price of both sides, iterator stepped in place (0x22f6370))
+  +204 kind 4 _ZN4core3ptr44drop_in_place$LT$up..dex_registry..Error$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [179] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +569 kind 4 _ZN97_$LT$ch..l1_map..iter..IterMut$LT$K$C$V$GT$$u20$as$u20$ -> 0x262e5a0: compiled callee equals the 580-byte destination outside its operands
+  +1619 kind 2 const:00000000006af8c0 -> 0x458f20: the node has the same constant b'\x00\x00\x00\x00\x00j\xf8\xc0' there
+  +1785 kind 2 const:00000000006af840 -> 0x459510: the node has the same constant b'\x00\x00\x00\x00\x00j\xf8@' there
+  +1818 kind 2 const:00003043000030450000000000000000 -> 0x451210: the node has the same constant b'\x00\x000C\x00\x000E\x00\x00\x00\x00\x00\x00\x00\x00' there
+  +1830 kind 2 const:00000000000030430000000000003045 -> 0x450170: the node has the same constant b'\x00\x00\x00\x00\x00\x000C\x00\x00\x00\x00\x00\x000E' there
+  +1883 kind 2 const:000000000000f03f -> 0x4592b0: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0?' there
+  +1893 kind 9 round -> 0x63efe40: compiled callee equals the 113-byte destination outside its operands
+  +1942 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +1956 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +1980 kind 2 const:000000000000e043 -> 0x459360: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xe0C' there
+  +2017 kind 2 const:ffffffffffffef43 -> 0x458d58: the node has the same constant b'\xff\xff\xff\xff\xff\xff\xefC' there
+  +2051 kind 2 const:00003043000030450000000000000000 -> 0x451210: the node has the same constant b'\x00\x000C\x00\x000E\x00\x00\x00\x00\x00\x00\x00\x00' there
+  +2059 kind 2 const:00000000000030430000000000003045 -> 0x450170: the node has the same constant b'\x00\x00\x00\x00\x00\x000C\x00\x00\x00\x00\x00\x000E' there
+  +2067 kind 2 const:cdccccccccccec3f -> 0x459788: the node has the same constant b'\xcd\xcc\xcc\xcc\xcc\xcc\xec?' there
+  +2085 kind 2 const:9a9999999999f13f -> 0x459400: the node has the same constant b'\x9a\x99\x99\x99\x99\x99\xf1?' there
+  +2107 kind 9 round -> 0x63efe40: compiled callee equals the 113-byte destination outside its operands
+  +2123 kind 2 const:000000000000f07f -> 0x459010: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0\x7f' there
+  +2133 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +2147 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +2171 kind 2 const:000000000000e043 -> 0x459360: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xe0C' there
+  +2207 kind 2 const:ffffffffffffef43 -> 0x458d58: the node has the same constant b'\xff\xff\xff\xff\xff\xff\xefC' there
+  +2244 kind 4 _ZN2up5ticks12perp_divisor -> 0x2891f50: NOT PROVEN: compiled callee has [303] bytes, destination 507 (perp_divisor five-digit scale and metadata cap (0x2891f50))
+  +2592 kind 4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash -> 0x4717440: compiled callee equals the 363-byte destination outside its operands
+  +2652 kind 4 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find -> 0x3ee6740: compiled callee equals the 316-byte destination outside its operands
+  +2686 kind 2 static:_ZN2ch13clearinghouse5EMPTY+120 -> 0x64fdaf8: the static variable named in plan.json, at the same offset
+  +2703 kind 2 static:_ZN2ch13clearinghouse5EMPTY+120 -> 0x64fdaf8: the static variable named in plan.json, at the same offset
+  +2721 kind 2 static:_ZN2ch13clearinghouse5EMPTY+0 -> 0x64fda80: the static variable named in plan.json, at the same offset
+  +2783 kind 4 _ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..c -> 0x35be560: compiled callee equals the 146-byte destination outside its operands
+  +2832 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x455cb20: compiled callee equals the 284-byte destination outside its operands
+  +2981 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x5962770: NOT PROVEN: compiled callee has [38] bytes, destination 100 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h54ecedc319d)
+  +2993 kind 2 static:_ZN2ch13clearinghouse5EMPTY+0 -> 0x64fda80: the static variable named in plan.json, at the same offset
+  +3018 kind 2 static:_ZN2ch13clearinghouse5EMPTY+120 -> 0x64fdaf8: the static variable named in plan.json, at the same offset
+  +3038 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x648c498: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +3045 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x648c4c0: the node has the same panic location there
+  +3051 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +3352 kind 9 _rjem_realloc -> 0x635a7a0: registered body node115-native-w3-tls-0318
+  +3371 kind 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> 0x141e251: compiled callee equals the 19-byte destination outside its operands
+  +3395 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3481 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x64376e8: the node has the same panic location there
+  +3487 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +3520 kind 4 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_l -> 0x26cf370: compiled callee equals the 191-byte destination outside its operands
+  +3537 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x6437700: the node has the same panic location there
+  +3543 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +3552 kind 2 location:indexmap/src/map.rs:762:26 -> 0x6493b30: the node has the same panic location there
+  +3561 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check -> 0x1680cbf: compiled callee equals the 61-byte destination outside its operands
+  +3580 kind 2 const:63616c6c65642060526573756c743a3a756e77726170282960206f -> 0x7d3212: the node has the same constant b'called `Result::unwrap()` on an `Err` value' there
+  +3587 kind 2 vtable:&_ZN4core3ptr44drop_in_place$LT$up..dex_registry..Err -> 0x648c5f8: NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands
+  +3594 kind 2 location:l1/src/dex_registry/clearinghouses.rs:11:29 -> 0x648b990: the node has the same panic location there
+  +3613 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +3622 kind 2 location:l1/src/clearinghouse/oracle/oracle.rs:433:18 -> 0x642f7a0: the node has the same panic location there
+  +3631 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check -> 0x1680cbf: compiled callee equals the 61-byte destination outside its operands
+  +3648 kind 9 _ZN4core5slice4sort6stable14driftsort_main -> 0x4f38640: compiled callee equals the 263-byte destination outside its operands
+  +3671 kind 4 _ZN4core3ptr44drop_in_place$LT$up..dex_registry..Error$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [179] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +3679 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +3700 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3708 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3729 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3750 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3758 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (45)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (61)
+rejected: one-bit code changes (3520)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)

@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w23-1564b30",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Builder of a 0xb0-byte process entry: binary path, numbered timer name, argument list (0x1564b30)",
-   "start": 22432560,
-   "end": 22434645,
-   "target_body_sha256": "ccdd1c6733f2beefb2d69f34a16d3878535988c15edd39e023b8d7b1774a1da5",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave23/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2085,
-    "body_sha256": "6048fd7cb7c0c9a79d8ad76f50f321f234502dd8c88cbe56d3808cb46fd97c00"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave23/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave23/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w23-1564b30",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Builder of a 0xb0-byte process entry: binary path, numbered timer name, argument list (0x1564b30)",
+      "start": 22432560,
+      "end": 22434645,
+      "target_body_sha256": "ccdd1c6733f2beefb2d69f34a16d3878535988c15edd39e023b8d7b1774a1da5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 127189,
+        "length": 2085,
+        "body_sha256": "ccdd1c6733f2beefb2d69f34a16d3878535988c15edd39e023b8d7b1774a1da5"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w23-1564b30",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Builder of a 0xb0-byte process entry: binary path, numbered timer name, argument list (0x1564b30)",
+        "start": 22432560,
+        "end": 22434645,
+        "target_body_sha256": "ccdd1c6733f2beefb2d69f34a16d3878535988c15edd39e023b8d7b1774a1da5",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave23/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2085,
+          "body_sha256": "6048fd7cb7c0c9a79d8ad76f50f321f234502dd8c88cbe56d3808cb46fd97c00"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave23/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave23/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

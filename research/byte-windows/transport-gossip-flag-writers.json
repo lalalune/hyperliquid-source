@@ -10,22 +10,42 @@
       "label": "Clocked JSON line for successful ABCI state transfer (0x25ef140)",
       "target_body_sha256": "b182831093d381ac550a1a26c0d760cea7268f45e72937293307473a4d60f62e",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-flag-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 451650,
         "length": 1237,
-        "body_sha256": "68be476e78e13484d33561be0efba6e1a173d3c09e04406b160437c016532c8f"
+        "body_sha256": "b182831093d381ac550a1a26c0d760cea7268f45e72937293307473a4d60f62e"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from tested typed gossip transfer writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, flag copy, scalar boolean tokens, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-transfer-flag-25ef140",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39776576,
+        "end": 39777813,
+        "label": "Clocked JSON line for successful ABCI state transfer (0x25ef140)",
+        "target_body_sha256": "b182831093d381ac550a1a26c0d760cea7268f45e72937293307473a4d60f62e",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-flag-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1237,
+          "body_sha256": "68be476e78e13484d33561be0efba6e1a173d3c09e04406b160437c016532c8f"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from tested typed gossip transfer writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, flag copy, scalar boolean tokens, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Clocked JSON line for the TCP greeting flag (0x25f6ee0)",
       "target_body_sha256": "f65424244237c44fd6ad96cadc6b117dbb330c6eb291ddd594151db7ca0fd514",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-flag-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1237,
+        "offset": 483619,
         "length": 1127,
-        "body_sha256": "a3b64a05efb0c2a4111ca8e2405cb37a6479150c0d572cb38fcd1cda57375d97"
+        "body_sha256": "f65424244237c44fd6ad96cadc6b117dbb330c6eb291ddd594151db7ca0fd514"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from tested typed gossip transfer writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, flag copy, scalar boolean tokens, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-transfer-flag-25f6ee0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39808736,
+        "end": 39809863,
+        "label": "Clocked JSON line for the TCP greeting flag (0x25f6ee0)",
+        "target_body_sha256": "f65424244237c44fd6ad96cadc6b117dbb330c6eb291ddd594151db7ca0fd514",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-flag-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 1237,
+          "length": 1127,
+          "body_sha256": "a3b64a05efb0c2a4111ca8e2405cb37a6479150c0d572cb38fcd1cda57375d97"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from tested typed gossip transfer writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, flag copy, scalar boolean tokens, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "label": "Clocked JSON line for failed ABCI state transfer (0x25ecc10)",
       "target_body_sha256": "e5753193a3dc0c16111dd9018046e350984f52d74af1134a99984c28ccd8fbb1",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-flag-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2364,
+        "offset": 445343,
         "length": 1449,
-        "body_sha256": "459aaa6bc7260c4eadd71fd244a75a31cd68defd18cf380b3feabd35cde6099a"
+        "body_sha256": "e5753193a3dc0c16111dd9018046e350984f52d74af1134a99984c28ccd8fbb1"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from tested typed gossip transfer writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, flag copy, scalar boolean tokens, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-transfer-flag-25ecc10",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39767056,
+        "end": 39768505,
+        "label": "Clocked JSON line for failed ABCI state transfer (0x25ecc10)",
+        "target_body_sha256": "e5753193a3dc0c16111dd9018046e350984f52d74af1134a99984c28ccd8fbb1",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-flag-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 2364,
+          "length": 1449,
+          "body_sha256": "459aaa6bc7260c4eadd71fd244a75a31cd68defd18cf380b3feabd35cde6099a"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from tested typed gossip transfer writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, flag copy, scalar boolean tokens, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-flag-writers/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

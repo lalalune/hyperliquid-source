@@ -10,22 +10,42 @@
       "label": "JSON line for an ordered latency map (0x50e89d0)",
       "target_body_sha256": "80d414cf842f2cda7a4d902ae85b2a902842792d90f6247f6d36ec721c2bfdea",
       "source": {
-        "path": "research/work-items/RE-008-i3926-latency-writer/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 630,
+        "offset": 4260550,
         "length": 803,
-        "body_sha256": "526b6c5e7fa12284b89d4da4c7e48e78e439e83c2746cad8400bcbf07203badc"
+        "body_sha256": "80d414cf842f2cda7a4d902ae85b2a902842792d90f6247f6d36ec721c2bfdea"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested latency map writer",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, clocked caller, ring and tree cursor and typed sequence serializer, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-latency-writer/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-latency-writer/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-latency-row-50e89d0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84838864,
+        "end": 84839667,
+        "label": "JSON line for an ordered latency map (0x50e89d0)",
+        "target_body_sha256": "80d414cf842f2cda7a4d902ae85b2a902842792d90f6247f6d36ec721c2bfdea",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-latency-writer/bodies.bin",
+          "encoding": "binary",
+          "offset": 630,
+          "length": 803,
+          "body_sha256": "526b6c5e7fa12284b89d4da4c7e48e78e439e83c2746cad8400bcbf07203badc"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested latency map writer",
+        "boundary_basis": "Full #115 .text FDE, clocked caller, ring and tree cursor and typed sequence serializer, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-latency-writer/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-latency-writer/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     }
   ]

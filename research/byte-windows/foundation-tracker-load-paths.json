@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-tracker-load-paths-2c7f100",
-   "label": "FileModTimeTracker<T>::load of a fixed path (base file_mod_time_tracker.rs, load inlined), value type a layout stand-in (0x2c7f100)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 46657792,
-   "end": 46658387,
-   "target_body_sha256": "4fddf6b0836c6da51ce7fb18043343c34e21a4816d3cac23abf5dca55214e101",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-paths/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 595,
-    "body_sha256": "c4bcee81e9d83cc34e4d74e8fc9c13fd06eb83c9c261684bfa61b133c9018b2e"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-paths/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-paths/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-tracker-load-paths-2c7f100",
+      "label": "FileModTimeTracker<T>::load of a fixed path (base file_mod_time_tracker.rs, load inlined), value type a layout stand-in (0x2c7f100)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 46657792,
+      "end": 46658387,
+      "target_body_sha256": "4fddf6b0836c6da51ce7fb18043343c34e21a4816d3cac23abf5dca55214e101",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1458022,
+        "length": 595,
+        "body_sha256": "4fddf6b0836c6da51ce7fb18043343c34e21a4816d3cac23abf5dca55214e101"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-tracker-load-paths-2c7f100",
+        "label": "FileModTimeTracker<T>::load of a fixed path (base file_mod_time_tracker.rs, load inlined), value type a layout stand-in (0x2c7f100)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 46657792,
+        "end": 46658387,
+        "target_body_sha256": "4fddf6b0836c6da51ce7fb18043343c34e21a4816d3cac23abf5dca55214e101",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-tracker-load-paths/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 595,
+          "body_sha256": "c4bcee81e9d83cc34e4d74e8fc9c13fd06eb83c9c261684bfa61b133c9018b2e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-paths/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-tracker-load-paths/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

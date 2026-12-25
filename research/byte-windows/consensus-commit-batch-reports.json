@@ -10,22 +10,42 @@
       "label": "Clocked JSON report for dropping pending blocks after commit",
       "target_body_sha256": "5b73b1ca47e9a51639870415a5fb0de5c3c13877ebe0983eb00523f1d120afd9",
       "source": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 463887,
         "length": 952,
-        "body_sha256": "5d1258fa43fbf3d6ead87dcca9d131c43d6c1dec580932b19bec7c2e44c341d7"
+        "body_sha256": "5b73b1ca47e9a51639870415a5fb0de5c3c13877ebe0983eb00523f1d120afd9"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
-      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-commit-report-25f2170",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39788912,
+        "end": 39789864,
+        "label": "Clocked JSON report for dropping pending blocks after commit",
+        "target_body_sha256": "5b73b1ca47e9a51639870415a5fb0de5c3c13877ebe0983eb00523f1d120afd9",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 952,
+          "body_sha256": "5d1258fa43fbf3d6ead87dcca9d131c43d6c1dec580932b19bec7c2e44c341d7"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+        "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Clocked JSON report for committed block sizes and weights",
       "target_body_sha256": "6256c9d3cf5862e527b42cefac0296938eac3071ffb822fa42ae82b20a6e4ca1",
       "source": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 952,
+        "offset": 469960,
         "length": 2081,
-        "body_sha256": "95217ce4ff88e7d46b4282f27e1e5ba9eb0b3650545c51cca60f161c6fafadce"
+        "body_sha256": "6256c9d3cf5862e527b42cefac0296938eac3071ffb822fa42ae82b20a6e4ca1"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
-      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-commit-report-25f3940",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39795008,
+        "end": 39797089,
+        "label": "Clocked JSON report for committed block sizes and weights",
+        "target_body_sha256": "6256c9d3cf5862e527b42cefac0296938eac3071ffb822fa42ae82b20a6e4ca1",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 952,
+          "length": 2081,
+          "body_sha256": "95217ce4ff88e7d46b4282f27e1e5ba9eb0b3650545c51cca60f161c6fafadce"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+        "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "label": "Clocked JSON report for expired transactions with arrival times",
       "target_body_sha256": "444b5853929d415c71585c2b3391381810ce622dd1e571a69aa886440d23e958",
       "source": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3033,
+        "offset": 458158,
         "length": 2135,
-        "body_sha256": "3a1f5699e8a7da863bca910f6bd0a73a63c5edc9135ab0741cb65c800ac9e7b3"
+        "body_sha256": "444b5853929d415c71585c2b3391381810ce622dd1e571a69aa886440d23e958"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
-      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-commit-report-25f0ae0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39783136,
+        "end": 39785271,
+        "label": "Clocked JSON report for expired transactions with arrival times",
+        "target_body_sha256": "444b5853929d415c71585c2b3391381810ce622dd1e571a69aa886440d23e958",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 3033,
+          "length": 2135,
+          "body_sha256": "3a1f5699e8a7da863bca910f6bd0a73a63c5edc9135ab0741cb65c800ac9e7b3"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+        "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -119,22 +179,42 @@
       "label": "Clocked JSON report for committed blocks and their transaction keys",
       "target_body_sha256": "d2e328553fc781454752ec400ebf1ea97c6097de131dd827c5adff0e730947a3",
       "source": {
-        "path": "research/work-items/RE-008-i3926-transaction-lists/commit.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 468084,
         "length": 1876,
-        "body_sha256": "2b824f59544ac9ed83c6361b166fd869899f7e59b545a871b97c4dc1c0269fd6"
+        "body_sha256": "d2e328553fc781454752ec400ebf1ea97c6097de131dd827c5adff0e730947a3"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 8 exception ranges, 36 bound operands and two links",
-      "evidence": "research/work-items/RE-008-i3926-transaction-lists/commit.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-transaction-lists/commit.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-commit-report-25f31e0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39793120,
+        "end": 39794996,
+        "label": "Clocked JSON report for committed blocks and their transaction keys",
+        "target_body_sha256": "d2e328553fc781454752ec400ebf1ea97c6097de131dd827c5adff0e730947a3",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-transaction-lists/commit.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1876,
+          "body_sha256": "2b824f59544ac9ed83c6361b166fd869899f7e59b545a871b97c4dc1c0269fd6"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+        "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 8 exception ranges, 36 bound operands and two links",
+        "evidence": "research/work-items/RE-008-i3926-transaction-lists/commit.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-transaction-lists/commit.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

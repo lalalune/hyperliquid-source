@@ -10,58 +10,24 @@
       "end": 94027368,
       "target_body_sha256": "6b4f4915eb9ecef7e9b28e1cad3e094124d66aa82b35d315e4358e02beff1c15",
       "source": {
-        "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4568059,
         "length": 760,
-        "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+        "body_sha256": "6b4f4915eb9ecef7e9b28e1cad3e094124d66aa82b35d315e4358e02beff1c15"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-l1map-nested-u64-59b4f30",
-      "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b4f30) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
-      "component": "foundation",
-      "target": "node115",
-      "start": 94064432,
-      "end": 94065192,
-      "target_body_sha256": "f2b95fa8f4354d77a803e031d0a141fd46785a7070c2955b797fac9401ab4707",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1367564,
-        "length": 760,
-        "body_sha256": "af944e8937d1ada6a681b5d085079377e1871a0b6f0731a5f40c22a6edc4f019"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2339,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-l1map-nested-u64-59b4f30",
-        "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b4f30) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+        "id": "node115-l1map-nested-u64-59abb70",
+        "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59abb70) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
         "component": "foundation",
         "target": "node115",
-        "start": 94064432,
-        "end": 94065192,
-        "target_body_sha256": "f2b95fa8f4354d77a803e031d0a141fd46785a7070c2955b797fac9401ab4707",
+        "start": 94026608,
+        "end": 94027368,
+        "target_body_sha256": "6b4f4915eb9ecef7e9b28e1cad3e094124d66aa82b35d315e4358e02beff1c15",
         "source": {
           "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
           "encoding": "binary",
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
           "pointer": [
             "windows",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-l1map-nested-u64-59b4f30",
+      "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b4f30) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94064432,
+      "end": 94065192,
+      "target_body_sha256": "f2b95fa8f4354d77a803e031d0a141fd46785a7070c2955b797fac9401ab4707",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4604163,
+        "length": 760,
+        "body_sha256": "f2b95fa8f4354d77a803e031d0a141fd46785a7070c2955b797fac9401ab4707"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-l1map-nested-u64-59b4f30",
+        "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b4f30) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94064432,
+        "end": 94065192,
+        "target_body_sha256": "f2b95fa8f4354d77a803e031d0a141fd46785a7070c2955b797fac9401ab4707",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1367564,
+          "length": 760,
+          "body_sha256": "af944e8937d1ada6a681b5d085079377e1871a0b6f0731a5f40c22a6edc4f019"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            2339,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1map-nested-u64-59b4f30",
+          "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b4f30) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94064432,
+          "end": 94065192,
+          "target_body_sha256": "f2b95fa8f4354d77a803e031d0a141fd46785a7070c2955b797fac9401ab4707",
+          "source": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 760,
+            "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+            "pointer": [
+              "windows",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -91,23 +131,16 @@
       "end": 94073320,
       "target_body_sha256": "d4040ff1191e8e741fa80fb2cb6d0ad37c58dd4c920c466a93b4dc3d9d3e3f96",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1371705,
+        "offset": 4612236,
         "length": 760,
-        "body_sha256": "ffae185281597ec3d82dae8fa4a35c82df4e4e00c3fcc76d79510fa48672ba46"
+        "body_sha256": "d4040ff1191e8e741fa80fb2cb6d0ad37c58dd4c920c466a93b4dc3d9d3e3f96"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2345,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-l1map-nested-u64-59b6ef0",
         "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b6ef0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
@@ -117,22 +150,49 @@
         "end": 94073320,
         "target_body_sha256": "d4040ff1191e8e741fa80fb2cb6d0ad37c58dd4c920c466a93b4dc3d9d3e3f96",
         "source": {
-          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 1371705,
           "length": 760,
-          "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          "body_sha256": "ffae185281597ec3d82dae8fa4a35c82df4e4e00c3fcc76d79510fa48672ba46"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
-            "windows",
-            2,
+            "records",
+            2345,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1map-nested-u64-59b6ef0",
+          "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59b6ef0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94072560,
+          "end": 94073320,
+          "target_body_sha256": "d4040ff1191e8e741fa80fb2cb6d0ad37c58dd4c920c466a93b4dc3d9d3e3f96",
+          "source": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 760,
+            "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+            "pointer": [
+              "windows",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -145,23 +205,16 @@
       "end": 94086872,
       "target_body_sha256": "af9f4e5701cb58f565ead2785b9d79115abd74b0314a49111b507a70a3f34bbd",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1377301,
+        "offset": 4625679,
         "length": 760,
-        "body_sha256": "9ac615b3a35f86601d81d8268879d68ae20d9f277a56424975185e8b3756a67e"
+        "body_sha256": "af9f4e5701cb58f565ead2785b9d79115abd74b0314a49111b507a70a3f34bbd"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2354,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-l1map-nested-u64-59ba3e0",
         "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59ba3e0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
@@ -171,22 +224,49 @@
         "end": 94086872,
         "target_body_sha256": "af9f4e5701cb58f565ead2785b9d79115abd74b0314a49111b507a70a3f34bbd",
         "source": {
-          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 1377301,
           "length": 760,
-          "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          "body_sha256": "9ac615b3a35f86601d81d8268879d68ae20d9f277a56424975185e8b3756a67e"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
-            "windows",
-            3,
+            "records",
+            2354,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1map-nested-u64-59ba3e0",
+          "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59ba3e0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94086112,
+          "end": 94086872,
+          "target_body_sha256": "af9f4e5701cb58f565ead2785b9d79115abd74b0314a49111b507a70a3f34bbd",
+          "source": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 760,
+            "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+            "pointer": [
+              "windows",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -199,23 +279,16 @@
       "end": 94087640,
       "target_body_sha256": "3fbbd4a98c6724e83840bdd381bd6771107dbedf4ca9d8ffa3d046700a2bc53b",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5538104,
+        "offset": 4626439,
         "length": 760,
-        "body_sha256": "1da70e458f18ad9dc0a1c40f35b8850f7aa904c4e2b67f984738dd0dde6bf6bf"
+        "body_sha256": "3fbbd4a98c6724e83840bdd381bd6771107dbedf4ca9d8ffa3d046700a2bc53b"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          4665,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-l1map-nested-u64-59ba6e0",
         "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59ba6e0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
@@ -225,22 +298,49 @@
         "end": 94087640,
         "target_body_sha256": "3fbbd4a98c6724e83840bdd381bd6771107dbedf4ca9d8ffa3d046700a2bc53b",
         "source": {
-          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 5538104,
           "length": 760,
-          "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          "body_sha256": "1da70e458f18ad9dc0a1c40f35b8850f7aa904c4e2b67f984738dd0dde6bf6bf"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "windows",
-            4,
+            "records",
+            4665,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1map-nested-u64-59ba6e0",
+          "label": "L1Map<User, L1Map<u64, u64>> MessagePack visit_seq (0x59ba6e0) [3 of 5 measured callees have the compiled size; other value types of this layout are possible]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94086880,
+          "end": 94087640,
+          "target_body_sha256": "3fbbd4a98c6724e83840bdd381bd6771107dbedf4ca9d8ffa3d046700a2bc53b",
+          "source": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 760,
+            "body_sha256": "8509b92a127f96fb29e276255987b23d319ec6caa2fed18728aecb6b51f69c57"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-l1map-nested-u64-rows/census.json",
+            "pointer": [
+              "windows",
+              4,
+              "relocations"
+            ]
+          }
         }
       }
     }

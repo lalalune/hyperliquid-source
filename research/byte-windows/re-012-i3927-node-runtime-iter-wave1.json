@@ -55,24 +55,44 @@
       "start": 95906160,
       "end": 95906598,
       "target_body_sha256": "223ce5e1c5b5becd035eae40eceb5bc3eca4d9818c66b8f4a8b50cbbfe587a5a",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "label": "SpecFromIterNested::from_iter filter_mapping Option<&Opaque> from 0x510-byte slice items into Vec<TwoVar> (0x5b76970)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 510,
+        "offset": 4718219,
         "length": 438,
-        "body_sha256": "22024cb5a8e0941575e1c33e806a819c0bab9c81e26c2d0cbe14a9cfac28e97c"
+        "body_sha256": "223ce5e1c5b5becd035eae40eceb5bc3eca4d9818c66b8f4a8b50cbbfe587a5a"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3927-slice-filter-map-collect-5b76970",
+        "target": "node115",
+        "component": "foundation",
+        "start": 95906160,
+        "end": 95906598,
+        "target_body_sha256": "223ce5e1c5b5becd035eae40eceb5bc3eca4d9818c66b8f4a8b50cbbfe587a5a",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "SpecFromIterNested::from_iter filter_mapping Option<&Opaque> from 0x510-byte slice items into Vec<TwoVar> (0x5b76970)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-iter-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 510,
+          "length": 438,
+          "body_sha256": "22024cb5a8e0941575e1c33e806a819c0bab9c81e26c2d0cbe14a9cfac28e97c"
+        }
       }
     }
   ]

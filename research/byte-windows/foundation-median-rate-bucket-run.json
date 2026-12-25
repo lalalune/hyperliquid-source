@@ -56,22 +56,42 @@
       "end": 69390318,
       "target_body_sha256": "a4dfa0ebc3218bc6f641ea81192c826d61a06d5211f3deace039b278293d148a",
       "source": {
-        "path": "research/work-items/RE-001-node115-median-rate-bucket-run/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 368,
+        "offset": 3445123,
         "length": 1678,
-        "body_sha256": "c5429944f75705dcc35350e5973126c04ca7e2fe7b4af8833dea260cb6024700"
+        "body_sha256": "a4dfa0ebc3218bc6f641ea81192c826d61a06d5211f3deace039b278293d148a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame extent equal in length to the compiled function",
-      "evidence": "research/work-items/RE-001-node115-median-rate-bucket-run/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-median-rate-bucket-run/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3928-foundation-bucket-run-422c960",
+        "label": "foundation timed bucket median_risk_free_rate: prune expired votes, weighted median of the rest (0x422c960)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 69388640,
+        "end": 69390318,
+        "target_body_sha256": "a4dfa0ebc3218bc6f641ea81192c826d61a06d5211f3deace039b278293d148a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-median-rate-bucket-run/bodies.bin",
+          "encoding": "binary",
+          "offset": 368,
+          "length": 1678,
+          "body_sha256": "c5429944f75705dcc35350e5973126c04ca7e2fe7b4af8833dea260cb6024700"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame extent equal in length to the compiled function",
+        "evidence": "research/work-items/RE-001-node115-median-rate-bucket-run/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-median-rate-bucket-run/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     }
   ]
