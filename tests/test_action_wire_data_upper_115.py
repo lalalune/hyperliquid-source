@@ -89,5 +89,33 @@ class ActionWireDataUpper(unittest.TestCase):
                 place.check_owner(self.node, int(va), dict(o, rows=o["rows"][1:]))
 
 
+spec_engine = importlib.util.spec_from_file_location("action_wire_data_upper_engine", PACKET / "engine.py")
+engine = importlib.util.module_from_spec(spec_engine)
+spec_engine.loader.exec_module(engine)
+
+
+class Gotpc32FieldWidth(unittest.TestCase):
+    """R_X86_64_GOTPC32 (26) is a 4-byte field, as place.WIDTH records: the bytes after it still count."""
+
+    def matched(self, body, want):
+        class Obj:
+            rels = {1: [(2, 26, 0, -4)]}
+            def __init__(self):
+                self.syms = [("f", 2, 1, 1, 0, len(body))]
+            def body(self, sec):
+                return body
+        class Node:
+            def read(self, va, n):
+                return want
+        return engine.masked_equal(Obj(), 0, Node(), 0x1000, len(body))
+
+    def test_bytes_after_gotpc32_field_count(self):
+        body = bytes([0x48, 0x8b, 1, 2, 3, 4, 0x90, 0x90])
+        # only the 4 field bytes differ: still a match
+        self.assertIsNotNone(self.matched(body, bytes([0x48, 0x8b, 9, 9, 9, 9, 0x90, 0x90])))
+        # a byte after the field differs: not a match
+        self.assertIsNone(self.matched(body, bytes([0x48, 0x8b, 1, 2, 3, 4, 0x91, 0x90])))
+
+
 if __name__ == "__main__":
     unittest.main()
