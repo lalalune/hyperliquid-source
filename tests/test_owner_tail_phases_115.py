@@ -132,6 +132,26 @@ def test_region_init():
     check(mem.read_qword(owner + 0xC38) == 0, "region +0xc38 zero")
 
 
+def test_region_init_keeps_gaps():
+    # The owner comes from _Znwm uninitialised; phase A stores only
+    # the field widths in 0x5f105a0..0x5f10766.
+    mem = m.Memory()
+    owner = mem.alloc(m.OWNER_SIZE)
+    mem.write_bytes(owner, b"\xa5" * m.OWNER_SIZE)
+    m.region_init(mem, owner, 0xFEED, 0xBEEF)
+    gaps = ((0xA61, 0xA68), (0xA8A, 0xA90), (0xA9C, 0xAA0), (0xAB1, 0xAC0),
+            (0xAD1, 0xAE0), (0xAFC, 0xB00), (0xB30, 0xB38), (0xB3C, 0xB40),
+            (0xBCE, 0xBD0), (0xBE1, 0xBF0), (0xBF1, 0xBF4), (0xC09, 0xC18))
+    for low, high in gaps:
+        check(mem.read_bytes(owner + low, high - low) == b"\xa5" * (high - low),
+              "region gap +%#x..+%#x untouched" % (low, high))
+    kept = {off for low, high in gaps for off in range(low, high)}
+    for off in range(0xA60, 0xC40):
+        if off not in kept:
+            check(mem.read_byte(owner + off) != 0xA5,
+                  "region +%#x written" % off)
+
+
 def test_elem_ctor_codes():
     check(m.elem_ctor_ok(0), "rwlock rc 0 accepted")
     check(m.elem_ctor_ok(0x10), "rwlock rc 0x10 accepted")
@@ -325,6 +345,28 @@ def test_install_table():
     check(old3.use == 2, "old control use 3 -> 2")
 
 
+def test_install_table_shift_count():
+    # 0x5f1094f mov 0xd18(%rbx),%ecx; 0x5f1099b shl %cl,%rax.
+    for log_k, count in ((64, 1), (66, 4)):
+        mem = m.Memory()
+        owner = mem.alloc(m.OWNER_SIZE)
+        table = mem.alloc(0x10 * 4)
+        # Bound the loop so an unmasked count fails instead of hanging.
+        budget = [count + 1]
+        alloc = mem.alloc
+
+        def counted(size, addr=None):
+            budget[0] -= 1
+            if budget[0] < 0:
+                raise AssertionError("install loop ran past %d" % count)
+            return alloc(size, addr)
+
+        mem.alloc = counted
+        big, smalls, _releases = m.install_table(mem, owner, table, log_k, {})
+        check(len(smalls) == count, "install count for log %d" % log_k)
+        check(big.use == 1 + count, "big use for log %d" % log_k)
+
+
 def test_release_paths():
     mem = m.Memory()
     ctl = m.Control(mem, mem.alloc(0x48), m.BIG_CONTROL_VTABLE,
@@ -430,6 +472,15 @@ def test_caller_args():
           "big caller window bounds")
 
 
+def test_caller_args_stack_word_is_32_bits():
+    # 0x5d8ca33 and 0x5ed08a8: mov (%reg),%eax; push %rax.
+    base = {0x40: 1, 0x368: 2, 0x8E0: 0xDEADBEEF12345678,
+            0x00: 0xDEADBEEF12345678}
+    check(m.caller_args(base, 5, 6) ==
+          (1, 2, 5, 0xDEADBEEF12345678, 6, 0x12345678),
+          "stack argument is the zero-extended dword at base+0")
+
+
 def test_vtables_and_typeinfo():
     check(len(m.VTABLE_SLOTS[m.BIG_CONTROL_VTABLE]) == 5,
           "big control vtable has 5 slots")
@@ -485,6 +536,7 @@ def test_vtables_and_typeinfo():
 def main():
     test_prologue_helper()
     test_region_init()
+    test_region_init_keeps_gaps()
     test_elem_ctor_codes()
     test_element_array()
     test_tail_init()
@@ -492,10 +544,12 @@ def main():
     test_descriptor_size()
     test_build_small_descriptor()
     test_install_table()
+    test_install_table_shift_count()
     test_release_paths()
     test_once_predicate()
     test_once_helper_latch()
     test_caller_args()
+    test_caller_args_stack_word_is_32_bits()
     test_vtables_and_typeinfo()
     print("all %d checks passed" % CHECKS)
 
