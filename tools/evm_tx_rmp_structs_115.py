@@ -492,15 +492,15 @@ class Machine:
             return not (less or self.zf)
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
+    def push(self, value, size=8):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
+    def pop(self, size=8):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -531,9 +531,19 @@ class Machine:
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            # Operand size is 16 with 66 and no REX.W, else 64 (never 32 in
+            # 64-bit mode); push rsp stores the value from before the decrement.
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                # pop r16 preserves bits 63:16; the increment lands first,
+                # so pop sp keeps the incremented upper bits.
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
         elif op == 0x90:
@@ -635,7 +645,9 @@ class Machine:
         elif op == 0xa9:
             self.flags_logic(self.regs[0] & f["imm"] & ((1 << size) - 1), size)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            # 66 B8-BF is mov r16, imm16: bits 63:16 are preserved, unlike
+            # the 32-bit form which zero-extends (size is 16/32/64 here).
+            self.set_reg(f["r"], size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -714,7 +726,8 @@ class Machine:
                 self.cf = cf
                 self.put(f["rm"], size, res, f, va)
             elif kind == 6:
-                self.push(self.get(f["rm"], 64, f, va))
+                push_size = 16 if size == 16 else 64
+                self.push(self.get(f["rm"], push_size, f, va), push_size // 8)
             elif kind in (2, 4):
                 target = self.get(f["rm"], 64, f, va)
                 nxt2 = self.transfer(target, kind == 2, nxt)
