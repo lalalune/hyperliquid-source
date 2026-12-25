@@ -176,22 +176,50 @@
       "end": 68005574,
       "target_body_sha256": "d0e81257386ee457eaf6ccc609ebe221264662f1820993b5374ff2581625cc36",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 6869,
+        "offset": 3087857,
         "length": 3286,
-        "body_sha256": "cf572af69d73977eed093c1f2585b5d7f41524ec5b3740d167079ac72db57966"
+        "body_sha256": "f218ae0920f4186e709ee354afbedd8c8dd8f41c6bfd31da09090bcb9e907a85"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          5,
+          "records",
+          2346,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p07-json2b-40da1f0",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x40da1f0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 68002288,
+        "end": 68005574,
+        "target_body_sha256": "d0e81257386ee457eaf6ccc609ebe221264662f1820993b5374ff2581625cc36",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+          "encoding": "binary",
+          "offset": 6869,
+          "length": 3286,
+          "body_sha256": "cf572af69d73977eed093c1f2585b5d7f41524ec5b3740d167079ac72db57966"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "pointer": [
+            "windows",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {

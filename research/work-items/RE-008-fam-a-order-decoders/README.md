@@ -405,10 +405,12 @@ MessagePack reader becomes 11,654 B (ratio 0.7324).
     both reader shapes. The result is the same: 1,272 B, ratio 0.9261
     ([`levelkey-rows.log`](lane-a/levelkey-rows.log)).
 
-  So the keys of a book half's level map are probably signed nonzero 64-bit
-  integers in #115, not the unsigned `Px`. That is an inference from the key
-  reader and the sort; the harness is not changed. Which code owns the sign
-  (for example, bids stored negated) is not known.
+  So the keys of a book half's level map are signed nonzero 64-bit integers
+  in #115, not the unsigned `Px`; the harness is not changed. The sign is
+  settled in [RE-006-node115-level-key-sign](../RE-006-node115-level-key-sign/):
+  the book insert (0x5911890 and three other copies) negates the price for
+  side byte 0 and keeps it for side byte 1, and the best price of each half is
+  the magnitude of its smallest key, so side 0 is inferred to hold the bids.
 - L1Map MessagePack map readers, shape 889: 0x5984e20 and 0x5982040, 1,427 B
   each. Each reads its key through `deserialize_newtype_struct` (0x479cce0),
   builds rows with an out-of-line `from_unique_rows` (0x4dafed0, 0x4dbada0)

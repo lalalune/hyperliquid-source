@@ -870,23 +870,51 @@
       "end": 58453216,
       "target_body_sha256": "492876850137bf20a2661ad04d633e990bf9d2a2e42df7c5f8d75a82898ef298",
       "source": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 944,
-        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+        "offset": 1992636,
+        "length": 912,
+        "body_sha256": "2e2d85f19dc4dcddbcb5b945ab3079a9cc66edb2cb022786d88bb408deb5e5a8"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          4,
+          1638,
           "relocations"
         ]
       },
-      "dependency": "vendored-crates"
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-i3923-retracement-37be950",
+        "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x37be950)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 58452304,
+        "end": 58453216,
+        "target_body_sha256": "492876850137bf20a2661ad04d633e990bf9d2a2e42df7c5f8d75a82898ef298",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 944,
+          "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "dependency": "vendored-crates"
+      }
     },
     {
       "id": "node115-i3923-retracement-38cb230",
@@ -3394,23 +3422,51 @@
       "end": 57471954,
       "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
       "source": {
-        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 808,
-        "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+        "offset": 1916905,
+        "length": 226,
+        "body_sha256": "d70c138e4627c9b465825cd3a90bc45ca21aac04f2eff755b85d2b1a34e81ee5"
       },
       "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
       "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
-      "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          2,
+          1510,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-i3923-vec-option-e70-drop-36cf2f0",
+        "label": "core::ptr::drop_in_place::<Vec<Option<E>>>, 0x70-byte element, E drop 0x3d8d370 out of line (stand-in type) (0x36cf2f0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 57471728,
+        "end": 57471954,
+        "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 808,
+          "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+        },
+        "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+        "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+        "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-i3923-rayon-chain-run-inline-35c4d00",

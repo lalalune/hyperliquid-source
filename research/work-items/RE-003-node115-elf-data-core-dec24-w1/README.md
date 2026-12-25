@@ -11,14 +11,14 @@
 
 ## Result
 
-8,095 records in 7,924 windows, 494,861 bytes; 233,663 bytes belong to first-party functions.
+8,488 records in 8,312 windows, 504,739 bytes; 236,589 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 4,087 | 269,305 | as compiled |
-| Jump tables (`.rodata`) | 536 | 157,408 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 307 | 4,604 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,165 | 63,544 | as compiled; 6,248 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 4,192 | 275,812 | as compiled |
+| Jump tables (`.rodata`) | 540 | 157,508 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 315 | 4,747 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,441 | 66,672 | as compiled; 6,464 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -181,12 +181,24 @@
 | `RE-008-node115-agy-consensus-b2/source/config_clone/main.rs` | 16 | 24 | 1,387 | 1 | 49 |
 | `RE-008-i3926-action-wire-try-collect-l1map/probe.rs` | 16 | 35 | 2,247 | 1 | 29 |
 | `RE-001-node115-snapshot-slice-2315b70/main.rs` | 16 | 9 | 199 | 1 | 29 |
+| `RE-002-node115-state-tree-writers-c/harness` | - | 268 | 9,405 | 294 | 5,694 |
+| `RE-002-node115-base-json-value-readers/harness` | - | 249 | 16,595 | 10 | 1,334 |
+| `RE-002-node115-p11-l4-rmp-field-writers/harness` | - | 248 | 2,760 | 13 | 113 |
+| `RE-001-node115-p06-rmp-pair-vec-visitor/probe` | - | 98 | 25,921 | 9 | 541 |
+| `RE-009-node115-file-utils` | - | 392 | 15,814 | 33 | 816 |
+| `RE-009-node115-abci-collection-state-writers/probe` | - | 324 | 2,809 | 9 | 456 |
+| `RE-002-node115-btree-once-wave2-census/harness` | - | 225 | 5,258 | 4 | 139 |
+| `RE-002-node115-p07-half-row-map-fold` | - | 222 | 2,054 | 4 | 108 |
+| `RE-002-node115-p07-book-user-states/harness` | - | 267 | 7,095 | 7 | 310 |
+| `RE-002-node115-vendored-p16-indexmap-retain/harness` | - | 228 | 2,309 | 3 | 106 |
+| `RE-001-node115-l1map-rmp-visitors-evm/harness` | - | 234 | 41,769 | 3 | 131 |
+| `RE-002-node115-render-children-fold/harness` | - | 224 | 2,096 | 4 | 130 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 157,408 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 157,508 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
@@ -199,7 +211,10 @@ Harnesses are added in waves with `register.py --add`; `--all` takes the results
 ## Method
 
 [harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository, and single `.rs` files of its packets that
-need only the standard library. No `Cargo.lock` has a `registry+` entry. A single file is compiled by `rustc` alone with
+need only the standard library. No build uses the registry. Some of the committed `Cargo.lock` files name it: such a harness is
+built in a scratch copy of its work item, where every registry crate is patched to the copy of the same version vendored below
+`src/`, and the lock file is made again offline. That file must name no source and no version that the committed one lacks.
+The committed files are not changed. That a vendored copy equals the published crate is not checked here. A single file is compiled by `rustc` alone with
 `opt-level=3`, `overflow-checks` and the listed codegen units: with ThinLTO if it has a `main`, else as a library object.
 These flags are the same for every file and need not be those of its packet.
 Its last column is the build: `UNITS[@FEATURE,...]`, where `-` keeps the units of the profile and `no-default` turns the default

@@ -67,22 +67,50 @@
       "end": 55216545,
       "target_body_sha256": "0967eaa4594dd691f3471be556300820470679a12a3889be2ef23406adec6abe",
       "source": {
-        "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1852105,
         "length": 225,
-        "body_sha256": "f35f2cd5c5073d367b4ddee410b6deadf4900acf05c143f3e1a4b5e09ec56291"
+        "body_sha256": "8d62546b0000fbafb1b6e37e3da308c74319b4ee8e58041986d4aab4b436cf1a"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          2,
+          "records",
+          1468,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-rcp06-p05-34a88c0",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,UniqueKeyState<(),Validator,NoVoter,()>)>>> (0x34a88c0) [vendored-p05 harness types: layout and drop order equal, node type names not proven]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 55216320,
+        "end": 55216545,
+        "target_body_sha256": "0967eaa4594dd691f3471be556300820470679a12a3889be2ef23406adec6abe",
+        "source": {
+          "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 225,
+          "body_sha256": "f35f2cd5c5073d367b4ddee410b6deadf4900acf05c143f3e1a4b5e09ec56291"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -347,22 +375,50 @@
       "end": 66284912,
       "target_body_sha256": "ec053513f8707f41c23ce9b06bb26bfb4a41667e54f0f6a54f7d643f4f762e0b",
       "source": {
-        "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1249,
+        "offset": 3017889,
         "length": 304,
-        "body_sha256": "a6856de9671646fd56eef7b2e7678a0098f5102bf0772a2974c43f4e944db3da"
+        "body_sha256": "519ee034ef3db364cd0f57bb748406805d70f2876e78c22d0ff63e5696a76f89"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          10,
+          "records",
+          2264,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-rcp06-p05-3f36c40",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::result::Result<(u64,UniqueKeyState<(),Validator,NoVoter,()>),serde_json::error::Error>> (0x3f36c40) [vendored-p05 harness types: layout and drop order equal, node type names not proven]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 66284608,
+        "end": 66284912,
+        "target_body_sha256": "ec053513f8707f41c23ce9b06bb26bfb4a41667e54f0f6a54f7d643f4f762e0b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 1249,
+          "length": 304,
+          "body_sha256": "a6856de9671646fd56eef7b2e7678a0098f5102bf0772a2974c43f4e944db3da"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.json",
+          "pointer": [
+            "windows",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
