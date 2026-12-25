@@ -31,7 +31,7 @@ mod rpc_params;
 mod state_overrides;
 mod state_params;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -698,7 +698,6 @@ pub(crate) fn handle_info_request(
         }
         InfoRequest::Meta { dex }
         | InfoRequest::ClearinghouseState { dex, .. }
-        | InfoRequest::PerpsAtOpenInterestCap { dex }
         | InfoRequest::PerpDexStatus { dex }
         | InfoRequest::SubAccounts { dex, .. }
         | InfoRequest::MarginTable { dex, .. }
@@ -913,6 +912,14 @@ pub(crate) fn handle_info_request(
             perp_dexs_json(&deployed_dexs::rows(
                 eng.deployment().into_iter().flat_map(crate::perp_deploy::Deployment::hip3_dexes),
             ))
+        }
+        // Of a created DEX the assets are tested (RE-012-i11361-capped-perps). It has no trades
+        // here, so no open interest.
+        InfoRequest::PerpsAtOpenInterestCap { dex } if deployed(dex).is_some() => {
+            match deployed(dex).and_then(|slot| deployed_dexs::at_open_interest_cap(slot, &BTreeMap::new())) {
+                Some(coins) => perps_at_open_interest_cap_json(&coins),
+                None => return unanswered(wire_name, "a price of this DEX is not usable"),
+            }
         }
         // Main Clearinghouse +0x3d0 (`assets_at_oi_cap`) is zeroed in `0x447edf0`
         // and only replaced by VoteGlobalAction word 30 (`GlobalVote::l`, refused here).

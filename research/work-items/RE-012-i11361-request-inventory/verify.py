@@ -32,8 +32,9 @@ EVIDENCE = {
     "perpDexLimits": I + "deployed-dex-replies", "perpDexs": I + "deployed-dex-replies",
     "marginTable": I + "built-in-margin-tables", "allPerpMetas": I + "all-perp-metas",
     "perpDexStatus": I + "main-perp-dex-status",
+    "perpsAtOpenInterestCap": I + "capped-perps",
     **{name: I + "oi-cap-and-auction-replies" for name in (
-        "perpsAtOpenInterestCap", "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
+        "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
     **{name: I + "outcome-and-star-replies" for name in (
         "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "outcomeTemplates", "userStarState")},
     **{name: I + "votes-auctions-and-outcome-meta" for name in (

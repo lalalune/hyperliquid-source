@@ -6,12 +6,12 @@ use crate::perp_deploy::Market;
 use dex_registry::registry::{
     PerpDexSlot,
     asset::{AssetMetadata, AssetRecord},
-    oracle::Clearinghouse,
+    oracle::{Clearinghouse, OracleLane},
     tables::{IndexedMetadata, MarginTables},
 };
 use dex_registry::schema::{Hip3Schema, Hip3State};
 use dex_registry::sub_deployers::Hip3DeployAction;
-use info_api::response::extended::{perp_dex_limits_json, perp_dexs_json};
+use info_api::response::extended::{perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json};
 use serde_json::Value;
 use std::sync::{Arc, RwLock};
 
@@ -27,6 +27,17 @@ fn address(value: &Value) -> Option<Address> {
 
 fn list(value: &Value) -> impl Iterator<Item = &Value> {
     value.as_array().unwrap().iter()
+}
+
+/// The state of a DEX that a signed block has just created.
+fn new_state(home: &str) -> Hip3State {
+    let home = Home::new(home);
+    let mut node = home.engine();
+    apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
+    match node.deployment().unwrap().dex("xyz").unwrap().metadata {
+        DexMetadata::Hip3 { state, .. } => state,
+        DexMetadata::Main { .. } => unreachable!(),
+    }
 }
 
 fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
@@ -86,12 +97,7 @@ fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
 
 #[test]
 fn rows_are_written_as_node115_writes_them() {
-    let home = Home::new("info-rows");
-    let mut node = home.engine();
-    apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
-    let DexMetadata::Hip3 { state, .. } = node.deployment().unwrap().dex("xyz").unwrap().metadata else {
-        unreachable!()
-    };
+    let state = new_state("info-rows");
     let mut compared = 0;
     for case in vectors() {
         // This engine refuses the actions that fill the funding maps.
@@ -108,6 +114,47 @@ fn rows_are_written_as_node115_writes_them() {
         compared += 1;
     }
     assert_eq!(compared, 9);
+}
+
+/// The rows of `RE-012-i11361-capped-perps`: Main with a stored set, and created DEXes with prices,
+/// open interest and caps.
+#[test]
+fn the_assets_at_their_cap_are_those_of_node115() {
+    use serde_json::json;
+    const ROWS: &str =
+        include_str!("../../../../../research/work-items/RE-012-i11361-capped-perps/vectors.json");
+    let cases: Vec<(String, Vec<Value>, String)> = serde_json::from_str(ROWS).unwrap();
+    assert_eq!(cases.len(), 101);
+    let state = new_state("info-caps");
+    let number = |value: &Value| value.as_u64().unwrap();
+    for (name, rows, want) in cases {
+        let row = rows.last().unwrap();
+        let main = row.get("at_cap");
+        let full = json!({
+            "name": row["name"], "full": "", "deployer": "01".repeat(20), "updater": null, "fee": null, "subs": [],
+            "assets": row["assets"], "caps": row.get("caps").unwrap_or(&json!([])),
+            "limits": [row.get("total").unwrap_or(&json!(0)), 0, 0],
+        });
+        let mut slot = slot(rows.len() - 1, &full, state);
+        let mut sizes = Default::default();
+        if let Some(set) = main {
+            slot.metadata = DexMetadata::Main {
+                asset_to_recent_oi: Vec::new(),
+                override_max_oi_per_second: Vec::new(),
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: list(set).map(number).collect(),
+            };
+        } else {
+            for price in list(&row["prices"]) {
+                let lane = |values| OracleLane { values, stamp: [0; 12] };
+                let other = lane([u64::MAX; 2]);
+                slot.clearinghouse.house.oracle.push([other, lane([number(price), u64::MAX]), other]);
+            }
+            sizes = list(&row["sizes"]).map(|pair| (number(&pair[0]), number(&pair[1]) as i64)).collect();
+        }
+        let coins = deployed_dexs::at_open_interest_cap(&slot, &sizes).unwrap();
+        assert_eq!(perps_at_open_interest_cap_json(&coins), want, "{name}");
+    }
 }
 
 fn ask(node: &Arc<RwLock<NodeEngine>>, body: Value) -> (u16, String) {
@@ -171,8 +218,14 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
             assert_eq!(ask(&shared, json!({"type": kind, "dex": "xyz", "user": user})), (200, "[]".into()));
         }
         assert_eq!(ask(&shared, json!({"type": "perpAnnotation", "coin": "xyz:AA"})), (200, "null".into()));
+        // Two caps, prices and no open interest, as `a new DEX without trades` of the packet.
+        for dex in ["xyz", "abc"] {
+            assert_eq!(ask(&shared, json!({"type": "perpsAtOpenInterestCap", "dex": dex})), (200, "[]".into()));
+        }
         for body in [
             json!({"type": "perpDexLimits", "dex": "XYZ"}),
+            json!({"type": "perpsAtOpenInterestCap", "dex": "XYZ"}),
+            json!({"type": "perpsAtOpenInterestCap", "dex": "ALL_DEXS"}),
             json!({"type": "openOrders", "dex": "xy", "user": user}),
             json!({"type": "perpAnnotation", "coin": "xyz:BTC"}),
             json!({"type": "activeAssetData", "coin": "abc:AA", "user": user}),
@@ -185,7 +238,6 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
             json!({"type": "clearinghouseState", "dex": "xyz", "user": user}),
             json!({"type": "subAccounts", "dex": "xyz", "user": user}),
             json!({"type": "perpDexStatus", "dex": "xyz"}),
-            json!({"type": "perpsAtOpenInterestCap", "dex": "xyz"}),
             json!({"type": "marginTable", "dex": "xyz", "id": 60}),
             json!({"type": "activeAssetData", "coin": "xyz:AA", "user": user}),
             json!({"type": "allPerpMetas"}),
