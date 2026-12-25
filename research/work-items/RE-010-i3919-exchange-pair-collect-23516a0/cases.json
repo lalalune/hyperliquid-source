@@ -1,0 +1,34 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of validated child pairs (0x23516a0)",
+  "issues": "#3919",
+  "notes": ""
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_exchange_pair_collect(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3mapINtB6_3MapINtNtNtBc_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_pair_collect4wide4PairENCNvB1p_7produce0E.*try_fold.*$": "0x294e680",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_29node115_exchange_pair_collect4wide4PairE.*$": "0x22f9b50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_29node115_exchange_pair_collect4wide4PairEE.*$": "0x22fe060"
+ },
+ "cases": [
+  {
+   "address": "0x23516a0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecNtNtCs[0-9A-Za-z]+_29node115_exchange_pair_collect4wide4PairEINtB2_12SpecFromIterBU_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShunt.*7produce0E.*9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<alloc::vec::Vec<node115_exchange_pair_collect::wide::Pair> as alloc::vec::spec_from_iter::SpecFromIter<_, core::iter::adapters::GenericShunt<core::iter::adapters::map::Map<core::slice::iter::Iter<Pair>, _>, Result<Infallible, Error>>>>::from_iter [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

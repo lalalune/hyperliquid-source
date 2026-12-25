@@ -99,6 +99,9 @@ class Judge:
             for o in range(0, len(raw) & ~7, 8):
                 if o not in holes and (i.relative(va + o) is not None or have[o:o + 8] != raw[o:o + 8]):
                     return DIFFERS, 'word at +%d' % o
+            for idx in range(len(raw) & ~7, len(raw)):
+                if idx not in {p for o, _ in d[2] for p in range(o, o + 8)} and (i.relative(va + idx) is not None or have[idx] != raw[idx]):
+                    return DIFFERS, 'tail byte at +%d' % idx
             for o, sub in d[2]:
                 to = i.relative(va + o)
                 if to is None:
