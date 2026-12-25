@@ -729,23 +729,15 @@
       "end": 80995402,
       "target_body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1266168,
+        "offset": 633759,
         "length": 74,
-        "body_sha256": "f0818cc77fe0f8d09a860919a8fbab0d16ab5e669c18e4e2cce63294033fd816"
+        "body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          1117,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-traits-4d3e400",
         "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
@@ -755,21 +747,48 @@
         "end": 80995402,
         "target_body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 226,
-          "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          "offset": 1266168,
+          "length": 74,
+          "body_sha256": "f0818cc77fe0f8d09a860919a8fbab0d16ab5e669c18e4e2cce63294033fd816"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "sources",
-            2,
+            "records",
+            1117,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-traits-4d3e400",
+          "label": "Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 80995328,
+          "end": 80995402,
+          "target_body_sha256": "d3148413406b1042e751fe180ecc9b0aa6c89cb48ada50a13b01a0a4c6b9330f",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+            "encoding": "binary",
+            "offset": 226,
+            "body_sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+          "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+            "pointer": [
+              "sources",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },

@@ -10,23 +10,15 @@
       "end": 81222610,
       "target_body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 2233058,
+        "offset": 660513,
         "length": 930,
-        "body_sha256": "44b0beebd094dbd4914f7eac81c1cc4d082b1a2b80e76da1c5b05e4fd71723b4"
+        "body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1087,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3924-delayed-action-rmp-4d75830",
         "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<Vec<u8>> (unknown-length seq buffer) (0x4d75830)",
@@ -36,22 +28,49 @@
         "end": 81222610,
         "target_body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52",
         "source": {
-          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 865,
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2233058,
           "length": 930,
-          "body_sha256": "db7857f0aa4467886a70ef183252282d980fb27fe36077c01ebad5b372d5f833"
+          "body_sha256": "44b0beebd094dbd4914f7eac81c1cc4d082b1a2b80e76da1c5b05e4fd71723b4"
         },
         "source_kind": "first-party rebuild",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-        "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            1087,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-delayed-action-rmp-4d75830",
+          "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<Vec<u8>> (unknown-length seq buffer) (0x4d75830)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 81221680,
+          "end": 81222610,
+          "target_body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 865,
+            "length": 930,
+            "body_sha256": "db7857f0aa4467886a70ef183252282d980fb27fe36077c01ebad5b372d5f833"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+          "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -64,23 +83,15 @@
       "end": 81223489,
       "target_body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 2233988,
+        "offset": 661443,
         "length": 865,
-        "body_sha256": "5cf0cfbae071fe0b4821ab77b8565d39f0df3bfa20c0246e4e09645069abdfd7"
+        "body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1088,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-f-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3924-delayed-action-rmp-4d75be0",
         "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<FallibleWriter> (rmp_serde::to_vec) (0x4d75be0)",
@@ -90,22 +101,49 @@
         "end": 81223489,
         "target_body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c",
         "source": {
-          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 2233988,
           "length": 865,
-          "body_sha256": "ddc83f9f74e13971c06469564133f7d17033b8db349fbf22b7c5c2e344f3bd7c"
+          "body_sha256": "5cf0cfbae071fe0b4821ab77b8565d39f0df3bfa20c0246e4e09645069abdfd7"
         },
         "source_kind": "first-party rebuild",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-        "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            1088,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-delayed-action-rmp-4d75be0",
+          "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<FallibleWriter> (rmp_serde::to_vec) (0x4d75be0)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 81222624,
+          "end": 81223489,
+          "target_body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 865,
+            "body_sha256": "ddc83f9f74e13971c06469564133f7d17033b8db349fbf22b7c5c2e344f3bd7c"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+          "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
