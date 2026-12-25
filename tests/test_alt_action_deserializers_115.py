@@ -42,7 +42,16 @@ def exchange_lead_restore():
     moved = (owners / 'moved-windows.tsv').read_text().splitlines()[1:]
     ids |= {r[1] for r in (line.split('\t') for line in moved)
             if r[1].startswith(packet.PREFIX) and int(r[0], 16) not in REVIEWED_OWNERS}
-    return lambda windows: [restore([w])[0] if w['id'] in ids else w for w in windows]
+
+    def whole(window):
+        """The move also changed the record that a later packet keeps in prior_candidate."""
+        if window.get('id') in ids:
+            window = restore([window])[0]
+        prior = window.get('prior_candidate')
+        return dict(window, prior_candidate=whole(prior)) if isinstance(prior, dict) else window
+
+    return lambda windows: [whole(w) for w in windows]
+
 
 class ActionDeserializers(unittest.TestCase):
     @classmethod
@@ -158,7 +167,12 @@ class ActionDeserializers(unittest.TestCase):
             old, = moved['restore']([window])
             self.assertEqual(tuple((w['component'], w['label']) for w in (old, window)), expected)
             self.assertEqual({k for k in old if old[k] != window[k]}, {'component', 'label'})
-            path, key, field = window['relocations']['pointer']
+            mine = window  # a later packet may keep this packet's record in prior_candidate
+            while PACKET.name not in mine['evidence']:
+                mine = mine['prior_candidate']
+                for k in ('id', 'start', 'end', 'component', 'target_body_sha256'):
+                    self.assertEqual(mine[k], window[k])
+            path, key, field = mine['relocations']['pointer']
             self.assertEqual((path, field), ('sources', 'relocations'))
             self.assertIn('SubDeployerVariant', self.document['sources'][key]['symbol'])
             for start, offset, target in [(outer, 128, unit), (outer, 219, tagged),
