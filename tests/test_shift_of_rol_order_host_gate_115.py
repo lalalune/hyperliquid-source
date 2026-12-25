@@ -21,7 +21,7 @@ import order_host_checks_115 as host  # noqa: E402
 
 def machine(module):
     m = module.Machine.__new__(module.Machine)
-    m.flags = [False, False, False, False]
+    m.flags = [False, False, False, False, False]
     m.pc = 0
     return m
 
@@ -42,7 +42,7 @@ class RolWidthTest(unittest.TestCase):
     def test_rol_count_one_sets_of(self):
         m = machine(host)
         self.assertEqual(m.shift(0, 0x40000000, 1, 32), 0x80000000)
-        self.assertEqual(m.flags, [False, False, False, True])
+        self.assertEqual(m.flags[:4], [False, False, False, True])
 
 
 class ShiftOfTest(unittest.TestCase):
@@ -61,7 +61,7 @@ class ShiftOfTest(unittest.TestCase):
 
     def test_gate_sar_count_one_of_clear(self):
         m = machine(gate)
-        m.flags = [False, False, False, True]
+        m.flags = [False, False, False, True, False]
         self.assertEqual(m.shift(7, 0x80000000, 1, 32), 0xC0000000)
         self.assertEqual(m.flags[3], False)
 
@@ -73,9 +73,9 @@ class ShiftOfTest(unittest.TestCase):
 
     def test_count_zero_and_undefined_of_preserved(self):
         m = machine(gate)
-        m.flags = [True, True, True, True]
+        m.flags = [True, True, True, True, False]
         self.assertEqual(m.shift(4, 0x40000000, 32, 32), 0x40000000)
-        self.assertEqual(m.flags, [True, True, True, True])
+        self.assertEqual(m.flags[:4], [True, True, True, True])
         m.shift(4, 0x40000000, 2, 32)
         self.assertIsNone(m.flags[3])             # OF undefined, count > 1
 

@@ -88,8 +88,8 @@ class Forms(unittest.TestCase):
             self.assertEqual((m.regs[0], m.regs[8]), (2, 1))
         for m in both(bytes.fromhex("6698c3"), {0: 0x1122334455667780}):
             self.assertEqual(m.regs[0], 0x112233445566FF80)
-        for m in both(bytes.fromhex("98c3"), {0: 0x1122334480001234}):
-            self.assertEqual(m.regs[0], 0xFFFF1234)
+        for m in both(bytes.fromhex("98c3"), {0: 0x1122334400008234}):
+            self.assertEqual(m.regs[0], 0xFFFF8234)
         for m in both(bytes.fromhex("4898c3"), {0: 0x1122334480001234}):
             self.assertEqual(m.regs[0], 0xFFFFFFFF80001234)
         for m in both(bytes.fromhex("6699c3"), {0: 0x8000, 2: 0x1122334455667788}):
@@ -132,7 +132,7 @@ class Forms(unittest.TestCase):
         # mul/imul/div/idiv byte forms write AX and keep RAX's upper half.
         for m in both(bytes.fromhex("f6e3c3"), {0: 0x1122334455667734, 3: 0x10}):
             self.assertEqual(m.regs[0], 0x1122334455660340)
-            self.assertFalse(m.cf)
+            self.assertTrue(m.cf)
         for m in both(bytes.fromhex("f6ebc3"), {0: 0xFE, 3: 3}):
             self.assertEqual(m.regs[0] & 0xFFFF, 0xFFFA)
             self.assertFalse(m.cf)

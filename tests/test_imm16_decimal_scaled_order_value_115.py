@@ -48,12 +48,12 @@ class Imm16DecimalTests(unittest.TestCase):
     def test_test_imm16_with_opsize_prefix(self):
         # test bx, 0x8000 with bx=0x00C3: result zero, ZF set.
         machine = decimal_machine([0x66, 0xF7, 0xC3, 0x00, 0x80], rbx=0x00C3)
-        self.assertEqual(machine.flags, [False, True, False, False])
+        self.assertEqual(machine.flags[:4], [False, True, False, False])
 
     def test_test_ax_imm16_with_opsize_prefix(self):
         # test ax, 0x0001 with ax=1: result nonzero, ZF clear.
         machine = decimal_machine([0x66, 0xA9, 0x01, 0x00], rax=1)
-        self.assertEqual(machine.flags, [False, False, False, False])
+        self.assertEqual(machine.flags[:4], [False, False, False, False])
 
     def test_imm32_control_unchanged(self):
         machine = decimal_machine([0x69, 0xC3, 0x78, 0x56, 0x34, 0x12], rbx=1)
@@ -69,7 +69,7 @@ class Imm16OrderValueTests(unittest.TestCase):
 
     def test_test_imm16_with_opsize_prefix(self):
         machine = order_machine([0x66, 0xF7, 0xC3, 0x00, 0x80], rbx=0x00C3)
-        self.assertEqual(machine.flags, [False, True, False, False])
+        self.assertEqual(machine.flags[:4], [False, True, False, False])
 
     def test_add_ax_imm16_with_opsize_prefix(self):
         # add ax, 0x1234 with ax=0xAAAA; upper bits of rax preserved.
