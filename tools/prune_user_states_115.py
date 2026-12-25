@@ -457,7 +457,7 @@ def decode(read, va):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
+                  (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
@@ -477,6 +477,15 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0x51:
+            reg, rm = modrm(True)
+            if repne:
+                return finish("sqrtsd", ("x", reg), rm, 8)
+            if rep:
+                return finish("sqrtss", ("x", reg), rm, 4)
+            if opsize:
+                return finish("sqrtpd", ("x", reg), rm, 16)
+            return finish("sqrtps", ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             value = immediate(1)
@@ -564,6 +573,9 @@ def decode(read, va):
         if two in (0xC0, 0xC1):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
+        if two == 0xBD:
+            reg, rm = modrm()
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1096,6 +1108,19 @@ class Machine:
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
+        elif op == "bsr":
+            # BSR defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, as in the sibling tools.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length()
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1185,6 +1210,36 @@ class Machine:
             else:
                 src = self.low(row.b)
                 self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
+        elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
+            # Square roots: scalar forms change only the low lane and
+            # preserve the rest of the destination; packed forms work
+            # lane by lane. A negative operand gives the indefinite
+            # QNaN and a signalling NaN is quieted, per Intel SDM.
+            def sqrt_lane(bits, size):
+                if size == 8:
+                    value = to_float(bits)
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        return bits | (1 << 51)
+                    if value < 0:
+                        return 0xFFF8000000000000
+                    return to_bits(value ** 0.5)
+                value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                if value < 0:
+                    return 0xFFC00000
+                return struct.unpack("<I", struct.pack("<f", value ** 0.5))[0]
+            if op == "sqrtsd":
+                self.set_low(row.a[1], sqrt_lane(self.low(row.b), 8))
+            elif op == "sqrtss":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | sqrt_lane(src, 4)
+            elif op == "sqrtpd":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sqrt_lane(src & MASK[8], 8) | sqrt_lane(src >> 64, 8) << 64
+            else:
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
@@ -1270,11 +1325,11 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
-        elif op == "andpd":
+        elif op in ("andpd", "andps"):
             self.xmm[row.a[1]] &= self.vector(row.b)
-        elif op == "andnpd":
+        elif op in ("andnpd", "andnps"):
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
-        elif op == "orpd":
+        elif op in ("orpd", "orps"):
             self.xmm[row.a[1]] |= self.vector(row.b)
         elif op == "subpd":
             right = self.vector(row.b)
@@ -1313,6 +1368,9 @@ class Machine:
             self.cf = value == 0
             self.zf = result == 0
             self.put(row.a, row.width, result)
+        elif op == "unpckhps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = ((left >> 64) & MASK[4]) | ((right >> 64) & MASK[4]) << 32 | ((left >> 96) & MASK[4]) << 64 | ((right >> 96) & MASK[4]) << 96
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":

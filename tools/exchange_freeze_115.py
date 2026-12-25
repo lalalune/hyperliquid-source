@@ -1,6 +1,6 @@
 from pathlib import Path
 from types import MappingProxyType
-import sys,hashlib,json
+import sys,hashlib,json,struct
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -30,6 +30,28 @@ class Machine(cpu.Machine):
   result=((value>>count)|(value<<(64-count)))&cpu.U64
   self.flags=[bool(result>>63),self.flags[1],self.flags[2],None,self.flags[4]]  # ror leaves PF unchanged
   return result
+ def two_byte(self,insn,key,bits,rexr,here):
+  if len(key)==2 and key[1]==0xf4 and insn.wide16 and not insn.rep:
+   # pmuludq xmm,xmm/m128: each qword lane multiplies the unsigned
+   # low dwords of destination and source into a full 64-bit
+   # product; high dwords are ignored and no flags are touched.
+   # Plain 0F F4 is the 64-bit MMX form and F2/F3 is the mandatory
+   # prefix, so both fall through to the shared refusal.  Memory
+   # reads stay inside the bounds-checked prelude fields.
+   reg=((self.image.data[insn.modrm]>>3)&7)|rexr
+   operand=self.operand(insn)
+   if operand[0]=='r':src=self.xmm[operand[1]]
+   else:
+    at=self.address(operand)
+    if at%16:raise cpu.ToolError(f'unaligned 16-byte operand {at:#x}')
+    lo,hi=self.load(at,8),self.load(at+8,8)
+    src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
+   if src is None or self.xmm[reg] is None:
+    self.xmm[reg]=None;return
+   dest=struct.unpack('<QQ',self.xmm[reg]);other=struct.unpack('<QQ',src)
+   self.xmm[reg]=struct.pack('<QQ',(dest[0]&0xFFFFFFFF)*(other[0]&0xFFFFFFFF),(dest[1]&0xFFFFFFFF)*(other[1]&0xFFFFFFFF))
+   return
+  return super().two_byte(insn,key,bits,rexr,here)
  def bounds(self,a,n,write=False):
   # Bounds are over exact native addresses/sizes and one of the
   # pinned lane cases: a bool/float address aliased a field, a

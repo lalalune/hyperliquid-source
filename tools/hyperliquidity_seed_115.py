@@ -213,6 +213,42 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = struct.pack("<4I", *(0xFFFFFFFF if a == b else 0
                                                      for a, b in zip(*lanes)))
             return
+        if two == 0x70:
+            # PSHUFD/PSHUFHW/PSHUFLW (66/F2/F3 0F 70 /r imm8): the
+            # shared decoder lengths the form (modrm + imm8) but
+            # two_byte has no arm, so every shuffle fell through to
+            # "not modelled". F2/F3 wins over 66 in either order
+            # (mand from _mandatory_prefix); no mandatory prefix is
+            # MMX PSHUFW, not modelled. F0 lock is #UD and 67h
+            # truncates the effective address to 32 bits: refuse
+            # both. The m128 source need not be 16-byte aligned,
+            # unlike the movapd/xorpd sources in x128(). Flags
+            # untouched.
+            if bad_prefix:
+                raise cpu.ToolError("lock/address-size prefix on pshuf form at %#x" % here)
+            if mand not in (0x66, 0xf2, 0xf3):
+                raise cpu.ToolError("mmx pshufw at %#x is not modelled" % here)
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            imm = data[insn.off + insn.size - 1]
+            if src is None:
+                result = None
+            elif mand == 0x66:
+                lanes = struct.unpack("<4I", src)
+                result = struct.pack("<4I", *(lanes[(imm >> (2 * i)) & 3] for i in range(4)))
+            elif mand == 0xf2:
+                words = struct.unpack("<4H", src[8:])
+                result = src[:8] + struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4)))
+            else:
+                words = struct.unpack("<4H", src[:8])
+                result = struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4))) + src[8:]
+            self.xmm[reg] = result
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
