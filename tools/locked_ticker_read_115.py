@@ -437,8 +437,18 @@ class Histogram:
                 + (other_buckets[index] & MASK64)) & MASK64
 
     def merge(self, other):
-        """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28)."""
-        if other.name() != self.name():
+        """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28).
+
+        0x606be85 calls strcmp@plt on other->Name() and this->Name(),
+        comparing the NUL-terminated C strings up to the first NUL byte.
+        """
+        other_name = other.name()
+        self_name = self.name()
+        if isinstance(other_name, str):
+            other_name = other_name.split("\x00", 1)[0]
+        if isinstance(self_name, str):
+            self_name = self_name.split("\x00", 1)[0]
+        if other_name != self_name:
             return False
         self._merge_inner(other)
         return True
@@ -605,7 +615,10 @@ class Statistics:
         self._lock("locked_ticker_read")
         try:
             value = self.ticker_getter(index)
-        except Exception:
+        except BaseException:
+            # Pad 0x607047e unlocks on every unwind, not only
+            # Exception subclasses: a KeyboardInterrupt/SystemExit
+            # from the getter left the mutex locked for good.
             self._unlock("locked_ticker_read")
             raise
         self._unlock("locked_ticker_read")
@@ -660,7 +673,9 @@ class Statistics:
         try:
             temp = self.build_histogram(hist_id)
             out = temp.percentile_struct()
-        except Exception:
+        except BaseException:
+            # Pads 0x60705e7/0x60705d8 delete+unlock on every
+            # unwind, BaseException included.
             if temp is not None:
                 self._destroy_temp(temp)
             self._unlock("locked_percentiles")
@@ -684,7 +699,9 @@ class Statistics:
         try:
             temp = self.build_histogram(hist_id)
             out = temp.render()
-        except Exception:
+        except BaseException:
+            # Pads 0x60706d9/0x60706ca delete+unlock on every
+            # unwind, BaseException included.
             if temp is not None:
                 self._destroy_temp(temp)
             self._unlock("locked_histogram_text")

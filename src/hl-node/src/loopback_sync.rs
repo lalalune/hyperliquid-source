@@ -53,6 +53,7 @@ use crate::engine::{
 use crate::live_stream::{LiveStream, Relay, Subscription, block_on, sleep};
 use crate::nv_state;
 use crate::peer_loopback::block_ranges;
+use crate::visor_state;
 
 mod client_rpc;
 
@@ -1250,6 +1251,7 @@ impl QcFollower {
                 }
                 next.persist_checkpoint()
                     .map_err(|e| Refusal::Storage(e.to_string()))?;
+                visor_state::write(&next).map_err(Refusal::Storage)?;
                 if next.is_frozen() {
                     write_freeze_height(&next).map_err(Refusal::Storage)?;
                 }

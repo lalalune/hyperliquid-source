@@ -623,6 +623,11 @@ def main():
     check(_mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd',
           'wide-format 1-D memoryview still reads')
 
+    # 0x5e61c16..0x5e61c3f passes c_str() to %s, stopping at first NUL byte.
+    check(caller_log_message(b"OK\x00hidden", b"NotFound\x00tail")
+          == caller_log_message(b"OK", b"NotFound"),
+          "caller_log_message truncates %s arguments at first NUL")
+
     print("%d checks passed" % CHECKS[0])
 
 

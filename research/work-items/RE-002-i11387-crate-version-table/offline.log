@@ -19,6 +19,8 @@ REJECTED alloy-consensus 2.2.0 kept despite 2.3.0 fallback_decode witness
 REJECTED alloy-sol-types 1.6.0 kept despite 1.6.1 topic/error witness
 REJECTED futures-core 0.3.32 kept despite 0.3.31 AtomicWaker fetch_and witness
 REJECTED serde_path_to_error 0.1.15 kept despite 0.1.16+ Segment::fmt witness
+REJECTED httparse 1.9.5 kept despite 1.9.4 avx2->sse42 witness
+REJECTED mio 1.2.0 kept despite 1.2.1+ epoll_wait clamp witness
 REJECTED memchr 2.8.2 with every column shifted by one
 REJECTED impl-serde 0.4.0 with every column shifted by one
 REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)
@@ -29,4 +31,6 @@ REJECTED alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)
 REJECTED alloy-sol-types 0x3897358 flipped byte in 3-topic jne check
 REJECTED futures-core 0x14fbd14 flipped byte in AtomicWaker::wake lock andq $-3
 REJECTED serde_path_to_error 0x5c5f130 flipped byte in Segment::fmt
-PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 84, 'range': 47, 'range_proven_indistinguishable': 27, 'range_open_code_diff': 20, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE d2ab1af7f63a93d68c4e53946c1546e22e03500b758f4e2d0c30acd1bcb3eb25
+REJECTED httparse 0x2e5725e flipped byte in avx2->sse42 tail-call
+REJECTED mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 85, 'range': 46, 'range_proven_indistinguishable': 30, 'range_open_code_diff': 16, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE 29041a282a5cc453f2c365143a5aa7ddba52218af41cf9fa1539c9a93ca1bcad

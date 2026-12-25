@@ -573,3 +573,23 @@ def test_rb_erase_deep_chains():
 
 
 test_rb_erase_deep_chains()
+
+
+def test_null_pointer_qwords_in_dispose_and_alloc_tracker():
+    # dispose-5f061b0 (0x5f061c2), doneallocating-605e860 (0x605e86b), and
+    # freemem-605e8a0 (0x605e8b1) test 64-bit pointer registers against 0.
+    for zero_ptr in (0, 1 << 64):
+        c = m.Cache()
+        c.entries = zero_ptr
+        eq(m.dispose(c, flag_set=1), ["return_null_list"],
+           f"dispose treats entries={zero_ptr:#x} as NULL")
+        tr = m.AllocTracker(manager=zero_ptr, amount=128)
+        eq(tr.done_allocating(), "no_manager",
+           f"done_allocating treats manager={zero_ptr:#x} as NULL")
+        eq(tr.done, False, "done_allocating leaves done False on NULL manager")
+        eq(tr.free_mem(), "no_manager",
+           f"free_mem treats manager={zero_ptr:#x} as NULL")
+        eq(tr.freed, False, "free_mem leaves freed False on NULL manager")
+
+
+test_null_pointer_qwords_in_dispose_and_alloc_tracker()

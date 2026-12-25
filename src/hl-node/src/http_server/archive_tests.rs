@@ -22,8 +22,6 @@ fn server(engine: NodeEngine) -> ServerState {
         engine: Arc::new(RwLock::new(engine)),
         evm_router: router,
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-        started_at: Instant::now(),
         serve_info: false,
         serve_evm_rpc: true,
         shutdown: Arc::new(AtomicBool::new(false)),

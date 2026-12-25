@@ -4,12 +4,12 @@
 //! 0x3c262a0 with record reader 0x31fe860. Order writer: 0x37b97a0, row 0x3be5030.
 //! See RE-010-i3912-signed-action-body-forms for the vectors.
 use super::{
-    named::NamedAction,
+    named::{rewrite, DecodedMultiSig, NamedAction},
     orders::{
         Builder, BuilderShare, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce,
         TriggerKind,
     },
-    ContainerMode, DataMode, MultiSigEnvelope, MultiSigPayload, SignedAction,
+    ContainerMode, DataMode, L1Action, MultiSigEnvelope, MultiSigPayload,
 };
 use crate::Address;
 use std::borrow::Cow;
@@ -119,36 +119,54 @@ impl<'a> SignedBody<'a> {
         }
     }
 
+    /// The body that 0x36c5720 writes for one MessagePack action: an order in
+    /// the compact form, a MultiSig as a packed record around the body of its
+    /// own action, and every other action as a MessagePack array.
+    pub fn write(action: &[u8]) -> Option<Vec<u8>> {
+        if let Some(OrderAction::Order {
+            orders,
+            grouping,
+            builder,
+        }) = OrderAction::decode(action)
+        {
+            return encode_order(&orders, grouping, builder.as_ref()).ok();
+        }
+        let (selector, body) = if let Some(multi) = DecodedMultiSig::decode(action) {
+            let record = MultiSigEnvelope {
+                signature_chain_id_le: multi.signature_chain_id_le,
+                signatures: &multi.signatures,
+                payload: multi.payload,
+                msgpack_action: &Self::write(multi.action)?,
+            };
+            (2, record.record().ok()?)
+        } else {
+            let mode = ContainerMode::Array;
+            (0, rewrite(action, mode, DataMode::Binary, &mut [], false)?)
+        };
+        let mut out = vec![selector];
+        out.extend(body);
+        Some(out)
+    }
+
     /// The named MessagePack action that #115 hashes for this body (0x2bce570).
-    /// `None` for a MessagePack action whose schema is not modeled.
-    pub fn named(&self) -> Option<Cow<'_, [u8]>> {
-        Some(match self {
-            Self::MessagePack(bytes) if NamedAction::parse(bytes).is_some() => {
-                Cow::Borrowed(bytes.as_ref())
+    /// `None` for a MessagePack action that is not modeled, or that the reader
+    /// refuses for one of the limits in `within_limits`.
+    pub fn named(&self) -> Option<Vec<u8>> {
+        match self {
+            Self::MessagePack(bytes) => {
+                let map = ContainerMode::Map;
+                rewrite(bytes, map, DataMode::Binary, &mut [], true).filter(|b| within_limits(b))
             }
-            Self::MessagePack(bytes) => Cow::Owned(
-                SignedAction {
-                    signature: [0; 65],
-                    vault_address: None,
-                    action: bytes,
-                    is_frontend: false,
-                    nonce: 0,
-                    expires_after: None,
-                }
-                .signing_body(DataMode::Binary, &mut [])?,
-            ),
-            Self::Order(order) => Cow::Owned(order.encode(ContainerMode::Map).ok()?),
-            Self::MultiSig(record) => Cow::Owned(
-                MultiSigEnvelope {
-                    signature_chain_id_le: record.signature_chain_id_le,
-                    signatures: &record.signatures,
-                    payload: record.payload,
-                    msgpack_action: &record.action.named()?,
-                }
-                .encode()
-                .ok()?,
-            ),
-        })
+            Self::Order(order) => order.encode(ContainerMode::Map).ok(),
+            Self::MultiSig(record) => MultiSigEnvelope {
+                signature_chain_id_le: record.signature_chain_id_le,
+                signatures: &record.signatures,
+                payload: record.payload,
+                msgpack_action: &record.action.named()?,
+            }
+            .encode()
+            .ok(),
+        }
     }
 
     fn into_owned(self) -> SignedBody<'static> {
@@ -162,6 +180,35 @@ impl<'a> SignedBody<'a> {
                 action: Box::new(m.action.into_owned()),
             }),
         }
+    }
+}
+
+/// Limits of the reader that the shared typed readers leave to their callers:
+/// every price and size is below 2^63 - 1, p is at most 100,000,000 and a
+/// leverage is not zero.
+fn within_limits(action: &[u8]) -> bool {
+    let word = |q: Quantity| q.atoms() < i64::MAX as u64;
+    let order = |o: &Order| {
+        let trigger = match o.order_type {
+            OrderType::Trigger { trigger_px, .. } => word(trigger_px),
+            OrderType::Limit(_) => true,
+        };
+        trigger && word(o.price) && word(o.size)
+    };
+    match OrderAction::decode(action) {
+        Some(OrderAction::Order {
+            orders, grouping, ..
+        }) => orders.iter().all(order) && !matches!(grouping, Grouping::P(p) if p > MAX_PRIORITY),
+        Some(OrderAction::Modify { modification, .. }) => order(&modification.order),
+        Some(OrderAction::BatchModify { modifies, .. }) => modifies.iter().all(|m| order(&m.order)),
+        Some(_) => true,
+        None => match DecodedMultiSig::decode(action) {
+            Some(multi) => within_limits(multi.action),
+            None => !matches!(
+                NamedAction::parse(action).and_then(|a| a.l1_action()),
+                Some(L1Action::UpdateUserLeverage { leverage: 0, .. })
+            ),
+        },
     }
 }
 

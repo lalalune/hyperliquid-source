@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-account-creation-fee",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "505a81604caa6a6a3f9c79e24da465df39adbef74633e84a85ed1ead6bf4d0f1",
+ "windows": [
+  {
+   "id": "node115-i3908-account-creation-fee-2bfad60",
+   "label": "Fee for a recipient without an account: 1,000,000 units, or none for reserved addresses, known users and the deployer of token 0, which is flagged (0x2bfad60)",
+   "component": "assets",
+   "target": "node115",
+   "start": 46116192,
+   "end": 46116977,
+   "target_body_sha256": "131e82c69a2ce4a18c996bbd770719b8dfec069987b26f389d97c3429f36f862",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-account-creation-fee/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 785,
+    "body_sha256": "505a81604caa6a6a3f9c79e24da465df39adbef74633e84a85ed1ead6bf4d0f1"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-account-creation-fee/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-account-creation-fee/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 32,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 53,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 74,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 109,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main4user17hb1019e6a046dcec8E"
+   },
+   {
+    "offset": 128,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 149,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 170,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 260,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main4hash17h1db3b156c3498368E"
+   },
+   {
+    "offset": 303,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main3map4find17ha728c002a9add62fE"
+   },
+   {
+    "offset": 475,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main4hash17h1db3b156c3498368E"
+   },
+   {
+    "offset": 519,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main3map4find17hc8f3eba6b17bb21aE"
+   },
+   {
+    "offset": 587,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main4twos4TWOS17h9d7cbf9cead3a177E"
+   },
+   {
+    "offset": 605,
+    "kind": 2,
+    "addend": 12,
+    "width": 4,
+    "symbol": "_ZN4main4twos4TWOS17h9d7cbf9cead3a177E"
+   },
+   {
+    "offset": 634,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4main8reserved11is_reserved17hef7ff5a1116fd569E"
+   },
+   {
+    "offset": 775,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.bd29e0bb82efcecf1a036cc71bfa3527.1"
+   },
+   {
+    "offset": 781,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  721
+ ]
+}

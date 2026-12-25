@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 279 replies over 53 arms, interpreted from
+//! selector `0x2f00c30` produces for 293 replies over all 55 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -51,6 +51,10 @@ use info_api::response::spot_meta::{
 };
 use info_api::response::vault_summaries::{
     write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
+};
+use info_api::response::web_data::{
+    PerpAssetCtx, SpotAssetCtx, TwapStateReply, TwapTrigger, WebData2Reply, WebData3PerpDexState,
+    WebData3Reply, WebData3UserState,
 };
 use info_api::response::{
     max_market_order_ntls_rows_json, wire_amount, DelegatorSummary, WireDateTime,
@@ -1041,18 +1045,7 @@ fn rust_body(kind: &str, input: &V) -> String {
             writer_body
         }
         "leadingVaults" => {
-            let entries: Vec<LeadingVaultEntry> = a()
-                .iter()
-                .map(|row| {
-                    let [address, name] = row.list() else {
-                        panic!("leadingVaults row {row:?}")
-                    };
-                    LeadingVaultEntry {
-                        address: addr20(address),
-                        name: text(name),
-                    }
-                })
-                .collect();
+            let entries = leading_vault_entries(input);
             let writer_body = leading_vaults_json(&entries);
             let leader = [0x11; 20];
             let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
@@ -1483,6 +1476,8 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.body, writer_body);
             writer_body
         }
+        "webData2" => web_data2_reply(input).to_json(),
+        "webData3" => web_data3_reply(input).to_json(),
         "userFees" => {
             let [daily_v, vip_v, mm_v, stake_v, sched_v, user_v, trial_v, next_v, active_v, link_v] =
                 a()
@@ -2238,6 +2233,163 @@ fn spot_wire_to_btree(w: &SpotStateWireReply) -> SpotStateReply {
     }
 }
 
+fn leading_vault_entries(v: &V) -> Vec<LeadingVaultEntry> {
+    v.list()
+        .iter()
+        .map(|row| {
+            let [address, name] = row.list() else {
+                panic!("leadingVaults row {row:?}")
+            };
+            LeadingVaultEntry {
+                address: addr20(address),
+                name: text(name),
+            }
+        })
+        .collect()
+}
+
+fn opt_u(v: &V) -> Option<u64> {
+    match v {
+        V::None => None,
+        v => Some(v.u()),
+    }
+}
+
+fn perp_asset_ctx(v: &V) -> PerpAssetCtx {
+    let [funding, oi, prev, ntl, premium, oracle, mark, mid, impact, base] = v.list() else {
+        panic!("assetCtxs row {v:?}")
+    };
+    PerpAssetCtx {
+        funding: funding.f(),
+        open_interest: oi.f(),
+        prev_day_px: prev.f(),
+        day_ntl_vlm: ntl.f(),
+        premium: premium.opt_f(),
+        oracle_px: oracle.f(),
+        mark_px: mark.opt_f(),
+        mid_px: mid.opt_f(),
+        impact_pxs: match impact {
+            V::None => None,
+            v => Some([v.list()[0].f(), v.list()[1].f()]),
+        },
+        day_base_vlm: base.f(),
+    }
+}
+
+fn spot_asset_ctx(v: &V) -> SpotAssetCtx {
+    let [prev, ntl, mark, mid, circulating, coin, total, base] = v.list() else {
+        panic!("spotAssetCtxs row {v:?}")
+    };
+    SpotAssetCtx {
+        prev_day_px: prev.f(),
+        day_ntl_vlm: ntl.f(),
+        mark_px: mark.f(),
+        mid_px: mid.opt_f(),
+        circulating_supply: circulating.f(),
+        coin: text(coin),
+        total_supply: total.f(),
+        day_base_vlm: base.f(),
+    }
+}
+
+fn twap_state(v: &V) -> TwapStateReply {
+    let [coin, user, side, sz, done_sz, done_ntl, minutes, reduce_only, randomize, time, trigger, stop] =
+        v.list()
+    else {
+        panic!("twapStates row {v:?}")
+    };
+    TwapStateReply {
+        coin: text(coin),
+        user: addr20(user),
+        side: order_side(side),
+        sz: sz.f(),
+        executed_sz: done_sz.f(),
+        executed_ntl: done_ntl.f(),
+        minutes: minutes.u(),
+        reduce_only: reduce_only.u() != 0,
+        randomize: randomize.u() != 0,
+        timestamp: time.u(),
+        trigger: match trigger {
+            V::None => None,
+            v => Some(TwapTrigger {
+                px: v.list()[0].f(),
+                above: v.list()[1].u() != 0,
+            }),
+        },
+        stop_px: stop.opt_f(),
+    }
+}
+
+fn web_data2_reply(v: &V) -> WebData2Reply {
+    let [ch, vaults, equity, orders, agent, until, ledger, meta, ctxs, now, is_vault, user, twaps, spot, spot_ctxs, opt_out, capped] =
+        v.list()
+    else {
+        panic!("webData2 {v:?}")
+    };
+    // twaps[0] is the node container; twaps[1] lists the pairs in the order #115 iterates it.
+    WebData2Reply {
+        clearinghouse_state: parse_clearinghouse_state(ch),
+        leading_vaults: leading_vault_entries(vaults),
+        total_vault_equity: equity.f(),
+        open_orders: orders.list().iter().map(frontend_order).collect(),
+        agent_address: opt_addr(agent),
+        agent_valid_until: opt_u(until),
+        cum_ledger: ledger.f(),
+        meta: perp_meta_snapshot(meta),
+        asset_ctxs: ctxs.list().iter().map(perp_asset_ctx).collect(),
+        server_time: now.u(),
+        is_vault: is_vault.u() != 0,
+        user: addr20(user),
+        twap_states: twaps.list()[1]
+            .list()
+            .iter()
+            .map(|pair| (pair.list()[0].u(), twap_state(&pair.list()[1])))
+            .collect(),
+        spot_state: parse_spot_state_wire(spot).0,
+        spot_asset_ctxs: spot_ctxs.list().iter().map(spot_asset_ctx).collect(),
+        opt_out_of_spot_dusting: opt_out.u() != 0,
+        perps_at_open_interest_cap: capped.list().iter().map(text).collect(),
+    }
+}
+
+fn web_data3_reply(v: &V) -> WebData3Reply {
+    let [state, dexs] = v.list() else {
+        panic!("webData3 {v:?}")
+    };
+    let [agent, until, ledger, now, is_vault, user, opt_out, dex_abstraction, abstraction] =
+        state.list()
+    else {
+        panic!("webData3 userState {state:?}")
+    };
+    WebData3Reply {
+        user_state: WebData3UserState {
+            agent_address: opt_addr(agent),
+            agent_valid_until: opt_u(until),
+            cum_ledger: ledger.f(),
+            server_time: now.u(),
+            is_vault: is_vault.u() != 0,
+            user: addr20(user),
+            opt_out_of_spot_dusting: opt_out.u() != 0,
+            dex_abstraction_enabled: opt_u(dex_abstraction).map(|b| b != 0),
+            abstraction: SubAccountAbstraction::from_byte(abstraction.u() as u8).unwrap(),
+        },
+        perp_dex_states: dexs
+            .list()
+            .iter()
+            .map(|dex| {
+                let [equity, capped, vaults] = dex.list() else {
+                    panic!("perpDexStates row {dex:?}")
+                };
+                WebData3PerpDexState {
+                    total_vault_equity: equity.f(),
+                    perps_at_open_interest_cap: capped.list().iter().map(text).collect(),
+                    leading_vaults: leading_vault_entries(vaults),
+                }
+            })
+            .collect(),
+    }
+}
+
 #[test]
 fn node115_reply_bodies_match_the_writers() {
     let mut rows = 0;
@@ -2252,7 +2404,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 279);
+    assert_eq!(rows, 293);
 }
 
 #[test]

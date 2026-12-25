@@ -22,9 +22,9 @@
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **84** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **27** | — |
-| Range — open code diff | **20** | — |
+| Exact across all published releases | **85** | 101 (included cache-only false exacts) |
+| Range — proven indistinguishable on Linux x86-64 | **30** | — |
+| Range — open code diff | **16** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -84,6 +84,13 @@ All 10 are now exhaustively verified across every published crates.io release:
   - `primitive-types` (`0.12.1`/`0.12.2`): `0xPrefixedHexString` (`json-schema`) absent from `#115`, `2^128` f64 (`0x47f0000000000000`) absent from `.rodata`, and `1277 - leading_zeroes` absent from `.text`, proving `U256::to_f64_lossy` is unlinked.
   - `crossbeam-epoch` (`0.9.19`/`0.9.20`): sole diff (`fmt::Pointer` for `Owned`/`Shared`) compiles byte-identically under `rustc 1.95.0 -C opt-level=3` for all `Sized` `T` (`#115` links only `crossbeam-deque 0.8.5`, zero DST `Pointable` impls).
 
+### Additional refinements (v2.4)
+
+- **Binary witness #21 — `httparse` pinned to exact `1.9.4`**: `#115` `avx2::match_uri_vectored` (`0x2e571e0..0x2e57273`) mutates `Bytes.cursor` in-place (`0x2e5724d`, excluding `1.9.0..1.9.2`) and both `avx2` functions tail-call `sse42` for `<32 B` (`0x2e5725e -> 0x2e57320`, `0x2e57302 -> 0x2e574c0`, excluding `1.9.5` which switched to `swar`).
+- **Binary witness #22 — `mio` narrowed to `1.2.1..1.2.6` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `0x5ceedd0..0x5ceedeb` clamps the `epoll_wait` timeout to `0x7fffffff` (`i32::MAX`) immediately before `call *epoll_wait@GOTPCREL` (`0x5ceedfc`, GOT `0x64eb060`), added in `1.2.1` (excluding `1.2.0`). `1.2.1..1.2.6` differ on Linux x86-64 only in docs, foreign-OS cfgs, and UDS (`mio`/`tokio` UDS paths and `UnixListener`/`UnixDatagram` are absent from `#115`).
+- **Binary witness #23 — `parking_lot_core` (`0.9.4..0.9.12`) -> `proven_indistinguishable_on_linux_x86_64`**: `DeadlockedThread` and `parking_lot_core::parking_lot::deadlock` are absent from `#115` (`deadlock_detection` OFF, neutralizing `0.9.11->0.9.12`); `0.9.4->0.9.5` `timespec` literal vs `mem::zeroed()` compiles byte-identically under `rustc 1.95.0 -O`; all other diffs are non-Linux (`unix.rs`/Windows/SGX/Wasm), tests, docs, or unused re-export.
+- **Binary witness #24 — `sha2` (`0.10.0..0.10.9`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole `K64X2` SHA-512 table (`0x4575e0`) in `#115` `.rodata` is referenced only by `sha2-0.9.9` (`0x5c637b5`, `0x5c63250`/`0x5c63eb0`), while `z_vendor/sha2/src/sha512`, `soft_compact`, and SHA-256/SHA-512 OID DER bytes are absent from `#115`, leaving zero x86-64 SHA-256 code diff across `0.10.0..0.10.9`.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -96,9 +103,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 20 binary witnesses directly on `#115`, runs 31 fail-closed corruption controls (including 8 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 24 binary witnesses directly on `#115`, runs 35 fail-closed corruption controls (including 10 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- 20 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
+- 16 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
 - `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.

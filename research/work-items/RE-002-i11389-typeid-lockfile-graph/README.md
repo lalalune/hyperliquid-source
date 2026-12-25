@@ -71,9 +71,18 @@ These exclude only the listed combinations.
 
 - openssl 0.10.73 with openssl-sys 0.9.109 against `ErrorStack`: cc 1.2.55 to 1.5.1, pkg-config 0.3.27 to 0.3.33,
   bitflags 2.4.2 to 2.13.2 (18 versions), openssl-macros 0.1.1 with syn 2.0.60 to 2.0.119, no `vendored` feature.
-- tokio-util 0.7.11 against `LengthDelimitedCodecError`: every combination of its `codec`, `io`, `io-util`, `net`,
-  `time`, `compat` features with futures-core, -sink and -io 0.3.30 or 0.3.31 and slab 0.4.9, without the `tracing` and
-  `rt` features. The node's build therefore probably enables one of those two, or uses versions outside this list.
+- tokio-util 0.7.11 against `LengthDelimitedCodecError`, always with futures-core and -sink 0.3.30 or 0.3.31, slab
+  0.4.9 (autocfg 1.1.0 to 1.5.1) and the proven bytes, tokio and pin-project-lite, with these feature sets:
+  - `codec`, `io`, `io-util`, `net`, `time`, `compat` in every combination, without `rt` and `tracing`;
+  - the same with `rt`, with futures-util 0.3.30 or 0.3.31 (`std` and `sink`, with or without `io`, `channel` and the
+    macro) and syn 2.0.60 to 2.0.119: 1,244,160,000 combinations;
+  - the same with `tracing`, with tracing 0.1.40 or 0.1.41, tracing-attributes 0.1.27, 0.1.28 or 0.1.30, log 0.4.21 to
+    0.4.29 with `std` (with and without `serde`), and syn 2.0.48 to 2.0.119: 1,294,151,040 combinations.
+- serde_json 1.0.151 and 1.0.152 against `serde_json::Error`: all sets of its seven optional features, memchr 2.8.1 and
+  2.8.2, zmij 1.0.23, and for `preserve_order` indexmap 2.6.0 to 2.14.0 on hashbrown 0.15.2 to 0.17.1 (1,452,528 builds).
+
+No single changed input stands out as the cause. `rt` together with `tracing` was not searched for tokio-util, and
+neither were the `rayon`, `borsh` and `arbitrary` features of indexmap and hashbrown.
 
 ## Reproduce
 

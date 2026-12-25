@@ -4688,13 +4688,27 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.9.0": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
+    "1.9.1": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
+    "1.9.2": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback",
+    "1.9.5": "binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback"
+   },
    "crate": "httparse",
    "directory": "httparse",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "avx2_match_header_value_va": "0x2e57280..0x2e57317",
+     "avx2_match_uri_va": "0x2e571e0..0x2e57273",
+     "meaning": "In-place Bytes.cursor mutation excludes 1.9.0..1.9.2 and avx2->sse42 fallbacks exclude 1.9.5 (which switched to swar), proving httparse 1.9.4 exact",
+     "sse42_fallbacks": [
+      "0x2e5725e->0x2e57320",
+      "0x2e57302->0x2e574c0"
+     ]
+    },
     "descriptors": 10,
     "example": {
      "column": 40,
@@ -4734,47 +4748,29 @@
     "index_sha256": "6b6868df9fb82b9468bb00f2708ade8cc3024e5893ea8ed7809132670f54ab67",
     "tested": 46
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.9.0..1.9.2, 1.9.4, 1.9.5 fit all 10 Locations; standalone rustc 1.95.0 probe matches identical 6 functions (1,993 B) across all 5"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "1.9.0",
+    "1.9.1",
+    "1.9.2",
+    "1.9.5"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.9.0": {
-     "archive_sha256": "6feda4ab8376c63216ba34f883b3ebdc1b610dcb47b7bf4f4b5871323d996040",
-     "vcs_sha1": "8bbdfdd40298395f6ba4818cdc8a399c8b5523b0"
-    },
-    "1.9.1": {
-     "archive_sha256": "8720bf4c5bfb5b6c350840c4cd14b787bf00ed51c148c857fbf7a6ddb7062764",
-     "vcs_sha1": "04e547573ec6ef3068084f25b78146b211f10523"
-    },
-    "1.9.2": {
-     "archive_sha256": "9f3935c160d00ac752e09787e6e6bfc26494c2183cc922f1bc678a60d4733bc2",
-     "vcs_sha1": "8c08de6d5710dc5ec751109a1ede3a4921fc0083"
-    },
     "1.9.4": {
      "archive_sha256": "0fcc0b4a115bf80b728eb8ea024ad5bd707b615bfed49e0665b6e0f86fd082d9",
      "vcs_sha1": "ab76284909497def188de96b1b1431a0cfcf6cf4"
-    },
-    "1.9.5": {
-     "archive_sha256": "7d71d3574edd2771538b901e6549113b4006ece66150fb69c0fb6d9a2adae946",
-     "vcs_sha1": "97c7e6e23672df1482930bdcd5ff1eae3dbecf16"
     }
    },
    "versions": [
-    "1.9.0",
-    "1.9.1",
-    "1.9.2",
-    "1.9.4",
-    "1.9.5"
+    "1.9.4"
    ]
   },
   {
@@ -6787,13 +6783,21 @@
     "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit",
+    "binary_code_or_data_witness",
     "dependency_requirement"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.2.0": "binary_witness:0x5ceedd0..0x5ceedfc:mio_1.2.1+_epoll_wait_i32_MAX_timeout_clamp"
+   },
    "crate": "mio",
    "directory": "mio",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "epoll_clamp_va": "0x5ceedd0..0x5ceedeb",
+     "epoll_wait_call_va": "0x5ceedfc",
+     "epoll_wait_got_va": "0x64eb060",
+     "meaning": "epoll_wait timeout i32::MAX clamp excludes 1.2.0; absence of mio/tokio UDS paths makes 1.2.1..1.2.6 indistinguishable on Linux x86-64"
+    },
     "descriptors": 1,
     "example": {
      "column": 9,
@@ -6865,8 +6869,8 @@
     "tested": 83
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "constrained to 1.2.0..1.2.6 by tokio 1.53.x evidenced net feature (^1.2.0)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "1.2.0 excluded by #115 epoll_wait i32::MAX timeout clamp at 0x5ceedd0..0x5ceedfc (added in 1.2.1); 1.2.1..1.2.6 differ on Linux x86-64 only in docs, foreign-OS cfgs, and UDS (mio/tokio UDS paths and UnixListener/UnixDatagram absent from #115)"
    },
    "refinement_excluded": [
     "0.7.6",
@@ -6896,7 +6900,8 @@
     "1.0.3",
     "1.0.4",
     "1.1.0",
-    "1.1.1"
+    "1.1.1",
+    "1.2.0"
    ],
    "refused_by": {
     "0.7.10": [
@@ -7001,10 +7006,6 @@
    "status": "range",
    "strength": "weak",
    "version_provenance": {
-    "1.2.0": {
-     "archive_sha256": "50b7e5b27aa02a74bac8c3f23f448f8d87ff11f92d3aac1a6ed369ee08cc56c1",
-     "vcs_sha1": "ce39a6be2cc739165daaeb10cce609b9b77242ac"
-    },
     "1.2.1": {
      "archive_sha256": "02bd0af71c67b473010cbbc60715ee815645a4dc942899111f494b4b737d6fda",
      "vcs_sha1": "80c693cf7a1977885d6a7d416f7f5b77afe53a27"
@@ -7031,7 +7032,6 @@
     }
    },
    "versions": [
-    "1.2.0",
     "1.2.1",
     "1.2.2",
     "1.2.3",
@@ -7704,7 +7704,13 @@
    "crate": "parking_lot_core",
    "directory": "parking_lot_core",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_literals": [
+      "DeadlockedThread",
+      "parking_lot_core::parking_lot::deadlock"
+     ],
+     "meaning": "deadlock_detection feature absent (neutralizing 0.9.11->0.9.12), timespec literal vs mem::zeroed() (0.9.4->0.9.5) compiles byte-identically under rustc 1.95.0 -O, all other diffs are non-Linux/docs/tests"
+    },
     "descriptors": 24,
     "example": {
      "column": 45,
@@ -7748,8 +7754,8 @@
     "tested": 54
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.9.4..0.9.12 fit all 14 Locations"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.9.4..0.9.12 fit all 14 Locations; DeadlockedThread / deadlock_detection absent from #115, 0.9.4->0.9.5 timespec literal vs mem::zeroed() compiles byte-identically under rustc 1.95.0 -O, and all other diffs are non-Linux (unix.rs/Windows/SGX/Wasm), tests, docs, or unused re-export"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -10375,7 +10381,16 @@
    "crate": "sha2",
    "directory": "sha2",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_sha2_010_features": [
+      "sha512",
+      "oid",
+      "force-soft-compact"
+     ],
+     "meaning": "Only sha2-0.9.9 links SHA-512 K64X2; sha2 0.10.x links SHA-256 only without oid/force-soft-compact, leaving zero x86-64 code diff across 0.10.0..0.10.9",
+     "sole_k64x2_owner_va": "0x5c637b5 (sha2-0.9.9)",
+     "sole_k64x2_va": "0x4575e0"
+    },
     "descriptors": 6,
     "example": {
      "column": 9,
@@ -10425,8 +10440,8 @@
     "tested": 53
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "constrained to 0.10.0..0.10.9 by k256 ^0.10 (0.11.0-pre.* excluded)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "constrained to 0.10.0..0.10.9 by k256 ^0.10; sole K64X2 SHA-512 table (0x4575e0) belongs to sha2-0.9.9 (0x5c63250/0x5c63eb0), while z_vendor/sha2/src/sha512, soft_compact, and SHA-256/SHA-512 OID DER bytes are absent from #115, leaving zero x86-64 SHA-256 code diff across 0.10.0..0.10.9"
    },
    "refinement_excluded": [
     "0.11.0-pre.0",
@@ -12403,10 +12418,10 @@
  "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line); scored exhaustively across all crates.io releases (7,269 total) and narrowed by offline-verified binary code/data witnesses and sparse-index dependency requirements",
  "schema_version": 2,
  "summary": {
-  "exact": 84,
-  "range": 47,
-  "range_open_code_diff": 20,
-  "range_proven_indistinguishable": 27,
+  "exact": 85,
+  "range": 46,
+  "range_open_code_diff": 16,
+  "range_proven_indistinguishable": 30,
   "total_published_releases_scored": 7269,
   "unknown": 0,
   "with_evidenced_features": 20

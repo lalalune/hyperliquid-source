@@ -364,6 +364,17 @@ def main():
     check(m.block_table_new_iterator(
         m.SharedPtr(None, None, 0, 0), True, True, "ub") is None,
         "exact null holder still returns null unread")
+    # 0x5f314e0 / 0x5d350c0 / 0x60fcef9 test 64-bit pointer qwords against 0.
+    for zero_ptr in (0, 1 << 64):
+        sp = m.SharedPtr("obj", zero_ptr, use_count=5, weak_count=2)
+        cp = sp.copy()
+        check(cp.ptr == "obj" and cp.ctrl == 0 and cp.use_count == 0,
+              f"SharedPtr.copy treats {zero_ptr:#x} ctrl as NULL")
+        check(sp.release() == "noop" and sp.use_count == 5,
+              f"SharedPtr.release treats {zero_ptr:#x} ctrl as NULL")
+        check(m.block_table_new_iterator(
+            m.SharedPtr(zero_ptr, 0, 0, 0), ICMP, 42, "ub") is None,
+            f"block_table_new_iterator treats {zero_ptr:#x} ptr as NULL")
     print("%d tests passed" % CHECKS[0])
     return 0
 
