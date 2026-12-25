@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Check the tables of this packet against node #115. The target is read as data and never run.
+
+python3 check.py            tables only
+python3 check.py --target   also the bodies, Locations and drop glue in artifacts/node/115/hl-node (capstone for the last)
+"""
+import collections, csv, hashlib, mmap, re, struct, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+TARGET = ROOT / 'artifacts/node/115/hl-node'
+SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+FIVE = {'foundation', 'assets', 'vaults', 'l1-shared', 'staking'}
+PEER = {'transport', 'bridge', 'fees', 'action-wire'}
+CORE = 'foundation/rust-core'
+LINE = re.compile(r'\b((?:base|db|evm_rpc|global_constants|info_server|l1|net_utils|node)/src/[\w/]+\.rs):(\d+)')
+UTILITY = re.compile(r'base/|global_constants/|l1/src/qtys/|l1/src/asset/')
+GLUE_ARGS = {'rdx', 'rcx', 'r8', 'r9'}  # a pointer may come with its length or vtable in rsi
+
+
+def table(name, folder=HERE):
+    with open(folder / name, newline='') as fh:
+        return list(csv.DictReader(fh, delimiter='\t', quoting=csv.QUOTE_NONE))
+
+
+def check_tables(rows, travel, types, ruled):
+    """Errors in the tables themselves: the rules say what each kind of row may do."""
+    bad = []
+    seen = set()
+    for r in rows:
+        a, old, new = r['address'], r['owner_on_main'], r['owner_under_rules']
+        if a in seen:
+            bad.append(f'{a}: listed twice')
+        seen.add(a)
+        want = ('undecided' if new == 'undecided' else 'claim' if old == 'none' else 'keep' if old == new
+                else 'retag' if old.split('/')[0] == new.split('/')[0] else 'move')
+        if r['change'] != want:
+            bad.append(f'{a}: change is {want}, not {r["change"]}')
+        if want in ('claim', 'retag', 'move') and r['strength'] == 'weak':
+            bad.append(f'{a}: a weak row changes an owner')
+        if r['rule'] == 'R7' and want not in ('keep', 'undecided'):
+            bad.append(f'{a}: R7 changes an owner')
+        if r['lead'] != '-' and r['strength'] != 'weak':
+            bad.append(f'{a}: a decided row has a lead')
+        touches = {old.split('/')[0], new.split('/')[0]} & PEER
+        if want in ('claim', 'retag', 'move') and bool(touches) != (r['scope'] == 'peer'):
+            bad.append(f'{a}: scope is wrong')
+        if r['rule'] == 'R5a':
+            lines = [(p, int(n)) for p, n in LINE.findall(r['evidence'])]
+            if not lines or any(x in travel for x in lines):
+                bad.append(f'{a}: R5a without a line that stays at home')
+    for path, line in travel:
+        if travel[path, line]['reason'] == 'utility' and not UTILITY.match(path):
+            bad.append(f'{path}:{line}: not a utility file')
+        if travel[path, line]['reason'] == 'measured' and (int(travel[path, line]['other_components']) < 2 or int(travel[path, line]['component_sets']) < 3):
+            bad.append(f'{path}:{line}: below the limits of the measured rule')
+    owners = {r['type']: r for r in ruled}
+    for t in types:
+        if t['published'] == 'yes':
+            o = owners[t['type']]
+            if o['owner'] != 'component:' + t['owner'] or (o['basis'] == 'reviewed') != (t['strength'] == 'strong'):
+                bad.append(f'{t["type"]}: type-owners.tsv says {o["owner"]} ({o["basis"]})')
+            if {t['owner'], t['old_owner']} & PEER:
+                bad.append(f'{t["type"]}: involves a peer component')
+    return bad
+
+
+class Image:
+    def __init__(self, path):
+        with open(path, 'rb') as fh:
+            self.data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+        phoff, = struct.unpack_from('<Q', self.data, 32)
+        n, = struct.unpack_from('<H', self.data, 56)
+        ph = [struct.unpack_from('<IIQQQQQQ', self.data, phoff + 56 * i) for i in range(n)]
+        self.seg = [(p[3], p[2], p[5]) for p in ph if p[0] == 1]
+        self.dyn = next(p for p in ph if p[0] == 2)
+
+    def read(self, va, n):
+        for v, o, z in self.seg:
+            if v <= va < v + z:
+                return self.data[o + va - v:o + va - v + min(n, v + z - va)]
+        return b''
+
+    def locations(self):
+        """address of every first-party core::panic::Location -> (path, line)"""
+        tag = dict(struct.iter_unpack('<QQ', self.read(self.dyn[3], self.dyn[5])))
+        rela = self.read(tag[7], tag[8])
+        out = {}
+        for where, info, addend in struct.iter_unpack('<QQq', rela):
+            if info & 0xffffffff != 8:
+                continue
+            s = self.read(where + 8, 16)
+            if len(s) < 16:
+                continue
+            n, line, col = struct.unpack('<QII', s)
+            if 8 < n < 200 and 0 < line < 100000 and 0 < col < 1000:
+                p = self.read(addend, n)
+                if p.endswith(b'.rs'):
+                    m = LINE.search(p.decode('latin1') + ':1')
+                    if m:
+                        out[where] = (m[1], line)
+        return out
+
+
+def loads(body, va, table):
+    """entries of `table` that a rip-relative operand at any offset of the body reaches"""
+    out = set()
+    for i in range(len(body) - 3):
+        d, = struct.unpack_from('<i', body, i)
+        if va + i + 4 + d in table:
+            out.add(table[va + i + 4 + d])
+    return out
+
+
+def holds_line(md, body, va, loc):
+    from capstone import x86
+    for i in md.disasm(body, va):
+        for o in i.operands:
+            if o.type == x86.X86_OP_MEM and o.mem.base == x86.X86_REG_RIP and i.address + i.size + o.mem.disp in loc:
+                return True
+    return False
+
+
+def glue_error(md, body, va):
+    """What a body does that drop glue does not: another argument, or many stores."""
+    from capstone import x86
+    wide = {'edx': 'rdx', 'dl': 'rdx', 'ecx': 'rcx', 'cl': 'rcx', 'r8d': 'r8', 'r8b': 'r8', 'r9d': 'r9', 'r9b': 'r9'}
+    written, stores, first = set(), 0, True
+    for i in md.disasm(body, va):
+        if first:
+            got, put = i.regs_access()
+            for r in got:
+                q = wide.get(i.reg_name(r), i.reg_name(r))
+                if q in GLUE_ARGS and q not in written and not i.mnemonic.startswith(('xor', 'sub', 'sbb', 'pxor', 'push')):
+                    return 'reads the argument ' + q
+            written |= {wide.get(i.reg_name(r), i.reg_name(r)) for r in put}
+        if i.mnemonic == 'call':
+            first = False
+        elif i.mnemonic.startswith('mov') and i.operands and i.operands[0].type == x86.X86_OP_MEM and i.operands[0].mem.base not in (
+                x86.X86_REG_RSP, x86.X86_REG_RBP, x86.X86_REG_RIP):
+            stores += 1
+    return f'{stores} stores through a pointer' if stores > 12 else ''
+
+
+def check_target(rows, travel):
+    with open(TARGET, 'rb') as fh:
+        digest = hashlib.file_digest(fh, 'sha256').hexdigest()
+    if digest != SHA:
+        raise SystemExit('the target is not node #115')
+    image = Image(TARGET)
+    loc = image.locations()
+    print(f'first-party Location records: {len(loc)}, lines: {len(set(loc.values()))}')
+    bad = [f'{p}:{n}: no Location record' for p, n in travel if (p, n) not in set(loc.values())]
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    done = collections.Counter()
+    for r in rows:
+        va, n = int(r['address'], 16), int(r['bytes'])
+        body = image.read(va, n)
+        done['bodies'] += 1
+        if hashlib.sha256(body).hexdigest()[:12] != r['body']:
+            bad.append(f'{r["address"]}: other bytes')
+        if r['rule'] == 'R5a':
+            have = loads(body, va, loc)
+            want = {(p, int(k)) for p, k in LINE.findall(r['evidence'])}
+            done['own lines'] += len(want)
+            if not want <= have:
+                bad.append(f'{r["address"]}: does not load {sorted(want - have)}')
+        if r['rule'] == 'R2' and r['owner_under_rules'] == CORE and r['evidence'].startswith('drop glue by the body'):
+            done['drop glue'] += 1
+            e = glue_error(md, body, va) or ('loads a first-party line' if holds_line(md, body, va, loc) else '')
+            if e:
+                bad.append(f'{r["address"]}: {e}')
+        if r['rule'] == 'R2' and r['evidence'].startswith('one-key field writer'):
+            done['one-key writers'] += 1
+            if holds_line(md, body, va, loc):
+                bad.append(f'{r["address"]}: loads a first-party line')
+    print('checked: ' + ', '.join(f'{v} {k}' for k, v in done.items()))
+    return bad
+
+
+def totals(rows):
+    c = collections.defaultdict(lambda: [0, 0])
+    for r in rows:
+        c[r['scope'], r['change']][0] += 1
+        c[r['scope'], r['change']][1] += int(r['bytes'])
+    return c
+
+
+def main():
+    rows = table('effects.tsv')
+    travel = {(r['file'], int(r['line'])): r for r in table('travelling-lines.tsv')}
+    bad = check_tables(rows, travel, table('types.tsv'), table('type-owners.tsv', HERE.parent / 'RE-001-node115-function-owners'))
+    print(f'rows {len(rows)}, travelling lines {len(travel)}')
+    for k, (n, z) in sorted(totals(rows).items()):
+        print(f'  scope {k[0]:5} {k[1]:9} {n:5} functions {z:9} B')
+    if '--target' in sys.argv:
+        bad += check_target(rows, travel)
+    for b in bad[:40]:
+        print('ERROR', b)
+    print('errors', len(bad))
+    sys.exit(bool(bad))
+
+
+if __name__ == '__main__':
+    main()

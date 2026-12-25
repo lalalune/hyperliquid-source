@@ -1,0 +1,21 @@
+type	old_owner	owner	step	strength	published	evidence
+ActionTracker	action-wire	staking	T3	probable	no	held by ValidatorL1VoteTracker; agreed with the session that owns the other side
+DeployerState	dex-registry	exchange	T3	probable	no	held by OutcomeTracker only; one sign, so a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
+ErrDurGuard	-	foundation	T3	probable	no	held by Exchange, Oracle, ReferenceOracle and MidToSpotOracleEmaTracker, types of several components; a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
+EvmContract	evm	assets	T2+T3	strong	yes	its writers stand between writers of TokenSpec and Aqav2TokenInfo in three of three runs, within 3,700 bytes; held by TokenInfo
+GrowthMode	dex-registry	assets	T2	probable	yes	its writers stand in the same runs as those of MarginMode; its only holder Hip3DeployerFee is dex-registry, so a lead
+MarginMode	risk	assets	T2+T3	strong	yes	its writers stand between assets writers in two of three runs (in the third, 0x3c410d0, on one side only); held by PerpAssetInfo and PerpCoin
+MultiSigVecData	l1-shared	action-wire	T3	probable	no	no holder names it; its two decoders are action-wire on main
+NodeMetadata	node-runtime	foundation	T1+T3	strong	yes	a body stands in the base part of .text (0x14c2a40..0x15ed954); held by IndexedArtifactSerde, whose bodies stand there too
+PendingWithdrawals	bridge	staking	T3	probable	no	held by CStaking; agreed likewise
+Point	-	l1-shared	T3	probable	no	held by Range only; one sign, so a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
+QuorumStatus	abci	l1-shared	T3	probable	no	held by RawSignatureTracker types only; one sign, so a lead. Not published: quorum_moves.py of RE-010-node115-action-wire-function-inventory requires the old row
+Range	-	l1-shared	T3	probable	no	holds order_sz and points; held by Hyperliquidity only (field spot_to_range, l1/src/hyperliquidity.rs); one sign, so a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
+RegisterAssetRequest	assets	action-wire	T3	probable	no	held by Hip3DeployAction only; its writers stand among action-wire writers, but the gap (30,000 B) is too wide for T2. Needs the yes of action-wire
+RegisterAssetRequest2	assets	action-wire	T3	probable	no	as RegisterAssetRequest
+Share	vaults	exchange	T3	probable	yes	held by ReserveLegState and by the lending UserState; one sign, so a lead
+TotalWithdrawal	bridge	staking	T3	probable	no	held by PendingWithdrawals; agreed likewise
+UniqueKeyState	foundation	l1-shared	T3	probable	yes	held by RawSignatureTracker only (l1/src/raw_signature_tracker.rs); one sign, so a lead
+UserAndNonce	l1-shared	bridge	T3	probable	no	held by bridge types; agreed likewise
+ValueState	foundation	l1-shared	T3	probable	no	held by UniqueKeyState only; one sign, so a lead. Not published: RE-001-node115-foundation-reader-caller-owners rebuilds its table from the old row
+VoteGlobalVaultModification	vaults	vaults	T4	probable	no	its writers stand between vaults writers in one of three runs (0x44a87c0); in the other two action-wire stands above. So order does not decide it, and the table row (split) stays. The first version called this strong. Needs the yes of action-wire

@@ -18,6 +18,8 @@ layer      `expecting` says consensus, node-runtime, info-api or evm-rpc, but th
 pattern    an action payload: every observed source file of an action type is in l1/src/action/, so action-wire is likely
 ambiguous  two types or two source files share the name
 none       nothing found
+
+`type-rulings.tsv` corrects single rows after the fact (RE-001-node115-ownership-rules). A correction that rests on one sign only gets the basis `split`.
 """
 import collections, json, re, sys
 from pathlib import Path
@@ -26,7 +28,7 @@ PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKET))
 import decode  # noqa: E402
 from features import Features  # noqa: E402
-from owners import Registry, path_component  # noqa: E402
+from owners import Registry, path_component, ruled  # noqa: E402
 
 CRATES = {'AccessList': 'alloy_eip2930', 'AccessListItem': 'alloy_eip2930', 'AccountOverride': 'alloy_rpc_types_eth', 'BlockOverrides': 'alloy_rpc_types_eth',
           'TransactionRequest': 'alloy_rpc_types_eth', 'Header': 'alloy_consensus', 'HumanReadableRepr': 'alloy_primitives', 'LogData': 'alloy_primitives',
@@ -192,6 +194,7 @@ def main(commit):
         rows.append((t, owner, basis, source, show(votes), show(others)))
     rows = layer(x, rows)
     rows = payload(x, rows)
+    rows = ruled(rows, before=False)
     (PACKET / 'type-owners.tsv').write_text('type\towner\tbasis\tsource\texpecting_windows\tdecoder_windows\n' + ''.join('\t'.join(r) + '\n' for r in rows))
     print(collections.Counter(r[2] for r in rows))
 

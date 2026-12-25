@@ -112,7 +112,7 @@ EthEventId	component:bridge	reviewed		bridge:3
 EventType	component:bridge	reviewed		bridge:3	
 EvmArchiveBlock	component:storage	reviewed		storage:2	storage:1
 EvmBlockWire	component:evm	reviewed		evm:3	
-EvmContract	component:evm	reviewed		evm:3	evm:8
+EvmContract	component:assets	reviewed		evm:3	evm:8
 EvmDbSerde	component:evm	file	l1/src/evm/evm_db.rs	evm:6	
 EvmEscrowLimits	component:evm	reviewed		evm:3	evm:4
 EvmRawTxAction	component:action-wire	payload		action-wire:3	
@@ -149,7 +149,7 @@ GossipPriorityGasAuctionChange	component:transport	reviewed		transport:3	foundat
 GossipPriorityParams	component:exchange	layer		node-runtime:3	node-runtime:5
 GovProposeAction	component:action-wire	payload		action-wire:3	
 GovVoteAction	component:action-wire	payload		action-wire:3	
-GrowthMode	component:dex-registry	reviewed		dex-registry:3	
+GrowthMode	component:assets	split		dex-registry:3	
 Half	component:orderbook	reviewed		orderbook:3	orderbook:6
 Hardfork	component:node-runtime	split		node-runtime:3	consensus:3 foundation:2
 HardforkHashTracker	component:abci	reviewed		abci:3	abci:6
@@ -214,7 +214,7 @@ LtHashes	component:abci	split		abci:1	evm:3
 MainAgent	component:l1-shared	reviewed		l1-shared:3	l1-shared:8
 MainOrHip3	component:dex-registry	reviewed		dex-registry:9	dex-registry:10
 MakeQuorumState	component:abci	layer		consensus:3	consensus:5
-MarginMode	component:risk	reviewed		risk:3	
+MarginMode	component:assets	reviewed		risk:3	
 MarginTableId	component:risk	reviewed		risk:3	
 MarginTableSerde	component:risk	file	l1/src/clearinghouse/margin_table.rs	risk:3	risk:7
 MarginTierSerde	component:risk	reviewed		risk:3	risk:5
@@ -239,7 +239,7 @@ NodeArtifact	component:foundation	split		foundation:2	node-runtime:1
 NodeGossipPriorityConfig	component:transport	reviewed		transport:2	
 NodeInfoRequest	component:info-api	reviewed		info-api:41	
 NodeIp	component:transport	reviewed		transport:3	
-NodeMetadata	component:node-runtime	reviewed		node-runtime:2	node-runtime:2
+NodeMetadata	component:foundation	reviewed		node-runtime:2	node-runtime:2
 Nonce	component:l1-shared	reviewed		l1-shared:3	
 NonceSetDe	component:l1-shared	file	l1/src/nonce_set.rs	l1-shared:3	
 NoopAction	component:action-wire	reviewed		action-wire:3	
@@ -367,7 +367,7 @@ SettledOutcomeHistory	component:exchange	reviewed		exchange:3	exchange:4
 SettledOutcomeSpec	component:exchange	reviewed		exchange:3	exchange:6
 SettledQuestion	component:exchange	reviewed		exchange:3	
 SettledQuestionSpec	component:exchange	reviewed		exchange:3	exchange:7
-Share	component:vaults	reviewed		vaults:3	
+Share	component:exchange	split		vaults:3	
 Side	component:assets	reviewed		assets:3	
 SideMap	component:assets	reviewed		assets:3	
 SignValidatorSetUpdateAction	component:action-wire	payload		action-wire:3	
@@ -450,7 +450,7 @@ TxEip4844Wire	component:evm	reviewed		evm:3	evm:5
 TxEip7702Wire	component:evm	reviewed		evm:3	evm:6
 TxLegacyWire	component:evm	reviewed		evm:3	evm:5
 TxTypeWire	component:evm	reviewed		evm:1	
-UniqueKeyState	component:foundation	reviewed		foundation:3	foundation:48
+UniqueKeyState	component:l1-shared	split		foundation:3	foundation:48
 UntriggeredOrder	component:orderbook	reviewed		orderbook:3	
 Unvalidated	component:foundation	reviewed		foundation:3	
 UnvalidatedAnnotation	component:exchange	reviewed		exchange:3	
