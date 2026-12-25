@@ -7,6 +7,7 @@ without its one boxed zero-sized closure and requires the difference that withou
 """
 import difflib
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -46,7 +47,14 @@ def text_of(code):
     engine.detail = True
     for i in engine.disasm(bytes(code), 0):
         rip = any(o.type == 3 and i.reg_name(o.mem.base) == 'rip' for o in i.operands)
-        out.append(i.mnemonic if rip or i.group(1) or i.group(2) else f'{i.mnemonic} {i.op_str}')
+        if rip:
+            # Keep the register, size and any immediate; only the displacement
+            # (which the relocation fills) is normalised away.
+            out.append(f"{i.mnemonic} {re.sub(r'rip(?: [+-] (?:0x[0-9a-f]+|\d+))?', 'rip', i.op_str)}")
+        elif (i.group(1) or i.group(2)) and i.operands and i.operands[0].type == 2:
+            out.append(f'{i.mnemonic} <target>')
+        else:
+            out.append(f'{i.mnemonic} {i.op_str}')
     return out
 
 
@@ -79,7 +87,7 @@ def check_without(rows):
     for start, lines in rows.items():
         gone, new = ([line[2:] for line in lines if line[0] == sign] for sign in '-+')
         require(len(gone) == 3 and gone == new and gone[0] == 'mov edi, 8' and gone[1].startswith('mov esi, ') and
-                gone[2] == 'call', f'{start}: another difference than the moved failure path')
+                gone[2] == 'call <target>', f'{start}: another difference than the moved failure path')
 
 
 def main():
