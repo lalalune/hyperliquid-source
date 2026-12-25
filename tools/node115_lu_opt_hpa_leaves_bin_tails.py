@@ -71,8 +71,55 @@ JUMP_MNEMS = {
 }
 
 
+
+# Every exhibit line must be accounted for.  Counting only the lines
+# that match STRICT_RE would let a corrupted or truncated exhibit pass
+# with the same count, because the bad line simply would not match.
+# So each line must be one of: a blank/header/label line before the
+# first instruction, a whole-byte instruction row, or a whole-byte
+# continuation row; instruction and continuation rows must also tile
+# address-by-address with no gap, repeat or reorder.  Anything else
+# is refused with ValueError instead of being silently dropped.
+_INSN_ROW_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*\t[a-z][^\t]*$")
+_CONT_ROW_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*$")
+_HEADER_RES = (
+    re.compile(r"^$"),
+    re.compile(r"^.+:\s+file format elf64-x86-64$"),
+    re.compile(r"^Disassembly of section \S+:$"),
+    re.compile(r"^[0-9a-f]+ <[^>]+>:$"),
+)
+
+
+def _validated_strict_count(lines, source):
+    count = 0
+    next_addr = None
+    for lineno, line in enumerate(lines, 1):
+        row = _INSN_ROW_RE.match(line)
+        is_insn = row is not None
+        if row is None:
+            row = _CONT_ROW_RE.match(line)
+        if row is not None:
+            addr = int(row.group(1), 16)
+            if next_addr is not None and addr != next_addr:
+                raise ValueError(
+                    "%s:%d: exhibit row at %#x does not continue %#x"
+                    % (source, lineno, addr, next_addr))
+            next_addr = addr + len(row.group(2).split())
+            if is_insn:
+                count += 1
+            continue
+        if next_addr is None and any(r.match(line) for r in _HEADER_RES):
+            continue
+        raise ValueError(
+            "%s:%d: malformed objdump exhibit line: %r"
+            % (source, lineno, line))
+    return count
+
+
 def strict_count(lines):
-    return sum(1 for l in lines if STRICT_RE.match(l))
+    return _validated_strict_count(lines, "exhibit")
 
 
 def strip_header(lines):
@@ -185,9 +232,14 @@ def main():
               "%s: hex bytes differ from binary" % name)
         lines = open(os.path.join(packet_dir, e["objdump"])).read() \
             .splitlines()
-        check(strict_count(lines) == e["strict_instructions"],
+        try:
+            got_strict = strict_count(lines)
+        except ValueError as exc:
+            check(False, "%s: %s" % (name, exc))
+            got_strict = -1
+        check(got_strict == e["strict_instructions"],
               "%s: strict count %d != records %d" % (
-                  name, strict_count(lines), e["strict_instructions"]))
+                  name, got_strict, e["strict_instructions"]))
         regen = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
              "--stop-address=%s" % hex(en), binary],
