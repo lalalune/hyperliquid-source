@@ -489,13 +489,13 @@ class Machine:
             return not (less or self.zf)
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+    def push(self, value, size=8):
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, size=8):
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -525,9 +525,15 @@ class Machine:
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
         elif op == 0x90:
@@ -610,10 +616,11 @@ class Machine:
             a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, self.flags_sbb(a, b, size), f)
         elif op == 0x63:
-            if size != 64:
-                fail("movsxd without REX.W")
-            v = self.get(f["rm"], 32, f, va)
-            self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            if size == 64:
+                v = self.get(f["rm"], 32, f, va)
+                self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            else:
+                self.set_reg(f["reg"], size, self.get(f["rm"], size, f, va), f)
         elif 0x0f90 <= op <= 0x0f9f:
             self.put(f["rm"], 8, 1 if self.cond(op & 15, va) else 0, f, va)
         elif op == 0xc6:
