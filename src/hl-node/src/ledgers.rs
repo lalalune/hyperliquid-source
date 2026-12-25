@@ -648,6 +648,7 @@ impl Ledgers {
         ];
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
         let halted = self.perps.encode_halted();
+        let epoch_histories = self.epochs.encode_histories();
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -656,13 +657,14 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
             // the state before the first block, so it is no reason to write a file.
             sections.push(u16::from(self.coverage.rows).to_le_bytes().into());
             sections.push(halted);
+            sections.push(epoch_histories);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -920,6 +922,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps.decode_halted(input)?;
+        }
+        if !input.is_empty() {
+            out.epochs.decode_histories(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1237,9 +1242,19 @@ mod tests {
         ledgers
     }
 
+    /// The state before per-epoch validator and jailed-signer histories were stored.
+    fn without_epoch_histories() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.epochs.row_validators.clear();
+        ledgers.epochs.jailed_history.clear();
+        ledgers.epochs.jailed_period = 0;
+        ledgers.epochs.jailed_n_keep = 0;
+        ledgers
+    }
+
     /// The state before halted markets of the main DEX were stored.
     fn without_halts() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_epoch_histories();
         ledgers.perps.halted.clear();
         ledgers
     }
@@ -1474,6 +1489,7 @@ mod tests {
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
         assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.epochs.encode_histories(), before.epochs.encode_histories());
         assert_eq!(after.rewards, before.rewards);
         assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
         assert_eq!(after.l1_validators, before.l1_validators);
@@ -1546,6 +1562,7 @@ mod tests {
             without_prices(),
             without_rows(),
             without_halts(),
+            without_epoch_histories(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

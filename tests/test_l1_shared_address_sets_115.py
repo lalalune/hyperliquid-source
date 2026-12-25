@@ -9,6 +9,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-010-node115-chain-ext-address-sets"
 
 
@@ -29,7 +31,7 @@ class AddressSetIdentity115Tests(unittest.TestCase):
         for name in ("records.json", "body.bin"):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(),
                              reg["evidence_sha256"][f"{base}/{name}"])
-        by_start = {r["start"]: r for r in rows}
+        by_start = {r["start"]: packet_row(self, r, PACKET.name) for r in rows}
         for i, w in enumerate(records["windows"]):
             row = by_start[int(w["start"], 16)]
             self.assertEqual(row["id"], f"node115-i3914-l1-shared-address-set-{row['start']:x}")

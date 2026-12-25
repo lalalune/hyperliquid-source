@@ -6,9 +6,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research/work-items/RE-004-node115-spot-deploy-genesis-55c2510"
-sys.path.insert(0, str(REPO / "tools"))
+sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
 import byte_progress
 import elf_index
+from replaced_rows import ReplacedRows
 
 ROWS = ((0x55C2510, 0x55C2DAC, 2204, 2243, "0x298", 460, 320), (0x55C2DB0, 0x55C3676, 2246, 2243, "0x208", 465, 329))
 
@@ -22,7 +23,16 @@ class SpotDeployGenesis115(unittest.TestCase):
         data = json.loads((PACKET / "compiled.json").read_text())
         blob = (PACKET / "bodies.bin").read_bytes()
         log = (PACKET / "offline.log").read_text()
-        windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
+        reg = byte_progress.load_registry(REPO)
+        rr = ReplacedRows(REPO, reg)
+        prefix = f"research/work-items/{PACKET.name}/"
+        starts = {r[0] for r in ROWS}
+        windows = {}
+        for w in reg["windows"]:
+            if w["start"] in starts:
+                w = rr.pinned(w, lambda r: r["evidence"].startswith(prefix),
+                              same=("target", "start", "end", "target_body_sha256", "component"))
+            windows[w["id"]] = w
         self.assertEqual(len(data["records"]), 2)
         for rec, (start, end, size, built, frame, total, masked) in zip(data["records"], ROWS):
             self.assertEqual((rec["start"], rec["end"]), (start, end))
