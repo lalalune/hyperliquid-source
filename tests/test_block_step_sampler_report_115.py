@@ -33,6 +33,27 @@ class BlockStepSamplerReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
 
+    def test_check_does_not_overwrite_committed_evidence(self):
+        # A drifted regeneration must fail --check without first
+        # replacing the committed evidence.json it is checked against.
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            committed = Path(tmp) / 'evidence.json'
+            committed.write_bytes(b'committed\n')
+
+            def fake_generate(binary=None, output=None, write=True):
+                if write:
+                    Path(output).mkdir(parents=True, exist_ok=True)
+                    (Path(output) / 'evidence.json').write_bytes(b'drifted\n')
+                return {'collect': {'direct_callers': [],
+                                    'btree_next_direct_callers': []}}
+
+            with mock.patch.object(packet, 'PACKET', Path(tmp)), \
+                    mock.patch.object(packet, 'generate', fake_generate):
+                with self.assertRaises(SystemExit):
+                    packet.main(['--check'])
+            self.assertEqual(committed.read_bytes(), b'committed\n')
+
     def _patch(self, va, new):
         sec = next(s for s in sections(self.data)
                    if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
