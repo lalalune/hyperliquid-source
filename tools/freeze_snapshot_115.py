@@ -30,6 +30,7 @@ objdump and readelf are not started. Addresses are ELF virtual addresses.
 """
 import argparse
 import json
+import os
 import re
 import struct
 from pathlib import Path
@@ -389,7 +390,45 @@ def render(result):
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
+
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before mkdir or any write. The binary filed in the
+    output directory under its own name is not a report
+    name and stays allowed.
+    """
+    if output is None:
+        return
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
 def generate(binary=TARGET, output=PACKET):
+    _refuse_output_alias(binary, output, ('evidence.json',))
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
