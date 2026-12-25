@@ -366,11 +366,20 @@ def _exact_int(value, name):
 
 def _exact_number(value, name):
     # %f fields are doubles; exact int/float only, no bool/str coercion.
+    # Identity, not membership: a metaclass __eq__ can lie and pass a
+    # `type(value) in (int, float)` check for a foreign object spelling
+    # the double through __float__. An exact int past the double range
+    # has no double spelling either, so refuse it with ValueError
+    # instead of float()'s bare OverflowError (cf. the same guard in
+    # group_report_formatter_115._double).
     if value is None:
         return 0.0
-    if type(value) not in (int, float):
+    if type(value) is not int and type(value) is not float:
         raise ValueError("%s must be an exact number" % name)
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is outside the double range" % name)
 
 
 def should_log(logger_level, message_level):
@@ -384,11 +393,30 @@ def should_log(logger_level, message_level):
     return (logger_level & 0xFF) <= (message_level & 0xFF)
 
 
+def _text(value, name="name"):
+    # A %s field is std::string text: only an exact str spells it, and
+    # a lone surrogate has no UTF-8 encoding, so it would land in the
+    # dump with no byte spelling. Anything else used to fall through
+    # to Python's %s, fabricating a name from its repr (123 -> "123",
+    # True -> "True", b"x" -> "b'x'").
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    try:
+        value.encode()
+    except UnicodeEncodeError:
+        raise ValueError("%s must be UTF-8 encodable" % name)
+    return value
+
+
 def _c_str(value):
     """A string as "%s" prints it.  The dump passes only a char pointer
     (0x60b5269 / 0x60b7086 load the std::string data pointer, never its
-    length), so output stops at the first NUL."""
-    return value.split("\x00", 1)[0] if type(value) is str else value
+    length), so output stops at the first NUL. None keeps the missing
+    field's documented "None" spelling; every other non-text value
+    refuses instead of printing its Python repr as a factory name."""
+    if value is None:
+        return "None"
+    return _text(value).split("\x00", 1)[0]
 
 
 def _py_fmt(fmt):
@@ -425,7 +453,7 @@ def dump_lines(opts):
             # name, the last included; 0x60b5e69..0x60b5ec2 copies the
             # whole stream buffer, so nothing is trimmed.
             out.append(_py_fmt(fmt) % "".join(
-                name + ";" for name in opts.get(key, [])))
+                _text(name, key) + ";" for name in opts.get(key, [])))
             continue
         if line in (87, 88, 89) and _is_null_qword(opts.get("blob_cache")):
             continue
