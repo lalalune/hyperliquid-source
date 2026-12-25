@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,828,083 | 6,566 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,833,716 | 6,569 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 4/4 | 100% | 111,507 | 130 |
 | [Network transport](COMPONENTS.md#transport) | 4/4 | 100% | 148,917 | 238 |
@@ -20,21 +20,21 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,273,982 | 1,192 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,185,897 | 1,682 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 987,174 | 949 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,100,303 | 1,012 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,101,819 | 1,013 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 723,548 | 485 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 362,055 | 236 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 485,852 | 387 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,042,946 | 605 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,143,467 | 726 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 779,288 | 613 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 910,988 | 579 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 917,370 | 581 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 394,022 | 660 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 263,367 | 191 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 47,317 | 58 |
 
 Accepted full-scope gates: **73/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17217 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17223 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 4/23 | 17.39% |
-| Target .text bytes compared | 78,463,716/83,719,936 | 93.72166% |
-| Target .text bytes raw-equal | 76,068,626/83,719,936 | 90.86083% |
-| Target .text bytes relocation-qualified | 78,415,533/83,719,936 | 93.66411% |
-| Non-.text file-backed bytes compared | 20,233,161/22,176,096 | 91.23861% |
-| Non-.text file-backed bytes raw-equal | 20,233,161/22,176,096 | 91.23861% |
-| Whole-ELF bytes compared | 98,696,877/105,896,032 | 93.20168% |
-| Whole-ELF bytes raw-equal | 96,301,787/105,896,032 | 90.93994% |
-| First-party .text bytes compared | 29,761,129/83,719,936 | 35.54844% |
-| Indexed unwind starts with a comparison window at the same address | 134,150/135,313 | 99.14051% |
+| Target .text bytes compared | 78,477,247/83,719,936 | 93.73782% |
+| Target .text bytes raw-equal | 76,081,411/83,719,936 | 90.87610% |
+| Target .text bytes relocation-qualified | 78,429,064/83,719,936 | 93.68027% |
+| Non-.text file-backed bytes compared | 20,303,905/22,176,096 | 91.55762% |
+| Non-.text file-backed bytes raw-equal | 20,303,905/22,176,096 | 91.55762% |
+| Whole-ELF bytes compared | 98,781,152/105,896,032 | 93.28126% |
+| Whole-ELF bytes raw-equal | 96,385,316/105,896,032 | 91.01882% |
+| First-party .text bytes compared | 29,774,660/83,719,936 | 35.56460% |
+| Indexed unwind starts with a comparison window at the same address | 134,156/135,313 | 99.14495% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,115/17,217 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,121/17,223 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -132,11 +132,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,463,716/83,719,936 bytes (93.72166%). Raw-equal positions: 76,068,626/83,719,936 (90.86083%). Whole ELF reproduced: no.
+Compared .text: 78,477,247/83,719,936 bytes (93.73782%). Raw-equal positions: 76,081,411/83,719,936 (90.87610%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,233,161/22,176,096 bytes (91.23861%). Raw-equal positions: 20,233,161/22,176,096 (91.23861%).
+Compared non-.text file-backed data: 20,303,905/22,176,096 bytes (91.55762%). Raw-equal positions: 20,303,905/22,176,096 (91.55762%).
 
-Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,156 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -82118,7 +82118,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x282c930..0x282c9f9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x282caf0..0x282cb27` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x282cb30..0x282cb67` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x282cb70..0x282cba7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x282cb70..0x282cba7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x282cbb0..0x282cc79` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x282cc80..0x282ccb7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x282ccc0..0x282cd89` | Rust JSON struct fields | 201/201 (100.00%) |
@@ -82136,7 +82136,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x282d660..0x282d697` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x282d840..0x282d877` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x282d880..0x282d949` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x293aa20..0x293aa57` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x293aa20..0x293aa57` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x293ab30..0x293abf9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x293ac00..0x293ac37` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x293ac40..0x293ac77` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82217,9 +82217,9 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4450..0x2ce4487` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4490..0x2ce44c7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce44d0..0x2ce4507` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4510..0x2ce4547` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x2ce4510..0x2ce4547` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce4550..0x2ce4619` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4620..0x2ce4657` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x2ce4620..0x2ce4657` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4660..0x2ce4697` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce46a0..0x2ce46d7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce46e0..0x2ce4717` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82234,14 +82234,14 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4bf0..0x2ce4c27` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce4c30..0x2ce4cf9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4d00..0x2ce4d37` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4d40..0x2ce4d77` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x2ce4d40..0x2ce4d77` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce4d80..0x2ce4e49` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce4e50..0x2ce4e87` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce4e90..0x2ce4f59` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce4f60..0x2ce5029` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5030..0x2ce50f9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5100..0x2ce51c9` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce51d0..0x2ce5207` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x2ce51d0..0x2ce5207` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5210..0x2ce52d9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce52e0..0x2ce53a9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce53b0..0x2ce53e7` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82252,12 +82252,12 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5610..0x2ce56d9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce56e0..0x2ce57a9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce57b0..0x2ce5879` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce5880..0x2ce58b7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x2ce5880..0x2ce58b7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce58c0..0x2ce5989` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5990..0x2ce5a59` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5a60..0x2ce5b29` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce5b30..0x2ce5b67` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce5b70..0x2ce5ba7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x2ce5b70..0x2ce5ba7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce5bb0..0x2ce5be7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x2ce5bf0..0x2ce5cb9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x2ce5cc0..0x2ce5cf7` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82341,7 +82341,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-adjacent-fields-link/linked-comparison.json) | `0x2f19990..0x2f199c7` | Rust JSON adjacent fields | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-adjacent-fields-link/linked-comparison.json) | `0x2f199d0..0x2f19a07` | Rust JSON adjacent fields | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x37ba3e0..0x37ba417` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x37ba420..0x37ba457` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x37ba420..0x37ba457` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x37ba460..0x37ba529` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x37ba530..0x37ba567` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x37ba640..0x37ba709` | Rust JSON struct fields | 201/201 (100.00%) |
@@ -82371,7 +82371,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2b790..0x3d2b859` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2b860..0x3d2b929` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2b930..0x3d2b967` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2b970..0x3d2b9a7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x3d2b970..0x3d2b9a7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2b9b0..0x3d2ba79` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2ba80..0x3d2bab7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2bac0..0x3d2baf7` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82379,7 +82379,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2bb40..0x3d2bb77` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2bb80..0x3d2bc49` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2bc50..0x3d2bc87` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2bc90..0x3d2bcc7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x3d2bc90..0x3d2bcc7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2bcd0..0x3d2bd07` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2bd10..0x3d2bdd9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2bde0..0x3d2bea9` | Rust JSON struct fields | 201/201 (100.00%) |
@@ -82387,15 +82387,15 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2bf80..0x3d2c049` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c050..0x3d2c087` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c090..0x3d2c0c7` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c0d0..0x3d2c107` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x3d2c0d0..0x3d2c107` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c110..0x3d2c147` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c150..0x3d2c187` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c190..0x3d2c1c7` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c2a0..0x3d2c2d7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x3d2c2a0..0x3d2c2d7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2c2e0..0x3d2c3a9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2c3b0..0x3d2c479` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2c480..0x3d2c549` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c550..0x3d2c587` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x3d2c550..0x3d2c587` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x3d2c590..0x3d2c659` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c660..0x3d2c697` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2c6a0..0x3d2c6d7` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82429,7 +82429,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d4e0..0x3d2d517` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d520..0x3d2d557` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d560..0x3d2d597` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d5a0..0x3d2d5d7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x3d2d5a0..0x3d2d5d7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d5e0..0x3d2d617` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d620..0x3d2d657` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x3d2d660..0x3d2d697` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82581,7 +82581,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x44f41d0..0x44f4299` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x44f42a0..0x44f42d7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x44f42e0..0x44f43a9` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x44f43b0..0x44f43e7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x44f43b0..0x44f43e7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x44f44c0..0x44f4589` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x44f4590..0x44f45c7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x44f45d0..0x44f4607` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82677,7 +82677,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x4e0a830..0x4e0a8f9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x4e0a900..0x4e0a937` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x4e0a940..0x4e0a977` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x4e0aa50..0x4e0aa87` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x4e0aa50..0x4e0aa87` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x4e0aa90..0x4e0aac7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x4e0aad0..0x4e0ab07` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x4e0ab10..0x4e0ab47` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82850,7 +82850,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-adjacent-fields-link/linked-comparison.json) | `0x5209a80..0x5209ab7` | Rust JSON adjacent fields | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5209ac0..0x5209b89` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5209b90..0x5209bc7` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5209bd0..0x5209c07` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x5209bd0..0x5209c07` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-adjacent-fields-link/linked-comparison.json) | `0x5209c10..0x5209c47` | Rust JSON adjacent fields | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5209c50..0x5209d19` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5209d20..0x5209d57` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82903,7 +82903,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStructVariant>::serialize_field](../research/work-items/RE-002-node115-json-variant-fields-link/linked-comparison.json) | `0x5438ed0..0x5438f03` | Rust JSON variant fields | 51/51 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStructVariant>::end](../research/work-items/RE-002-node115-json-variant-ends-link/linked-comparison.json) | `0x5438f10..0x5438fb9` | Rust JSON variant ends | 169/169 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStructVariant>::end](../research/work-items/RE-002-node115-json-variant-ends-link/linked-comparison.json) | `0x5438fc0..0x5439237` | Rust JSON variant ends | 631/631 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5670570..0x56705a7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x5670570..0x56705a7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x56705b0..0x56705e7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x56705f0..0x56706b9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x56706c0..0x5670789` | Rust JSON struct fields | 201/201 (100.00%) |
@@ -82924,7 +82924,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x56710f0..0x5671127` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671130..0x56711f9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671200..0x56712c9` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x56712d0..0x5671307` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x56712d0..0x5671307` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671310..0x5671347` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671350..0x5671387` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671390..0x5671459` | Rust JSON struct fields | 201/201 (100.00%) |
@@ -82934,7 +82934,7 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x56715b0..0x5671679` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671680..0x56716b7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x56716c0..0x5671789` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671790..0x56717c7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x5671790..0x56717c7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x56717d0..0x5671807` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671810..0x5671847` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671850..0x5671919` | Rust JSON struct fields | 201/201 (100.00%) |
@@ -82944,13 +82944,13 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671a70..0x5671b39` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671b40..0x5671c09` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671ce0..0x5671da9` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671db0..0x5671de7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x5671db0..0x5671de7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5671df0..0x5671eb9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671ec0..0x5671ef7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5671f00..0x5671f37` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5672030..0x56720f9` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5672100..0x56721c9` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x56721d0..0x5672207` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x56721d0..0x5672207` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672210..0x5672247` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5672250..0x5672319` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672320..0x5672357` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -82958,10 +82958,10 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672430..0x5672467` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5672470..0x5672539` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672540..0x5672577` | Rust JSON field adapters | 55/55 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672580..0x56725b7` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x5672580..0x56725b7` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x56725c0..0x5672689` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5672690..0x5672759` | Rust JSON struct fields | 201/201 (100.00%) |
-| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672760..0x5672797` | Rust JSON field adapters | 55/55 (100.00%) |
+| [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-001-node115-five-json-field-keys/comparison.json) | `0x5672760..0x5672797` | Rust JSON field adapters | 55/55 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x56727a0..0x5672869` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-struct-fields-link/linked-comparison.json) | `0x5672870..0x5672939` | Rust JSON struct fields | 201/201 (100.00%) |
 | [serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field](../research/work-items/RE-002-node115-json-field-adapters-link/linked-comparison.json) | `0x5672940..0x5672977` | Rust JSON field adapters | 55/55 (100.00%) |
@@ -128867,7 +128867,9 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [<state_rmp::order_core::OrderCore<state_rmp::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serd (0x449a870)](../research/work-items/RE-002-node115-state-rmp-order-core/records.json) | `0x449a870..0x449adca` | Independent Rust 1.95.0 probe | 1,286/1,370 (93.87%) |
 | [<state_rmp::order_core::OrderCore<state_rmp::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serd (0x5195870)](../research/work-items/RE-002-node115-state-rmp-order-core/records.json) | `0x5195870..0x5195dca` | Independent Rust 1.95.0 probe | 1,304/1,370 (95.18%) |
 | [BTreeSet<[u8; 20]> of the signer addresses of one chain (base/src/chain_ext.rs) (0x14cd400)](../research/work-items/RE-001-node115-chain-signer-sets/records.json) | `0x14cd400..0x14cdb33` | Independent Rust 1.95.0 probe | 1,749/1,843 (94.90%) |
+| [L1Map::absorb: all rows of a map of precompile outcomes keyed by input bytes and gas limit are inserted into another map (0x4d52b60)](../research/work-items/RE-001-node115-l1map-absorb/records.json) | `0x4d52b60..0x4d537db` | Independent Rust 1.95.0 probe | 3,071/3,195 (96.12%) |
 | [Vec collector: token amounts of an L1Map that are in a set, as floats (0x235e200)](../research/work-items/RE-004-node115-token-amount-collects/census.json) | `0x235e200..0x235e647` | first-party clean-room rebuild | 1,021/1,095 (93.24%) |
+| [Vec collector: amounts per user of a consumed L1Map, as floats, 0 without a token or an amount (0x5b753b0)](../research/work-items/RE-004-node115-token-amount-collects/census.json) | `0x5b753b0..0x5b7599c` | first-party clean-room rebuild | 1,425/1,516 (94.00%) |
 | [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22b9bf0)](../research/work-items/RE-001-node115-address-set-rebuilds/records.json) | `0x22b9bf0..0x22b9fd1` | Independent Rust 1.95.0 probe | 920/993 (92.65%) |
 | [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22bd170)](../research/work-items/RE-001-node115-address-set-rebuilds/records.json) | `0x22bd170..0x22bd551` | Independent Rust 1.95.0 probe | 920/993 (92.65%) |
 | [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22c0f80)](../research/work-items/RE-001-node115-address-set-rebuilds/records.json) | `0x22c0f80..0x22c1381` | Independent Rust 1.95.0 probe | 952/1,025 (92.88%) |
@@ -129032,6 +129034,8 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies (0x236e390)](../research/work-items/RE-015-i3921-functions-r3c-115/records.json) | `0x236e390..0x236e74c` | Independent Rust 1.95.0 probe | 891/956 (93.20%) |
 | [fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)](../research/work-items/RE-015-i3921-functions-r3d-115/records.json) | `0x2ed6590..0x2ed6908` | Independent Rust 1.95.0 probe | 832/888 (93.69%) |
 | [JSON map key read as a date (0x2c7f890)](../research/work-items/RE-002-node115-json-date-key/records.json) | `0x2c7f890..0x2c7fa36` | first-party clean-room rebuild | 391/422 (92.65%) |
+| [drop glue of a two-sided book (0x26a8e10)](../research/work-items/RE-001-node115-book-drop-glue/records.json) | `0x26a8e10..0x26a92d3` | first-party clean-room rebuild | 1,074/1,219 (88.11%) |
+| [drop glue of a two-sided book (0x26b6d70)](../research/work-items/RE-001-node115-book-drop-glue/records.json) | `0x26b6d70..0x26b7233` | first-party clean-room rebuild | 1,067/1,219 (87.53%) |
 | [SeqDeserializer::next_element_seed over bytes for the tagged enum Action (0x4e11020)](../research/work-items/RE-005-i3912-byte-element-4e11020/records.json) | `0x4e11020..0x4e13b2a` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO; 281 relocation fields filled with the destinations bound in records.json | 11,018/11,018 (100.00%) |
 | [node/src/artifact.rs: node artifact updater loop (0x4e4cbb0)](../research/work-items/RE-012-i3927-node-runtime-dec25-wave1/records.json) | `0x4e4cbb0..0x4e4d69b` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 2,499/2,795 (89.41%) |
 | [First-tier maximum leverage of a perpetual asset, by universe index (0x3c41fd0)](../research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/evidence.json) | `0x3c41fd0..0x3c42125` | first-party clean-room rebuild | 337/341 (98.83%) |
@@ -129086,6 +129090,8 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 | [Vec::from_iter of dated rows whose two wei amounts are divided by a power of ten (0x2343d20)](../research/work-items/RE-015-i3921-functions-r4c-115/records.json) | `0x2343d20..0x23441de` | Independent Rust 1.95.0 probe | 1,144/1,214 (94.23%) |
 | [profiled read closure: settled question reply of an outcome id (0x2a3a2c0)](../research/work-items/RE-015-i3921-functions-r4d-115/records.json) | `0x2a3a2c0..0x2a3af66` | Independent Rust 1.95.0 probe | 2,986/3,238 (92.22%) |
 | [axum 0.6.20 Json<Option<serde_json::Value>>::into_response (0x2e49700)](../research/work-items/RE-015-i3921-functions-r4d-115/records.json) | `0x2e49700..0x2e4a270` | Rust 1.95.0 build of axum 0.6.20 with an independent harness | 2,625/2,928 (89.65%) |
+| [Largest amount of a lending change (0x2bba100)](../research/work-items/RE-001-node115-bole-max-amount/census.json) | `0x2bba100..0x2bbad77` | first-party clean-room rebuild | 3,073/3,191 (96.30%) |
+| [Largest amount of a lending change (0x548f430)](../research/work-items/RE-001-node115-bole-max-amount/census.json) | `0x548f430..0x54900a7` | first-party clean-room rebuild | 3,075/3,191 (96.36%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 426/472 (90.25%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 483/517 (93.42%) |
@@ -134317,16 +134323,16 @@ Of 135,313 node #115 unwind-index entries, 134,150 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (211,468 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (214,029 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
-| `.eh_frame` | 52,877 | 7,621,292/7,621,292 (100.00%) | 0 |
+| `.eh_frame` | 54,656 | 7,658,164/7,658,164 (100.00%) | 0 |
 | `.rodata` | 38,984 | 7,605,618/7,605,618 (100.00%) | 0 |
 | `.gcc_except_table` | 37,478 | 2,397,050/2,397,050 (100.00%) | 0 |
-| `.eh_frame_hdr` | 50,772 | 1,067,916/1,067,916 (100.00%) | 0 |
+| `.eh_frame_hdr` | 51,120 | 1,071,236/1,071,236 (100.00%) | 0 |
 | `.data.rel.ro` | 24,884 | 879,408/879,408 (100.00%) | 366,120 |
-| `.rela.dyn` | 5,810 | 560,280/560,280 (100.00%) | 0 |
+| `.rela.dyn` | 6,244 | 590,832/590,832 (100.00%) | 0 |
 | `.data` | 645 | 62,147/62,147 (100.00%) | 5,224 |
 | `.dynstr` | 1 | 12,533/12,533 (100.00%) | 0 |
 | `.dynsym` | 1 | 12,240/12,240 (100.00%) | 0 |
