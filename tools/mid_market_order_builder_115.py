@@ -469,7 +469,7 @@ def decode(read, va):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
+                  (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
@@ -877,6 +877,15 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op in ("paddw", "psubw", "psubd"):
+            size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "paddw":
+                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                         for shift in range(0, 128, 8 * size))
+            else:
+                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                         for shift in range(0, 128, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
