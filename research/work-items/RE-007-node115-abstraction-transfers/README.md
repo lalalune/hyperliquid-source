@@ -2,7 +2,7 @@
 
 - Component: dex-registry; dependencies: none. Issues: #3920.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `b2975835b2`.
+- Base: `origin/main` `eccae2e033`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -21,8 +21,8 @@ Builds: `long` is `harness/Cargo.toml`, 16 units; `short` is `harness/Cargo.toml
 
 - Arguments: result pointer, state, account, asset (tag, DEX or token), kind, and the two captures of the action closure (account and action). Result: the 112-byte error enum, Ok niche 0x1a2.
 - The account's mode is the byte at +0x3c of its row (0x4ef4480, else the default row). Mode 4 with the switch at +0x7b8 set, another mode with the switch at +0x7b9 set, and the modes 0 and 1 run the action directly.
-- Mode 2 with a DEX, the switch at +0x4e1f (short layout +0x42af) on and a kind above 1: DEX 0 runs the action directly; else 0x55806e0 (short layout 0x5580d10) moves collateral to the DEX, the action runs, and the collateral moves back if the switch is still on. Errors of both moves are dropped.
-- All other cases first pass the two period counters of the account (0x420bdc0, limits at +0x728); if both refuse, the error is 0x186. Then the count of the account and of the exchange go up by one, 0x5588f30 (0x5588d90) prepares, the action runs, and 0x55883a0 (0x5588670) or the collateral move finishes.
+- Mode 2 with a DEX, the switch at +0x4e1f (short layout +0x42af) on and a kind above 1: DEX 0 runs the action directly; else 0x55806e0 (short layout 0x5580d10) moves collateral to the DEX, the action runs, and the collateral moves back if the switch is still on. Errors of both moves are dropped. Mode 2 in every other case (no DEX, switch off, or kind 0 or 1) runs the action directly.
+- Mode 4 with the switch at +0x7b8 clear and mode 3 with the switch at +0x7b9 clear first pass the two period counters of the account (0x420bdc0, limits at +0x728); if both refuse, the error is 0x186. Then the count of the account and of the exchange go up by one, 0x5588f30 (0x5588d90) prepares, the action runs, and 0x55883a0 (0x5588670) or the collateral move finishes.
 - The action is 0x5597a60 (0x558e030), 0x5594f60 (0x558f390), 0x559e320 (0x5590bb0) and 0x55988f0 (0x55931c0).
 
 **What the code showed about the source** (inferred): the source is that of RE-007-i3920-dex-registry-abstraction-wave4 (0x5591630) with another action. One difference was needed: the move back is a method of its own that contains the test of the switch, and the result of the move is a local that is passed by value to an inlined function. rustc then emits no storage markers for the local; the end of its lifetime comes from the inlined method, behind the test of the switch. With markers in the `if` block, register allocation of the whole function differs. Whether the node's source has exactly this helper is not known.
@@ -41,12 +41,12 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | --- | --- | --- | --- |
 | `core::ptr::drop_in_place::<s1_deps::L1Err>` | `0x5630000` | exact copy of node115-i3925-error-drop-42320d0; every callee and data referent i (RE-001-node115-exact-copy-registration) | different body: 498 bytes built, 842 in the node |
 | `core::ptr::drop_in_place::<s1_deps::L1Err>` | `0x5630000` | exact copy of node115-i3925-error-drop-42320d0; every callee and data referent i (RE-001-node115-exact-copy-registration) | different body: 498 bytes built, 842 in the node |
-| `wrap_state::vault_transfer` | `0x55988f0` | nothing | different body: 76 bytes built, 8985 in the node |
+| `wrap_state::vault_transfer` | `0x55988f0` | bound to symbol /^_RNvCs[0-9A-Za-z]+_10wrap_state14vault_transfer(\.llvm\.\d+)?$ (RE-007-node115-abstraction-transfers) | different body: 76 bytes built, 8985 in the node |
 | `wrap_state::end_fn` | `0x5588670` | same compiled body as node115-i3920-pdi-refresh-2a88380, but 6 of 9 callee/data  (RE-001-node115-exact-copy-registration) | different body: 71 bytes built, 705 in the node |
 | `wrap_state::begin_fn` | `0x5588d90` | TimedExchange::begin_user_abstraction, 406 B) (RE-007-i3920-dex-registry-abstraction-wave2) | different body: 88 bytes built, 406 in the node |
 | `wrap_state::transfer` | `0x5580d10` | bound to symbol /^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5state (RE-007-node115-account-mode-wrappers) | different body: 139 bytes built, 2761 in the node |
-| `wrap_state::withdraw` | `0x559e320` | same compiled body as node115-i3925-wd-2c3edb0, but 2 of 18 callee/data referent (RE-001-node115-exact-copy-registration) | different body: 76 bytes built, 1498 in the node |
-| `wrap_state::vault_transfer` | `0x5594f60` | nothing | different body: 76 bytes built, 8961 in the node |
+| `wrap_state::withdraw` | `0x559e320` | same compiled body as node115-i3925-wd-2c3edb0, but 2 of 18 callee/data referent (RE-011-i3917-bridge-relocations-final) | different body: 76 bytes built, 1498 in the node |
+| `wrap_state::vault_transfer` | `0x5594f60` | bound to symbol /^_RNvCs[0-9A-Za-z]+_10wrap_state14vault_transfer(\.llvm\.\d+)?$ (RE-007-node115-abstraction-transfers) | different body: 76 bytes built, 8961 in the node |
 | `wrap_state::end_fn` | `0x55883a0` | same compiled body as node115-i3920-pdi-refresh-2a88380, but 6 of 9 callee/data  (RE-001-node115-exact-copy-registration) | different body: 71 bytes built, 705 in the node |
 | `wrap_state::begin_fn` | `0x5588f30` | RecordingExchange::begin_user_abstraction, 406 B) (RE-007-i3920-dex-registry-abstraction-wave2) | different body: 88 bytes built, 406 in the node |
 | `wrap_state::transfer` | `0x55806e0` | <node115_collateral_move::state::State<2928>>::transfer [probe names] (RE-007-node115-collateral-move) | different body: 139 bytes built, 1575 in the node |
