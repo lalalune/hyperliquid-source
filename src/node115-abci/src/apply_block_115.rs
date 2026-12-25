@@ -709,6 +709,64 @@ impl ApplyBlockReturn115 {
     }
 }
 
+/// Failures of the bounded history projection. The native writers assume
+/// valid descriptors. A later failure does not roll back the first write.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PostApplyError115 {
+    Plan(crate::engine::RootPlanError),
+    DigestHistory,
+    RawHistory,
+    ReservedDescriptor,
+}
+
+impl ApplyBlockEngine115 {
+    /// History and return portion of 0x5a07ec0 / 0x5a08720 for use in
+    /// post_apply_block. Supply current leaf counts after quorum pruning.
+    /// The second callback covers serialization through visor publication.
+    /// Clocks, maintenance and storage ownership remain with the caller.
+    pub fn post_apply_history(
+        &mut self,
+        cadence: u64,
+        digest_leaves: &mut Vec<u8>,
+        raw_leaves: &mut Vec<u8>,
+        compute: impl FnOnce(&Self) -> Digest,
+        checkpoint: impl FnOnce(&Self, crate::engine::CheckpointKind, &Digest) -> ([u8; 56], Digest),
+    ) -> Result<[u8; 128], PostApplyError115> {
+        use crate::engine::RootPlan;
+        let height = self.state_height;
+        let plan = RootPlan::select(
+            height,
+            self.freeze_height,
+            self.raw_hash_mode.is_replay(),
+            cadence,
+        )
+        .map_err(PostApplyError115::Plan)?;
+        let mut out = [0; 128];
+        let mut result = None;
+        if plan != RootPlan::Skip {
+            let state_digest = compute(self);
+            self.digest_history
+                .publish_history_row(height, state_digest, digest_leaves)
+                .ok_or(PostApplyError115::DigestHistory)?;
+            if let RootPlan::Checkpoint(kind) = plan {
+                let (descriptors, linked_digest) = checkpoint(self, kind, &state_digest);
+                self.raw_history
+                    .publish_history_row(height, linked_digest, raw_leaves)
+                    .ok_or(PostApplyError115::RawHistory)?;
+                result = Some(PostApplyCheckpoint115 {
+                    descriptors,
+                    height,
+                    linked_digest,
+                    state_digest,
+                });
+            }
+        }
+        PostApplyCheckpoint115::write(result.as_ref(), &mut out)
+            .ok_or(PostApplyError115::ReservedDescriptor)?;
+        Ok(out)
+    }
+}
+
 /// Diverging panic or allocation error triggered inside `0x5a04e40`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockPanic115 {
