@@ -1,0 +1,31 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fef51ec1f8a0a367385019ae84556d44f29df90015d52ec0ea68e9e69947a65e  research/work-items/RE-009-node115-abci-timers-checkpoint/verify.py
+python3 -B research/work-items/RE-009-node115-abci-timers-checkpoint/verify.py
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+slot 41 arm=0x2fd89d5 call=0x2fd89f8 copy=+0x7c8/120 bytes read=0x32ab7a0..0x32ae17a write=0x5675fc0..0x567601c
+slot 53 arm=0x2fd7b80 call=0x2fd7b9b copy=+0x41e0/176 bytes read=0x32e15c0..0x32e36b3 write=0x5676590..0x5676b32
+populated 41 386 -> 792 b9acee0e9452f759559c210c5a312a01174b8a158c1b1ec82e65e7836bfa5c4b
+populated 53 140 -> 515 c8b49fcfa39faf03cb9ff49c9cd398882599d18bc11a043010319195c3278ccc
+alternate 41 135 -> 378 27e821c7fb453809c90db87054842d9ed9ab2be3830446eb2c490a51b3e52bed
+alternate 53 65 -> 170 9f1f440d14f65dd702256302ab3bc67a4450afb2536f4d8dc6d2ee4a30bc3c9b
+180 action payloads across 92 distinct outer tags
+36 controls and additional vectors
+two named layouts and two passes per value verified
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+9fa0edd4c5169292e32d8d7bf4e497bfe773150d81b9a6bf2fb7ca18b84e0cf0  src/node115-abci/src/state/named_checkpoint_typed/timers.rs
+550c7e291e9a2eba8d95dc311a716c48ca95571d5be972bf3ad313ea495c0a32  src/node115-abci/src/state/named_checkpoint_typed/timers/action.rs
+e0beb3b8233c58f295f95de30f25ae0708603b64ee9330c5c28fd5be19a72e5c  src/node115-abci/src/state/named_checkpoint_typed/timers/tests.rs
+9055a059f5014b662a95953484592b9e4f73e3122db5af7cf8f402fd2f40a5d2  src/node115-abci/src/state/named_checkpoint_typed/timers/action/trading.rs
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 RUST_TEST_THREADS=1 cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --lib named_checkpoint_typed::timers
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-cf9516cafce98047)
+running 4 tests
+test state::named_checkpoint_typed::timers::tests::all_resident_action_tags_replay_from_the_two_writers ... ok
+test state::named_checkpoint_typed::timers::tests::invalid_typed_values_do_not_silently_change_shape ... ok
+test state::named_checkpoint_typed::timers::tests::refusals_normalizations_and_local_limits ... ok
+test state::named_checkpoint_typed::timers::tests::typed_timer_values_match_both_named_writers ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
