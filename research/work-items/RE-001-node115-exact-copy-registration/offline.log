@@ -116,3 +116,17 @@ de3c047b3a):
 0x4d74af0 label
 0x55883a0 action-dispatch -> dex-registry, label
 0x5588670 action-dispatch -> dex-registry, label
+
+Refreshed copies when the search, an owner move or a rebuild changes, base origin/main 83081e2ec9:
+$ python3 search.py --check strict
+strict records 1469 replaced 0 bytes 694567 raw-equal bytes 669221 controls rejected 3819
+strict refreshed in place 50 | compiled body no longer in the tree, of these and the replaced 0
+$ python3 search.py --check differing
+differing records 1750 replaced 0 bytes 1065625 raw-equal bytes 1013337 controls rejected 4444
+differing refreshed in place 9 | compiled body no longer in the tree, of these and the replaced 0
+Replays in a clone, script of cbac23ee69 -> this one:
+0x5860570 listed in the other group by the search, --register of both groups: its raw-equal window dropped for a plain
+  copy node115-dcopy-5860570 -> window and record unchanged
+a recorded move of 0x5860570, --place strict: label and owner of the other packet's window overwritten -> unchanged
+RE-002-node115-tokio-alloy-trie-bufmut/linked.bin moved by 16 bytes with its registry rows, --search, --register strict,
+  --check strict: AssertionError 0x43bdc90 -> passes, 3 compiled bodies no longer in the tree
