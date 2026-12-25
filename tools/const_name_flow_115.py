@@ -158,15 +158,15 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 6: "shl", 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, last = 0, 0, False, False, False, None
     while True:
         byte = window[pos]
         if byte == 0x66:
-            opsize = True
+            opsize, last = True, byte
         elif byte == 0xF3:
-            rep = True
+            rep, last = True, byte
         elif byte == 0xF2:
-            repne = True
+            repne, last = True, byte
         elif byte != 0x2E:
             break
         pos += 1
@@ -175,6 +175,8 @@ def decode(read, va):
         pos += 1
     wide = bool(rex & 8)
     width = 8 if wide else (2 if opsize else 4)
+    # The mandatory SSE prefix is the LAST of 66/F2/F3; the booleans
+    # alone lose that order (f3 66 0f 6f is movdqa, not movdqu).
     byte = window[pos]
     pos += 1
     imm = None
@@ -237,9 +239,9 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -255,6 +257,8 @@ def decode(read, va):
         reg, rm = modrm()
         return finish("movsxd", ("r", reg), rm, 8)
     if 0x70 <= byte <= 0x7F:
+        if opsize and not wide:
+            raise EvidenceError("66h jcc rel8 at %#x" % va)
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
     if byte in (0x80, 0x81, 0x83):
@@ -320,6 +324,8 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
+        if opsize and not wide:
+            raise EvidenceError("66h ret at %#x" % va)
         return finish("ret")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
@@ -329,12 +335,18 @@ def decode(read, va):
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
     if byte == 0xE8:
+        if opsize and not wide:
+            raise EvidenceError("66h call rel32 at %#x" % va)
         rel = immediate(4)
         return finish("call", target=va + pos + rel)
     if byte == 0xE9:
+        if opsize and not wide:
+            raise EvidenceError("66h jmp rel32 at %#x" % va)
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
     if byte == 0xEB:
+        if opsize and not wide:
+            raise EvidenceError("66h jmp rel8 at %#x" % va)
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
     if byte in (0xF6, 0xF7):
@@ -353,6 +365,8 @@ def decode(read, va):
         w = 1 if byte == 0xFE else width
         if kind in (0, 1):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
+        if byte == 0xFF and kind in (2, 4) and opsize and not wide:
+            raise EvidenceError("66h indirect branch at %#x" % va)
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         if byte == 0xFF and kind == 4:
@@ -366,12 +380,12 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
-        if two in (0x10, 0x11) and repne:
+        if two in (0x10, 0x11) and last == 0xF2:
             reg, rm = modrm(True)
             if two == 0x10:
                 return finish("movsd", ("x", reg), rm, 8)
             return finish("movsd", rm, ("x", reg), 8)
-        if two in (0x10, 0x11) and rep:
+        if two in (0x10, 0x11) and last == 0xF3:
             reg, rm = modrm(True)
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
@@ -386,7 +400,7 @@ def decode(read, va):
         if two in (0x28, 0x29):
             # Movaps/movapd require a 16-byte aligned memory operand;
             # an F2/F3 prefix here is not a valid encoding.
-            if rep or repne:
+            if last in (0xF2, 0xF3):
                 raise EvidenceError("prefixed movaps at %#x" % va)
             reg, rm = modrm(True)
             if two == 0x28:
@@ -396,53 +410,55 @@ def decode(read, va):
             # 66 is movdqa (aligned), F3 is movdqu (unaligned); the bare
             # form is movq on an MM register and F2 is invalid, so neither
             # may run as a 16-byte XMM move.
-            if repne or not (opsize or rep):
+            if last not in (0x66, 0xF3):
                 raise EvidenceError("unsupported movq/movdqa prefix at %#x" % va)
             reg, rm = modrm(True)
-            name = "movx" if rep else "movaps"
+            name = "movx" if last == 0xF3 else "movaps"
             if two == 0x6F:
                 return finish(name, ("x", reg), rm, 16)
             return finish(name, rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
-        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and last == 0xF2:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
-        if (two, opsize) in vector:
+        if (two, last == 0x66) in vector and last not in (0xF2, 0xF3):
             reg, rm = modrm(True)
-            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
-        if two == 0xC2 and repne:
+            return finish(vector[(two, last == 0x66)], ("x", reg), rm, 16)
+        if two == 0xC2 and last == 0xF2:
             reg, rm = modrm(True)
             value = immediate(1)
             if value != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
-        if two == 0x7E and rep:
+        if two == 0x7E and last == 0xF3:
             reg, rm = modrm(True)
             return finish("movq", ("x", reg), rm, 8)
-        if two == 0x2C and repne:
+        if two == 0x2C and last == 0xF2:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
-        if two == 0x2A and repne:
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
+        if two == 0x2A and last == 0xF2:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, width)
-        if two == 0x2E and opsize:
+            return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
+        if two == 0x2E and last == 0x66:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
-        if two == 0x6E and opsize and wide:
+        if two == 0x6E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", ("x", reg), rm, 8)
-        if two == 0x13 and opsize:
+        if two == 0x13 and last == 0x66:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
-        if two == 0x7E and opsize and wide:
+        if two == 0x7E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
         if 0x80 <= two <= 0x8F:
+            if opsize and not wide:
+                raise EvidenceError("66h jcc rel32 at %#x" % va)
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
@@ -662,13 +678,13 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
-    def pop(self):
-        value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+    def pop(self, width=8):
+        value = self.memory.read(self.regs[RSP], width)
+        self.regs[RSP] += width
         return value
 
     def stub(self, hook):
@@ -725,9 +741,13 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            self.push(self.regs[row.a[1]] & MASK[width], width)
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            value = self.pop(width)
+            if width == 2:
+                self.regs[row.a[1]] = (self.regs[row.a[1]] & ~MASK[2]) | value
+            else:
+                self.regs[row.a[1]] = value
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
