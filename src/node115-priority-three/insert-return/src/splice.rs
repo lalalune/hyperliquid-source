@@ -234,3 +234,91 @@ fn short_journal_does_not_commit_slab() {
     assert_eq!((h, l, t), before);
     assert!(journal.iter().all(|&b| b == 9));
 }
+
+/// Synthetic frame state retained across calls at the same stack depth.
+/// No intervening writes, growth, or non-returning diagnostics are modeled.
+pub struct InsertFrame<'a> {
+    pub scratch_next: u64,
+    pub record: &'a mut [u8],
+}
+
+impl InsertFrame<'_> {
+    /// Emit one whole journal record and retain the post-insert frame.
+    /// All buffers must be disjoint. Invalid input leaves them unchanged.
+    pub fn push(
+        &mut self,
+        book: crate::journal::Book,
+        storage: &mut [Slot],
+        header: &mut SlabHeader,
+        level: &mut Level,
+        mut order: Slot,
+        carry: (u64, u64),
+        context: u64,
+        total: &mut u64,
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if output.len() != book.stride() || self.record.len() != output.len() {
+            return None;
+        }
+        let old_len = header.length;
+        // Stage the copy in private memory until the splice is known to succeed.
+        let mut staged = [0; crate::journal::Book::B.stride()];
+        let record = &mut staged[..output.len()];
+        record.copy_from_slice(self.record);
+        let event = crate::journal::prepare_copy_image(
+            book,
+            storage.get(..old_len as usize)?,
+            (word(level, 16), word(level, 24)),
+            carry,
+            &mut order,
+            context,
+            *total,
+            self.scratch_next,
+            record,
+        )?;
+        let (index, _) = insert(storage, header, level, order, carry, context, total)?;
+        output.copy_from_slice(record);
+        self.scratch_next = event.next.unwrap_or(self.scratch_next);
+        self.record.copy_from_slice(record);
+        if index == old_len {
+            // Append stages the linked order over the just-copied record.
+            self.record[..order.len()].copy_from_slice(&order);
+        }
+        Some(index)
+    }
+}
+
+#[test]
+fn frame_rejects_bad_neighbor_without_emitting() {
+    use crate::journal::Book;
+    let mut frame = InsertFrame {
+        scratch_next: 9,
+        record: &mut [7; 696],
+    };
+    let mut out = [8; 696];
+    let mut header = SlabHeader {
+        capacity: 1,
+        length: 0,
+        counter: 0,
+        head: 0,
+    };
+    let mut level = [0; 128];
+    link(&mut level, 16, 3);
+    assert_eq!(
+        frame.push(
+            Book::A,
+            &mut [[0; 272]],
+            &mut header,
+            &mut level,
+            [0; 272],
+            (0, 0),
+            0,
+            &mut 0,
+            &mut out
+        ),
+        None
+    );
+    assert_eq!(frame.record, &[7; 696]);
+    assert_eq!(out, [8; 696]);
+    assert_eq!(header.length, 0);
+}

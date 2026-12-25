@@ -99,3 +99,23 @@ fn array_block_hash_resolves_like_the_hex_string() {
         Some(-32602)
     );
 }
+
+/// After the first 32 bytes the shared reader probes for an extra byte.
+/// The integer 256 consumes its token without yielding a byte. A nested
+/// value leaves its opener in front of the closing bracket check.
+#[test]
+fn filter_hash_requires_the_end_of_the_array_after_the_probe() {
+    let bytes = ["177"; 32].join(",");
+    assert_eq!(
+        result_len(&call(&format!(r#"{{"blockHash":[{bytes},256]}}"#))),
+        1
+    );
+    for suffix in ["255", "[]", "{}", "256,0"] {
+        let filter = format!(r#"{{"blockHash":[{bytes},{suffix}]}}"#);
+        assert_eq!(error_code(&call(&filter)), Some(-32602), "{filter}");
+    }
+    for bound in ["fromBlock", "toBlock"] {
+        let filter = format!(r#"{{"blockHash":[{bytes}],"{bound}":"0x1"}}"#);
+        assert_eq!(error_code(&call(&filter)), Some(-32602), "{filter}");
+    }
+}
