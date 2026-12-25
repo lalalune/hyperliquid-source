@@ -1694,7 +1694,9 @@
    "type_basis": [],
    "owner": "action-wire",
    "decision": "move",
-   "callers": [],
+   "callers": [
+    "0x52f46c0:action-wire/vendored-crates"
+   ],
    "generic_walk": {
     "levels": 2,
     "owners": [
@@ -1708,15 +1710,15 @@
    "start": 86459008,
    "end": 86460659,
    "label": "Outcome permission association MessagePack sequence loop (0x5274280)",
-   "method": null,
-   "evidence": "callers 0x53638e0:dex-registry",
+   "method": "C",
+   "evidence": "callers 0x53638e0:exchange",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": "dex-registry",
-   "decision": "keep",
+   "owner": "exchange",
+   "decision": "move",
    "callers": [
-    "0x53638e0:dex-registry"
+    "0x53638e0:exchange"
    ]
   },
   {

@@ -52,8 +52,9 @@ use info_api::request::InfoRequestKind;
 use info_api::response::L4SnapshotOptions;
 use info_api::response::extended::{
     ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
-    UserRoleReply, builtin_margin_table, delegations_json, exchange_status_json, extra_agents_json,
-    multisig_signers_json, perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
+    SpotDeployStateSnapshot, UserRoleReply, builtin_margin_table, delegations_json,
+    deploy_auction_status_json, exchange_status_json, extra_agents_json, multisig_signers_json,
+    perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
@@ -916,6 +917,28 @@ pub(crate) fn handle_info_request(
             if dex.is_empty() && !eng.perps().markets.is_empty() =>
         {
             perps_at_open_interest_cap_json(&BTreeSet::new())
+        }
+        // All three deploy gas auctions (+0x4570, +0x45b0, +0x45f0) are only created by
+        // `rel[0x64e6b68] = 0x3be5a00` from the refused `VoteGlobalAction` handlers. Fail closed
+        // if synthetic deployment inputs carry an active auction or deployed spot tokens.
+        // See RE-012-i11361-votes-auctions-and-outcome-meta.
+        InfoRequest::PerpDeployAuctionStatus
+            if eng.deployment().is_none_or(|d| d.inputs.auction.is_none()) =>
+        {
+            deploy_auction_status_json(None)
+        }
+        InfoRequest::SpotPairDeployAuctionStatus
+            if eng
+                .deployment()
+                .and_then(|d| d.spot_market.as_ref())
+                .is_none_or(|m| m.pairs.deploy_auction.is_none()) =>
+        {
+            deploy_auction_status_json(None)
+        }
+        InfoRequest::SpotDeployState { .. }
+            if eng.deployment().is_none_or(|d| d.spot_tokens.is_none()) =>
+        {
+            SpotDeployStateSnapshot::default().to_json()
         }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {

@@ -1,0 +1,19 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main 83abd07ac8
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py
+codec, coder not traced      2 functions    491 B; never executed:   2,   491 B
+decoder                    120 functions  69748 B; never executed:  27, 18026 B
+drop glue                    9 functions   1050 B; never executed:   8,   986 B
+encoder                    148 functions  66691 B; never executed:   3,  1024 B
+entry                       28 functions  23412 B; never executed:  10, 10960 B
+fork error formatting       19 functions   7575 B; never executed:  15,  5045 B
+varint                      11 functions   3648 B; never executed:   0,     0 B
+OK: 337 functions, 27238 of 41408 instructions executed by 39 verifiers; 29 verifiers not counted
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace research/work-items/RE-005-i3907-scalar-encoder-emulation/verify.py
+OK: 676 rows from #115 0x5822850 0x5822b90 0x58220e0 0x5822910; 7 target mutants detected
+OK: research/work-items/RE-005-i3907-scalar-encoder-emulation/verify.py executes the 4 recorded functions as recorded
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace research/work-items/RE-005-i3907-block-size-emulation/verify.py
+OK: 2300 rows, 289 sized, 9248 counter-overflow runs over 13 values; outcomes {'ok': 289, 'OtherString': 48, 'UnexpectedEnd': 451, 'InvalidBytesLength': 254, 'LimitExceeded': 1247, 'noreturn': 11}; 16 of 16 target mutants detected
+OK: research/work-items/RE-005-i3907-block-size-emulation/verify.py executes the 45 recorded functions as recorded
+exit 0
