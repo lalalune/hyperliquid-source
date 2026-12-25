@@ -27,9 +27,8 @@ Added **+760 net-new FDEs (+34,532 B)**, **+246 net-new LSDAs (+16,289 B)**, and
 
 Cumulative totals: **2,730 FDEs (135,816 B, 1,664 windows)** + **1,141 LSDAs (65,048 B, 1,119 windows)** + **2,730 `.eh_frame_hdr` entries (21,840 B, 1,700 windows)** = **222,704 B across 4,483 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` overlaps).
 
-## Records given up to another packet (2026-12-25)
+## Wave 7a (re-deduped against w3 wave 6)
 
-`RE-002-i11364-elf-layout-data-w3-unwind-rebuilds` (859561445d) and wave 6 of this packet (303ab1983a) landed two minutes apart and registered
-the same 23 records, so data windows overlapped on main and `tools/byte_progress.py` refused to load. `register.py` and `hdr.py` were rerun
-unchanged; they leave out what another shard already gives. The packet now has 4,764 records and 3,249 `.eh_frame_hdr` entries. No node byte lost its
-window. The counts in the sections above and `offline.log` are from before this step; `summary.json` and `hdr/summary.json` have the current ones.
+Re-deduped cleanly against `w3` wave 6 (`0` overlaps) and folded in the next batch of unswept `Cargo.toml` / `build.sh` packets.
+
+Cumulative totals: **3,476 FDEs (191,648 B, 2,321 windows)** + **1,658 LSDAs (102,421 B, 1,631 windows)** + **3,476 `.eh_frame_hdr` entries (27,808 B, 2,358 windows)** = **321,877 B across 6,310 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` overlaps).

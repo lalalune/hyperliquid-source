@@ -1,15 +1,20 @@
 //! Whole EVM blocks from the transaction pools against node #115: its builder `0x29a6b90` ran over every chain of
 //! `research/work-items/RE-011-i3918-whole-blocks/chains.txt`. The block hash covers the header, the transactions and
 //! the receipts with their gas and logs. Pools, L1 effects and the state are compared as well.
+//!
+//! The chains of `RE-011-i3918-system-transactions` also have transfers queued on the L1, which `0x434bda0` turns into
+//! system transactions before the pools are read. Those, their receipts and the failed rows are compared too.
 
 use std::collections::BTreeMap;
 use std::fs;
 
 use evm::block_nonces::EvmPools;
 use evm::core_writer_gate::CoreWriterUserState;
+use evm::system::IntegerReadInput;
+use evm::system_transactions::{AlignedToken, Erc20Transfer, NativeTransfer, SystemInputs, TransferData};
 use evm::{
     keccak256, AccessListItem, EvmAccountRecord, EvmBlockKind, ExecutorConfig, ExitKind, L1Effect, L1EffectSink,
-    Transaction, TxEnvelope, TxKind, U256,
+    ReadPrecompileProvider, Transaction, TxEnvelope, TxKind, U256,
 };
 use evm_rpc::system_tx::{
     signed_tx_encoding, AccessListItem as WireItem, TransactionWire, TxEip1559Wire, TxEip2930Wire, TxLegacyWire,
@@ -19,6 +24,7 @@ use global_constants::ChainName;
 use hl_node::engine::NodeEngine;
 
 const CHAINS: &str = include_str!("../../../research/work-items/RE-011-i3918-whole-blocks/chains.txt");
+const SYSTEM_CHAINS: &str = include_str!("../../../research/work-items/RE-011-i3918-system-transactions/chains.txt");
 const SYSTEM: [[u8; 20]; 3] = [[0x22; 20], [0x33; 20], [0x55; 20]];
 
 /// The exchange as the target saw it: HYPE is token 150, no other token has a contract, and it knows one user.
@@ -40,6 +46,15 @@ impl L1EffectSink for Exchange {
 }
 
 struct OneUser;
+
+/// The chains call read precompiles without input only, which fails before any state is read.
+struct NoCoreState;
+
+impl ReadPrecompileProvider for NoCoreState {
+    fn query_read_precompile(&self, _: u16, _: &[u8], _: Option<IntegerReadInput>) -> Result<Vec<u8>, String> {
+        Err("no L1 state".to_string())
+    }
+}
 
 impl CoreWriterUserState for OneUser {
     fn is_multi_sig(&self, _: &[u8; 20]) -> bool {
@@ -71,6 +86,34 @@ fn word(s: &str) -> U256 {
 
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+/// The form that [`word`] reads.
+fn short(v: U256) -> String {
+    let text = hex(&v.to_be_bytes());
+    let text = text.trim_start_matches('0');
+    if text.is_empty() { "0" } else { text }.to_string()
+}
+
+fn or_dash(text: String) -> String {
+    if text.is_empty() { "-".to_string() } else { text }
+}
+
+fn erc20(f: &[&str]) -> Erc20Transfer {
+    Erc20Transfer {
+        wei: word(f[1]),
+        token: f[2].parse().unwrap(),
+        system_address: array(f[3]),
+        contract: array(f[4]),
+        user: array(f[5]),
+        data: (f.len() > 6).then(|| TransferData {
+            recipient: array(f[6]),
+            gas_limit: f[7].parse().unwrap(),
+            nonce: f[8].parse().unwrap(),
+            chain: f[9].parse().unwrap(),
+            data: bytes(f[10]),
+        }),
+    }
 }
 
 fn transaction(f: &[&str]) -> Transaction {
@@ -149,6 +192,10 @@ struct Chain {
     accounts: Accounts,
     storage: BTreeMap<([u8; 20], [u8; 32]), U256>,
     blocks: u64,
+    contracts: BTreeMap<u64, [u8; 20]>,
+    system: SystemInputs,
+    /// The target keeps the failed transfers of all blocks.
+    failed: Vec<Erc20Transfer>,
 }
 
 impl Chain {
@@ -165,6 +212,9 @@ impl Chain {
             accounts: BTreeMap::new(),
             storage: BTreeMap::new(),
             blocks: 0,
+            contracts: BTreeMap::new(),
+            system: SystemInputs::default(),
+            failed: Vec::new(),
         }
     }
 
@@ -184,17 +234,43 @@ impl Chain {
                 kind,
                 f[2].parse().unwrap(),
                 config,
+                &self.system,
                 &mut self.pools,
-                None,
+                Some(&NoCoreState),
                 &|_, _| false,
                 &mut exchange,
             )
             .unwrap();
+        (self.system.native, self.system.erc20) = (Vec::new(), Vec::new());
+        self.failed.extend(output.system.failed);
         let block = self.engine.evm_block_at(number).unwrap();
         let mut out = vec![format!(
             "block {} {} {} {} {} {} {}",
             f[1], f[2], block.number, block.base_fee_per_gas, block.gas_used, hex(&block.parent_hash), hex(&block.hash)
         )];
+        assert_eq!(block.system_transactions.len(), output.system.transactions.len());
+        for (stored, ran) in block.system_transactions.iter().zip(&output.system.transactions) {
+            assert_eq!(stored.signing.chain_id, Some(999));
+            let result = ran.receipt.as_ref();
+            out.push(format!(
+                "system {} {} {} {} {} {} {}",
+                hex(&stored.from),
+                hex(&stored.to.unwrap()),
+                stored.nonce,
+                stored.gas,
+                short(ran.tx.value),
+                or_dash(hex(&stored.input)),
+                result.map_or("-".into(), |r| format!("{} {}", u8::from(r.success()), r.cumulative_gas_used)),
+            ));
+            for log in result.iter().flat_map(|r| &r.logs) {
+                let topics: Vec<_> = log.topics.iter().map(|t| hex(t)).collect();
+                out.push(format!("l {} {} {}", hex(&log.address), or_dash(topics.join(",")), or_dash(hex(&log.data))));
+            }
+        }
+        for row in &self.failed {
+            let data = u8::from(row.data.is_some());
+            out.push(format!("failed {} {} {} {data}", short(row.wei), row.token, hex(&row.user)));
+        }
         let mut receipts = output.receipts.iter().peekable();
         for i in 0..ran.len() {
             match receipts.next_if(|(index, _)| *index == i) {
@@ -296,19 +372,34 @@ fn replay(text: &str) -> (usize, usize, usize, Vec<String>) {
         let c = chain.as_mut().unwrap();
         match f[0] {
             "a" => {
-                let (address, code) = (array(f[1]), bytes(f[4]));
+                let system = f[4] == "system";
+                let (address, code) = (array(f[1]), bytes(if system { "-" } else { f[4] }));
                 let record =
                     EvmAccountRecord { nonce: f[2].parse().unwrap(), balance: f[3].parse().unwrap(), code_hash: [0; 32] };
                 let hash = keccak256(&code);
                 c.accounts.insert(address, (record.nonce, record.balance, hash));
                 let mut state = c.engine.evm_state_mut();
-                if code.is_empty() {
+                if system {
+                    let code_hash = state.account(&address).unwrap().code_hash;
+                    state.set_account(address, EvmAccountRecord { code_hash, ..record });
+                } else if code.is_empty() {
                     state.set_account(address, record);
                 } else {
                     state.insert_code(hash, code);
                     state.set_account(address, EvmAccountRecord { code_hash: hash, ..record });
                 }
             }
+            "contract" => {
+                c.contracts.insert(f[1].parse().unwrap(), array(f[2]));
+            }
+            "aligned" => {
+                let token = f[1].parse().unwrap();
+                let evm_contract = c.contracts.get(&token).copied();
+                let row = AlignedToken { reserve: array(f[2]), erc20: array(f[3]), evm_contract };
+                c.system.aligned.insert(token, row);
+            }
+            "native" => c.system.native.push(NativeTransfer { wei: word(f[1]), user: array(f[2]) }),
+            "erc20" => c.system.erc20.push(erc20(&f)),
             "pool" => {
                 let (lane, sender) = (if f[1] == "1" { EvmBlockKind::Big } else { EvmBlockKind::Small }, array(f[2]));
                 let mut rows = Vec::new();
@@ -325,7 +416,10 @@ fn replay(text: &str) -> (usize, usize, usize, Vec<String>) {
                 blocks += 1;
                 let mut want = vec![line.to_string()];
                 while let Some(line) = lines
-                    .next_if(|l| ["ran", "refused", "deposit", "action", "left", "count"].contains(&l.split(' ').next().unwrap()))
+                    .next_if(|l| {
+                        let kinds = ["system", "l", "failed", "ran", "refused", "deposit", "action", "left", "count"];
+                        kinds.contains(&l.split(' ').next().unwrap())
+                    })
                 {
                     // The reasons of refusals are compared in `transaction_execution_115`.
                     want.push(if line.starts_with("refused") { "refused".to_string() } else { line.to_string() });
@@ -349,7 +443,11 @@ fn replay(text: &str) -> (usize, usize, usize, Vec<String>) {
                     failures.push(format!("{} block {}\n{}", c.name, f[3], found.join("\n")));
                 }
             }
-            "S" => c.change(&f), // what the installer of the system contracts left
+            "S" => {
+                // What the installer of the system contracts left, and the balances in the token contracts.
+                c.change(&f);
+                c.engine.evm_state_mut().sstore(array(f[1]), word(f[2]).to_be_bytes(), word(f[3]).to_be_bytes());
+            }
             other => panic!("{other}"),
         }
     }
@@ -361,4 +459,12 @@ fn blocks_built_from_the_pools_match_115() {
     let (chains, blocks, txs, failures) = replay(CHAINS);
     assert!(failures.is_empty(), "{} failures\n{}", failures.len(), failures.join("\n"));
     assert_eq!((chains, blocks, txs), (74, 346, 211));
+}
+
+#[test]
+fn system_transactions_match_115() {
+    let (chains, blocks, txs, failures) = replay(SYSTEM_CHAINS);
+    assert!(failures.is_empty(), "{} failures\n{}", failures.len(), failures.join("\n"));
+    let system = SYSTEM_CHAINS.lines().filter(|line| line.starts_with("system ")).count();
+    assert_eq!((chains, blocks, txs, system), (175, 392, 42, 1150));
 }
