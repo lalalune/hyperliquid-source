@@ -34,3 +34,20 @@ rejected: entry placed in the next slot: entry differs from the node
 self-test passed: 7 corruptions rejected, uncorrupted control accepted
 $ python3 -O -B tools/byte_window_overlaps.py
 exit 0
+
+# Wave 2: 2026-12-25T01:45:58Z base 9d887de12b1, Linux x86-64, python3 3.12.3
+# determinism run 1 == run 2 SHA-256:
+0d69aef2e9cecb4cacf199e14fcce09b3e7aaa28df49c54dc9f18b569b4340b3  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/fde.bin
+d711e342aed3f1aab5b2e3235d7af0f049b848479deb2c1682898b15aa9d76ac  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/lsda.bin
+8a77ee763b1ce24af90bc659145ba63f76ac24bc340732c75ad72491f8b8746c  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv
+3fa2a1a1aabb51de0b5a3daaab61c6b7dfd97c906a24369afc1674607f97c25d  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/summary.json
+2cfdbcdb80dca1c3b8b23508fa9ee92e16f6d97551b83cfe31950cc3cac6d56c  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/hdr.bin
+c35f33e2d00d4e91fa8ce29928575e8d645a1fba78e970772fd0f2a707249c5c  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/entries.tsv
+44da808cb9c460c9d9cc970738fd16408aa7f2eb18bd9154189bcc34c86eb9ff  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/summary.json
+92d52438253237ab0844ada2b56648f922ad80058e00478ea98db43a8c0b2f6c  research/data-windows/elf-layout-data-w4-eh-frame.json
+5d12792f79ec90aef8abb8dfbac39f22db4cefd32a7d0c3746f70c1b3ec57e4a  research/data-windows/elf-layout-data-w4-gcc-except-table.json
+d6eb30890fe3f240b44b9eb685cf4937effb294023320f350b4cc5cd7ddf20a6  research/data-windows/elf-layout-data-w4-eh-frame-hdr.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/register.py --check
+3874 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr.py --check
+3205 committed entries verified against the node; files, shard and pins reproduce
