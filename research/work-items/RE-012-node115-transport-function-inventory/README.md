@@ -29,15 +29,14 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 85 | 49,727 |
-| Compared, equal outside relocation fields | 159 | 97,796 |
+| Compared, equal outside relocation fields | 160 | 100,189 |
 | Registered, not yet in the committed catalogue | 0 | 0 |
 | Uncompared, owner proved | 0 | 0 |
-| **Total** | **244** | **147,523** |
+| **Total** | **245** | **149,916** |
 
-Refresh 2026-12-25 on main 0b5f178f3a: every counted function is compared. The rate charge 0x59db3a0 is in the catalogue and 0x5a35480 is
-registered and equal outside relocation fields. The 244th row, 0x154f790 (182 B), is a registry error: it was corrected to foundation on
-2026-12-24 (below), and the hourly copy registration then gave it the owner of its source window again (rule `inherited`). It is counted
-only because the registered owner wins here. The reviewed total is 243.
+Refresh 2026-12-25 on main f64066e846: every counted function is compared. `0x477dea0` and `0x4784130` are newly registered.
+`0x154f790` (182 B) leaves: it was corrected to foundation on 2026-12-24 (below), the hourly copy registration then gave it the owner of
+its source window again, and the move is now recorded, so that job keeps it.
 
 No extent mismatch and no uncompared lead is left: the dec24 packets registered 0x5ab4390, 0x2b788e0, 0x5ab2e60,
 0x5ab2680, 0x4772530 and the three channel sends 0x2ceda40, 0x2cedc50, 0x2cedf60.

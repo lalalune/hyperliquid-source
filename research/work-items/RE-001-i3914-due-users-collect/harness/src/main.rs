@@ -1,4 +1,4 @@
-//! The users of a row table that are due at this step, collected in parallel (#115 0x2a8ccc0).
+//! The users of a row table that are kept at this step, collected in parallel (#115 0x2a8ccc0).
 #![forbid(unsafe_code)]
 use indexmap::IndexMap;
 use rayon::prelude::*;
@@ -59,15 +59,15 @@ fn slot(user: &Address) -> u64 {
     u64::from_le_bytes(user.0[12..].try_into().unwrap()) % 40
 }
 
-/// Users of `rows` whose slot is `now`, with nothing pending of any kind and no entry in `known`.
+/// Users of `rows` whose slot is not `now`, or with something pending of any kind, or with an entry in `known`.
 #[inline(never)]
 pub fn due_users(rows: &Vec<Row>, now: &u64, state: &State) -> IndexMap<Address, ()> {
-    let due = |user: &Address| {
-        slot(user) == *now
-            && [Kind::A, Kind::B, Kind::C, Kind::D, Kind::E].into_iter().all(|kind| state.pending(kind, *user).is_none())
-            && state.known.get(&{ *user }).is_none()
+    let keep = |user: &Address| {
+        slot(user) != *now
+            || [Kind::A, Kind::B, Kind::C, Kind::D, Kind::E].into_iter().any(|kind| state.pending(kind, *user).is_some())
+            || state.known.get(&{ *user }).is_some()
     };
-    rows.par_iter().map(|row| (row.user, ())).filter(|(user, _)| due(user)).collect()
+    rows.par_iter().map(|row| (row.user, ())).filter(|(user, _)| keep(user)).collect()
 }
 
 /// A second collect into the same map type. With it `IndexMap::extend` stays a call until link time.

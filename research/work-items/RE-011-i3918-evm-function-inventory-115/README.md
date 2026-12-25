@@ -38,25 +38,27 @@ monomorphized over the node database and cited only by the revm model crates und
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 600 | 1,025,843 | 594 (166 raw-equal), 1,014,559 B |
+| A registered | 616 | 1,042,381 | 613 (167 raw-equal), 1,036,959 B |
 | B own-location-travelling | 1 | 12,999 | 0 |
 | M mapped-closure | 12 | 38,443 | 0 |
-| V ownership-verdict | 18 | 56,086 | 0 |
-| C private-callee | 15 | 16,562 | 0 |
-| **Counted** | **646** | **1,149,933** | **594 (166 raw-equal), 1,014,559 B** |
-| library, only evm callers | 9 | 31,193 | 0 |
+| V ownership-verdict | 14 | 49,979 | 0 |
+| C private-callee | 5 | 8,007 | 0 |
+| **Counted** | **648** | **1,151,809** | **613 (167 raw-equal), 1,036,959 B** |
+| library, only evm callers | 3 | 44,863 | 0 |
 | open, mixed Locations | 5 | 68,871 | 0 |
-| open, only evm callers | 4 | 4,353 | 0 |
+| open, only evm callers | 1 | 2,145 | 0 |
 
-`total_function_windows` for evm is 646. The B row is the block builder `0x29a6b90` (its only first-party
+`total_function_windows` for evm is 648, rerun on main f64066e846 (2026-12-25; 646 before: 14 rows join, 12 leave).
+Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): seven copies leave, because the
+hourly copy job had undone their recorded moves: `0x26a4e10`, `0x50dd6e0` and `0x50df110` (foundation), and `0x43cc2d0`, `0x44fa5c0`,
+`0x44fc880` and `0x5b691e0` (vendored code). `0x4210800` joins for the same reason. The B row is the block builder `0x29a6b90` (its only first-party
 Locations are `l1/src/evm` ones, one of them travelling). M holds the 9 open read-precompile handlers
 (`0x38e06a0` to `0x38e93e0`), the CoreWriter parser `0x38bf120`, the block-environment function `0x433dc40` and
-the system-contract installer `0x434bda0`. V holds 18 functions, among them the transaction conversion
+the system-contract installer `0x434bda0`. V holds 14 functions, among them the transaction conversion
 `0x176d6c0`, the checkpoint functions `0x38c2a40` and `0x38c3240`, the database read `0x433bcf0`
 and serde readers over the evm types `HyperEvm` and `EvmState` (own-type rule).
-6 A windows (11,284 B) have no compared body in this main's catalogue: the read precompiles `0x38e1060`, `0x38e41f0`
-and `0x38e5d00` (registered after the last catalogue run, or not same-extent equal) and the LtHash stores `0x3d48af0`, `0x3d49270` and `0x3d49a60`,
-registered as extent-mismatch candidates (Rust 1,812 to 2,165 B against native 1,916 to 2,021 B).
+Three A windows (5,422 B) have no compared body: the read precompiles `0x38e1060`, `0x38e41f0` and `0x38e5d00` do not have the
+extent of the target function.
 
 ## Checks
 

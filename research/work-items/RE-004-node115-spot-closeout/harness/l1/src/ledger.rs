@@ -20,10 +20,10 @@ pub struct Ledger {
     pub meta: SpotMeta,
     _q: [u64; 162],
     /// Token amounts per user, at +0x550.
-    pub balances: L1Map<User, L1Map<usize, u64>>,
+    pub pending: L1Map<User, L1Map<usize, u64>>,
     _r: [u64; 111],
 }
-const _: [(); 0x550] = [(); std::mem::offset_of!(Ledger, balances)];
+const _: [(); 0x550] = [(); std::mem::offset_of!(Ledger, pending)];
 #[repr(C)]
 pub struct Books { pub words: [u64; 2] }
 

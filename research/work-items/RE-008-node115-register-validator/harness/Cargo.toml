@@ -1,0 +1,136 @@
+[package]
+name = "node115_register_validator"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+ethers-core = { version = "=2.0.14", default-features = false }
+anyhow = "=1.0.86"
+ed25519-consensus = "=2.1.0"
+recover = { path = "recover" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[profile.release.package.ed25519-consensus]
+codegen-units = 1
+[profile.release.package.sha2]
+codegen-units = 16
+[profile.release.package.tiny-keccak]
+codegen-units = 1
+
+[workspace]
+members = ["recover"]

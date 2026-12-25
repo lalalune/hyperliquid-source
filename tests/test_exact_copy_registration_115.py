@@ -37,6 +37,24 @@ class ExactCopyRegistration115(unittest.TestCase):
         # A function that no other packet covers any more takes its index back.
         self.assertEqual(search.settled(rows, [dict(start=20, run=3)])[1], dict(start=20, run=3))
 
+    def test_a_rerun_keeps_recorded_moves(self):
+        # The hourly --register used to give reviewed copies the owner of their source window again.
+        import owners
+        moves = owners.recorded_moves()
+        self.assertEqual(moves[0x154f790], ('foundation', None))
+        job = owners.Owners.__new__(owners.Owners)
+        job.moves = moves
+        job.placed_by_rule = lambda r: ('transport', None, 'inherited', '')
+        self.assertEqual(job.place({'start': 0x154f790})[:3], ('foundation', None, 'recorded-move'))
+        self.assertEqual(job.place({'start': 0x10})[:3], ('transport', None, 'inherited'))
+        job.placed_by_rule = lambda r: ('constants', None, 'own-name', '')
+        self.assertEqual(job.place({'start': 0x154f790})[2], 'own-name')
+        # Every live record already has the owner that a rerun must keep.
+        for group in GROUPS:
+            for r in search.live(json.loads((PACKET / f'{group}.json').read_text())['records']):
+                if r['start'] in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
+                    self.assertEqual((r['component'], r.get('dependency')), moves[r['start']], hex(r['start']))
+
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))

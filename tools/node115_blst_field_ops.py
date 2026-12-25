@@ -422,7 +422,13 @@ class Cpu:
                     r = (sv >> n) & ((1 << w) - 1)
                 self.zf = int(r == 0)
                 self.sf = r >> (w - 1) & 1
-                self.of = 0
+                if n == 1:
+                    if name == 'shl':
+                        self.of = self.sf ^ self.cf
+                    elif name == 'shr':
+                        self.of = v >> (w - 1) & 1
+                    else:
+                        self.of = 0
                 self.put(rm, w, r)
         elif op == 'unary':
             name, rm, w = a

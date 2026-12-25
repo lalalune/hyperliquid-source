@@ -119,7 +119,7 @@ macro_rules! readers {
     };
 }
 readers! {
-    fn texts(name: &Address, full: bool, chain: &Chain) -> Found;
+    fn texts(outcome: u64, full: bool, chain: &Chain) -> Found;
     fn encode(kind: &u64, zero: u64, data: *const u8, length: usize) -> Vec<u8>;
     fn push(links: &Links, to: &Address, frame: Arc<Vec<u8>>) -> ();
 }

@@ -1,0 +1,162 @@
+Source builds. Original integrated Linux x86-64 diagnostics before selecting SSSE3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+81f4ad1370333cd3ac9aed58c50dae2ca9a5268c922953ea10d026b69cd9c291  work/observe/hl-node-integrated-linux-amd64
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.65s
+verify-gossip exit=0
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... Illegal instruction
+observe-gossip exit=132
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... Illegal instruction
+sync-gossip exit=132
+thread 'signed_startup_preserves_fork_109_through_replay_persistence_and_restart' (520) panicked at tests/sync_metadata.rs:252:27:
+expected greeting: Resource temporarily unavailable (os error 11)
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.90s
+sync-metadata exit=101
+Reproduction on isolated Linux guest, faulting ELF virtual address 0x27376d7
+[    6.207583] traps: the_reconstruct[152] trap invalid opcode ip:<runtime> sp:<runtime> error:0 in observe-gossip[<base>+2952000]
+Temporary compiler flag CXXFLAGS_x86_64_unknown_linux_gnu=-mssse3
+568f09e91b63cff8e592d070ad571a8c9e88d657829326aaf7ec03cf95f9cd7a  src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/snappy/snappy.cc
+work/observe/hl-node-ssse3-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.0.0, stripped
+0551cb36bac158827fe404b459018a57886e3b58007bf324540911da4f553b13  work/observe/hl-node-ssse3-linux-amd64
+    Finished `dev` profile [unoptimized] target(s) in 1.22s
+    Finished `test` profile [unoptimized] target(s) in 1m 57s
+  Executable unittests src/main.rs (<RAM>/cross/target/x86_64-unknown-linux-gnu/debug/deps/hl_node-8ba025ba4ef3fccc)
+  Executable tests/bootstrap_gossip.rs (<RAM>/cross/target/x86_64-unknown-linux-gnu/debug/deps/bootstrap_gossip-61489542de9e25ea)
+  Executable tests/observe_gossip.rs (<RAM>/cross/target/x86_64-unknown-linux-gnu/debug/deps/observe_gossip-d6c58cfe3caf947d)
+  Executable tests/sync_gossip.rs (<RAM>/cross/target/x86_64-unknown-linux-gnu/debug/deps/sync_gossip-d4fa647f5d11de4e)
+  Executable tests/sync_metadata.rs (<RAM>/cross/target/x86_64-unknown-linux-gnu/debug/deps/sync_metadata-0ab08285e9315e67)
+  Executable tests/verify_gossip.rs (<RAM>/cross/target/x86_64-unknown-linux-gnu/debug/deps/verify_gossip-ac21e1377c123878)
+Testnet status guest
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd initrd.cpio -netdev user,id=n0,ipv6=off -device virtio-net-pci,netdev=n0 -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+2: eth0    inet 10.0.2.15/24 scope global eth0\       valid_lft forever preferred_lft forever
+0551cb36bac158827fe404b459018a57886e3b58007bf324540911da4f553b13  /bin/hl-node
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true
+dry-run exit=0
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011003274,"latest_height":827381056,"peer":"root-A","requested_chain":"Testnet","verified":false}
+status exit=0
+running 4 tests
+test observe::bootstrap::tests::bad_height_chain_missing_page_and_mismatched_root_publish_nothing ... ok
+test observe::bootstrap::tests::joined_snapshot_reopens_the_marked_db_and_publishes_the_checked_pair_once ... 127.0.0.1:<ephemeral> TCP connected, awaiting state greeting
+post-admission synthetic {"abci_digest":"0xfe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c","chain":"Testnet","evm_bytes":55,"executed":false,"height":14,"kind":"startup_checkpoint","l1_hash":"0x7f60b237d4d0769c7ce214450cd029f011bb184f33909f38d0f0b6b50246a738","state_bytes":36144}
+ok
+test observe::bootstrap::tests::page_budget_rejects_skipped_rows_repeat_keys_and_overflow_before_write ... ok
+test observe::discovery::tests::referrals_are_bounded_and_cannot_change_network_scope ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.94s
+unit exit=0
+running 2 tests
+test split_roots_receive_state_default_live_and_unauthenticated_replies_never_publish ... startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Peer inconsistent greeting
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Peer no quorum l1 hash
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Peer full
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: Rate limited by peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+state request failed: L1 hash no quorum
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.81:4001 TCP connected, awaiting state greeting
+map quorum requires signed node_artifact_2.json
+state request failed: L1 hash no quorum
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+ok
+test startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+process exit=0
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011003413,"latest_height":827381187,"peer":"root-A","requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished
+[   16.723961] reboot: Power down
+Loopback guest with no external NIC
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd initrd.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+0551cb36bac158827fe404b459018a57886e3b58007bf324540911da4f553b13  /bin/hl-node
+f5231d47a8562a627400b13c5a927ebd3c1ec593528c679961b2f1a9ce22082b  /bin/hl-node-unit
+449151b264eb2cdc3713c3269e0b009a879a596b33e5936e012fafed20cb4b73  /bin/hl-node-process
+a61fbd54f537bc5c0be24a4831bc67879dad2395eda28b25ab4333950512ef0c  /bin/verify-gossip
+631a2aef40b9eabe16baeb098fb988c280daf259b51f3ca24d29b14e9bc33eb0  /bin/observe-gossip
+ae4780f1530e85558e0b39da792d207d9b5b00c1dfad3861c91f5a88b21f5d57  /bin/sync-gossip
+80e964adff4a70bc3a9d7c4e93af12bb1a01556e79c296c83b662d736c48b945  /bin/sync-metadata
+running 6 tests
+test admitted_bytes_anchor_the_first_timeout_without_rereading_the_snapshot ... reconstructed Mainnet 0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c
+ok
+test canonical_checkpoint_admission_is_read_only_and_fail_closed ... canonical bytes=36144 chain=Testnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+canonical bytes=15570 chain=Mainnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+ok
+test paired_root_requires_the_exact_state_and_three_external_evm_records ... reconstructed Testnet 0x3341f4cd09b0b32758323eb595d4a217a1e1375f7445a2fa6bda8313a0121369
+reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+ok
+test post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins ... reconstructed Mainnet 0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"matched_checkpoint_root":"0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c","network_root_verified":false,"parent_from_qc":false,"peer":"127.128.93.17","requested_chain":"Mainnet","signed_snapshot":false}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"matched_checkpoint_root":"0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c","network_root_verified":false,"parent_from_qc":true,"peer":"127.128.93.17","requested_chain":"Mainnet","signed_snapshot":false}
+ok
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c","network_root_verified":false,"parent_from_qc":false,"peer":"127.128.93.17","requested_chain":"Mainnet","signed_snapshot":false}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":null,"network_root_verified":false,"parent_from_qc":false,"peer":"127.128.93.17","requested_chain":"Mainnet","signed_snapshot":false}
+ok
+test startup_directory_does_not_trust_a_receipt_or_silently_fall_back_to_file_mode ... reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.77s
+verify-gossip exit=0
+running 7 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test only_opted_in_streams_use_one_hop_after_a_failed_greeting ... read-only gossip: requested_chain=Local roots=1 discovery=one-hop verified=false
+127.128.156.21 TCP connected, awaiting live greeting
+127.128.156.21 Peers: decoded=4 queued=1
+127.128.156.21 greeting: Peer full
+127.128.156.22 TCP connected, awaiting live greeting
+127.128.156.22 live greeting accepted
+ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_falls_back_to_the_next_configured_root ... ok
+test status_rejects_empty_and_other_variants ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.91s
+observe-gossip exit=0
+running 4 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x04bcace40f3f1e4f109bab926395291969403685cb91a32b12b8198b2f70e505","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xe0219bdfdee5391ec7109e03ef8872b20dfc1e4b1bdca471ea9a07f36c488db4","network_root_verified":false,"peer":"127.129.60.10","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x2e3e693be7b775291bd4e9daf64eb7dd77e79e8c1e9dc61e6c1b976f027305c9","network_root_verified":false,"peer":"127.129.60.10","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0x821743219dbdf520e4676234414803d1c6b54ac413da1b29ce85811f3c44aa64","network_root_verified":false,"peer":"127.129.60.10","requested_chain":"Testnet","round":4}
+ok
+test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.79s
+sync-gossip exit=0
+running 4 tests
+test ordered_release_payload_requires_both_signer_sets_and_the_correct_chain_and_index ... ok
+test public_roots_require_local_signed_metadata_even_when_a_loopback_root_is_first ... ok
+test signed_release_cannot_upgrade_a_genesis_checkpoint ... ok
+test signed_startup_preserves_fork_109_through_replay_persistence_and_restart ... 2026-12-25T08:12:24.327Z WARN >>> sync-metadata @@ applying hardfork to frozen local abci_state @@ [abci_state.height(): 0]
+[additional synthetic freeze warnings omitted]
+{"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":1,"kind":"checkpoint","local_abci_root":"0x4fe554f8c8b8a470cf9c0914a08d9f4dc0feea88de7946b83839f5ceeff3a7fa","network_root_verified":false,"peer":"127.134.211.11","requested_chain":"Mainnet","round":51}
+{"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":2,"kind":"checkpoint","local_abci_root":"0x4e7fa7d0930698eaad8d6db988b98b7ba7b690e8a9b8ef7af783c3b8119e9a2b","network_root_verified":false,"peer":"127.134.211.11","requested_chain":"Mainnet","round":52}
+ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.15s
+sync-metadata exit=0
+guest tests finished
+[   85.526080] reboot: Power down

@@ -651,3 +651,7 @@ the abci visitor placement and the node-runtime expecting placements. The stakin
   0x57c3c90 and 0x1553730. To exchange: 0x24c0ee0 and 0x57f0120. To abci: 0x24c1690, 0x24c3a60, 0x57f14a0 and 0x57f1690. The
   callers are checked in RE-001-i3914-l1-shared-residual-ownership (eighth pass); check_verdicts in l1_shared_moves.py compares
   registry, verdict and moved-windows.tsv. Ids, extents and evidence are unchanged; three labels change their component prefix.
+- audit-3929 (issue 3929, 2026-12-25): the hourly copy registration had undone 13 moves. It now reads `moved-windows.tsv`
+  (rule `recorded-move` in RE-001-node115-exact-copy-registration), so a move of a `node115-xcopy-*` or `node115-dcopy-*` window needs a
+  row here to last. Added the missing row of 0x154f790 (transport to foundation): its direct callers are the foundation latency
+  observer constructor 0x1548bb0 and the drop glue 0x154f4c0 of `timing::Timing`.

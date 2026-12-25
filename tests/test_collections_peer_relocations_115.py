@@ -104,14 +104,18 @@ class CollectionReferences(unittest.TestCase):
                         <= set(superseded))
         # Later placements also completed disjoint witnesses and unchanged trials.
         # Rebuild their original input using the same compiler archive and mask.
+        checker = ReplacedRows(ROOT, db)
         candidates = {a for a, _, _, _ in report["witnesses"]}
         candidates.update(r["start"] for r in report["unchanged"])
         for a in candidates:
             w = live[a]
             prior = w.get("prior_candidate", {})
             if prior.get("evidence") in report["sources"]:
-                self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
-                self.assertIsNone(w.get("relocations"))
+                if w.get("relocations"):
+                    # A later packet placed some fields only; its stored body must still compare.
+                    checker.compare(w)
+                else:
+                    self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
                 unlinked = w.copy()
                 unlinked.update(unlinked.pop("prior_candidate"))
                 self.assertEqual(unlinked["start"], a)
