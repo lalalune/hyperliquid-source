@@ -810,6 +810,27 @@ class Machine:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 self.set_logic(result, width)
+                # Shifts are not logic ops: CF is the last bit shifted
+                # out (set_logic cleared it), and OF is defined for a
+                # count of one. A following adc/sbb/jb/setb/cmovb reads
+                # that CF, so clearing it flips the modelled branch.
+                bits = 8 * width
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) \
+                        if count <= bits else False
+                elif op == "shr":
+                    self.cf = bool(value >> (count - 1) & 1) \
+                        if count <= bits else False
+                else:
+                    self.cf = bool(value >> (count - 1) & 1) \
+                        if count < bits else bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
