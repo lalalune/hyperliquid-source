@@ -1,0 +1,127 @@
+$ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
+e10d0b9329
+$ python3 -B research/work-items/RE-011-i3918-evm-call-targets/calltargets.py
+{"counted_functions": 646, "counted_bytes": 1149933, "edges": 12785, "edges_by_kind": {"got": 3499, "call": 8402, "lea": 849, "jmp": 35}, "distinct_targets": 2285, "got_slots": 214, "got_sites": 4256, "got_slots_relative_to_function": 204, "got_imports": ["bcmp", "memcmp", "memcpy", "memmove", "memset"], "by_class": {"counted": {"targets": 335, "bytes": 556961}, "registered": {"targets": 1931, "bytes": 935117}, "unregistered": {"targets": 19, "bytes": 96354}}, "by_compare_state": {"differs": 2, "raw-equal": 883, "relocation-only": 1364, "uncompared": 36}}
+exit 0
+$ python3 -B research/work-items/RE-011-i3918-evm-call-targets/verify.py
+functions decoded 646, edges 5837, targets 2285, got slots 214 (imports bcmp,memcmp,memcpy,memmove,memset), disagreements 0
+control drop caller of 0x141eda0: detected
+control move 0x141ca00 by 1: detected
+control drop got slot 0x64df480: detected
+exit 0
+$ python3 -B research/work-items/RE-011-i3918-evm-call-targets/report.py
+$ python3: summary.json registered_by_component
+  abci                                    15     6177
+  abci/rust-core                           3      151
+  action-dispatch                          1     1329
+  action-dispatch/rust-alloc               1      477
+  action-dispatch/rust-std                 1      363
+  action-dispatch/vendored-crates          3     1421
+  action-wire                              9     6423
+  action-wire/rust-core                    2      861
+  action-wire/vendored-crates              7     1612
+  assets                                   7     2653
+  assets/rust-alloc                        2      618
+  assets/rust-core                         1      571
+  assets/vendored-crates                   2     1406
+  consensus                                1       17
+  evm                                      2      591
+  evm-rpc/rust-core                        1      748
+  evm/rust-alloc                          13     2993
+  evm/rust-core                           21    18091
+  evm/vendored-crates                     45    20913
+  exchange                                 3     1199
+  exchange/vendored-crates                 3      699
+  foundation                              68    61488
+  foundation/compiler-builtins             1      190
+  foundation/native-libraries             11    21139
+  foundation/rust-alloc                  105    34112
+  foundation/rust-core                   250    55047
+  foundation/rust-std                     20     4988
+  foundation/vendored-crates            1237   615514
+  l1-shared                               16    19192
+  node-runtime                             6     4302
+  orderbook                                3     2062
+  risk                                    11     5078
+  staking                                  2     2036
+  storage                                 24    22591
+  storage/rust-alloc                       4     1631
+  storage/rust-core                       19     6605
+  storage/vendored-crates                  6     7586
+  transport                                3      476
+  vaults                                   2     1767
+$ python3: summary.json unregistered (target, size, how, RE-001 owners row)
+  0x433e7a0   22684 got   
+  0x4345480   22298 call  
+  0x54647c0   18099 call  component:assets
+  0x44ef480    6994 call  crate:serde_json
+  0x38f74f0    4108 call  
+  0x2cf8f20    3328 call  component:foundation
+  0x3f82fb0    2708 call  crate:serde_json
+  0x3c47b60    2446 got   component:assets
+  0x3ef3d40    2145 call  sysroot:std
+  0x3cda570    2075 call  component:foundation
+  0x3fc1c70    1706 call  crate:serde_json
+  0x42100c0    1504 got   component:evm
+  0x432a7f0    1472 call  crate:serde_json
+  0x4353990    1332 call  component:assets
+  0x432adb0    1178 call  
+  0x3fd2880    1089 call  crate:serde_json
+  0x3fbb420     620 got   
+  0x421b2e0     331 got   component:assets
+  0x3bee3a0     237 got   
+$ python3: summary.json by_compare_state
+  {"differs": 2, "raw-equal": 883, "relocation-only": 1364, "uncompared": 36}
+$ python3: registered targets that are not equal outside relocations
+  0x298d2f0 1719 registered foundation/vendored-crates differs
+  0x298e150 1710 registered foundation/vendored-crates differs
+  0x4210fa0 1329 registered action-dispatch uncompared
+$ python3: summary.json by_class
+  {"counted": {"targets": 335, "bytes": 556961}, "registered": {"targets": 1931, "bytes": 935117}, "unregistered": {"targets": 19, "bytes": 96354}}
+$ python3: unregistered targets by inventory set (library/open = rows the inventory reached but does not count)
+  0x433e7a0   22684 not-in-inventory
+  0x4345480   22298 not-in-inventory
+  0x54647c0   18099 library
+  0x44ef480    6994 library
+  0x38f74f0    4108 not-in-inventory
+  0x2cf8f20    3328 not-in-inventory
+  0x3f82fb0    2708 not-in-inventory
+  0x3c47b60    2446 not-in-inventory
+  0x3ef3d40    2145 open
+  0x3cda570    2075 not-in-inventory
+  0x3fc1c70    1706 not-in-inventory
+  0x42100c0    1504 not-in-inventory
+  0x432a7f0    1472 not-in-inventory
+  0x4353990    1332 not-in-inventory
+  0x432adb0    1178 not-in-inventory
+  0x3fd2880    1089 not-in-inventory
+  0x3fbb420     620 not-in-inventory
+  0x421b2e0     331 not-in-inventory
+  totals {"library": [2, 25093], "not-in-inventory": [16, 69116], "open": [1, 2145]}
+exit 0
+$ python3 -B research/work-items/RE-011-i3918-evm-call-targets/leads.py
+0x38f74f0 size 4108
+0x432adb0 size 1178
+  string 0x7ca62b 'parentHashsha3UnclesminerstateRootreceiptsRootlo'
+  string 0x7ca635 'sha3UnclesminerstateRootreceiptsRootlogsBloomdif'
+  string 0x7ca63f 'minerstateRootreceiptsRootlogsBloomdifficultynum'
+  string 0x7ca644 'stateRootreceiptsRootlogsBloomdifficultynumberga'
+  string 0x4557a0 'transactionsRoot'
+  string 0x7ca64d 'receiptsRootlogsBloomdifficultynumbergasUsedtime'
+  string 0x7ca662 'difficultynumbergasUsedtimestampextraDatamixHash'
+  string 0x7ca68b 'mixHashnoncebaseFeePerGaswithdrawalsRootblobGasU'
+  string 0x7ca6a4 'withdrawalsRootblobGasUsedexcessBlobGasparentBea'
+  string 0x7ca6cb 'parentBeaconBlockRootrequestsHashblockAccessList'
+  string 0x7ca6e0 'requestsHashblockAccessListHashslotNumberommersH'
+  string 0x7ca6ec 'blockAccessListHashslotNumberommersHashbeneficia'
+0x3fbb420 size 620
+0x3bee3a0 size 237
+0x42100c0 size 1504
+  string 0x450f20 '""""""""""""""""reduce_only_oidsweighSpotVolumeD'
+exit 0
+$ python3 -B research/work-items/RE-011-i3918-evm-call-targets/vtables.py
+data.rel.ro destinations 356, covered by a data window 198, gaps 158
+objects examined 286, code-pointer slots 49, distinct targets 47, data-pointer slots {'.rodata': 259}
+targets by class {'counted': 25, 'registered': 22}
+targets by compare state {'raw-equal': 37, 'relocation-only': 10}
+exit 0

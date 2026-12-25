@@ -61,7 +61,8 @@ class AllocP04FundingRecordFlatten(unittest.TestCase):
             found = [w for w in windows if w["start"] < end and start < w["end"]]
             self.assertEqual(len(found), 1)
             self.assertEqual((found[0]["start"], found[0]["end"]), (start, end))
-            self.assertEqual((found[0]["component"], found[0]["dependency"]), ("exchange", "rust-alloc"))
+            dep = "rust-core" if start == 0x3d73d00 else "rust-alloc"
+            self.assertEqual((found[0]["component"], found[0]["dependency"]), ("exchange", dep))
             self.assertIn(PACKET.name, found[0]["evidence"])
 
 

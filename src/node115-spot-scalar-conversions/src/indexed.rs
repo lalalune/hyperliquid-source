@@ -557,3 +557,63 @@ impl super::SideTwoAccounts {
         Ok(Tag200Exit::Recorded)
     }
 }
+
+/// Display input for the converting subset of tag 200. The event stores
+/// these words at +8, +16 and +24. Only the BBO arm reads the latter two.
+#[derive(Clone, Copy, Debug)]
+pub struct Tag200Status([u64; 3]);
+
+impl Tag200Status {
+    /// Restrict the full jump-table index to known converting variants.
+    /// BT alone also accepts aliases that are not valid discriminants.
+    pub fn from_words(words: [u64; 3]) -> Option<Self> {
+        let index = words[0] ^ (1 << 63);
+        (index < 27 && (0x07fc_02f9u64 >> index) & 1 != 0).then_some(Self(words))
+    }
+
+    pub fn word(self) -> u64 {
+        self.0[0]
+    }
+}
+
+// Both BBO arguments at 0x41c9e57 use the same nested default
+// format (0x44dbe80), with a reference to a single double.
+struct BboQuote<'a>(&'a f64);
+
+impl std::fmt::Display for BboQuote<'_> {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(out, "{}", *self.0)
+    }
+}
+
+impl std::fmt::Display for Tag200Status {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let [word, first, second] = self.0;
+        out.write_str(match word ^ (1 << 63) {
+            0 => "Price must be divisible by tick size.",
+            3 => "Insufficient margin to place order.",
+            4 => "Order would exceed maximum position size for current leverage. Reduce leverage to increase maximum position size.",
+            5 => "Reduce only order would increase position.",
+            6 => {
+                return write!(
+                    out,
+                    "Post only order would have immediately matched, bbo was {}@{}.",
+                    BboQuote(&f64::from_bits(first)),
+                    BboQuote(&f64::from_bits(second))
+                );
+            }
+            7 => "Post only order would have immediately matched.",
+            9 => "Invalid TP/SL price.",
+            18 => "Insufficient spot balance",
+            19 => "Price too far from oracle",
+            20 => "Outcome has been settled",
+            21 => "Cross margin currently only supports reduce-only orders",
+            22 => "Cross margin disabled",
+            23 => "Halted",
+            24 => "Too many open orders",
+            25 => "Invalid priority rate for order",
+            26 => "Priority ALO orders cannot be reduce only.",
+            _ => unreachable!("validated tag-200 status"),
+        })
+    }
+}

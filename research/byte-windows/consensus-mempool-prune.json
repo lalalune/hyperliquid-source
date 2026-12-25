@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-consensus-mempool-prune-28abdd0",
+   "component": "consensus",
+   "target": "node115",
+   "start": 42646992,
+   "end": 42647266,
+   "label": "consensus mempool check: if the L1Map<u64, 88-byte value> 24 bytes into the argument holds more than 1100 rows (len.checked_mul(2).is_none_or(|d| d > 2200)), collect the first ten keys into a Vec<u64> (Take<Map<L1Map rows>> collect 0x234ab40) and drop it (0x28abdd0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "a43d2725f3622296d23bd98b4106b98030e1c0f764482dbfdaf364a19e009520",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of consensus_mempool_prune::prune::prune",
+   "evidence": "research/work-items/RE-008-i3926-consensus-mempool-prune/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-i3926-consensus-mempool-prune/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 274,
+    "body_sha256": "9562003b6bc8a425e89a7be5e2120124162bc5013ebcb8bc47efd423c9fc6529"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-i3926-consensus-mempool-prune/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

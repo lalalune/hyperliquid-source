@@ -1,0 +1,132 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 106ff18 16c1830..16c33e5 7093
+FDE 107ae8c 171f7e0..171fb30 848
+FDE ccc54c 1756b90..1756f4c 956
+FDE cff0f4 2316480..23164ea 106
+FDE 115b460 294cfc0..294d432 1138
+FDE 116bba4 2a26d40..2a28300 5568
+FDE fd9000 5bd7df0..5bd84d3 1763
+FDE fd9854 5bdbd40..5bdbda1 97
+FDE 13c8a0c 5bdbf30..5bdcfbf 4239
+prior Rust/target 14dbf7dbf0356fc83cfb6c7ea6f12440101cf76180ca7c204923abb0db827a00 0f3ba9100174a3276edaef7b48b12d7c6bd8ce87ef5ef029beb7ae3dc906d4a5
+raw differences [41, 42, 43, 125, 126, 127, 128, 149, 150, 151, 152, 233, 234, 235, 236, 447, 448, 449, 450, 667, 668, 669, 670, 695, 696, 697, 698, 701, 702, 703, 704, 750, 751, 752, 753, 763, 764, 765, 766, 771, 772, 773, 774, 798, 799, 800, 801, 830, 831, 832, 833, 838, 839, 840, 841, 844, 845, 846, 847] outside 15 rel32 fields: 0
+2a27924 49be0000000000000080 movabs r14, 0x8000000000000000
+2a279cb 31f6 xor esi, esi
+2a279cd 483b6c2440 cmp rbp, qword ptr [rsp + 0x40]
+2a279db 480f42f0 cmovb rsi, rax
+2a279e7 e894ea8eff call 0x2316480
+231648b 4885f6 test rsi, rsi
+231648e 7441 je 0x23164d1
+23164d1 48b80000000000000080 movabs rax, 0x8000000000000000
+23164db 488903 mov qword ptr [rbx], rax
+2a279ec 4c39b42460070000 cmp qword ptr [rsp + 0x760], r14
+2a279f4 7539 jne 0x2a27a2f
+2a27a2a e915feffff jmp 0x2a27844
+2a2784d 41bc02000000 mov r12d, 2
+171f800 4989fe mov r14, rdi
+171f808 e883730300 call 0x1756b90
+171f80d 807c242001 cmp byte ptr [rsp + 0x20], 1
+171f812 0f8508010000 jne 0x171f920
+171f820 743f je 0x171f861
+171f861 c644242002 mov byte ptr [rsp + 0x20], 2
+171f866 488dbc24f0000000 lea rdi, [rsp + 0xf0]
+171f86e 488d742420 lea rsi, [rsp + 0x20]
+171f873 ff15bf29dc04 call qword ptr [rip + 0x4dc29bf]
+RELATIVE 64e2238 -> 5bdbf30
+5bdbf41 4889f3 mov rbx, rsi
+5bdbf47 0fb606 movzx eax, byte ptr [rsi]
+5bdbf4a 488d0db75bd6fa lea rcx, [rip - 0x529a449]
+5bdbf51 48630481 movsxd rax, dword ptr [rcx + rax*4]
+5bdbf55 4801c8 add rax, rcx
+5bdbf58 ffe0 jmp rax
+table 941b08[2] 52a42905 -> 5bdbf5a
+5bdbf88 488d0509308e00 lea rax, [rip + 0x8e3009]
+5bdbf8f 4889442458 mov qword ptr [rsp + 0x58], rax
+5bdbf94 488d742450 lea rsi, [rsp + 0x50]
+5bdbf99 4889df mov rdi, rbx
+5bdbf9c ff15e6629000 call qword ptr [rip + 0x9062e6]
+RELATIVE 64e2288 -> 5bd7df0
+5bd7df4 0fb607 movzx eax, byte ptr [rdi]
+5bd7df7 488d0d6690d6fa lea rcx, [rip - 0x5296f9a]
+5bd7dfe 48630481 movsxd rax, dword ptr [rcx + rax*4]
+5bd7e02 4801c8 add rax, rcx
+5bd7e05 ffe0 jmp rax
+table 940e64[2] d9712905 -> 5bd803d
+5bd8044 488b4018 mov rax, qword ptr [rax + 0x18]
+writer RELATIVE 64befb0 -> 5bdbd40
+5bd8048 488d35f290d6fa lea rsi, [rip - 0x5296f0e]
+5bd804f ba1d000000 mov edx, 0x1d
+5bd8058 ffe0 jmp rax
+5bdbd5b 772a ja 0x5bdbd87
+5bdbd93 e8d8eeffff call 0x5bdac70
+5bdbd9f ebc1 jmp 0x5bdbd62
+5bdbd6c ff1596379000 call qword ptr [rip + 0x903796]
+5bdbd75 4d897e10 mov qword ptr [r14 + 0x10], r15
+5bdbd79 31c0 xor eax, eax
+5bdbfa4 0f85e60c0000 jne 0x5bdcc90
+5bdbfb8 410f114618 movups xmmword ptr [r14 + 0x18], xmm0
+5bdbfbd 48b805000000a680ffff movabs rax, 0xffff80a600000005
+literal 941141 696e76616c6964207472616e73616374696f6e207369676e6174757265 packed 05000000a680ffff kind=5 code=-32602
+5bdbfc7 e902090000 jmp 0x5bdc8ce
+5bdc8ce 49894630 mov qword ptr [r14 + 0x30], rax
+171f879 488b842420010000 mov rax, qword ptr [rsp + 0x120]
+171f881 49894640 mov qword ptr [r14 + 0x40], rax
+171f8a7 410f114610 movups xmmword ptr [r14 + 0x10], xmm0
+171f8ac 49c7460800000000 mov qword ptr [r14 + 8], 0
+171f8b4 49c70602000000 mov qword ptr [r14], 2
+294d1c7 488dbc2410010000 lea rdi, [rsp + 0x110]
+294d1dd ff156550b903 call qword ptr [rip + 0x3b95065]
+RELATIVE 64e2248 -> 171f7e0
+294d1fb 660f6f842410010000 movdqa xmm0, xmmword ptr [rsp + 0x110]
+294d204 660f74058457b0fd pcmpeqb xmm0, xmmword ptr [rip - 0x24fa87c]
+294d20c 660fd7c0 pmovmskb eax, xmm0
+294d210 3dffff0000 cmp eax, 0xffff
+294d215 0f84ff000000 je 0x294d31a
+2a27cd2 488dbc2400030000 lea rdi, [rsp + 0x300]
+2a27cf5 ff154da5ab03 call qword ptr [rip + 0x3aba54d]
+RELATIVE 64e2248 -> 171f7e0
+2a27d0b 660f6f842400030000 movdqa xmm0, xmmword ptr [rsp + 0x300]
+2a27d14 660f740574aca2fd pcmpeqb xmm0, xmmword ptr [rip - 0x25d538c]
+2a27d2c 660fd7c0 pmovmskb eax, xmm0
+2a27d60 3dffff0000 cmp eax, 0xffff
+2a27d65 757d jne 0x2a27de4
+294d362 488d8c2420010000 lea rcx, [rsp + 0x120]
+294d36e 49894730 mov qword ptr [r15 + 0x30], rax
+2a27da1 4889842410100000 mov qword ptr [rsp + 0x1010], rax
+2a27ddf e9e4f5ffff jmp 0x2a273c8
+2a273c8 41bc03000000 mov r12d, 3
+2a273ce e980040000 jmp 0x2a27853
+2a2787e 4c89a424d0150000 mov qword ptr [rsp + 0x15d0], r12
+171f931 498b4f40 mov rcx, qword ptr [r15 + 0x40]
+171f938 746e je 0x171f9a8
+171f93d 7469 je 0x171f9a8
+171f960 4903443510 add rax, qword ptr [r13 + rsi + 0x10]
+171f965 0f8229010000 jb 0x171fa94
+171f96b 488d7e28 lea rdi, [rsi + 0x28]
+171f973 7208 jb 0x171f97d
+171f97b 75e3 jne 0x171f960
+171f97d 498b4c3df0 mov rcx, qword ptr [r13 + rdi - 0x10]
+171f9ac 488b5318 mov rdx, qword ptr [rbx + 0x18]
+171f9b2 4829ca sub rdx, rcx
+171f9b5 480f43f2 cmovae rsi, rdx
+171f9fb 4889b424e0000000 mov qword ptr [rsp + 0xe0], rsi
+171fa03 48898424e8000000 mov qword ptr [rsp + 0xe8], rax
+171fa7a e8b11dfaff call 0x16c1830
+171fa94 488d3d9df0ce04 lea rdi, [rip + 0x4cef09d]
+171fa9b ff157ffadb04 call qword ptr [rip + 0x4dbfa7f]
+RELATIVE 64df520 -> 1681da0
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+cargo test debug ['fee_history::tests::empty_block_returns_zero_rewards', 'fee_history::tests::empty_percentiles_returns_none', 'fee_history::tests::rejects_invalid_percentile_and_cumulative_underflow', 'fee_history::tests::sorts_by_effective_reward_and_selects_weighted_percentiles', 'utils::receipt_tests::absence_skips_recovery', 'utils::receipt_tests::excludes_selected_logs_and_clamps_borrow', 'utils::receipt_tests::recovery_error_precedes_prefix_overflow', 'utils::receipt_tests::successful_recovery_checks_prefix', 'utils::tests::validates_legacy_and_typed_envelopes']
+cargo test ('--release',) ['fee_history::tests::empty_block_returns_zero_rewards', 'fee_history::tests::empty_percentiles_returns_none', 'fee_history::tests::rejects_invalid_percentile_and_cumulative_underflow', 'fee_history::tests::sorts_by_effective_reward_and_selects_weighted_percentiles', 'utils::receipt_tests::absence_skips_recovery', 'utils::receipt_tests::excludes_selected_logs_and_clamps_borrow', 'utils::receipt_tests::recovery_error_precedes_prefix_overflow', 'utils::receipt_tests::successful_recovery_checks_prefix', 'utils::tests::validates_legacy_and_typed_envelopes']
+Rust Display 4889f7488d3500000000ba1d000000ff2500000000 6 PC32 literal -4, 17 GOTPCREL Formatter::write_str -4
+Rust Display 4889f7488d3500000000ba1d000000ff2500000000 6 PC32 literal -4, 17 GOTPCREL Formatter::write_str -4
+Rust receipt_at = target -32602 invalid transaction signature
+REJECT late recovery propagation: receipt_tests::recovery_error_precedes_prefix_overflow
+REJECT marker high-byte corruption
+5bd7df4 0fb607 movzx eax, byte ptr [rdi]
+5bd7df7 488d0d6690d6fa lea rcx, [rip - 0x5296f9a]
+5bd7dfe 48630481 movsxd rax, dword ptr [rcx + rax*4]
+5bd7e02 4801c8 add rax, rcx
+5bd7e05 ffe0 jmp rax
+table 940e64[2] d8712905 -> 5bd803c
+REJECT Display tag 2 displacement corruption

@@ -1,0 +1,628 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050  src/node115-slice20-equal/tag95_native.rs
+dd5199d4d95a2ce52ab4a5431e5cee02e002ce8c06cf1759df26318b9110d94e  research/work-items/RE-001-node115-slice20-equal/tag95-initial-cursors/../tag95-order-cursors/order.rs
+a3caf2d6a92090ddb21a294cc580dea154b9275f3f0f7f4c7211caf9a76e518c  probe.rs
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  a.o
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  b.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+0065ec44 000000000000004c 002c851c FDE cie=0039672c pc=0000000004e55ff0..0000000004e56693 0x4e07b61 e88ae40400 0x4e55ff0 0000000000000000 l     F .text._ZN5probe4same17hc47afb2ceda7d9ffE	0000000000000653 _ZN5probe4same17hc47afb2ceda7d9ffE
+full 1699 22bbb159f83751638fdffe756ad0c9d73332c5ea6106f2024f88fee08bc4db2f 1619 8fe307527be67911968e236fed6e4b1ed20aaad2ddb3cddd0a08e5e66082960c
+pair 0x93 0x93 ([], (False, ('test', ('v', 0), ('v', 0)))) [('0x12a', '0x116'), ('0x9c', '0x98')]
+pair 0x9c 0x98 ([('load', 2, ('v', 2), 318)], (True, ('cmp', ('v', 0), ('load', 2, ('v', 2), 318)))) [('0xac', '0xa8'), ('0x290', '0x210')]
+pair 0x290 0x210 ([('load', 8, ('v', 3), 0)], (False, ('test', ('load', 8, ('v', 3), 0), ('load', 8, ('v', 3), 0)))) [('0x663', '0x613'), ('0x29c', '0x21c')]
+pair 0x29c 0x21c ([('load', 2, ('v', 4), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 4), 316)), ('load', 2, ('v', 1), 318)))) [('0x2b5', '0x235'), ('0x290', '0x210')]
+pair 0x290 0x210 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x663', '0x613'), ('0x29c', '0x21c')]
+pair 0x663 0x613 ([], 'panic') []
+pair 0x2b5 0x235 ([], 'ready') []
+pair 0xac 0xa8 ([], 'ready') []
+pair 0x12a 0x116 ([], (False, ('test', ('v', 0), ('v', 0)))) [('0x268', '0x194'), ('0x133', '0x11b')]
+pair 0x133 0x11b ([], (False, ('zero', ('and', ('v', 0), 7)))) [('0x530', '0x1a1'), ('0x143', '0x127')]
+pair 0x143 0x127 ([('load', 8, ('v', 1), 320)], (False, ('cmp', ('v', 2), ('inc', 0)))) [('0x15f', '0x13f'), ('0x150', '0x130')]
+pair 0x150 0x130 ([('load', 8, ('v', 3), 320)], (False, ('cmp', ('v', 2), ('inc', ('v', 4))))) [('0x15f', '0x13f'), ('0x150', '0x130')]
+pair 0x15f 0x13f ([], (True, ('cmp', ('v', 0), 8))) [('0x1ae', '0x14b'), ('0x16b', '0x1b0')]
+pair 0x16b 0x1b0 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 2), -8)))) [('0x1ae', '0x1ee'), ('0x170', '0x1b0')]
+pair 0x170 0x1b0 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 2), -8)))) [('0x1ae', '0x1ee'), ('0x170', '0x1b0')]
+pair 0x1ae 0x1ee ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0xac', '0xa8'), ('0x1c4', '0x204')]
+pair 0x1c4 0x204 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x663', '0x613'), ('0x29c', '0x21c')]
+pair 0x29c 0x21c ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x2b5', '0x235'), ('0x290', '0x210')]
+pair 0x290 0x210 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x663', '0x613'), ('0x29c', '0x21c')]
+pair 0x29c 0x21c ([('load', 2, ('v', 4), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 4), 316)), ('load', 2, ('v', 1), 318)))) [('0x2b5', '0x235'), ('0x290', '0x210')]
+pair 0x2b5 0x235 ([], 'ready') []
+pair 0x663 0x613 ([], 'panic') []
+pair 0x663 0x613 ([], 'panic') []
+pair 0xac 0xa8 ([], 'ready') []
+pair 0x1ae 0x14b ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0xac', '0xa8'), ('0x1c4', '0x204')]
+pair 0x530 0x1a1 ([], (True, ('cmp', ('v', 0), 8))) [('0x53d', '0x1ee'), ('0x170', '0x1aa')]
+pair 0x170 0x1aa ([('load', 8, ('v', 1), 320), ('load', 8, ('load', 8, ('v', 1), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 1), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 1), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 1), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 1), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 1), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 1), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 0), -8)))) [('0x1ae', '0x1ee'), ('0x170', '0x1b0')]
+pair 0x53d 0x1ee ([('load', 2, ('v', 1), 318)], (True, ('cmp', 0, ('load', 2, ('v', 1), 318)))) [('0xac', '0xa8'), ('0x1c4', '0x204')]
+pair 0x1c4 0x204 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x663', '0x613'), ('0x29c', '0x21c')]
+pair 0x29c 0x21c ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x2b5', '0x235'), ('0x290', '0x210')]
+pair 0x663 0x613 ([], 'panic') []
+pair 0xac 0xa8 ([], 'ready') []
+pair 0x268 0x194 ([('load', 2, ('v', 1), 318)], (True, ('cmp', 0, ('load', 2, ('v', 1), 318)))) [('0xac', '0xa8'), ('0x281', '0x204')]
+pair 0x281 0x204 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x663', '0x613'), ('0x29c', '0x21c')]
+0x4e56083 4885db test rbx, rbx
+0x4e56086 0f848e000000 je 0x12a
+0x4e5608c 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x4e56093 4939c2 cmp r10, rax
+0x4e56096 0f83e4010000 jae 0x290
+0x4e5609c 4989dc mov r12, rbx
+0x4e5609f e901020000 jmp 0x2b5
+0x4e5611a 4d85d2 test r10, r10
+0x4e5611d 0f8435010000 je 0x268
+0x4e56123 4c89d0 mov rax, r10
+0x4e56126 4c89f3 mov rbx, r14
+0x4e56129 4883e007 and rax, 7
+0x4e5612d 0f84ed030000 je 0x530
+0x4e56133 31d2 xor edx, edx
+0x4e56135 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x4e56140 488b9b40010000 mov rbx, qword ptr [rbx + 0x140]
+0x4e56147 48ffc2 inc rdx
+0x4e5614a 4839d0 cmp rax, rdx
+0x4e5614d 75f1 jne 0x150
+0x4e5614f 4c89d0 mov rax, r10
+0x4e56152 4829d0 sub rax, rdx
+0x4e56155 4983fa08 cmp r10, 8
+0x4e56159 7243 jb 0x1ae
+0x4e5615b 0f1f440000 nop dword ptr [rax + rax]
+0x4e56160 488b9340010000 mov rdx, qword ptr [rbx + 0x140]
+0x4e56167 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x4e5616e 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x4e56175 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x4e5617c 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x4e56183 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x4e5618a 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x4e56191 488b9a40010000 mov rbx, qword ptr [rdx + 0x140]
+0x4e56198 4883c0f8 add rax, -8
+0x4e5619c 75c2 jne 0x170
+0x4e5619e 4531d2 xor r10d, r10d
+0x4e561a1 4531f6 xor r14d, r14d
+0x4e561a4 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x4e561ab 4939c2 cmp r10, rax
+0x4e561ae 0f82e8feffff jb 0xac
+0x4e561b4 e9c7000000 jmp 0x290
+0x4e56258 4531d2 xor r10d, r10d
+0x4e5625b 4c89f3 mov rbx, r14
+0x4e5625e 4531f6 xor r14d, r14d
+0x4e56261 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x4e56268 4939c2 cmp r10, rax
+0x4e5626b 0f822bfeffff jb 0xac
+0x4e56271 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x4e56280 4c8b23 mov r12, qword ptr [rbx]
+0x4e56283 4d85e4 test r12, r12
+0x4e56286 0f84c7030000 je 0x663
+0x4e5628c 49ffc6 inc r14
+0x4e5628f 440fb7933c010000 movzx r10d, word ptr [rbx + 0x13c]
+0x4e56297 4c89e3 mov rbx, r12
+0x4e5629a 66453b94243e010000 cmp r10w, word ptr [r12 + 0x13e]
+0x4e562a3 73db jae 0x290
+0x4e56520 4c89d0 mov rax, r10
+0x4e56523 4983fa08 cmp r10, 8
+0x4e56527 0f8333fcffff jae 0x170
+0x4e5652d e96cfcffff jmp 0x1ae
+region 0 59 287
+0x93 4885db test rbx, rbx
+0x96 747e je 0x116
+0x98 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x9f 4939c2 cmp r10, rax
+0xa2 0f8368010000 jae 0x210
+0xa8 4989dc mov r12, rbx
+0xab e985010000 jmp 0x235
+0x116 4d85d2 test r10, r10
+0x119 7479 je 0x194
+0x11b 4c89d0 mov rax, r10
+0x11e 4c89f3 mov rbx, r14
+0x121 4883e007 and rax, 7
+0x125 747a je 0x1a1
+0x127 31f6 xor esi, esi
+0x129 0f1f8000000000 nop dword ptr [rax]
+0x130 488b9b40010000 mov rbx, qword ptr [rbx + 0x140]
+0x137 48ffc6 inc rsi
+0x13a 4839f0 cmp rax, rsi
+0x13d 75f1 jne 0x130
+0x13f 4c89d0 mov rax, r10
+0x142 4829f0 sub rax, rsi
+0x145 4983fa08 cmp r10, 8
+0x149 7365 jae 0x1b0
+0x14b e99e000000 jmp 0x1ee
+0x194 4c89f3 mov rbx, r14
+0x197 eb55 jmp 0x1ee
+0x1a1 4c89d0 mov rax, r10
+0x1a4 4983fa08 cmp r10, 8
+0x1a8 7244 jb 0x1ee
+0x1aa 660f1f440000 nop word ptr [rax + rax]
+0x1b0 488bb340010000 mov rsi, qword ptr [rbx + 0x140]
+0x1b7 488bb640010000 mov rsi, qword ptr [rsi + 0x140]
+0x1be 488bb640010000 mov rsi, qword ptr [rsi + 0x140]
+0x1c5 488bb640010000 mov rsi, qword ptr [rsi + 0x140]
+0x1cc 488bb640010000 mov rsi, qword ptr [rsi + 0x140]
+0x1d3 488bb640010000 mov rsi, qword ptr [rsi + 0x140]
+0x1da 488bb640010000 mov rsi, qword ptr [rsi + 0x140]
+0x1e1 488b9e40010000 mov rbx, qword ptr [rsi + 0x140]
+0x1e8 4883c0f8 add rax, -8
+0x1ec 75c2 jne 0x1b0
+0x1ee 4531f6 xor r14d, r14d
+0x1f1 4531d2 xor r10d, r10d
+0x1f4 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x1fb 4939c2 cmp r10, rax
+0x1fe 0f82a4feffff jb 0xa8
+0x204 6666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x210 4c8b23 mov r12, qword ptr [rbx]
+0x213 4d85e4 test r12, r12
+0x216 0f84f7030000 je 0x613
+0x21c 49ffc6 inc r14
+0x21f 440fb7933c010000 movzx r10d, word ptr [rbx + 0x13c]
+0x227 4c89e3 mov rbx, r12
+0x22a 66453b94243e010000 cmp r10w, word ptr [r12 + 0x13e]
+0x233 73db jae 0x210
+region 1 54 240
+paired states 34 controls 50
+pair 0x109 0xf9 ([], (False, ('test', ('v', 0), ('v', 0)))) [('0x1c9', '0x150'), ('0x112', '0xfe')]
+pair 0x112 0xfe ([('load', 2, ('v', 2), 318)], (True, ('cmp', ('v', 1), ('load', 2, ('v', 2), 318)))) [('0x122', '0x10e'), ('0x400', '0x3d0')]
+pair 0x400 0x3d0 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x40c 0x3dc ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x423', '0x3f3'), ('0x400', '0x3d0')]
+pair 0x400 0x3d0 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x672 0x622 ([], 'panic') []
+pair 0x423 0x3f3 ([], 'ready') []
+pair 0x122 0x10e ([], 'ready') []
+pair 0x1c9 0x150 ([], (False, ('test', ('v', 1), ('v', 1)))) [('0x3e5', '0x199'), ('0x1d2', '0x155')]
+pair 0x1d2 0x155 ([], (False, ('zero', ('and', ('v', 1), 7)))) [('0x542', '0x365'), ('0x1e2', '0x165')]
+pair 0x1e2 0x165 ([('load', 8, ('v', 0), 320)], (False, ('cmp', ('v', 2), ('inc', 0)))) [('0x1ff', '0x17f'), ('0x1f0', '0x170')]
+pair 0x1f0 0x170 ([('load', 8, ('v', 2), 320)], (False, ('cmp', ('v', 3), ('inc', ('v', 4))))) [('0x1ff', '0x17f'), ('0x1f0', '0x170')]
+pair 0x1ff 0x17f ([], (True, ('cmp', ('v', 1), 8))) [('0x24e', '0x18f'), ('0x20b', '0x370')]
+pair 0x20b 0x370 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x24e', '0x3ae'), ('0x210', '0x370')]
+pair 0x210 0x370 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x24e', '0x3ae'), ('0x210', '0x370')]
+pair 0x24e 0x3ae ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0x122', '0x10e'), ('0x263', '0x3c3')]
+pair 0x263 0x3c3 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x40c 0x3dc ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x423', '0x3f3'), ('0x400', '0x3d0')]
+pair 0x400 0x3d0 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x40c 0x3dc ([('load', 2, ('v', 4), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 4), 316)), ('load', 2, ('v', 1), 318)))) [('0x423', '0x3f3'), ('0x400', '0x3d0')]
+pair 0x423 0x3f3 ([], 'ready') []
+pair 0x672 0x622 ([], 'panic') []
+pair 0x672 0x622 ([], 'panic') []
+pair 0x122 0x10e ([], 'ready') []
+pair 0x24e 0x18f ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0x122', '0x10e'), ('0x263', '0x3c3')]
+pair 0x542 0x365 ([], (True, ('cmp', ('v', 1), 8))) [('0x54f', '0x3ae'), ('0x210', '0x36e')]
+pair 0x210 0x36e ([('load', 8, ('v', 0), 320), ('load', 8, ('load', 8, ('v', 0), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x24e', '0x3ae'), ('0x210', '0x370')]
+pair 0x210 0x370 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x24e', '0x3ae'), ('0x210', '0x370')]
+pair 0x24e 0x3ae ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0x122', '0x10e'), ('0x263', '0x3c3')]
+pair 0x263 0x3c3 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x40c 0x3dc ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x423', '0x3f3'), ('0x400', '0x3d0')]
+pair 0x400 0x3d0 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x40c 0x3dc ([('load', 2, ('v', 4), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 4), 316)), ('load', 2, ('v', 1), 318)))) [('0x423', '0x3f3'), ('0x400', '0x3d0')]
+pair 0x423 0x3f3 ([], 'ready') []
+pair 0x672 0x622 ([], 'panic') []
+pair 0x672 0x622 ([], 'panic') []
+pair 0x122 0x10e ([], 'ready') []
+pair 0x54f 0x3ae ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0x122', '0x10e'), ('0x263', '0x3c3')]
+pair 0x3e5 0x199 ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0x122', '0x10e'), ('0x3fd', '0x3c3')]
+pair 0x3fd 0x3c3 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x672', '0x622'), ('0x40c', '0x3dc')]
+pair 0x40c 0x3dc ([('load', 2, ('v', 2), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 2), 316)), ('load', 2, ('v', 1), 318)))) [('0x423', '0x3f3'), ('0x400', '0x3d0')]
+pair 0x672 0x622 ([], 'panic') []
+pair 0x122 0x10e ([], 'ready') []
+0x4e560f9 4885ff test rdi, rdi
+0x4e560fc 0f84b7000000 je 0x1c9
+0x4e56102 0fb7973e010000 movzx edx, word ptr [rdi + 0x13e]
+0x4e56109 4839d1 cmp rcx, rdx
+0x4e5610c 0f83de020000 jae 0x400
+0x4e56112 4989ff mov r15, rdi
+0x4e56115 e9f9020000 jmp 0x423
+0x4e561b9 4885c9 test rcx, rcx
+0x4e561bc 0f8413020000 je 0x3e5
+0x4e561c2 4889ca mov rdx, rcx
+0x4e561c5 4c89df mov rdi, r11
+0x4e561c8 4883e207 and rdx, 7
+0x4e561cc 0f8460030000 je 0x542
+0x4e561d2 31f6 xor esi, esi
+0x4e561d4 6666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x4e561e0 488bbf40010000 mov rdi, qword ptr [rdi + 0x140]
+0x4e561e7 48ffc6 inc rsi
+0x4e561ea 4839f2 cmp rdx, rsi
+0x4e561ed 75f1 jne 0x1f0
+0x4e561ef 4989c8 mov r8, rcx
+0x4e561f2 4929f0 sub r8, rsi
+0x4e561f5 4883f908 cmp rcx, 8
+0x4e561f9 7243 jb 0x24e
+0x4e561fb 0f1f440000 nop dword ptr [rax + rax]
+0x4e56200 488b8f40010000 mov rcx, qword ptr [rdi + 0x140]
+0x4e56207 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5620e 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e56215 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5621c 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e56223 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5622a 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e56231 488bb940010000 mov rdi, qword ptr [rcx + 0x140]
+0x4e56238 4983c0f8 add r8, -8
+0x4e5623c 75c2 jne 0x210
+0x4e5623e 31c9 xor ecx, ecx
+0x4e56240 4531db xor r11d, r11d
+0x4e56243 0fb7973e010000 movzx edx, word ptr [rdi + 0x13e]
+0x4e5624a 4839d1 cmp rcx, rdx
+0x4e5624d 0f82bffeffff jb 0x122
+0x4e56253 e998010000 jmp 0x400
+0x4e563d5 31c9 xor ecx, ecx
+0x4e563d7 4c89df mov rdi, r11
+0x4e563da 4531db xor r11d, r11d
+0x4e563dd 0fb7973e010000 movzx edx, word ptr [rdi + 0x13e]
+0x4e563e4 4839d1 cmp rcx, rdx
+0x4e563e7 0f8225fdffff jb 0x122
+0x4e563ed 0f1f00 nop dword ptr [rax]
+0x4e563f0 4c8b3f mov r15, qword ptr [rdi]
+0x4e563f3 4d85ff test r15, r15
+0x4e563f6 0f8466020000 je 0x672
+0x4e563fc 49ffc3 inc r11
+0x4e563ff 0fb78f3c010000 movzx ecx, word ptr [rdi + 0x13c]
+0x4e56406 4c89ff mov rdi, r15
+0x4e56409 66413b8f3e010000 cmp cx, word ptr [r15 + 0x13e]
+0x4e56411 73dd jae 0x400
+0x4e56532 4989c8 mov r8, rcx
+0x4e56535 4883f908 cmp rcx, 8
+0x4e56539 0f83c1fcffff jae 0x210
+0x4e5653f e9fafcffff jmp 0x24e
+region 0 59 272
+0xf9 4885d2 test rdx, rdx
+0xfc 7452 je 0x150
+0xfe 0fb7b23e010000 movzx esi, word ptr [rdx + 0x13e]
+0x105 4839f1 cmp rcx, rsi
+0x108 0f83c2020000 jae 0x3d0
+0x10e 4989d7 mov r15, rdx
+0x111 e9dd020000 jmp 0x3f3
+0x150 4885c9 test rcx, rcx
+0x153 7444 je 0x199
+0x155 4889cf mov rdi, rcx
+0x158 4c89da mov rdx, r11
+0x15b 4883e707 and rdi, 7
+0x15f 0f8400020000 je 0x365
+0x165 31f6 xor esi, esi
+0x167 660f1f840000000000 nop word ptr [rax + rax]
+0x170 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+0x177 48ffc6 inc rsi
+0x17a 4839f7 cmp rdi, rsi
+0x17d 75f1 jne 0x170
+0x17f 4989c8 mov r8, rcx
+0x182 4929f0 sub r8, rsi
+0x185 4883f908 cmp rcx, 8
+0x189 0f83e1010000 jae 0x370
+0x18f e91a020000 jmp 0x3ae
+0x199 4c89da mov rdx, r11
+0x19c e90d020000 jmp 0x3ae
+0x365 4989c8 mov r8, rcx
+0x368 4883f908 cmp rcx, 8
+0x36c 7240 jb 0x3ae
+0x36e 6690 nop
+0x370 488b8a40010000 mov rcx, qword ptr [rdx + 0x140]
+0x377 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x37e 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x385 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x38c 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x393 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x39a 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3a1 488b9140010000 mov rdx, qword ptr [rcx + 0x140]
+0x3a8 4983c0f8 add r8, -8
+0x3ac 75c2 jne 0x370
+0x3ae 4531db xor r11d, r11d
+0x3b1 31c9 xor ecx, ecx
+0x3b3 0fb7b23e010000 movzx esi, word ptr [rdx + 0x13e]
+0x3ba 4839f1 cmp rcx, rsi
+0x3bd 0f824bfdffff jb 0x10e
+0x3c3 666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x3d0 4c8b3a mov r15, qword ptr [rdx]
+0x3d3 4d85ff test r15, r15
+0x3d6 0f8446020000 je 0x622
+0x3dc 49ffc3 inc r11
+0x3df 0fb78a3c010000 movzx ecx, word ptr [rdx + 0x13c]
+0x3e6 4c89fa mov rdx, r15
+0x3e9 66413b8f3e010000 cmp cx, word ptr [r15 + 0x13e]
+0x3f1 73dd jae 0x3d0
+region 1 54 247
+paired states 43 controls 50
+0065f0f8 0000000000000050 002c89d0 FDE cie=0039672c pc=0000000004e5c5a0..0000000004e5cc94 0x4e02e2d e86e970500 0x4e5c5a0 0000000000000000 l     F .text._ZN5probe5order17h5087c157de4886e7E	00000000000006a3 _ZN5probe5order17h5087c157de4886e7E
+full 1780 92ecedfc49156deb16e88cda0f696e024ea11704084b7d97477e4d478b56b34b 1699 8c1c881d567795efe5ffd37c820d999a9d6c6845bd3b6ef4ca0802d78b293bf6
+pair 0xc6 0xc6 ([], (False, ('test', ('v', 0), ('v', 0)))) [('0x11a', '0x11a'), ('0xcb', '0xcb')]
+pair 0xcb 0xcb ([('load', 2, ('v', 2), 318)], (True, ('cmp', ('v', 1), ('load', 2, ('v', 2), 318)))) [('0xdb', '0xdb'), ('0x1d0', '0x1c0')]
+pair 0x1d0 0x1c0 ([('load', 8, ('v', 3), 0)], (False, ('test', ('load', 8, ('v', 3), 0), ('load', 8, ('v', 3), 0)))) [('0x6b4', '0x663'), ('0x1dc', '0x1cc')]
+pair 0x1dc 0x1cc ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x1f2', '0x1e2'), ('0x1d0', '0x1c0')]
+pair 0x1d0 0x1c0 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x6b4', '0x663'), ('0x1dc', '0x1cc')]
+pair 0x6b4 0x663 ([], 'panic') []
+pair 0x1f2 0x1e2 ([], 'ready') []
+pair 0xdb 0xdb ([], 'ready') []
+pair 0x11a 0x11a ([], (False, ('test', ('v', 1), ('v', 1)))) [('0x1b5', '0x14d'), ('0x123', '0x11f')]
+pair 0x123 0x11f ([], (False, ('zero', ('and', ('v', 1), 7)))) [('0x571', '0x152'), ('0x133', '0x12b')]
+pair 0x133 0x12b ([('load', 8, ('v', 0), 320)], (False, ('cmp', ('v', 1), ('inc', 0)))) [('0x14f', '0x13f'), ('0x140', '0x130')]
+pair 0x140 0x130 ([('load', 8, ('v', 3), 320)], (False, ('cmp', ('v', 1), ('inc', ('v', 4))))) [('0x14f', '0x13f'), ('0x140', '0x130')]
+pair 0x14f 0x13f ([], (True, ('cmp', ('v', 2), 8))) [('0x19e', '0x14b'), ('0x15b', '0x160')]
+pair 0x15b 0x160 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x19e', '0x19e'), ('0x160', '0x160')]
+pair 0x160 0x160 ([('load', 8, ('v', 3), 320), ('load', 8, ('load', 8, ('v', 3), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 3), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x19e', '0x19e'), ('0x160', '0x160')]
+pair 0x19e 0x19e ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0xdb', '0xdb'), ('0x1b3', '0x1b3')]
+pair 0x1b3 0x1b3 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x6b4', '0x663'), ('0x1dc', '0x1cc')]
+pair 0x1dc 0x1cc ([('load', 2, ('v', 2), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 2), 316)), ('load', 2, ('v', 1), 318)))) [('0x1f2', '0x1e2'), ('0x1d0', '0x1c0')]
+pair 0x1d0 0x1c0 ([('load', 8, ('v', 1), 0)], (False, ('test', ('load', 8, ('v', 1), 0), ('load', 8, ('v', 1), 0)))) [('0x6b4', '0x663'), ('0x1dc', '0x1cc')]
+pair 0x1dc 0x1cc ([('load', 2, ('v', 3), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 3), 316)), ('load', 2, ('v', 1), 318)))) [('0x1f2', '0x1e2'), ('0x1d0', '0x1c0')]
+pair 0x1f2 0x1e2 ([], 'ready') []
+pair 0x6b4 0x663 ([], 'panic') []
+pair 0x6b4 0x663 ([], 'panic') []
+pair 0xdb 0xdb ([], 'ready') []
+pair 0x19e 0x14b ([('load', 2, ('v', 3), 318)], (True, ('cmp', 0, ('load', 2, ('v', 3), 318)))) [('0xdb', '0xdb'), ('0x1b3', '0x1b3')]
+pair 0x571 0x152 ([], (True, ('cmp', ('v', 2), 8))) [('0x57e', '0x19e'), ('0x160', '0x15b')]
+pair 0x160 0x15b ([('load', 8, ('v', 0), 320), ('load', 8, ('load', 8, ('v', 0), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x19e', '0x19e'), ('0x160', '0x160')]
+pair 0x57e 0x19e ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0xdb', '0xdb'), ('0x1b3', '0x1b3')]
+pair 0x1b3 0x1b3 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x6b4', '0x663'), ('0x1dc', '0x1cc')]
+pair 0x1dc 0x1cc ([('load', 2, ('v', 2), 316), ('load', 2, ('v', 1), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 2), 316)), ('load', 2, ('v', 1), 318)))) [('0x1f2', '0x1e2'), ('0x1d0', '0x1c0')]
+pair 0x6b4 0x663 ([], 'panic') []
+pair 0xdb 0xdb ([], 'ready') []
+pair 0x1b5 0x14d ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0xdb', '0xdb'), ('0x1cd', '0x1b3')]
+pair 0x1cd 0x1b3 ([('load', 8, ('v', 2), 0)], (False, ('test', ('load', 8, ('v', 2), 0), ('load', 8, ('v', 2), 0)))) [('0x6b4', '0x663'), ('0x1dc', '0x1cc')]
+0x4e5c666 4885db test rbx, rbx
+0x4e5c669 744f je 0x11a
+0x4e5c66b 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x4e5c672 4839c5 cmp rbp, rax
+0x4e5c675 0f83f5000000 jae 0x1d0
+0x4e5c67b 4889d8 mov rax, rbx
+0x4e5c67e e90f010000 jmp 0x1f2
+0x4e5c6ba 4885ed test rbp, rbp
+0x4e5c6bd 0f8492000000 je 0x1b5
+0x4e5c6c3 4889e8 mov rax, rbp
+0x4e5c6c6 4c89eb mov rbx, r13
+0x4e5c6c9 4883e007 and rax, 7
+0x4e5c6cd 0f843e040000 je 0x571
+0x4e5c6d3 31c9 xor ecx, ecx
+0x4e5c6d5 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x4e5c6e0 488b9b40010000 mov rbx, qword ptr [rbx + 0x140]
+0x4e5c6e7 48ffc1 inc rcx
+0x4e5c6ea 4839c8 cmp rax, rcx
+0x4e5c6ed 75f1 jne 0x140
+0x4e5c6ef 4889e8 mov rax, rbp
+0x4e5c6f2 4829c8 sub rax, rcx
+0x4e5c6f5 4883fd08 cmp rbp, 8
+0x4e5c6f9 7243 jb 0x19e
+0x4e5c6fb 0f1f440000 nop dword ptr [rax + rax]
+0x4e5c700 488b8b40010000 mov rcx, qword ptr [rbx + 0x140]
+0x4e5c707 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c70e 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c715 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c71c 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c723 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c72a 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c731 488b9940010000 mov rbx, qword ptr [rcx + 0x140]
+0x4e5c738 4883c0f8 add rax, -8
+0x4e5c73c 75c2 jne 0x160
+0x4e5c73e 31ed xor ebp, ebp
+0x4e5c740 4531ed xor r13d, r13d
+0x4e5c743 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x4e5c74a 4839c5 cmp rbp, rax
+0x4e5c74d 0f8228ffffff jb 0xdb
+0x4e5c753 eb1b jmp 0x1d0
+0x4e5c755 31ed xor ebp, ebp
+0x4e5c757 4c89eb mov rbx, r13
+0x4e5c75a 4531ed xor r13d, r13d
+0x4e5c75d 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x4e5c764 4839c5 cmp rbp, rax
+0x4e5c767 0f820effffff jb 0xdb
+0x4e5c76d 0f1f00 nop dword ptr [rax]
+0x4e5c770 488b03 mov rax, qword ptr [rbx]
+0x4e5c773 4885c0 test rax, rax
+0x4e5c776 0f84d8040000 je 0x6b4
+0x4e5c77c 49ffc5 inc r13
+0x4e5c77f 0fb7ab3c010000 movzx ebp, word ptr [rbx + 0x13c]
+0x4e5c786 4889c3 mov rbx, rax
+0x4e5c789 663ba83e010000 cmp bp, word ptr [rax + 0x13e]
+0x4e5c790 73de jae 0x1d0
+0x4e5cb11 4889e8 mov rax, rbp
+0x4e5cb14 4883fd08 cmp rbp, 8
+0x4e5cb18 0f83e2fbffff jae 0x160
+0x4e5cb1e e91bfcffff jmp 0x19e
+region 0 59 263
+0xc6 4885db test rbx, rbx
+0xc9 744f je 0x11a
+0xcb 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0xd2 4839c5 cmp rbp, rax
+0xd5 0f83e5000000 jae 0x1c0
+0xdb 4889d8 mov rax, rbx
+0xde e9ff000000 jmp 0x1e2
+0x11a 4885ed test rbp, rbp
+0x11d 742e je 0x14d
+0x11f 4889e8 mov rax, rbp
+0x122 4c89eb mov rbx, r13
+0x125 4883e007 and rax, 7
+0x129 7427 je 0x152
+0x12b 31c9 xor ecx, ecx
+0x12d 0f1f00 nop dword ptr [rax]
+0x130 488b9b40010000 mov rbx, qword ptr [rbx + 0x140]
+0x137 48ffc1 inc rcx
+0x13a 4839c8 cmp rax, rcx
+0x13d 75f1 jne 0x130
+0x13f 4889e8 mov rax, rbp
+0x142 4829c8 sub rax, rcx
+0x145 4883fd08 cmp rbp, 8
+0x149 7315 jae 0x160
+0x14b eb51 jmp 0x19e
+0x14d 4c89eb mov rbx, r13
+0x150 eb4c jmp 0x19e
+0x152 4889e8 mov rax, rbp
+0x155 4883fd08 cmp rbp, 8
+0x159 7243 jb 0x19e
+0x15b 0f1f440000 nop dword ptr [rax + rax]
+0x160 488b8b40010000 mov rcx, qword ptr [rbx + 0x140]
+0x167 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x16e 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x175 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x17c 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x183 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x18a 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x191 488b9940010000 mov rbx, qword ptr [rcx + 0x140]
+0x198 4883c0f8 add rax, -8
+0x19c 75c2 jne 0x160
+0x19e 4531ed xor r13d, r13d
+0x1a1 31ed xor ebp, ebp
+0x1a3 0fb7833e010000 movzx eax, word ptr [rbx + 0x13e]
+0x1aa 4839c5 cmp rbp, rax
+0x1ad 0f8228ffffff jb 0xdb
+0x1b3 666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x1c0 488b03 mov rax, qword ptr [rbx]
+0x1c3 4885c0 test rax, rax
+0x1c6 0f8497040000 je 0x663
+0x1cc 49ffc5 inc r13
+0x1cf 0fb7ab3c010000 movzx ebp, word ptr [rbx + 0x13c]
+0x1d6 4889c3 mov rbx, rax
+0x1d9 663ba83e010000 cmp bp, word ptr [rax + 0x13e]
+0x1e0 73de jae 0x1c0
+region 1 54 229
+paired states 34 controls 50
+pair 0x306 0x2f6 ([], (False, ('test', ('v', 0), ('v', 0)))) [('0x369', '0x359'), ('0x30b', '0x2fb')]
+pair 0x30b 0x2fb ([('load', 2, ('v', 0), 318)], (True, ('cmp', ('v', 2), ('load', 2, ('v', 0), 318)))) [('0x31d', '0x30c'), ('0x440', '0x410')]
+pair 0x440 0x410 ([('load', 8, ('v', 0), 0)], (False, ('test', ('load', 8, ('v', 0), 0), ('load', 8, ('v', 0), 0)))) [('0x6c3', '0x672'), ('0x44d', '0x41c')]
+pair 0x44d 0x41c ([('load', 2, ('v', 0), 316), ('load', 2, ('v', 3), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 0), 316)), ('load', 2, ('v', 3), 318)))) [('0x466', '0x434'), ('0x440', '0x410')]
+pair 0x440 0x410 ([('load', 8, ('v', 0), 0)], (False, ('test', ('load', 8, ('v', 0), 0), ('load', 8, ('v', 0), 0)))) [('0x6c3', '0x672'), ('0x44d', '0x41c')]
+pair 0x6c3 0x672 ([], 'panic') []
+pair 0x466 0x434 ([], 'ready') []
+pair 0x31d 0x30c ([], 'ready') []
+pair 0x369 0x359 ([], (False, ('test', ('v', 2), ('v', 2)))) [('0x41b', '0x39f'), ('0x372', '0x35e')]
+pair 0x372 0x35e ([], (False, ('zero', ('and', ('v', 2), 7)))) [('0x583', '0x3a4'), ('0x382', '0x36a')]
+pair 0x382 0x36a ([('load', 8, ('v', 0), 320)], (False, ('cmp', ('v', 2), ('inc', 0)))) [('0x3a0', '0x37f'), ('0x390', '0x370')]
+pair 0x390 0x370 ([('load', 8, ('v', 0), 320)], (False, ('cmp', ('v', 3), ('inc', ('v', 4))))) [('0x3a0', '0x37f'), ('0x390', '0x370')]
+pair 0x3a0 0x37f ([], (True, ('cmp', ('v', 2), 8))) [('0x3ef', '0x38b'), ('0x3ac', '0x3b0')]
+pair 0x3ac 0x3b0 ([('load', 8, ('v', 0), 320), ('load', 8, ('load', 8, ('v', 0), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 3), -8)))) [('0x3ef', '0x3ee'), ('0x3b0', '0x3b0')]
+pair 0x3b0 0x3b0 ([('load', 8, ('v', 0), 320), ('load', 8, ('load', 8, ('v', 0), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 3), -8)))) [('0x3ef', '0x3ee'), ('0x3b0', '0x3b0')]
+pair 0x3ef 0x3ee ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0x31d', '0x30c'), ('0x407', '0x405')]
+pair 0x407 0x405 ([('load', 8, ('v', 0), 0)], (False, ('test', ('load', 8, ('v', 0), 0), ('load', 8, ('v', 0), 0)))) [('0x6c3', '0x672'), ('0x44d', '0x41c')]
+pair 0x44d 0x41c ([('load', 2, ('v', 0), 316), ('load', 2, ('v', 2), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 0), 316)), ('load', 2, ('v', 2), 318)))) [('0x466', '0x434'), ('0x440', '0x410')]
+pair 0x440 0x410 ([('load', 8, ('v', 0), 0)], (False, ('test', ('load', 8, ('v', 0), 0), ('load', 8, ('v', 0), 0)))) [('0x6c3', '0x672'), ('0x44d', '0x41c')]
+pair 0x44d 0x41c ([('load', 2, ('v', 0), 316), ('load', 2, ('v', 3), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 0), 316)), ('load', 2, ('v', 3), 318)))) [('0x466', '0x434'), ('0x440', '0x410')]
+pair 0x466 0x434 ([], 'ready') []
+pair 0x6c3 0x672 ([], 'panic') []
+pair 0x6c3 0x672 ([], 'panic') []
+pair 0x31d 0x30c ([], 'ready') []
+pair 0x3ef 0x38b ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0x31d', '0x30c'), ('0x407', '0x405')]
+pair 0x583 0x3a4 ([], (True, ('cmp', ('v', 1), 8))) [('0x590', '0x3ee'), ('0x3b0', '0x3ad')]
+pair 0x3b0 0x3ad ([('load', 8, ('v', 0), 320), ('load', 8, ('load', 8, ('v', 0), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('load', 8, ('v', 0), 320), 320), 320), 320), 320), 320), 320), 320)], (False, ('zero', ('add', ('v', 1), -8)))) [('0x3ef', '0x3ee'), ('0x3b0', '0x3b0')]
+pair 0x590 0x3ee ([('load', 2, ('v', 0), 318)], (True, ('cmp', 0, ('load', 2, ('v', 0), 318)))) [('0x31d', '0x30c'), ('0x407', '0x405')]
+pair 0x407 0x405 ([('load', 8, ('v', 0), 0)], (False, ('test', ('load', 8, ('v', 0), 0), ('load', 8, ('v', 0), 0)))) [('0x6c3', '0x672'), ('0x44d', '0x41c')]
+pair 0x44d 0x41c ([('load', 2, ('v', 0), 316), ('load', 2, ('v', 2), 318)], (True, ('cmp', ('low', 2, ('load', 2, ('v', 0), 316)), ('load', 2, ('v', 2), 318)))) [('0x466', '0x434'), ('0x440', '0x410')]
+pair 0x6c3 0x672 ([], 'panic') []
+pair 0x31d 0x30c ([], 'ready') []
+pair 0x41b 0x39f ([('load', 2, ('v', 1), 318)], (True, ('cmp', 0, ('load', 2, ('v', 1), 318)))) [('0x31d', '0x30c'), ('0x436', '0x405')]
+pair 0x436 0x405 ([('load', 8, ('v', 0), 0)], (False, ('test', ('load', 8, ('v', 0), 0), ('load', 8, ('v', 0), 0)))) [('0x6c3', '0x672'), ('0x44d', '0x41c')]
+0x4e5c8a6 4d85e4 test r12, r12
+0x4e5c8a9 745e je 0x369
+0x4e5c8ab 410fb784243e010000 movzx eax, word ptr [r12 + 0x13e]
+0x4e5c8b4 4939c7 cmp r15, rax
+0x4e5c8b7 0f8323010000 jae 0x440
+0x4e5c8bd 4c89e0 mov rax, r12
+0x4e5c8c0 e941010000 jmp 0x466
+0x4e5c909 4d85ff test r15, r15
+0x4e5c90c 0f84a9000000 je 0x41b
+0x4e5c912 4c89f8 mov rax, r15
+0x4e5c915 4d89f4 mov r12, r14
+0x4e5c918 4883e007 and rax, 7
+0x4e5c91c 0f8401020000 je 0x583
+0x4e5c922 31c9 xor ecx, ecx
+0x4e5c924 6666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x4e5c930 4d8ba42440010000 mov r12, qword ptr [r12 + 0x140]
+0x4e5c938 48ffc1 inc rcx
+0x4e5c93b 4839c8 cmp rax, rcx
+0x4e5c93e 75f0 jne 0x390
+0x4e5c940 4c89f8 mov rax, r15
+0x4e5c943 4829c8 sub rax, rcx
+0x4e5c946 4983ff08 cmp r15, 8
+0x4e5c94a 7243 jb 0x3ef
+0x4e5c94c 0f1f4000 nop dword ptr [rax]
+0x4e5c950 498b8c2440010000 mov rcx, qword ptr [r12 + 0x140]
+0x4e5c958 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c95f 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c966 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c96d 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c974 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c97b 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x4e5c982 4c8ba140010000 mov r12, qword ptr [rcx + 0x140]
+0x4e5c989 4883c0f8 add rax, -8
+0x4e5c98d 75c1 jne 0x3b0
+0x4e5c98f 4531ff xor r15d, r15d
+0x4e5c992 4531f6 xor r14d, r14d
+0x4e5c995 410fb784243e010000 movzx eax, word ptr [r12 + 0x13e]
+0x4e5c99e 4939c7 cmp r15, rax
+0x4e5c9a1 0f8216ffffff jb 0x31d
+0x4e5c9a7 eb37 jmp 0x440
+0x4e5c9bb 4531ff xor r15d, r15d
+0x4e5c9be 4d89f4 mov r12, r14
+0x4e5c9c1 4531f6 xor r14d, r14d
+0x4e5c9c4 410fb784243e010000 movzx eax, word ptr [r12 + 0x13e]
+0x4e5c9cd 4939c7 cmp r15, rax
+0x4e5c9d0 0f82e7feffff jb 0x31d
+0x4e5c9d6 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x4e5c9e0 498b0424 mov rax, qword ptr [r12]
+0x4e5c9e4 4885c0 test rax, rax
+0x4e5c9e7 0f8476020000 je 0x6c3
+0x4e5c9ed 49ffc6 inc r14
+0x4e5c9f0 450fb7bc243c010000 movzx r15d, word ptr [r12 + 0x13c]
+0x4e5c9f9 4989c4 mov r12, rax
+0x4e5c9fc 66443bb83e010000 cmp r15w, word ptr [rax + 0x13e]
+0x4e5ca04 73da jae 0x440
+0x4e5cb23 4c89f8 mov rax, r15
+0x4e5cb26 4983ff08 cmp r15, 8
+0x4e5cb2a 0f8320feffff jae 0x3b0
+0x4e5cb30 e95afeffff jmp 0x3ef
+region 0 59 284
+0x2f6 4d85ff test r15, r15
+0x2f9 745e je 0x359
+0x2fb 410fb7873e010000 movzx eax, word ptr [r15 + 0x13e]
+0x303 4939c4 cmp r12, rax
+0x306 0f8304010000 jae 0x410
+0x30c 4c89f8 mov rax, r15
+0x30f e920010000 jmp 0x434
+0x359 4d85e4 test r12, r12
+0x35c 7441 je 0x39f
+0x35e 4c89e0 mov rax, r12
+0x361 4d89f7 mov r15, r14
+0x364 4883e007 and rax, 7
+0x368 743a je 0x3a4
+0x36a 31c9 xor ecx, ecx
+0x36c 0f1f4000 nop dword ptr [rax]
+0x370 4d8bbf40010000 mov r15, qword ptr [r15 + 0x140]
+0x377 48ffc1 inc rcx
+0x37a 4839c8 cmp rax, rcx
+0x37d 75f1 jne 0x370
+0x37f 4c89e0 mov rax, r12
+0x382 4829c8 sub rax, rcx
+0x385 4983fc08 cmp r12, 8
+0x389 7325 jae 0x3b0
+0x38b eb61 jmp 0x3ee
+0x39f 4d89f7 mov r15, r14
+0x3a2 eb4a jmp 0x3ee
+0x3a4 4c89e0 mov rax, r12
+0x3a7 4983fc08 cmp r12, 8
+0x3ab 7241 jb 0x3ee
+0x3ad 0f1f00 nop dword ptr [rax]
+0x3b0 498b8f40010000 mov rcx, qword ptr [r15 + 0x140]
+0x3b7 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3be 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3c5 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3cc 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3d3 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3da 488b8940010000 mov rcx, qword ptr [rcx + 0x140]
+0x3e1 4c8bb940010000 mov r15, qword ptr [rcx + 0x140]
+0x3e8 4883c0f8 add rax, -8
+0x3ec 75c2 jne 0x3b0
+0x3ee 4531f6 xor r14d, r14d
+0x3f1 4531e4 xor r12d, r12d
+0x3f4 410fb7873e010000 movzx eax, word ptr [r15 + 0x13e]
+0x3fc 4939c4 cmp r12, rax
+0x3ff 0f8207ffffff jb 0x30c
+0x405 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x410 498b07 mov rax, qword ptr [r15]
+0x413 4885c0 test rax, rax
+0x416 0f8456020000 je 0x672
+0x41c 49ffc6 inc r14
+0x41f 450fb7a73c010000 movzx r12d, word ptr [r15 + 0x13c]
+0x427 4989c7 mov r15, rax
+0x42a 66443ba03e010000 cmp r12w, word ptr [rax + 0x13e]
+0x432 73dc jae 0x410
+region 1 54 231
+paired states 34 controls 50
