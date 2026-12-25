@@ -604,6 +604,33 @@ def main():
     machine.run(0x3000, 0x3000, 0x1000, 0x1000)
     check(True, "empty range reads no respelled field")
 
+    # Allocation raising BaseException: the same landing pad
+    # raw-deletes the temp copies built so far instead of
+    # leaking them, and the destination stays untouched.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        h = Harness()
+        dest, dhead, _ = h.make_list([0xD0, 0xD1])
+        src, shead, snodes = h.make_list([0xA, 0xB, 0xC])
+        real_alloc = h.alloc
+        def alloc(size, h=h, real_alloc=real_alloc, error=error):
+            if h.alloc_count == 1:
+                h.alloc_count += 1
+                raise error
+            return real_alloc(size)
+        h.alloc = alloc
+        try:
+            h.run(dest, dhead, snodes[0], shead)
+        except BaseException as exc:
+            check(exc is error,
+                  "alloc BaseException propagates by identity")
+        else:
+            check(False, "alloc BaseException swallowed")
+        check(len(h.frees) == 1 and h.frees[0][1] == 0x18,
+              "alloc BaseException cleanup deletes the built temp")
+        check(h.transfers == [] and h.payloads(dhead) == [0xD0, 0xD1]
+              and qword(h.mem, dest + 0x10) == 2,
+              "alloc BaseException leaves destination untouched")
+
     print("%d checks pass" % CHECKS[0])
 
 
