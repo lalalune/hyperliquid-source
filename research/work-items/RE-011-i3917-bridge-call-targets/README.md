@@ -19,19 +19,17 @@ place, which that decoder skips. They are included here.
 
 ## Result
 
-- Code: 1,018 targets. 101 are counted bridge functions and 914 others have a
-  window. The [stake test](../RE-011-i3917-bridge-stake-quorum/) and the
-  [address reader](../RE-011-i3917-address-text/) got theirs in this change.
-- Two functions have no window:
-  - `0x1546aa0` (2,058 bytes), the short string table of the base crate. Three
-    bridge functions call it.
-  - `0x514ef40` (6,032 bytes), called by `0x4de2150`. It is a tree
-    `ExtractIf::next` with the latency test of consensus inlined, so it is not
-    bridge code by use.
+- Code: 1,018 targets. 101 are counted bridge functions and 915 others have a
+  window. [`0x1546aa0`](../RE-011-i3917-short-string/), the short string table of
+  the base crate, got its window in this change.
+- One function has no window: `0x514ef40` (6,032 bytes), called by `0x4de2150`. It is
+  a tree `ExtractIf::next` with the latency test of consensus inlined, so it is
+  not bridge code by use. [What it does](../RE-011-i3917-round-latency-retain/) is known,
+  its bytes are not matched.
 - `0x63f0a50` is a PLT stub (`_Unwind_Resume`) and has no FDE.
-- Data: 609 addresses. 453 lie in a registered window and 156 do not. These are
-  mostly names of `Bridge2` members, contract texts, jump tables and six `.data`
-  objects.
+- Data: 609 addresses, all in a registered window. 156 were open before. Other lanes
+  registered 80 of them, and [this packet](../RE-011-i3917-bridge-referenced-data/) the other 76.
+  A second build of 72 objects for these 76, made separately for this list, gave the same extents and bytes.
 
 [open.tsv](open.tsv) lists every open target with its bridge callers.
 
