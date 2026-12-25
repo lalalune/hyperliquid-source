@@ -326,6 +326,11 @@ impl PerpLedger {
     }
 
     #[cfg(test)]
+    pub(crate) fn order_margin(&mut self) -> &mut Users {
+        &mut self.margin
+    }
+
+    #[cfg(test)]
     pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
         self.margin.insert(user, User { assets: Default::default(), aggregate });
     }
