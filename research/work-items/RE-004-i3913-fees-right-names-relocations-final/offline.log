@@ -1,0 +1,53 @@
+$ python3 research/work-items/RE-004-i3913-fees-right-names-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 10,
+ "bytes": 5660,
+ "raw_equal_windows": 10,
+ "raw_equal_bytes": 5660,
+ "fields": 125,
+ "placed": 125,
+ "predicted_independently": 33,
+ "read_from_115": 92,
+ "left_open": {},
+ "by_rule": {
+  "got-peer-symbol": 5,
+  "got-window-symbol": 17,
+  "plt": 9,
+  "read": 92,
+  "unique-constant": 2
+ },
+ "read_fields_also_checked_by": {
+  "body": 2,
+  "constant": 35,
+  "nothing else": 53,
+  "peer": 2
+ },
+ "by_type": {
+  "GOTPCREL": 33,
+  "PC32": 39,
+  "PLT32": 53
+ },
+ "by_destination": {
+  ".data.rel.ro": 22,
+  ".rodata": 15,
+  "function": 46,
+  "got function": 33,
+  "plt": 9
+ },
+ "fields_with_addend_other_than_-4": 0
+}
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-right-names-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 10,
+ "flipped code byte refused": 10,
+ "moved destination refused (function)": 25,
+ "moved destination refused (.data.rel.ro)": 22,
+ "refuted window left unfilled": 24,
+ "moved destination refused (predicted)": 33,
+ "moved destination refused (.rodata)": 13,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 29,
+ "moved witness refused": 6
+}
+exit 0
