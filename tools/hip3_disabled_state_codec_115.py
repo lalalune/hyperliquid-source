@@ -359,9 +359,10 @@ def decode(image, va):
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
-    elif two and op in (0x0f74, 0x0fdb) and opsize16:
+    elif two and op in (0x0f74, 0x0fdb, 0x0fd4) and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f74: 'pcmpeqb', 0x0fdb: 'pand',
+                      0x0fd4: 'paddq'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd7 and opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -578,6 +579,16 @@ class Machine:
                 if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
                     raise Reject('unaligned pand m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
+            elif op == 'paddq':
+                # 66 0f d4 PADDQ xmm, xmm/m128: two wrapping
+                # 64-bit lane adds, EFLAGS untouched; a legacy-SSE
+                # m128 source must be 16-byte aligned or #GP.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned paddq m128 source at 0x%x' % pc)
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                self.xmm[ins.reg] = (
+                    ((a & MASK) + (b & MASK)) & MASK
+                    | ((((a >> 64) + (b >> 64)) & MASK) << 64))
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
