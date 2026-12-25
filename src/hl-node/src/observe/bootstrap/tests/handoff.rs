@@ -194,6 +194,7 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 &out,
                 Some(&release),
                 DEFAULT_EVM_BYTES,
+                |_| panic!("unexpected referral lookup"),
                 |req| exchange(req, bind),
                 |vote, evidence| {
                     vote.height == 11

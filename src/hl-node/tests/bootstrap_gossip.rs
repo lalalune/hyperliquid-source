@@ -312,7 +312,8 @@ fn startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations() {
     assert!(dry.status.success(), "{dry:?}");
     assert!(!out.exists());
     for extra in [
-        &["--discover-gossip"][..],
+        &["--discover-gossip", "--discover-gossip"][..],
+        &["--discover-gossip=false"],
         &["--observe-gossip", "watch"],
         &["--verify-gossip", "s.rmp"],
         &["--checkpoint-root", "00"],
@@ -351,14 +352,14 @@ fn startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations() {
     assert_eq!(fs::read(out.join("state.rmp")).unwrap(), b"unchanged");
 }
 
-fn state_socket(listener: &TcpListener, child: &mut Child, deadline: Instant) -> TcpStream {
-    let mut stream = loop {
+fn accept_socket(listener: &TcpListener, child: &mut Child, deadline: Instant) -> TcpStream {
+    let stream = loop {
         match listener.accept() {
             Ok((stream, _)) => break stream,
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < deadline => {
                 assert!(
                     child.try_wait().unwrap().is_none(),
-                    "node stopped before state greeting"
+                    "node stopped before startup exchange"
                 );
                 std::thread::sleep(Duration::from_millis(10));
             }
@@ -369,11 +370,145 @@ fn state_socket(listener: &TcpListener, child: &mut Child, deadline: Instant) ->
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
+    stream
+}
+
+fn state_socket(listener: &TcpListener, child: &mut Child, deadline: Instant) -> TcpStream {
+    let mut stream = accept_socket(listener, child, deadline);
     assert_eq!(
         read_frame(&mut stream),
         frame(&greeting(true, BroadcastGroup::Default))
     );
     stream
+}
+
+#[test]
+fn startup_discovery_requires_both_settings_and_skips_rate_limits() {
+    let _port = STATE_PORT.lock().unwrap();
+    let dir = Dir::new("state-peers-gate");
+    let listener = TcpListener::bind((IP, 4001)).unwrap();
+    let rpc = TcpListener::bind((IP, 4002)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    rpc.set_nonblocking(true).unwrap();
+    let mut disabled = node(&dir, "Testnet");
+    let path = dir.0.join("override_gossip_config.json");
+    let mut cfg: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    cfg["try_new_peers"] = json!(false);
+    fs::write(path, cfg.to_string()).unwrap();
+    let out = disabled
+        .args(["--discover-gossip", "--dry-run"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("try_new_peers"));
+    for (enabled, refusal) in [(false, 4), (true, 5), (true, 4)] {
+        let mut command = node(&dir, "Testnet");
+        if enabled {
+            command.arg("--discover-gossip");
+        }
+        let mut child = command.spawn().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(15);
+        let mut state = state_socket(&listener, &mut child, deadline);
+        state.write_all(&frame(&[refusal])).unwrap();
+        drop(state);
+        if enabled && refusal == 4 {
+            let mut lookup = accept_socket(&rpc, &mut child, deadline);
+            assert_eq!(read_frame(&mut lookup), frame(&[1]));
+            // Status(None) is valid on the wire but cannot supply a referral.
+            lookup.write_all(&frame(&[2, 0])).unwrap();
+        }
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        println!("{err}");
+        assert_eq!(out.status.code(), Some(4), "{err}");
+        assert_eq!(err.contains("expected Peers"), enabled && refusal == 4);
+        assert_eq!(
+            rpc.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+        assert!(out.stdout.is_empty());
+        assert!(!dir.0.join("snapshot").exists());
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn startup_follows_one_flagged_peer_and_rechecks_the_greeting() {
+    use net_utils::{GossipRpcResponse, PeerEntry};
+    use std::io::Read;
+    let _port = STATE_PORT.lock().unwrap();
+    let dir = Dir::new("state-peers");
+    let other = Ipv4Addr::new(127, 0, 0, 82);
+    let local = Ipv4Addr::new(127, 0, 0, 83);
+    let root = TcpListener::bind((IP, 4001)).unwrap();
+    let rpc = TcpListener::bind((IP, 4002)).unwrap();
+    let next = TcpListener::bind((other, 4001)).unwrap();
+    let next_rpc = TcpListener::bind((other, 4002)).unwrap();
+    for socket in [&root, &rpc, &next, &next_rpc] {
+        socket.set_nonblocking(true).unwrap();
+    }
+    let mut child = node(&dir, "Testnet")
+        .args(["--discover-gossip", "--gossip-bind", &local.to_string()])
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let mut first = state_socket(&root, &mut child, deadline);
+    assert_eq!(first.peer_addr().unwrap().ip(), local);
+    first.write_all(&frame(&[4])).unwrap();
+    let mut lookup = accept_socket(&rpc, &mut child, deadline);
+    assert_eq!(first.read(&mut [0]).unwrap(), 0);
+    assert_eq!(lookup.peer_addr().unwrap().ip(), local);
+    assert_eq!(read_frame(&mut lookup), frame(&[1]));
+    let row = |ip, is_validator| PeerEntry {
+        ip,
+        is_validator,
+        value: 0,
+    };
+    let duplicate = Ipv4Addr::new(127, 0, 0, 84);
+    let peers = GossipRpcResponse::Peers(vec![
+        row(IP, true),
+        row(local, true),
+        row(duplicate, true),
+        row(duplicate, false),
+        row(Ipv4Addr::new(192, 0, 2, 9), true),
+        row(other, true),
+    ]);
+    let start = Instant::now();
+    lookup
+        .write_all(&frame(&encode_to_vec(peers, standard()).unwrap()))
+        .unwrap();
+    drop(lookup);
+    let mut referred = state_socket(&next, &mut child, deadline);
+    assert!(start.elapsed() >= Duration::from_secs(5));
+    assert_eq!(referred.peer_addr().unwrap().ip(), local);
+    let reply = AbciStreamGreeting::Kind0 {
+        blob: ByteVec(vec![1]),
+        height: 14,
+        hash: Box::new(empty_votes()),
+    };
+    referred
+        .write_all(&frame(&encode_to_vec(reply, standard()).unwrap()))
+        .unwrap();
+    drop(referred);
+    let output = child.wait_with_output().unwrap();
+    let err = String::from_utf8_lossy(&output.stderr);
+    println!("{err}");
+    assert_eq!(output.status.code(), Some(4), "{err}");
+    assert!(err.contains("Peers: decoded=5 queued=1"), "{err}");
+    assert!(err.contains("L1 hash no quorum"), "{err}");
+    assert_eq!(err.matches("TCP connected").count(), 2);
+    assert!(output.stdout.is_empty());
+    assert!(!dir.0.join("snapshot").exists());
+    for socket in [&root, &rpc, &next, &next_rpc] {
+        assert_eq!(
+            socket.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
 }
 
 #[test]

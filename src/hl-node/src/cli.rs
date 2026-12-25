@@ -680,7 +680,7 @@ pub fn help_text() -> String {
 
 // INFERRED #115 RE-012-peer-ingress. This switch is outside the recovered CLI.
 #[cfg(unix)]
-const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --gossip-state-bytes <N> (bound in-memory greeting bytes for bootstrap or signed directory verification, default 268435456, maximum 4000000000)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify one batch using a trusted named checkpoint, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
+const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --gossip-state-bytes <N> (bound in-memory greeting bytes for bootstrap or signed directory verification, default 268435456, maximum 4000000000)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify one batch using a trusted named checkpoint, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting or startup transfer)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
 
 /// Show the option scope that the reconstructed parser accepts for this command.
 pub fn command_help_text(sub: Subcommand) -> String {
@@ -977,6 +977,23 @@ impl CheckpointHandoff {
 
 #[cfg(unix)]
 impl CatchUpPeers<'_> {
+    /// INFERRED #115 RE-012-peer-ingress. On the catch-up failure
+    /// branch 0x2adba07 selects flagged rows and 0x2adba40 appends
+    /// them to the remaining deque. The saved roots stay unchanged.
+    /// The caller bounds referral scope before passing decoded rows.
+    pub fn append_state_peers(&mut self, entries: Vec<net_utils::PeerEntry>) -> usize {
+        if !self.config.try_new_peers {
+            return 0;
+        }
+        let flags: std::collections::BTreeMap<_, _> = entries
+            .into_iter()
+            .map(|row| (row.ip, row.is_validator))
+            .collect();
+        let before = self.queue.len();
+        self.queue.extend(flags.into_iter().filter_map(|(ip, flag)| flag.then_some(ip)));
+        self.queue.len() - before
+    }
+
     /// One selection at 0x2ad7790. Call again only on a retry edge.
     /// Surface an empty snapshot instead of looping on invalid input.
     pub fn select_peer(

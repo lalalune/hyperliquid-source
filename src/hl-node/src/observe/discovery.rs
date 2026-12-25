@@ -1,5 +1,6 @@
-//! INFERRED #115 RE-012-peer-ingress. On failed live admission, 0x5a859be
-//! gates a Peers RPC. 0x5a866e9..0x5a8671f appends flagged addresses.
+//! INFERRED #115 RE-012-peer-ingress. On failure, 0x5a859be (live)
+//! and 0x2adac5f (startup) gate a Peers RPC. 0x5a866e9..0x5a8671f
+//! and 0x2adba07..0x2adba40 append flagged addresses.
 //! One hop, deduplication across replies and the cap are local policy.
 
 use super::{
@@ -46,11 +47,18 @@ impl Search {
         peers: Vec<PeerEntry>,
     ) -> Vec<PeerEntry> {
         let left = MAX_NEW - self.selected.len();
+        // An isolated startup may use a public chain's wire format and
+        // local fixtures. Keep every referral in that same network scope.
+        let scope = if config.root_ips().all(|root| root.is_loopback()) {
+            Chain::Local
+        } else {
+            config.chain
+        };
         peers
             .into_iter()
             .filter(|peer| {
                 peer.is_validator
-                    && eligible(config.chain, peer.ip)
+                    && eligible(scope, peer.ip)
                     && Some(peer.ip) != bind
                     && !config.root_ips().any(|ip| ip == peer.ip)
                     && self.selected.insert(peer.ip)
@@ -125,5 +133,18 @@ mod tests {
         let second = search.filter(&config, Some(addr(2)), (4..=10).map(rows).collect());
         assert_eq!(second, [rows(5), rows(6), rows(7)]);
         assert!(search.filter(&config, None, vec![rows(11)]).is_empty());
+        let public = PeerEntry {
+            ip: Ipv4Addr::new(1, 2, 3, 4),
+            ..rows(8)
+        };
+        for chain in [Chain::Testnet, Chain::Mainnet] {
+            let local = GossipConfigInner::default_for_chain(chain, vec![addr(1)]).unwrap();
+            let net = GossipConfigInner::default_for_chain(chain, vec![Ipv4Addr::new(1, 2, 3, 5)])
+                .unwrap();
+            for (config, expected) in [(local, rows(8)), (net, public)] {
+                let both = vec![rows(8), public];
+                assert_eq!(Search::default().filter(&config, None, both), [expected]);
+            }
+        }
     }
 }
