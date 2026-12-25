@@ -40,6 +40,6 @@ body. `--self-test` rejects one flipped bit at every byte outside the relocation
 
 ## Registration
 
-The window of this packet is not registered at present. `node-runtime-peer-count-wave35` registered `0x4fabf60` first, as
-an unmatched candidate (322 bytes differ). Two windows on one function would count its bytes twice. The match here still
-holds and its window can come back when that candidate is retired.
+`node115-nr-dec24-w27-4fabf60` is the one window on `0x4fabf60`. It replaces the unmatched candidate of
+`node-runtime-peer-count-wave35` (322 bytes differ), which was registered first and is withdrawn. Two windows on one
+function would count its bytes twice.
