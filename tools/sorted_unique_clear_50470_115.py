@@ -144,6 +144,24 @@ def clear_container(obj, tracker):
             validated.append((_qword(p[0]), _qword(p[1])))
         pairs = sorted(validated, key=lambda p: (p[0], p[1]))
         _validate_disposal_tracker(tracker)
+        # The tracker logs are records of the clear, not the
+        # container's own storage: a disposed log aliasing the
+        # pair array (or the chain) would have the disposal
+        # appends land in the array being cleared, so the log
+        # reported the original pairs plus the disposed ones,
+        # and a chain log aliasing the chain made the virtual
+        # walk read its own call records as chain nodes. Refuse
+        # the alias before the flag is cleared or anything is
+        # disposed; the flag-zero free-only path reads neither
+        # pairs nor tracker and stays unread.
+        for log in ("disposed", "head_calls", "chain_calls",
+                    "chain_deleted"):
+            logged = tracker.get(log)
+            if type(logged) is list and (
+                    logged is raw_pairs
+                    or logged is obj.get("chain")):
+                raise ValueError(
+                    "tracker log must not alias the container storage")
         obj["flag"] = False
         kept = []
         for pair in pairs:
