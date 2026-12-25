@@ -231,7 +231,20 @@ def relocation_records(data, secs, slots):
     if set(hits) != wanted:
         raise ValueError('missing relocation')
     dynsym = unique_section(secs, '.dynsym')
-    dynstr = unique_section(secs, '.dynstr')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is dynsym or (_s['name'] == '.dynsym' and _s['offset'] == dynsym['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        dynstr = secs[_sh_link]
+    else:
+        dynstr = unique_section(secs, '.dynstr')
     if dynsym['type'] != 11 or dynstr['type'] != 3 or dynsym['size'] % 24:
         raise ValueError('malformed dynamic symbol table')
     rows = []

@@ -367,9 +367,24 @@ class Image:
     def symbol(self, index):
         _require_fields(self, "data", "sections")
         dynsym = [s for s in self.sections if s['name'] == '.dynsym' and s['type'] == 11]
-        dynstr = [s for s in self.sections if s['name'] == '.dynstr' and s['type'] == 3]
-        require(len(dynsym) == 1 and len(dynstr) == 1, 'missing dynamic symbol tables')
-        syms, strings = dynsym[0], dynstr[0]
+        require(len(dynsym) == 1, 'missing dynamic symbol tables')
+        syms = dynsym[0]
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b'\x7fELF':
+            _ds_idx = next((_i for _i, _s in enumerate(self.sections) if _s is syms or (_s['name'] == '.dynsym' and _s['offset'] == syms['offset'])), None)
+            if _ds_idx is None:
+                raise ValueError('missing .dynsym section index')
+            _shoff = struct.unpack_from('<Q', self.data, 40)[0]
+            _entsize = struct.unpack_from('<H', self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise ValueError('invalid ELF section header table')
+            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(self.sections) or self.sections[_sh_link]['type'] != 3:
+                raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+            strings = self.sections[_sh_link]
+        else:
+            dynstr = [s for s in self.sections if s['name'] == '.dynstr' and s['type'] == 3]
+            require(len(dynstr) == 1, 'missing dynamic symbol tables')
+            strings = dynstr[0]
         require(type(index) is int and index >= 0 and index * 24 + 24 <= syms['size'], 'dynamic symbol index out of bounds')
         record_off = syms['offset'] + index * 24
         name_off = struct.unpack_from('<I', self.data, record_off)[0]

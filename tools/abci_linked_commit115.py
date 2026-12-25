@@ -449,7 +449,20 @@ def symbol_name(data, sec_rows, index):
     if type(data) not in IMAGE_TYPES or type(index) is not int:
         raise ValueError('symbol lookup requires exact bytes data and int index')
     sym = unique_section(sec_rows, '.dynsym', 11)
-    strings = unique_section(sec_rows, '.dynstr', 3)
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(sec_rows) if _s is sym), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(sec_rows) or sec_rows[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = sec_rows[_sh_link]
+    else:
+        strings = unique_section(sec_rows, '.dynstr', 3)
     if sym['size'] % 24 or sym['offset'] + sym['size'] > len(data) \
             or strings['offset'] + strings['size'] > len(data) \
             or not 0 <= index < sym['size'] // 24:

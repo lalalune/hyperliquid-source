@@ -148,7 +148,7 @@ class Machine(cpu.Machine):
         if two == 0x2e and insn.wide16:
             left, right = struct.unpack("<d", dest[:8])[0], self.xd(self.operand(insn))
             unordered = left != left or right != right
-            self.flags = [unordered or left < right, unordered or left == right, False, False]
+            self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             return
         if two == 0x2c and insn.rep == 0xf2 and insn.rex & 8:
             value = self.xd(self.operand(insn))
@@ -193,7 +193,7 @@ class Recorder(Machine):
         _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "calls", "heap")
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if rax is not None:
             self.set_reg(cpu.RAX, rax)
         if rdx is not None:

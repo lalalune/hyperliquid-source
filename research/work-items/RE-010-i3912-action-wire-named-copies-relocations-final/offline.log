@@ -1,0 +1,65 @@
+$ python3 research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 13,
+ "bytes": 3182,
+ "raw_equal_windows": 13,
+ "raw_equal_bytes": 3182,
+ "fields": 83,
+ "placed": 83,
+ "predicted_independently": 0,
+ "read_from_115": 83,
+ "left_open": {},
+ "by_rule": {
+  "read": 83
+ },
+ "read_fields_also_checked_by": {
+  "nothing else": 57,
+  "peer": 26
+ },
+ "by_type": {
+  "GOTPCREL": 9,
+  "PC32": 29,
+  "PLT32": 45
+ },
+ "by_destination": {
+  ".data.rel.ro": 7,
+  ".rodata": 22,
+  "function": 45,
+  "got function": 7,
+  "got import": 2
+ },
+ "fields_with_addend_other_than_-4": 0
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 13,
+ "flipped code byte refused": 13,
+ "moved destination refused (function)": 39,
+ "wrong relocation type refused": 29,
+ "shifted field offset refused": 27
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/rebuild.py --texts
+0x14651b0+14 b'Failed to deserialize the JSON body into the target type'
+0x2415210+40 b'v'
+0x2415210+76 b's'
+0x25eacf0+12 b'\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x0e\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00'
+0x25eacf0+23 ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+0x2921010+87 b'u'
+0x2921010+222 b'n'
+0x2921010+584 b'internal error: entered unreachable code'
+0x2940140+20 b't'
+0x2edfcf0+40 b'A'
+0x2edfcf0+76 b'B'
+0x4220170+40 b'v'
+0x4220170+76 b's'
+0x44d4580+119 b'u'
+0x44d4580+216 b'n'
+0x46d3550+20 b'CreateSubAccountAction'
+0x46d3550+104 b'name'
+0x46d3550+514 b'internal error: entered unreachable code'
+0x51ad190+12 b'\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x0e\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00'
+0x51ad190+23 ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+0x54a9a40+40 b'v'
+0x54a9a40+76 b's'
+0x59d83a0+41 b'expiresAfter'
+0x5c3edf0+14 b'error while writing multi-byte MessagePack value'

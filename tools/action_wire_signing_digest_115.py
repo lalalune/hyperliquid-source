@@ -592,12 +592,15 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shrd", rm, ("r", reg), width, target=value)
-        if two == 0xB1:
+        if two in (0xB0, 0xB1):
             reg, rm = modrm()
-            return finish("cmpxchg", rm, ("r", reg), width)
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1353,15 +1356,40 @@ def keccak256(data):
 
 
 def glob_dat_names(image):
-    """GLOB_DAT slot -> imported symbol name, read from .dynsym / .dynstr."""
-    dynsym, dynstr = image.named[".dynsym"], image.named[".dynstr"]
+    """GLOB_DAT slot -> imported symbol name, read from .dynsym / linked string table."""
+    dynsym = image.named[".dynsym"]
     blob = image.blob
+    if len(blob) >= 64 and bytes(blob[:4]) == b"\x7fELF":
+        _secs = getattr(image, "sections", None)
+        if _secs is None:
+            _secs = sections(blob)
+        _ds_idx = next((_i for _i, _s in enumerate(_secs) if _s is dynsym or (_s["name"] == ".dynsym" and _s["offset"] == dynsym["offset"])), None)
+        if _ds_idx is None:
+            raise ValueError("missing .dynsym section index")
+        _shoff = struct.unpack_from("<Q", blob, 40)[0]
+        _entsize = struct.unpack_from("<H", blob, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(blob):
+            raise ValueError("invalid ELF section header table")
+        _sh_link = struct.unpack_from("<I", blob, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(_secs) or _secs[_sh_link]["type"] != 3:
+            raise ValueError(f"invalid .dynsym sh_link {_sh_link}")
+        dynstr = _secs[_sh_link]
+    else:
+        dynstr = image.named[".dynstr"]
+    str_end = dynstr["offset"] + dynstr["size"]
     out = {}
     for slot, kind, _, sym in image.relocations():
         if kind == 6 and sym:
+            if sym < 0 or (sym + 1) * 24 > dynsym["size"]:
+                raise ValueError("dynamic symbol index outside .dynsym")
             name_off = struct.unpack_from("<I", blob, dynsym["offset"] + sym * 24)[0]
+            if name_off >= dynstr["size"]:
+                raise ValueError("dynamic symbol name outside string table")
             start = dynstr["offset"] + name_off
-            out[slot] = bytes(blob[start:blob.index(b"\0", start)]).decode().split("@")[0]
+            end = blob.find(b"\0", start, str_end)
+            if end < 0:
+                raise ValueError("unterminated dynamic symbol name")
+            out[slot] = bytes(blob[start:end]).decode().split("@")[0]
     return out
 
 

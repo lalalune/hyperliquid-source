@@ -249,7 +249,7 @@ class Machine(cpu.Machine):
             self.put(reg, 64, None)
         if ret is not None:
             self.set_reg(cpu.RAX, ret)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.pc = where + self.image.fetch(where).size
 
     # Each stub records what the body passed and returns what the case chose.

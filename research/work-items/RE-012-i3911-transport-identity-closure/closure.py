@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Measure the seven points of the identity bar for the counted transport functions of node #115. See README.md.
 
+A point passes only if its cause is settled: point 2 fails for a body that needs an edited library source or an added compiler pass,
+point 5 for a panic Location that only a probe compiled, for an operand without recorded compiled content, for a pointer to a function that
+is not matched and for a data packet that was never rebuilt from start to end.
+
   closure.py --write      functions.tsv, destinations.tsv and measure.json from #115, the registry and the ledgers of this checkout
   closure.py --check      the same measurement again; fails if a point got worse than the committed files say
   closure.py --self-test  corruption controls: one defect per point, each must be reported
@@ -13,6 +17,7 @@ import csv
 import hashlib
 import io
 import json
+import lzma
 import re
 import struct
 import sys
@@ -46,10 +51,23 @@ NAMES_OF_SEVERAL = {
     '_ZN4core3ptr35drop_in_place$LT$messages..Task$GT$': 'stand-in message',
     '_ZN4core3ptr90drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..Task$GT$$GT$': 'stand-in message',
     '_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter': 'item and iterator'}
+# What a data window's packet did, if it compiled a call at chosen coordinates and not the operation that panics.
+PROBES = ('RE-012-node115-m-transport-b', 'RE-001-node115-foundation-base-src-locations', 'RE-001-node115-foundation-dependency-locations',
+          'RE-002-node115-lib-panic-locations', 'RE-002-i3929-elf-http-stack-locations', 'RE-002-i3929-elf-json-locations',
+          'RE-001-node115-alloc-src-locations')
+# The unmodified library sources of this repository that hold the panic sites of the node's library Locations.
+# PollEvented::new and context::defer are track_caller functions: a panic in them names the line of the call.
+LIBRARIES = {'tokio': 'src/net-utils/vendor/tokio-1.53.1', 'serde_json': 'src/global-constants/vendor/serde_json-1.0.152',
+             'rmp-serde': 'src/node-runtime/vendor/rmp-serde-1.3.0', 'serde_core': 'src/node-runtime/vendor/serde_core-1.0.229'}
+PANICS = re.compile(r'(assert!|panic!|unreachable!|unwrap\(|split_at\(|copy_within|expect\(|check_recursion!|depth_count!|borrow\(\)|PollEvented::new\(|context::defer\(|\{$)|[-+*]')
+AUDIT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
+REBUILT = {'RE-012-node115-transport-named-data': 'recorded sections rebuilt equal'}
+STATUS = {'extent mismatch': 'not matched: extent mismatch', None: 'no window'}
 DATA = ('.rodata', '.data.rel.ro', '.data')
 FUNCTIONS = 'start bytes basis code window owner tag fields recorded compiled_fields unwind record'.split()
 DESTINATIONS = 'address kind users first_user fields window bytes owner tag compare'.split()
-POINTS = {1: 'extents', 2: 'raw-equal', 3: 'relocation operands', 4: 'code destinations', 5: 'data destinations', 6: 'unwind records'}
+LOCATIONS = 'address path line column operands packet compiled source_text'.split()
+POINTS = {1: 'extents', 2: 'raw-equal', 3: 'relocation operands', 4: 'code destinations', 5: 'data destinations', 6: 'unwind records', 7: 'limits named'}
 
 
 def sha(data):
@@ -91,6 +109,13 @@ class World:
         # tools/unwind_registry.py computes the digest of every record it calls equal again from #115.
         self.equal = {a: r for a, r in unwind_registry.import_ledgers(self.frames).items() if r['result'] == 'equal'}
 
+        self.builds = {int(a, 16): r for r in table(HERE / 'builds.tsv') for a in r['windows'].split()}
+        self.placements = {r['packet']: r for r in table(HERE / 'placements.tsv')}
+        with lzma.open(AUDIT, 'rt') as f:
+            self.audit = {(int(r['window'], 16), int(r['field'])): r['class'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
+                          if r['component'] == COMPONENT}
+        self.logs = {p: (ITEMS / p / 'offline.log').read_text() for p in REBUILT}
+
         # The unwind packets of this component keep where the compiled body has relocations, without their type.
         self.places = collections.defaultdict(set)
         for folder in sorted(ITEMS.glob('RE-006-node115-transport-*unwind*')):
@@ -113,6 +138,28 @@ class World:
             return 'extent mismatch'
         size = w['end'] - w['start']
         return 'raw-equal' if self.body(w) == self.image.read(w['start'], size) else 'equal outside fields'
+
+    def load(self, w, off, target):
+        """Whether a compiled body of this window has the unrelaxed load that the linker turns into the immediate at this offset."""
+        size = w['end'] - w['start']
+        for row in self.files.chain(w):
+            if row.get('end', w['end']) - row.get('start', w['start']) != size:
+                continue
+            body = self.files.body(row['source'], row['source'].get('length', size))
+            bodies = [body] if len(body) == size else []
+            unlinked = ITEMS / row['source']['path'].split('/')[2] / 'unlinked.bin'
+            if unlinked.is_file():
+                blob = unlinked.read_bytes()
+                at = blob.find(target[:16])
+                while at >= 0:
+                    bodies.append(blob[at:at + size])
+                    at = blob.find(target[:16], at + 1)
+            for b in bodies:
+                if len(b) == size and b[off - 3:off + 4] != target[off - 3:off + 4] and b[off - 2] == 0x8b and b[off - 1] & 0xc7 == 5:
+                    rewritten = engine.rewrite(b, {'offset': off, 'relaxation': 'gottpoff-ie-le'})
+                    if all(target[i] == v for i, v in rewritten.items()):
+                        return True
+        return False
 
     def compiled_fields(self, w, operands):
         """offset -> relocation record of the compiled object: from the row, its earlier candidates and the evidence files of both."""
@@ -190,6 +237,45 @@ def supports():
     return out
 
 
+def location(image, va):
+    """(path, line, column) if a panic Location of the node starts here."""
+    at = image.relative(va) if image.section(va) == '.data.rel.ro' else None
+    if at is None or image.section(at) != '.rodata':
+        return None
+    size, line, column = struct.unpack('<QII', image.read(va + 8, 16))
+    if not (4 < size < 250 and 0 < line < 1 << 16 and 0 < column < 1 << 10):
+        return None
+    path = image.read(at, size)
+    return (path.decode(), line, column) if path.endswith(b'.rs') else None
+
+
+def site(path, line, column):
+    """The text of the unmodified library source at a Location, if a panic can come from there; '' otherwise."""
+    name, _, inner = path.partition('/z_vendor/')[2].partition('/')
+    if name not in LIBRARIES:
+        return ''
+    lines = (ROOT / LIBRARIES[name] / inner).read_text().split('\n')
+    text = lines[line - 1][column - 1:] if line <= len(lines) else ''
+    return text[:40].strip() if PANICS.search(text) else ''
+
+
+def first_with(world, row, start, size, offsets):
+    """The packet of the oldest row in the chain whose body already holds #115's value in these fields."""
+    want, found = world.image.read(start, size), None
+    for old in world.files.chain(row):
+        if old.get('end', row['end']) - old.get('start', start) != size:
+            continue
+        body = world.files.body(old['source'], old['source'].get('length', size))
+        if len(body) == size and all(body[o:o + 4] == want[o:o + 4] for o in offsets):
+            found = old['source']['path'].split('/')[2]
+    return found
+
+
+def needed(build):
+    """What the label and the source_kind of a row must say about its build."""
+    return build['flags'].split() + ([] if build['kind'] == 'flag' else [build['kind']])
+
+
 def plain(symbol):
     """A compiled symbol without crate hashes and unit suffixes, or None for a name that says nothing."""
     s = re.sub(r'^\.text\.(unlikely\.)?', '', symbol)
@@ -222,6 +308,7 @@ def measure(world, support):
     functions, count, basis = [], collections.Counter(), collections.Counter()
     users, fields_to = collections.defaultdict(set), collections.Counter()
     seen, called = set(), collections.defaultdict(lambda: collections.defaultdict(list))
+    fields, own, content, unusual = {}, collections.defaultdict(list), collections.defaultdict(collections.Counter), collections.Counter()
     for start, end, why in world.counted:
         size, name = end - start, hex(start)
         if start in seen:
@@ -245,6 +332,13 @@ def measure(world, support):
         state = world.state(w)
         if state != 'raw-equal':
             bad[2][state].append(name)
+        build = world.builds.get(start)
+        if build:
+            unusual[build['kind']] += 1
+            if build['kind'] != 'flag':
+                bad[2]['equal only with ' + build['kind']].append(name)
+            if any(word not in w[k] for word in needed(build) for k in ('label', 'source_kind')):
+                bad[7]['unusual build not named in the registry row'].append(name)
 
         # Every operand that leaves the function, whether or not a relocation record lists it.
         operands, listing = engine.decode(body, start)
@@ -270,6 +364,13 @@ def measure(world, support):
                 if isinstance(got, str):
                     bad[3][got].append('%s+%d' % (name, off))
             if form not in ('rip', 'branch'):
+                value = struct.unpack_from('<i', body, off)[0]
+                if form == 'imm' and mnemonic == 'mov' and body[off - 2] == 0xc7 and value < -8 and image.tls[0] <= image.tp + value < image.tls[1]:
+                    count['thread-local immediates'] += 1
+                    if x is None:
+                        count['of these recorded only by the bytes of the compiled load'] += 1
+                        if not world.load(w, off, body):
+                            bad[3]['thread-local operand without a compiled record'].append('%s+%d' % (name, off))
                 continue
             va = start + after + struct.unpack_from('<i', body, off)[0]
             if start <= va < end:
@@ -280,7 +381,14 @@ def measure(world, support):
             users[to, kind].add(start)
             if kind == 'function' and x and x.get('symbol') and plain(x['symbol']):
                 called[plain(x['symbol'])][image.starts[to], min(image.copies(to))].append('%s+%d' % (name, off))
-            basis[support.get((start, off), 'placed by its own packet' if x is not None else 'no compiled record found')] += 1
+            symbol = plain(x['symbol']) if x and x.get('symbol') else None
+            fields[start, off] = to, kind, symbol
+            if (start, off) not in support:
+                own[start].append(off)
+            if kind in DATA or kind == '.bss':
+                content[to][world.audit.get((start, off), 'window not in the audit')] += 1
+                if world.audit.get((start, off)) not in ('equal', 'only a path or line difference', 'differs'):
+                    bad[5]['operand without recorded compiled content'].append('%s+%d' % (name, off))
         for off in compiled.keys() - operands.keys():
             bad[3]['recorded field is not an operand'].append('%s+%d' % (name, off))
         count['operands that leave their function'] += out
@@ -293,7 +401,57 @@ def measure(world, support):
             bad[6]['no equal verdict for the record of #115'].append(name)
         functions.append([name, size, why, state, w['id'], w['component'], w.get('dependency', ''), out, recorded, len(compiled), packet or 'open', digest])
 
+    # How each destination was obtained. A field of the matching packet counts as read unless that packet states that it did not read it.
+    how = {}
+    for start, offsets in own.items():
+        w = world.code[start][0]
+        packet = first_with(world, w, start, w['end'] - start, offsets)
+        rule = world.placements.get(packet, {'reads': 'unknown packet ' + str(packet)})['reads']
+        for off in offsets:
+            how[start, off] = 'placed without reading, says its packet' if rule == 'no' else 'read' if rule == 'yes' else rule
+    how = {k: support.get(k) or how[k] for k in fields}
+    sure = collections.defaultdict(set)
+    for k, (to, kind, symbol) in fields.items():
+        if kind == 'function' and symbol and not how[k].startswith('read'):
+            sure[symbol].add(to)
+    for k, (to, kind, symbol) in fields.items():
+        if how[k].startswith('read'):
+            if kind == 'import':
+                how[k] = 'read, the compiled name is the import' if symbol and symbol.removeprefix('GOT ') == to else 'read, import'
+            elif symbol and sure.get(symbol) == {to}:
+                how[k] = 'read, the compiled name is placed there elsewhere'
+            elif world.audit.get(k) == 'equal':
+                how[k] = 'read, the compiled content is equal'
+            else:
+                how[k] = 'read, nothing else'
+    basis = collections.Counter(how.values())
+
+    places = []
+    for (to, kind), who in sorted(users.items(), key=str):
+        where = location(image, to) if kind == '.data.rel.ro' else None
+        w = world.cover(to) if kind in DATA else None
+        if where and w:
+            packet, seen_equal = w['evidence'].split('/')[2], content[to]['equal']
+            text_there = site(*where)
+            if packet not in PROBES:
+                state = 'operation compiled by the packet of the window'
+            elif seen_equal:
+                state = 'emitted by a transport build'
+            elif text_there:
+                state = 'probe; the library source has the panic there'
+            else:
+                state = 'probe only'
+                bad[5]['panic Location that only a probe compiled'].append(hex(to))
+            places.append([hex(to), *where, fields_to[to, kind], packet, state, text_there])
+    places.sort(key=lambda r: int(r[0], 16))
+
+    for packet, text_there in REBUILT.items():
+        if text_there not in world.logs[packet]:
+            bad[5]['packet never rebuilt from start to end'].append(packet)
+
     rows = []
+    pointers = collections.Counter()
+    checked = set()
     for (to, kind), who in sorted(users.items(), key=lambda x: (isinstance(x[0][0], str), str(x[0][1]), x[0][0] if isinstance(x[0][0], int) else 0, str(x[0][0]))):
         line = [hex(to) if isinstance(to, int) else to, kind, len(who), hex(min(who)), fields_to[to, kind]]
         if kind == 'import' or kind == '.bss':
@@ -317,6 +475,17 @@ def measure(world, support):
                 bad[5]['no data window'].append(hex(to))
                 rows.append(line + ['none', '', '', '', 'none'])
                 continue
+            if w['id'] not in checked:
+                checked.add(w['id'])
+                for va in range(w['address'], w['address'] + w['size']):
+                    aim = image.relative(va)
+                    if aim is None or image.section(aim) != '.text':
+                        continue
+                    hit = world.code.get(aim, [])
+                    state = world.state(hit[0]) if len(hit) == 1 and aim in image.starts else None
+                    pointers[STATUS.get(state, 'matched')] += 1
+                    if state in STATUS:
+                        bad[5]['pointer to a function that is not matched'].append('%#x -> %#x' % (va, aim))
             source = world.files.body(w['source'], w['size'])
             same = source == image.read(w['address'], w['size'])
             if not same:
@@ -338,8 +507,11 @@ def measure(world, support):
                            'names that reach one body': len(called) - len(split), 'generic names that reach several': sorted(split)},
         'support_of_these_operands': dict(sorted(basis.items())),
         'destinations': {'%s, %s' % k: n for k, n in sorted(kinds.items())},
+        'data_operands': dict(sorted(sum(content.values(), collections.Counter()).items())),
+        'locations': {k: [sum(r[6] == k for r in places), sum(r[4] for r in places if r[6] == k)] for k in sorted({r[6] for r in places})},
+        'pointers_to_functions_in_used_data': dict(sorted(pointers.items())), 'unusual_builds': dict(sorted(unusual.items())),
         'points': {str(p): {'name': POINTS[p], 'passes': not bad[p], 'open': {k: sorted(v) for k, v in sorted(bad[p].items())}} for p in POINTS}}
-    return functions, rows, result
+    return functions, rows, result, places
 
 
 def report(result):
@@ -352,7 +524,22 @@ def report(result):
     print('compiled names: %d on %d code operands; %d reach one body each, %d generic ones several' % (
         n['names'], n['code operands with one'], n['names that reach one body'], len(n['generic names that reach several'])))
     print('support:', result['support_of_these_operands'])
+    print('thread-local immediates: %d, of these %d recorded only by the compiled load' % (
+        result.get('thread-local immediates', 0), result.get('of these recorded only by the bytes of the compiled load', 0)))
+    print('data operands:', result['data_operands'])
+    print('panic Locations [objects, operands]:', result['locations'])
+    print('pointers to functions in the data windows used:', result['pointers_to_functions_in_used_data'])
+    print('windows with an unusual build:', result['unusual_builds'])
     print('destinations:', result['destinations'])
+
+
+def provenance(world):
+    """builds.tsv and placements.tsv quote the packets they speak about; the quotes must be there."""
+    for r in table(HERE / 'builds.tsv') + table(HERE / 'placements.tsv'):
+        if r['quote'] and r['quote'] not in ' '.join((ITEMS / r['packet'] / r['file']).read_text().split()):
+            raise SystemExit('%s/%s does not say: %s' % (r['packet'], r['file'], r['quote']))
+    if missing := world.builds.keys() - {a for a, *_ in world.counted}:
+        raise SystemExit('builds.tsv names functions that are not counted: ' + ' '.join(map(hex, sorted(missing))))
 
 
 def worse(old, new):
@@ -371,9 +558,11 @@ def main(args):
     if args == ['--self-test']:
         import controls
         return controls.main()
-    functions, destinations, result = measure(World(), supports())
+    world = World()
+    provenance(world)
+    functions, destinations, result, places = measure(world, supports())
     report(result)
-    files = {'functions.tsv': text(FUNCTIONS, functions), 'destinations.tsv': text(DESTINATIONS, destinations),
+    files = {'functions.tsv': text(FUNCTIONS, functions), 'destinations.tsv': text(DESTINATIONS, destinations), 'locations.tsv': text(LOCATIONS, places),
              'measure.json': json.dumps(result, indent=1) + '\n'}
     if args == ['--write']:
         for name, value in files.items():

@@ -481,7 +481,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -876,6 +876,12 @@ class Machine:
             self.put(row.b, width, first)
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            self.cf = source == 0
+            count = 8 * width - source.bit_length()
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0

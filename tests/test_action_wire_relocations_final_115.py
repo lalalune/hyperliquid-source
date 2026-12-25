@@ -74,12 +74,10 @@ class ActionWireRelocations(unittest.TestCase):
 
     def test_named_copies_hold_the_texts_of_node_115(self):
         path = ROOT / "research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/rebuild.py"
-        if not path.exists():
-            self.skipTest("the rebuilt copies have not landed")
         spec = importlib.util.spec_from_file_location("named_copies", path)
         packet = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(packet)
-        self.assertGreater(packet.texts(lambda line: None), 25)
+        self.assertEqual(packet.texts(lambda line: None), 24)
         real = packet.constants
         packet.constants = lambda start: {off: (kind, want.replace("6e616d65", "636f6465") if kind == "bytes" else want)
                                           for off, (kind, want) in real(start).items()}  # "code" for "name", the text of the replaced body

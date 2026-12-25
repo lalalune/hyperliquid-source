@@ -50,14 +50,18 @@ OWNER_MOVES = REPO_ROOT / "research/work-items/RE-001-node115-function-owners/mo
 
 def registered_chain(rows, live):
     """The live row, then each row it replaced. An older row may have another owner or library tag only if the owner packet
-    recorded exactly that move of the window."""
+    recorded that move of the window, or a series of moves that leads from the one to the other in the recorded order."""
     with OWNER_MOVES.open() as fh:
-        moves = {r["window_id"]: r for r in csv.DictReader(fh, delimiter="\t")}
+        moves = {}
+        for r in csv.DictReader(fh, delimiter="\t"):
+            moves.setdefault(r["window_id"], []).append(((r["old_component"], r["old_dependency"] or ""), (r["new_component"], r["new_dependency"] or "")))
     newer = live
     for row in rows.chain(live, ("id", "target", "start", "end", "target_body_sha256")):
         old, new = ((w["component"], w.get("dependency") or "") for w in (row, newer))
-        m = moves.get(row["id"])
-        if old != new and not (m and old == (m["old_component"], m["old_dependency"]) and new == (m["new_component"], m["new_dependency"])):
+        at = old
+        for source, target in moves.get(row["id"], []) if old != new else []:
+            at = target if at == source and at != new else at
+        if at != new:
             raise RuntimeError(f"{row['id']}: owner changed from {old} to {new} without a recorded move")
         newer = row
         yield row
