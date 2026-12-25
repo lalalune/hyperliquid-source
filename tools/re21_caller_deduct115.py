@@ -315,7 +315,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = False
+        self.zf = self.sf = self.cf = self.pf = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -404,6 +404,7 @@ class Machine:
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False  # and/or/xor/test clear CF and OF
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_add(self, a, b, size):
@@ -413,6 +414,7 @@ class Machine:
         hb = size - 1
         self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
         self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_adc(self, a, b, size):
@@ -422,6 +424,7 @@ class Machine:
         hb = size - 1
         self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
         self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_sbb(self, a, b, size):
@@ -431,6 +434,7 @@ class Machine:
         hb = size - 1
         self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
         self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_sub(self, a, b, size):
@@ -439,6 +443,7 @@ class Machine:
         hb = size - 1
         self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
         self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def cond(self, code, va):
@@ -462,6 +467,10 @@ class Machine:
             return self.sf
         if code == 9:
             return not self.sf
+        if code in (10, 11):
+            if getattr(self, "pf", None) is None:
+                fail(f"parity flag read without a defining instruction at {va:#x}")
+            return self.pf if code == 10 else not self.pf
         fail(f"unsupported condition {code} at {va:#x}")
 
     def push(self, value):
