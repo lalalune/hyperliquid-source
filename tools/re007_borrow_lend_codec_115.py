@@ -330,6 +330,18 @@ def decode(image, va):
         if rm[0] != 'reg':
             raise Reject('pmovmskb from memory at 0x%x' % va)
         kw.update(op='pmovmskb', reg=reg, rm=rm, size=4)
+    elif two and 0x0f90 <= op <= 0x0f9f:
+        # SETcc r/m8: every condition except parity (0f9a/0f9b) reads
+        # only ZF/CF/SF/OF, which this machine models; PF is not kept,
+        # so the parity forms fail closed instead of guessing.
+        if op in (0x0f9a, 0x0f9b):
+            raise Reject('setcc parity form needs PF at 0x%x' % va)
+        reg, rm, sub = modrm()
+        if sub != 0:
+            raise Reject('unsupported setcc form at 0x%x' % va)
+        if rm[0] == 'reg' and not rex and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
+        kw.update(op='setcc', rm=rm, imm=op - 0x0f90, size=1)
     elif not two and op in JCC8:
         rel = sx(imm(1), 8)
         kw.update(op=JCC8[op])
@@ -548,6 +560,14 @@ class Machine:
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
+            elif op == 'setcc':
+                cond = (self.of, not self.of, self.cf, not self.cf,
+                        self.zf, not self.zf, self.cf or self.zf,
+                        not (self.cf or self.zf), self.sf, not self.sf,
+                        False, False, self.sf != self.of,
+                        self.sf == self.of, self.zf or self.sf != self.of,
+                        not self.zf and self.sf == self.of)[ins.imm]
+                self.put(ins.rm, 1 if cond else 0, 1)
             elif op in ('inc', 'dec'):
                 a = self.get(ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
