@@ -47,8 +47,9 @@ def written(b, a):
             c = i.operands[1].imm & 255
             if c == 0xa1:
                 pending += 1
-            elif pending and LETTER.fullmatch(bytes([c])):
-                out.add(chr(c))
+            elif pending:
+                if LETTER.fullmatch(bytes([c])):
+                    out.add(chr(c))
                 pending -= 1
         if i.id == X.X86_INS_LEA and i.operands[1].mem.base == X.X86_REG_RIP:
             to = i.address + i.size + i.operands[1].mem.disp
