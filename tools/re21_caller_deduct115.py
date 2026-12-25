@@ -490,13 +490,13 @@ class Machine:
             return self.pf if code == 10 else not self.pf
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+    def push(self, value, size=8):
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, size=8):
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -680,8 +680,11 @@ class Machine:
                 res = self.flags_add(a, 1, size) if kind == 0 else self.flags_sub(a, 1, size)
                 self.cf = cf
                 self.put(f["rm"], size, res, f, va)
-            elif kind == 6:
-                self.push(self.get(f["rm"], 64, f, va))
+            elif kind == 6:  # push r/m: 66h without REX.W is a 2-byte stack slot
+                if size == 16:
+                    self.push(self.get(f["rm"], 16, f, va), 2)
+                else:
+                    self.push(self.get(f["rm"], 64, f, va))
             elif kind in (2, 4):
                 target = self.get(f["rm"], 64, f, va)
                 nxt2 = self.transfer(target, kind == 2, nxt)
