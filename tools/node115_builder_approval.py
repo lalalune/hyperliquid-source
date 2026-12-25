@@ -392,8 +392,24 @@ def relative_relocation(row, target):
 
 def dynamic_symbol_name(data, secs, symbol_index):
     tables = {s['name']: s for s in secs}
-    sym, strings = tables.get('.dynsym'), tables.get('.dynstr')
-    if sym is None or strings is None or sym['type'] == 8 or strings['type'] == 8:
+    sym = tables.get('.dynsym')
+    if sym is None or sym['type'] == 8:
+        raise ValueError('missing file-backed dynamic symbol tables')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is sym), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = secs[_sh_link]
+    else:
+        strings = tables.get('.dynstr')
+    if strings is None or strings['type'] == 8:
         raise ValueError('missing file-backed dynamic symbol tables')
     if type(symbol_index) is not int or symbol_index < 0 or (symbol_index + 1) * 24 > sym['size']:
         raise ValueError('dynamic symbol index outside table')
