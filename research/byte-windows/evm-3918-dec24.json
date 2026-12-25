@@ -515,6 +515,34 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-evm-load-account-4323870",
+      "label": "Load one account into the EVM journal, over the state database (0x4323870)",
+      "component": "evm",
+      "target": "node115",
+      "start": 70400112,
+      "end": 70401808,
+      "target_body_sha256": "f832dbf0163fe7c713e3dc9bccee5b242c30c0c03ac37cd9f79f5b876550cb45",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-load-account/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1696,
+        "body_sha256": "3a574e60c3f281f711cf778a9f013c690c13b1c3e0277a466581cf925e3bb910"
+      },
+      "source_kind": "independent model of the revm journal account load over std and vendored foldhash",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-load-account/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-load-account/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
     }
   ]
 }
