@@ -14,3 +14,5 @@ pub struct Rx<T>(pub UnboundedReceiver<T>, pub Count, pub &'static str);
     let count = Arc::new(AtomicUsize::new(0));
     (Tx(tx, count.clone(), name, 5000), Rx(rx, count, name))
 }
+/// A closure without captures behind a pointer: the one value of size 0 that is boxed in the unit of the constructors.
+#[cfg(boxed)] #[inline(never)] pub fn hook<T>() -> Box<dyn Fn() + Send> { Box::new(|| { std::hint::black_box(size_of::<T>()); }) }
