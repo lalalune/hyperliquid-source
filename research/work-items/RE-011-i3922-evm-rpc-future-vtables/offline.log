@@ -1,0 +1,54 @@
+$ git rev-parse origin/main  (working tree: origin/main plus this commit)
+a45616fce82bb29417b3fa0dd06817954e5930c2
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-011-i3922-evm-rpc-future-vtables/vtables.py --scan
+0x6409150 drop 0x16ba380 node115-dcopy-16ba380 size 0x88 align 8 poll 0x16b3dd0 node115-fp-i3922-forwarder-send-raw-tx-poll-16b3dd0 readers 0x16b60b0
+0x640e940 drop 0x174dad0 node115-fp-i3922-forwarder-cancel-174dad0 size 0x3c8 align 8 poll 0x17480e0 - readers 0x16b3dd0
+0x6445590 drop 0x29ead00 node115-fp-i3922-eth_feehistory-cancel-29ead00 size 0x2f8 align 8 poll 0x2a1fd20 - readers 0x2d0bee0
+0x64455c8 drop 0x29eadd0 node115-fp-i3922-eth_estimategas-cancel-29eadd0 size 0x8a0 align 16 poll 0x2a225c0 node115-fp-i3922-evm-rpc-estimate-gas-handler-poll-2a225c0 readers 0x2d062f0
+0x6445600 drop 0x29eb250 node115-fp-i3922-cancel-29eb250 size 0x228 align 8 poll 0x2a23350 node115-fp-i3922-evm-rpc-async-2a23350 readers 0x2d04540
+0x6445638 drop 0x29eb2f0 node115-fp-i3922-eth_getblockreceipts-cancel-29eb2f0 size 0x200 align 8 poll 0x2a238e0 node115-fp-i3922-evm-rpc-block-receipts-handler-poll-2a238e0 readers 0x2d0d290
+0x6445670 drop 0x29eb360 node115-fp-i3922-cancel-29eb360 size 0x1d0 align 8 poll 0x2a24880 node115-fp-w9-evm-rpc-2a24880 readers 0x2d058b0
+0x64456a8 drop 0x29eb5a0 node115-fp-i3922-cancel-29eb5a0 size 0x238 align 8 poll 0x2a267a0 node115-fp-i3922-tx-2a267a0 readers 0x2d0b590
+0x64456e0 drop 0x29eb610 node115-fp-i3922-eth_gettransactionreceipt-cancel-29eb610 size 0x200 align 8 poll 0x2a26d40 node115-fp-i3922-evm-rpc-transaction-receipt-handler-poll-2a26d40 readers 0x2d09990
+0x6445718 drop 0x29eb740 node115-fp-i3922-cancel-29eb740 size 0x240 align 8 poll 0x2a28300 node115-fp-i3922-evm-rpc-async-2a28300 readers 0x2d0dfd0
+0x6445750 drop 0x29eb8e0 node115-fp-i3922-cancel-29eb8e0 size 0x1e0 align 8 poll 0x2a288e0 node115-fp-i3922-evm-rpc-async-2a288e0 readers 0x2d05000
+0x6445788 drop 0x29eb950 node115-fp-i3922-cancel-29eb950 size 0x228 align 8 poll 0x2a28c80 node115-fp-i3922-evm-rpc-async-2a28c80 readers 0x2d03c50
+0x64457c0 drop 0x29eb9c0 node115-fp-i3922-cancel-29eb9c0 size 0x1d0 align 8 poll 0x2a29310 node115-fp-i3922-evm-rpc-async-2a29310 readers 0x2d0a2e0
+0x64457f8 drop 0x29ebc30 node115-fp-i3922-cancel-29ebc30 size 0x248 align 8 poll 0x2a29760 node115-fp-i3922-tx-2a29760 readers 0x2d0ab90
+0x6445830 drop 0x29ebe70 node115-fp-i3922-cancel-29ebe70 size 0x1e8 align 8 poll 0x2a29d30 node115-fp-i3922-evm-rpc-async-2a29d30 readers 0x2d07e10
+0x6445868 drop 0x29ea680 node115-i3922-call-cancel-29ea680 size 0x8b0 align 16 poll 0x2a2a0e0 - readers 0x2d087e0
+0x64458a0 drop 0x29eab90 node115-fp-i3922-eth_getlogs-cancel-29eab90 size 0x798 align 8 poll 0x2a2cb70 - readers 0x2d06f90
+rejected (no reader allocates that size next to the vtable load) 0x64411d8 0x28 8 drop 0x29e8cc0 slot3 0x29624c0
+rejected (no reader allocates that size next to the vtable load) 0x644ae98 0x10 8 drop 0x2aa96a0 slot3 0x2b77ef0
+excluded (a registered slot window is not evm-rpc: foundation/info-api) 0x64534b0 drop 0x2dee600 node115-info-api-i3921-2dee600 poll 0x2e4dac0 node115-i3929-hcw1-2e4dac0
+17 evm-rpc vtables pass the consumer check; 1 excluded by slot owner; 2 rejected
+$ python3 research/work-items/RE-011-i3922-evm-rpc-future-vtables/vtables.py --build $TMPDIR/vtprobe
+probe types 14
+$ python3 research/work-items/RE-011-i3922-evm-rpc-future-vtables/vtables.py --objects $TMPDIR/vtprobe
+probe vtable sections 14 for 17 node vtables
+$ python3 research/work-items/RE-011-i3922-evm-rpc-future-vtables/vtables.py --verify
+0x6409150 32 B raw_equal True size 0x88 align 8 drop 0x16ba380 poll 0x16b3dd0 readers 1
+0x640e940 32 B raw_equal True size 0x3c8 align 8 drop 0x174dad0 poll 0x17480e0 readers 1
+0x6445590 32 B raw_equal True size 0x2f8 align 8 drop 0x29ead00 poll 0x2a1fd20 readers 1
+0x64455c8 32 B raw_equal True size 0x8a0 align 16 drop 0x29eadd0 poll 0x2a225c0 readers 1
+0x6445600 32 B raw_equal True size 0x228 align 8 drop 0x29eb250 poll 0x2a23350 readers 1
+0x6445638 32 B raw_equal True size 0x200 align 8 drop 0x29eb2f0 poll 0x2a238e0 readers 1
+0x6445670 32 B raw_equal True size 0x1d0 align 8 drop 0x29eb360 poll 0x2a24880 readers 1
+0x64456a8 32 B raw_equal True size 0x238 align 8 drop 0x29eb5a0 poll 0x2a267a0 readers 1
+0x64456e0 32 B raw_equal True size 0x200 align 8 drop 0x29eb610 poll 0x2a26d40 readers 1
+0x6445718 32 B raw_equal True size 0x240 align 8 drop 0x29eb740 poll 0x2a28300 readers 1
+0x6445750 32 B raw_equal True size 0x1e0 align 8 drop 0x29eb8e0 poll 0x2a288e0 readers 1
+0x6445788 32 B raw_equal True size 0x228 align 8 drop 0x29eb950 poll 0x2a28c80 readers 1
+0x64457c0 32 B raw_equal True size 0x1d0 align 8 drop 0x29eb9c0 poll 0x2a29310 readers 1
+0x64457f8 32 B raw_equal True size 0x248 align 8 drop 0x29ebc30 poll 0x2a29760 readers 1
+0x6445830 32 B raw_equal True size 0x1e8 align 8 drop 0x29ebe70 poll 0x2a29d30 readers 1
+0x6445868 32 B raw_equal True size 0x8b0 align 16 drop 0x29ea680 poll 0x2a2a0e0 readers 1
+0x64458a0 32 B raw_equal True size 0x798 align 8 drop 0x29eab90 poll 0x2a2cb70 readers 1
+control: the consumer check with size + 8 accepts 0 of 17 readers
+17 of 17 vtables raw-equal, 544 B
+$ python3 research/work-items/RE-011-i3922-evm-rpc-future-vtables/vtables.py --register
+registered 17 data windows 544 B
+$ python3 research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py --out $TMPDIR  (gaps after this registration; that packet is not rewritten)
+data.rel.ro destinations 191, covered by a data window 146, gaps 45

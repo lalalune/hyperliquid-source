@@ -91,6 +91,22 @@ class IPPermitStateTests(unittest.TestCase):
             fde=int(owner['frames']['fde']['va'],16)
             with self.assertRaisesRegex(ValueError,'FDE'):subject.analyze(self.mutate(fde+12))
 
+    def test_duplicate_relocation_record_is_not_shadowed(self):
+        # Rewrite an earlier .rela.dyn record onto a checked
+        # binding slot with a bogus addend: the genuine later
+        # record shadowed it in the rels dict, so the slot still
+        # certified as uniquely bound.
+        sec=next(s for s in self.secs if s['name']=='.rela.dyn')
+        records=[(struct.unpack_from('<Q',self.data,p)[0],p) for p in range(sec['offset'],sec['offset']+sec['size'],24)]
+        slot=next(iter(subject.BINDINGS))
+        slot_pos=next(p for a,p in records if a==slot)
+        earlier=next(p for a,p in records if p<slot_pos and a not in subject.BINDINGS)
+        changed=bytearray(self.data)
+        struct.pack_into('<Q',changed,earlier,slot)
+        struct.pack_into('<q',changed,earlier+16,-1)
+        with self.assertRaisesRegex(ValueError,'duplicate relocation'):
+            subject.analyze(changed)
+
     def test_public_identity_gate_rejects_modified_truncated_and_other_release(self):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory)/'bad';out=Path(directory)/'out'

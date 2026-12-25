@@ -1,0 +1,25 @@
+Cargo.lock 11da7428a33f7a7bdc8a8c6a67bf18f603bf0f5dbdcee81401fdbd1733aed1ac
+vendor/proptest-1.12.0/Cargo.toml 05b846ffd4bb110b42ad3fb057db47fb3cf0a0274f8926bdff565dad1cc7bad4
+vendor/proptest-1.12.0/src/test_runner/rng.rs 442e5f99dc0d81ac48a429d5458b9c807e042a9f40ecd8c3b971fd58007f4f5e
+vendor/chacha20-0.10.2/Cargo.toml b48970318446b5a41b06b1e27f2e691b6fc9245ee82beabde925f0a0889d58ba
+vendor/chacha20-0.10.2/src/rng.rs 8f1367fed752857f0c6ec9c7a7bd154417a80b780b342c9346af4f16b3089bde
+vendor/rand_core-0.10.1/src/block.rs ec396874071b217e1e4636ab1f57f5b5167bcf89688bb64d67dda39230a6f927
+candidate proptest -> ChaCha20Rng -> BlockRng cursor=output+0 width=4
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64e0980 -> 0x5bba800
+RELATIVE 0x64e0988 -> 0x5bb9850
+fde=0x1051374 start=0x1562120 size=469 sha256=5e4e501a27fc7e89e9458ea2e91ca9a9cf8455483c62b654885367474db31eed
+fde=0xfc4e9c start=0x5a8a1d0 size=379 sha256=1b517970d6cd68c35833bcbe7f81640be00af0ba527427d326b896aecd17f3a3
+fde=0xfd79e4 start=0x5bb9850 size=349 sha256=aa2b694e5245e5df35a4be1aacbd747e4e9a9e25f3c33d463b7394e3ef41e30e
+fde=0xfd7aa8 start=0x5bba800 size=2096 sha256=22a8929e34ff5d1e13f8829269ad2d630b597b9c34981312fddbc163866be0e0
+inline movdqu pc:rdx_offset 5bbae95:0 5bbaea4:10 5bbaeb6:20 5bbaec1:30 5bbaec6:40 5bbaed1:50 5bbaedb:60 5bbaee6:70 5bbaeeb:80 5bbaef9:90 5bbaf0b:a0 5bbaf19:b0 5bbaf21:c0 5bbaf2f:d0 5bbaf42:e0 5bbaf50:f0
+alternate 0x5bb98d1 -> 0x64e0980 ff15a9709200
+r14 index<63 load=498b8e10010000 store=49898610010000 pair=i,i+1 next=i+2
+r14 index=63 calls=0x15621d2/0x156221e join=0x1562224:49c7861001000001000000 pair=old63,new0 next=1
+r14 index>63 calls=0x1562213/0x1562249 join=0x156224f:49c7861001000002000000 pair=new0,new1 next=2
+rbp index<63 load=488b8d10010000 store=48899510010000 pair=i,i+1 next=i+2
+rbp index=63 calls=0x5a8a281/0x5a8a2d2 join=0x5a8a2d8:48c7851001000001000000 pair=old63,new0 next=1
+rbp index>63 calls=0x5a8a2c4/0x5a8a2fd join=0x5a8a303:48c7851001000002000000 pair=new0,new1 next=2
+REJECT 0x1562224 49c7861001000001000000 -> 49c7861000000001000000
+REJECT 0x5a8a247 8b9d0c010000 -> 8b9d08010000
+PASS 2 callers, 2 fast paths, 8 refill edges, cursor=output+256 width=8

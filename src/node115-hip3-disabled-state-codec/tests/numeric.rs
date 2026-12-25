@@ -162,3 +162,47 @@ fn number_callback_preserves_payload_and_repairs_only_line_zero() {
     let err = diagnose_unit_number::<()>("1.\n", &mut 0, false, |_, _| panic!()).unwrap_err();
     assert_eq!((err.code, err.line, err.column), (13, 2, 0));
 }
+
+#[test]
+fn integer_message_uses_callback_signedness() {
+    use node115_hip3_disabled_state_codec::UnexpectedNumberKind::*;
+    for (kind, bits, decimal) in [
+        (Unsigned, u64::MAX, "18446744073709551615"),
+        (Signed, u64::MAX, "-1"),
+        (Signed, 1 << 63, "-9223372036854775808"),
+        (Unsigned, 1 << 63, "9223372036854775808"),
+    ] {
+        assert_eq!(
+            kind.integer_type_message(bits).unwrap().to_string(),
+            format!("invalid type: integer `{decimal}`, expected unit")
+        );
+    }
+    assert!(Float.integer_type_message(1 << 63).is_none());
+}
+
+#[cfg(feature = "float-message")]
+#[test]
+fn numeric_display_observes_float_thresholds_and_payloads() {
+    use node115_hip3_disabled_state_codec::UnexpectedNumberKind::*;
+    for (value, text) in [
+        (-0.0_f64, "-0.0"),
+        (1e-6, "1e-6"),
+        (1e-5, "0.00001"),
+        (1e15, "1000000000000000.0"),
+        (1e16, "1e+16"),
+        (f64::from_bits(1), "5e-324"),
+        (f64::NEG_INFINITY, "-inf"),
+        (-f64::NAN, "NaN"),
+    ] {
+        assert_eq!(
+            Float.unit_type_message(value.to_bits()).to_string(),
+            format!("invalid type: floating point `{text}`, expected unit")
+        );
+    }
+    for kind in [Unsigned, Signed] {
+        assert_eq!(
+            kind.unit_type_message(u64::MAX).to_string(),
+            kind.integer_type_message(u64::MAX).unwrap().to_string()
+        );
+    }
+}

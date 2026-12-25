@@ -58,3 +58,19 @@ Unknowns
 
 - The type name at state+0x3f08 is not recovered here (no Location or string names it).
 - 0x44770f0's owner rests on the owner table and the assets part list, not on a fresh check in this packet.
+
+Addendum 2026-12-25: 0x4224b30 (3,480 B, inventory set P, owner unknown)
+------------------------------------------------------------------------
+
+Observation (offline.log, target 0x4224b30): its only reference is GOT slot 0x64e8d08, called from seven
+FDEs: 0x3691520, 0x3c3b2b0, 0x3c3c260, 0x4224130, 0x422c320, 0x4dff980 and 0x5b2aa70. It references
+no first-party Location (only btree navigate.rs and once.rs).
+Registry facts at 613eaa771d (not in offline.log): 0x3c3b2b0 is the staking signer gate, 0x4224130 the
+staking "Current stake by active owner" and 0x422c320 the staking stage_reward_guard; 0x3c3c260 is the
+jailing body (jailing.rs:38, above). 0x3691520, 0x4dff980 and 0x5b2aa70 are unregistered. Its callees
+include the staking windows 0x3bcb9a0 and 0x3bcc5b0 (l1map_from_iter_addr_u64) and 0x3d70a50 (active owner
+minimum stake projection).
+Decision (inference): 0x4224b30 is staking. Four of its seven callers are staking code, it builds its
+maps with staking helpers, and nothing ties it to another component. The part lists named 0x3691520,
+0x4dff980 and 0x5b2aa70 as its callers; the first two are in the consensus and vendored-crates lists by
+address only. Their owners are not settled here.
