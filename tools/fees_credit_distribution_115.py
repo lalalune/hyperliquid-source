@@ -310,11 +310,15 @@ def decode_one(code, i, va):
             reg, rm = modrm(width)
             return done('nop', ())
         if b2 == 0x2a and rep == 'f2':
-            reg, rm = modrm(width)
-            return done('cvtsi2sd', (('x', reg | rr << 3), rm))
+            # CVTSI2SD source is a signed doubleword, or a quadword with
+            # REX.W; a 66 prefix does not make it a word.
+            bits = 64 if w else 32
+            reg, rm = modrm(bits)
+            return done('cvtsi2sd', (('x', reg | rr << 3), rm), bits)
         if b2 == 0x2c and rep == 'f2':
+            bits = 64 if w else 32
             reg, rm = modrm(64, True)
-            return done('cvttsd2si', (gpr(reg | rr << 3, width), rm))
+            return done('cvttsd2si', (gpr(reg | rr << 3, bits), rm), bits)
         if b2 == 0x2e and p66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
@@ -656,7 +660,7 @@ class Machine:
                 raise Unmodelled(f'{ins.va:#x}: xor of two registers')
             self.xmm[ops[0][1]] = [0, 0]
         elif op == 'cvtsi2sd':
-            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64)))
+            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), ins.width)))
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
@@ -696,8 +700,9 @@ class Machine:
             self.of = self.sf = False
         elif op == 'cvttsd2si':
             x = b2f(self.xrd64(ops[1]))
-            big = math.isnan(x) or math.isinf(x) or not -(2.0 ** 63) <= x < 2.0 ** 63
-            self.wr(ops[0], 1 << 63 if big else int(x) & U64)
+            bits = ins.width
+            big = math.isnan(x) or math.isinf(x) or not -(2.0 ** (bits - 1)) <= x < 2.0 ** (bits - 1)
+            self.wr(ops[0], 1 << (bits - 1) if big else int(x) & ((1 << bits) - 1))
         else:
             raise Unmodelled(f'{ins.va:#x}: {op}')
 
