@@ -237,6 +237,77 @@ pub(crate) fn sub_account_send(
     settle(house, spot, moves, vaults, (native_token, quote, market), (from, unpaid(&from)), to, token, amount, route)
 }
 
+fn system_address(native_token: Option<usize>, token: usize) -> Address {
+    if native_token == Some(token) { NATIVE_SYSTEM } else { usd::prefixed(0x20, token as u64) }
+}
+
+/// The checks of `0x2bfd360`, from `user` to `to`. True if `to` is the system address of the token.
+fn check(
+    spot: &SpotClearinghouse,
+    vaults: &Vaults,
+    (native_token, _, market): Tokens<'_>,
+    signed: bool,
+    (user, to): (Address, Address),
+    token: usize,
+    amount: u64,
+) -> Result<Result<bool, u16>, String> {
+    if to == user {
+        return Ok(Err(TAG_SEND_TO_SELF));
+    }
+    // A vault is looked up at `0x2bfd632`.
+    if to == HYPERLIQUIDITY_ADDRESS || vaults.get(&to).is_some() {
+        return Ok(Err(TAG_BLOCKED_DESTINATION));
+    }
+    // `0x2bfd82c`, then `0x421a740`, only for sends that a user signs.
+    if signed && (is_outcome(market, token) || usd::exempt(&to)) {
+        return Ok(Err(TAG_SPECIAL_DESTINATION));
+    }
+    // `0x2bfd6fe` and `0x3c49440`. The dispatcher has only asked for the sender of a `spotSend`.
+    let frozen = market.and_then(|m| m.frozen.get(&token));
+    if frozen.is_some_and(|users| users.contains(&user) || users.contains(&to)) {
+        return Ok(Err(TAG_FROZEN));
+    }
+    if to == system_address(native_token, token) {
+        return Ok(Ok(true));
+    }
+    if to == NATIVE_SYSTEM || usd::is_token_system(&to) {
+        return Ok(Err(TAG_SYSTEM_ADDRESS));
+    }
+    Ok(if spot.spot_hold_fits_total(&user, token, amount) { Ok(false) } else { Err(TAG_BALANCE) })
+}
+
+/// `0x2bfd360` as `0x2c21ec0` calls it: from the system address of a new outcome token to a holder
+/// of the fallback. A holder has a spot account, so there is no fee, and the counter of
+/// `0x2a8a8e0` does not move. RE-010-node115-outcome-registration-ledger.
+pub(crate) fn to_holder(
+    spot: &mut SpotClearinghouse,
+    vaults: &Vaults,
+    tokens: Tokens<'_>,
+    price: Option<u64>,
+    (from, to): (Address, Address),
+    token: usize,
+    amount: u64,
+) -> Result<Result<(), u16>, String> {
+    match check(spot, vaults, tokens, false, (from, to), token, amount)? {
+        Ok(false) => {}
+        Ok(true) => return Err("a transfer to the EVM is not implemented".into()),
+        Err(tag) => return Ok(Err(tag)),
+    }
+    let row = |t: &SpotTokenSpec| TokenDecimals { sz_decimals: t.sz_decimals, wei_decimals: t.wei_decimals };
+    let decimals: Vec<_> = spot.tokens.iter().map(row).collect();
+    // `0x3bfa910` leaves both entry values as they are if the price is zero, which also stands for none.
+    let price = price.filter(|&price| price != 0);
+    for (user, debit) in [(from, true), (to, false)] {
+        let balance = spot.user_states.entry(user).or_default().entry(token).or_default();
+        if debit {
+            balance.hold += amount;
+        }
+        let entry = |wei| scaled_mul_div(wei, token, price?, &decimals).ok().flatten();
+        balance.apply_delta(token, debit, amount, price.is_some(), entry).map_err(|e| format!("{e:?}"))?;
+    }
+    Ok(Ok(()))
+}
+
 /// `0x2bfd360`, from `user` to `to`.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn settle(
@@ -251,33 +322,14 @@ pub(crate) fn settle(
     amount: u64,
     route: &mut Route<'_>,
 ) -> Result<Result<bool, u16>, String> {
-    if to == user {
-        return Ok(Err(TAG_SEND_TO_SELF));
-    }
-    // A vault is looked up at `0x2bfd632`.
-    if to == HYPERLIQUIDITY_ADDRESS || vaults.get(&to).is_some() {
-        return Ok(Err(TAG_BLOCKED_DESTINATION));
-    }
-    // `0x2bfd82c`, then `0x421a740`, only for sends that a user signs.
-    if is_outcome(market, token) || usd::exempt(&to) {
-        return Ok(Err(TAG_SPECIAL_DESTINATION));
-    }
-    // `0x2bfd6fe` and `0x3c49440`. The dispatcher has only asked for the sender of a `spotSend`.
-    let frozen = market.and_then(|m| m.frozen.get(&token));
-    if frozen.is_some_and(|users| users.contains(&user) || users.contains(&to)) {
-        return Ok(Err(TAG_FROZEN));
-    }
-    let system =
-        if native_token == Some(token) { NATIVE_SYSTEM } else { usd::prefixed(0x20, token as u64) };
-    if to == system {
-        let request = ToEvm { user, unpaid, payer: None, system, token, amount, data: None };
-        return l1_to_evm::transfer(house, spot, moves, (native_token, quote), route, request);
-    }
-    if to == NATIVE_SYSTEM || usd::is_token_system(&to) {
-        return Ok(Err(TAG_SYSTEM_ADDRESS));
-    }
-    if !spot.spot_hold_fits_total(&user, token, amount) {
-        return Ok(Err(TAG_BALANCE));
+    let system = system_address(native_token, token);
+    match check(spot, vaults, (native_token, quote, market), true, (user, to), token, amount)? {
+        Ok(false) => {}
+        Ok(true) => {
+            let request = ToEvm { user, unpaid, payer: None, system, token, amount, data: None };
+            return l1_to_evm::transfer(house, spot, moves, (native_token, quote), route, request);
+        }
+        Err(tag) => return Ok(Err(tag)),
     }
     let fee = usd::activation_fee(house, spot, (user, unpaid), to);
     let mut counted = None;

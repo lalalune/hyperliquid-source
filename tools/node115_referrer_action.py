@@ -221,7 +221,7 @@ def file_offset(secs, address, size=1):
     if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
         raise ValueError('Invalid address range')
     ends = address + size
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= address
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= address
                and ends <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('Address is not unambiguously file-backed')

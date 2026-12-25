@@ -94,7 +94,7 @@ The loader does not reread the file, so the tracker holds the default.
 Update: [RE-012-i3929-send-slack-alert-ignores](../RE-012-i3929-send-slack-alert-ignores/README.md)
 maps the `0x15550f0` branch. A decodable ignore list is now silent, and only
 undecodable trackers are refused. [offline.log](offline.log) records the code as
-it was before that change. The manifest pins the current sources.
+it was before that change. The manifest pins the current handler and test.
 
 Update: [RE-012-i3929-send-slack-alert-default-write-panic](../RE-012-i3929-send-slack-alert-default-write-panic/README.md)
 maps the failed-write row. The writer prepares the tracker directory before staging, and
@@ -122,6 +122,22 @@ release build, the test runs and the [cli.sh](cli.sh) runs: default trackers,
 Mainnet, a fresh HOME (both files become `[]`, then a second silent run) and an
 unwritable `cham_dir`. In the last run the staged file is kept at the `/tmp`
 fallback of `0x1502f90`, and `cli.sh` removes it.
+
+## What the manifest binds
+
+[MANIFEST.sha256](MANIFEST.sha256) binds this packet's files, the handler
+`src/hl-node/src/send_slack_alert.rs` and `src/hl-node/tests/send_slack_alert.rs`.
+`check.py` binds the target digest and reads no source file.
+
+`src/hl-node/src/main.rs` and `src/hl-node/src/lib.rs` are not bound. Almost
+every `hl-node` change edits them, so a digest of the whole file went stale for
+reasons that have nothing to do with this command. The dispatch arm in `main.rs`
+is covered by behaviour instead: the bound test runs the `hl-node` binary and
+checks exit codes 0, 4 and 101, the output, the published tracker files and the
+five-second wait.
+Control: exiting 1 instead of 101, or leaving out `ensure_dirs`, in the arm
+fails that test.
+A changed arm that keeps this behaviour is not reported by the manifest.
 
 ## Not claimed
 

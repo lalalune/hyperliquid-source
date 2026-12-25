@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^bcmp(\\.llvm\\.\\d+)?$": "bcmp",
+  "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_4rows7account8PositionINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x4e00f10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_4rows7account8PositionEEB1h_(\\.llvm\\.\\d+)?$": "0x5b28850",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterTAhj14_NtNtCs[0-9A-Za-z]+_4rows5state5StateEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB17_(\\.llvm\\.\\d+)?$": "0x59ce240",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6option6OptionTAhj14_NtNtCs[0-9A-Za-z]+_4rows5state5StateEEEB1d_(\\.llvm\\.\\d+)?$": "0x50eef30"
+ },
+ "cases": [
+  {
+   "address": "0x4e00f10",
+   "build": "main",
+   "symbol": "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_4rows7account8PositionINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Account state reporter: slice comparison of 144-byte position rows [model names]"
+  },
+  {
+   "address": "0x50fc160",
+   "build": "main",
+   "symbol": "^_RNvXNtCs[0-9A-Za-z]+_4rows5stateNtB2_5StateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Account state reporter: comparison of two account states [model names]"
+  },
+  {
+   "address": "0x5b431e0",
+   "build": "main",
+   "symbol": "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_4rows7account8PositionENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneBJ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Account state reporter: Vec clone of 144-byte position rows [model names]"
+  },
+  {
+   "address": "0x4fea6a0",
+   "build": "main",
+   "symbol": "^_RNvXs9_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlattenINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list8IntoIterINtNtB1b_3vec3VecTAhj14_NtNtCs[0-9A-Za-z]+_4rows5state5StateEEEENtNtNtB9_6traits8iterator8Iterator4nextB2w_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Account state reporter: next of the flattened list of (address, account state) row vectors [model names]"
+  }
+ ]
+}

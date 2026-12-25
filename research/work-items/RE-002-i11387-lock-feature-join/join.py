@@ -101,6 +101,8 @@ def join():
         node = by.get(k) or {'versions': r['versions'], 'state': 'several_ranges', 'on': [], 'off': [], 'open': []}
         row = {'directory': r['directory'], 'crate': r['crate'], 'versions': node['versions'],
                'features': {'state': node['state'], 'on': node['on'], 'off': sorted(node['off']), 'open': node['open']}}
+        if node.get('from_neighbours'):
+            row['features']['from_neighbours'] = True
         if k in lock:
             row['lock'] = lock[k][1]
         else:
@@ -129,7 +131,7 @@ def needed_by(man, by, k):
     """Known crates of #115 that always depend on crate k, with the features that are certain."""
     out = set()
     for r in by.values():
-        ms = [man.get(f'{r["crate"]}-{v}') for v in r['versions']]
+        ms = [m for _, m in bounds.forms(man, r['crate'], r['versions'])]
         if not all(ms) or r['state'] == 'typeid' and not ms:
             continue
         if all(any(p == k[0] and bounds.single_range(q) == k[1] for p, q in

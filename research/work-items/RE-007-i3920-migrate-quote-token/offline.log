@@ -1,0 +1,91 @@
+$ python3 -B research/work-items/RE-007-i3920-migrate-quote-token/verify.py
+table 0x60a7a8[16] = 0x2c47777 (entry)
+table 0x60a848[16] = 0x2c4892d (payload stage)
+table 0x5fe5ac[16] = 0x2948084 (admission selection 0x2947ff0)
+133 records: 0x101 11, 0x152 1, 0x156 6, 0x158 6, 0x16a 1, 0x178 2, 0x180 10, 0x68 2, 0xf0 35, 0xf4 12, 0xfa 1, ok 47
+steps 1168337; 163 bodies ran (bodies.tsv)
+control 0x2c481b8:15->16 permission action 21 -> 22: 3/133 records change (class-2-granted, granted, granted-others)
+control 0x2c49bc7:65->66 new name of 101 bytes let through: 2/133 records change (new-101-quote, new-name)
+control 0x2c44d0e:03->02 state of the old DEX 3 -> 2: 77/133 records change (bad-token-and-table, chain-0, chain-1, chain-2)
+control 0x2c44dd2:84->85 byte +0x469 of the old DEX, je -> jne: 106/133 records change (bad-name-and-quote, bad-token-and-table, chain-0, chain-1)
+control 0x2c45092:02->03 networks 1 and 2 without a fixed token -> 1 to 3: 3/133 records change (chain-3)
+control 0x2c45096:04->05 token of network 0, 4 -> 5: 1/133 records change (chain-0)
+control 0x2c4509f:68->69 token of the other networks 0x168 -> 0x169: 2/133 records change (chain-3, chain-4)
+control 0x2c450fb:04->05 account class 4 -> 5: 4/133 records change (class-4-open, class-4-open-4, class-5-open, class-5-open-4)
+control 0x2c45274:84->85 old token still enabled, je -> jne: 76/133 records change (bad-name-and-quote, bad-token-and-table, chain-1, chain-2)
+control 0x2c44f04:68->69 state put back at +0x469, not +0x468: 59/133 records change (bad-name-and-quote, bad-token-and-table, chain-0, chain-1)
+control 0x2c44f7c:48->40 count of reserve deployments from +0x440: 1/133 records change (settings)
+control 0x234ebd3:32->33 0x234ec01:32->33 0x234ec33:32->33 custom tables from 51 -> 52: 2/133 records change (settings, table-large)
+control 0x37c2218:20->00 start price from the oracle lane, not the mark: 16/133 records change (no-fraction, price, prices)
+control 0x38b4b0e:01->00 byte +0x469 of the new DEX 1 -> 0: 47/133 records change (chain-0, chain-1, chain-2, chain-3)
+dispatcher copy 0x55aca20: the same 133 records
+dispatcher copy 0x55b2720: the same 133 records
+oracle.tsv sha256 dd45819be4ea18bb424d60799a73071e9b23cb3c1ee4187bc31b0f2da4a6b12e
+bodies.tsv sha256 c43d474f006d0cf4632b2fa93b6c24cfbc616365814163196b8d101dd7e37513
+OK: oracle.tsv re-derived from #115 bytes
+
+$ bash research/work-items/RE-007-i3920-migrate-quote-token/controls.sh
+control start price from the oracle lane: rejected
+control table 50 copied too: rejected
+control count of reserve deployments not copied: rejected
+control a new DEX that can migrate: rejected
+control old DEX in its state while the new one is made: rejected
+control state not put back after a refusal: rejected
+control a disabled quote token refused: rejected
+control new name of 101 bytes: rejected
+control migrated DEX not refused: rejected
+control Star flag of the new DEX not selected: rejected
+10 faults rejected
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib    # tests of deployment_tests
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::a_market_of_a_created_dex_cannot_be_voted_to_its_cap ... ok
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::a_checkpoint_with_dexes_of_the_older_form_is_refused_by_name ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::l1_votes::a_block_is_refused_where_the_change_is_not_known ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::l1_votes::a_vote_for_new_outcome_tokens_is_counted_but_not_decided ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::l1_votes::old_votes_leave_in_the_first_block_of_an_hour ... ok
+test engine::deployment_tests::l1_votes::votes_restrict_a_user_and_keep_a_token_name ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::quote_token_cancels::a_disabled_quote_token_and_a_freeze_cancel_as_115 ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::oracle::new_prices_and_the_daily_roll_survive_a_restart ... ok
+test engine::deployment_tests::migration::a_migrated_dex_trades_on_after_a_restart ... ok
+test engine::deployment_tests::signed_annotations_are_answered_by_info_and_survive_restart ... ok
+test engine::deployment_tests::signed_funding_values_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_deployer_fees_wait_a_minute_and_survive_restart ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::signed_margin_table_ids_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::token_actions::a_checkpoint_keeps_the_freeze_sets_beside_the_later_sections ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::signed_margin_modes_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::token_actions::a_full_name_is_set_once_by_the_deployer ... ok
+test engine::deployment_tests::token_actions::freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token ... ok
+test engine::deployment_tests::token_actions::a_frozen_user_cannot_send_receive_or_cancel ... ok
+test engine::deployment_tests::token_actions::a_staged_genesis_is_paid_and_prices_the_book ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::signed_margin_tables_can_be_used_by_the_assets_and_survive_restart ... ok
+test engine::deployment_tests::l1_votes::votes_register_templates_and_describe_outcomes ... ok
+test engine::deployment_tests::a_new_asset_is_halted_until_the_deployer_resumes_it ... ok
+test engine::deployment_tests::migration::signed_migrations_give_the_dexes_of_the_target ... ok
+test engine::deployment_tests::oracle::signed_oracle_updates_give_the_results_of_the_target ... ok
+all of --lib: 479 passed; 0 failed

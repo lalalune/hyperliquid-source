@@ -47,6 +47,15 @@ pub struct EvmContract {
     pub extra_decimals: i8,
 }
 
+/// A row of `ta2`, the tokens that are aligned with a quote token.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Aligned {
+    /// `tea`
+    pub reserve: Address,
+    /// `erc`
+    pub erc20: Address,
+}
+
 /// What the L1 keeps for its transfers to the EVM, and when it builds the blocks of the EVM.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct L1ToEvm {
@@ -56,6 +65,12 @@ pub struct L1ToEvm {
     pub usdc_stopped: bool,
     /// `initial_usdc_evm_system_balance`
     pub usdc_limit: u64,
+    /// `ub` of `hyper_evm`: the most that was ever left after all that is owed in token 0.
+    pub highest_rest: U256,
+    /// `put` of `hyper_evm`: what the EVM has sent of token 0 while it was stopped, by receiver.
+    pub put: BTreeMap<Address, u64>,
+    /// By token index.
+    pub aligned: BTreeMap<u64, Aligned>,
     /// By token index.
     pub contracts: BTreeMap<usize, EvmContract>,
     /// `user_to_evm_to_l1_wei_remaining`, which #115 keeps on every chain but Mainnet.
@@ -75,6 +90,9 @@ impl Default for L1ToEvm {
             enabled: false,
             usdc_stopped: false,
             usdc_limit: 0,
+            highest_rest: U256::ZERO,
+            put: BTreeMap::new(),
+            aligned: BTreeMap::new(),
             contracts: BTreeMap::new(),
             remaining: BTreeMap::new(),
             last_small_block: None,
@@ -94,7 +112,7 @@ type Saved = (
         (Vec<(usize, (Address, u8))>, Vec<(Address, u64)>),
         (Vec<(Address, [u8; 32])>, Vec<(u64, (Row, Option<RowData>))>),
     ),
-    ((u64, u64), (u64, u64)),
+    (((u64, u64), (u64, u64)), ([u8; 32], (Vec<(Address, u64)>, Vec<(u64, (Address, Address))>))),
 );
 
 impl L1ToEvm {
@@ -139,7 +157,10 @@ impl L1ToEvm {
             });
             let guards = (row_of(&s.small_guard), row_of(&s.big_guard));
             let remaining = s.remaining.iter().map(|(&user, &wei)| (user, wei)).collect();
-            (((s.enabled, s.usdc_stopped), (s.usdc_limit, parent)), ((contracts, remaining), (native, erc20.collect())), guards)
+            let put = s.put.iter().map(|(&user, &amount)| (user, amount)).collect();
+            let aligned = s.aligned.iter().map(|(&token, row)| (token, (row.reserve, row.erc20))).collect();
+            let usdc = (s.highest_rest.to_be_bytes(), (put, aligned));
+            (((s.enabled, s.usdc_stopped), (s.usdc_limit, parent)), ((contracts, remaining), (native, erc20.collect())), (guards, usdc))
         });
         put(&mut out, saved);
         out
@@ -147,10 +168,13 @@ impl L1ToEvm {
 
     pub(crate) fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
         let saved = take::<Option<Saved>>(input)?;
-        Ok(saved.map(|(((enabled, usdc_stopped), (usdc_limit, parent)), ((contracts, remaining), (native, erc20)), (small, big))| Self {
+        Ok(saved.map(|(((enabled, usdc_stopped), (usdc_limit, parent)), ((contracts, remaining), (native, erc20)), ((small, big), (rest, (put, aligned))))| Self {
             enabled,
             usdc_stopped,
             usdc_limit,
+            highest_rest: U256::from_be_bytes(rest),
+            put: put.into_iter().collect(),
+            aligned: aligned.into_iter().map(|(token, (reserve, erc20))| (token, Aligned { reserve, erc20 })).collect(),
             contracts: contracts
                 .into_iter()
                 .map(|(token, (address, extra))| (token, EvmContract { address, extra_decimals: extra as i8 }))
@@ -363,6 +387,9 @@ mod tests {
                 enabled: true,
                 usdc_stopped: true,
                 usdc_limit: 8,
+                highest_rest: U256([1, 2, 3, 4]),
+                put: [([12; 20], 13)].into(),
+                aligned: [(14, Aligned { reserve: [15; 20], erc20: [16; 20] })].into(),
                 contracts: [(0, EvmContract { address: contract, extra_decimals: -2 })].into(),
                 remaining: [(user, 9)].into(),
                 last_small_block: Some(ActionFeeParent { gas_used: 10, gas_limit: 11, base_fee_wei: 12 }),

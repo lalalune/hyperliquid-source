@@ -6,6 +6,13 @@ import struct
 from cargo_metadata import sip13_128
 from typeid import child, q, stable_crate_id
 
+ERASED = "lifetime"
+
+
+def argument(a):
+    """A type argument (fingerprint), or ERASED for a lifetime, which rustc erases before it hashes."""
+    return b"\x00\x06" if a == ERASED else b"\x01" + q(a[0]) + q(a[1])
+
 
 def fingerprint(crate, metadata, item, args=()):
     root = stable_crate_id(crate, metadata)
@@ -32,7 +39,7 @@ def fingerprint(crate, metadata, item, args=()):
         flags |= 1 << 8
     # repr: no int, align or pack; the flag byte (1 = repr(C), 4 = repr(transparent)); not scalable; layout seed
     out += struct.pack("<H", flags) + bytes([0, 0, 0, item.get("repr", 0), 0]) + q(3 * root + this)
-    generics = sip13_128(q(len(args)) + b"".join(b"\x01" + q(a) + q(b) for a, b in args))
+    generics = sip13_128(q(len(args)) + b"".join(map(argument, args)))
     return sip13_128(b"\x05" + b"".join(map(q, sip13_128(out) + generics)))
 
 

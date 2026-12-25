@@ -118,10 +118,10 @@ fn an_agent_cancels_the_order_of_its_owner_after_a_restart() {
     assert_eq!(reply.status_code, 200, "{}", reply.body);
     let hex = owner.map(|b| format!("{b:02x}")).concat();
     assert_eq!(reply.body, format!(r#"{{"role":"agent","data":{{"user":"0x{hex}"}}}}"#));
-    // A reverse-map miss does not determine a role.
-    for other in [&owner, &[0; 20]] {
-        assert_eq!(role(other).status_code, 500);
-    }
+    // The owner was charged for an action, so it has a row in the table of users.
+    assert_eq!(role(&owner).body, r#"{"role":"user"}"#);
+    // Without a market the engine counts as empty, and a miss does not determine a role.
+    assert_eq!(role(&[0; 20]).status_code, 500);
     for bad in [r#"{"type":"userRole"}"#, r#"{"type":"userRole","user":"0x07"}"#] {
         assert_eq!(http_post(server.local_addr(), "/info", bad).unwrap().status_code, 422);
     }

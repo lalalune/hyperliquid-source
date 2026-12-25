@@ -493,18 +493,24 @@ def decode(read, va):
             reg, rm = modrm(True)
             if reg & 7 not in (2, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psllw" if reg & 7 == 6 else "psrlw", rm, ("i", value), 16)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq" if reg & 7 == 2 else "pslldq", rm, ("i", value), 16)
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -571,6 +577,8 @@ def decode(read, va):
             return finish(fence)
         if two == 0x13:
             reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movlps register operand at %#x" % va)
             return finish("movq", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)

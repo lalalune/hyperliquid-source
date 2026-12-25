@@ -1,0 +1,116 @@
+$ coverage.py
+.bss objects covered                         0
+.bss objects read                            1
+.data objects covered                       13
+.data objects read                          13
+.data.rel.ro objects covered               198
+.data.rel.ro objects read                  206
+.rodata objects covered                    584
+.rodata objects read                       598
+bytes                                  883,552
+bytes equal outside fields             883,552
+called functions                         1,883
+called functions registered              1,878
+eh_frame_hdr                               577
+eh_frame_hdr covered                       568
+exception_table                            221
+exception_table covered                    214
+fde                                        577
+fde covered                                568
+functions                                  577
+functions equal outside fields             577
+operands that leave                     14,512
+operands with a field                   10,882
+gaps {'code': 0, 'field': 0, 'call': 5, 'data': 23, 'fde': 9, 'eh_frame_hdr': 9, 'exception_table': 7}
+exit 0
+$ coverage.py --check
+coverage check passed; 577 functions
+.bss objects covered                         0
+.bss objects read                            1
+.data objects covered                       13
+.data objects read                          13
+.data.rel.ro objects covered               198
+.data.rel.ro objects read                  206
+.rodata objects covered                    584
+.rodata objects read                       598
+bytes                                  883,552
+bytes equal outside fields             883,552
+called functions                         1,883
+called functions registered              1,878
+eh_frame_hdr                               577
+eh_frame_hdr covered                       568
+exception_table                            221
+exception_table covered                    214
+fde                                        577
+fde covered                                568
+functions                                  577
+functions equal outside fields             577
+operands that leave                     14,512
+operands with a field                   10,882
+gaps {'code': 0, 'field': 0, 'call': 5, 'data': 23, 'fde': 9, 'eh_frame_hdr': 9, 'exception_table': 7}
+exit 0
+$ verify.py
+OK {"objects": 110, "bytes": 2826, "slots": 1, "operands": 109, "got": 1, "pointers": 0, "tables": 1, "cells": 137}
+controls refused 7 of 7
+exit 0
+$ unwind/register.py --check
+120 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {},
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 70,
+   "windows": 58,
+   "windows_if_registered": 58,
+   "bytes": 6272,
+   "filled_link_field_bytes": 760,
+   "compiled_bytes": 5512,
+   "owners": {
+    "l1-shared/-": 63,
+    "l1-shared/rust-alloc": 4,
+    "l1-shared/vendored-crates": 3
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": true,
+   "records": 50,
+   "windows": 50,
+   "windows_if_registered": 50,
+   "bytes": 4485,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 4485,
+   "owners": {
+    "l1-shared/-": 45,
+    "l1-shared/rust-alloc": 3,
+    "l1-shared/vendored-crates": 2
+   },
+   "tables_found_once_in_the_section": 28
+  }
+ }
+}
+
+exit 0
+$ unwind/register.py --self-test
+control: function start one byte later: rejected
+control: another CIE: rejected
+control: table four bytes later: rejected
+control: compiled record without filled fields: rejected
+control: last call-frame byte flipped: rejected
+exit 0
+$ unwind/hdr.py --check
+70 committed entries verified against the node; files, shard and pins reproduce
+exit 0
+$ unwind/hdr.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+exit 0

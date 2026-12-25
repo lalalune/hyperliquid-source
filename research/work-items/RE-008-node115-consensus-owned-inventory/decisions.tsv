@@ -1,0 +1,20 @@
+start	decision	owner	other_callers	reason
+0x26a8e10	elsewhere	foundation	0x2677150 0x267d380 0x267f4e0 0x26871c0	drop glue of a decoded book vector; the callers are serde decoders and l1/src/spot_meta.rs
+0x26b6d70	elsewhere	foundation	0x2675880 0x2677580 0x2682c80 0x2683890	drop glue of a decoded book vector; the callers are serde decoders
+0x28aeac0	elsewhere	abci	0x27606d0	vote record of the ABCI hash signature tracker (l1/src/abci/hash_signature_tracker.rs)
+0x28b2f10	elsewhere	abci	0x2760bc0	vote record of the ABCI hash signature tracker (l1/src/abci/hash_signature_tracker.rs)
+0x2a9a390	elsewhere	foundation	0x2aa47e0 0x2aa6410 0x2b31170 0x2b77710	drop glue of a pooled hyper client connection; 10 registered library callers
+0x2af6580	consensus	consensus	0x2cbfd10	builds the execution-state projection that 0x2af7150 publishes (RE-008-node115-execution-history-producer) and calls three registered consensus windows; the node-runtime tracker constructor reads the same projection
+0x2ca4090	elsewhere	transport	0x2c870b0 0x2ca8130 0x2cc1120	drop glue of a TCP connect future, shared by the gossip client and one consensus future
+0x4dfe550	elsewhere	node-runtime	0x2af0660 0x2cbbbe0	channel constructor in the two node start functions (startup.rs)
+0x4dff980	consensus	consensus		signer set of one epoch for that projection; its callers are 0x2af6580 and 0x4dfe6d0 (node/src/consensus/execution_state.rs)
+0x4ec7b10	consensus	consensus		JSON abbreviation of the logged consensus messages: its callers are two registered consensus windows, itself, and its two recursion partners 0x543d7a0 and 0x5961e40
+0x543d7a0	consensus	consensus		object branch of the 0x4ec7b10 recursion; no other caller
+0x564b740	elsewhere	abci	0x5618990	rayon collect of an ABCI group (l1/src/abci/state.rs)
+0x564bc00	elsewhere	abci	0x5618890	rayon collect of an ABCI group (l1/src/abci/state.rs)
+0x595c600	elsewhere	node-runtime	0x2af45f0 0x2cc1120	called by both gossip drivers and both node start functions
+0x5961e40	consensus	consensus		array branch of the 0x4ec7b10 recursion; no other caller
+0x5a49fd0	elsewhere	node-runtime	0x5a82670	drop glue inside the gossip stream driver (gossip_rpc_client.rs, nv_stream.rs)
+0x5a7e360	elsewhere	node-runtime	0x2af0660 0x2cbbbe0	names base/src/lu.rs; spawns a named worker from the two node start functions
+0x5acd160	elsewhere	evm	0x5051e60 0x530ffc0 0x531d2b0 0x5b48d60 0x5b49aa0	clone of a signed EVM transaction; the callers serialize or clone the EVM mempool
+0x5b2aa70	elsewhere	node-runtime	0x2ae6d70 0x2cb2570 0x4d56d10	signer accessor of the shared validator state: hl_node.rs and firewall_ips.rs call it as well as consensus; it calls staking and l1-shared code

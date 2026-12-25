@@ -18,6 +18,7 @@ mod user;
 mod venue;
 mod vote;
 pub use making::{token_address, Alert, Exchange, NewToken, OutcomeEvent};
+pub use rust_decimal::Decimal;
 pub use registration::Registry;
 pub use user::{Leg, UserOutcome};
 pub use vote::VoteStep;
