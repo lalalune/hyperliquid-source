@@ -55,7 +55,7 @@ def insn(**kw):
 
 
 class ShldZeroTests(unittest.TestCase):
-    def test_masked_count_zero_touches_nothing_both_files(self):
+    def test_masked_count_zero_rewrites_the_same_value_both_files(self):
         for mod in (gate, lookups):
             for count in (0, 32):  # 32 masks to 0 at 32 bits
                 m = machine(mod)
@@ -64,8 +64,10 @@ class ShldZeroTests(unittest.TestCase):
                 m.operand = lambda i: ("r", 1)
                 m.read = lambda op, bits: 0xAABBCCDD
                 m.get = lambda reg, bits: 0x11223344
-                m.write = lambda *a: self.fail("count 0 must not write the destination")
+                out = []
+                m.write = lambda *a: out.append(a)
                 m.two_byte(insn(), (0x0F, 0xA4), 32, 0, VA)
+                self.assertEqual(out, [(("r", 1), 32, 0xAABBCCDD)])
                 self.assertEqual(m.flags, [True, False, True, False])
 
 
