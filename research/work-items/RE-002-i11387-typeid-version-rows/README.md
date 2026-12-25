@@ -43,7 +43,7 @@ the method and the first units. This packet adds 66 units and types with argumen
 
 ### Comparison with `src/hl-node/Cargo.lock`
 
-`check_lock.py`: of 85 proven crate versions the lock has 25, has another version for 20, and lacks 40
+`check_lock.py`: of 85 proven crate versions the lock has 26, has another version for 19, and lacks 40
 (`lock-check.log`). The lock cannot reproduce the node's `TypeId` values until these agree.
 
 ## Files

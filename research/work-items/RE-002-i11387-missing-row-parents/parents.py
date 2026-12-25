@@ -14,7 +14,7 @@ Two sources, kept apart in rows.json:
 import collections
 import hashlib
 import json
-from multiprocessing import Pool
+from multiprocessing import get_context
 from pathlib import Path
 import re
 import struct
@@ -88,7 +88,7 @@ def code(data, wanted):
     `via` is a caller of a caller, where the function between them has no Location: [count, from, between, to]."""
     global NODE
     NODE = Node(data)
-    with Pool(4) as pool:
+    with get_context('fork').Pool(4) as pool:   # the workers read the globals; Python 3.14 no longer forks by default
         got = pool.map(scan, NODE.functions, chunksize=500)
     owns = {a: set(o) for a, o, _ in got if o}
     out = {w: {'functions': 0, 'same': {}, 'callers': {}, 'via': {}} for w in wanted}
