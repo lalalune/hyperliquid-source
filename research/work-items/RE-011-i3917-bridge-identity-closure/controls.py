@@ -12,7 +12,7 @@ def main():
     whole = closure.measure(world, support)[2]
     # One function with a direct call, a GOT operand, a constant and a jump table of known length keeps each control small.
     for start, end, why in start_list:
-        if len(world.code.get(start, ())) != 1 or not 1000 < end - start < 4000:
+        if len(world.code.get(start, ())) != 1 or not 500 < end - start < 9000:
             continue
         world.counted = [(start, end, why)]
         clean = closure.measure(world, support)[2]
@@ -23,7 +23,8 @@ def main():
         called = {world.image.starts[closure.destination(world, va)[0]] for off, va in reach.items()
                   if operands[off][0] == 'branch' and not start <= va < end and closure.destination(world, va)[1] == 'function'}
         slots = [va for va in reach.values() if world.image.section(va) == '.got' and closure.destination(world, va)[1] == 'function']
-        if all(p['passes'] for p in clean['points'].values()) and tables and len(called) > 1 and slots:
+        if all(p['passes'] for p in clean['points'].values()) and tables and len(called) > 1 and slots and any(
+                world.image.section(va) == '.data.rel.ro' for va in reach.values()):
             break
     else:
         raise SystemExit('no clean control function')
@@ -75,6 +76,17 @@ def main():
     world.setting = lambda w, source: closure.EDITED + ': control'
     expect('a body from an edited library source', 2, 'edited library source')
     del world.setting
+    world.releases[start] = {'start': '%#x' % start, 'release': '1.0.154', 'result': 'contradicted'}
+    expect('a body from a serde_json release that #115 contradicts', 2, 'contradicts')
+    del world.releases[start]
+    seen = closure.location
+    world_location = lambda w, va: '/x' + closure.SERDE + 'read.rs:570:9' if w.image.section(va) == '.data.rel.ro' else seen(w, va)
+    if any(world.image.section(va) == '.data.rel.ro' for va in reach.values()):
+        closure.location = world_location
+        expect('a Location in serde_json without a recorded release', 2, 'not recorded')
+        closure.location = seen
+    else:
+        raise SystemExit('the control function reaches no .data.rel.ro')
 
     # 3 and 4: operands and code destinations
     old = struct.unpack_from('<i', body, call[0])[0]
@@ -116,6 +128,15 @@ def main():
     expect('the data window of a constant removed', 5, 'no data window')
     world.data, world.data_at = all_data
 
+    # a constant that only a pointer in the data reaches
+    slots = [(at, to) for w in {id(w): w for w in map(world.cover, (va for va in reach.values() if world.image.section(va) == '.data.rel.ro')) if w}.values()
+             for at in range((w['address'] + 7) & ~7, w['address'] + w['size'] - 7, 8) if (to := world.image.relative(at)) is not None
+             and world.image.section(to) == '.rodata' and to not in reach.values()]
+    world.data = [w for w in world.data if not w['address'] <= slots[0][1] < w['address'] + w['size']]
+    world.data_at = [w['address'] for w in world.data]
+    expect('the data window behind a pointer removed', 5, 'reached through a pointer')
+    world.data, world.data_at = all_data
+
     for step in (4, -4):
         patched(tables[0], struct.pack('<i', struct.unpack_from('<i', body, tables[0])[0] + step))
         expect('a jump table moved by %+d bytes' % step, 5, 'jump table')
@@ -127,6 +148,15 @@ def main():
     expect('an unwind verdict for another record', 6)
     del world.equal[start]
     expect('no unwind verdict', 6)
+    # another function, because this one may have no personality routine
+    other = next(row for row in start_list if row[0] in world.equal and world.frames.frame(row[0])['personality'] and len(world.code.get(row[0], ())) == 1
+                 and world.equal[row[0]]['evidence'].split('/')[2] not in closure.PARTLY)
+    world.counted, kept = [other], world.equal[other[0]]
+    if not closure.measure(world, support)[2]['points']['6']['passes']:
+        raise SystemExit('no clean control function with a personality routine')
+    world.equal[other[0]] = dict(kept, evidence='research/work-items/%s/records.json' % closure.PARTLY[0])
+    expect('a verdict that leaves out the personality routine', 6, 'personality')
+    world.equal[other[0]], world.counted = kept, [(start, end, why)]
     world.equal[start] = verdict
 
     # The comparison with the committed files reports a point that gets worse.
