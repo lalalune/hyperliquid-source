@@ -609,6 +609,9 @@ def main():
         else:
             # The registered replacements retain the full original copy.
             # Check the same pin whether reading before or after integration.
+            sys.path.insert(0, str(ROOT / "tests"))
+            from replaced_rows import ReplacedRows
+            replaced = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_bytes()))
             prior = {}
             for name in ("exact-copies-differing-callees.json", "aw-3912-node115.json"):
                 path = ROOT / "research/byte-windows" / name
@@ -619,8 +622,8 @@ def main():
                     if s not in LABELS:
                         continue
                     old = window
-                    while old and (old["id"] != pin["active"][hex(s)][0] or
-                                   old["evidence"].endswith("-relocations-final/comparison.json")):
+                    while old and [old["id"], old["target_body_sha256"], old["source"]["body_sha256"]] != pin["active"][hex(s)]:
+                        replaced.compare(old)  # a later body must equal #115 outside its relocation fields
                         old = old.get("prior_candidate")
                     require(old and s not in prior and all(old[k] == window[k] for k in
                             ("start", "end", "target", "target_body_sha256")), f"copy history at {s:#x}")

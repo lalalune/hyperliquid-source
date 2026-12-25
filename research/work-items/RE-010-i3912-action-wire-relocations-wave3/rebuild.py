@@ -21,6 +21,7 @@ Pre-promotion and post-promotion idempotence:
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -43,6 +44,23 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 from replaced_rows import ReplacedRows  # noqa: E402
+
+OWNER_MOVES = REPO_ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
+
+
+def registered_chain(rows, live):
+    """The live row, then each row it replaced. An older row may have another owner or library tag only if the owner packet
+    recorded exactly that move of the window."""
+    with OWNER_MOVES.open() as fh:
+        moves = {r["window_id"]: r for r in csv.DictReader(fh, delimiter="\t")}
+    newer = live
+    for row in rows.chain(live, ("id", "target", "start", "end", "target_body_sha256")):
+        old, new = ((w["component"], w.get("dependency") or "") for w in (row, newer))
+        m = moves.get(row["id"])
+        if old != new and not (m and old == (m["old_component"], m["old_dependency"]) and new == (m["new_component"], m["new_dependency"])):
+            raise RuntimeError(f"{row['id']}: owner changed from {old} to {new} without a recorded move")
+        newer = row
+        yield row
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -231,7 +249,7 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
         if live is None:
             raise RuntimeError(f"Window 0x{start:x}..0x{end:x} missing from live registry")
         replacements: list[dict] = []
-        for cand in replaced_rows.chain(live):
+        for cand in registered_chain(replaced_rows, live):
             if cand.get("evidence") == f"research/work-items/{PACKET_ID}/comparison.json":
                 replacements.append(cand)
                 continue

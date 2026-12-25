@@ -1,0 +1,31 @@
+{
+ "id": "RE-010-i3912-action-wire-e-relocations-final",
+ "component": "action-wire",
+ "issue": 3912,
+ "from": "0x43d0db0",
+ "to": "0x4690720",
+ "shard": null,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "excluded": [
+  [
+   "node115-alt-action-deserialize-4440d80",
+   "0x4440d80",
+   "wrong instance: the compiled body belongs to 0x23c3270, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-alt-action-deserialize-4441090",
+   "0x4441090",
+   "wrong instance: the compiled body belongs to 0x23c3080, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-dcopy-44c4cb0",
+   "0x44c4cb0",
+   "wrong instance: the compiled body belongs to 0x29aba80, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-dcopy-44d4580",
+   "0x44d4580",
+   "wrong instance: the reused body of 0x2d42e70 has another text or table at +119, +216"
+  ]
+ ]
+}

@@ -1,4 +1,4 @@
-Run on main 1d3dfb2815 with the packet's files before they were moved to research/work-items.
+Run on main fff318d5da plus the changes of this packet, before its files were moved to research/work-items.
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --check
 248 functions, 150540 bytes; 248 raw-equal, 0 equal outside fields
@@ -10,7 +10,7 @@ point 5 data destinations    pass
 point 6 unwind records       pass
 operands: 4445 leave their function, 4445 have a compiled relocation record; all recorded fields: 4537
 compiled names: 217 on 1237 code operands; 205 reach one body each, 12 generic ones several
-support: {'placed blind': 1911, 'placed by its own packet': 1646, 'predicted': 93, 'read': 713, 'read, body': 9, 'read, constant': 33, 'read, constant of another release': 1, 'read, peer': 34, 'read, table': 5}
+support: {'placed blind': 2416, 'placed by its own packet': 1646, 'predicted': 93, 'read': 262, 'read, body': 7, 'read, constant': 8, 'read, peer': 13}
 destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 259, 'function, equal outside fields': 189, 'function, raw-equal': 444, 'import, named': 8}
 check passed; the committed files are current
 exit 0
@@ -34,6 +34,19 @@ refused at point 6: no unwind verdict (no equal verdict for the record of #115)
 refused: a measurement that is worse than the committed one
 all controls refused, clean measurement unchanged
 exit 0
+$ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/sources.py --check --self-test
+wrong predictions: {'an equal object': 8, 'another closure': 3, 'another compiled form': 12, 'another copy': 18, 'another function': 5}
+operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 4, 'not matched': 7, 'raw-equal': 9}
+bodies of wave 1: 3 equal to #115, no field read
+refused: another compiled form without a known name
+refused: a drop of another type for Observer
+refused: a closure at a call without a recorded text
+refused: two constants with other bytes
+refused: one changed byte in a body of wave 1
+exit 0
+
+The checks of the cited packets, run on main 1d3dfb2815.
+
 $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport-wave5/verify.py   # last lines
 control: prior already equal: rejected
 control: one equal window dropped: rejected

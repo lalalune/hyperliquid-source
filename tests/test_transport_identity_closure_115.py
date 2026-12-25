@@ -4,10 +4,14 @@ import copy
 import csv
 import hashlib
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress  # noqa: E402
+
 ITEMS = ROOT / 'research/work-items'
 PACKET = ITEMS / 'RE-012-i3911-transport-identity-closure'
 PARKER = '0x64c6ef8'
@@ -82,6 +86,22 @@ class TransportIdentityClosure(unittest.TestCase):
         bad = copy.deepcopy(self.measure)
         bad['points']['4']['open'] = {'function without a window': ['0x1']}
         self.assertTrue(problems(self.functions, self.destinations, bad))
+
+    def test_sources(self):
+        predictions, statics = table(PACKET / 'predictions.tsv'), table(PACKET / 'statics.tsv')
+        self.assertEqual((len(predictions), [r for r in predictions if r['reason'] == 'open']), (46, []))
+        self.assertEqual(collections.Counter(r['function'] for r in statics if r['compared'] == 'not matched'), {'0x1568de0': 7})
+        self.assertEqual(len(statics), 20)
+
+    def test_reused_rows_have_their_own_bodies(self):
+        registry = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['target'] == 'node115'}
+        windows = json.loads((PACKET / 'rows.json').read_text())['windows']
+        self.assertEqual([w['start'] for w in windows], ['0x26a4020', '0x26a40c0', '0x26a4140'])
+        for w in windows:
+            body = (ROOT / w['path']).read_bytes()[w['offset']:w['offset'] + w['raw_equal_bytes']]
+            self.assertEqual(hashlib.sha256(body).hexdigest(), w['body_sha256'])
+            row = registry[int(w['start'], 16)]
+            self.assertEqual((row['source']['path'], row['source']['body_sha256'], row['target_body_sha256']), (w['path'], w['body_sha256'], w['body_sha256']))
 
     def test_functions_are_those_of_the_binary_list(self):
         """A function may leave the list by a reviewed owner move; none may join it unmeasured."""
