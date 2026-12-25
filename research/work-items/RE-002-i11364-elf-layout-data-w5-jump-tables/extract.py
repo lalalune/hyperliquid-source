@@ -28,6 +28,7 @@ from collections import defaultdict
 import bisect
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -172,8 +173,32 @@ def packet_crates(packet):
     return out
 
 
+COPIES = 'research/work-items/RE-001-node115-exact-copy-registration'
+
+
+def copy_origins():
+    """Start -> packet of the origin window, for the copies RE-001-node115-exact-copy-registration registered.
+
+    A copy's code equals its origin's outside relocation fields, so the origin's build serves it too.
+    """
+    windows, out = matched_windows(), {}
+    for group in ('strict', 'differing'):
+        path = ROOT / COPIES / f'{group}.json'
+        if path.exists():
+            for r in json.loads(path.read_text())['records']:
+                for key in ('origin_start', 'twin_start'):
+                    w = windows.get(r.get(key))
+                    if w and w[2] != COPIES.split('/')[-1]:
+                        out[r['start']] = w[2]
+                        break
+    return out
+
+
 def plan(target):
     todo = consumers(target)
+    origins = copy_origins()
+    todo = {s: (size, origins.get(s, packet) if packet == COPIES.split('/')[-1] else packet, e)
+            for s, (size, packet, e) in todo.items()}
     by_packet = defaultdict(list)
     for start, (_, packet, estimate) in todo.items():
         by_packet[packet].append(estimate)
@@ -286,7 +311,7 @@ def run(target, limit, only):
     found = set()
     for path in OUT.glob('*.json'):
         found |= {r['start'] for r in json.loads(path.read_text())['records']}
-    compare.WORK = DATA / 'build'  # its own target folder: other builds of this box keep theirs
+    compare.WORK = DATA / os.environ.get('W5_BUILD', 'build')  # its own target folder: other builds keep theirs
     for _, _, packet, crate_list in rows:
         if only and packet not in only:
             continue

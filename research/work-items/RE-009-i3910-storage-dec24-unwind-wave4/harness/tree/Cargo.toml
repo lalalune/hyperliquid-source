@@ -1,0 +1,24 @@
+# ruint for the slot tree probe. verify.py copies the vendored crate next to this file.
+[package]
+name = "tree-deps"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+ruint = { version = "=1.21.1", default-features = false }
+
+[workspace]
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 256
+
+[patch.crates-io]
+ruint = { path = "ruint" }
+ruint-macro = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
