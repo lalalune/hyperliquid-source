@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "target_rel": "artifacts/node/115/hl-node",
+  "target_size": 105896032,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies_sha256": "bd21c09efa9f92ebe2cd47da212f5c8352ff6991aca3d671140edff687c23799",
+  "bodies_bytes": 1589,
+  "total_windows": 3,
+  "total_bytes": 1589,
+  "total_raw_equal_bytes": 1359,
+  "total_relocations": 60,
+  "records": [
+    {
+      "id": "node115-fp-i3927-profiled-mutex-batch-remove-4fbc3c0",
+      "component": "node-runtime",
+      "label": "ProfiledMutex<FxHashMap<Key40, u64>> batch remove and saturating max update (0x4fbc3c0)",
+      "target": "node115",
+      "start": 83608512,
+      "end": 83608977,
+      "target_start": "0x4fbc3c0",
+      "target_end": "0x4fbc591",
+      "bytes": 465,
+      "source_offset": 0,
+      "symbol": "_RNvCs51yjuzhJhqk_20profiled_mutex_wave114target_4fbc3c0",
+      "body_sha256": "f118ba2d47b59090acf2f378e0bd1d44e8fa36ca151267c6e78599c9d4e2d805",
+      "target_body_sha256": "38e0c5d9ef62f76828c3050c6ccc773de47caa2df170ab946472f853e0d863da",
+      "raw_equal_bytes": 414,
+      "non_reloc_diff_bytes": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673"
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN7sampler13sample_one_in17hf1df7146a76a39f5E"
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc3b5da4891c3ef25E"
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 414,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 453,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 461,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3927-profiled-mutex-arc-replace-4fbc5a0",
+      "component": "node-runtime",
+      "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x4fbc5a0)",
+      "target": "node115",
+      "start": 83608992,
+      "end": 83609554,
+      "target_start": "0x4fbc5a0",
+      "target_end": "0x4fbc7d2",
+      "bytes": 562,
+      "source_offset": 465,
+      "symbol": "_RNvCs51yjuzhJhqk_20profiled_mutex_wave114target_4fbc5a0",
+      "body_sha256": "cff82547ee0ca957632f2306cbd076a92f7345700e1f81ad9ba2227a65c3e6c5",
+      "target_body_sha256": "e65312c4b48f29fabbc49ccff0125950b60cfcf82392fa1bc829511af9561478",
+      "raw_equal_bytes": 475,
+      "non_reloc_diff_bytes": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673"
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_0"
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_1"
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_2"
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_3"
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_0"
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_1"
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_2"
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI4_3"
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN7sampler13sample_one_in17hf1df7146a76a39f5E"
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc3b5da4891c3ef25E"
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he82b547db5a102b9E"
+        },
+        {
+          "offset": 472,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he82b547db5a102b9E"
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he82b547db5a102b9E"
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 558,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-profiled-mutex-arc-replace-2a35190",
+      "component": "evm-rpc",
+      "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x2a35190)",
+      "target": "node115",
+      "start": 44257680,
+      "end": 44258242,
+      "target_start": "0x2a35190",
+      "target_end": "0x2a353c2",
+      "bytes": 562,
+      "source_offset": 1027,
+      "symbol": "_RNvCs51yjuzhJhqk_20profiled_mutex_wave114target_2a35190",
+      "body_sha256": "cff82547ee0ca957632f2306cbd076a92f7345700e1f81ad9ba2227a65c3e6c5",
+      "target_body_sha256": "0df1bbdb9506435bd314424af57ae76ec8900351266bc276d1ceda0c08ea0ce0",
+      "raw_equal_bytes": 470,
+      "non_reloc_diff_bytes": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673"
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_0"
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_1"
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_2"
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_3"
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673"
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_0"
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_1"
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_2"
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_3"
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN7sampler13sample_one_in17hf1df7146a76a39f5E"
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc3b5da4891c3ef25E"
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf712b643dc242401E"
+        },
+        {
+          "offset": 472,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf712b643dc242401E"
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf712b643dc242401E"
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hfc5f2ddcce5c895aE"
+        },
+        {
+          "offset": 558,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ]
+    }
+  ]
+}
