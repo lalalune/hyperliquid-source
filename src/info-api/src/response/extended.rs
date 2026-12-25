@@ -1918,11 +1918,27 @@ impl BorrowLendTokenState {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct BorrowLendUserStateSnapshot {
     pub token_to_state: Vec<(u64, BorrowLendTokenState)>,
     pub health: Option<BorrowLendHealth>,
     pub health_factor: Option<f64>,
+}
+
+impl Default for BorrowLendUserStateSnapshot {
+    /// The reply for a user without a borrow-lend position: no token
+    /// rows, `healthy`, and no health factor (#115 `0x2a3c600` /
+    /// `0x2a47db0`, as `hl-node`'s refused-writer reply already
+    /// constructs it). The handler serves this default for a user
+    /// absent from its snapshot map, so a derived default answered
+    /// that user with `"health":null` instead.
+    fn default() -> Self {
+        Self {
+            token_to_state: Vec::new(),
+            health: Some(BorrowLendHealth::Healthy),
+            health_factor: None,
+        }
+    }
 }
 
 impl BorrowLendUserStateSnapshot {
@@ -2993,4 +3009,17 @@ pub fn extra_agents_json(rows: &[ExtraAgentEntry]) -> String {
     }
     out.push(']');
     out
+}
+
+#[cfg(test)]
+mod borrow_lend_user_state_default_tests {
+    use super::*;
+
+    #[test]
+    fn default_is_the_healthy_no_position_reply() {
+        assert_eq!(
+            BorrowLendUserStateSnapshot::default().to_json(),
+            r#"{"tokenToState":[],"health":"healthy","healthFactor":null}"#
+        );
+    }
 }
