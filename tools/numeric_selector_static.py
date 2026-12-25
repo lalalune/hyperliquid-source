@@ -61,6 +61,12 @@ def specification():
 def reader(data):
     ss=sections(data)
     def read(a,n):
+        # Negative n passed containment and the slice end wrapped
+        # from the image end, returning unrequested bytes; bool
+        # spellings aliased an address/length. Refuse both, as the
+        # sibling qword readers do.
+        if type(a) is not int or type(n) is not int or a<0 or n<0:
+            raise ValueError('read address/length must be exact non-negative ints')
         ms=[s for s in ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
         require(len(ms)==1,'expected one complete file-backed mapping')
         s=ms[0];o=s['offset']+a-s['address'];return bytes(data[o:o+n])
