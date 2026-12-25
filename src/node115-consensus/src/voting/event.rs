@@ -11,16 +11,18 @@
 //! | transaction | `0x2e0a48e`, `0x2e0a6f8` | admission (`0x2e1a120`), then in every case the commit, the vote and a proposal attempt |
 //! | block reply | `0x2e0a4a7` | the filter `0x2705af0`; per block its QC, storage and its transactions; then the commit, the vote and a proposal attempt |
 //! | failed request | `0x2e0a681` | only the row in the request book |
+//! | execution state | `0x2e09c52` | the validator histories, the broadcaster policy, a due heartbeat ([`super::execution_state`]) |
 //!
 //! The commit, the vote and the proposal ask for blocks they miss (`0x2e20050`). Every message,
-//! accepted or not, ends with the sweep of the request book; timers do not. The last three rows
-//! and the requests are from RE-008-node115-consensus-sync-event-trace.
+//! accepted or not, ends with the sweep of the request book; timers and execution states do not.
+//! Transactions, replies and requests are from RE-008-node115-consensus-sync-event-trace,
+//! execution states from RE-008-node115-consensus-validator-history-trace.
 //!
-//! Block requests from peers, changes of the validator set and the handler's metrics are outside
-//! this module.
+//! Block requests from peers, heartbeats and the handler's metrics are outside this module.
 
 use super::add_tx::{AddTxOutcome, DecodedTx};
 use super::commit_step::CommitReport;
+use super::execution_state::{ExecutionReport, ExecutionState, ValidatorHistory};
 use super::proposal_order::{ProposalBatch, ProposalOrderKey};
 use super::register::{RegisterBlockReport, RegisterBlockResult};
 use super::request::state::{RequestBook, RequestTime, complete};
@@ -28,7 +30,7 @@ use super::request::{PruneReport, prune_if_due, request_block};
 use super::{
     HotStuffVoteState, PendingBlockHeader, ProcessQcOutcome, ProposalStep, QcEquivocationAlert,
     QcSummary, TimeoutHandlerError, TimeoutHandlerOutcome, TryVoteOutcome, UnsignedProposal,
-    VoteMembership, proposal_parent,
+    proposal_parent,
 };
 use crate::admission::vote::{SignedVote, VoteAdmissionError};
 use crate::admission::{
@@ -38,12 +40,12 @@ use crate::admission::{
 use crate::block_rules::{BlockProposerProvider, BlockRuleError, ConsensusBlock};
 use crate::certificate_caller::{Block, serialize_variant_zero};
 use crate::nested_certificate::{
-    Certificate, Context, Output as DecisionOutput, StakeSetProvider, TAG_CONTINUE, Verdict,
-    decide_nested, sigmap::Signature,
+    Certificate, Context, Output as DecisionOutput, TAG_CONTINUE, Verdict, decide_nested,
+    history::StakeHistory, sigmap::Signature,
 };
 use crate::round_progression::{
-    Address, AdvanceRoundReport, BuiltTimeoutCertificate, PackedDateTime, ProposerProvider,
-    RoundState, advance_round, packed_from_unix_nanos,
+    AdvanceRoundReport, BuiltTimeoutCertificate, PackedDateTime, ProposerProvider, RoundState,
+    advance_round, packed_from_unix_nanos,
 };
 use crate::tc_verify::{TcVerifyError, VerifiableTimeoutCertificate, verify_timeout_certificate};
 
@@ -72,6 +74,8 @@ pub enum ConsensusEvent {
     },
     /// The request for this block ended without an answer.
     RequestFailed([u8; 32]),
+    /// Table index 1: validators, broadcasters and the round of the execution layer.
+    ExecutionState(ExecutionState),
 }
 
 /// One 0x1b0-byte row of a block reply. The handler hashes neither the block nor the
@@ -86,9 +90,8 @@ pub struct ReplyItem {
 
 /// What the handler reads besides its state.
 #[derive(Debug)]
-pub struct EventContext<'a, S, A, P> {
+pub struct EventContext<'a, A, P> {
     pub context: &'a Context,
-    pub stakes: &'a S,
     pub primitives: &'a A,
     pub proposers: &'a P,
     /// `Utc::now` for the commit's interval histograms.
@@ -97,12 +100,15 @@ pub struct EventContext<'a, S, A, P> {
     pub decode: fn(&[u8]) -> Option<DecodedTx>,
 }
 
-/// The vote tests this node's membership in the same stake sets that admission reads.
-impl<S: StakeSetProvider, A, P> VoteMembership for EventContext<'_, S, A, P> {
-    fn membership(&self, round: u64, address: &Address) -> Option<bool> {
-        let set = self.stakes.stake_set(self.context, round)?;
-        Some(set.stakes.contains(address))
-    }
+/// The same with the validators from the machine's own histories.
+struct Env<'a, A, P> {
+    validators: &'a ValidatorHistory,
+    stakes: &'a StakeHistory,
+    context: &'a Context,
+    primitives: &'a A,
+    proposers: &'a P,
+    now: PackedDateTime,
+    decode: fn(&[u8]) -> Option<DecodedTx>,
 }
 
 /// Why a block was not stored. The commit, the vote and the proposal attempt follow regardless.
@@ -131,6 +137,7 @@ pub enum EventOutcome<E> {
     BlockReply(ReplyReport),
     /// Whether the book had the request.
     RequestFailed(bool),
+    ExecutionState(ExecutionReport),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -161,7 +168,9 @@ pub struct EventReport<E> {
 }
 
 /// The state the handler owns: votes and blocks, the round, and the last proposed round
-/// (state `+0xaf0`), the open block requests (`+0x2e0`) and their last sweep (`+0x3b0`).
+/// (state `+0xaf0`), the open block requests (`+0x2e0`) and their last sweep (`+0x3b0`), the
+/// validators (`+0x788`) and the last round of the execution layer that made a heartbeat due
+/// (`+0x58`).
 #[derive(Clone, Debug)]
 pub struct ConsensusMachine {
     pub votes: HotStuffVoteState,
@@ -169,25 +178,57 @@ pub struct ConsensusMachine {
     pub last_proposed_round: u64,
     pub requests: RequestBook,
     pub last_sweep: Option<RequestTime>,
+    pub validators: ValidatorHistory,
+    pub last_heartbeat: Option<u64>,
+    /// The round of the last execution state, which the target keeps whole at `+0x8d8`.
+    pub last_execution_round: Option<u64>,
 }
 
 impl ConsensusMachine {
     /// Process one event at `clock`, which the handler stores in its state first (`+0xb9c`).
     /// Outbound messages other than a proposal are appended to `rounds.outbound`.
-    pub fn handle_event<S, A, P>(
+    pub fn handle_event<A, P>(
         &mut self,
         clock: PackedDateTime,
         event: ConsensusEvent,
-        env: &EventContext<'_, S, A, P>,
+        env: &EventContext<'_, A, P>,
     ) -> EventReport<P::Error>
     where
-        S: StakeSetProvider,
         A: AdmissionPrimitives,
         P: ProposerProvider + BlockProposerProvider,
     {
         self.rounds.clock = clock;
         let (votes, rounds) = (&mut self.votes, &mut self.rounds);
         let book = &mut self.requests;
+        let event = match event {
+            ConsensusEvent::ExecutionState(state) => {
+                let report = votes.receive_execution_state(
+                    &mut self.validators,
+                    &mut self.last_heartbeat,
+                    &rounds.self_address,
+                    &state,
+                );
+                self.last_execution_round = Some(state.round);
+                return EventReport {
+                    outcome: EventOutcome::ExecutionState(report),
+                    commit: None,
+                    vote: None,
+                    proposal: ProposalStep::NotScheduled,
+                    block: None,
+                    swept: None,
+                };
+            }
+            event => event,
+        };
+        let env = &Env {
+            validators: &self.validators,
+            stakes: &self.validators.stakes,
+            context: env.context,
+            primitives: env.primitives,
+            proposers: env.proposers,
+            now: env.now,
+            decode: env.decode,
+        };
         let is_leader_timer = matches!(event, ConsensusEvent::LeaderTimer);
         let is_timer = is_leader_timer
             || matches!(
@@ -217,6 +258,7 @@ impl ConsensusMachine {
                 commit = Some(votes.commit_with_requests(rounds, env, book));
                 (EventOutcome::BlockReply(reply), true)
             }
+            ConsensusEvent::ExecutionState(_) => unreachable!("handled above"),
             ConsensusEvent::RequestFailed(hash) => {
                 let known = complete(book, hash, clock).is_some();
                 (EventOutcome::RequestFailed(known), false)
@@ -270,7 +312,7 @@ impl ConsensusMachine {
             ConsensusEvent::VoteTimer => {
                 vote = Some(votes.try_vote_with(
                     rounds,
-                    env,
+                    env.stakes,
                     env.proposers,
                     |rounds, committed, hash, reason| {
                         request_block(book, rounds, committed, hash, reason);
@@ -323,20 +365,20 @@ impl ConsensusMachine {
 }
 
 impl HotStuffVoteState {
-    fn commit_with_requests<S, A, P>(
+    fn commit_with_requests<A, P>(
         &mut self,
         rounds: &mut RoundState<Certificate>,
-        env: &EventContext<'_, S, A, P>,
+        env: &Env<'_, A, P>,
         book: &mut RequestBook,
     ) -> CommitReport<P::Error>
     where
-        S: StakeSetProvider,
         P: BlockProposerProvider,
     {
         let request = |rounds: &mut _, committed, hash, reason| {
             request_block(book, rounds, committed, hash, reason);
         };
-        self.commit_and_vote_with(rounds, env, env.proposers, env.now, request)
+        let joined = |old, new| env.validators.joined(old, new);
+        self.commit_and_vote_with(rounds, env.stakes, env.proposers, env.now, joined, request)
     }
 
     /// The first batch map in key order, as the proposal reads it (`0x2e145ed`).
@@ -355,17 +397,16 @@ impl HotStuffVoteState {
     }
 
     /// The reply arm up to the commit at `0x2e0ddaf`.
-    fn receive_block_reply<S, A, P>(
+    fn receive_block_reply<A, P>(
         &mut self,
         book: &mut RequestBook,
         clock: PackedDateTime,
         until_hash: [u8; 32],
         after_round: u64,
         items: Vec<ReplyItem>,
-        env: &EventContext<'_, S, A, P>,
+        env: &Env<'_, A, P>,
     ) -> ReplyReport
     where
-        S: StakeSetProvider,
         A: AdmissionPrimitives,
         P: ProposerProvider + BlockProposerProvider,
     {
@@ -434,15 +475,14 @@ impl HotStuffVoteState {
     }
 
     /// The block arm up to the commit at `0x2e0b612`.
-    fn receive_signed_block<S, A, P>(
+    fn receive_signed_block<A, P>(
         &mut self,
         rounds: &mut RoundState<Certificate>,
         block: &Block,
         signature: &Signature,
-        env: &EventContext<'_, S, A, P>,
+        env: &Env<'_, A, P>,
     ) -> Result<(ProcessQcOutcome, RegisterBlockReport), BlockRefusal<P::Error>>
     where
-        S: StakeSetProvider,
         A: AdmissionPrimitives,
         P: ProposerProvider + BlockProposerProvider,
     {
@@ -480,14 +520,13 @@ impl HotStuffVoteState {
 
     /// `0x2e0c034`: a timeout for another round still delivers a newer high QC. Nothing binds it to
     /// the sender, whose signature is not checked.
-    fn receive_carried_qc<S, A, P>(
+    fn receive_carried_qc<A, P>(
         &mut self,
         rounds: &mut RoundState<Certificate>,
         input: &SignedTimeoutInput,
-        env: &EventContext<'_, S, A, P>,
+        env: &Env<'_, A, P>,
     ) -> Option<Result<ProcessQcOutcome, DecisionOutput<Verdict>>>
     where
-        S: StakeSetProvider,
         A: AdmissionPrimitives,
         P: ProposerProvider,
     {
@@ -506,14 +545,13 @@ impl HotStuffVoteState {
 
     /// The timeout-certificate arm: `0x2e0b773` compares the rounds, `0x5b2b460` verifies,
     /// `0x2e0ebe7` processes the high QC and `0x2e0ec1e` advances with the certificate.
-    fn receive_timeout_certificate<S, A, P>(
+    fn receive_timeout_certificate<A, P>(
         &mut self,
         rounds: &mut RoundState<Certificate>,
         tc: VerifiableTimeoutCertificate,
-        env: &EventContext<'_, S, A, P>,
+        env: &Env<'_, A, P>,
     ) -> Result<Option<(ProcessQcOutcome, AdvanceRoundReport)>, TcVerifyError>
     where
-        S: StakeSetProvider,
         A: AdmissionPrimitives,
         P: ProposerProvider,
     {
