@@ -55,6 +55,13 @@ pub struct Day {
     first: Ntl,
     second: Ntl,
 }
+/// The dex keeps other values per date than its users: the node has a second copy of the window code for them.
+#[derive(Clone, Copy, Default)]
+#[repr(C)]
+pub struct DexDay {
+    volume: Ntl,
+    fee_volume: Ntl,
+}
 /// Row of a user in a dex.
 #[derive(Default)]
 #[repr(C)]
@@ -103,7 +110,7 @@ pub struct Dex {
     gap: [u64; 13],
     watched: BTreeSet<Address>,
     gap2: [u64; 58],
-    daily: L1Map<NaiveDate, Day>,
+    daily: L1Map<NaiveDate, DexDay>,
     gap3: [u64; 12],
     deployer: Option<Deployer>,
     gap4: [u64; 24],
@@ -186,8 +193,8 @@ impl Dex {
         });
         if side == Side::Second {
             let day = self.daily.entry(date).or_default();
-            day.first += volume;
-            day.second += fee_volume;
+            day.volume += volume;
+            day.fee_volume += fee_volume;
         }
     }
 }

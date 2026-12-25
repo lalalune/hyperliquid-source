@@ -8,14 +8,47 @@
     "--cfg",
     "wv"
    ],
-   "units": 8
+   "units": 16
   }
  },
  "auto_readme": {
   "title": "Volume and fee writer of a perpetual fill (0x44896f0)",
   "issues": "#3913 #3929",
-  "notes": "**What the function does (observed in the node).** Arguments: the dex, the fill, one side (one byte) and the fee tracker. The fill holds two parties of 0x120 bytes, the asset at +0x248, the notional at +0x258, the date at +0x268 and the aggressor side at +0x274. A party holds the optional fee at +0x30 (tag 2 = none) and the user at +0xf8.\n\n1. Two factors come from the dex. Without the block at +0x378 they are 1 and 0. With it, a set option at +0x408 gives factor 5.0 and mode 0; otherwise the asset is looked up in the IndexMap at +0x3c0 (rows of 0x30 bytes, factor +0, mode +8), a missing asset gives factor 1.0 and mode 1. Mode 3 gives (1, 0), mode 0 gives (0.1, 0.1 * min(factor, 1)), the others (1, min(factor, 1)).\n2. Three amounts: notional * first factor, notional, notional * second factor, each times the rate at +0x4e0 (amounts above u64::MAX / 100 are not scaled, results are limited to i64::MAX / 100 and are not negative), divided by 10,000.\n3. If the party has a fee: the first amount goes to `0x3c1a3f0` (credit of the user in the token at +0x58), a clone of the fee goes through `0x46a6860` (all amounts times 100) and the result to `0x3c1ae50`.\n4. The row of the user (IndexMap at +0x60) gets the three amounts at +0x50, +0x58 and +0x60. The first amount is also added to one of the two lanes of the date in the window at +0x28 of the row: the second lane if the side is the aggressor.\n5. The set of users at +0x110 follows the word at +0x20 of the row: the user is removed when it changed to 0 and inserted when it changed from 0.\n6. For the second side the dex window at +0x2f8 gets the first two amounts in the lanes of the date.\n\n**What the instructions showed about the source.** The clone reads the parts of the fee in the order gross, rebate, primary, splits, protocol, which is not the order in memory, so the compiler has sorted the fields. The address is cloned through a function body (zero, then `copy_from_slice`), as `fixed-hash` 0.8 does it; with a plain copy the address of the remainder is not computed before the rows are copied. The lookup of the factor is a function of the dex that returns an option of (mode, factor) in this order.\n\n**Inferred.** All names; the meaning of the modes, of the word at +0x20 and of the option at +0x408; the types behind untouched fields. The bodies of the callees are taken from RE-004-node115-fees-distribution (ledger) or are written from the operand list (`scaled`); only the call sites count here unless a case below names them.\n\n**Build devices.** Eight codegen units, one filler in each of the modules `ledger`, `volume` (cfg `wl`, `wv`) and `wei` that keeps them units of their own, second users of the maps and of the set, `#[inline(never)]` on the entry points, and a second crate (`outside`) with the overflow report, the global allocator and `finite_clamp`. In the same crate LLVM merges the two comparisons of `finite_clamp` into one of the absolute value. None of this is a claim about the node's own source.\n"
+  "notes": "**What the function does (observed in the node).** Arguments: the dex, the fill, one side (one byte) and the fee tracker. The fill holds two parties of 0x120 bytes, the asset at +0x248, the notional at +0x258, the date at +0x268 and the aggressor side at +0x274. A party holds the optional fee at +0x30 (tag 2 = none) and the user at +0xf8.\n\n1. Two factors come from the dex. Without the block at +0x378 they are 1 and 0. With it, a set option at +0x408 gives factor 5.0 and mode 0; otherwise the asset is looked up in the IndexMap at +0x3c0 (rows of 0x30 bytes, factor +0, mode +8), a missing asset gives factor 1.0 and mode 1. Mode 3 gives (1, 0), mode 0 gives (0.1, 0.1 * min(factor, 1)), the others (1, min(factor, 1)).\n2. Three amounts: notional * first factor, notional, notional * second factor, each times the rate at +0x4e0 (amounts above u64::MAX / 100 are not scaled, results are limited to i64::MAX / 100 and are not negative), divided by 10,000.\n3. If the party has a fee: the first amount goes to `0x3c1a3f0` (credit of the user in the token at +0x58), a clone of the fee goes through `0x46a6860` (all amounts times 100) and the result to `0x3c1ae50`.\n4. The row of the user (IndexMap at +0x60) gets the three amounts at +0x50, +0x58 and +0x60. The first amount is also added to one of the two lanes of the date in the window at +0x28 of the row: the second lane if the side is the aggressor.\n5. The set of users at +0x110 follows the word at +0x20 of the row: the user is removed when it changed to 0 and inserted when it changed from 0.\n6. For the second side the dex window at +0x2f8 gets the first two amounts in the lanes of the date.\n\n**What the instructions showed about the source.** The clone reads the parts of the fee in the order gross, rebate, primary, splits, protocol, which is not the order in memory, so the compiler has sorted the fields. The address is cloned through a function body (zero, then `copy_from_slice`), as `fixed-hash` 0.8 does it; with a plain copy the address of the remainder is not computed before the rows are copied. The lookup of the factor is a function of the dex that returns an option of (mode, factor) in this order.\n\nThe windows of the user (`0x3cd6230`, `0x3f18230`) and of the dex (`0x3cd2dd0`, `0x3f163b0`) are entered through two copies of the same code, so their value types differ in the harness.\n\n**Inferred.** All names; the meaning of the modes, of the word at +0x20 and of the option at +0x408; the types behind untouched fields. The bodies of the callees are taken from RE-004-node115-fees-distribution (ledger) or are written from the operand list (`scaled`); only the call sites count here unless a case below names them.\n\n**Build devices.** Sixteen codegen units, one filler in each of the modules `ledger`, `volume` (cfg `wl`, `wv`) and `wei` that keeps them units of their own, second users of the maps and of the set, `#[inline(never)]` on the entry points, and a second crate (`outside`) with the overflow report, the global allocator and `finite_clamp`. In the same crate LLVM merges the two comparisons of `finite_clamp` into one of the absolute value. None of this is a claim about the node's own source.\n"
  },
- "bindings": {},
- "cases": []
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_11fees_volume6ledgerNtB5_10FeeTracker12credit_extra(\\.llvm\\.\\d+)?$": "0x3c1a3f0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMs5_NtCs[0-9A-Za-z]+_11fees_volume6ledgerNtB5_3Fee6scaled(\\.llvm\\.\\d+)?$": "0x46a6860",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_11fees_volume6ledgerNtB5_10FeeTracker10distribute(\\.llvm\\.\\d+)?$": "0x3c1ae50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtNtCs[0-9A-Za-z]+_11fees_volume6ledger7AddressNtNtBS_6volume7UserRowE4hashBO_EBS_(\\.llvm\\.\\d+)?$": "0x4717440",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentNtNtCs[0-9A-Za-z]+_11fees_volume6ledger7AddressNtNtB1R_6volume7UserRowB1N_E0EB1R_(\\.llvm\\.\\d+)?$": "0x3ee6740",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryNtNtCs[0-9A-Za-z]+_11fees_volume6ledger7AddressNtNtB12_6volume7UserRowE10or_defaultB12_(\\.llvm\\.\\d+)?$": "0x4717ed0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB4_5L1MapNtNtNtCs[0-9A-Za-z]+_6chrono5naive4date9NaiveDateNtNtCs[0-9A-Za-z]+_11fees_volume6volume3DayE5entryB1G_(\\.llvm\\.\\d+)?$": "0x3cd6230",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB5_5EntryNtNtNtCs[0-9A-Za-z]+_6chrono5naive4date9NaiveDateNtNtCs[0-9A-Za-z]+_11fees_volume6volume3DayE10or_defaultB1H_(\\.llvm\\.\\d+)?$": "0x3f18230",
+  "^_RINvMsi_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCs[0-9A-Za-z]+_11fees_volume6ledger7AddressNtNtB8_7set_val9SetValZSTE6removeB18_EB1c_(\\.llvm\\.\\d+)?$": "0x3903190",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapyNtNtCs[0-9A-Za-z]+_11fees_volume6volume5ScaleE4hashyEBT_(\\.llvm\\.\\d+)?$": "0x47172c0",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyNtNtCs[0-9A-Za-z]+_11fees_volume6volume5ScaleE12get_index_ofyEB14_(\\.llvm\\.\\d+)?$": "0x3ed2910",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryNtNtCs[0-9A-Za-z]+_11fees_volume6ledger7AddressNtNtB9_7set_val9SetValZSTE12insert_entryB1n_(\\.llvm\\.\\d+)?$": "0x3708fc0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB4_5L1MapNtNtNtCs[0-9A-Za-z]+_6chrono5naive4date9NaiveDateNtNtCs[0-9A-Za-z]+_11fees_volume6volume6DexDayE5entryB1G_(\\.llvm\\.\\d+)?$": "0x3cd2dd0",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB5_5EntryNtNtNtCs[0-9A-Za-z]+_6chrono5naive4date9NaiveDateNtNtCs[0-9A-Za-z]+_11fees_volume6volume6DexDayE10or_defaultB1H_(\\.llvm\\.\\d+)?$": "0x3f163b0",
+  "^_ZN7outside8overflow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_neg_overflow(\\.llvm\\.\\d+)?$": "0x1681de0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x44896f0",
+   "build": "main",
+   "symbol": "^_RNvMs_NtCs[0-9A-Za-z]+_11fees_volume6volumeNtB4_3Dex4book(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "<fees_volume::volume::Dex>::book [probe names]"
+  }
+ ]
 }
