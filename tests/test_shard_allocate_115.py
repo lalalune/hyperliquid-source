@@ -543,6 +543,61 @@ def test_refill_gate_shortcircuit_and_prelock_field40():
     assert ran == [] and alloc.calls == [] and alloc.global_locked is False
 
 
+
+def test_base_exception_unwinds_release_both_locks():
+    # The cleanup pads modelled with `except Exception` skipped
+    # BaseException unwinds: an arena callee raising
+    # KeyboardInterrupt/SystemExit left the global (and shard)
+    # lock held for good. Every pad now runs on BaseException,
+    # while Terminate from the post-direct callee still bypasses
+    # cleanup entirely.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        def boom(*a, error=error):
+            raise error
+        alloc = ShardAllocator(field40=400, shards=[])
+        alloc.arena_allocate = boom
+        try:
+            alloc.allocate_global(64, 0, logger=None)
+        except BaseException as exc:
+            assert exc is error
+        else:
+            raise AssertionError("global BaseException swallowed")
+        assert alloc.global_locked is False
+        for snap in (100, 512):  # grow arm, then direct arm
+            alloc = ShardAllocator(field40=400, shards=[])
+            alloc.snap_remaining = snap
+            alloc.gate_a = alloc.gate_b = 0x42
+            alloc.arena_allocate = boom
+            shard = Shard(cursor=7000, remaining=16, locked=True)
+            try:
+                alloc.allocate_shard(shard, 128, logger=None)
+            except BaseException as exc:
+                assert exc is error
+            else:
+                raise AssertionError("shard BaseException swallowed")
+            assert alloc.global_locked is False
+            assert shard.locked is False
+            assert (shard.cursor, shard.remaining) == (7000, 16)
+    # Post-direct BaseException terminates like any other
+    # exception at 0x5f11b70: no cleanup, both locks stay held.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.arena_allocate = lambda *a: 0x9000
+    def boom_post(obj):
+        raise KeyboardInterrupt()
+    alloc.post_direct = boom_post
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except Terminate:
+        pass
+    else:
+        raise AssertionError("post-direct BaseException unwound")
+    assert alloc.global_locked is True
+    assert shard.locked is True
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
