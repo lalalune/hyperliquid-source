@@ -293,7 +293,7 @@
       "status": "unresolved",
       "value": null,
       "would_resolve": "RUSTFLAGS is not embedded; only the original build configuration or a matched rebuild",
-      "constraints": "Tested one setting at a time against the default; none is supported for #115: -C target-cpu above x86-64 (target.cpu_features), force-frame-pointers (profile.frame_pointers), debug-assertions and panic=abort (profile.debug_assertions, profile.panic_strategy), and the LLVM inliner / ThinLTO-import options -inline-threshold, -import-instr-limit, -inline-cold-callsite-threshold, -inlinehint-threshold and -inlinecold-threshold, and globally also -inline-instr-cost=7, -simplifycfg-sink-common=false, -force-import-all and -rotation-max-header-size=4 (the last on whole-image FDEs only: 638 lost, none gained, all 229 records kept), globally, for the final crate only, or for the instantiating crate only through a rustc wrapper (profile.llvm_inliner_options; this includes lane i11388's -inline-threshold=180). Untested: rarer -C llvm-args options (17 or fewer recipes each) and PGO; a knob on a crate that only supplies generic code is nearly invisible (0-4 FDEs) and not excluded.",
+      "constraints": "Tested one setting at a time against the default; none is supported for #115: -C target-cpu above x86-64 (target.cpu_features), force-frame-pointers (profile.frame_pointers), debug-assertions and panic=abort (profile.debug_assertions, profile.panic_strategy), -C code-model=medium (profile.code_model), -C no-vectorize-loops and -C no-vectorize-slp (profile.vectorization), -C llvm-args=-addrsig paired with --icf=safe (link.icf), and the LLVM inliner / ThinLTO-import / optimizer options -inline-threshold, -import-instr-limit, -inline-cold-callsite-threshold, -inlinehint-threshold, -inlinecold-threshold, -inline-instr-cost=7, -simplifycfg-sink-common=false, -force-import-all and -rotation-max-header-size=4, globally, for the final crate only, or for the instantiating crate only through a rustc wrapper (profile.llvm_inliner_options; this includes lane i11388's -inline-threshold=180). -C symbol-mangling-version=v0 vs legacy is indistinguishable in stripped #115 (profile.symbol_mangling_version). Untested: rarer -C llvm-args options and PGO; a knob on a crate that only supplies generic code is nearly invisible (0-4 FDEs) and not excluded.",
       "evidence": "research/work-items/RE-002-i11391-llvm-knob-pairs/knob-pairs.json",
       "unknowable_in_full": "RUSTFLAGS is not stored in the binary and the option space is open, so only candidate flags can be excluded by pairs; a positive full value needs the original build configuration"
     },
@@ -320,15 +320,47 @@
       "reasoning": "RE-001-i11391-r6w12-opt-overflow-matrix: at opt-level=3 the zmij 1.0.23 build with overflow-checks=yes reproduces both #115 to_decimal FDEs (0x5d0e880, 0x5d0eae0); changing only overflow-checks=no removes both out-of-line to_decimal functions, and no unchecked setting at any opt-level emits a matching body. A dependency compiled with checks implies the profile (or an override for that package) enabled them. The checked increment at base/src/u.rs:163:17 (0x1563e9b) is consistent with this. For tokio and chrono the function-order test (RE-002-i11391-dependency-unit-order/variants.json) requires them on: without them 79 of 118 and 9 of 52 pairs are misplaced.",
       "evidence": "research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/measurements.json",
       "would_resolve": "Compiler invocations or equivalent build records for the relevant crates, including per-crate overrides. The checked increment at base/src/u.rs:163:17 constrains one operation. A fixed checked dependency gives the same boundary outcome with either root setting (profile_control.py)."
+    },
+    {
+      "field": "link.icf",
+      "status": "inferred",
+      "value": "none (default); --icf=safe without -addrsig is byte-identical and indistinguishable",
+      "reasoning": "RE-002-node115-i11391-b links 14 Vec dispatch units under default, --icf=none, --icf=safe and --icf=all: --icf=all collapses all 14 distinct method pairs to 1, excluding --icf=all against #115's 14 distinct pairs. RE-002-i11391-icf-safe-and-align-provenance runs a two-run deterministic 2x4 matrix with rustc 1.95.0 and rust-lld 22.1.2: default rustc 1.95.0 (checked on --emit=obj and all 209 post-ThinLTO .rcgu.o objects of deps-wave-requests) and Ubuntu GCC 13.3.0 emit zero SHT_LLVM_ADDRSIG (.llvm_addrsig) sections, so --icf=safe without -addrsig produces byte-identical output to --icf=none. With -C llvm-args=-addrsig, rustc emits .llvm_addrsig and --icf=safe collapses direct-call-only duplicates (2 -> 1), excluding (addrsig + --icf=safe) against #115's preserved non-address-taken pure byte-identical Rust FDE families (four copies each of 102 B, 78 B and 176 B bodies with zero .rela.dyn R_X86_64_RELATIVE entries).",
+      "evidence": "research/work-items/RE-002-i11391-icf-safe-and-align-provenance/report.json",
+      "would_resolve": "original build configuration; --icf=safe without -addrsig produces byte-identical output to --icf=none on default rustc 1.95.0 / GCC 13.3.0 objects and cannot be distinguished from the binary"
+    },
+    {
+      "field": "profile.code_model",
+      "status": "inferred",
+      "value": "small",
+      "reasoning": "RE-002-i11391-extended-codegen-pairs builds the deps-wave-requests probe (opt-level 3, thin LTO, 16 units, overflow checks on) across two identical roots: -C code-model=small produces linked code byte-identical to base (229/250 records, 28,990 whole-image FDEs, 14 TLS-only non-small-relocation functions), whereas -C code-model=medium reproduces only 51/250 records (-178, +0), loses 21,371 whole-image FDEs (0 gained), and emits 2,134 functions with non-small-model relocations.",
+      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
+      "would_resolve": "original build configuration; holds for the crates compiled by the requests probe, per-crate overrides untested"
+    },
+    {
+      "field": "profile.vectorization",
+      "status": "inferred",
+      "value": "loop and SLP vectorization enabled (rustc defaults)",
+      "reasoning": "RE-002-i11391-extended-codegen-pairs builds the deps-wave-requests probe across two identical roots: -C no-vectorize-slp loses 37/229 records and 504 whole-image FDEs (1,850,937 B, 0 gained), and -C no-vectorize-loops loses 8 whole-image FDEs (7,189 B, 0 gained) against base.",
+      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
+      "would_resolve": "original build configuration; holds for the crates compiled by the requests probe, per-crate overrides untested"
+    },
+    {
+      "field": "profile.symbol_mangling_version",
+      "status": "unresolved",
+      "value": null,
+      "unknowable_in_full": "#115 has no .symtab, and RE-002-i11391-extended-codegen-pairs shows -C symbol-mangling-version=v0 reproduces the exact same 229/250 records and 28,993 vs 28,990 whole-image FDEs (3 base-only vs 6 variant-only from CGU symbol-hash ordering), so legacy vs v0 cannot be distinguished from stripped machine code.",
+      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
+      "would_resolve": "original build configuration or an unstripped binary with .symtab"
     }
   ],
   "reproduce": {
     "platform": "Linux x86-64",
     "base_image": "Ubuntu 24.04 amd64 (glibc 2.39, GCC 13.3.0)",
     "toolchain": "rustup toolchain 1.95.0 (59807616e), target x86_64-unknown-linux-gnu, rust-lld 22.1.2",
-    "linker": "rust-lld, position independent, immediate binding, full RELRO, no runpath; default section placement without a linker script (the .gcc_except_table-before-.rodata order follows from the first Rust object in link order, RE-002-i11391-link-input-order)",
+    "linker": "rust-lld 22.1.2, position independent, immediate binding, full RELRO, no runpath, default ICF (--icf=none; --icf=all and addrsig+--icf=safe excluded, RE-002-node115-i11391-b & RE-002-i11391-icf-safe-and-align-provenance); default section placement without a linker script (.gcc_except_table-before-.rodata follows from the first Rust object, RE-002-i11391-link-input-order; .init_array/.fini_array startup registrations follow native unit order and std priority, RE-002-node115-i11391-a; integrated src/hl-node reproduces 19/22 link_compare fields, 12/12 TLS-aware segments, 7/7 DT_NEEDED, .gcc_except_table-before-.rodata, byte-identical .shstrtab and 4/4 .comment stamps, RE-002-i11391-hl-node-link-layout; all six high section alignments are input-driven, RE-002-i11391-icf-safe-and-align-provenance)",
     "source_layout": "workspace at /home/ubuntu/hl/code_Mainnet with z_vendor and z_forks directories",
-    "cargo_profile": "release, panic=unwind, no debug symbols in the shipped file",
+    "cargo_profile": "release: opt-level=3, overflow-checks=true, lto=\"thin\", codegen-units unset (rustc default 16 with small-unit joining; explicit 16 loses 116 #115 functions), debug-assertions=false, debug!=2, panic=\"unwind\", strip=\"symbols\" (linker), force-frame-pointers=no, target-cpu=x86-64 baseline, code-model=small, default loop/SLP vectorization and LLVM inliner/optimizer options",
     "allocator": "tikv-jemalloc-sys with bundled jemalloc 5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
     "unresolved_inputs": [
       "RUSTFLAGS beyond the inferred profile settings",

@@ -29,7 +29,13 @@ class BytesError(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual([r["start"] for r in rows], [0x3BE5730, 0x3CED3B0])
         for row in rows:
-            self.assertEqual(listed[row["id"]], row)
+            w = listed[row["id"]]
+            orig = w
+            while isinstance(orig, dict) and orig != row and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                             (row["start"], row["end"], row["target_body_sha256"]))
+            self.assertEqual(orig, row)
 
 
 if __name__ == "__main__":

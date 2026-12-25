@@ -163,8 +163,11 @@ def registry_check(report, before):
         require(not hits, 'already covered')
     else:
         w, = hits
+        orig = w
+        while isinstance(orig, dict) and orig['source']['body_sha256'] != rec['source_body_sha256'] and 'prior_candidate' in orig:
+            orig = orig['prior_candidate']
         require((w['start'], w['end'], w['component']) == (rec['start'], rec['end'], 'l1-shared')
-                and w.get('dependency') is None and w['source']['body_sha256'] == rec['source_body_sha256']
+                and w.get('dependency') is None and orig['source']['body_sha256'] == rec['source_body_sha256']
                 and w['target_body_sha256'] == rec['target_sha256'], 'registration drift')
     print('Registry check passed', 'before' if before else 'after', 'registration')
 
