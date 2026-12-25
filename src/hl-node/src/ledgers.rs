@@ -647,6 +647,7 @@ impl Ledgers {
             self.perps.oi_caps.encode(),
         ];
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
+        let halted = self.perps.encode_halted();
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -655,12 +656,13 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
             // the state before the first block, so it is no reason to write a file.
             sections.push(u16::from(self.coverage.rows).to_le_bytes().into());
+            sections.push(halted);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -914,7 +916,10 @@ impl Ledgers {
             out.started = Started::decode(input)?;
         }
         if !input.is_empty() {
-            out.coverage.rows = take::<u16>(input)? == 1;
+            out.coverage.rows = take::<[u8; 2]>(input)? == [1, 0];
+        }
+        if !input.is_empty() {
+            out.perps.decode_halted(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1227,8 +1232,15 @@ mod tests {
 
     /// The state before moves of 0 cents were recorded.
     fn without_rows() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_halts();
         ledgers.coverage.rows = false;
+        ledgers
+    }
+
+    /// The state before halted markets of the main DEX were stored.
+    fn without_halts() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.halted.clear();
         ledgers
     }
 
@@ -1533,6 +1545,7 @@ mod tests {
             without_l1_to_evm(),
             without_prices(),
             without_rows(),
+            without_halts(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

@@ -125,6 +125,8 @@ pub struct PerpLedger {
     pub oi_caps: OiCaps,
     /// Stored in a section of its own.
     pub prices: PriceLedger,
+    /// Halted markets, `+0x4c8` of the main DEX. Stored in a section of its own.
+    pub halted: BTreeSet<u64>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
@@ -194,6 +196,20 @@ impl PerpLedger {
         Ok(out)
     }
 
+    pub(crate) fn encode_halted(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.halted.iter().copied().collect::<Vec<_>>());
+        out
+    }
+
+    pub(crate) fn decode_halted(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        self.halted = take::<Vec<u64>>(input)?.into_iter().collect();
+        if self.halted.last().is_some_and(|&asset| asset >= self.markets.len() as u64) {
+            return Err("a halt of an unknown market".into());
+        }
+        Ok(())
+    }
+
     pub(crate) fn encode_leverages(&self) -> Vec<u8> {
         let mut out = Vec::new();
         let row = |(key, c): (&_, &Choice)| (*key, (c.is_cross, (c.leverage, c.margin_table)));
@@ -252,6 +268,7 @@ impl PerpLedger {
         }
         house.margin.trade_tiers = self.margin_tables.clone();
         house.order_caps.at_cap = self.oi_caps.markets.iter().copied().map(PerpAsset).collect();
+        house.halted_perps = self.halted.iter().copied().map(PerpAsset).collect();
         house.margin.leverage_index = std::mem::take(&mut self.margin);
         for (user, balance) in &self.balances {
             house.funding.accounts.entry(*user).or_default().cross_balance = *balance;
@@ -309,6 +326,7 @@ impl PerpLedger {
         }
         self.prices.store(house, prices);
         self.oi_caps.markets = house.order_caps.at_cap.iter().map(|asset| asset.0).collect();
+        self.halted = house.halted_perps.iter().map(|asset| asset.0).collect();
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {
@@ -590,6 +608,7 @@ impl PerpLedger {
             ]
             .into(),
             trading: Some(Trading::sample()),
+            halted: [0].into(),
             oi_caps: OiCaps {
                 markets: [0].into(),
                 cancel_guard: BucketGuard { bucket_millis: 104, last_bucket: 105 },
@@ -636,6 +655,7 @@ mod tests {
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
         (perps.open_orders, perps.margin, perps.leverages) = Default::default();
+        perps.halted.clear();
         perps.trading = None;
         perps
     }
