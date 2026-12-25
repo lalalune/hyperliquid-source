@@ -1,15 +1,24 @@
 $ python3 -B research/work-items/RE-001-node115-p01-pair-drop-layouts/rebuild.py --check
 rebuilt bodies and records are identical to the committed ones
-2 functions, 746 bytes: 623 raw-equal, the other 123 are inside 32 relocation fields
-fields: 18 GOT to a complete function, 2 call, 12 call to a complete function
-negative controls rejected: 2 bit flips, 2 one-byte shifts
+3 functions, 1111 bytes: 930 raw-equal, the other 181 are inside 51 relocation fields
+fields: 27 GOT to a complete function, 3 call, 21 call to a complete function
+negative controls rejected: 3 bit flips, 3 one-byte shifts
 exit 0
 $ python3 -B research/work-items/RE-001-node115-p01-pair-drop-layouts/rebuild.py --recorded
-2 functions, 746 bytes: 623 raw-equal, the other 123 are inside 32 relocation fields
-fields: 18 GOT to a complete function, 2 call, 12 call to a complete function
-negative controls rejected: 2 bit flips, 2 one-byte shifts
+3 functions, 1111 bytes: 930 raw-equal, the other 181 are inside 51 relocation fields
+fields: 27 GOT to a complete function, 3 call, 21 call to a complete function
+negative controls rejected: 3 bit flips, 3 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-p01-pair-drop-layouts/units.py 1 2 4 16
+s5 -Ccodegen-units=1: 365 bytes, 0 differing bytes outside relocation fields
+s5 -Ccodegen-units=2: 370 bytes, node 365: extent differs
+s5 -Ccodegen-units=4: 370 bytes, node 365: extent differs
+s5 -Ccodegen-units=16: 370 bytes, node 365: extent differs
 exit 0
 $ python3 -B tests/test_rust_core_p01_pair_drop_layouts_115.py
-Ran 2 tests in 1.948s
+...
+----------------------------------------------------------------------
+Ran 3 tests
 
 OK
+exit 0
