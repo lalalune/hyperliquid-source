@@ -929,9 +929,7 @@ class Machine:
                 value = self.get(row.a, width)
                 if op in ("rcl", "rcr"):
                     # Rotate through CF: the ring is bits+1 wide, so the
-                    # effective count is count modulo bits+1.  A masked
-                    # count of 0 (handled above) writes nothing and
-                    # leaves every flag untouched, as on hardware.
+                    # effective count is count modulo bits+1.
                     rotate = count % (bits + 1)
                     ring = value | int(self.cf) << bits
                     if op == "rcl":
@@ -961,6 +959,8 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+            else:  # flags stay; a 32-bit register's upper half clears
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -1054,7 +1054,7 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
-                self.put(row.a, width, result)
+            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)

@@ -68,11 +68,11 @@ class Group2ShiftTest(unittest.TestCase):
             m, row = run(mod, [0xD2, 0xF0], rax=0x41, rcx=2)
             self.assertEqual((row.op, m.regs[mod.RAX] & 0xFF, m.cf), ("sal", 0x04, True))
 
-    def test_masked_count_zero_is_noop(self):
+    def test_masked_count_zero_keeps_flags_clears_upper_half(self):
         for mod in MODULES:
             for code in ([0xC1, 0xE0, 0], [0xC1, 0xC0, 0], [0xC1, 0xD0, 0], [0xC1, 0xF0, 32]):
                 m, _ = run(mod, code, rax=0xDEADBEEF12345678, cf=True)
-                self.assertEqual(m.regs[mod.RAX], 0xDEADBEEF12345678, code)
+                self.assertEqual(m.regs[mod.RAX], 0x12345678, code)
                 self.assertTrue(m.cf and m.zf and m.sf and m.pf, code)
 
 
