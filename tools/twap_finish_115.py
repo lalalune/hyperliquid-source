@@ -471,6 +471,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+        if two == 0xC6 and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufpd" if opsize else "shufps", ("x", reg), rm, 16, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -982,6 +986,16 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op == "shufpd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            first = (left >> (64 * (row.target & 1))) & MASK[8]
+            second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
+            self.xmm[row.a[1]] = first | second << 64
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                    (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
