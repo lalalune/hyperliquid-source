@@ -384,7 +384,7 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         if byte == 0xFF and kind == 6:
-            return finish("pushm", rm, w=8)
+            return finish("pushm", rm, w=2 if width == 2 else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte == 0x0F:
         two = window[pos]
@@ -816,7 +816,12 @@ class Machine:
                 return self.pop()
             return target
         elif op == "pushm":
-            self.push(self.get(row.a, 8))
+            if width == 2:  # 66h without REX.W: read the word before decrementing RSP
+                value = self.get(row.a, 2)
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btr":
