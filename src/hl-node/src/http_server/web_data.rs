@@ -12,7 +12,9 @@ use info_api::response::web_data::{
     WebData2Reply, WebData3PerpDexState, WebData3Reply, WebData3UserState, WebUserRow, WebUserTables,
 };
 
+use super::deployed_dexs::at_open_interest_cap;
 use crate::engine::NodeEngine;
+use crate::perp_deploy::Deployment;
 
 fn user_state(eng: &NodeEngine, user: &[u8; 20]) -> Result<WebData3UserState, &'static str> {
     let ledger_cents = eng.cum_ledger_cents(user).ok_or("moves of this user from before the ledger was kept")?;
@@ -34,13 +36,20 @@ fn user_state(eng: &NodeEngine, user: &[u8; 20]) -> Result<WebData3UserState, &'
     Ok(tables.user_state(*user))
 }
 
-/// Main alone, whose set of capped markets no action can fill
-/// (RE-012-i11361-oi-cap-and-auction-replies).
+/// One row per DEX. No action can fill the set of capped markets of Main
+/// (RE-012-i11361-oi-cap-and-auction-replies). A created DEX has no trades here, so
+/// its assets are tested without open interest (RE-012-i11361-capped-perps).
 pub(super) fn web_data3(eng: &NodeEngine, user: &[u8; 20]) -> Result<String, &'static str> {
-    let user_state = user_state(eng, user)?;
-    Ok(WebData3Reply { user_state, perp_dex_states: vec![WebData3PerpDexState::default()] }.to_json())
+    let mut perp_dex_states = vec![WebData3PerpDexState::default()];
+    for slot in eng.deployment().into_iter().flat_map(Deployment::hip3_dexes) {
+        let perps_at_open_interest_cap =
+            at_open_interest_cap(slot, &BTreeMap::new()).ok_or("a price of a DEX is not usable")?;
+        perp_dex_states.push(WebData3PerpDexState { perps_at_open_interest_cap, ..Default::default() });
+    }
+    Ok(WebData3Reply { user_state: user_state(eng, user)?, perp_dex_states }.to_json())
 }
 
+/// `0x2b7d0a0` was run with one DEX only, so the caller has no created one.
 pub(super) fn web_data2(eng: &NodeEngine, user: &[u8; 20]) -> Result<String, String> {
     let state = user_state(eng, user)?;
     let perps = eng.perps();

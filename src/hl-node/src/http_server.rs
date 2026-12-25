@@ -958,7 +958,7 @@ pub(crate) fn handle_info_request(
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
         // See RE-015-i3921-cum-ledger-writers-115.
-        InfoRequest::WebData3 { user: User(user) } if !eng.perps().markets.is_empty() && !has_deployed => {
+        InfoRequest::WebData3 { user: User(user) } if !eng.perps().markets.is_empty() => {
             match web_data::web_data3(&eng, user) {
                 Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, reason),

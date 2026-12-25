@@ -38,7 +38,7 @@ So one function adds to `cumLedger` for all signed actions:
         row[+0x10] += delta / 10000
         row[+0x18] += (flag ? alt : delta) / 10000
 
-Both divisions truncate toward zero, for each call on its own, and both sums saturate. `accrue.tsv` has 22 runs.
+`RE-004-i3908-b6-user-totals` matches the bytes of this function. Both divisions truncate toward zero, for each call on its own, and both sums saturate. `accrue.tsv` has 22 runs.
 
 ## Calls
 
@@ -75,7 +75,8 @@ return what the row says. The other actions are read from the instructions. The 
 
 `src/hl-node/src/cum_ledger.rs` adds these amounts for `usdSend`, `withdraw3`, deposits, sub-account and vault
 transfers, `spotSend` and `subAccountSpotTransfer`; `claimRewards` did so before. `webData3` and `webData2` answer
-from it. Tests:
+from it. `webData3` has a row for Main and for each created DEX, whose capped markets come from
+RE-012-i11361-capped-perps. `webData2` answers only while there is no created DEX. Tests:
 
 - `spot_send_fee_is_paid_as_0x2bfc4e0_and_0x2bfbe20` compares the cents of both users with 552 interpreted
   sends of RE-004-i3908-spot-send-fee-paid, of which 228 change them.
