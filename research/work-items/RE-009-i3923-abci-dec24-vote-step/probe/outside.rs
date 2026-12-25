@@ -12,7 +12,7 @@ outside! {
     bridge_ready far_bridge_ready (b: &mut Bridge, s: &Stakes, v: &&BTreeSet<Address>) -> Vec<Ready>;
     prune_a far_prune_a (t: &mut TrackerA, h: &State, s: &Stakes, v: &&BTreeSet<Address>);
     prune_b far_prune_b (t: &mut TrackerB, h: &State, s: &Stakes, v: &&BTreeSet<Address>);
-    votes_ready far_votes_ready (t: &mut Votes, v: &&BTreeSet<Address>) -> Vec<u64>;
+    votes_ready far_votes_ready (t: &mut VoteRounds, s: &VoteStakes, v: &&BTreeSet<Address>) -> Vec<((), (Signers, Signers, ()))>;
     apply far_apply (a: ValidatorL1VoteAction, s: &mut State) -> Result<(), Error>;
     clone_operation far_clone_operation (o: &OutcomeDeployOperation) -> OutcomeDeployOperation;
 }
