@@ -1,0 +1,44 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Genesis of a deployed spot token (0x55c2510)",
+  "issues": "#3908",
+  "notes": "**What the function does** (offsets from the code). `fn(out, state, mode, token, max_supply: &str, flag)`, the genesis step of a deployed spot token.\n\n1. `max_supply` is parsed as a `u64` in decimal; a parse error is returned as error 0xbc.\n2. The genesis on the ledger (state +0x80, callee 0x3bf5120) returns the balances, a small map that is a ring of sorted rows or a tree, and a price.\n3. The name of the token is read once (0x421b2e0). For every balance an event (kind 0x8000000000000010) with a copy of the name and the amount in units of the token (amount divided by ten to the token's wei decimals, byte +0x49 of the 0x158-byte token row) goes to the log 0x3fbb2a0 with the user, the block time and the transaction hash (0x421dc00, only when the context tag is 1, else zero). Then the user gets a default row in the per-user table at +0x968.\n4. If the price is not zero, every pair of the token whose second token is token 0 gets it in its book row (0x120 bytes, field +0x108).\n\nObserved: bytes, offsets, strides, error tags, call targets and panic locations (`l1/src/spot_meta.rs:119:33`, `:590:25`, `l1/src/books.rs:19:47`). Inferred: all names, the meaning of `mode` and of the last flag, and the types behind the callees.\n\n**What decided the match**\n\n- `IntoIterator for L1Map` with the tree arm first in its `match`: this gives the node's order of the two conditional moves in `BTreeMap::into_iter`. With the ring arm first they are swapped.\n- The conversion must be an ordinary function that rustc inlines itself. If only LLVM inlines it, the landing pads of the price loop become neighbours and are merged (2 x 3 bytes shorter).\n- `Books::book_mut` stands in a crate of its own without `#[inline]`, so it is inlined only at link time and its `unwrap` has a landing pad of its own, as in the node.\n\n**Build devices** (no claim about the node): two codegen units for the library crate `l1`, the crate `books`, the separate users of the row table in `rows.rs`, opaque callees with stand-in signatures that may unwind.\n\nThe harness also compiles `genesis_b` for the longer state layout. It is not equal to 0x55c2db0 (2,236 of 2,246 bytes, frame 0x20 larger) and is not registered here. 0x2c52480, a third copy for the shorter layout, is not equal either (2,204 of 2,212 bytes).\n"
+ },
+ "bindings": {
+  "^_ZN2l15state14ledger_genesis17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3bf5120",
+  "^_ZN2l15state10token_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421b2e0",
+  "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x51dcbd0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN2l15state10event_hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421dc00",
+  "^_ZN2l15state5SinkA4send17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3fbb2a0",
+  "^_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$4hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4ef4560",
+  "^_ZN9hashbrown3raw21RawTable\\$LT\\$T\\$C\\$A\\$GT\\$4find17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4eff000",
+  "^_ZN8indexmap3map4core5entry18Entry\\$LT\\$K\\$C\\$V\\$GT\\$10or_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x582c250",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_ZN4core3ptr79drop_in_place\\$LT\\$l1\\.\\.small_map\\.\\.L1Map\\$LT\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$20\\$u5d\\$\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5643b50",
+  "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.state\\.\\.Event\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5631820",
+  "^_ZN4core3ptr82drop_in_place\\$LT\\$l1\\.\\.small_map\\.\\.IntoIter\\$LT\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$20\\$u5d\\$\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5620de0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x55c2510",
+   "build": "main-u16",
+   "symbol": "^_ZN2l17genesis9genesis_a17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Assets: genesis of a deployed spot token, shorter state layout [probe names]"
+  }
+ ]
+}
