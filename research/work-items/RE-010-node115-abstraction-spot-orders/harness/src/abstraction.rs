@@ -13,7 +13,7 @@ pub struct SpotOrder<'a> { pub words: OrderWords, pub extra: OrderExtra, pub who
 enum Route {
     /// The action alone.
     Direct,
-    /// The collateral of a HIP-3 DEX is taken from the main DEX for the action.
+    /// The collateral of a HIP-3 DEX is brought there for the action: from the main DEX if its token is 0, else from the spot place.
     FromMain(usize),
     /// Unified account and portfolio margin.
     Shared,
@@ -61,7 +61,7 @@ macro_rules! wrapper { ($(#[$doc:meta])* $name:ident, $from_main:ident, $prepare
             }
         }
     }
-    /// The collateral of a HIP-3 DEX is taken from the main DEX and what is left goes back.
+    /// The collateral of a HIP-3 DEX is brought there (from the main DEX if its token is 0, else from the spot place) and what is left goes back.
     #[inline]
     fn $from_main(&mut self, user: &User, dex: usize, order: SpotOrder) -> $t {
         if dex == 0 { nested!(late self, order, $out => r); return r; }
