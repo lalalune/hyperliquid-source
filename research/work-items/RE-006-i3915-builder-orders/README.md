@@ -7,7 +7,8 @@
 - Claim status: **observation** for the lines of `vectors.tsv` (printed by the interpreted
   target) and the bytes named below. **Inference** for names.
 - Scope: `0x58fc770`, `0x555d440`, `0x58e0280` and `0x58f1c20` with all callees, perpetual orders,
-  one asset, cross margin. Not run: the `+0xb70` copies, spot, linked orders, the approval and
+  one asset, cross margin. The `+0xb70` copies are run in
+  [`RE-006-i3915-order-twins`](../RE-006-i3915-order-twins/README.md). Not run: spot, linked orders, the approval and
   maximum-fee checks made before placement, and the later credit of the fee to its recipient.
 
 ## Layout

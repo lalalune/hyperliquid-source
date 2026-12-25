@@ -7,7 +7,8 @@
 - Claim status: **observation** for the lines of `vectors.tsv` (printed by the interpreted
   target) and the bytes named below. **Inference** for names.
 - Scope: activation `0x58f1c20` with its engine `0x5901dd0`, perpetual orders, one asset, cross
-  margin. Not run: the copy `0x58ef750`, spot, linked orders, and an activation by one of the two
+  margin. The copy `0x58ef750` is run in
+  [`RE-006-i3915-order-twins`](../RE-006-i3915-order-twins/README.md). Not run: spot, linked orders, and an activation by one of the two
   exempt system users.
 
 ## Result

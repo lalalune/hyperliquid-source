@@ -7,7 +7,7 @@
 - Claim status: **observation** for the lines of `vectors.tsv` (printed by the interpreted
   target) and the bytes named below. **Inference** for names.
 - Scope: `0x555d440` with its lookup `0x58f9900` and all callees, perpetual arm, one asset,
-  cross margin. Not run: the copy `0x555f0d0`, the spot arm, linked orders.
+  cross margin. Not run: the spot arm, linked orders.
 
 ## Result
 
@@ -34,7 +34,8 @@ status `0x3c`. This comes before the side, reduce-only and `always` tests, so:
 
 ## Unknowns
 
-The copy `0x555f0d0` (`+0xb70` exchange copy) on these operations. No byte equivalence is claimed
+The items under Scope. The copy `0x555f0d0` prints the same lines
+([`RE-006-i3915-order-twins`](../RE-006-i3915-order-twins/README.md)). No byte equivalence is claimed
 and no gate changes.
 
 ## Reproduce
