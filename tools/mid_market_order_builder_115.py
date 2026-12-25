@@ -468,6 +468,11 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if 0xC8 <= two <= 0xCF:
+            return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
+        if two in (0x60, 0x74, 0x76) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x60: "punpcklbw", 0x74: "pcmpeqb", 0x76: "pcmpeqd"}[two], ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
@@ -1125,6 +1130,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "bswap":
+            self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         else:
             self.step_vector(row, op)
         return row.next
@@ -1356,6 +1363,14 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op == "punpcklbw":
+            left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
+            self.xmm[row.a[1]] = int.from_bytes(bytes(byte for pair in zip(left[:8], right[:8]) for byte in pair), "little")
+        elif op in ("pcmpeqb", "pcmpeqd"):
+            size = 1 if op == "pcmpeqb" else 4
+            left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
+            lanes = (b"\xff" * size if left[at:at + size] == right[at:at + size] else bytes(size) for at in range(0, 16, size))
+            self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
