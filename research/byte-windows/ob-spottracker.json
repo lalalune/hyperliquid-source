@@ -8,24 +8,44 @@
       "start": 70573520,
       "end": 70574057,
       "label": "Per-user client and order id registration with two-way replacement",
-      "source_kind": "Independent Rust 1.95.0, two clean ThinLTO builds",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "65ddf6a2313900861e1e7e0260f52845e7fb50eb0c4f1de14acf4d3148dc9591",
-      "evidence": "research/work-items/RE-006-i3915-spottracker/records.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "boundary_basis": "Complete FDE, checked engine callers and whole STT_FUNC",
       "source": {
-        "path": "research/work-items/RE-006-i3915-spottracker/tracker.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 741585,
         "length": 537,
-        "body_sha256": "391a228e86de9e77a4d0e177230948b64a3ac173966148516864934e85d01999"
+        "body_sha256": "65ddf6a2313900861e1e7e0260f52845e7fb50eb0c4f1de14acf4d3148dc9591"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-spottracker/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3915-spottracker-434ddd0",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 70573520,
+        "end": 70574057,
+        "label": "Per-user client and order id registration with two-way replacement",
+        "source_kind": "Independent Rust 1.95.0, two clean ThinLTO builds",
+        "target_body_sha256": "65ddf6a2313900861e1e7e0260f52845e7fb50eb0c4f1de14acf4d3148dc9591",
+        "evidence": "research/work-items/RE-006-i3915-spottracker/records.json",
+        "boundary_basis": "Complete FDE, checked engine callers and whole STT_FUNC",
+        "source": {
+          "path": "research/work-items/RE-006-i3915-spottracker/tracker.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 537,
+          "body_sha256": "391a228e86de9e77a4d0e177230948b64a3ac173966148516864934e85d01999"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-i3915-spottracker/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

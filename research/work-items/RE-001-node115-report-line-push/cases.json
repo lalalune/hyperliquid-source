@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "report_line_push"
+  }
+ },
+ "cases": [
+  {
+   "address": "0x50e1ef0",
+   "build": "main",
+   "symbol": "Liner.*4push",
+   "component": "foundation",
+   "label": "Liner::push: one record of a time, a label, a block hash, a round range, an optional status and a text is written as a JSON line"
+  }
+ ],
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvXs1_NtCs9tlXSqRLZzL_10serde_json3serQINtB6_10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3EEc9iTJFx5_10serde_core3ser10Serializer11collect_strINtNvXNtNtNtCskRTqJBAGBzs_6chrono5naive8datetime5serdeNtB2B_13NaiveDateTimeNtB1y_9Serialize9serialize13FormatWrappedRB3l_EECsipuz5QFACwD_16report_line_push(\\.llvm\\.\\d+)?$": "0x4fcd860",
+  "^_RINvNtCs9tlXSqRLZzL_10serde_json3ser27format_escaped_str_contentsQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB2_16CompactFormatterECsipuz5QFACwD_16report_line_push(\\.llvm\\.\\d+)?$": "0x50a3510",
+  "^_ZN10impl_serde9serialize10to_hex_raw17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2eabb50",
+  "^_RINvXNvNtCsipuz5QFACwD_16report_line_push6report1__NtB5_5RangeNtNtCs3EEc9iTJFx5_10serde_core3ser9Serialize9serializeQINtNtCs9tlXSqRLZzL_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$": "0x4faed00",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorECsipuz5QFACwD_16report_line_push(\\.llvm\\.\\d+)?$": "0x50f0580",
+  "^_RINvXNvNtCsipuz5QFACwD_16report_line_push6reports_1__NtB5_6StatusNtNtCs3EEc9iTJFx5_10serde_core3ser9Serialize9serializeQINtNtCs9tlXSqRLZzL_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$": "0x4faea70",
+  "^_ZN4base5Liner5owned17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x14c38a0",
+  "^_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsipuz5QFACwD_16report_line_push(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ }
+}
