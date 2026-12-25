@@ -1,0 +1,197 @@
+{
+ "builds": {
+  "checked": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg=c3",
+    "--cfg=c9",
+    "--cfg=g2",
+    "--cfg=q4",
+    "--cfg=q5",
+    "--cfg=q6",
+    "--cfg=q7",
+    "--cfg=f0",
+    "--cfg=f1",
+    "--cfg=f5"
+   ]
+  },
+  "named": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=q3",
+    "--cfg=q4",
+    "--cfg=q5",
+    "--cfg=f0",
+    "--cfg=f3",
+    "--cfg=f5"
+   ]
+  },
+  "oracle": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=c9",
+    "--cfg=q2",
+    "--cfg=q4",
+    "--cfg=q5",
+    "--cfg=q6",
+    "--cfg=f0",
+    "--cfg=f3"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Row collectors over consuming B-tree and ring iterators, ten instances",
+  "issues": "#3906, #11390",
+  "notes": "Ten instances of `Vec::from_iter` (alloc of rustc 1.95.0) that hybrid maps use when a tree goes back to a ring or a ring becomes a tree.\n\nObserved in the node code\n\n- Tree iterator, two copies of 72 bytes on the stack, `dying_next` in a loop. A row ends the loop early when its value is the `None` pattern: tag 2 for the 72-byte\n  values of 0x3db01e0 and 0x237ddd0, tag 3 for the 184-byte value of 0x237a1c0, (1 << 63) + 1 for the 160-byte value of 0x2383a90, 1 << 63 for 0x2361a00, 0x5b908b0 and 0x5b9ed90.\n- Row sizes: 0x50 (0x3db01e0), 0x88 (0x237ddd0 and 0x2361a00), 0xd0 (0x237a1c0), 0xa8 (0x2383a90), 0x20 (0x5b908b0, 0x5b9ed90). In the leaves of 0x2361a00 the 112-byte values stand at +0\n  and the 24-byte keys at +0x4d8; the cleanup 0x2483a80 frees the key first, then a vector of 0x90-byte rows with a string at +0x20.\n- 0x235adf0 takes an owned iterator of a (u64, bool) map (tag 2 = ring) through the checked step 0x2707850, starts with room for four rows and grows by one.\n- Ring iterator: 0x3dcda40 copies 0x38-byte rows and frees one string in each row left over, 0x3dcfb50 copies 0x48-byte rows and drops the rest through 0x4532720.\n- The callers are L1Map functions (0x2dc9ca0, 0x3cdba10, 0x3ceb5a0, 0x2db8950, 0x2dbc240, 0x2cfa800, 0x4dc2420, 0x2cfda80) and `BTreeMap::from_iter` (0x3889fa0, 0x38933f0).\n\nWhat decided the match: the types were clear from the main path; matched relatives of other row types differ only in the landing pads. There the first pad (allocation or first\nstep fails) holds the inlined cleanup of the source iterator in 0x237a1c0, 0x237ddd0, 0x2383a90 and 0x235adf0, and a call in the others. That depends on which other users of\nthe same cleanup share its codegen unit.\n\nInferred: all names and field types. The types are stand-ins with the size, the free tag and the kind of cleanup that the code shows. A destructor that the node calls is\nmodelled as an `inline(never)` function that may unwind.\n\nBuild devices: three builds of one crate with 4 or 5 codegen units; extra users of the checked iterator (`c3`, `c9`), of the ring iterator (`q2` to `q7`), of a slice filter (`g2`) and\nfiller functions (`f0`, `f1`, `f3`, `f5`) behind `--cfg` names, found by a search over such sets and unit counts; the global allocator in a crate of its own. They say nothing about\nthe node's own calls. The harness also compiles a collector of 96-byte ring rows (`Stakes`), a near miss of the open function 0x236f6f0; it is not registered."
+ },
+ "bindings": {
+  "^_RNvXNtNtCs[0-9A-Za-z]+_4core4iter8adaptersINtB2_12GenericShuntINtNtB2_3map3MapNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4flag4RowsNCNvB1f_7checked0EINtNtB6_6result6ResultNtNtB6_7convert10InfallibleNtB1f_5ErrorEENtNtNtB4_6traits8iterator8Iterator4nextB1h_(\\.llvm\\.\\d+)?$": "0x2707850",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterybE10dying_nextCs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x24441a0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtB4_4iter8adapters12GenericShuntINtNtBJ_3map3MapNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4flag4RowsNCNvB1A_7checked0EINtNtB4_6result6ResultNtNtB4_7convert10InfallibleNtB1A_5ErrorEEEB1C_(\\.llvm\\.\\d+)?$": "0x2308ef0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4item3ValE10dying_nextB1w_(\\.llvm\\.\\d+)?$": "0x2446210",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4item3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1w_(\\.llvm\\.\\d+)?$": "0x2483a80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtBL_6string6StringNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4item3ValEEEB1D_(\\.llvm\\.\\d+)?$": "0x23009a0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCs[0-9A-Za-z]+_19consuming_tree_pads5vault3ValE10dying_nextB1h_(\\.llvm\\.\\d+)?$": "0x244e320",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_19consuming_tree_pads5vaultNtB4_3ValNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x2436c90",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCs[0-9A-Za-z]+_19consuming_tree_pads5vault3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1h_(\\.llvm\\.\\d+)?$": "0x2480d40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardAhj14_NtNtCs[0-9A-Za-z]+_19consuming_tree_pads5vault3ValNtNtBV_5alloc6GlobalEEB2H_(\\.llvm\\.\\d+)?$": "0x2432130",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTAhj14_NtNtCs[0-9A-Za-z]+_19consuming_tree_pads5vault3ValEEEB1o_(\\.llvm\\.\\d+)?$": "0x2314a60",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5event3KeyNtB19_3ValE10dying_nextB1b_(\\.llvm\\.\\d+)?$": "0x244abd0",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_19consuming_tree_pads5eventNtB4_3ValNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x2430f50",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5event3KeyNtB19_3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1b_(\\.llvm\\.\\d+)?$": "0x24833b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5event3KeyNtB2z_3ValNtNtBV_5alloc6GlobalEEB2B_(\\.llvm\\.\\d+)?$": "0x2436610",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5event3KeyNtB1g_3ValEEEB1i_(\\.llvm\\.\\d+)?$": "0x23072e0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4maps3ValE10dying_nextB1c_(\\.llvm\\.\\d+)?$": "0x244f1e0",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_19consuming_tree_pads4mapsNtB4_3ValNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x2437a70",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4maps3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1c_(\\.llvm\\.\\d+)?$": "0x24831d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4maps3ValNtNtBV_5alloc6GlobalEEB2C_(\\.llvm\\.\\d+)?$": "0x2432710",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4maps3ValEEEB1j_(\\.llvm\\.\\d+)?$": "0x22f9590",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4hist3ValE10dying_nextB1c_(\\.llvm\\.\\d+)?$": "0x3906cb0",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_19consuming_tree_pads4histNtB4_3ValNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x38fc920",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4hist3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1c_(\\.llvm\\.\\d+)?$": "0x393dba0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4hist3ValNtNtBV_5alloc6GlobalEEB2C_(\\.llvm\\.\\d+)?$": "0x38f42c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4hist3ValEEEB1j_(\\.llvm\\.\\d+)?$": "0x3d85600",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTNtNtBP_6string6StringAyj4_EEECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x3d88420",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4ring6OracleEEBN_(\\.llvm\\.\\d+)?$": "0x4532720",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4ring6OracleEEEB1j_(\\.llvm\\.\\d+)?$": "0x3d8c280",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4ring6OracleEEEB1V_(\\.llvm\\.\\d+)?$": "0x3d8cda0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoItermNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5price3ValE10dying_nextB1c_(\\.llvm\\.\\d+)?$": "0x51dcbd0",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoItermNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5price3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1c_(\\.llvm\\.\\d+)?$": "0x5252da0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTmNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5price3ValEEEB1j_(\\.llvm\\.\\d+)?$": "0x5b128a0"
+ },
+ "cases": [
+  {
+   "address": "0x235adf0",
+   "build": "checked",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTybEEINtB2_12SpecFromIterBU_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB1p_3map3MapNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4flag4RowsNCNvB2x_7checked0EINtNtB1t_6result6ResultNtNtB1t_7convert10InfallibleNtB2x_5ErrorEEE9from_iterB2z_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter over checked (u64, bool) rows of an owned L1Map iterator",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x2361a00",
+   "build": "checked",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtB6_6string6StringNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4item3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B1g_EE9from_iterB1k_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): string key, 112-byte value with a vector of 144-byte rows",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x237a1c0",
+   "build": "checked",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_NtNtCs[0-9A-Za-z]+_19consuming_tree_pads5vault3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B11_EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 20-byte key, 184-byte value",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x237ddd0",
+   "build": "checked",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5event3KeyNtBX_3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B1I_EE9from_iterBZ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 64-byte key, 72-byte value",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x2383a90",
+   "build": "checked",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4maps3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterB10_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 8-byte key, 160-byte value",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x3db01e0",
+   "build": "oracle",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4hist3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterB10_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 8-byte key, 72-byte value",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  },
+  {
+   "address": "0x3dcda40",
+   "build": "named",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTNtNtB8_6string6StringAyj4_EEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(vec_deque::IntoIter): 56-byte rows that own a string",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3dcfb50",
+   "build": "oracle",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTyNtNtCs[0-9A-Za-z]+_19consuming_tree_pads4ring6OracleEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterB19_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(vec_deque::IntoIter): 72-byte rows with a hybrid map",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5b908b0",
+   "build": "oracle",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTmNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5price3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoItermBW_EE9from_iterB10_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 4-byte key, vector of 16-byte elements",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  },
+  {
+   "address": "0x5b9ed90",
+   "build": "oracle",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTmNtNtCs[0-9A-Za-z]+_19consuming_tree_pads5price3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoItermBW_EE9from_iterB10_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 4-byte key, vector of 16-byte elements (second copy)",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19consuming_tree_pads(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  }
+ ]
+}
