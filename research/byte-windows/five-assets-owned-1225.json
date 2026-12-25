@@ -311,6 +311,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3908-dated-rows-23646e0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: token amount, time and user for each dated amount of an L1Map (0x23646e0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37111520,
+      "end": 37113004,
+      "target_body_sha256": "22d37343773394f98bfd8624264a3c3d8711a8f9b828bce921608a254ead5d69",
+      "evidence": "research/work-items/RE-004-node115-dated-amount-rows/census.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-dated-amount-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1484,
+        "body_sha256": "5584134811596f8d8caf0bd7d74a471d2cdae521d34934e88f8827b0acb49bc5"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-dated-amount-rows/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
