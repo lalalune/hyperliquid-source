@@ -461,6 +461,17 @@ class Machine:
             _, _, op = self.modrm(rex, byte_rm=True)
             self.write_rm(op, 1, int(self.cond(b & 15)))
             return
+        if 0x40 <= b <= 0x4f:
+            # CMOVcc r, r/m: copy at operand size only when the condition
+            # holds.  A false condition leaves the destination register
+            # bit-for-bit unchanged (in particular a 32-bit CMOVcc does
+            # not zero-extend), a taken 32-bit copy zero-extends, a
+            # taken 66h copy preserves the upper 48 bits, and no flag
+            # moves either way.
+            _, reg, op = self.modrm(rex)
+            if self.cond(b & 15):
+                self.setr(reg, size, self.read_rm(op, size))
+            return
         if b in (0xb6, 0xb7):
             _, reg, op = self.modrm(rex, byte_rm=b == 0xb6)
             self.setr(reg, size, self.read_rm(op, 1 if b == 0xb6 else 2))

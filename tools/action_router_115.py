@@ -117,13 +117,13 @@ class EmuError(Exception):
 
 
 class Emu:
-    """Interpreter for the router's instruction subset (flags: CF, ZF and PF)."""
+    """Interpreter for the router's instruction subset (flags: CF, ZF, PF, SF and OF)."""
 
     def __init__(self, image, tag, flag, nows, ptrs):
         self.img = image
         self.mem = {}
         self.r = [0] * 16
-        self.cf = self.zf = self.pf = False
+        self.cf = self.zf = self.pf = self.sf = self.of = False
         self.trace = []
         self.visited = set()
         self.flag = flag
@@ -224,6 +224,9 @@ class Emu:
         total = (a & mask) + (b & mask)
         self.cf = total > mask
         self.zf = (total & mask) == 0
+        self.sf = bool((total & mask) >> (8 * size - 1) & 1)
+        res = total & mask
+        self.of = bool((((a & mask) ^ res) & ((b & mask) ^ res)) >> (8 * size - 1) & 1)
         self.pf = bin(total & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
     def cmpflags(self, a, b, size):
@@ -232,11 +235,17 @@ class Emu:
         b &= mask
         self.cf = a < b
         self.zf = a == b
+        self.sf = bool(((a - b) & mask) >> (8 * size - 1) & 1)
+        self.of = bool(((a ^ b) & (a ^ ((a - b) & mask))) >> (8 * size - 1) & 1)
         self.pf = bin((a - b) & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
+    def cond(self, cc):
+        v = [self.of, self.cf, self.zf, self.cf or self.zf, self.sf, self.pf,
+             self.sf != self.of, self.zf or self.sf != self.of][cc >> 1]
+        return bool(v) != bool(cc & 1)
+
     def alu(self, op, a, b, size):
-        # CF/ZF only (the flags this interpreter models).  ADC/SBB
-        # consume the incoming CF; logic ops clear it.
+        # ADC/SBB consume the incoming CF; logic ops clear CF and OF.
         mask = (1 << (8 * size)) - 1
         a &= mask
         b &= mask
@@ -266,6 +275,13 @@ class Emu:
             raise EmuError('alu %s' % op)
         total &= mask
         self.zf = total == 0
+        self.sf = bool(total >> (8 * size - 1) & 1)
+        if op in ('add', 'adc'):
+            self.of = bool(((a ^ total) & (b ^ total)) >> (8 * size - 1) & 1)
+        elif op in ('sub', 'cmp', 'sbb'):
+            self.of = bool(((a ^ b) & (a ^ total)) >> (8 * size - 1) & 1)
+        else:  # logic ops clear OF (and CF, above)
+            self.of = False
         self.pf = bin(total & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return total
 
@@ -369,9 +385,12 @@ class Emu:
                 if not rex and (reg in (4, 5, 6, 7) or
                                 (op[0] == 'r' and op[1] in (4, 5, 6, 7))):
                     raise EmuError('high-byte register not modelled')
-                self.zf = (self.get(op, 1) & self.get(('r', reg), 1)) == 0
+                res8 = self.get(op, 1) & self.get(('r', reg), 1)
+                self.zf = res8 == 0
                 self.cf = False
-                self.pf = bin(self.get(op, 1) & self.get(('r', reg), 1)).count("1") % 2 == 0
+                self.sf = bool(res8 >> 7)
+                self.of = False
+                self.pf = bin(res8).count("1") % 2 == 0
         elif b in (0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
             imm = self.s32(p)
             p += 4
@@ -410,10 +429,16 @@ class Emu:
                 if not rex and op[0] == 'r' and op[1] in (4, 5, 6, 7):
                     raise EmuError('high-byte register not modelled')
                 self.put(('r', reg), self.get(op, 1), 4)
-            elif b2 == 0x43:
+            elif 0x40 <= b2 <= 0x4f:
+                # CMOVcc r, r/m: copy at operand size only when the
+                # condition holds.  A false condition leaves the
+                # destination register bit-for-bit unchanged (the old
+                # CMOVAE-only branch rewrote it at 32-bit size, which
+                # wrongly zero-extended it when CF was set); a taken
+                # 32-bit copy zero-extends.  No flag moves either way.
                 p, reg, op = self.modrm(p, rex)
-                v = self.get(op, W) if not self.cf else self.get(('r', reg), W)
-                self.put(('r', reg), v, W)
+                if self.cond(b2 & 15):
+                    self.put(('r', reg), self.get(op, W), W)
             elif b2 == 0xa3:
                 p, reg, op = self.modrm(p, rex)
                 off = self.get(('r', reg), W)
