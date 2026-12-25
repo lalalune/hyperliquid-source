@@ -91,22 +91,49 @@
       "end": 81657859,
       "target_body_sha256": "939656b3bfe4aec143076120eb3155bad51acbcae5083ea6c58633687e1e31b1",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-remove-cgu/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4196727,
         "length": 579,
-        "body_sha256": "7f9565f749022458e85a47a0dc3777d8672e55be158d14567c56205f7df78b19"
+        "body_sha256": "fdd85da73ab0f929ea7989276637cbdc95b1a7da54fbc1e4c229e4156aef4184"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-remove-cgu/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-remove-cgu/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          2,
+          3283,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-l1map-remove-cgu-4ddfdc0",
+        "label": "foundation L1Map::remove, 56-byte row whose value is an L1Map with 112-byte rows; calls BTreeMap::remove out of line [stand-in types] (0x4ddfdc0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81657280,
+        "end": 81657859,
+        "target_body_sha256": "939656b3bfe4aec143076120eb3155bad51acbcae5083ea6c58633687e1e31b1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-remove-cgu/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 579,
+          "body_sha256": "7f9565f749022458e85a47a0dc3777d8672e55be158d14567c56205f7df78b19"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-remove-cgu/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-remove-cgu/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

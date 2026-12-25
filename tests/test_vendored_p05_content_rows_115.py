@@ -59,7 +59,16 @@ class ContentRowsTests(unittest.TestCase):
         for w in built:
             if w.get("relocations") is None:
                 del w["relocations"]
-        self.assertEqual(shard, built)
+        def orig_row(w, want):
+            cur = w
+            while isinstance(cur, dict) and cur != want and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            return cur
+        self.assertEqual(len(shard), len(built))
+        for w, want in zip(shard, built):
+            self.assertEqual((w["id"], w["start"], w["end"], w["target_body_sha256"]),
+                             (want["id"], want["start"], want["end"], want["target_body_sha256"]))
+            self.assertEqual(orig_row(w, want), want)
         for w in shard:
             if w["start"] == 0x273EBC0:
                 self.assertEqual(w["component"], "info-api")

@@ -403,22 +403,50 @@
       "end": 57728659,
       "target_body_sha256": "089a7e4c3563baa3596ac981a36df8ba7ed344d8d8443d1e15b689eae7f40c9d",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 8247,
+        "offset": 1920430,
         "length": 467,
-        "body_sha256": "d2a2f7bd1be4973336a6a3938a4c97935f07d794d4c6793ba4ef15298ddae79c"
+        "body_sha256": "a0823eefc6f588066433c8d23436c8fe457660a2a63a1b5f76650e2b40906d8c"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          14,
+          1522,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-370dcc0",
+        "label": "alloc 1.95.0 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h702f4ff70c1be5e4E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 57728192,
+        "end": 57728659,
+        "target_body_sha256": "089a7e4c3563baa3596ac981a36df8ba7ed344d8d8443d1e15b689eae7f40c9d",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 8247,
+          "length": 467,
+          "body_sha256": "d2a2f7bd1be4973336a6a3938a4c97935f07d794d4c6793ba4ef15298ddae79c"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -571,22 +599,50 @@
       "end": 59971069,
       "target_body_sha256": "f3850a711f417e56eb9cc6e16866cc86028d8263b3d7b6a2302a2d65defc3b24",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 543,
+        "offset": 2036339,
         "length": 205,
-        "body_sha256": "195b558e16c1c06792e0b2d974efb448cf2541f26a33f8d2ca1a99d1fc6d6006"
+        "body_sha256": "e1cfd4056629c04bc29c531992637a4274d089cae0c29ca5feda6402f52d7bad"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          18,
+          1727,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-3931530",
+        "label": "alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06bb241dc2f33423E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 59970864,
+        "end": 59971069,
+        "target_body_sha256": "f3850a711f417e56eb9cc6e16866cc86028d8263b3d7b6a2302a2d65defc3b24",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 543,
+          "length": 205,
+          "body_sha256": "195b558e16c1c06792e0b2d974efb448cf2541f26a33f8d2ca1a99d1fc6d6006"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1172,22 +1228,50 @@
       "end": 86296236,
       "target_body_sha256": "dc3d419921671bd115770e5be3753ed1eb220f11ad51396f105f8b30a730bfcd",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 951,
+        "offset": 4686812,
         "length": 268,
-        "body_sha256": "00f5fedd90c7c9e72f041619591297b05b4c8936dc333723bb1c70a79b3f6112"
+        "body_sha256": "3e17f3201a21fef60d035c854a5620570576c1db856ce0de7aa4a897cd663620"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          35,
+          3850,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-524c5a0",
+        "label": "alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0c83e49fe028f5d8E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 86295968,
+        "end": 86296236,
+        "target_body_sha256": "dc3d419921671bd115770e5be3753ed1eb220f11ad51396f105f8b30a730bfcd",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 951,
+          "length": 268,
+          "body_sha256": "00f5fedd90c7c9e72f041619591297b05b4c8936dc333723bb1c70a79b3f6112"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            35,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1200,22 +1284,50 @@
       "end": 95742023,
       "target_body_sha256": "576a495c72b160665a2e840635bbd8b143ee1df915aad62e2173e52652e751d1",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 5669176,
         "length": 135,
-        "body_sha256": "801a0ef55e9c6bb912ea4c24c67573cb5bab0b46dcc0407428d0a4bce08ef98b"
+        "body_sha256": "ccb9a2d317e98a1ae2d17ed12f30a0bfaa71e7ff02bf3c20dd02ce610d266c84"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          36,
+          4957,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-5b4e7c0",
+        "label": "alloc 1.95.0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h760961e17a58eb90E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 95741888,
+        "end": 95742023,
+        "target_body_sha256": "576a495c72b160665a2e840635bbd8b143ee1df915aad62e2173e52652e751d1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 135,
+          "body_sha256": "801a0ef55e9c6bb912ea4c24c67573cb5bab0b46dcc0407428d0a4bce08ef98b"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            36,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1228,22 +1340,50 @@
       "end": 95743495,
       "target_body_sha256": "a857b299309d50e38b7205a25c0cca1894c169b58bbb1ef6f1be8845f54e0616",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 9252,
+        "offset": 5670064,
         "length": 119,
-        "body_sha256": "7f6a7b0455be2c9fce762af6063d10e4f9f49ef12ba2f17e5a3d5db1446e4063"
+        "body_sha256": "64b191ace9117a76480bc066a05fab1e737d5161b6338d0e8e0d18dd4760c873"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          37,
+          4960,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-5b4ed90",
+        "label": "alloc 1.95.0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7b486e5086945986E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 95743376,
+        "end": 95743495,
+        "target_body_sha256": "a857b299309d50e38b7205a25c0cca1894c169b58bbb1ef6f1be8845f54e0616",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 9252,
+          "length": 119,
+          "body_sha256": "7f6a7b0455be2c9fce762af6063d10e4f9f49ef12ba2f17e5a3d5db1446e4063"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            37,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1256,22 +1396,50 @@
       "end": 95747095,
       "target_body_sha256": "cd89eaae4ec4d51256c9fa653f93082ab8b52ff4cf67d5da1c01d95af0d617d4",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 9371,
+        "offset": 5670970,
         "length": 119,
-        "body_sha256": "409ff4195eafcd81b6e77a584541297755710dbda576ffcb4562c3d7a8be1a89"
+        "body_sha256": "bb6d13ce516adebc6084e248533df73259f9d49b72c7d578123fdf595039e173"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          38,
+          4964,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-5b4fba0",
+        "label": "alloc 1.95.0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb05fd9749973f7e2E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 95746976,
+        "end": 95747095,
+        "target_body_sha256": "cd89eaae4ec4d51256c9fa653f93082ab8b52ff4cf67d5da1c01d95af0d617d4",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 9371,
+          "length": 119,
+          "body_sha256": "409ff4195eafcd81b6e77a584541297755710dbda576ffcb4562c3d7a8be1a89"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            38,
+            "relocations"
+          ]
+        }
       }
     },
     {
