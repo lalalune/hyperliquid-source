@@ -454,11 +454,102 @@ WRONG_MUTANTS = (
 
 # ---------------------------------------------------------------- the evaluator harness
 
+_DECODE = cpu.decode
+
+
+def _decode_pmaddwd(read, va):
+    """Decode PMADDWD 66 0F F5, which the shared decoder lacks.
+
+    Only the 66h (xmm) form is modelled; the unprefixed MMX form and
+    F2/F3-prefixed bytes are left to the shared decoder, which fails
+    closed on them.
+    """
+    _require_fields('cpu', 'struct')
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+        pos += 1
+    if window[pos] != 0x66:
+        return None
+    pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0xF5:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return cpu.Insn(va, pos, "pmaddwd", ("x", reg), ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base, index, scale, disp, False)
+    return cpu.Insn(va, pos, "pmaddwd", ("x", reg), src, 16)
+
+
+def decode_with_pmaddwd(read, va):
+    _require_fields('_DECODE')
+    row = _decode_pmaddwd(read, va)
+    return row if row is not None else _DECODE(read, va)
+
+
+cpu.decode = decode_with_pmaddwd
+
+
 class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the bodies branch on it, so it is added here."""
 
     def step(self, row):
-        _require_fields('cpu')
+        _require_fields('Halt', 'cpu')
+        if row.op == "pmaddwd":
+            # Eight signed words pairwise multiply-add into four signed
+            # dwords (wrapping, so (-32768)*(-32768) twice wraps to
+            # -2**31); EFLAGS is untouched and an m128 source must be
+            # 16-byte aligned or the real instruction faults (#GP).
+            if row.b[0] == "m" and self.address(row.b) % 16:
+                raise Halt("unaligned pmaddwd memory operand at %#x" % row.va)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                total = 0
+                for half in range(2):
+                    shift = 32 * lane + 16 * half
+                    a = (left >> shift) & 0xFFFF
+                    b = (right >> shift) & 0xFFFF
+                    total += (a - (a & 0x8000) * 2) * (b - (b & 0x8000) * 2)
+                result |= (total & 0xFFFFFFFF) << (32 * lane)
+            self.xmm[row.a[1]] = result
+            return row.next
         if row.op in ("imul2", "imul3"):
             width = row.width
             sign = cpu.SIGN[width]
