@@ -59,7 +59,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
 | Node code matched | 24.7 of 27.6 MB | **90%** |
-| All code matched, including libraries | 77.7 of 83.7 MB | 93% |
+| All code matched, including libraries | 77.8 of 83.7 MB | 93% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -80,14 +80,14 @@ masking linked addresses. Another 3.0 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **96%** | 432 of 437 | 483 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **95%** | 4,648 of 4,673 | 5,005 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,538 of 6,628 | 5,116 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **92%** | 235 of 240 | 387 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **92%** | 1,013 of 1,036 | 1,134 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **90%** | 575 of 588 | 972 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **89%** | 2,408 of 2,430 | 1,260 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **88%** | 733 of 738 | 1,268 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **87%** | 730 of 757 | 835 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 613 of 644 | 1,225 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **84%** | 996 of 1,045 | 1,007 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **84%** | 997 of 1,045 | 1,007 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **84%** | 188 of 193 | 299 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,665 of 1,745 | 2,600 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **79%** | 620 of 685 | 967 KB |
