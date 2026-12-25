@@ -411,5 +411,29 @@ class StaticExactMapRefusalTest(unittest.TestCase):
         self.assertEqual(tracker["disposed"], [(1, 10)])
         self.assertEqual(out, {"freed_bytes": 64, "tail": True})
 
+class TrackerAliasTest(unittest.TestCase):
+    def test_disposed_log_aliasing_pairs_refused_before_clear(self):
+        # The disposal appends would land in the pair array
+        # itself, so the log reported the original pairs plus
+        # the disposed ones instead of the disposal order.
+        o = obj(pairs=[(2, 20), (1, 10)])
+        tracker = new_tracker()
+        tracker["disposed"] = o["pairs"]
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["pairs"], [(2, 20), (1, 10)])
+
+    def test_chain_log_aliasing_chain_refused_before_clear(self):
+        o = obj(pairs=[(1, 10)], head="h",
+                chain=[{"func": "f", "args": (1, 2)}])
+        tracker = new_tracker()
+        tracker["chain_calls"] = o["chain"]
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertTrue(o["flag"])
+        self.assertEqual(tracker["disposed"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
