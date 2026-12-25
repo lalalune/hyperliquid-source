@@ -707,6 +707,33 @@
         ]
       },
       "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-evm-system-contract-install-434d2c0",
+      "label": "Install one system contract in the EVM state, with the wrapped HYPE slots (0x434d2c0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 70570688,
+      "end": 70572336,
+      "target_body_sha256": "60b078dd654114d80fea64d58bedf991c0e8467e1c059266dcb49606d3e82a4a",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-system-contract-install/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1648,
+        "body_sha256": "5799b3bfe6c450792c285a2a83b9cb5e7d437fc033ddb62c20805cac59fb9dc8"
+      },
+      "source_kind": "independent model of the HyperEVM system contract installer over layout types",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-system-contract-install/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-system-contract-install/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
