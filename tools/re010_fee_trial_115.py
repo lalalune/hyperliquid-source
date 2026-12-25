@@ -439,7 +439,7 @@ def file_offset(secs, va, size, executable=False):
     size = _int(size, 'range size', 1, _U64 + 1)
     executable = _bool(executable, 'executable')
     require(va + size <= 1 << 64, 'invalid address range')
-    hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    hits = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
             and va + size <= s['address'] + s['size']
             and (not executable or s['flags'] & 4)]
     require(len(hits) == 1, 'range is not uniquely file-backed in a suitable section')
