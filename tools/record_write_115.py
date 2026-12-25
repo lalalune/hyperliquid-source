@@ -74,6 +74,10 @@ RWLOCK_OK = (0, 0x10, 0x6E)
 STATS_ARM1 = 0x27
 STATS_ARM2 = 0x25
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _pinned(name, expected):
     # MASK32/MASK64 are the native dword/qword widths,
     # TRAILER_TYPE the built key's type byte and INLINE_LIMIT
@@ -212,6 +216,8 @@ def build_internal_key(key, tag, second=b""):
     with operator new above it).
     """
     _refuse_strided(key, "key")
+    if _is_null_qword(second):
+        second = b""
     _refuse_strided(second, "second")
     _pinned("TRAILER_TYPE", 0x16)
     _pinned("INLINE_LIMIT", 0xC8)
@@ -428,6 +434,8 @@ def record_write(out, owner, key, tag, options, direct, virt,
     insert = virt["insert"]
     once = virt["once"]
     stats = virt.get("stats")
+    if _is_null_qword(stats):
+        stats = None
     release_a50 = virt.get("release_a50", lambda: None)
     lock = virt.get("lock", rwlock_wrlock)
     unlock = virt.get("unlock", rwlock_unlock)
@@ -461,7 +469,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
     # 2. Product-1 lookup.
     found = find_a50(slice_full)
     events.append("find_a50")
-    if found is None:
+    if _is_null_qword(found):
         write_status(out, STATUS_NOT_FOUND)
         epilogue(None)
         return ("not_found", events)

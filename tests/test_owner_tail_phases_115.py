@@ -672,6 +672,17 @@ class ExactTypeControls(unittest.TestCase):
         mem.write_qword(addr, 0x1122334455667788)
         self.assertEqual(mem.read_qword(addr), 0x1122334455667788)
 
+    def test_install_table_zero_old_control_qword(self):
+        mem = m.Memory()
+        owner = mem.alloc(m.OWNER_SIZE)
+        table = mem.alloc(2 * m.TABLE_ENTRY_SIZE)
+        big, smalls, releases = m.install_table(
+            mem, owner, table, 1, {0: 0, 1: 1 << 64})
+        self.assertEqual(releases, [None, None])
+        self.assertEqual(len(smalls), 2)
+        self.assertEqual(big.use, 3)
+        self.assertFalse(m._is_null_qword(False))
+
 import unittest as _unittest
 _suite = _unittest.TestLoader().loadTestsFromTestCase(ExactTypeControls)
 _result = _unittest.TextTestRunner(verbosity=0).run(_suite)
