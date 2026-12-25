@@ -59,9 +59,67 @@ def read_binary():
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
+_HEADER_RE = re.compile(
+    r"^(?:Disassembly of section \S+:|[0-9a-f]+ <[^>]+>:"
+    r"|\S.*: +file format \S+)$")
+_BYTE_FIELD_RE = re.compile(r"^(?:[0-9a-f]{2} )*[0-9a-f]{2} *$")
+_MNEMONIC_RE = re.compile(r"^[a-z][a-z0-9.]*(?: +\S.*)?$")
+
+
+def validated_strict_lines(lines, source="objdump exhibit"):
+    """Instruction rows of an objdump exhibit, refusing the unaccounted.
+
+    Before the first row only blank lines and objdump header/label
+    lines may appear. After that every line must be a whole-byte
+    instruction row or a whole-byte continuation row (bytes only, not
+    counted), and rows must tile address-by-address with no gap,
+    repeat or reorder. Anything else raises ValueError naming the
+    source and line, instead of being silently dropped.
+    """
+    instructions = []
+    next_addr = None
+    for lineno, line in enumerate(lines, 1):
+        where = "%s:%d" % (source, lineno)
+        if next_addr is None and (line == "" or _HEADER_RE.match(line)):
+            continue
+        parts = line.split("\t")
+        if len(parts) not in (2, 3) or not parts[0].startswith(" ") \
+                or not parts[0][1:-1].isalnum() \
+                or not parts[0].endswith(":"):
+            raise ValueError("%s: unaccounted exhibit line %r"
+                             % (where, line))
+        try:
+            addr = int(parts[0][1:-1], 16)
+        except ValueError:
+            raise ValueError("%s: bad row address %r" % (where, line))
+        if parts[0][1:-1] != format(addr, "x"):
+            raise ValueError("%s: non-canonical row address %r"
+                             % (where, line))
+        if not _BYTE_FIELD_RE.match(parts[1]):
+            raise ValueError("%s: byte column is not whole hex bytes %r"
+                             % (where, line))
+        nbytes = len(parts[1].split())
+        if len(parts) == 3 and not _MNEMONIC_RE.match(parts[2]):
+            raise ValueError("%s: bad mnemonic column %r" % (where, line))
+        if next_addr is None:
+            if len(parts) == 2:
+                raise ValueError("%s: continuation row before any "
+                                 "instruction %r" % (where, line))
+        elif addr != next_addr:
+            raise ValueError("%s: row address %#x does not tile after "
+                             "%#x" % (where, addr, next_addr))
+        next_addr = addr + nbytes
+        if len(parts) == 3:
+            instructions.append(line)
+    if not instructions:
+        raise ValueError("%s: exhibit has no instruction rows" % source)
+    return instructions
+
+
 def strict_lines(path):
     with open(path) as f:
-        return sum(1 for line in f if STRICT_RE.match(line))
+        lines = f.read().splitlines()
+    return len(validated_strict_lines(lines, path))
 
 
 def objdump_lines(start, end):
@@ -271,9 +329,14 @@ def main():
         raw = open(os.path.join(PACKET, e["hex"]), "rb").read()
         ok(len(raw) == en - s, "%s hex length mismatch" % name)
         ok(raw == data[s - 0x1000:en - 0x1000], "%s hex bytes mismatch" % name)
-        got_strict = strict_lines(os.path.join(PACKET, e["objdump"]))
-        ok(got_strict == e["strict_instructions"],
-           "%s strict %d != records %d" % (name, got_strict, e["strict_instructions"]))
+        try:
+            got_strict = strict_lines(os.path.join(PACKET, e["objdump"]))
+        except ValueError as exc:
+            ok(False, "%s malformed objdump exhibit: %s" % (name, exc))
+        else:
+            ok(got_strict == e["strict_instructions"],
+               "%s strict %d != records %d"
+               % (name, got_strict, e["strict_instructions"]))
         regen = objdump_lines(s, en)
         stored = [l for l in open(os.path.join(PACKET, e["objdump"])).read().splitlines()
                   if l.strip() and "file format" not in l]
