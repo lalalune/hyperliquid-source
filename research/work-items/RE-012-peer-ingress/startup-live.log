@@ -1,0 +1,61 @@
+Source-built macOS arm64, public Testnet. Public root IPs replaced by A and B. No release executable ran.
+Initial --bootstrap-gossip startup before the remote policy adapter
+Fri Dec 25 07:22:21 UTC 2026
+../target/debug/hl-node: Mach-O 64-bit executable arm64
+e3322a603e95385bd6bd60a7ea77b8c87160455a3526ba61fc331889dd41514c  ../target/debug/hl-node
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=false dry_run=false
+root-B:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+root-A:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+Fri Dec 25 07:22:34 UTC 2026
+exit=4
+Initial --bootstrap-gossip startup --gossip-bind 0.0.0.0 before the remote policy adapter
+Fri Dec 25 07:22:57 UTC 2026
+../target/debug/hl-node: Mach-O 64-bit executable arm64
+e3322a603e95385bd6bd60a7ea77b8c87160455a3526ba61fc331889dd41514c  ../target/debug/hl-node
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=false dry_run=false
+root-B:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+root-A:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+Fri Dec 25 07:23:11 UTC 2026
+exit=4
+Automatic policy --bootstrap-gossip startup --gossip-bind 0.0.0.0
+Fri Dec 25 07:27:24 UTC 2026
+../target/debug/hl-node: Mach-O 64-bit executable arm64
+3fce6b369409a63f37d4bf855de8dac8082e500582c14fcea7315cb4372b4c82  ../target/debug/hl-node
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=false
+root-B:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+root-A:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+Fri Dec 25 07:27:38 UTC 2026
+exit=4
+Final build --bootstrap-gossip new --dry-run with policy cached. Modified payload increments signed index only.
+Fri Dec 25 07:32:57 UTC 2026
+340ec392a7dd4ce2600f1ce137065b1321c37219b287c23ba9bf9dc16335639c  hl-node-startup-darwin-arm64
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  startup-policy/node_artifact_2.json
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true
+original Testnet exit=0
+gossip bootstrap failed: Gossip error: config error: invalid signatures (a)
+original Mainnet exit=4
+gossip bootstrap failed: Gossip error: config error: invalid signatures (a)
+modified Testnet exit=4
+Final build --observe-gossip latest
+Fri Dec 25 07:32:21 UTC 2026
+340ec392a7dd4ce2600f1ce137065b1321c37219b287c23ba9bf9dc16335639c  ../hl-node-startup-darwin-arm64
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010963646,"latest_height":827342819,"peer":"root-A","requested_chain":"Testnet","verified":false}
+gossip observation failed: Peer-only request
+exit=4
+Final build --observe-gossip watch (excerpt)
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010963613,"latest_height":827342786,"peer":"root-A","requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010964145,"latest_height":827343297,"peer":"root-A","requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010964647,"latest_height":827343771,"peer":"root-A","requested_chain":"Testnet","verified":false}

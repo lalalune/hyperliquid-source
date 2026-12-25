@@ -130,6 +130,26 @@ fn read_rmp_bytes(path: &Path) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+// INFERRED #115 RE-012-peer-ingress. Call only after strict named admission.
+// Use the same frame as the stake decoder. Reopening the file here could
+// compare a different state if a checkpoint was replaced during startup.
+pub(crate) fn paired_report(
+    dir: &Path,
+    state: &StateFile<'_>,
+    height: u64,
+) -> Result<(Node115RootReport, LtHashes), String> {
+    let hashes = evm_db_lt_hashes::read_lt_hashes_sidecar(dir)?;
+    let report =
+        Node115RootReport::from_state_file_extended_with_evm_lt_hashes(state, Some(&hashes))
+            .map_err(|e| format!("checkpoint projection failed: {e:?}"))?;
+    if report.height() != height || report.missing_locus_children().next().is_some() {
+        return Err("incomplete or inconsistent Locus projection".into());
+    }
+    // INFERRED #115 RE-012-peer-ingress. Keep exactly the records used
+    // by this projection so resume cannot compare a second sidecar read.
+    Ok((report, hashes))
+}
+
 fn discover_evm_lt_hashes(
     state_file: &Path,
 ) -> Result<Option<(LtHashes, EvmLtHashesSource)>, String> {
@@ -179,6 +199,13 @@ pub fn check_reachability(path: &Path) -> Result<ReachabilityReport, String> {
     let Ok(checkpoint) = decode_named_checkpoint(&bytes) else {
         return Ok(ReachabilityReport::Incomplete { summary: base_summary });
     };
+    // INFERRED #115 RE-012-peer-ingress. Include the starting fork on
+    // incomplete root reports without rereading the supplied checkpoint.
+    let ctx = &checkpoint.locus.ctx;
+    let base_summary = format!(
+        "{base_summary} canonical_named=true height={} round={} fork_version={} fork_round={}",
+        ctx.height, ctx.round, ctx.hardfork.version, ctx.hardfork.round
+    );
     let paired_evm = discover_evm_lt_hashes(path)?;
     let report = Node115RootReport::from_state_file_extended_with_evm_lt_hashes(
         &state,

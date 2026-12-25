@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
 
+// INFERRED #115 RE-012-peer-ingress. Explicit modes outside the captured CLI.
+#[cfg(unix)]
+mod observe;
+
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -54,6 +58,13 @@ fn main() -> ExitCode {
                 wallet = Some(address);
             }
             let health = workspace_health(cmd.chain);
+            // INFERRED #115 RE-012-peer-ingress. Only the explicit sync mode
+            // can publish batches verified against a local checkpoint.
+            #[cfg(unix)]
+            if ["observe-gossip", "sync-gossip", "verify-gossip", "bootstrap-gossip"]
+                .iter().any(|key| cmd.values.contains_key(*key)) {
+                return observe::run(&cmd);
+            }
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
                 #[cfg(unix)]
@@ -155,7 +166,8 @@ fn main() -> ExitCode {
                                 ..
                             }) => {
                                 println!(
-                                    "hl-node {} check-reachability ok: chain={chain} height={height} round={round} extended_inputs=59/59 locus_inputs=16/16 evm_lt_hashes={} abci_root={abci_root_hex}",
+                                    // INFERRED #115 RE-012-peer-ingress. A local reduction supplies no network attestation.
+                                    "hl-node {} check-reachability ok: chain={chain} height={height} round={round} extended_inputs=59/59 locus_inputs=16/16 evm_lt_hashes={} abci_root={abci_root_hex} network_root_verified=false",
                                     hl_node::cli::VERSION,
                                     evm_source.as_str(),
                                 );
@@ -190,7 +202,15 @@ fn main() -> ExitCode {
                         );
                         return ExitCode::from(4);
                     }
-                    match NodeEngine::inspect(cmd.chain, Path::new(path)) {
+                    // INFERRED #115 RE-012-peer-ingress. Check saved sync state
+                    // against the same signed version, without opening a writer.
+                    #[cfg(unix)]
+                    let inspection = hl_node::loopback_sync::ingress::CheckpointSync::inspect(
+                        cmd.chain, Path::new(path),
+                    );
+                    #[cfg(not(unix))]
+                    let inspection = NodeEngine::inspect(cmd.chain, Path::new(path));
+                    match inspection {
                         Ok(eng) => {
                             println!(
                                 "hl-node {} check-reachability ok: chain={} height={} round={} committed_round={} evm_kvs={} abci_root={}",

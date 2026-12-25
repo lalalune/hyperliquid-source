@@ -17,6 +17,45 @@ pub struct NativeShardKvStore {
 }
 
 impl NativeShardKvStore {
+    /// INFERRED #115 RE-012-peer-ingress. Scan a completed, private
+    /// receipt without opening a writer or creating a missing shard.
+    /// The consumer checks every visible row, including unexpected keys.
+    pub fn visit_evm_receipt(
+        home: &DbHome,
+        height: u64,
+        mut visit: impl FnMut(&[u8], &[u8]) -> io::Result<()>,
+    ) -> io::Result<()> {
+        let shard = RocksDbShard::EvmState;
+        let dir = home.checkpoint_dir_for_height(height);
+        let path = dir.join(shard.dir_name());
+        shard.check_home(&dir)?;
+        // The Rust RocksDB binding calls create_dir_all even on a
+        // read-only open. Require the existing path and CURRENT first.
+        for entry in [home.checkpoint_subdir(), dir.clone(), path.clone()] {
+            if !entry.symlink_metadata()?.is_dir() {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
+        }
+        let marker = shard.checkpoint_complete_marker_path(&dir);
+        if !marker.symlink_metadata()?.is_file()
+            || !path.join("CURRENT").symlink_metadata()?.is_file()
+        {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        for entry in std::fs::read_dir(&path)? {
+            if entry?.file_type()?.is_symlink() {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
+        }
+        let db =
+            DB::open_for_read_only(&Options::default(), path, false).map_err(io::Error::other)?;
+        for item in db.iterator(IteratorMode::Start) {
+            let (key, value) = item.map_err(io::Error::other)?;
+            visit(&key, &value)?;
+        }
+        Ok(())
+    }
+
     pub fn open(db_home: &Path, shard: RocksDbShard) -> io::Result<Self> {
         shard.check_home(db_home)?;
         let options = options_for_shard(shard, None);
