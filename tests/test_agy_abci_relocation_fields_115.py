@@ -9,7 +9,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-009-node115-agy-abci-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 import byte_progress  # noqa: E402
+from replaced_rows import owner_moved  # noqa: E402
 
 
 class TestAgyAbciRelocationFields115(unittest.TestCase):
@@ -34,7 +36,8 @@ class TestAgyAbciRelocationFields115(unittest.TestCase):
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]
-            self.assertEqual(w.get("component"), "abci")
+            if w.get("component") != "abci":  # three writers of ParentVaultState, moved to vaults (moved-windows.tsv)
+                self.assertTrue(owner_moved({"component": "abci"}, w), wid)
             self.assertNotIn("dependency", w)
             self.assertIsNone(w.get("relocations"))
             self.assertIn("prior_candidate", w)
