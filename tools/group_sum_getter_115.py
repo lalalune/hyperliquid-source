@@ -201,5 +201,14 @@ def getter(outer, out, obj, callee):
                        and obj & MASK64 == 0):
         out[0] = 0
     else:
-        out[0] = group_sum(obj, callee)
+        result = group_sum(obj, callee)
+        # The callee ran between the store-target check above
+        # and this store: a callee that cleared ``out`` crashed
+        # raw with IndexError here, and one that extended it
+        # took the store into a longer list the caller never
+        # spelled. Recheck the exact one-element shape first.
+        _exact_shape(out, list, "out")
+        if len(out) != 1:
+            raise ValueError("out must be a one-element list")
+        out[0] = result
     return 1
