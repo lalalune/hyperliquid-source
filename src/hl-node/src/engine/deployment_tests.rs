@@ -21,6 +21,7 @@ use std::path::PathBuf;
 #[cfg(test)]
 mod info;
 mod l1_votes;
+mod migration;
 mod oracle;
 
 const START: u64 = 1_735_689_600_000;

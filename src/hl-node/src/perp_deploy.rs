@@ -61,6 +61,7 @@ use crate::user_vaults::Vaults;
 
 mod checkpoint;
 pub mod margin_tables;
+mod migration;
 mod oracle_update;
 mod validator_votes;
 
@@ -186,6 +187,12 @@ impl Deployment {
         &mut self.registry.get_mut(pdi).unwrap().clearinghouse.funding
     }
 
+    #[cfg(test)]
+    pub(crate) fn row_for_test(&mut self, name: &str) -> &mut PerpDexSlot<Market> {
+        let pdi = self.registry.pdi_by_name(name).unwrap();
+        self.registry.get_mut(pdi).unwrap()
+    }
+
     pub fn hip3_dexes(&self) -> impl Iterator<Item = &PerpDexSlot<Market>> {
         self.registry.iter().skip(1)
     }
@@ -223,6 +230,50 @@ fn new_house(input: CreationInputs<'_>) -> House {
         tracked: made.tracked,
         overrides: made.overrides,
     }
+}
+
+fn new_state(now: ExchangeTime) -> Hip3State {
+    Hip3State {
+        last_settlement_time: exchange_time(0).expect("epoch").into(),
+        deploy_time: now.into(),
+        n_reserve_deployments_used: 0,
+        disabled_state: DisabledState::Na,
+        m: false,
+    }
+}
+
+fn new_pair(
+    collateral: u64,
+    house: House,
+    limits: Hip3Limits,
+    state: Hip3State,
+    star: bool,
+) -> NewPair<Market> {
+    let ss = star.then(|| {
+        let mut data = Vec::new();
+        Hip3StarState::default().encode_msgpack(WireMode::Map, &mut data);
+        data
+    });
+    NewPair {
+        clearinghouse: Market {
+            collateral,
+            house,
+            oracle_time: exchange_time(0).expect("epoch"),
+            funding: FundingValues::default(),
+            annotations: BTreeMap::new(),
+        },
+        limits,
+        state,
+        ss,
+        backstop_liquidator_state: None,
+        df: None,
+    }
+}
+
+/// The tokens that a new DEX can have as collateral.
+fn enabled(quotes: &QuoteTokenState) -> Vec<u64> {
+    let on = quotes.status.iter().filter(|(_, status)| **status == 0);
+    on.map(|(&id, _)| id as u64).collect()
 }
 
 fn index_main(main: &mut House, perps: &PerpLedger) {
@@ -359,6 +410,8 @@ pub(crate) enum Request {
     MarginTableIds(BTreeMap<String, u32>),
     InsertTable(String, RawMarginTable),
     SetOracle(String, Submitted),
+    /// The names of the old and the new DEX.
+    Migrate(String, String, Schema),
     Funding(FundingSetting, BTreeMap<String, String>),
     /// Scale text and growth mode.
     DeployerFees(BTreeMap<String, (String, bool)>),
@@ -493,6 +546,9 @@ impl Request {
                 };
                 Self::SetOracle(r.dex.into(), submitted)
             }
+            PerpDeploy::MigrateDexQuoteToken(r) => {
+                Self::Migrate(r.dex.into(), r.new_dex.into(), r.schema.into())
+            }
             PerpDeploy::SetFundingMultipliers(e) => Self::funding(FundingSetting::Multiplier, e)?,
             PerpDeploy::SetFundingInterestRates(e) => {
                 Self::funding(FundingSetting::InterestRate, e)?
@@ -556,8 +612,10 @@ impl From<RegistryError> for Failure {
             | DuplicateDexName(_)
             | RegistryLengthMismatch
             | NoReserveDeploymentsRemaining
-            | ReserveUnavailableForMain => 0xf0,
-            DexRegistrationMismatch => TAG_UNKNOWN_DEX,
+            | ReserveUnavailableForMain
+            | DexNotDisabled
+            | DexAlreadyMigrated => 0xf0,
+            DexRegistrationMismatch | MainDexMigration => TAG_UNKNOWN_DEX,
             RegistrationValueTooLarge => 0x154,
             RegistrationContextAbsent => 0x190,
             InvalidFeeRecipient => 0x179,
@@ -754,6 +812,7 @@ impl Deployment {
                 DexMetadata::Hip3 { ss: Some(_), .. }
             )
         };
+        let mut new_star = None;
         let star = match action {
             Request::Register { dex, schema, .. } => match existing(dex) {
                 Err(TAG_UNKNOWN_DEX) => schema.as_ref().ok_or(TAG_UNKNOWN_DEX)?.star,
@@ -765,6 +824,10 @@ impl Deployment {
             Request::MarginTableIds(ids) => flag(self.keyed_pdi(ids, block)?),
             Request::Funding(_, texts) => flag(self.keyed_pdi(texts, block)?),
             Request::DeployerFees(fees) => flag(self.keyed_pdi(fees, block)?),
+            Request::Migrate(name, _, schema) => {
+                new_star = Some(AdmissionKey::Explicit(schema.star));
+                flag(existing(name)?)
+            }
             Request::Disable(name)
             | Request::InsertTable(name, _)
             | Request::SetOracle(name, _)
@@ -773,7 +836,9 @@ impl Deployment {
         };
         let mut trading = TradingState::default();
         std::mem::swap(&mut trading.users, &mut self.inputs.deployment_classes);
-        let checked = trading.check(user, Selection::from([AdmissionKey::Explicit(star)]), false);
+        let selection: Selection =
+            [AdmissionKey::Explicit(star)].into_iter().chain(new_star).collect();
+        let checked = trading.check(user, selection, false);
         self.inputs.deployment_classes = trading.users;
         checked
     }
@@ -886,6 +951,9 @@ impl Deployment {
                 .map_err(Failure::from),
             Request::SetOracle(name, submitted) => {
                 self.set_oracle(signer, block, &name, &submitted)
+            }
+            Request::Migrate(name, new_name, schema) => {
+                self.migrate(signer, block, spot, quotes, &name, &new_name, &schema)
             }
             Request::Funding(setting, texts) => self.set_funding(signer, block, setting, &texts),
             Request::DeployerFees(fees) => self.set_deployer_fees(signer, block, &fees),
@@ -1041,11 +1109,7 @@ impl Deployment {
         let supported: Vec<_> = if schema.is_some() {
             let quotes =
                 quotes.ok_or_else(|| Failure::Refuse("unknown quote token status".into()))?;
-            quotes
-                .status
-                .iter()
-                .filter_map(|(&id, &status)| (status == 0).then_some(id as u64))
-                .collect()
+            enabled(quotes)
         } else {
             Vec::new()
         };
@@ -1078,36 +1142,7 @@ impl Deployment {
         }
         let construct = |pdi, collateral, _: &dex_registry::schema::Hip3Schema| {
             let input = creation.expect("route requires a schema");
-            let house = new_house(input);
-            let state = Hip3State {
-                last_settlement_time: exchange_time(0).expect("epoch").into(),
-                deploy_time: block.now.into(),
-                n_reserve_deployments_used: 0,
-                disabled_state: DisabledState::Na,
-                m: false,
-            };
-            let ss = star.then(|| {
-                let mut data = Vec::new();
-                Hip3StarState::default().encode_msgpack(WireMode::Map, &mut data);
-                data
-            });
-            (
-                pdi,
-                NewPair {
-                    clearinghouse: Market {
-                        collateral,
-                        house,
-                        oracle_time: exchange_time(0).expect("epoch"),
-                        funding: FundingValues::default(),
-                        annotations: BTreeMap::new(),
-                    },
-                    limits,
-                    state,
-                    ss,
-                    backstop_liquidator_state: None,
-                    df: None,
-                },
-            )
+            (pdi, new_pair(collateral, new_house(input), limits, new_state(block.now), star))
         };
         let asset = admission::AssetRequest {
             rules: Admission {

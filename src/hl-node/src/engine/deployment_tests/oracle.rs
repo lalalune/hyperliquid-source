@@ -20,7 +20,29 @@ type Pairs = Vec<(String, String)>;
 /// Price and daily price of the oracle, mark and external lane of each asset.
 type Lanes = Vec<[(u64, u64); 3]>;
 
-fn expand(text: &str) -> String {
+/// `setOracle` first and `migrateDexQuoteToken` last.
+pub(super) const PERMISSIONS: [DexPermission; 15] = {
+    use DexPermission::*;
+    [
+        SetOracle,
+        RegisterAsset,
+        InsertMarginTable,
+        SetFeeRecipient,
+        HaltTrading,
+        SetMarginTableIds,
+        SetOpenInterestCaps,
+        SetFundingMultipliers,
+        SetMarginModes,
+        SetDeployerFees,
+        SetFundingInterestRates,
+        DisableDex,
+        SetPerpAnnotation,
+        SetFundingClamps,
+        MigrateDexQuoteToken,
+    ]
+};
+
+pub(super) fn expand(text: &str) -> String {
     let Some((head, count)) = text.split_once('*') else {
         return text.into();
     };
@@ -63,7 +85,7 @@ fn set(dex: &str, oracle: &Pairs, marks: &[Pairs], external: &Pairs) -> Vec<u8> 
 }
 
 /// The DEX of the packet: four assets with their size decimals.
-fn market(home: &Home, range: u64) -> NodeEngine {
+pub(super) fn market(home: &Home, range: u64) -> NodeEngine {
     let mut node = home.engine();
     let (_, spot, ..) = spot_deployment::sample(OWNER);
     let limits = Hip3Limits {
@@ -99,7 +121,7 @@ fn market(home: &Home, range: u64) -> NodeEngine {
     node
 }
 
-fn grant(node: &mut NodeEngine, ms: u64, permissions: &[DexPermission]) {
+pub(super) fn grant(node: &mut NodeEngine, ms: u64, permissions: &[DexPermission]) {
     let sub_deployers = permissions
         .iter()
         .map(|&p| SubDeployer {
@@ -164,7 +186,7 @@ fn market_state(node: &NodeEngine) -> (Vec<u8>, Lanes, Vec<[u8; 12]>, [u32; 3]) 
     )
 }
 
-fn packed(ms: u64) -> [u8; 12] {
+pub(super) fn packed(ms: u64) -> [u8; 12] {
     let words = exchange_time(ms).unwrap().words();
     std::array::from_fn(|i| words[i / 4].to_le_bytes()[i % 4])
 }
@@ -204,23 +226,6 @@ fn after(when: &str) -> Option<u64> {
 
 #[test]
 fn signed_oracle_updates_give_the_results_of_the_target() {
-    use DexPermission::*;
-    let others = [
-        RegisterAsset,
-        InsertMarginTable,
-        SetFeeRecipient,
-        HaltTrading,
-        SetMarginTableIds,
-        SetOpenInterestCaps,
-        SetFundingMultipliers,
-        SetMarginModes,
-        SetDeployerFees,
-        SetFundingInterestRates,
-        DisableDex,
-        SetPerpAnnotation,
-        MigrateDexQuoteToken,
-        SetFundingClamps,
-    ];
     let (mut applied, mut refused, mut left_out) = (0, 0, 0);
     'records: for (at, line) in RECORDS
         .lines()
@@ -271,8 +276,8 @@ fn signed_oracle_updates_give_the_results_of_the_target() {
                         ms += 1;
                     }
                 }
-                Some(("grant", "9")) => grant(&mut node, ms, &[SetOracle]),
-                Some(("grant", _)) => grant(&mut node, ms, &others),
+                Some(("grant", "9")) => grant(&mut node, ms, &PERMISSIONS[..1]),
+                Some(("grant", _)) => grant(&mut node, ms, &PERMISSIONS[1..]),
                 Some(("state", _)) => apply(&mut node, OWNER, ms, disable("xyz"), Applied),
                 _ => {}
             }

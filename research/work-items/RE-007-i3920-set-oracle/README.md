@@ -124,7 +124,7 @@ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --l
 - The node drops the warnings and the texts of status 0xf0. Its action results
   hold only the number.
 - `setOracle` for a Star DEX (raw 17) is another action. The node still refuses
-  a block with it, and one with `migrateDexQuoteToken`.
+  a block with it.
 - The wire order of duplicate coins is not established. The node refuses a
   block with a duplicate.
 - No window is registered, and no progress gate is requested.
