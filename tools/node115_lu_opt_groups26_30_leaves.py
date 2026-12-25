@@ -55,9 +55,56 @@ def read_binary():
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
+
+# Every exhibit line must be accounted for.  Counting only the lines
+# that match STRICT_RE would let a corrupted or truncated exhibit pass
+# with the same count, because the bad line simply would not match.
+# So each line must be one of: a blank/header/label line before the
+# first instruction, a whole-byte instruction row, or a whole-byte
+# continuation row; instruction and continuation rows must also tile
+# address-by-address with no gap, repeat or reorder.  Anything else
+# is refused with ValueError instead of being silently dropped.
+_INSN_ROW_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*\t[a-z][^\t]*$")
+_CONT_ROW_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*$")
+_HEADER_RES = (
+    re.compile(r"^$"),
+    re.compile(r"^.+:\s+file format elf64-x86-64$"),
+    re.compile(r"^Disassembly of section \S+:$"),
+    re.compile(r"^[0-9a-f]+ <[^>]+>:$"),
+)
+
+
+def _validated_strict_count(lines, source):
+    count = 0
+    next_addr = None
+    for lineno, line in enumerate(lines, 1):
+        row = _INSN_ROW_RE.match(line)
+        is_insn = row is not None
+        if row is None:
+            row = _CONT_ROW_RE.match(line)
+        if row is not None:
+            addr = int(row.group(1), 16)
+            if next_addr is not None and addr != next_addr:
+                raise ValueError(
+                    "%s:%d: exhibit row at %#x does not continue %#x"
+                    % (source, lineno, addr, next_addr))
+            next_addr = addr + len(row.group(2).split())
+            if is_insn:
+                count += 1
+            continue
+        if next_addr is None and any(r.match(line) for r in _HEADER_RES):
+            continue
+        raise ValueError(
+            "%s:%d: malformed objdump exhibit line: %r"
+            % (source, lineno, line))
+    return count
+
+
 def strict_lines(path):
     with open(path) as f:
-        return sum(1 for line in f if STRICT_RE.match(line))
+        return _validated_strict_count(f.read().splitlines(), path)
 
 
 def objdump_lines(start, end):
@@ -267,7 +314,11 @@ def main():
         raw = open(os.path.join(PACKET, e["hex"]), "rb").read()
         ok(len(raw) == en - s, "%s hex length mismatch" % name)
         ok(raw == data[s - 0x1000:en - 0x1000], "%s hex bytes mismatch" % name)
-        got_strict = strict_lines(os.path.join(PACKET, e["objdump"]))
+        try:
+            got_strict = strict_lines(os.path.join(PACKET, e["objdump"]))
+        except ValueError as exc:
+            ok(False, "%s: %s" % (name, exc))
+            got_strict = -1
         ok(got_strict == e["strict_instructions"],
            "%s strict %d != records %d" % (name, got_strict, e["strict_instructions"]))
         regen = objdump_lines(s, en)
