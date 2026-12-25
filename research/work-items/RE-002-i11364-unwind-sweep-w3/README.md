@@ -39,7 +39,9 @@ Do the unwind records of these windows match #115 too, once their code is rebuil
   a row `309+21 -> 375` around the call at +0x145 (to `0x26cbc00` and `0x53e9410`), so an unwinding callee reaches the
   cleanup at +0x177. The build has no landing pad for that call: its first row is `0+335` with none. The other
   three rows are equal. Inference: in the build LLVM could see that the callee does not unwind, as in the windows of
-  [RE-002-i11364-callsite-windows](../RE-002-i11364-callsite-windows/README.md). No build was found that settles them.
+  [RE-002-i11364-callsite-windows](../RE-002-i11364-callsite-windows/README.md). Two probes did not settle
+  them: the packet's build gives the same difference at 8, 16, 32 and 64 codegen units, and no equal code at 1, 2 or 4 units or
+  without LTO.
 
 - **Not listed here:** 457 rebuilt windows that a component packet had already found equal, in a file the importer does not
   read. `COMPONENT` in [verify.py](verify.py) names those files and [summary.json](summary.json) has the count for each.
@@ -52,6 +54,8 @@ Do the unwind records of these windows match #115 too, once their code is rebuil
 2. `sweep.py commands` runs the build commands that a packet's own README gives. Most packets with single source files need
    this: they pass their own `--extern` crates, features and unit counts, and `compare.py --rustc` could not compile them.
    The commands run in a throwaway overlay of the checkout, without network and with the node's execute bit removed.
+   `/tmp` is private there and every other path is read-only. The builds in [harnesses.tsv](harnesses.tsv) ran before that
+   last restriction was added; it changes where a command can write, not what it compiles.
    [rustc_shim.py](rustc_shim.py) runs the real compiler with `-C save-temps` and keeps each object.
 3. A window is bound to a compiled function when the complete code is equal outside that function's relocation fields.
    `verify.py --report` merges the ledgers.
