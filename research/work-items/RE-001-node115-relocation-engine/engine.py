@@ -742,12 +742,7 @@ def select(packet, component, issue, low, high, shard, limit):
         for w in doc.get("windows", []):
             if w["target"] != "node115" or w.get("comparison_mode") == "extent-mismatch":
                 continue
-            refs, old = [], w
-            while old:
-                if isinstance(ref := old.get("relocations"), dict):
-                    refs.append((sys.intern(ref["path"]), tuple(ref["pointer"])))
-                old = old.get("prior_candidate")
-            others.append((w["start"], w["end"], refs))
+            others.append((w["start"], w["end"], refs_of(w)))
             if w["component"] != component or "dependency" in w or not w.get("relocations") or shard not in (None, path) or not low <= w["start"] < high:
                 continue
             if files.fields(w["relocations"])[0]:
@@ -795,7 +790,12 @@ def select(packet, component, issue, low, high, shard, limit):
         for names in field_names(files, row)[0].values():
             needed |= names
     packet.mkdir(parents=True, exist_ok=True)
-    witnesses = harvest(image, needed, others)
+    witnesses = harvest(image, needed, others, [(w["start"], w["end"], refs_of(w)) for w in rows])
+    more = packet / "instances.json"
+    for name, items in (json.loads(more.read_text()) if more.exists() else {}).items():
+        need(name in witnesses, "instances.json: no other witness of " + name)
+        hit = witnesses[name]
+        hit["instances"] = sorted(hit.get("instances", []) + items)
     dump_lines(packet / "previous.json", {}, "windows", rows)
     dump_lines(packet / "witnesses.json", {}, "symbols", witnesses)
     (packet / "packet.json").write_text(json.dumps({"id": packet.name, "component": component, "issue": issue,
@@ -862,8 +862,20 @@ def masked(code, spans):
     return bytes(code)
 
 
-def harvest(image, needed, others):
+def refs_of(row):
+    """Where the relocation records of a registry row and of the candidates it replaced are stored."""
+    refs = []
+    while row:
+        if isinstance(ref := row.get("relocations"), dict):
+            refs.append((sys.intern(ref["path"]), tuple(ref["pointer"])))
+        row = row.get("prior_candidate")
+    return refs
+
+
+def harvest(image, needed, others, selected=()):
     """Where the relocation records of other registered windows put each needed symbol.
+
+    The selected windows themselves count only as further instances: they show that a name stands for more than one body.
 
     Only records a registry row points at count: the registry comparison has tied those to their window.
     """
@@ -874,7 +886,8 @@ def harvest(image, needed, others):
             generic[instance_key(name)].add(name)
     token = re.compile(rb'"((?:\.text\.)?_[RZ_r][\w.$]+|[a-z]+)"')
     by_path = defaultdict(list)
-    for start, end, refs in others:
+    chosen = {start for start, *_ in selected}
+    for start, end, refs in [*others, *selected]:
         for path, pointer in refs:
             by_path[path].append((start, end, pointer))
     for path in sorted(by_path):
@@ -888,12 +901,12 @@ def harvest(image, needed, others):
             if not isinstance(owner, dict) or "start" not in owner or number(owner["start"]) != start:
                 continue
             name = symbol_key(owner.get("symbol"))
-            if name in needed and name not in C_NAMES:
+            if name in needed and name not in C_NAMES and start not in chosen:
                 found[name]["windows"].setdefault(start, [start, path, pointer[:-1]])
             for twin in generic.get(instance_key(name or str(owner.get("symbol"))), ()):
-                if twin != name:
+                if twin != name or start in chosen:
                     found[twin]["instances"].setdefault(start, [start, path, pointer[:-1]])
-            rows = owner[pointer[-1]]
+            rows = owner[pointer[-1]] if start not in chosen else ()
             for i, x in enumerate(rows if isinstance(rows, list) else ()):
                 name = symbol_key(x.get("symbol"))
                 if name in needed and one_per_program(name) and kind_of(x) in (2, 4, 9) and "relaxation" not in x:
@@ -902,6 +915,8 @@ def harvest(image, needed, others):
                         found[name]["peers"].setdefault(final, [final, path, [*pointer, i], start, end])
     out = {}
     for name, hit in sorted(found.items()):
+        if not hit["windows"] and set(hit["instances"]) <= chosen:  # a selected window alone is no witness
+            hit["instances"] = {}
         out[name] = {k: [v[p] for p in sorted(v)] for k, v in hit.items() if v and len(v) <= 64}
     return {k: v for k, v in out.items() if v}
 
@@ -922,8 +937,12 @@ def check_witnesses(image, files, witnesses, selected):
         for start, path, pointer in hit.get("windows", []):
             node = follow(files.json(path), pointer)
             need(symbol_key(node["symbol"]) == name and number(node["start"]) == start and start in image.starts, "witness window of " + name)
-        for start, path, pointer in hit.get("instances", []):
+        for start, path, pointer, *named in hit.get("instances", []):
             node = follow(files.json(path), pointer)
+            if named:  # from instances.json: another place of the evidence names the function, by hand
+                need(named[1] in follow(files.json(path), named[0]) and number(node.get("start", node.get("address"))) == start and start in image.starts,
+                     "named instance of " + name)
+                continue
             need(instance_key(symbol_key(node["symbol"]) or node["symbol"]) == instance_key(name) and number(node["start"]) == start and start in image.starts,
                  "witness instance of " + name)
         for final, path, pointer, start, end in hit.get("peers", []):

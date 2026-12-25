@@ -55,6 +55,9 @@ a name whose instances differ predicts no address; a field that reaches one of t
 Packets selected before this keep their witnesses and results. The same holds for a derived `core` trait method of a plain type, where
 the source path names the function whatever its hash: `<Action as Clone>::clone` of action-wire is 0x3d17fc0 (5,039 bytes) and, as a
 ThinLTO copy with other code, 0x51f5970 (4,942 bytes), which 0x51f9680+219 calls.
+Selected windows count as such further instances too, though never as the only witness. An `instances.json` in the packet
+(`{symbol: [[start, file, pointer, pointer to the naming text, text]]}`) adds windows whose evidence names the function elsewhere;
+`--check` reads the text again.
 
 ## Limits
 
