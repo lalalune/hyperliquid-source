@@ -278,6 +278,48 @@ class TestDisassemblyDivergences(unittest.TestCase):
         self.assertEqual(status, Status(
             K_INVALID_ARGUMENT, "Could not load SystemClock: " + self.NAME))
 
+    def test_factory_null_destroys_record_and_leftover_raw_slot(self):
+        # 0x5fd43f0/0x5fd4424 jump back to 0x5fd414b so manager op 3 runs at
+        # 0x5fd4153..0x5fd4168 and the epilogue destroys any unique_ptr object
+        # remaining in 0x28(%rsp) at 0x5fd41fa..0x5fd4207.
+        from unittest import mock
+
+        destroyed_records = []
+        orig_destroy = FactoryRecord.destroy
+
+        def spy_destroy(rec):
+            destroyed_records.append(rec)
+            return orig_destroy(rec)
+
+        class LeftoverClock:
+            def __init__(self):
+                self.destroyed = False
+
+            def destroy(self):
+                self.destroyed = True
+
+        leftover = LeftoverClock()
+        observed_slot = []
+
+        def failing_with_leftover(record, name, raw_slot, message_slot):
+            raw_slot[0] = leftover
+            observed_slot.append(raw_slot)
+            message_slot[0] = "partial init failed"
+            return None
+
+        slot = SharedSlot()
+        with mock.patch.object(FactoryRecord, "destroy", spy_destroy):
+            status, _ = dispatch(
+                registry_with_clock(), self.NAME, slot,
+                {FIXTURE_INVOKER: failing_with_leftover})
+        self.assertEqual(
+            status,
+            Status(K_INVALID_ARGUMENT, "partial init failed: " + self.NAME))
+        self.assertEqual(len(destroyed_records), 1)
+        self.assertTrue(leftover.destroyed)
+        self.assertIsNone(observed_slot[0][0])
+        self.assertIsNone(slot.object)
+
     def test_null_manager_record_moves_to_next_library(self):
         # 0x5fd3e80..0x5fd3e9a: a matched record with a null manager
         # ends this library's scan and the walk continues.

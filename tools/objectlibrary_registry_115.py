@@ -586,10 +586,15 @@ class ObjectLibrary:
         """0x5feff70 _M_get_deleter: returns the object address
         (+0x10) only for the _Sp_make_shared_tag typeinfo (name
         "St19_Sp_make_shared_tag"), else null; a name starting
-        with '*' also returns null."""
+        with '*' also returns null.
+
+        0x5feff92 checks byte 0 against '*', then 0x5feff97 calls
+        strcmp@plt against "St19_Sp_make_shared_tag" (0x96c770),
+        stopping at the first NUL byte.
+        """
         if type_name.startswith("*"):
             return None
-        if type_name == "St19_Sp_make_shared_tag":
+        if type_name.split("\x00", 1)[0] == "St19_Sp_make_shared_tag":
             return self
         return None
 

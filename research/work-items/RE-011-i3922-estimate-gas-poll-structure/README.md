@@ -27,6 +27,7 @@ three helper drops. The raw output is [offline.log](offline.log).
 | `harness2`, 4 codegen units | 3,392 | 0x8f8 | 366 |
 | `harness2`, 16 codegen units | 3,802 | 0x908 | 880 |
 | `harness2 --features question_tail`, 4 units | 3,419 | 0x8f8 | 439 |
+| `harness3` (`evmrpc` dependency crate at 4 units) | 3,477 | 0x8f8 | 146 |
 
 ## Observations (from #115, see offline.log)
 
@@ -88,10 +89,29 @@ stack-slot assignment differ from the first instructions on. #115 also makes one
 copy of the arguments in state 0 (four memcpy calls against three). The 4-unit setting is a
 search result for this small model, not a claim about the #115 build, whose crate is much larger.
 
+## harness3 (added in a later run)
+
+`harness3/` is a cargo workspace: the `harness2` code moved into a dependency crate `evmrpc`
+(`[profile.release.package.evmrpc] codegen-units = 4`, rest of the profile as before), the bin
+only installs jemalloc and takes the entry points' addresses. One source change against
+`harness2`: the estimate job closure again captures `request` and `state_override` separately
+and builds the tuple inside the call (`estimate_job(state, (request, state_override), name,
+permit)`). With that, state 0 makes the same four argument copies as #115.
+
+Output (offline.log): 3,477 B against 3,471 B, 642 against 644 instructions, frame 0x8f8, 146
+normalized diff lines, all 30 drop-flag operations equal. The AccountOverride drop and the
+`Option<StateOverride>` drop again give 0 normalized diff lines. The input drop is now the
+closure's drop glue, so the tuple-drop pattern finds no symbol. The remaining diff lines are
+register and spill-slot choices (for example #115 spills the task context to `[rsp]` at entry,
+the model keeps it in r13). The same source in the bin crate at 4 units gives 3,477 B and 150
+lines (scratch run, not in offline.log). For the harness2 source in this
+dependency layout, a sweep of the `evmrpc` unit count 1..16 found only 4 close (362 lines; scratch
+run, not in offline.log).
+
 ## Unknowns and the next step
 
-- (harness2) Find the source shape behind the extra argument copy in state 0, then the register
-  differences. The notes below are about the first model (`harness/`).
+- (harness3) The poll is 6 bytes longer and allocates registers differently. The real
+  early-exit construct is still unknown (see point 3 above); it is the first thing to vary. The notes below are about the first model (`harness/`).
 
 - Registers already differ after the frame setup (7 equal leading instructions).
 - In the model at 12, 16 or 24 codegen units, the AccountOverride drop is inlined into an

@@ -212,6 +212,11 @@ class VersionRelease:
             self.teardown(node)
             return 1
         if old == 2:
+            # 0x5d91210..0x5d9121a: mov 0x920(%rdi),%rbp; test %rbp,%rbp;
+            # je 0x5d91203 -- null +0x920 returns 0 immediately without
+            # clearing +0x930 or invoking conditional_free (0x5d8bc70).
+            if node.link_prev is None:
+                return 0
             node.link_prev = None
             node.link_next = None
             if self.conditional_free(node):

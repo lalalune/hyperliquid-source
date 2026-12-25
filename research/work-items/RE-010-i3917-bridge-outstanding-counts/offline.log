@@ -47,3 +47,36 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 0x35bd570 227 raw 223 RELA 1 unmasked differences []
 0x4552770 459 raw 439 RELA 5 unmasked differences []
 Two identical comparisons. Rejected all source flips, field omissions, target redirects and truncations.
+
+Rerun 2026-12-24T23:30Z (bridge-lead, checkout b34e93be50). The box toolchain 1.95.0 now has rust-src, so std panic
+Locations held the local sysroot path and the panic Location check failed. build.py now remaps that path to /rustc/<commit>
+and the build directory to /build (RUSTFLAGS), so the probe no longer depends on the checkout path: two builds of the probe
+at different path lengths gave the same sha256 dfb18edf7a6fd72aee4e2429ea3225e36ff19e61c72bbed3f3b3517513a76893.
+records.json changed only in probe-side addresses (probe_start, probe_va, probe); bodies.bin is unchanged.
+$ python3 verify.py --write
+0x35be600 243 raw 239 RELA 1 unmasked differences []
+0x35bd570 227 raw 223 RELA 1 unmasked differences []
+0x4552770 459 raw 439 RELA 5 unmasked differences []
+0x43523d0 1150 raw 1111 RELA 11 unmasked differences []
+0x45521d0 455 raw 435 RELA 5 unmasked differences []
+0x35bd940 227 raw 223 RELA 1 unmasked differences []
+0x4352bd0 1342 raw 1289 RELA 15 unmasked differences []
+0x4555910 492 raw 472 RELA 5 unmasked differences []
+0x35be600 243 raw 239 RELA 1 unmasked differences []
+0x35bd570 227 raw 223 RELA 1 unmasked differences []
+0x4552770 459 raw 439 RELA 5 unmasked differences []
+Two identical comparisons. Rejected all source flips, field omissions, target redirects and truncations.
+$ python3 verify.py   (after repinning records.json in research/byte-windows.json)
+0x35be600 243 raw 239 RELA 1 unmasked differences []
+0x35bd570 227 raw 223 RELA 1 unmasked differences []
+0x4552770 459 raw 439 RELA 5 unmasked differences []
+0x43523d0 1150 raw 1111 RELA 11 unmasked differences []
+0x45521d0 455 raw 435 RELA 5 unmasked differences []
+0x35bd940 227 raw 223 RELA 1 unmasked differences []
+0x4352bd0 1342 raw 1289 RELA 15 unmasked differences []
+0x4555910 492 raw 472 RELA 5 unmasked differences []
+0x35be600 243 raw 239 RELA 1 unmasked differences []
+0x35bd570 227 raw 223 RELA 1 unmasked differences []
+0x4552770 459 raw 439 RELA 5 unmasked differences []
+Two identical comparisons. Rejected all source flips, field omissions, target redirects and truncations.
+exit 0
