@@ -17,8 +17,13 @@ class SendRawCancel(unittest.TestCase):
         evidence = (PACKET / "records.json").relative_to(ROOT).as_posix()
         offset = 0
         for i, (start, size) in enumerate([(0x174DAD0, 174), (0x174DBA0, 186), (0x174DC60, 146)]):
-            window, = [w for w in shard["windows"] if w["start"] == start]
-            self.assertEqual(window["end"], start + size)
+            live, = [w for w in shard["windows"] if w["start"] == start]
+            self.assertEqual(live["end"], start + size)
+            window = live
+            while window["evidence"] != evidence and "prior_candidate" in window:
+                window = window["prior_candidate"]
+            self.assertEqual((window["start"], window["end"], window["target_body_sha256"]),
+                             (live["start"], live["end"], live["target_body_sha256"]))
             self.assertEqual(window["source"], {
                 "path": (PACKET / "bodies.bin").relative_to(ROOT).as_posix(),
                 "body_sha256": hashlib.sha256(bodies[offset:offset+size]).hexdigest(),
