@@ -172,7 +172,7 @@ class Machine(cpu.Machine):
         hook(self)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         return None
 
     def shift(self, kind, value, count, bits):
@@ -189,7 +189,7 @@ class Machine(cpu.Machine):
             res = value if eff == 0 else ((value << eff) | (value >> (bits - eff))) & mask
             carry = bool(res & 1)
             of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
-            self.flags = [carry, self.flags[1], self.flags[2], of]
+            self.flags = [carry, self.flags[1], self.flags[2], of, self.flags[4]]  # rol leaves PF unchanged
             return res
         res = super().shift(kind, value, count, bits)
         if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
@@ -234,7 +234,7 @@ class Machine(cpu.Machine):
             carry = bool(pair >> (count - 1) & 1)
         self.write(operand, bits, res)
         of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
-        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # shld/shrd define PF
 
     def xmm_source(self, operand):
         if operand[0] == "r":
