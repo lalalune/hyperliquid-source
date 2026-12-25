@@ -38,24 +38,14 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 333 | 363,997 | 333 (129 raw-equal) |
-| B own-location | 2 | 5,018 | 0 |
-| E dispatch-entry | 3 | 4,332 | 0 |
-| C private callee | 2 | 3,672 | 0 |
-| **Counted** | **340** | **377,019** | **333** |
-| library, only bridge callers | 3 | 4,250 | not counted |
-| open | 0 | 0 | not counted |
+| A registered | 371 | 402,971 | 371 (135 raw-equal) |
+| **Counted** | **371** | **402,971** | **371** |
+| open, only bridge callers | 1 | 6,032 | not counted |
 
-`total_function_windows` for bridge is 340 in `research/progress.json`; `raw_equal_bodies` 129 and
-`normalized_only_bodies` 204 are the compared A rows. 7 functions (13,022 B) are not compared:
-
-- B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
-- E: `0x44d6400` (636 B), `0x44d69f0` (2,080 B), `0x44d7210` (1,616 B).
-- C: `0x368a570` (1,884 B, called by `0x44d7f10`) and `0x53758a0` (1,788 B, called by the statistics pair).
-
-Changes in this rerun besides those two: `0x29209a0` (687 B) joins A after its owner move from action-wire
-(RE-001 function owners, `bridge_moves.py`), the three `VoteEthDepositAction` expecting bodies leave A for action-wire,
-`0x3d3a240` (287 B) joins A, and `0x2867660` (199 B) left for vaults.
+`total_function_windows` for bridge is 371 in `research/progress.json`. `raw_equal_bodies` 135 and
+`normalized_only_bodies` 236 are the compared A rows. Every counted function is compared now. The open row is
+`0x514ef40`, a tree step with the latency test of consensus inlined
+([call targets](../RE-011-i3917-bridge-call-targets/README.md)).
 
 The compared counts read `research/catalogue/byte-coverage.json` after a local `make catalogue` on the commit in
 [offline.log](offline.log); the committed catalogue is regenerated on main by the central job.
@@ -64,19 +54,17 @@ The compared counts read `research/catalogue/byte-coverage.json` after a local `
 
 [verify.py](verify.py) checks the table against the binary only: every row is a complete FDE, every B row fits its
 Location rule, every M row is a seed, every E row has callers, no other-component Location and a counted callee,
-every C row has no Location and only counted callers, and the totals equal summary.json. Negative controls: dropping
-the seed a C row is called from, and moving a C start by 4 bytes, are both rejected.
+every C row has no Location and only counted callers, and the totals equal summary.json. Negative controls: a start
+moved by 4 bytes, and a row called C that has a Location or a caller outside the count, are all rejected.
 
 [checks.py](checks.py) uses the registry and earlier packets:
 
-- Every caller of the three E rows is a registered action-dispatch window.
-- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 209 are A
-  here; 61 are registered under bridge with a dependency tag; 59 are registered under other components; 13 (21,500 B)
-  are bridge leads in owners.tsv that no rule here admits; the others are proved or led elsewhere (for example the
-  tracker inserts `0x368c5b0` and `0x368d380`, proved `l1-shared` by the Location `l1/src/raw_signature_tracker.rs:231`).
+- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 227 are A
+  here, 71 are registered under bridge with a dependency tag and 63 under other components. 4 are not counted; owners.tsv
+  leads or proves three of them elsewhere, and `0x36879a0` (2,943 B) is a bridge lead there that no rule here admits.
 - Every open function of issue #3917, and where it is now.
-- 33 A windows (13,333 B) have another owner in owners.tsv: 16 are small drops and searches that owners.tsv gives to
-  `sysroot:core`/`sysroot:alloc` by its copy or drop-slot rule, the rest are leads. They stay counted, as in RE-004.
+- 67 A windows (43,934 B) have another owner in owners.tsv, mostly library copies that it gives to the crate or sysroot
+  by its Location, copy or drop-slot rule, the rest leads. They stay counted, as in RE-004.
 
 ## Owner fix made with this packet
 
@@ -133,3 +121,6 @@ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
 python3 research/work-items/RE-011-i3917-bridge-function-inventory/checks.py
 python3 tools/run_tests.py --only tests/test_bridge_function_inventory_115.py
 ```
+
+Rerun for round 12 of #3917: all 7 rows that were open are registered and compared now, and windows of other sessions
+join A. Count 340 -> 371, compared 333 -> 371 (raw-equal 129 -> 135). The rules B, M, E and C admit nothing more.
