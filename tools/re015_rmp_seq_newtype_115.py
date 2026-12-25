@@ -78,7 +78,7 @@ class Image:
         self.secs = elf_index.sections(data)
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
-                       if s["type"] != 8 and s["address"] and s["size"]]
+                       if s["type"] != 8 and (s["flags"] & 2) and s["address"] and s["size"]]
         rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
