@@ -125,8 +125,65 @@ def parse_eh_frame(node):
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
-def strict_lines(text):
-    return [l for l in text.splitlines() if STRICT_RE.match(l)]
+_HEADER_LINE_RE = re.compile(
+    r"^(?:Disassembly of section \S+:|[0-9a-f]+ <[^>]+>:"
+    r"|\S.*: +file format \S+)$")
+_BYTE_COLUMN_RE = re.compile(r"^(?:[0-9a-f]{2} )*[0-9a-f]{2} *$")
+_MNEMONIC_COLUMN_RE = re.compile(r"^[a-z][a-z0-9.]*(?: +\S.*)?$")
+
+
+def validated_strict_lines(lines, source="objdump exhibit"):
+    """Instruction rows of an objdump exhibit, refusing anything else.
+
+    Blank/header/label lines are allowed only before the first row.
+    After that, each line must be a whole-byte instruction row or a
+    whole-byte continuation row (validated, not counted), and rows
+    must tile address-by-address with no gap, repeat or reorder.
+    Anything unaccounted for raises ValueError naming source and
+    line, instead of being silently dropped by a bare regex filter.
+    """
+    rows = []
+    expected_addr = None
+    for lineno, line in enumerate(lines, 1):
+        where = "%s:%d" % (source, lineno)
+        if expected_addr is None and (line == ""
+                                      or _HEADER_LINE_RE.match(line)):
+            continue
+        fields = line.split("\t")
+        if len(fields) not in (2, 3) \
+                or not re.fullmatch(r" [0-9a-f]+:", fields[0]):
+            raise ValueError("%s: unaccounted exhibit line %r"
+                             % (where, line))
+        addr = int(fields[0][1:-1], 16)
+        if fields[0][1:-1] != format(addr, "x"):
+            raise ValueError("%s: non-canonical row address %r"
+                             % (where, line))
+        if not _BYTE_COLUMN_RE.match(fields[1]):
+            raise ValueError(
+                "%s: byte column is not whole hex bytes %r"
+                % (where, line))
+        if len(fields) == 3 and not _MNEMONIC_COLUMN_RE.match(fields[2]):
+            raise ValueError("%s: bad mnemonic column %r"
+                             % (where, line))
+        if expected_addr is None:
+            if len(fields) == 2:
+                raise ValueError(
+                    "%s: continuation row before any instruction %r"
+                    % (where, line))
+        elif addr != expected_addr:
+            raise ValueError(
+                "%s: row address %#x does not tile after %#x"
+                % (where, addr, expected_addr))
+        expected_addr = addr + len(fields[1].split())
+        if len(fields) == 3:
+            rows.append(line)
+    if not rows:
+        raise ValueError("%s: exhibit has no instruction rows" % source)
+    return rows
+
+
+def strict_lines(text, source="objdump exhibit"):
+    return validated_strict_lines(text.splitlines(), source)
 
 
 def addr_of(line):
@@ -422,7 +479,11 @@ def main():
           hexb == node[toff(START):toff(END)])
     objdump = read(os.path.join(
         PACKET, "lockwait_caller_1site_thunk.objdump.txt")).decode()
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("objdump exhibit lines accounted for", False, str(exc))
+        sys.exit(1)
     check("strict lines 213", len(lines) == 213, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
