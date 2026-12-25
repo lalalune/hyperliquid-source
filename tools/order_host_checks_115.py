@@ -321,6 +321,42 @@ class Machine(cpu.Machine):
         if isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and key[1] in (0x6e, 0x60, 0x70, 0x74, 0x76, 0xd7):
             self.sse(insn, key[1], here)
             return
+        if key in (0xa4, 0xa5, 0xa6, 0xa7, 0xae, 0xaf):  # movs / cmps / scas
+            # The shared evaluator decodes the string forms but does not model
+            # them, so a body using one stopped as "not modelled". DF is never
+            # modelled either (cld/std are unmodelled), so the forward form is
+            # the only reachable direction. REP counts in RCX; REPE/REPNE stop
+            # on the ZF cmps/scas just set.
+            self.seen.add(here)
+            self.pc = here + insn.size
+            width = 8 if key & 1 == 0 else 64 if insn.rex & 8 else 16 if insn.wide16 else 32
+            size = width // 8
+            count = 1
+            if insn.rep:
+                count = self.get(RCX, 64)
+                if count is None:
+                    fail(f"rep string op with an unknown count at {here:#x}")
+            while count:
+                src = self.get(RSI, 64) if key < 0xae else None
+                dst = self.get(RDI, 64)
+                if dst is None or (key < 0xae and src is None):
+                    fail(f"string op through an unknown pointer at {here:#x}")
+                if key in (0xa4, 0xa5):
+                    self.store(dst, size, self.load(src, size))
+                elif key in (0xa6, 0xa7):
+                    self.alu(7, self.load(src, size), self.load(dst, size), width)
+                else:
+                    self.alu(7, self.get(RAX, width), self.load(dst, size), width)
+                if key < 0xae:
+                    self.set_reg(RSI, (src + size) & U64)
+                self.set_reg(RDI, (dst + size) & U64)
+                if not insn.rep:
+                    break
+                count -= 1
+                self.set_reg(RCX, count)
+                if key >= 0xa6 and self.flags[1] is not None and bool(self.flags[1]) == (insn.rep == 0xf2):
+                    break
+            return
         super().step()
 
 
