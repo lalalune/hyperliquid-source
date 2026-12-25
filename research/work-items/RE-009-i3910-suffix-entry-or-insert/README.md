@@ -87,3 +87,9 @@ Linux x86-64, rustc 1.95.0 (LLVM 22.1.2), Python 3 with pyelftools and numpy, li
     python3 -B $p/verify.py --self-test                 # committed files only, no compiler
     bash $p/build.sh DIR
     python3 -B $p/verify.py --build DIR --self-test | cmp - $p/offline.log
+
+## Registration
+
+This packet does not register the window. RE-009 #3910 row-count-u64 (e4a50f9a4d) matched the same function
+independently, and its window in `research/byte-windows/fp-storage-3910-dec24-row-count-u64.json` is the registered one.
+`registry-proposal.json` is kept only as the record this packet checks.

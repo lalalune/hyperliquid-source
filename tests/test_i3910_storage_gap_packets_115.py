@@ -23,8 +23,11 @@ class StorageGapPackets(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
     def test_windows_are_registered(self):
-        shard = json.loads((ROOT / "research/byte-windows/fp-storage.json").read_text())
-        rows = [w for w in shard["windows"] if w["start"] == 0x51EB190]
+        sys.path.insert(0, str(ROOT / "tools"))
+        import byte_progress
+
+        registry = byte_progress.load_registry(ROOT, "research/byte-windows.json")
+        rows = [w for w in registry["windows"] if w["target"] == "node115" and w["start"] == 0x51EB190]
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["end"], rows[0]["component"]), (0x51EB7E9, "storage"))
         self.assertEqual(rows[0]["source"]["body_sha256"], rows[0]["target_body_sha256"])
