@@ -10,8 +10,9 @@ use serde_json::json;
 use std::{
     fs,
     io::Write,
-    net::{Ipv4Addr, TcpListener},
-    process::{Command, Stdio},
+    net::{Ipv4Addr, TcpListener, TcpStream},
+    process::{Child, Command, Stdio},
+    sync::Mutex,
     time::{Duration, Instant},
 };
 
@@ -19,6 +20,8 @@ use std::{
 const IP: Ipv4Addr = Ipv4Addr::new(127, 0, 0, 81);
 #[cfg(not(target_os = "linux"))]
 const IP: Ipv4Addr = Ipv4Addr::LOCALHOST;
+
+static STATE_PORT: Mutex<()> = Mutex::new(());
 
 fn node(dir: &Dir, chain: &str) -> Command {
     let cfg = json!({"chain":chain,"root_node_ips":[{"Ip":IP}],
@@ -150,8 +153,78 @@ fn startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations() {
     assert_eq!(fs::read(out.join("state.rmp")).unwrap(), b"unchanged");
 }
 
+fn state_socket(listener: &TcpListener, child: &mut Child, deadline: Instant) -> TcpStream {
+    let mut stream = loop {
+        match listener.accept() {
+            Ok((stream, _)) => break stream,
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < deadline => {
+                assert!(
+                    child.try_wait().unwrap().is_none(),
+                    "node stopped before state greeting"
+                );
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => panic!("accept {e}"),
+        }
+    };
+    stream.set_nonblocking(false).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    assert_eq!(
+        read_frame(&mut stream),
+        frame(&greeting(true, BroadcastGroup::Default))
+    );
+    stream
+}
+
+#[test]
+fn state_redials_after_short_read_and_decode_error_but_stops_at_peer_refusal() {
+    let _port = STATE_PORT.lock().unwrap();
+    let dir = Dir::new("state-redial");
+    let listener = TcpListener::bind((IP, 4001)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let mut child = node(&dir, "Testnet").spawn().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let mut stream = state_socket(&listener, &mut child, deadline);
+    // Cut the header short, then supply a complete frame with an invalid tag.
+    for bytes in [vec![0, 0, 0], frame(&[6])] {
+        let start = Instant::now();
+        stream.write_all(&bytes).unwrap();
+        drop(stream);
+        stream = state_socket(&listener, &mut child, deadline);
+        let elapsed = start.elapsed();
+        println!("state greeting redial after {elapsed:?}");
+        assert!(elapsed >= Duration::from_secs(2));
+    }
+    let refusal = encode_to_vec(AbciStreamGreeting::Kind5, standard()).unwrap();
+    stream.write_all(&frame(&refusal)).unwrap();
+    drop(stream);
+    while child.try_wait().unwrap().is_none() {
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("node did not stop at the decoded refusal");
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let output = child.wait_with_output().unwrap();
+    let err = String::from_utf8_lossy(&output.stderr);
+    println!("{err}");
+    assert_eq!(output.status.code(), Some(4));
+    assert!(err.contains("Rate limited by peer"), "{err}");
+    assert_eq!(err.matches("state greeting exchange failed").count(), 2);
+    assert!(output.stdout.is_empty());
+    assert!(!dir.0.join("snapshot").exists());
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+}
+
 #[test]
 fn split_roots_receive_state_default_live_and_unauthenticated_replies_never_publish() {
+    let _port = STATE_PORT.lock().unwrap();
     let dir = Dir::new("bootstrap-replies");
     let listener = TcpListener::bind((IP, 4001)).unwrap();
     listener.set_nonblocking(true).unwrap();
@@ -200,26 +273,7 @@ fn split_roots_receive_state_default_live_and_unauthenticated_replies_never_publ
         };
         let mut child = command.spawn().unwrap();
         let deadline = Instant::now() + Duration::from_secs(15);
-        let mut stream = loop {
-            match listener.accept() {
-                Ok((stream, _)) => break stream,
-                Err(e)
-                    if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < deadline =>
-                {
-                    assert!(child.try_wait().unwrap().is_none());
-                    std::thread::sleep(Duration::from_millis(10));
-                }
-                Err(e) => panic!("accept {e}"),
-            }
-        };
-        stream.set_nonblocking(false).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(5)))
-            .unwrap();
-        assert_eq!(
-            read_frame(&mut stream),
-            frame(&greeting(true, BroadcastGroup::Default))
-        );
+        let mut stream = state_socket(&listener, &mut child, deadline);
         let bytes = frame(&encode_to_vec(reply, standard()).unwrap());
         stream.write_all(&bytes[..3]).unwrap();
         stream.write_all(&bytes[3..]).unwrap();
