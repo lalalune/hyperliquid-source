@@ -1,0 +1,95 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8779c921f6666feed991333ce01b31e9f77239df29684e5d574353181202060d  src/node115-spot-scalar-conversions/src/indexed.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+6ae4621bfa6d4ce5cc786e39955da22b1d80829e970df98d9f82b14f9f30a3d5  -
+6ae4621bfa6d4ce5cc786e39955da22b1d80829e970df98d9f82b14f9f30a3d5  -
+source da8ea38c44a7bcd5709a9dec5740bd386bbaca755671da6220ee5398f5b2ba90 4883ec18488b074889442408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+target ff56460b5dc22f8b22f98c2974c3a89295ff3774201c0e419063601fa6f198c9 4883ec18488b074889442408488b05e54b00024889442410488b3e488b7608488d15b1f9f5fb488d4c2408ff153f3800024883c418c3
+raw_equal 44 of 54; diff [15, 16, 18, 34, 35, 36, 37, 45, 46, 48] outside fields 42/42
+15 9 _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt 0x64e0a78
+bound 0x1688740 52 267a5033e88a5afa05e65c657a6f1ffa528bc44d6dba292a2eb6b4be956b8728
+34 2 .Lanon.ce68ca5d38f91b0a7981896548be3ead.65 0x43b857
+template c000
+45 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0
+bound 0x1680500 448 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561
+outer template 38506f7374206f6e6c79206f7264657220776f756c64206861766520696d6d6564696174656c79206d6174636865642c2062626f2077617320c00140c0012e00 caller lengths 542 1003
+source da8ea38c44a7bcd5709a9dec5740bd386bbaca755671da6220ee5398f5b2ba90 4883ec18488b074889442408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+target ff56460b5dc22f8b22f98c2974c3a89295ff3774201c0e419063601fa6f198c9 4883ec18488b074889442408488b05e54b00024889442410488b3e488b7608488d15b1f9f5fb488d4c2408ff153f3800024883c418c3
+raw_equal 44 of 54; diff [15, 16, 18, 34, 35, 36, 37, 45, 46, 48] outside fields 42/42
+15 9 _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt 0x64df6f0
+rejected slot
+source da8ea38c44a7bcd5709a9dec5740bd386bbaca755671da6220ee5398f5b2ba90 4883ec18488b074889442408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+target ff56460b5dc22f8b22f98c2974c3a89295ff3774201c0e419063601fa6f198c9 4883ec18488b074889442408488b05e54b00024889442410488b3e488b7608488d15b1f9f5fb488d4c2408ff153f3800024883c418c3
+raw_equal 44 of 54; diff [15, 16, 18, 34, 35, 36, 37, 45, 46, 48] outside fields 42/42
+15 9 _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt 0x64e0a78
+bound 0x1688740 52 267a5033e88a5afa05e65c657a6f1ffa528bc44d6dba292a2eb6b4be956b8728
+34 2 .Lanon.ce68ca5d38f91b0a7981896548be3ead.65 0x445f56
+rejected template
+rejected load
+0000000000000000 <_ZN62_$LT$spot..indexed..BboQuote$u20$as$u20$core..fmt..Display$GT$3fmt17h33f687d4abaa1bb5E>:
+   0:	48 83 ec 18          	sub    rsp,0x18
+   4:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+   7:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+   c:	48 8b 05 00 00 00 00 	mov    rax,QWORD PTR [rip+0x0]        # 13 <_ZN62_$LT$spot..indexed..BboQuote$u20$as$u20$core..fmt..Display$GT$3fmt17h33f687d4abaa1bb5E+0x13>	f: R_X86_64_GOTPCREL	_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt-0x4
+  13:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+  18:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+  1b:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+  1f:	48 8d 15 00 00 00 00 	lea    rdx,[rip+0x0]        # 26 <_ZN62_$LT$spot..indexed..BboQuote$u20$as$u20$core..fmt..Display$GT$3fmt17h33f687d4abaa1bb5E+0x26>	22: R_X86_64_PC32	.Lanon.ce68ca5d38f91b0a7981896548be3ead.65-0x4
+  26:	48 8d 4c 24 08       	lea    rcx,[rsp+0x8]
+  2b:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 31 <_ZN62_$LT$spot..indexed..BboQuote$u20$as$u20$core..fmt..Display$GT$3fmt17h33f687d4abaa1bb5E+0x31>	2d: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core3fmt5write-0x4
+  31:	48 83 c4 18          	add    rsp,0x18
+  35:	c3                   	ret
+
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044dbe80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x186c5b0>:
+ 44dbe80:	48 83 ec 18          	sub    rsp,0x18
+ 44dbe84:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 44dbe87:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 44dbe8c:	48 8b 05 e5 4b 00 02 	mov    rax,QWORD PTR [rip+0x2004be5]        # 64e0a78 <__register_atfork@plt+0xeeee8>
+ 44dbe93:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 44dbe98:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 44dbe9b:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+ 44dbe9f:	48 8d 15 b1 f9 f5 fb 	lea    rdx,[rip+0xfffffffffbf5f9b1]        # 43b857 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x590cbd9>
+ 44dbea6:	48 8d 4c 24 08       	lea    rcx,[rsp+0x8]
+ 44dbeab:	ff 15 3f 38 00 02    	call   QWORD PTR [rip+0x200383f]        # 64df6f0 <__register_atfork@plt+0xedb60>
+ 44dbeb1:	48 83 c4 18          	add    rsp,0x18
+ 44dbeb5:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000041c9e3b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b7e5f5>:
+ 41c9e3b:	48 8d 47 08          	lea    rax,[rdi+0x8]
+ 41c9e3f:	48 83 c7 10          	add    rdi,0x10
+ 41c9e43:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 41c9e48:	48 89 7c 24 08       	mov    QWORD PTR [rsp+0x8],rdi
+ 41c9e4d:	48 8d 44 24 10       	lea    rax,[rsp+0x10]
+ 41c9e52:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 41c9e57:	48 8d 05 22 20 31 00 	lea    rax,[rip+0x312022]        # 44dbe80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x186c5b0>
+ 41c9e5e:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 41c9e63:	48 8d 4c 24 08       	lea    rcx,[rsp+0x8]
+ 41c9e68:	48 89 4c 24 28       	mov    QWORD PTR [rsp+0x28],rcx
+ 41c9e6d:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 41c9e72:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 41c9e75:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+ 41c9e79:	48 8d 15 d6 c0 27 fc 	lea    rdx,[rip+0xfffffffffc27c0d6]        # 445f56 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x59024da>
+ 41c9e80:	48 8d 4c 24 18       	lea    rcx,[rsp+0x18]
+ 41c9e85:	ff 15 65 58 31 02    	call   QWORD PTR [rip+0x2315865]        # 64df6f0 <__register_atfork@plt+0xedb60>
+ 41c9e8b:	48 83 c4 38          	add    rsp,0x38
+ 41c9e8f:	c3                   	ret

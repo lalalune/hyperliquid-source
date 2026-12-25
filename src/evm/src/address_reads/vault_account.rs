@@ -21,7 +21,7 @@ fn word(data: &[u8], offset: usize) -> u64 {
 impl<'a, const N: usize> AccountRows<'a, N> {
     // Zero is the smallest unsigned key. Only the first key of each
     // visited node can match, and only its left edge can contain zero.
-    fn zero(
+    pub(super) fn zero(
         &self,
         key: usize,
         count: usize,
@@ -77,6 +77,18 @@ pub fn account_amount(
     positions: &AccountRows<'_, 40>,
     quote: impl FnOnce() -> (u8, u64),
 ) -> Result<i64, SnapshotError> {
+    with_position(base, balances, positions, |_| {
+        let (status, value) = quote();
+        Ok(if status & 1 == 0 { value } else { 0 })
+    })
+}
+
+pub(super) fn with_position(
+    base: i64,
+    balances: &AccountRows<'_, 32>,
+    positions: &AccountRows<'_, 40>,
+    contribution: impl FnOnce(&[u8]) -> Result<u64, SnapshotError>,
+) -> Result<i64, SnapshotError> {
     let balance = balances.zero(8, 0x16a, 0x170)?.map_or(0, |row| {
         let at = match balances {
             AccountRows::Deque(_) => 8,
@@ -84,15 +96,9 @@ pub fn account_amount(
         };
         word(row, at)
     });
-    let extra = if positions.zero(0x168, 0x1c2, 0x1c8)?.is_some() {
-        let (status, value) = quote();
-        if status & 1 == 0 {
-            value
-        } else {
-            0
-        }
-    } else {
-        0
+    let extra = match positions.zero(0x168, 0x1c2, 0x1c8)? {
+        Some(row) => contribution(row)?,
+        None => 0,
     };
     let units = balance.saturating_add(extra) / 100;
     Ok(base.saturating_add(units as i64))

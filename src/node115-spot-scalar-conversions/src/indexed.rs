@@ -163,8 +163,30 @@ impl BatchEntry {
     /// the string descriptor, inactive payloads, padding and unused tail.
     /// This is not an owned native entry.
     pub fn write_fields(&self, dst: &mut [u8; 712]) {
-        let value = &self.output;
-        let q = &value.scalars;
+        let mut clock = [0; 12];
+        for (chunk, word) in clock.chunks_exact_mut(4).zip(self.clock) {
+            chunk.copy_from_slice(&word.to_le_bytes());
+        }
+        self.output.write_entry(
+            dst,
+            self.sequence,
+            clock,
+            self.output.context,
+            (1 << 63) | 4,
+        );
+    }
+}
+
+impl BatchOutput {
+    fn write_entry(
+        &self,
+        dst: &mut [u8; 712],
+        key: u64,
+        clock: [u8; 12],
+        account: [u8; 20],
+        reason: u64,
+    ) {
+        let q = &self.scalars;
         for (offset, word) in [
             (0, 4u64),
             (8, u64::from(q.second_present)),
@@ -172,20 +194,18 @@ impl BatchEntry {
             (48, q.first_price.to_bits()),
             (64, q.amount.to_bits()),
             (88, q.interval),
-            (96, value.timestamp_ms),
-            (128, (1 << 63) | 4),
-            (152, self.sequence),
+            (96, self.timestamp_ms),
+            (128, reason),
+            (152, key),
         ] {
             dst[offset..offset + 8].copy_from_slice(&word.to_le_bytes());
         }
         dst[56] = q.side;
-        dst[72..88].copy_from_slice(&value.reserved);
-        dst[104..124].copy_from_slice(&value.context);
-        dst[124..127].copy_from_slice(&value.flags);
-        for (chunk, word) in dst[160..172].chunks_exact_mut(4).zip(self.clock) {
-            chunk.copy_from_slice(&word.to_le_bytes());
-        }
-        dst[172..192].copy_from_slice(&value.context);
+        dst[72..88].copy_from_slice(&self.reserved);
+        dst[104..124].copy_from_slice(&self.context);
+        dst[124..127].copy_from_slice(&self.flags);
+        dst[160..172].copy_from_slice(&clock);
+        dst[172..192].copy_from_slice(&account);
     }
 }
 
@@ -464,5 +484,254 @@ impl SideTwoLedger {
             .account(account)
             .store_quantity(start.sequence, value);
         Ok(Some(start.sequence))
+    }
+}
+
+/// Journal payload on the converted branch of 0x2d301b0. The status is
+/// an owned string here. Its native descriptor occupies +128..+152.
+#[derive(Debug, PartialEq)]
+pub struct ConvertedEntry {
+    pub view: super::TerminalEntry,
+    pub status: String,
+}
+
+impl ConvertedEntry {
+    /// Leave both string descriptors, padding and inactive bytes untouched.
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        let descriptor = u64::from_le_bytes(dst[128..136].try_into().unwrap());
+        self.view.write_with_signal(dst, descriptor);
+    }
+}
+
+impl super::SideTwoAccounts {
+    /// Converted events only (0x2d30465). Supply the successful formatting
+    /// result of the tag-200 or general branch. A missing quantity skips
+    /// the append. Conversion stops precede both append and removal.
+    pub fn journal_conversion(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        status: String,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<ConvertedEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        let pair = u64::from_le_bytes(value[..8].try_into().unwrap());
+        let asset = indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+        let view =
+            super::TerminalEntry::from_value(value, asset, pairs, decimals, key, clock, account)?;
+        journal.push(ConvertedEntry { view, status });
+        // 0x2d305ab removes first-store keys in preference to the source
+        // of the view. Even an error only drops the result at 0x2d30629.
+        let _ = super::remove_spot_quantity(first, self, account, key);
+        Ok(())
+    }
+}
+
+/// Exit from the tag-200 branch of 0x2d301b0. Continue hands off to
+/// 0x2d30eb0. DisplayPanic denotes the diverging call at 0x2d307c1.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Tag200Exit {
+    Missing,
+    Continue,
+    DisplayPanic,
+    Recorded,
+}
+
+impl super::SideTwoAccounts {
+    /// Run through the journal and removal on the converting branch.
+    /// The formatter consumes the original event word, not its bit index.
+    pub fn journal_tag200(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        word: u64,
+        display: impl FnOnce(u64) -> Result<String, std::fmt::Error>,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<ConvertedEntry>,
+    ) -> Result<Tag200Exit, BatchError> {
+        if self.account(account).selected(key).is_none() {
+            return Ok(Tag200Exit::Missing);
+        }
+        // BT at 0x2d302ef wraps the index modulo 64. Nonnegative
+        // words select bit two, which is clear.
+        if word >> 63 == 0 || (0x07fc_02f9u64 >> (word & 63)) & 1 == 0 {
+            return Ok(Tag200Exit::Continue);
+        }
+        let Ok(status) = display(word) else {
+            return Ok(Tag200Exit::DisplayPanic);
+        };
+        self.journal_conversion(
+            first, account, key, clock, status, pairs, decimals, links, journal,
+        )?;
+        Ok(Tag200Exit::Recorded)
+    }
+}
+
+/// Display input for the converting subset of tag 200. The event stores
+/// these words at +8, +16 and +24. Only the BBO arm reads the latter two.
+#[derive(Clone, Copy, Debug)]
+pub struct Tag200Status([u64; 3]);
+
+impl Tag200Status {
+    /// Restrict the full jump-table index to known converting variants.
+    /// BT alone also accepts aliases that are not valid discriminants.
+    pub fn from_words(words: [u64; 3]) -> Option<Self> {
+        let index = words[0] ^ (1 << 63);
+        (index < 27 && (0x07fc_02f9u64 >> index) & 1 != 0).then_some(Self(words))
+    }
+
+    pub fn word(self) -> u64 {
+        self.0[0]
+    }
+}
+
+// Both BBO arguments at 0x41c9e57 use the same nested default
+// format (0x44dbe80), with a reference to a single double.
+struct BboQuote<'a>(&'a f64);
+
+impl std::fmt::Display for BboQuote<'_> {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(out, "{}", *self.0)
+    }
+}
+
+impl std::fmt::Display for Tag200Status {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let [word, first, second] = self.0;
+        out.write_str(match word ^ (1 << 63) {
+            0 => "Price must be divisible by tick size.",
+            3 => "Insufficient margin to place order.",
+            4 => "Order would exceed maximum position size for current leverage. Reduce leverage to increase maximum position size.",
+            5 => "Reduce only order would increase position.",
+            6 => {
+                return write!(
+                    out,
+                    "Post only order would have immediately matched, bbo was {}@{}.",
+                    BboQuote(&f64::from_bits(first)),
+                    BboQuote(&f64::from_bits(second))
+                );
+            }
+            7 => "Post only order would have immediately matched.",
+            9 => "Invalid TP/SL price.",
+            18 => "Insufficient spot balance",
+            19 => "Price too far from oracle",
+            20 => "Outcome has been settled",
+            21 => "Cross margin currently only supports reduce-only orders",
+            22 => "Cross margin disabled",
+            23 => "Halted",
+            24 => "Too many open orders",
+            25 => "Invalid priority rate for order",
+            26 => "Priority ALO orders cannot be reduce only.",
+            _ => unreachable!("validated tag-200 status"),
+        })
+    }
+}
+
+/// The first-store removal at 0x2d32c5f supplies an 88-byte state to
+/// 0x2a80cb0. Its timestamp and user survive independently of the caller.
+/// Pass the successful payload only (byte 8 equal to 2 denotes a miss).
+pub fn removed_trigger(
+    state: &[u8; 88],
+    pairs: &[[u64; 2]],
+    decimals: &[super::Decimals],
+    links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+) -> Result<BatchOutput, BatchError> {
+    let word = |i: usize| u64::from_le_bytes(state[i..i + 8].try_into().unwrap());
+    let pair = word(16);
+    let key = indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+    let scalars = super::trigger_scalars(
+        pair,
+        word(24),
+        word(0),
+        word(40),
+        state[8],
+        f64::from_bits(word(32)),
+        pairs,
+        decimals,
+    )?;
+    Ok(BatchOutput {
+        key,
+        scalars,
+        reserved: [0; 16],
+        timestamp_ms: word(56),
+        context: state[64..84].try_into().unwrap(),
+        flags: [state[50], state[48], state[49]],
+    })
+}
+
+/// Terminal signal sent by 0x2d31455. Removal chooses the state type,
+/// even when the advancing quantity was in the second store.
+#[derive(Debug, PartialEq)]
+pub enum SignalEntry {
+    Trigger {
+        view: BatchOutput,
+        key: u64,
+        clock: [u8; 12],
+        account: [u8; 20],
+    },
+    Running(super::TerminalEntry),
+}
+
+impl SignalEntry {
+    /// Preserve native descriptors, inactive fields and padding.
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        match self {
+            Self::Trigger {
+                view,
+                key,
+                clock,
+                account,
+            } => view.write_entry(dst, *key, *clock, *account, (1 << 63) + 2),
+            Self::Running(entry) => entry.write_fields(dst),
+        }
+    }
+}
+
+impl super::SideTwoAccounts {
+    /// 0x2d32af0 with the fixed terminal reason from 0x2d31430.
+    /// Removal error 212 is dropped. Metadata stops leave the removal
+    /// committed but precede the journal append. Assumes allocation succeeds.
+    pub fn journal_terminal_signal(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<SignalEntry>,
+    ) -> Result<(), BatchError> {
+        let entry = match super::remove_spot_quantity(first, self, account, key) {
+            Err(_) => return Ok(()),
+            Ok(super::SpotRemoval::SideOne(value)) => SignalEntry::Trigger {
+                view: removed_trigger(&value, pairs, decimals, links)?,
+                key,
+                clock,
+                account,
+            },
+            Ok(super::SpotRemoval::SideTwo(removed)) => {
+                let value = &removed.value;
+                let pair = u64::from_le_bytes(value[..8].try_into().unwrap());
+                let asset =
+                    indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+                SignalEntry::Running(super::TerminalEntry::from_value(
+                    value, asset, pairs, decimals, key, clock, account,
+                )?)
+            }
+        };
+        journal.push(entry);
+        Ok(())
     }
 }

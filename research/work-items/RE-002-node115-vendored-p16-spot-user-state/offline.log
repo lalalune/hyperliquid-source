@@ -1,0 +1,12 @@
+$ python3 verify.py
+0x3bfed80 SpotUserState::serialize: 1093 bytes, 995 raw-equal, 96 relocation-field bytes, 2 bytes differ outside relocation fields at [['0x11f', 2]]; 997 corruption controls passed
+RESULT unmatched same-extent candidate
+0x4d78c10 SpotUserState::serialize: 1093 bytes, 995 raw-equal, 96 relocation-field bytes, 2 bytes differ outside relocation fields at [['0x11f', 2]]; 997 corruption controls passed
+RESULT unmatched same-extent candidate
+
+$ python3 verify.py --rebuild
+rebuild: 8 codegen units, two instances with one body, 456bd0f264cfc0156ffcb7ad3a6ce8c4e7106be3009d485bf39d7b86fbac21ed
+0x3bfed80 SpotUserState::serialize: 1093 bytes, 995 raw-equal, 96 relocation-field bytes, 2 bytes differ outside relocation fields at [['0x11f', 2]]; 997 corruption controls passed
+RESULT unmatched same-extent candidate
+0x4d78c10 SpotUserState::serialize: 1093 bytes, 995 raw-equal, 96 relocation-field bytes, 2 bytes differ outside relocation fields at [['0x11f', 2]]; 997 corruption controls passed
+RESULT unmatched same-extent candidate

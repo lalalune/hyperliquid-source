@@ -1,0 +1,19 @@
+$ git rev-parse origin/main
+3ecac6868a1a2256ec9df952ff54ecc394434391
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cd research/work-items/RE-001-i3912-p05-indexmap-clone-into-112/harness && RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/c112 cargo +1.95.0 build --release --offline  (first build)
+$ python3 research/work-items/RE-001-i3912-p05-indexmap-clone-into-112/clone112.py --write $TMPDIR/c112/release/deps
+1 windows 1116 bytes 1061 raw-equal 1 bodies ['0x5b53c40'] {'registered': ['0x5b54a80'], 'operand': [], 'other function': 127}
+$ second build in a fresh target dir (CARGO_TARGET_DIR=$TMPDIR/c112b), then --verify --rebuild
+   Compiling aw_clone112 v0.0.0 (~/w/action-wire-p05/research/work-items/RE-001-i3912-p05-indexmap-clone-into-112/harness)
+    Finished `release` profile [optimized] target(s) in 42.48s
+rebuild reproduces 1 windows
+1 windows 1116 bytes 1061 raw-equal 1 bodies ['0x5b53c40'] {'registered': ['0x5b54a80'], 'operand': [], 'other function': 127}
+$ diagnostic: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=N, harness clone_into sizes (hex, outer and inner, nm order)
+cgu3 000000000000045c 0000000000000133 
+cgu16 000000000000046c 000000000000014a 
+$ negative control: copy of harness/ without the direct hashbrown dependency (hashbrown only through indexmap, default-features off), 4 units
+no direct hashbrown dependency (indexmap default-features=false only): 0000000000000133 00000000000003eb 
+$ negative control: copy of harness/ with Wrapped(pub Inner, pub u64) (u64 declared second), 4 units
+Wrapped(Inner, u64): 000000000000044c 0000000000000133 

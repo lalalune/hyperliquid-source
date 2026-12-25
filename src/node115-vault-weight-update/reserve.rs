@@ -120,7 +120,7 @@ impl super::Movement {
     /// Supply valid detached allocations as for apply_indexed_growing.
     /// index_base is the synthetic result of allocation, used only if the
     /// chosen bucket requires resize. A deleted slot consumes no growth.
-    /// In-place rehash is unsupported. None leaves detached storage intact
+    /// Sparse reserve keeps the control address. None leaves storage intact
     /// even if a row allocation callback was consumed.
     #[allow(clippy::too_many_arguments)]
     pub fn apply_resizing(
@@ -149,7 +149,16 @@ impl super::Movement {
                 if ctrl[slot] & 1 != 0 {
                     let mut staged = [0; 320];
                     staged.copy_from_slice(&ledger[..320]);
-                    let mut next = resized(&mut staged, rows, table, index_base)?;
+                    let sparse = word(ledger, 0x90) < capacity(size) / 2;
+                    let mut next = if sparse {
+                        let mut pending = Vec::new();
+                        pending.try_reserve_exact(table.len()).ok()?;
+                        pending.extend_from_slice(table);
+                        rehash_index(&mut staged, rows, &mut pending)?;
+                        pending
+                    } else {
+                        resized(&mut staged, rows, table, index_base)?
+                    };
                     let inserted = self.apply_indexed_growing(
                         &mut staged,
                         rows,
@@ -160,7 +169,11 @@ impl super::Movement {
                         overflow,
                     )?;
                     ledger[..320].copy_from_slice(&staged);
-                    *table = next;
+                    if sparse {
+                        table.copy_from_slice(&next);
+                    } else {
+                        *table = next;
+                    }
                     return Some(inserted);
                 }
             }
@@ -195,4 +208,92 @@ fn failed_row_allocation_does_not_publish_staged_index() {
     );
     assert_eq!(requests, [152]);
     assert_eq!((ledger, table, rows), before);
+}
+
+/// Sparse branch of #115 reserve(index, 1, rows, len, 1). Supply a
+/// zero-growth index with valid control mirrors and cached row hashes.
+/// Success preserves the allocation and replenishes growth. Unsupported
+/// layouts and dense tables leave both slices untouched.
+pub fn rehash_index(ledger: &mut [u8], rows: &[u8], table: &mut [u8]) -> Option<()> {
+    ledger.get(..0x98)?;
+    let size = word(ledger, 0x80).checked_add(1)?;
+    let n = word(ledger, 0x90);
+    if size < 4
+        || !size.is_power_of_two()
+        || word(ledger, 0x88) != 0
+        || n != word(ledger, 0x70)
+        || n > rows.len() / 152
+        || n >= capacity(size) / 2
+    {
+        return None;
+    }
+    let table = table.get_mut(..size.checked_mul(9)?.checked_add(16)?)?;
+    let (indices, ctrl) = table.split_at_mut(size * 8);
+    let mask = size - 1;
+    let offset = |slot: usize| (mask - slot) * 8;
+    let mut live = 0;
+    for (slot, &tag) in ctrl[..size].iter().enumerate() {
+        if tag < 128 {
+            if word(indices, offset(slot)) >= n {
+                return None;
+            }
+            live += 1;
+        }
+    }
+    if live != n {
+        return None;
+    }
+
+    // Pending entries are marked deleted until their final placement.
+    for tag in &mut ctrl[..size.max(16)] {
+        *tag = if *tag < 128 { 128 } else { 255 };
+    }
+    ctrl.copy_within(..size.min(16), size.max(16));
+    let set_tag = |ctrl: &mut [u8], slot: usize, tag: u8| {
+        ctrl[slot] = tag;
+        ctrl[16 + (slot.wrapping_sub(16) & mask)] = tag;
+    };
+    for slot in 0..size {
+        while ctrl[slot] == 128 {
+            let src = offset(slot);
+            let row = word(indices, src);
+            let hash = word(rows, row * 152 + 120);
+            // At least the current slot is pending.
+            let dst = vacant(ctrl, size, hash).expect("pending bucket");
+            let group = |i: usize| (i.wrapping_sub(hash) & mask) / 16;
+            let tag = (hash >> 57) as u8;
+            if group(slot) == group(dst) {
+                set_tag(ctrl, slot, tag);
+                break;
+            }
+            let empty = ctrl[dst] == 255;
+            set_tag(ctrl, dst, tag);
+            let dest = offset(dst);
+            if empty {
+                set_tag(ctrl, slot, 255);
+                indices.copy_within(src..src + 8, dest);
+            } else {
+                // Process the displaced row at this slot on the next iteration.
+                for i in 0..8 {
+                    indices.swap(src + i, dest + i);
+                }
+            }
+        }
+    }
+    ledger[0x88..0x90].copy_from_slice(&(capacity(size) - n).to_le_bytes());
+    Some(())
+}
+
+#[test]
+fn sparse_bad_index_preserves_tombstones() {
+    let mut ledger = [0; 152];
+    ledger[128] = 31;
+    ledger[112] = 2;
+    ledger[144] = 2;
+    let mut table = [128; 304];
+    table[256..258].fill(0);
+    table[248..256].fill(0);
+    let before = (ledger, table);
+    assert_eq!(rehash_index(&mut ledger, &[0; 304], &mut table), None);
+    assert_eq!((ledger, table), before);
 }

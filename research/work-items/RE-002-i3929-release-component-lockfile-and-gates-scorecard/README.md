@@ -20,8 +20,8 @@ RR-09 and RR-10 are **partial**, not approved. Their offline and loopback eviden
 | `mapped` | 23 / 23 | 0 | All 23 components listed in both registries |
 | `built` | 23 / 23 | 0 | Zero missing evidence files referenced in `progress.json` |
 | `behavior` | 23 / 23 | 0 | Target-grounded behavioral test packets on disk |
-| `identity` | 1 / 23 | 22 | 21 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
-| **Total** | **70 / 92** | **22 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rated 10 gates fully supported at that earlier snapshot |
+| `identity` | 2 / 23 | 21 | 5 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
+| **Total** | **71 / 92** | **21 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rated 10 gates fully supported at that earlier snapshot |
 
 ### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 361 Top-Level `src/` Crates)
 
@@ -62,13 +62,13 @@ are not claimed to be the versions in the captured binary.
 
 | ID | Release Requirement | Status | Grounded evidence / primary blocker |
 | --- | --- | --- | --- |
-| RR-01 | First-party implementation | open | 70/92 gates (`1/23` `identity`), 0 unlisted `src/` dirs |
-| RR-02 | Private forks & unassigned code | open | 8/8 `z_forks` audited ([RE-002-i3929-zforks-closure-and-license-audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)): 8/8 permissive upstream licenses, 180/382 Location-FDEs matched, 1/8 reconstructed (`bincode-fork`), 7/8 bounded open |
-| RR-03 | Public dependencies & system libs | open | 361/361 top-level and 42/42 nested locks offline (224 vendored packages); 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
-| RR-04 | Data & executable integration | open | 100% `.got`/`.got.plt`/C++ CIE (`4,677/4,677`) audited ([RE-002-i3929-release-relro-vtable-unwind-audit](../RE-002-i3929-release-relro-vtable-unwind-audit/README.md)); Rust `rust_eh_personality` 42.48 MB & `hl-node` `.text` (4.28% of the target in size) remain |
-| RR-05 | Source & license closure | approved | Approved by verifier (`e2f3def23c`+`3b97347786`, [RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)): 0 unlinked compatible `src/` libs, 430/430 first-party `MIT`, 224/224 permissive vendored, 1,132 compiled C/C++ files (0 GPL-only, [native](../RE-002-i3929-native-source-licenses/README.md)), 37/37 container notices, 8/8 permissive `z_forks` ([audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)), 0 prod `include_bytes!` |
-| RR-06 | Integrated executable | approved | Approved by verifier (`20fc48bec2`, [RE-012-i3929-hl-node-integrated-executable](../RE-012-i3929-hl-node-integrated-executable/README.md)): offline Rust 1.95.0 + LLD 22.1.2 build, 6/6 loader policies, 54 release test binaries (301 passed), 14/14 subcommands, live startup/restart/clean shutdown (`0`), fail-closed corruption (`4`) |
-| RR-07 | Docker delivery | approved | Approved by verifier (`3eb5cd7ef7`, [RE-012-i3929-hl-node-docker-delivery](../RE-012-i3929-hl-node-docker-delivery/README.md)): byte-identical offline `--network=none` linux/amd64 builds, UID 10000, 37/37 notices + MIT + 6 stdlib, live endpoints + clean & SIGKILL restart |
+| RR-01 | First-party implementation | open | 71/92 gates (`2/23` `identity`), 0 unlisted `src/` dirs |
+| RR-02 | Private forks & unassigned code | open | 8/8 `z_forks` reconstructed in `src/`, 368/382 Location-FDEs matched ([audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)); 13 in `hyper-fork` and 1 in `reth-rpc-eth-types` remain |
+| RR-03 | Public dependencies & system libs | open | All `src/` locks are offline; `hl-node` needs the same 7/7 shared libraries as #115 ([packet](../RE-012-i3929-hl-node-integrated-executable/README.md)) |
+| RR-04 | Data & executable integration | open | 100% `.got`/`.got.plt`/C++ CIE (`4,677/4,677`) audited ([RE-002-i3929-release-relro-vtable-unwind-audit](../RE-002-i3929-release-relro-vtable-unwind-audit/README.md)); Rust `rust_eh_personality` 42.48 MB & `hl-node` `.text` (19.3% of the target in size) remain |
+| RR-05 | Source & license closure | approved | Approved by verifier (`e2f3def23c`+`3b97347786`, [RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)): 0 unlinked compatible `src/` libs, 430/430 first-party `MIT`, 224/224 permissive vendored, 1,132 compiled C/C++ files (0 GPL-only, [native](../RE-002-i3929-native-source-licenses/README.md)), 63/63 container notices, 8/8 permissive `z_forks` ([audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)), 0 prod `include_bytes!` |
+| RR-06 | Integrated executable | approved | Approved by verifier (`20fc48bec2`), [repeated](../RE-012-i3929-hl-node-integrated-executable/README.md) with native RocksDB and OpenSSL: 442 offline packages, 121 release test binaries (881 passed), 7/7 `DT_NEEDED`, 14/14 subcommands, restart, SIGKILL recovery, corrupt state refused (`4`) |
+| RR-07 | Docker delivery | approved | Approved by verifier (`3eb5cd7ef7`), [repeated](../RE-012-i3929-hl-node-docker-delivery/README.md) with native RocksDB and OpenSSL: two offline builds give the same binary and notices (63 packages + MIT + 7 Rust files), UID 10000, live endpoints, SIGKILL recovery, sync between two containers |
 | RR-08 | Network compatibility | open | Loopback TCP sync verified; live Mainnet/Testnet networking disabled & unauthorized |
 | RR-09 | Synchronization & validation | partial | Offline checkpoint replay & BLAKE3 roots pass; live sync open |
 | RR-10 | APIs & operations | partial | Localhost `/health`, `/info`, `/evm` pass; production load/ops open |

@@ -1,0 +1,131 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+FDE 11bc23c [2ee49a0,2ee54e3) LSDA 28f68c
+ instructions 644 internal jumps 116
+FDE 11bedf4 [2f063f0,2f06b22) LSDA 2912c0
+ instructions 393 internal jumps 44
+FDE 121dcc0 [38b54b0,38b55f3) LSDA 2cfd68
+ instructions 82 internal jumps 18
+FDE ebd1a4 [448b800,448b967) LSDA 0
+FDE 102d9c8 [635de30,635ded5) LSDA 0
+2f065c1 488dbc2488000000 lea rdi, [rsp + 0x88]
+2f065c9 488db424b0000000 lea rsi, [rsp + 0xb0]
+2f065d1 e8cae3fdff call 0x2ee49a0
+2f065d6 488b442438 mov rax, qword ptr [rsp + 0x38]
+2f065db 4889c6 mov rsi, rax
+2f065de 48f7de neg rsi
+2f065e1 480f48f0 cmovs rsi, rax
+2f065e5 488dbc2468010000 lea rdi, [rsp + 0x168]
+2f065ed ff15b5255e03 RELATIVE 64e8ba8 -> 38b54b0
+2f065f3 4889c5 mov rbp, rax
+38b5592 0fb671f8 movzx esi, byte ptr [rcx - 8]
+38b5596 01f6 add esi, esi
+38b55a6 48f7f6 div rsi
+38b55a9 482b41f0 sub rax, qword ptr [rcx - 0x10]
+38b55ad 7311 jae 0x38b55c0
+38b55ca f7f6 div esi
+38b55cc 482b41f0 sub rax, qword ptr [rcx - 0x10]
+38b55d0 72dd jb 0x38b55af
+38b55b8 ff15eaf8c202 RELATIVE 64e4ea8 -> 4524e40
+38b55be 31c0 xor eax, eax
+LSDA 2cfd68 ffff011100a5010000a5010dc10200b20191010000
+ [38b54b0,38b5555) -> 0
+ [38b5555,38b5562) -> 38b55f1
+ [38b5562,38b55f3) -> 0
+LSDA 2912c0 ffff012900f5030000f5035aeb0d00f70941e90d00bb0b0d8c0e00cd0b258a0e00960ca201eb0d00b80d7a0000
+ [2f063f0,2f065e5) -> 0
+ [2f065e5,2f0663f) -> 2f06adb
+ [2f068e7,2f06928) -> 2f06ad9
+ [2f069ab,2f069b8) -> 2f06afc
+ [2f069bd,2f069e2) -> 2f06afa
+ [2f06a06,2f06aa8) -> 2f06adb
+ [2f06aa8,2f06b22) -> 0
+rejected LSDA redirect ffff012900f5030000f5035ae90d00f70941e90d00bb0b0d8c0e00cd0b258a0e00960ca201eb0d00b80d7a0000
+collector dominates all 10 sites; both saved fields dominate only late group
+CFA rsp+448 at 14 sites
+2f06668 488b842488000000 mov rax, qword ptr [rsp + 0x88]
+2f06670 4889442418 mov qword ptr [rsp + 0x18], rax
+2f06675 488b9c2490000000 mov rbx, qword ptr [rsp + 0x90]
+2f0667d 488bbc2498000000 mov rdi, qword ptr [rsp + 0x98]
+2f06685 4885ff test rdi, rdi
+2f06688 48895c2428 mov qword ptr [rsp + 0x28], rbx
+2f0668d 0f840a030000 je 0x2f0699d
+2f0695d 488b742418 mov rsi, qword ptr [rsp + 0x18]
+2f06962 4885f6 test rsi, rsi
+2f06965 741d je 0x2f06984
+2f06967 48c1e605 shl rsi, 5
+2f0696b 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+2f06970 31d2 xor edx, edx
+2f0699f 488b742418 mov rsi, qword ptr [rsp + 0x18]
+2f069a4 4885f6 test rsi, rsi
+2f069a7 75be jne 0x2f06967
+2f069a9 ebd9 jmp 0x2f06984
+2f06978 ff15228b5d03 RELATIVE 64df4a0 -> 635de30
+2f06ad9 eb21 jmp 0x2f06afc
+2f06adb 4889c3 mov rbx, rax
+2f06ade 488bb42488000000 mov rsi, qword ptr [rsp + 0x88]
+2f06ae6 4885f6 test rsi, rsi
+2f06ae9 742f je 0x2f06b1a
+2f06aeb 488b842490000000 mov rax, qword ptr [rsp + 0x90]
+2f06af3 4889442428 mov qword ptr [rsp + 0x28], rax
+2f06af8 eb0f jmp 0x2f06b09
+2f06afa eb00 jmp 0x2f06afc
+2f06afc 4889c3 mov rbx, rax
+2f06aff 488b742418 mov rsi, qword ptr [rsp + 0x18]
+2f06b04 4885f6 test rsi, rsi
+2f06b07 7411 je 0x2f06b1a
+2f06b09 48c1e605 shl rsi, 5
+2f06b0d 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+2f06b12 31d2 xor edx, edx
+2f06b14 ff1586895d03 RELATIVE 64df4a0 -> 635de30
+2f06b1a 4889df mov rdi, rbx
+2f06b1d e82e9f4e03 call 0x63f0a50
+PLT ff2522d70f00 0x64ee178 _Unwind_Resume
+448b8aa ff15f8d20502 RELATIVE 64e8ba8 -> 38b54b0
+peer node115-risk-position-summary-448b800 raw 326 / 359 GOTPCREL +172 00000000 predicted f8d20502 other differing bytes 29
+2ee49b4 4989fe mov r14, rdi
+2ee4b00 49c70600000000 mov qword ptr [r14], 0
+2ee4b07 49c7460808000000 mov qword ptr [r14 + 8], 8
+2ee4b0f 49c7461000000000 mov qword ptr [r14 + 0x10], 0
+2ee4b17 e94b090000 jmp 0x2ee5467
+2ee4c74 4989dc mov r12, rbx
+2ee4c77 49c1e405 shl r12, 5
+2ee4ca1 4c89b424d8000000 mov qword ptr [rsp + 0xd8], r14
+2ee4ca9 4c8b742408 mov r14, qword ptr [rsp + 8]
+2ee4cae 4c89e7 mov rdi, r12
+2ee4cb1 ff15c9a75f03 RELATIVE 64df480 -> 6355830
+2ee4cb7 4885c0 test rax, rax
+2ee4cba 0f84e9070000 je 0x2ee54a9
+2ee4cc0 4889c5 mov rbp, rax
+2ee4ce2 48895c2408 mov qword ptr [rsp + 8], rbx
+2ee4ce7 48896c2410 mov qword ptr [rsp + 0x10], rbp
+2ee4cec 48c744241801000000 mov qword ptr [rsp + 0x18], 1
+2ee544d 488b442418 mov rax, qword ptr [rsp + 0x18]
+2ee5452 4c8bb424d8000000 mov r14, qword ptr [rsp + 0xd8]
+2ee545a 49894610 mov qword ptr [r14 + 0x10], rax
+2ee545e 0f10442408 movups xmm0, xmmword ptr [rsp + 8]
+2ee5463 410f1106 movups xmmword ptr [r14], xmm0
+2ee5467 4c89f0 mov rax, r14
+2ee54b9 4889c3 mov rbx, rax
+2ee54bc 488b742408 mov rsi, qword ptr [rsp + 8]
+2ee54c1 4885f6 test rsi, rsi
+2ee54c4 7411 je 0x2ee54d7
+2ee54c6 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+2ee54cb 48c1e605 shl rsi, 5
+2ee54cf 31d2 xor edx, edx
+2ee54d1 ff15c99f5f03 RELATIVE 64df4a0 -> 635de30
+2ee54d7 4889df mov rdi, rbx
+2ee54da e871b55003 call 0x63f0a50
+LSDA 28f68c ffff012300a8110000a811fb03991600dc150dc11600eb150dbf1600fa150d97160087163c0000
+ [2ee49a0,2ee5248) -> 0
+ [2ee5248,2ee5443) -> 2ee54b9
+ [2ee547c,2ee5489) -> 2ee54e1
+ [2ee548b,2ee5498) -> 2ee54df
+ [2ee549a,2ee54a7) -> 2ee54b7
+ [2ee54a7,2ee54e3) -> 0
+2ee542b b908000000 mov ecx, 8
+2ee5430 41b820000000 mov r8d, 0x20
+2ee5436 488d7c2408 lea rdi, [rsp + 8]
+2ee543b 4c89e6 mov rsi, r12
+2ee543e e82de30000 call 0x2ef3770
+2ee5443 488b6c2410 mov rbp, qword ptr [rsp + 0x10]
+PASS collector, maintenance, scan cleanup and peer operand

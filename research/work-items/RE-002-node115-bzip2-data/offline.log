@@ -1,0 +1,21 @@
+$ python3 research/work-items/RE-002-node115-bzip2-data/verify.py --write
+bd3dc04fdccd1bc89e4ef4d0de7e1d74f1612d94e7576d9db52a4baa056f8478 research/work-items/RE-002-node115-bzip2-data/pool.bin
+9624c733fe907ae27f42e8c5b6e6e6a0b6d2d38d2c3a0c8c4cceae1894ba789d research/work-items/RE-002-node115-bzip2-data/records.json
+5459bf481c85538f6231147b7e97cd040a0566dbf2fa4a6e568df124699b88e0 research/data-windows/dep-native-libraries-bzip2-data.json
+{'pieces': 38, 'windows': 31, 'bytes': 3712, 'already_registered': 7, 'bzip2_targets': 39, 'unreferenced': 0, 'shared': 6}
+OK
+
+$ python3 research/work-items/RE-002-node115-bzip2-data/verify.py
+bd3dc04fdccd1bc89e4ef4d0de7e1d74f1612d94e7576d9db52a4baa056f8478 research/work-items/RE-002-node115-bzip2-data/pool.bin
+9624c733fe907ae27f42e8c5b6e6e6a0b6d2d38d2c3a0c8c4cceae1894ba789d research/work-items/RE-002-node115-bzip2-data/records.json
+5459bf481c85538f6231147b7e97cd040a0566dbf2fa4a6e568df124699b88e0 research/data-windows/dep-native-libraries-bzip2-data.json
+{'pieces': 38, 'windows': 31, 'bytes': 3712, 'already_registered': 7, 'bzip2_targets': 39, 'unreferenced': 0, 'shared': 6}
+OK
+
+$ overlaps.py
+261540 windows 0 overlaps
+$ python3 ~/bin/regcheck.py
+regcheck: 53 windows checked, 0 problems
+
+Before this packet (scratch census, capstone rip-relative scan over the bzip2-sys windows): bzip2-sys .rodata 37 targets 5 in data windows, .data 2 targets 0 in data windows.
+Sentinel 0x987ffc: 0x6317322 lea rax,[rip-0x598f32d]; 0x631732c sub rcx,4; 0x6317330 cmp rcx,rax; 0x6317333 jne (capstone of #115).

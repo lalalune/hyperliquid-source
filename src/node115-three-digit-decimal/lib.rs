@@ -251,3 +251,522 @@ pub fn write_method_header(
     out[64] = 3;
     true
 }
+
+/// Observed disposition of the input value on normal return.
+/// The release labels identify calls through slot +0x20, without invoking them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValueDisposition {
+    ReleaseInCaller,
+    ReleaseInTextHelper,
+    Transferred,
+}
+
+/// Project the empty-name and colon-prefixed branches at 0x17985c0.
+/// A nonempty ordinary name returns None without touching the output.
+/// As in write_text_header, the descriptor must denote the supplied value
+/// and have a nonzero first word. Method scratch and allocation are as in
+/// write_method_header. Only the output tag and defined stores are modeled.
+pub fn write_pseudo_header(
+    name: &[u8],
+    value: &[u8],
+    descriptor: &[u8; 32],
+    scratch: [u8; 24],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> Option<ValueDisposition> {
+    use ValueDisposition::*;
+    match name.first() {
+        None => {
+            out[0] = 0;
+            out[64] = 8;
+        }
+        Some(b':') => {
+            if let Some(ok) = write_text_header(name, value, descriptor, out) {
+                return Some(if ok { Transferred } else { ReleaseInTextHelper });
+            }
+            match seven_byte_header(name, value) {
+                Some(SevenByteHeader::Method) => {
+                    write_method_header(value, scratch, allocation, out);
+                }
+                other => other
+                    .unwrap_or(SevenByteHeader::UnknownName)
+                    .write_fields(out),
+            }
+        }
+        Some(_) => return None,
+    }
+    Some(ReleaseInCaller)
+}
+
+/// Normal return after ordinary name parsing. The input value is released
+/// by the caller in all cases. No callbacks or allocations are executed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum OrdinaryResult<'a> {
+    Rejected {
+        release_parsed_name: bool,
+    },
+    /// Bytes copied to the new allocation, empty for the static descriptor.
+    Accepted(&'a [u8]),
+}
+
+/// Project 0x1798696 onward. Supply None for name-helper error or the
+/// 32 bytes at helper output +8 (including any opaque scratch) on success.
+/// The allocation token models successful copying for a nonempty value.
+/// Descriptor tables use linked VAs with zero load bias.
+pub fn write_ordinary_header<'a>(
+    parsed_name: Option<&[u8; 32]>,
+    value: &'a [u8],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> OrdinaryResult<'a> {
+    let reject = |out: &mut [u8; 65], release_parsed_name| {
+        out[0] = 7;
+        out[64] = 8;
+        OrdinaryResult::Rejected {
+            release_parsed_name,
+        }
+    };
+    let Some(name) = parsed_name else {
+        return reject(out, false);
+    };
+    if value
+        .iter()
+        .any(|&byte| matches!(byte, 0..=8 | 10..=31 | 127))
+    {
+        return reject(out, name[..8] != [0; 8]);
+    }
+    let (table, data, owner): (u64, u64, u64) = if value.is_empty() {
+        (0x6403fc0, 1, 0)
+    } else {
+        let ptr = allocation.get();
+        let table = CopyTable::for_allocation(ptr).address();
+        (table, ptr, ptr | 1)
+    };
+    out[..32].copy_from_slice(name);
+    out[32..40].copy_from_slice(&table.to_le_bytes());
+    out[40..48].copy_from_slice(&data.to_le_bytes());
+    out[48..56].copy_from_slice(&(value.len() as u64).to_le_bytes());
+    out[56..64].copy_from_slice(&owner.to_le_bytes());
+    out[64] = 0;
+    OrdinaryResult::Accepted(value)
+}
+
+/// Exact byte lookup at 0x2e51860. None denotes the 0x51 fallback,
+/// which still requires the caller's custom-name admission check.
+pub fn standard_name_id(name: &[u8]) -> Option<u8> {
+    Some(match name {
+        b"accept" => 0,
+        b"accept-charset" => 1,
+        b"accept-encoding" => 2,
+        b"accept-language" => 3,
+        b"accept-ranges" => 4,
+        b"access-control-allow-credentials" => 5,
+        b"access-control-allow-headers" => 6,
+        b"access-control-allow-methods" => 7,
+        b"access-control-allow-origin" => 8,
+        b"access-control-expose-headers" => 9,
+        b"access-control-max-age" => 10,
+        b"access-control-request-headers" => 11,
+        b"access-control-request-method" => 12,
+        b"age" => 13,
+        b"allow" => 14,
+        b"alt-svc" => 15,
+        b"authorization" => 16,
+        b"cache-control" => 17,
+        b"cache-status" => 18,
+        b"cdn-cache-control" => 19,
+        b"connection" => 20,
+        b"content-disposition" => 21,
+        b"content-encoding" => 22,
+        b"content-language" => 23,
+        b"content-length" => 24,
+        b"content-location" => 25,
+        b"content-range" => 26,
+        b"content-security-policy" => 27,
+        b"content-security-policy-report-only" => 28,
+        b"content-type" => 29,
+        b"cookie" => 30,
+        b"dnt" => 31,
+        b"date" => 32,
+        b"etag" => 33,
+        b"expect" => 34,
+        b"expires" => 35,
+        b"forwarded" => 36,
+        b"from" => 37,
+        b"host" => 38,
+        b"if-match" => 39,
+        b"if-modified-since" => 40,
+        b"if-none-match" => 41,
+        b"if-range" => 42,
+        b"if-unmodified-since" => 43,
+        b"last-modified" => 44,
+        b"link" => 45,
+        b"location" => 46,
+        b"max-forwards" => 47,
+        b"origin" => 48,
+        b"pragma" => 49,
+        b"proxy-authenticate" => 50,
+        b"proxy-authorization" => 51,
+        b"public-key-pins" => 52,
+        b"public-key-pins-report-only" => 53,
+        b"range" => 54,
+        b"referer" => 55,
+        b"referrer-policy" => 56,
+        b"refresh" => 57,
+        b"retry-after" => 58,
+        b"sec-websocket-accept" => 59,
+        b"sec-websocket-extensions" => 60,
+        b"sec-websocket-key" => 61,
+        b"sec-websocket-protocol" => 62,
+        b"sec-websocket-version" => 63,
+        b"server" => 64,
+        b"set-cookie" => 65,
+        b"strict-transport-security" => 66,
+        b"te" => 67,
+        b"trailer" => 68,
+        b"transfer-encoding" => 69,
+        b"user-agent" => 70,
+        b"upgrade" => 71,
+        b"upgrade-insecure-requests" => 72,
+        b"vary" => 73,
+        b"via" => 74,
+        b"warning" => 75,
+        b"www-authenticate" => 76,
+        b"x-content-type-options" => 77,
+        b"x-dns-prefetch-control" => 78,
+        b"x-frame-options" => 79,
+        b"x-xss-protection" => 80,
+        _ => return None,
+    })
+}
+
+/// Ordinary branch at 0x179868b including the name helper at 0x2e51760.
+/// Tokens stand for successful allocations. The returned optional slice
+/// describes the name copy, even if value rejection then releases it.
+/// Standard names retain the supplied scratch bytes beyond their ID.
+pub fn write_named_header<'n, 'v>(
+    name: &'n [u8],
+    value: &'v [u8],
+    name_allocation: core::num::NonZeroU64,
+    value_allocation: core::num::NonZeroU64,
+    mut scratch: [u8; 32],
+    out: &mut [u8; 65],
+) -> (Option<&'n [u8]>, OrdinaryResult<'v>) {
+    // The table at 0x619730 preserves allowed bytes and zeros all others.
+    // No standard spelling contains zero, so admission can precede lookup.
+    // This includes double quote (0x22), as stored at 0x619752.
+    let allowed = |b: &u8| {
+        matches!(*b, b'a'..=b'z' | b'0'..=b'9' | b'!'..=b'\'' |
+            b'*' | b'+' | b'-' | b'.' | b'^'..=b'`' | b'|' | b'~')
+    };
+    if !(1..=65535).contains(&name.len()) || !name.iter().all(allowed) {
+        return (
+            None,
+            write_ordinary_header(None, value, value_allocation, out),
+        );
+    }
+    let copied = if let Some(id) = standard_name_id(name) {
+        scratch[..8].fill(0);
+        scratch[8] = id;
+        None
+    } else {
+        let ptr = name_allocation.get();
+        let table = CopyTable::for_allocation(ptr).address();
+        scratch[..8].copy_from_slice(&table.to_le_bytes());
+        scratch[8..16].copy_from_slice(&ptr.to_le_bytes());
+        scratch[16..24].copy_from_slice(&(name.len() as u64).to_le_bytes());
+        scratch[24..].copy_from_slice(&(ptr | 1).to_le_bytes());
+        Some(name)
+    };
+    (
+        copied,
+        write_ordinary_header(Some(&scratch), value, value_allocation, out),
+    )
+}
+
+/// Descriptor tables selected by the custom name and nonempty value copies.
+/// Addresses are linked VAs. Data and owner words are opaque address tokens.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CopyTable {
+    Even,
+    Odd,
+}
+
+/// Normal calls to 0x635de30 have a zero third argument. Pairs are
+/// (address, size), in call order. Failure variants stop at the error edge.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CopyRelease {
+    Direct(u64, u64),
+    Retained,
+    Last {
+        payload: (u64, u64),
+        control: (u64, u64),
+    },
+    LengthCarry,
+    NegativeSize,
+}
+
+/// Snapshot at an even owner token, before the locked decrement.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SharedCopy {
+    pub data: u64,
+    pub capacity: u64,
+    pub references: u64,
+}
+
+impl CopyTable {
+    fn for_allocation(ptr: u64) -> Self {
+        if ptr & 1 == 0 { Self::Even } else { Self::Odd }
+    }
+
+    pub fn address(self) -> u64 {
+        match self {
+            Self::Even => 0x64040e8,
+            Self::Odd => 0x64040c0,
+        }
+    }
+
+    /// Slot +32 at 0x161c4c0 / 0x161c3f0. Supply the corresponding
+    /// snapshot for an even owner, otherwise it is ignored. None means
+    /// missing shared state. Projects one transition without racing writers.
+    pub fn release(
+        self,
+        owner: u64,
+        data: u64,
+        length: u64,
+        shared: Option<&mut SharedCopy>,
+    ) -> Option<CopyRelease> {
+        use CopyRelease::*;
+        if owner & 1 == 0 {
+            let state = shared?;
+            state.references = state.references.wrapping_sub(1);
+            return Some(if state.references != 0 {
+                Retained
+            } else if state.capacity > i64::MAX as u64 {
+                NegativeSize
+            } else {
+                Last {
+                    payload: (state.data, state.capacity),
+                    control: (owner, 24),
+                }
+            });
+        }
+        let base = match self {
+            Self::Even => owner & !1,
+            Self::Odd => owner,
+        };
+        Some(match data.wrapping_sub(base).checked_add(length) {
+            None => LengthCarry,
+            Some(size) if size > i64::MAX as u64 => NegativeSize,
+            Some(size) => Direct(base, size),
+        })
+    }
+}
+
+impl OrdinaryResult<'_> {
+    /// Follow the call at 0x1798731 using the copy and name allocation
+    /// from the same write_named_header invocation. A fresh copy is unshared.
+    pub fn rejected_name_release(
+        &self,
+        copied: Option<&[u8]>,
+        allocation: core::num::NonZeroU64,
+    ) -> Option<CopyRelease> {
+        if !matches!(
+            self,
+            Self::Rejected {
+                release_parsed_name: true
+            }
+        ) {
+            return None;
+        }
+        let ptr = allocation.get();
+        CopyTable::for_allocation(ptr).release(ptr | 1, ptr, copied?.len() as u64, None)
+    }
+}
+
+/// Prefix widths used by the literal and string readers at 0x177bb00
+/// and 0x177be90.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum HeaderPrefix {
+    Four,
+    Six,
+    Seven,
+}
+
+/// Decode the integer at 0x177b320. Consumed bytes stay consumed on
+/// error, including the fifth byte if it still requests continuation.
+pub fn header_integer(input: &[u8], cursor: &mut usize, prefix: HeaderPrefix) -> Result<u64, u8> {
+    let mut next = || {
+        let byte = *input.get(*cursor).ok_or(1u8)?;
+        *cursor += 1;
+        Ok::<_, u8>(byte)
+    };
+    let mask = match prefix {
+        HeaderPrefix::Four => 15,
+        HeaderPrefix::Six => 63,
+        HeaderPrefix::Seven => 127,
+    };
+    let mut value = u64::from(next()? & mask);
+    if value == u64::from(mask) {
+        for shift in [0, 7, 14, 21] {
+            let byte = next()?;
+            value += u64::from(byte & 127) << shift;
+            if byte < 128 {
+                return Ok(value);
+            }
+        }
+        return Err(11);
+    }
+    Ok(value)
+}
+
+/// The literal reader either identifies both raw slices for 0x17985c0,
+/// requests a table lookup, or needs the encoded-string helper.
+/// At the encoded boundary the cursor points to the payload.
+#[derive(Debug, Eq, PartialEq)]
+pub enum LiteralInput<'a> {
+    Raw {
+        name: &'a [u8],
+        value: &'a [u8],
+    },
+    Indexed(u64),
+    Encoded {
+        name: Option<&'a [u8]>,
+        length: usize,
+    },
+}
+
+/// Follow 0x177bb00 through the two unencoded string reads. Errors
+/// carry the byte stored at output +0 with tag 8 at +64. This projects
+/// the scan offset before the rewind at 0x177bd51 and descriptor construction.
+pub fn literal_input<'a>(
+    input: &'a [u8],
+    cursor: &mut usize,
+    incremental: bool,
+) -> Result<LiteralInput<'a>, u8> {
+    use HeaderPrefix::*;
+    let index = header_integer(input, cursor, if incremental { Six } else { Four })?;
+    if index != 0 {
+        return Ok(LiteralInput::Indexed(index));
+    }
+    let mut name = None;
+    loop {
+        let first = *input.get(*cursor).ok_or(0u8)?;
+        let length = header_integer(input, cursor, Seven)? as usize;
+        if length > input.len() - *cursor {
+            return Err(2);
+        }
+        if first & 128 != 0 {
+            return Ok(LiteralInput::Encoded { name, length });
+        }
+        let bytes = &input[*cursor..*cursor + length];
+        *cursor += length;
+        if let Some(name) = name {
+            return Ok(LiteralInput::Raw { name, value: bytes });
+        }
+        name = Some(bytes);
+    }
+}
+
+/// Logical #115 mutable byte buffer and cursor. Addresses are opaque words.
+/// For a shared owner, references models the count at owner + 32.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LiteralBuffer {
+    pub data: u64,
+    pub length: u64,
+    pub capacity: u64,
+    pub owner: u64,
+    pub references: u64,
+    pub cursor: u64,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct RawSplit {
+    /// Frozen descriptor in target word order.
+    pub descriptor: [u64; 4],
+    /// Initial contents of a newly allocated 40-byte control block.
+    pub promotion: Option<[u64; 5]>,
+}
+
+impl LiteralBuffer {
+    /// Normal raw arm of 0x177b440 through 0x177b625. Supply a fresh
+    /// aligned control address for an inline owner. None excludes invalid
+    /// inputs and failure edges without simulating their partial writes.
+    pub fn split_raw(&mut self, prefix: u64, payload: u64, control: u64) -> Option<RawSplit> {
+        let skip = self.cursor.checked_add(prefix)?;
+        let cut = skip.checked_add(payload)?;
+        if cut > self.length || self.length > self.capacity {
+            return None;
+        }
+        let promotion = if self.owner & 1 != 0 {
+            if control == 0 || control & 7 != 0 {
+                return None;
+            }
+            let offset = self.owner >> 5;
+            let block = [
+                self.capacity.checked_add(offset)?,
+                self.data.wrapping_sub(offset),
+                self.length.checked_add(offset)?,
+                (self.owner >> 2) & 7,
+                2,
+            ];
+            self.owner = control;
+            self.references = 2;
+            Some(block)
+        } else {
+            if self.owner == 0 || !(1..i64::MAX as u64).contains(&self.references) {
+                return None;
+            }
+            self.references += 1;
+            None
+        };
+        let descriptor = [0x6404170, self.data.wrapping_add(skip), payload, self.owner];
+        self.data = self.data.wrapping_add(cut);
+        self.length -= cut;
+        self.capacity -= cut;
+        self.cursor = 0;
+        Some(RawSplit {
+            descriptor,
+            promotion,
+        })
+    }
+}
+
+impl LiteralBuffer {
+    /// Project the two materializations leading to 0x177bde5. Input spans
+    /// the entire current buffer, including any bytes before the cursor.
+    /// Only commit on a complete raw pair. For scan errors or other routes
+    /// use literal_input directly to inspect the intermediate scan state.
+    pub fn raw_pair(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        control: u64,
+    ) -> Option<[RawSplit; 2]> {
+        if input.len() as u64 != self.length {
+            return None;
+        }
+        let mut scan = usize::try_from(self.cursor).ok()?;
+        let LiteralInput::Raw { name, value } =
+            literal_input(input, &mut scan, incremental).ok()?
+        else {
+            return None;
+        };
+        // A zero name index occupies one byte for either prefix width.
+        // Slice positions retain the actual lengths of nonminimal encodings.
+        let mut buffer = *self;
+        buffer.cursor += 1;
+        let name_start = name.as_ptr() as usize - input.as_ptr() as usize;
+        let name_end = name_start + name.len();
+        let value_start = scan - value.len();
+        let first = buffer.split_raw(
+            name_start as u64 - buffer.cursor,
+            name.len() as u64,
+            control,
+        )?;
+        let second =
+            buffer.split_raw((value_start - name_end) as u64, value.len() as u64, control)?;
+        *self = buffer;
+        Some([first, second])
+    }
+}

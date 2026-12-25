@@ -1,0 +1,19 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+ab3a2561726f816e39a702217165e29215bf587e9091f562b9357b3d2332dc99 src/node115-db/vendor/alloy-eip7928-0.4.13/Cargo.toml
+02e2ccb3de003bbb9d632362beda0ad381f2509f225a294f47e5078ba6368d4f src/node115-db/vendor/alloy-eip7928-0.4.13/src/block_access_list.rs
+eae2121d07d04b9c0e3212582b3482cc6d0f495b130deb0079c7c0deb5fba1d9 src/node115-db/vendor/alloy-eip7928-0.4.13/src/constants.rs
+7ed071517bab1620f09e4040f7faa37e90aa849d0e51a3fa0c91ecf2cf1ad70a src/node115-db/vendor/alloy-consensus-2.1.1/src/block/header.rs
+source only: field[21]/23 Option<B256>, empty list 0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+fde 0x109d05c [0x1a9ef20,0x1aa3c27) 19719B 72f8ddf234b60d4b9936543b305af8349840d27e5a25ff2fc37a4701b33f5f18
+fde 0xdd942c [0x34a2ea0,0x34a3161) 705B 9059c074d63848480dbd2722d236c056b988a8abb146f7de73c4e62e535a1a10
+fde 0xcf6fc4 [0x22a6060,0x22a615a) 250B ae222d699b831cd398a21bda5acc17bf13f2342949cdb0edcdd91c5153ac9e57
+fde 0x10c2a30 [0x1e7a3e0,0x1e7eb37) 18263B df6a429f13c852a2906963ac6895c559765f50bc8b51719272bc85dd195f83a0
+fixint 21: call 0x1a9fc84 -> RELATIVE 0x64e3c08 -> 0x34a2ea0, tag 9, table 0x54a69c
+slots 20..22 8c5d5501ce5e5501d4615501 0x1aa0428 0x1aa056a 0x1aa0870
+0x1aa2374 key 0x5ca66c/19 blockAccessListHash duplicate format 0x43351a call 0x18be120
+0x1e7ccc9 key 0x5d3cec/19 blockAccessListHash duplicate format 0x43351a call 0x2e31fb0
+tag rsp+0x70 / r13b: unseen 2 -> default 0; 0xc0 -> 00 00; value -> 00 01 + 32; repeated -> duplicate
+GLOB_DAT 0x64df508 memcpy rsp+0x8e0 size 0x300; +0x2df tag, +0x2e0..+0x2ff origins 0..31
+control slot 21 -> 20 (requestsHash): rejected, wrong duplicate field
+control final word rsp+0xbde -> rsp+0xbdd: rejected, payload order
+PASS #115 static Header consumer only

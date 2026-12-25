@@ -870,16 +870,25 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("rol", "ror"):
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            rotate = count % bits
+            if op == "rol":
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+                if count == 1:
+                    if op == "rol":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -987,9 +996,9 @@ class Machine:
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width

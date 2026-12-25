@@ -5,68 +5,67 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-24 11:29 UTC on [`b71b96d4d7`](https://github.com/lalalune/hyperliquid-source/commit/b71b96d4d720da62db8032480039866bb72a2c40). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 00:13 UTC on [`2ae082b77f`](https://github.com/lalalune/hyperliquid-source/commit/2ae082b77fefb23560547ae75ef8bfa2b74b9a25). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 71/92 (77.17%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 72,425,012/83,719,936 bytes raw-equal (86.509%)**, +27,499 bytes since the previous update. Compared bytes: 75,710,320 (90.433%).
-- Unwind starts with a comparison window: 132,551/135,313 (97.96%). Commits on `main` in the last hour: 30.
+- **Acceptance gates: 71/92 (77.17%).** 2/23 components are complete.
+- **Byte identity of #115 `.text`: 73,277,819/83,719,936 bytes raw-equal (87.527%)**, +78,817 bytes since the previous update. Compared bytes: 76,621,159 (91.521%).
+- Unwind starts with a comparison window: 133,124/135,313 (98.38%). Commits on `main` in the last hour: 480.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,671,042 | 4,389,849 | 93.98% | 259/6,394 |
+| foundation | 3/4 | 75% | 4,766,977 | 4,478,504 | 93.95% | 259/6,463 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
-| storage | 3/4 | 75% | 103,072 | 95,774 | 92.92% | 41/131 |
-| transport | 3/4 | 75% | 140,642 | 132,751 | 94.39% | 86/240 |
-| consensus | 3/4 | 75% | 317,376 | 292,011 | 92.01% | 180/719 |
-| node-runtime | 3/4 | 75% | 503,825 | 469,506 | 93.19% | 197/765 |
-| abci | 3/4 | 75% | 1,049,945 | 992,616 | 94.54% | 532/2,376 |
-| action-wire | 3/4 | 75% | 4,680,441 | 4,328,094 | 92.47% | 999/4,592 |
-| action-dispatch | 3/4 | 75% | 701,880 | 682,174 | 97.19% | 37/703 |
-| exchange | 3/4 | 75% | 1,889,775 | 1,794,984 | 94.98% | 282/1,129 |
-| orderbook | 3/4 | 75% | 2,014,092 | 1,941,850 | 96.41% | 715/1,601 |
-| risk | 3/4 | 75% | 725,590 | 681,503 | 93.92% | 350/938 |
-| assets | 3/4 | 75% | 1,011,142 | 945,886 | 93.55% | 132/977 |
-| fees | 3/4 | 75% | 435,659 | 406,998 | 93.42% | 77/417 |
-| vaults | 3/4 | 75% | 335,837 | 331,222 | 98.63% | 187/221 |
-| bridge | 3/4 | 75% | 377,545 | 359,247 | 95.15% | 135/354 |
-| evm | 3/4 | 75% | 1,014,559 | 956,089 | 94.24% | 166/594 |
-| staking | 3/4 | 75% | 955,792 | 914,684 | 95.70% | 252/684 |
-| dex-registry | 3/4 | 75% | 709,490 | 667,683 | 94.11% | 145/588 |
-| l1-shared | 3/4 | 75% | 837,965 | 793,803 | 94.73% | 51/578 |
-| info-api | 3/4 | 75% | 322,442 | 303,696 | 94.19% | 114/605 |
-| evm-rpc | 3/4 | 75% | 192,319 | 176,538 | 91.79% | 13/169 |
+| storage | 3/4 | 75% | 113,501 | 105,253 | 92.73% | 42/141 |
+| transport | 3/4 | 75% | 156,875 | 147,493 | 94.02% | 86/247 |
+| consensus | 3/4 | 75% | 348,102 | 319,900 | 91.90% | 180/744 |
+| node-runtime | 3/4 | 75% | 548,115 | 509,395 | 92.94% | 197/799 |
+| abci | 3/4 | 75% | 1,056,801 | 998,716 | 94.50% | 533/2,378 |
+| action-wire | 3/4 | 75% | 4,716,028 | 4,360,724 | 92.47% | 999/4,615 |
+| action-dispatch | 3/4 | 75% | 707,312 | 687,136 | 97.15% | 37/713 |
+| exchange | 3/4 | 75% | 2,214,786 | 2,105,059 | 95.05% | 282/1,157 |
+| orderbook | 3/4 | 75% | 2,050,495 | 1,976,569 | 96.39% | 715/1,631 |
+| risk | 3/4 | 75% | 743,282 | 697,300 | 93.81% | 350/956 |
+| assets | 3/4 | 75% | 1,018,388 | 952,200 | 93.50% | 132/985 |
+| fees | 3/4 | 75% | 445,256 | 415,937 | 93.42% | 77/419 |
+| vaults | 3/4 | 75% | 347,287 | 341,967 | 98.47% | 187/230 |
+| bridge | 3/4 | 75% | 400,873 | 381,572 | 95.19% | 135/369 |
+| evm | 3/4 | 75% | 1,032,955 | 973,345 | 94.23% | 167/613 |
+| staking | 3/4 | 75% | 976,719 | 934,578 | 95.69% | 257/709 |
+| dex-registry | 3/4 | 75% | 674,745 | 635,587 | 94.20% | 145/581 |
+| l1-shared | 3/4 | 75% | 858,701 | 813,728 | 94.76% | 51/586 |
+| info-api | 3/4 | 75% | 327,272 | 308,079 | 94.14% | 113/621 |
+| evm-rpc | 3/4 | 75% | 223,509 | 205,021 | 91.73% | 13/180 |
 | constants | 4/4 | 100% | 38,732 | 38,326 | 98.95% | 38/48 |
 
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-24 12:28 UTC)
+### Hourly progress audit · 2026-12-25 00:13 UTC
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`4e39d6fde`](https://github.com/lalalune/hyperliquid-source/commit/4e39d6fdecc9d927798e7ec61c312220615cbca6) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-24/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-24/history.tsv)
-- **Overall completion:** **64/102 (62.75%, ≈63%)** honest reviewed milestones (23 build + 18 mapping + 18 behavior + 2 identity + 3/9 delivery (RR-05, RR-06, RR-07; +RR-11 conditional) independently verified; **2/23 complete** (`serialization`, `constants`); 0/1 whole-ELF) · **71/92 (77.17%)** gate registry (2/23 identity; 2/23 complete components).
-- **Target `.text` & whole-ELF coverage:** **75,879,908/83,719,936 B (90.63541%, +45,677,442 B)** `.text` compared · **72,582,359 B (86.69663%, +42,845,726 B)** `.text` raw-equal · **83.37%** whole-ELF (`.text` + 12,403,373 B data) · **23,237,918 B (27.75673%, +21,380,309 B)** first-party (5,180/25,085 raw-equal windows; 98 extent mismatches) · **132,683/135,313 (98.05636%)** unwind starts.
-- **Velocity & fleet:** **639** commits on `main` in the last hour (32,421 since baseline `c3d6659cd`) · **55** open issues · **156** open PRs (29 merged in last hour) · Dec 24 launch: 16/16 32GB Boat boxes LIVE & health=ok (32/32 Boat tmux claude workers LIVE: fleet-core, fleet-trading, fleet-delivery, fleet-chain all 8/8 LIVE; Claude max_20x synced across 16/16); [WALLET_DEPLETED] Boat team wallet hit $-0.29 at 12:24Z (16/16 still LIVE in grace window, TTLs +24h, boat-infra polling every 10m).
+**64/102 full-scope milestones (62.75%)** have complete evidence. The component register records **71/92 gates (77.17%)** across 23 modules. These measures use different scopes.
+
+On [`2ae082b77fef`](https://github.com/lalalune/hyperliquid-source/commit/2ae082b77fefb23560547ae75ef8bfa2b74b9a25), 10,442,117 bytes of #115 `.text` still lack a raw match. That includes 7,098,777 uncompared bytes and 3,343,340 differing bytes. [Module evidence](research/work-items/RE-001-node115-integration-20261217/hourly/20261225-0013/modules.tsv) · [Measurement inputs and remaining gaps](research/work-items/RE-001-node115-integration-20261217/hourly/20261225-0013/snapshot.json) · [Data sections](research/work-items/RE-001-node115-integration-20261217/hourly/20261225-0013/data-sections.tsv)
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
 <!-- Generated by make catalogue. Edit tools/catalogue.py, not this block. -->
 
-## Estimated total completion: 63–87%
+## Estimated total completion: 63–88%
 
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 23.8 of 27.2 MB | **87%** |
-| All code matched, including libraries | 76.4 of 83.7 MB | 91% |
+| Node code matched | 23.9 of 27.2 MB | **88%** |
+| All code matched, including libraries | 76.6 of 83.7 MB | 91% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 3.8 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 3.7 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -74,27 +73,27 @@ masking linked addresses. Another 3.8 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **99%** | 141 of 142 | 114 KB |
-| [Network transport](docs/COMPONENTS.md#transport) | **95%** | 250 of 252 | 169 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,610 of 4,671 | 4,982 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage) | **99%** | 141 of 142 | 115 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,612 of 4,672 | 4,986 KB |
+| [Network transport](docs/COMPONENTS.md#transport) | **94%** | 242 of 244 | 153 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 419 of 431 | 475 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **93%** | 6,453 of 6,624 | 5,117 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **93%** | 369 of 376 | 433 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **93%** | 6,464 of 6,630 | 5,123 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **93%** | 369 of 376 | 431 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 978 of 1,013 | 1,114 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 230 of 237 | 384 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **87%** | 586 of 606 | 979 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 702 of 715 | 1,140 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 711 of 747 | 835 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **85%** | 2,372 of 2,410 | 1,242 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 608 of 643 | 1,228 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 950 of 1,024 | 921 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,625 of 1,730 | 2,587 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **75%** | 178 of 188 | 292 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **74%** | 619 of 676 | 442 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 576 of 669 | 927 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **63%** | 1,140 of 1,384 | 3,456 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **54%** | 740 of 793 | 643 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **43%** | 796 of 951 | 1,278 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **88%** | 586 of 606 | 981 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 709 of 720 | 1,144 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 713 of 749 | 834 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **84%** | 2,376 of 2,416 | 1,249 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 613 of 648 | 1,231 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 954 of 1,028 | 929 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,639 of 1,741 | 2,599 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **76%** | 180 of 189 | 293 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **74%** | 621 of 677 | 442 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **74%** | 583 of 675 | 951 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **63%** | 1,140 of 1,379 | 3,452 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **54%** | 743 of 796 | 644 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **43%** | 801 of 953 | 1,288 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

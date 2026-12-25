@@ -1,0 +1,11 @@
+RE-006 #3915 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14) LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 --crate-name priority --crate-type=lib -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=16 -Csave-temps -Cllvm-args=-inline-threshold=70 lib.rs --out-dir <temporary-directory>
+independent build directories agree on code, RELAs, referenced data and unwind records
+0x2bc0050 877 bytes, raw 782 equal, 777 outside 25 RELA fields, negative controls 35
+0x4217e60 299 bytes, raw 279 equal, 279 outside 5 RELA fields, negative controls 13
+direct priority cases 1536 instructions 409463 {'0x1a2': 504, '0xb6': 168, '0x6d': 336, '0x154': 336, '0x10a': 192}
+registry interval disjoint from other registered node115 windows
+records.json a77f49d1da7fcc6dc1b99a9c8934d49ea2ffd9b5501c2727622c3aee0210088b
+shard 9c9ad732a3293ca085897faa189c95bba941022a9cd822f16582dc3472291cfa

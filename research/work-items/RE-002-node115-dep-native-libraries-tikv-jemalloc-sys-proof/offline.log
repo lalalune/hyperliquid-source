@@ -1,0 +1,38 @@
+3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+version delimiter=0x95e057 first digit=0x95e058
+source hypothesis 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b
+version_ctl 0x636e846 PC32 .LC1-4 0ef85efa
+unlikely._rjem_je_prof_log_stop 0x63d4d99 PC32 .LC24-4 bb9258fa
+_rjem_malloc GOT 0x64df480 RELATIVE 0x6355830 size=194 sha256=72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af
+_rjem_mallocx GOT 0x64df590 RELATIVE 0x63577f0 size=12182 sha256=8d5095266cd5f4c816c4d98169550b6a710d1be77505495626e92147c7f90509
+_rjem_rallocx GOT 0x64df580 RELATIVE 0x635a790 size=11 sha256=f24617622135ee6fbf50878b38f9528deb1f4f136238ddcdd93379afbb130c66
+_rjem_realloc GOT 0x64df588 RELATIVE 0x635a7a0 size=7975 sha256=6b5a96317e55871400a859fb0185014ab4bc0b6b20ebe3fc7a7c5db40f68f1c1
+_rjem_sdallocx GOT 0x64df4a0 RELATIVE 0x635de30 size=165 sha256=714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+object .eh_frame 1400000000000000017a5200017810011b0c070890010000100000001c0000000000000027000000000000001000000030000000000000001c000000000000001400000044000000000000002f0000000000000000000000
+node115-alt-dupkey-w1-15cebb0 allocate raw=31/39 differences=[29, 30, 31, 32, 35, 36, 37, 38]
+object 4883fe110f92c04839fe0f96c184c87510f3480fbcf64885f67406ff2500000000ff2500000000
+target 4883fe110f92c04839fe0f96c184c87510f3480fbcf64885f67406ff25bf09f104ff25a908f104
++0x1d GOTPCREL _rjem_mallocx-4 predicted=bf09f104
++0x23 GOTPCREL _rjem_malloc-4 predicted=a908f104
+conditional 0x15cebbf->0x15cebd1 0x15cebc9->0x15cebd1 tails 2
+eh_frame+0x20 PC32 .text.allocate+0 object_length=16 target=0xcbaa90 10000000bc3b0100184191002700000000000000
+verified=39/39 rejected instruction=1 GOT=2
+node115-alt-dupkey-w1-15cebe0 release raw=24/28 differences=[24, 25, 26, 27]
+object f3480fbcca31c04839f20f47c14883fa110f43c189c2ff2500000000
+target f3480fbcca31c04839f20f47c14883fa110f43c189c2ff25a408f104
++0x18 GOTPCREL _rjem_sdallocx-4 predicted=a408f104
+conditional tails 1
+eh_frame+0x34 PC32 .text.release+0 object_length=16 target=0xcbaaa4 10000000d03b0100344191001c00000000000000
+verified=28/28 rejected instruction=1 GOT=1
+node115-alt-dupkey-w1-15cec00 resize raw=39/47 differences=[34, 35, 36, 37, 43, 44, 45, 46]
+object 4883fa110f92c04839ca400f96c64084f07513f3480fbcd24885d274094889ceff25000000004889ceff2500000000
+target 4883fa110f92c04839ca400f96c64084f07513f3480fbcd24885d274094889ceff255a09f1044889ceff255909f104
++0x22 GOTPCREL _rjem_rallocx-4 predicted=5a09f104
++0x2b GOTPCREL _rjem_realloc-4 predicted=5909f104
+conditional 0x15cec11->0x15cec26 0x15cec1b->0x15cec26 tails 2
+eh_frame+0x48 PC32 .text.resize+0 object_length=20 target=0xcbaab8 10000000e43b0100404191002f00000000000000
+verified=47/47 rejected instruction=1 GOT=2
+usize control sizes [46, 33, 54]
+x86-64-v3 control sizes [36, 28, 44]

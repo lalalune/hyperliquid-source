@@ -1,0 +1,51 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+peer 0x3c069e0 e8db08b100 call 0x47172c0
+peer 0x3c069ee e88db72c00 call 0x3ed2180
+peer 0x3c06a5b e86008b100 call 0x47172c0
+peer 0x3c06a6d e80eb82c00 call 0x3ed2280
+peer 0x3c06b10 488d3dc1fd8602 lea rdi, [rip + 0x286fdc1]
+peer 0x3c06b17 ff15138d8d02 call qword ptr [rip + 0x28d8d13]
+peer 0x3c06b1d 488d0554fb8602 lea rax, [rip + 0x286fb54]
+peer 0x3c06b2a ff15f08a8d02 call qword ptr [rip + 0x28d8af0]
+peer 0x3c06b30 488d05f9cf8802 lea rax, [rip + 0x288cff9]
+peer 0x3c06b40 ff15da8a8d02 call qword ptr [rip + 0x28d8ada]
+Location /indexmap-2.10.0/src/map.rs 762 26 R_X86_64_64 .rodata.str1.1 0
+core 0x3ed2280 candidates 125 fixed 212 hex 554156534889f14c8b4708488b77104889c848c1e8394c8b4f20488b7f18660f6ec0660f60c0f20f70c000660f70c0444c8b1231c0660f76c94531db4c21c9f30f6f140f660f6fda660f74d8660fd7db6685db743bf30fbcd34801ca72694c21ca48c1e2034989fe4929d6498b56f84839f273608d6bff21dd4c8d349249c1e60589eb4f3b94309800000075c3eb2990660f74d1660fd7d285d275264983fbf074454983c3104c01d97391488d3d00000000ff1500000000b8010000005b415e5dc35b415e5dc3488d3d00000000ff1500000000488d05000000004889d74889c2ff1500000000488d3d00000000ff1500000000
+core RELA [(174, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.13', -4), (180, 9, '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow', -4), (202, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.14', -4), (208, 9, '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow', -4), (215, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.4', -4), (227, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check', -4), (234, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.12', -4), (240, 9, '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow', -4)]
+3row 0x3c068c0 two builds equal 415741564154535048891424488b9ea00000004885db747a4883fb017514488b8698000000483b9098000000756431d2eb4d4c8db690000000488b86c8000000488b8ed00000004989ff4889c74989f44889cee8000000004889e24c89f74889c6e8000000004c89ffa80174254839da7337498b8424980000004885c07413488d0c9248c1e1054801c148894f0831c0eb06c6470104b00188074889f84883c4085b415c415e415fc3488d05000000004889d74889de4889c2ff1500000000
+RELA [(84, 4, '.text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h44ba4fff40812c50E', -4), (98, 4, '.text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h5c156ae906d7b874E', -4), (172, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.2', -4), (187, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check', -4)]
+hash object/target sizes 355 371 locations ['0x641c660', '0x644ac08', '0x6461408', '0x6493b30', '0x649e918'] panic 0x1680cbf
+placement ['0x47172c0', '0x3ed2280', '0x6493b30', '0x64df620']
+Location /indexmap-2.10.0/src/map.rs 762 26 R_X86_64_64 .rodata.str1.1 0
+core 0x3ed2b10 candidates 125 fixed 212 hex 554156534889f14c8b4708488b77104889c848c1e8394c8b4f20488b7f18660f6ec0660f60c0f20f70c000660f70c0444c8b1231c0660f76c94531db4c21c9f30f6f140f660f6fda660f74d8660fd7db6685db743bf30fbcd34801ca72694c21ca48c1e2034989fe4929d6498b56f84839f273608d6bff21dd4c6bf27889eb4f3b54307075caeb300f1f840000000000660f74d1660fd7d285d275264983fbf074454983c3104c01d97391488d3d00000000ff1500000000b8010000005b415e5dc35b415e5dc3488d3d00000000ff1500000000488d05000000004889d74889c2ff1500000000488d3d00000000ff1500000000
+core RELA [(174, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.13', -4), (180, 9, '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow', -4), (202, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.14', -4), (208, 9, '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow', -4), (215, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.4', -4), (227, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check', -4), (234, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.12', -4), (240, 9, '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow', -4)]
+5asset 0x3c06b50 two builds equal 415741564154535048891424488b9ee80000004885db74734883fb017511488b86e0000000483b5070756031d2eb4d4c8db6d8000000488b8610010000488b8e180100004989ff4889c74989f44889cee8000000004889e24c89f74889c6e8000000004c89ffa80174214839da7333498b8424e00000004885c0740f486bca784801c148894f0831c0eb06c6470118b00188074889f84883c4085b415c415e415fc3488d05000000004889d74889de4889c2ff1500000000
+RELA [(81, 4, '.text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h44ba4fff40812c50E', -4), (95, 4, '.text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hd232c0322459672dE', -4), (165, 2, '.data.rel.ro..Lanon.39414658dfd7ccb4008aa0400320a2e2.2', -4), (180, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check', -4)]
+hash object/target sizes 355 371 locations ['0x641c660', '0x644ac08', '0x6461408', '0x6493b30', '0x649e918'] panic 0x1680cbf
+placement ['0x47172c0', '0x3ed2b10', '0x6493b30', '0x64df620']
+0x3c068c0 raw differences [84, 85, 86, 98, 99, 100, 172, 173, 174, 175, 187, 188, 189, 190] placed equal 191 sha256 3b4cdbd3eded42fe4c6722fc3c2d056373ee2094d43f9d1acd94f5470ca0eb7d
+0x3c068d8 4883fb01 cmp rbx, 1
+0x3c068e5 483b9098000000 cmp rdx, qword ptr [rax + 0x98]
+0x3c06913 e8a809b100 call 0x47172c0
+0x3c06921 e85ab92c00 call 0x3ed2280
+0x3c0692d 4839da cmp rdx, rbx
+0x3c06930 7337 jae 0x3c06969
+0x3c06952 c6470104 mov byte ptr [rdi + 1], 4
+0x3c06968 c3 ret
+0x3c06979 ff15a18c8d02 call qword ptr [rip + 0x28d8ca1]
+rejected four Location aliases, swapped core, corrupt RELA addend, truncated target
+0x3c06b50 raw differences [81, 82, 83, 95, 96, 97, 165, 166, 167, 168, 180, 181, 182, 183] placed equal 184 sha256 b9d0765b0bcb72d2bc629ba3116c8bbacd9c4092d598b9839fadbfa52a5423e0
+0x3c06b68 4883fb01 cmp rbx, 1
+0x3c06b75 483b5070 cmp rdx, qword ptr [rax + 0x70]
+0x3c06ba0 e81b07b100 call 0x47172c0
+0x3c06bae e85dbf2c00 call 0x3ed2b10
+0x3c06bba 4839da cmp rdx, rbx
+0x3c06bbd 7333 jae 0x3c06bf2
+0x3c06bdb c6470118 mov byte ptr [rdi + 1], 0x18
+0x3c06bf1 c3 ret
+0x3c06c02 ff15188a8d02 call qword ptr [rip + 0x28d8a18]
+rejected four Location aliases, swapped core, corrupt RELA addend, truncated target
+xref 0x567c830 0x567c9cc ff150ea0e600 call qword ptr [rip + 0xe6a00e] 0x64e69e0 -> 0x3c068c0
+xref 0x55cfe90 0x55d02f5 ff15857af100 call qword ptr [rip + 0xf17a85] 0x64e7d80 -> 0x3c06b50
+xref 0x55cfe90 0x55d0e5c ff151e6ff100 call qword ptr [rip + 0xf16f1e] 0x64e7d80 -> 0x3c06b50

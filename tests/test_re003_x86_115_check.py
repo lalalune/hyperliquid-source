@@ -536,19 +536,44 @@ class UnsupportedSemanticsTests(unittest.TestCase):
             code = [0x48, 0x39, 0xF7] + rotate + [0x0F, 0x92, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
             self.assertEqual(run_code(code, {x86.RDI: 1, x86.RSI: 2})[1], 1)
 
-    def test_nonzero_rotate_and_double_shift_refuse_unmodeled_flags(self):
-        for prefix in ([0x48, 0xD1, 0xC7], [0x48, 0xD1, 0xCF],
-                       [0xC0, 0xC0, 8], [0x66, 0xC1, 0xC8, 16],
-                       [0x48, 0x0F, 0xAC, 0xF7, 4]):
+    def test_undefined_rotate_and_double_shift_flags_are_refused(self):
+        # OF is undefined for a rotate count above 1; SHRD flags are not modeled.
+        for prefix, setcc in (([0xC0, 0xC0, 8], 0x90), ([0x66, 0xC1, 0xC8, 16], 0x90),
+                              ([0x48, 0xC1, 0xC7, 4], 0x90),
+                              ([0x48, 0x0F, 0xAC, 0xF7, 4], 0x92)):
             with self.subTest(prefix=prefix), self.assertRaisesRegex(x86.Halt, "flag read"):
-                run_code(prefix + [0x0F, 0x92, 0xC0, 0xC3], {x86.RDI: 1, x86.RSI: 2})
+                run_code(prefix + [0x0F, setcc, 0xC0, 0xC3], {x86.RDI: 1, x86.RSI: 2})
         code = [0x48, 0xD1, 0xFF, 0x0F, 0x90, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
         self.assertEqual(run_code(code, {x86.RDI: 1 << 63})[1], 0)  # SAR by one defines OF=0
 
-    def test_multiply_and_divide_refuse_unimplemented_narrow_widths(self):
-        for code in ([0xF7, 0xE7, 0xC3], [0xF7, 0xEF, 0xC3], [0x66, 0xF7, 0xF1, 0xC3]):
+    def test_rotates_supply_their_defined_carry_and_overflow(self):
+        # Expected values were read back from an x86-64 CPU.
+        for prefix, rdi, carry, overflow in (
+                ([0x48, 0xD1, 0xC7], 1 << 63, 1, 1), ([0x48, 0xD1, 0xC7], 1, 0, 0),
+                ([0x48, 0xD1, 0xC7], 3 << 62, 1, 0), ([0x48, 0xD1, 0xCF], 1, 1, 1),
+                ([0x48, 0xD1, 0xCF], 1 << 63, 0, 1), ([0x48, 0xD1, 0xCF], 1 << 63 | 1, 1, 0),
+                ([0x40, 0xC0, 0xC7, 8], 1, 1, None), ([0x66, 0xC1, 0xCF, 16], 1 << 15, 1, None)):
+            for setcc, want in ((0x92, carry), (0x90, overflow)):
+                if want is None:
+                    continue
+                with self.subTest(prefix=prefix, rdi=rdi, setcc=setcc):
+                    code = prefix + [0x0F, setcc, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
+                    self.assertEqual(run_code(code, {x86.RDI: rdi})[1], want)
+
+    def test_narrow_multiply_and_divide_split_at_the_operand_width(self):
+        high = 0xABCD << 48
+        for code, regs, rax, rdx in (
+                ([0xF7, 0xE7], {x86.RAX: high | 0x80000001, x86.RDI: 6, x86.RDX: high}, 6, 3),
+                ([0x66, 0xF7, 0xE7], {x86.RAX: high | 0x8001, x86.RDI: 6, x86.RDX: high}, high | 6, high | 3),
+                ([0x40, 0xF6, 0xE7], {x86.RAX: high | 0x81, x86.RDI: 6, x86.RDX: high}, high | 0x306, high),
+                ([0x66, 0xF7, 0xF1], {x86.RAX: high | 7, x86.RCX: 3, x86.RDX: high | 1}, high | 0x5557, high | 2),
+                ([0xF6, 0xF1], {x86.RAX: high | 0x107, x86.RCX: 3, x86.RDX: high}, high | 0x0257, high)):
+            with self.subTest(code=code):
+                self.assertEqual(run_code(code + [0xC3], regs)[1], rax)
+                self.assertEqual(run_code(code + [0x48, 0x89, 0xD0, 0xC3], regs)[1], rdx)
+        for code in ([0xF7, 0xEF, 0xC3], [0x66, 0xF7, 0xEF, 0xC3]):  # IMUL below 64 bits
             with self.subTest(code=code), self.assertRaisesRegex(x86.Halt, "width"):
-                run_code(code, {x86.RAX: 5, x86.RDI: 2, x86.RCX: 2, x86.RDX: 0})
+                run_code(code, {x86.RAX: 5, x86.RDI: 2})
 
     def test_integer_float_conversions_refuse_missing_rex_w(self):
         for code in ([0xF2, 0x0F, 0x2C, 0xC0, 0xC3], [0xF2, 0x0F, 0x2A, 0xC7, 0xC3]):

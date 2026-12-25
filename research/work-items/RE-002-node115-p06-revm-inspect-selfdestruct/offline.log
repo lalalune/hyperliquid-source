@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (two fresh target directories; harness unchanged from RE-002-i11389-revm-inspect-log)
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+caller: {'slot': '0x64e4e50', 'call': '0x22d9450', 'function': '0x22d9070', 'function_end': '0x22d949c'}
+5adf8b0 1 bytes: qualified True, raw-equal 1, closest body length 1
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+caller: {'slot': '0x64e4e50', 'call': '0x22d9450', 'function': '0x22d9070', 'function_end': '0x22d949c'}
+1 windows, 1 bytes, 1 raw-equal, 1 compiled bodies, 0 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+caller: {'slot': '0x64e4e50', 'call': '0x22d9450', 'function': '0x22d9070', 'function_end': '0x22d949c'}
+fresh build contains all 1 bodies
+1 windows, 1 bytes, 1 raw-equal, 1 compiled bodies, 0 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py
+caller: {'slot': '0x64e4e50', 'call': '0x22d9450', 'function': '0x22d9070', 'function_end': '0x22d949c'}
+1 windows, 1 bytes, 1 raw-equal, 1 compiled bodies, 0 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ nm -S A/.../hl_node115_revm_w18_lib.*-cgu.0.rcgu.o | grep -E 'inspect_selfdestruct|inspect_instructions'
+0000000000000000 000000000000014c T _ZN14revm_inspector7handler20inspect_instructions17h25f8ad246ab2467eE
+0000000000000000 000000000000014c T _ZN14revm_inspector7handler20inspect_instructions17hb60cdd19b4323524E
+0000000000000000 0000000000000001 T _ZN14revm_inspector7handler20inspect_selfdestruct17h72dba5ff724bdbb9E
+0000000000000000 0000000000000001 T _ZN14revm_inspector7handler20inspect_selfdestruct17hc92f1708bd0898edE
+$ control: every relocation in the ELF objects of A that names inspect_selfdestruct (relocation section -> symbol)
+.rela.eh_frame -> .text.unlikely._ZN14revm_inspector7handler20inspect_selfdestruct17h72dba5ff724bdbb9E
+.rela.eh_frame -> .text.unlikely._ZN14revm_inspector7handler20inspect_selfdestruct17hc92f1708bd0898edE
+$ objdump of the #115 caller lines in 0x22d9070 (revm-inspector inspect_instructions)
+ 22d934f:	cmp    al,0x3
+ 22d9351:	je     22d9448 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a6efe8>
+ 22d9448:	lea    rsi,[rsp+0x10]
+ 22d944d:	mov    rdi,r14
+ 22d9450:	call   QWORD PTR [rip+0x420b9fa]        # 64e4e50 <__register_atfork@plt+0xf32c0>

@@ -1,0 +1,17 @@
+python3 tools/doctor.py
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/node115-agent-erase-state/nonce.rs
+make: *** [Makefile:14: verify] Error 1
+
+running 4 tests
+test tests::products_stay_below_the_signed_maximum ... ok
+test tests::releases_without_a_position ... ok
+test tests::bounds ... ok
+test tests::layouts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

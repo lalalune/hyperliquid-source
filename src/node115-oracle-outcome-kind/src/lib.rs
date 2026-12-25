@@ -90,3 +90,30 @@ impl<'a> UnknownOracleOutcomeKind<'a> {
         self.value
     }
 }
+
+/// Externally tagged JSON payload at the #115 TemplateRole reader.
+#[cfg(feature = "json")]
+#[derive(Debug, Eq, PartialEq, serde::Deserialize)]
+pub enum TemplateRole {
+    StandaloneOutcome { side_names: [String; 2] },
+    Question,
+    QuestionOutcome { parent: String },
+}
+
+#[cfg(feature = "json")]
+impl TemplateRole {
+    pub fn kind(&self) -> OracleOutcomeKind {
+        match self {
+            Self::StandaloneOutcome { .. } => OracleOutcomeKind::StandaloneOutcome,
+            Self::Question => OracleOutcomeKind::Question,
+            Self::QuestionOutcome { .. } => OracleOutcomeKind::QuestionOutcome,
+        }
+    }
+
+    /// Consume a single value, leaving the caller's following input untouched.
+    pub fn read(
+        reader: &mut serde_json::Deserializer<serde_json::de::SliceRead<'_>>,
+    ) -> serde_json::Result<Self> {
+        serde::Deserialize::deserialize(reader)
+    }
+}

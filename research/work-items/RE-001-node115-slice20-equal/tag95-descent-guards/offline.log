@@ -1,0 +1,231 @@
+07b26f3d9d6da2bd778ab40c8a4963175eae20fe80ca8d48e93fca47061993a4  research/work-items/RE-001-node115-slice20-equal/tag95-descent-guards/../tag95-records/replay.py
+aab60eae6225b87911cd21da953a0c3ae7fbc5c84d64975a1895c0a53e45d7df  research/work-items/RE-001-node115-slice20-equal/tag95-descent-guards/../tag95-order-edges/edges.py
+2d76c97ea29168889a5441c4e9a3f81a5053ae096266290552333500de68576f  research/work-items/RE-001-node115-slice20-equal/tag95-descent-guards/../tag95-order-records/replay.py
+8edb388d6fe9ccb25fdc87527bc8931ab6c8489e9ec16d4e1d733e88da69acd6  research/work-items/RE-001-node115-slice20-equal/tag95-descent-guards/../tag95-order-cursors/check.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050  src/node115-slice20-equal/tag95_native.rs
+443ae833ca3bc6b4dfe33bdbcd2d8113f0b4acf8f82b24d93fcd53cfd99168de  src/node115-slice20-equal/tag95_order.rs
+        output.push(Sequence(read(&mut input)).cmp(&Sequence(read(&mut input))) as u8);
+fe4386025fab8b8e7da62c7808f28bfd96030e446a560f0ff390b063897cd2db  runa
+fe4386025fab8b8e7da62c7808f28bfd96030e446a560f0ff390b063897cd2db  runb
+40dfd26e1c732ca6c5a4d7a415e4ac9156fc34d76195f14e3806f2af63579b12  modela
+40dfd26e1c732ca6c5a4d7a415e4ac9156fc34d76195f14e3806f2af63579b12  modelb
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  a.o
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  b.o
+a3caf2d6a92090ddb21a294cc580dea154b9275f3f0f7f4c7211caf9a76e518c  probe.rs
+native a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0065ec44 000000000000004c 002c851c FDE cie=0039672c pc=0000000004e55ff0..0000000004e56693
+prior 2387 383 398
+(2, 32, 32, 0, 64) (2, 32, 32, 32, 32) 1 ['0x4e56068']
+(2, 32, 32, 0, 64) (2, 32, 64, 32, 32) 0 []
+(2, 32, 64, 32, 32) (2, 32, 32, 0, 64) 0 ['0x4e56389']
+(2, 32, 32, 32, 32) (2, 32, 32, 0, 64) 0 []
+new 0x4e56068 e9d7040000 jmp 0x4e56544
+new 0x4e56389 e911020000 jmp 0x4e5659f
+remaining 13 [('0x4e5606d', 'nop'), ('0x4e560a4', 'nop'), ('0x4e5638e', 'nop'), ('0x4e563d0', 'jmp'), ('0x4e5651e', 'jmp'), ('0x4e5652d', 'jmp'), ('0x4e5653f', 'jmp'), ('0x4e56660', 'jmp'), ('0x4e5666f', 'jmp'), ('0x4e5668b', 'ud2'), ('0x4e5668d', 'ud2'), ('0x4e5668f', 'ud2'), ('0x4e56691', 'ud2')]
+prior 2387 375 387
+(2, 32, 32, 0, 64) (2, 32, 32, 32, 32) 1 ['0x4e560b8']
+(2, 32, 32, 0, 64) (2, 32, 64, 32, 32) 0 []
+(2, 32, 64, 32, 32) (2, 32, 32, 0, 64) 0 ['0x4e56359']
+(2, 32, 32, 32, 32) (2, 32, 32, 0, 64) 0 []
+new 0x4e560b8 e980040000 jmp 0x4e5653d
+new 0x4e56359 e941020000 jmp 0x4e5659f
+remaining 10 [('0x4e560bd', 'nop'), ('0x4e5635e', 'nop'), ('0x4e563a0', 'jmp'), ('0x4e5653b', 'jmp'), ('0x4e56660', 'jmp'), ('0x4e5666f', 'jmp'), ('0x4e5668b', 'ud2'), ('0x4e5668d', 'ud2'), ('0x4e5668f', 'ud2'), ('0x4e56691', 'ud2')]
+0x4e55ff0 1699 22bbb159f83751638fdffe756ad0c9d73332c5ea6106f2024f88fee08bc4db2f
+0x4e5611a 4d85d2 test r10, r10
+0x4e5611d 0f8435010000 je 0x4e56258
+0x4e56123 4c89d0 mov rax, r10
+0x4e56126 4c89f3 mov rbx, r14
+0x4e56129 4883e007 and rax, 7
+0x4e5612d 0f84ed030000 je 0x4e56520
+0x4e56520 4c89d0 mov rax, r10
+0x4e56523 4983fa08 cmp r10, 8
+0x4e56527 0f8333fcffff jae 0x4e56160
+0x4e5652d e96cfcffff jmp 0x4e5619e
+0x4e561b9 4885c9 test rcx, rcx
+0x4e561bc 0f8413020000 je 0x4e563d5
+0x4e561c2 4889ca mov rdx, rcx
+0x4e561c5 4c89df mov rdi, r11
+0x4e561c8 4883e207 and rdx, 7
+0x4e561cc 0f8460030000 je 0x4e56532
+0x4e56532 4989c8 mov r8, rcx
+0x4e56535 4883f908 cmp rcx, 8
+0x4e56539 0f83c1fcffff jae 0x4e56200
+0x4e5653f e9fafcffff jmp 0x4e5623e
+0x4e562a5 4d85f6 test r14, r14
+0x4e562a8 0f8487000000 je 0x4e56335
+0x4e562ae 4b8d04d4 lea rax, [r12 + r10*8]
+0x4e562b2 480548010000 add rax, 0x148
+0x4e562b8 4c89f2 mov rdx, r14
+0x4e562bb 4883e207 and rdx, 7
+0x4e562bf 0f84fe000000 je 0x4e563c3
+0x4e563c3 4d89f0 mov r8, r14
+0x4e563c6 4983fe08 cmp r14, 8
+0x4e563ca 0f8320ffffff jae 0x4e562f0
+0x4e563d0 e95cffffff jmp 0x4e56331
+0x4e56413 4d85db test r11, r11
+0x4e56416 0f848a000000 je 0x4e564a6
+0x4e5641c 498d2ccf lea rbp, [r15 + rcx*8]
+0x4e56420 4881c548010000 add rbp, 0x148
+0x4e56427 4c89da mov rdx, r11
+0x4e5642a 4883e207 and rdx, 7
+0x4e5642e 0f84dd000000 je 0x4e56511
+0x4e56511 4d89d8 mov r8, r11
+0x4e56514 4983fb08 cmp r11, 8
+0x4e56518 0f8342ffffff jae 0x4e56460
+0x4e5651e eb82 jmp 0x4e564a2
+excluded jumps ['0x4e563d0', '0x4e5651e', '0x4e5652d', '0x4e5653f'] guard controls 12
+0x4e56040 1619 ce3884a5633dc8788e763e9eb450ed1f947dda651500e6f106d588296c3f866f
+0x4e56156 4d85d2 test r10, r10
+0x4e56159 7479 je 0x4e561d4
+0x4e5615b 4c89d0 mov rax, r10
+0x4e5615e 4c89f3 mov rbx, r14
+0x4e56161 4883e007 and rax, 7
+0x4e56165 747a je 0x4e561e1
+0x4e561e1 4c89d0 mov rax, r10
+0x4e561e4 4983fa08 cmp r10, 8
+0x4e561e8 7244 jb 0x4e5622e
+0x4e56190 4885c9 test rcx, rcx
+0x4e56193 7444 je 0x4e561d9
+0x4e56195 4889cf mov rdi, rcx
+0x4e56198 4c89da mov rdx, r11
+0x4e5619b 4883e707 and rdi, 7
+0x4e5619f 0f8400020000 je 0x4e563a5
+0x4e563a5 4989c8 mov r8, rcx
+0x4e563a8 4883f908 cmp rcx, 8
+0x4e563ac 7240 jb 0x4e563ee
+0x4e56275 4d85f6 test r14, r14
+0x4e56278 0f8487000000 je 0x4e56305
+0x4e5627e 4b8d04d4 lea rax, [r12 + r10*8]
+0x4e56282 480548010000 add rax, 0x148
+0x4e56288 4c89f7 mov rdi, r14
+0x4e5628b 4883e707 and rdi, 7
+0x4e5628f 0f84fe000000 je 0x4e56393
+0x4e56393 4d89f0 mov r8, r14
+0x4e56396 4983fe08 cmp r14, 8
+0x4e5639a 0f8320ffffff jae 0x4e562c0
+0x4e563a0 e95cffffff jmp 0x4e56301
+0x4e56433 4d85db test r11, r11
+0x4e56436 0f848a000000 je 0x4e564c6
+0x4e5643c 498d2ccf lea rbp, [r15 + rcx*8]
+0x4e56440 4881c548010000 add rbp, 0x148
+0x4e56447 4c89df mov rdi, r11
+0x4e5644a 4883e707 and rdi, 7
+0x4e5644e 0f84da000000 je 0x4e5652e
+0x4e5652e 4d89d8 mov r8, r11
+0x4e56531 4983fb08 cmp r11, 8
+0x4e56535 0f8345ffffff jae 0x4e56480
+0x4e5653b eb85 jmp 0x4e564c2
+excluded jumps ['0x4e563a0', '0x4e5653b'] guard controls 12
+order a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 ab3be88972c4616edebcdb4208f535f69de20d8fc2567a6489d4d609a92fa679
+0065f0f8 0000000000000050 002c89d0 FDE cie=0039672c pc=0000000004e5c5a0..0000000004e5cc94
+prior 2387 398 415
+(2, 32, 32, 0, 64) (2, 32, 32, 32, 32) 0 ['0x4e5c649']
+(2, 32, 32, 0, 64) (2, 32, 64, 32, 32) 255 []
+(2, 32, 64, 32, 32) (2, 32, 32, 0, 64) 1 ['0x4e5c885']
+(2, 32, 32, 32, 32) (2, 32, 32, 0, 64) 255 []
+new 0x4e5c649 e9e7040000 jmp 0x4e5cb35
+new 0x4e5c885 e9c6020000 jmp 0x4e5cb50
+remaining 15 [('0x4e5c5f2', 'nop'), ('0x4e5c64e', 'nop'), ('0x4e5c683', 'nop'), ('0x4e5c88a', 'nop'), ('0x4e5c8c5', 'nop'), ('0x4e5c9b6', 'jmp'), ('0x4e5cb0f', 'jmp'), ('0x4e5cb1e', 'jmp'), ('0x4e5cb30', 'jmp'), ('0x4e5cc61', 'jmp'), ('0x4e5cc70', 'jmp'), ('0x4e5cc8c', 'ud2'), ('0x4e5cc8e', 'ud2'), ('0x4e5cc90', 'ud2'), ('0x4e5cc92', 'ud2')]
+prior 2387 390 405
+(2, 32, 32, 0, 64) (2, 32, 32, 32, 32) 0 ['0x4e5c69a']
+(2, 32, 32, 0, 64) (2, 32, 64, 32, 32) 255 []
+(2, 32, 64, 32, 32) (2, 32, 32, 0, 64) 1 ['0x4e5c8c6']
+(2, 32, 32, 32, 32) (2, 32, 32, 0, 64) 255 []
+new 0x4e5c69a e993040000 jmp 0x4e5cb32
+new 0x4e5c8c6 e982020000 jmp 0x4e5cb4d
+remaining 13 [('0x4e5c643', 'nop'), ('0x4e5c69f', 'nop'), ('0x4e5c6d4', 'nop'), ('0x4e5c8cb', 'nop'), ('0x4e5c905', 'nop'), ('0x4e5c98b', 'jmp'), ('0x4e5cb30', 'jmp'), ('0x4e5cc61', 'jmp'), ('0x4e5cc70', 'jmp'), ('0x4e5cc8c', 'ud2'), ('0x4e5cc8e', 'ud2'), ('0x4e5cc90', 'ud2'), ('0x4e5cc92', 'ud2')]
+0x4e5c5a0 1780 92ecedfc49156deb16e88cda0f696e024ea11704084b7d97477e4d478b56b34b
+0x4e5c6ba 4885ed test rbp, rbp
+0x4e5c6bd 0f8492000000 je 0x4e5c755
+0x4e5c6c3 4889e8 mov rax, rbp
+0x4e5c6c6 4c89eb mov rbx, r13
+0x4e5c6c9 4883e007 and rax, 7
+0x4e5c6cd 0f843e040000 je 0x4e5cb11
+0x4e5cb11 4889e8 mov rax, rbp
+0x4e5cb14 4883fd08 cmp rbp, 8
+0x4e5cb18 0f83e2fbffff jae 0x4e5c700
+0x4e5cb1e e91bfcffff jmp 0x4e5c73e
+0x4e5c792 4d85ed test r13, r13
+0x4e5c795 0f848a000000 je 0x4e5c825
+0x4e5c79b 488d0ce8 lea rcx, [rax + rbp*8]
+0x4e5c79f 4881c148010000 add rcx, 0x148
+0x4e5c7a6 4c89ea mov rdx, r13
+0x4e5c7a9 4883e207 and rdx, 7
+0x4e5c7ad 0f84f6010000 je 0x4e5c9a9
+0x4e5c9a9 4c89ea mov rdx, r13
+0x4e5c9ac 4983fd08 cmp r13, 8
+0x4e5c9b0 0f832afeffff jae 0x4e5c7e0
+0x4e5c9b6 e966feffff jmp 0x4e5c821
+0x4e5c909 4d85ff test r15, r15
+0x4e5c90c 0f84a9000000 je 0x4e5c9bb
+0x4e5c912 4c89f8 mov rax, r15
+0x4e5c915 4d89f4 mov r12, r14
+0x4e5c918 4883e007 and rax, 7
+0x4e5c91c 0f8401020000 je 0x4e5cb23
+0x4e5cb23 4c89f8 mov rax, r15
+0x4e5cb26 4983ff08 cmp r15, 8
+0x4e5cb2a 0f8320feffff jae 0x4e5c950
+0x4e5cb30 e95afeffff jmp 0x4e5c98f
+0x4e5ca06 4d85f6 test r14, r14
+0x4e5ca09 0f8487000000 je 0x4e5ca96
+0x4e5ca0f 4a8d0cf8 lea rcx, [rax + r15*8]
+0x4e5ca13 4881c148010000 add rcx, 0x148
+0x4e5ca1a 4c89f2 mov rdx, r14
+0x4e5ca1d 4883e207 and rdx, 7
+0x4e5ca21 0f84db000000 je 0x4e5cb02
+0x4e5cb02 4c89f2 mov rdx, r14
+0x4e5cb05 4983fe08 cmp r14, 8
+0x4e5cb09 0f8341ffffff jae 0x4e5ca50
+0x4e5cb0f eb81 jmp 0x4e5ca92
+excluded jumps ['0x4e5c9b6', '0x4e5cb0f', '0x4e5cb1e', '0x4e5cb30'] guard controls 12
+0x4e5c5f1 1699 6bd5df5379a163f8105e534aef9e89e71ff112e7d7ad7fdaec32b198f9c9e5ae
+0x4e5c70b 4885ed test rbp, rbp
+0x4e5c70e 742e je 0x4e5c73e
+0x4e5c710 4889e8 mov rax, rbp
+0x4e5c713 4c89eb mov rbx, r13
+0x4e5c716 4883e007 and rax, 7
+0x4e5c71a 7427 je 0x4e5c743
+0x4e5c743 4889e8 mov rax, rbp
+0x4e5c746 4883fd08 cmp rbp, 8
+0x4e5c74a 7243 jb 0x4e5c78f
+0x4e5c7d3 4d85ed test r13, r13
+0x4e5c7d6 0f848a000000 je 0x4e5c866
+0x4e5c7dc 488d0ce8 lea rcx, [rax + rbp*8]
+0x4e5c7e0 4881c148010000 add rcx, 0x148
+0x4e5c7e7 4c89ea mov rdx, r13
+0x4e5c7ea 4883e207 and rdx, 7
+0x4e5c7ee 0f848a010000 je 0x4e5c97e
+0x4e5c97e 4c89ea mov rdx, r13
+0x4e5c981 4983fd08 cmp r13, 8
+0x4e5c985 0f8396feffff jae 0x4e5c821
+0x4e5c98b e9d2feffff jmp 0x4e5c862
+0x4e5c94a 4d85e4 test r12, r12
+0x4e5c94d 7441 je 0x4e5c990
+0x4e5c94f 4c89e0 mov rax, r12
+0x4e5c952 4d89f7 mov r15, r14
+0x4e5c955 4883e007 and rax, 7
+0x4e5c959 743a je 0x4e5c995
+0x4e5c995 4c89e0 mov rax, r12
+0x4e5c998 4983fc08 cmp r12, 8
+0x4e5c99c 7241 jb 0x4e5c9df
+0x4e5ca25 4d85f6 test r14, r14
+0x4e5ca28 0f8488000000 je 0x4e5cab6
+0x4e5ca2e 4a8d0ce0 lea rcx, [rax + r12*8]
+0x4e5ca32 4881c148010000 add rcx, 0x148
+0x4e5ca39 4c89f2 mov rdx, r14
+0x4e5ca3c 4883e207 and rdx, 7
+0x4e5ca40 0f84dd000000 je 0x4e5cb23
+0x4e5cb23 4c89f2 mov rdx, r14
+0x4e5cb26 4983fe08 cmp r14, 8
+0x4e5cb2a 0f8341ffffff jae 0x4e5ca71
+0x4e5cb30 eb80 jmp 0x4e5cab2
+excluded jumps ['0x4e5c98b', '0x4e5cb30'] guard controls 12

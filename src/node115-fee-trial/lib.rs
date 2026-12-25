@@ -282,7 +282,10 @@ pub fn start(
     }
     let factor = 1.0 - discount;
     let adjusted = requested.map(|v| if v > 0.0 { v * factor } else { v });
-    if !(0..4).any(|i| original[i] - adjusted[i] > 0.0) {
+    // #115 3c187bb..3c187e0 evaluates both packed differences before
+    // reducing. A direct comparison loses overflow on extreme rates.
+    let benefits = core::array::from_fn::<_, 4, _>(|i| (original[i] - adjusted[i]).max(0.0) != 0.0);
+    if !benefits.into_iter().fold(false, |a, b| a | b) {
         return Outcome::Status(0x14b);
     }
     let trial = Trial {

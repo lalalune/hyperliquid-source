@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-action-wire-try-collect-l1map-2784600",
+   "label": "core Rust 1.95.0 iter::try_process: iter.collect::<Result<L1Map<u64, one-byte value>, Error>>() (Error 0x70 bytes, u16 tag, Ok and no-residual = 0x1a2); L1Map::from_iter over the GenericShunt out of line (layout representative) (0x2784600)",
+   "component": "action-wire",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 41436672,
+   "end": 41436987,
+   "target_body_sha256": "01389227e5a58c509c2a20389a14b6c857572b5e98179571d09f48a97dba1193",
+   "source": {
+    "path": "research/work-items/RE-008-i3926-action-wire-try-collect-l1map/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 315,
+    "body_sha256": "398ac0dbcc2fab9b930601e9bae764d84a9a9547d3a363d095b01ec7076b7013"
+   },
+   "source_kind": "Rust 1.95.0 core iter::try_process instantiated by an independent rustc 1.95.0 rebuild",
+   "boundary_basis": "Complete 115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+   "evidence": "research/work-items/RE-008-i3926-action-wire-try-collect-l1map/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-008-i3926-action-wire-try-collect-l1map/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

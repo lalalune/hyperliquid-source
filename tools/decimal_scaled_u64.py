@@ -655,7 +655,7 @@ class Machine:
             return
         if key in (0xa8, 0xa9):
             width = 8 if key == 0xa8 else bits
-            imm = self.immediate(insn, 1 if width == 8 else 4, width)
+            imm = self.immediate(insn, 1 if width == 8 else 2 if width == 16 else 4, width)
             left = self.get(RAX, width)
             if left is None:
                 self.flags = [None, None, None, None]
@@ -676,7 +676,7 @@ class Machine:
             return
         if key in (0x69, 0x6b):
             operand = self.operand(insn)
-            imm = self.immediate(insn, 4 if key == 0x69 else 1, bits)
+            imm = self.immediate(insn, (2 if bits == 16 else 4) if key == 0x69 else 1, bits)
             self.signed_multiply(((data[insn.modrm] >> 3) & 7) | rexr, self.read(operand, bits), imm, bits)
             return
         if key in (0xf7, 0xf6):
@@ -750,7 +750,7 @@ class Machine:
         width = 8 if key == 0xf6 else bits
         value = self.read(operand, width, insn.rex)
         if kind == 0:
-            imm = self.immediate(insn, 1 if width == 8 else 4, width)
+            imm = self.immediate(insn, 1 if width == 8 else 2 if width == 16 else 4, width)
             if value is None:
                 self.flags = [None, None, None, None]
             else:

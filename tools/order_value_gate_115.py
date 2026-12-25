@@ -708,7 +708,7 @@ class Machine:
             self.group(("r", RAX), 8, key >> 3, imm, here)
             return
         if key in (0x05, 0x0d, 0x25, 0x2d, 0x35):
-            imm = self.trunc(const(self.immediate(insn, 4)), bits)
+            imm = self.trunc(const(self.immediate(insn, 2 if bits == 16 else 4)), bits)
             self.group(("r", RAX), bits, key >> 3, imm, here)
             return
         if key < 0x40 and key & 7 < 4:
@@ -723,7 +723,7 @@ class Machine:
             self.group(first, width, key >> 3, self.read(second, width), here)
             return
         if key == 0x3d:
-            imm = self.trunc(const(self.immediate(insn, 4)), bits)
+            imm = self.trunc(const(self.immediate(insn, 2 if bits == 16 else 4)), bits)
             self.group(("r", RAX), bits, 7, imm, here)
             return
         if key in (0x84, 0x85):
@@ -742,7 +742,7 @@ class Machine:
             return
         if key in (0x69, 0x6b):
             operand = self.operand(insn)
-            imm = const(self.immediate(insn, 4 if key == 0x69 else 1))
+            imm = const(self.immediate(insn, (2 if bits == 16 else 4) if key == 0x69 else 1))
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, self.multiply(self.read(operand, bits), imm, bits))
             self.flags = None
             return
@@ -796,7 +796,7 @@ class Machine:
             return
         if kind == 0:
             width = 8 if key == 0xf6 else bits
-            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 4)
+            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 2 if bits == 16 else 4)
             self.test(self.read(operand, width), const(imm), width)
             return
         fail(f"unary form {kind} at {here:#x}")

@@ -1,0 +1,24 @@
+[package]
+name = "rpc_parse"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+alloy-primitives = { version = "=1.6.1", features = ["serde"] }
+bytes = "=1.11.1"
+jsonrpsee-core = { version = "=0.26.1", features = ["server"] }
+jsonrpsee-types = "=0.26.1"
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+tikv-jemallocator = "=0.6.0"
+tracing = { version = "=0.1.41", features = ["log"] }
+tracing-core = "=0.1.34"
+log = { version = "=0.4.35", features = ["max_level_off"] }
+itoa = "=1.0.11"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

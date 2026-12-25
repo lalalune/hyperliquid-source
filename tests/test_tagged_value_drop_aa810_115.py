@@ -160,6 +160,18 @@ class TestUnwindCleanup(unittest.TestCase):
              ("twin", BUF + 0x20), ("dealloc", BUF, 2 << 5),
              ("dealloc", CHILD, 0x20)])
 
+    def test_box_self_raise_frees_box(self):
+        # The ("self", CHILD) effect is the recursive drop call:
+        # an emit raise there stands in for that call raising, so
+        # the box arm's landing pad must still free the 32-byte
+        # box before the exception propagates.
+        seen = []
+        emit = self.raising_emit(seen, ("self", CHILD))
+        with self.assertRaises(RuntimeError):
+            drop(Value(17, a=CHILD), heap_of({CHILD: Value(0)}), emit)
+        self.assertEqual(
+            seen, [("self", CHILD), ("dealloc", CHILD, 0x20)])
+
     def test_cleanup_raise_is_cleanup_panic(self):
         seen = []
 

@@ -17,8 +17,8 @@ class UnwindSweepNodeRuntime3927(unittest.TestCase):
 
     def test_rows_recheck(self):
         rows, dropped, totals = mod.check(self.target)
-        self.assertEqual(rows, 165)
-        self.assertEqual(totals["open.equal"]["windows"], 138)
+        self.assertEqual(rows, 258)
+        self.assertEqual(totals["open.equal"]["windows"], 220)
         self.assertEqual(sum(v["windows"] for v in totals.values()), rows)
 
     def test_negative_controls_rejected(self):

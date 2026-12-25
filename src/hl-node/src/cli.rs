@@ -299,7 +299,9 @@ where
     let mut idx = 0;
     let mut chains = Vec::new();
     let mut key: Option<String> = None;
-    let mut repeated_pending_chain = false;
+    let mut repeated_key = false;
+    let mut bare_chain = false;
+    let mut bare_key = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
@@ -326,13 +328,13 @@ where
             idx += 1;
             // A final marker leaves the pending value check intact.
             let Some(raw) = items.get(idx).filter(|s| *s != "--" || idx + 1 < items.len()) else {
-                if repeated_pending_chain {
+                if bare_chain {
                     break;
                 }
                 return Err(CliError::MissingOptionValue("chain".to_string()));
             };
             if node_runtime::cli::starts_option_token(raw) {
-                repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
+                bare_chain = true;
                 continue;
             }
             chains.push(raw.as_str());
@@ -347,25 +349,17 @@ where
                     let Some(next) = items.get(idx) else {
                         return Err(CliError::MissingOptionValue("key".into()));
                     };
-                    // The root owns display actions while this value is pending.
-                    if let Some(action) = display_action(next, None) {
-                        return Ok(action);
-                    }
-                    if next == "--" && idx + 1 < items.len() {
-                        continue;
-                    }
-                    if next.starts_with("--") {
+                    if next == "--" && idx + 1 == items.len() {
                         return Err(CliError::MissingOptionValue("key".into()));
                     }
                     if node_runtime::cli::starts_option_token(next) {
+                        bare_key = true;
                         continue;
                     }
                     next.clone()
                 }
             };
-            if key.replace(value).is_some() {
-                return Err(CliError::RepeatedOption("key".to_string()));
-            }
+            repeated_key |= key.replace(value).is_some();
             idx += 1;
             continue;
         }
@@ -584,6 +578,11 @@ where
     };
 
     use node_runtime::cli::{ChainError, validate_chains};
+    // A bare occurrence is present but has no value (0x1650c72).
+    // A later supply fills the same bucket before the occurrence check.
+    if bare_chain && chains.is_empty() {
+        return Err(CliError::MissingOptionValue("chain".into()));
+    }
     let chain = validate_chains(&chains).map_err(|error| match error {
         ChainError::Missing => CliError::MissingRequiredOption("chain"),
         ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
@@ -591,8 +590,15 @@ where
     })?;
 
     // Value callbacks and child results precede the count test at 0x1651a06.
-    if repeated_pending_chain {
+    if bare_chain {
         return Err(CliError::RepeatedOption("chain".into()));
+    }
+
+    if bare_key && key.is_none() {
+        return Err(CliError::MissingOptionValue("key".into()));
+    }
+    if repeated_key || bare_key {
+        return Err(CliError::RepeatedOption("key".into()));
     }
 
     let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);

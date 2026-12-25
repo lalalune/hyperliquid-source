@@ -455,3 +455,26 @@ $ verify.py
  }
 }
 exit 0
+
+=== run 23b (2026-12-24 23:55Z) main: 995e96175d
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+ },
+ "total_function_windows": {
+  "functions": 420,
+  "bytes": 446576,
+  "compared": 419,
+  "raw_equal": 77,
+  "normalized_only": 342,
+  "compared_bytes": 445256
+ }
+}
+set A unchanged (420 rows); compared 416 -> 419: 0x3c15ba0 0x3c16680 0x3c193d0 matched by RE-004-node115-fees-perp-quote-exact, -spot-quote-exact, -register-referrer-exact
+$ verify.py
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}
+exit 0

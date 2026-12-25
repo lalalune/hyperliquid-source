@@ -174,6 +174,20 @@ struct RawCallRequest {
     #[serde(rename = "type")]
     tx_type: Option<String>,
     access_list: Option<Vec<RawAccessListItem>>,
+    authorization_list: Option<Vec<RawAuthorizationItem>>,
+}
+
+/// Typed EIP-7702 authorization entry: malformed entries (`[123]`, `[null]`,
+/// missing/bad fields) are invalid params, not counted at 25_000 gas each.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RawAuthorizationItem {
+    chain_id: String,
+    address: String,
+    nonce: String,
+    y_parity: String,
+    r: String,
+    s: String,
 }
 
 #[derive(Deserialize)]
@@ -319,6 +333,7 @@ pub(super) struct ParsedSimulation {
     data: Vec<u8>,
     chain_id: Option<u64>,
     access_list: Vec<AccessListItem>,
+    auth_items: u64,
     block_overrides: BlockOverrides,
     state_overrides: StateOverrides,
 }
@@ -415,6 +430,21 @@ fn parse_sim_params<const MAX_ARGS: usize>(
         }
     }
 
+    let mut auth_items = 0u64;
+    if let Some(items) = request.authorization_list {
+        for item in &items {
+            let _ = parse_hex_u64(&item.chain_id)?;
+            parse_address20(&item.address).map_err(|_| RpcError::InvalidParams)?;
+            let _ = parse_hex_u64(&item.nonce)?;
+            if parse_hex_u64(&item.y_parity)? > 1 {
+                return Err(RpcError::InvalidParams);
+            }
+            let _ = parse_hex_u256(&item.r)?;
+            let _ = parse_hex_u256(&item.s)?;
+        }
+        auth_items = items.len() as u64;
+    }
+
     // #115 decodes the block argument and then never reads it: every simulation runs on the
     // current state (0x2a2a0e0, 0x2a225c0; RE-012-i11361-simulation-context).
     match block_id {
@@ -447,6 +477,7 @@ fn parse_sim_params<const MAX_ARGS: usize>(
         data,
         chain_id,
         access_list,
+        auth_items,
         block_overrides: block_overrides.unwrap_or_default(),
         state_overrides: state_overrides.unwrap_or_default(),
     })
@@ -538,6 +569,7 @@ impl ParsedSimulation {
         let mut gas_input = Mode13GasInput::from_calldata(&self.data, is_create);
         gas_input.access_addresses = self.access_list.len() as u64;
         gas_input.access_slots = self.access_list.iter().map(|i| i.slots.len() as u64).sum();
+        gas_input.auth_items = self.auth_items;
         let breakdown = compute_mode13_gas(gas_input)
             .ok_or_else(|| RpcError::Execution("intrinsic gas overflow".to_string()))?;
 
@@ -940,6 +972,38 @@ mod tests {
             count += 1;
         }
         assert_eq!(count, 34);
+    }
+
+    #[test]
+    fn authorization_list_counts_toward_intrinsic_gas() {
+        // One EIP-7702 authorization adds 25_000 intrinsic gas
+        // (`evm::gas` mode-13 schedule), as the evm-rpc handler counts it.
+        // Dropping the field estimates a plain 21_000 transfer for a
+        // transaction whose intrinsic gas is 46_000.
+        let to = format!("0x{}", "22".repeat(20));
+        let raw = format!(
+            r#"[{{"to":"{to}","authorizationList":[{{"chainId":"0x3e7","address":"{to}","nonce":"0x0","yParity":"0x0","r":"0x1","s":"0x1"}}]}}]"#
+        );
+        let parsed = parse_estimate_params(Some(raw.as_bytes())).ok().expect("estimate params parse");
+        assert_eq!(parsed.auth_items, 1);
+        let mut input = Mode13GasInput::from_calldata(&parsed.data, false);
+        input.auth_items = parsed.auth_items;
+        assert_eq!(compute_mode13_gas(input).unwrap().initial, 46_000);
+    }
+
+    #[test]
+    fn malformed_authorization_list_is_invalid_params() {
+        let to = format!("0x{}", "22".repeat(20));
+        for auth in [
+            "[123]".to_string(),
+            "[null]".to_string(),
+            format!(r#"[{{"chainId":"0x3e7","address":"{to}"}}]"#),
+            format!(r#"[{{"chainId":"0x3e7","address":"0xzz","nonce":"0x0","yParity":"0x0","r":"0x1","s":"0x1"}}]"#),
+            format!(r#"[{{"chainId":"0x3e7","address":"{to}","nonce":"0x0","yParity":"0x2","r":"0x1","s":"0x1"}}]"#),
+        ] {
+            let raw = format!(r#"[{{"to":"{to}","authorizationList":{auth}}}]"#);
+            assert!(parse_estimate_params(Some(raw.as_bytes())).is_err(), "{auth}");
+        }
     }
 
     #[test]

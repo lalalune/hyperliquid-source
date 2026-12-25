@@ -31,7 +31,7 @@ class ConsensusCallTargetClosureTests(unittest.TestCase):
     def test_binary_columns_reproduce(self):
         self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
                          [tuple(r[c] for c in COLS) for r in self.committed])
-        self.assertEqual(len(self.committed), 1658)
+        self.assertEqual(len(self.committed), 1667)
 
     def test_classes_only_move_towards_registered(self):
         order = {"unregistered": 0, "registered": 1, "counted": 1}

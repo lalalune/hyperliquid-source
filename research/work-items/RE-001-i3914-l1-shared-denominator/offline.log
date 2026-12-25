@@ -930,3 +930,238 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
     "bytes": 73066
   }
 }
+
+$ git rev-parse HEAD
+a9128cb8d8fa5a933ab9b1f0a78aac899c890a87
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (residual-ownership seventh pass: 0x2a8ccc0 -> exchange)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 44,
+      "bytes": 31568
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 559,
+    "bytes": 902691
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 44,
+      "bytes": 31568
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 559,
+    "bytes": 902691
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+
+$ git rev-parse HEAD   (rebased onto origin/main ff11645bf7)
+2f162bb3c0ca8f3681adca7ee445b6ebcf4f9149
+$ python3 research/work-items/RE-001-node115-function-owners/l1_shared_moves.py   (tail: verdict and instance moves 0x2a8ccc0 -> exchange, 0x368c5b0 -> l1-shared)
+0x2a8ccc0 node115-due-users-collect-2a8ccc0: verdict exchange (callee-location: C:0x2bdf8f0 DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/dex_registry/clearinghouses.rs DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/spot_meta.rs); moved l1-shared -> exchange; registry now exchange
+verdict moves 1 checked
+0x368c5b0 node115-i3917-bridge-withdrawal-final-votes-368c5b0: owner table component:l1-shared proved (own-location: l1/src/raw_signature_tracker.rs:231); moved bridge -> l1-shared; registry now l1-shared
+instance moves 1 checked; siblings 5 l1-shared
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 228,
+      "bytes": 160693
+    },
+    "proved-compared": {
+      "functions": 235,
+      "bytes": 603567
+    },
+    "proved-uncompared": {
+      "functions": 13,
+      "bytes": 75177
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 40616
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 476,
+    "bytes": 839437
+  },
+  "first_party_upper_bound": {
+    "functions": 562,
+    "bytes": 910850
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 228,
+      "bytes": 160693
+    },
+    "proved-compared": {
+      "functions": 235,
+      "bytes": 603567
+    },
+    "proved-uncompared": {
+      "functions": 13,
+      "bytes": 75177
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 40616
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 476,
+    "bytes": 839437
+  },
+  "first_party_upper_bound": {
+    "functions": 562,
+    "bytes": 910850
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}

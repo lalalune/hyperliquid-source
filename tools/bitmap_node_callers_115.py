@@ -367,13 +367,16 @@ def reset_helper(old_ptr, new_node):
 
 def poll_copy(result_byte, arg2_0, arg2_8):
     """The poll-copy 0x61841a0 decision: 'copy' when the result byte or
-    either arg2 qword is non-zero, else 'report_then_copy' (the
-    'Cannot find the meta block' report first)."""
+    either arg2 qword is non-zero, else 'report' (the 'Cannot find the
+    meta block' report). The report is built directly in the result
+    slot (mov %rbx,%rdi, 0x618422f; call 0x6184256), and both exits
+    (0x6184263, 0x618426a) rejoin at 0x61841f1, past the copy at
+    0x61841da..0x61841ed: the poll result is never copied there."""
     if _byte(result_byte, "result byte") != 0 \
             or _qword(arg2_0, "arg2 +0x00") != 0 \
             or _qword(arg2_8, "arg2 +0x08") != 0:
         return "copy"
-    return "report_then_copy"
+    return "report"
 
 
 def reset_helper_args(helper, arg1, arg3):

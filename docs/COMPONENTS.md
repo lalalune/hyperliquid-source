@@ -190,7 +190,7 @@ Stake, validator membership and jailing.
 DEX metadata and clearinghouse registry.
 
 - Target: node115.
-- Implementation paths: `src/node115-hip3-disabled-state-codec`, `src/node115-hip3-disabled-record`, `src/dex-registry`, `src/node115-dex-registry-l1map-keys`, `src/node115-dex-registry-book-refresh`, `src/node115-dex-registry-user-switch`.
+- Implementation paths: `src/node115-hip3-disabled-state-codec`, `src/node115-hip3-disabled-record`, `src/dex-registry`, `src/node115-dex-registry-l1map-keys`, `src/node115-dex-registry-book-refresh`, `src/node115-dex-registry-user-switch`, `src/node115-dex-registry-l1map-option-keys`, `src/node115-dex-registry-l1map-filter-keys`.
 - Observed diagnostic paths: 3.
 - First task: Recover identifiers, lookup rules and deployment ownership checks.
 

@@ -136,3 +136,45 @@ pub fn scope<R>(id: &Id, run: impl FnOnce() -> R) -> R {
 pub fn hold<T>(part: T) {
     black_box(&part);
 }
+
+use crate::model::{ActionError, Annotation, Chain, DexLimits, PerpDex, Reply};
+fn perp_asset(dexes: &sampler::Dexes, coin: &str) -> Result<u64, ActionError> {
+    let name = match coin.split_once(':') {
+        Some((d, _)) => d,
+        None => "",
+    };
+    let dex = dexes.get_by_name(name)?;
+    sampler::parse_perp(coin, dex)
+}
+#[inline(never)]
+pub(crate) fn annotation(coin: String, chain: &Chain) -> Reply<Option<Annotation>> {
+    let coin = std::convert::identity(coin);
+    let coin = sampler::checked_coin(coin)?;
+    let asset = perp_asset(&chain.dexes, &coin)?;
+    let row = chain.annotations.get((asset / 10000) as usize).ok_or(ActionError::NoAnnotationStore).unwrap();
+    Ok(row.by_asset.get(&asset).map(|s| s.annotation.clone()))
+}
+#[inline(never)]
+/// Further users of the char searcher in this unit keep CharSearcher::next_match out of line, as in the node (0x43cd290).
+pub fn other_colon_searches(a: &str, b: &str, c: &str) -> usize {
+    a.find(':').unwrap_or(1) + b.find(':').unwrap_or(2) + c.find(':').unwrap_or(3)
+}
+
+#[inline(never)]
+pub(crate) fn dex_limits(query: String, chain: &Chain) -> Reply<Option<DexLimits>> {
+    let query = std::convert::identity(query);
+    let found = chain.dexes.perp_dex(&query);
+    let dex = match found {
+        Ok(d) => d,
+        Err(e) => return Err(e),
+    };
+    Ok(match &dex.limits {
+        Some(l) => Some(DexLimits {
+            coin_to_oi_cap: l.caps.map.iter().map(|(a, c)| (dex.coin(*a), *c)).collect(),
+            max_transfer_ntl: l.max_transfer_ntl as f64 / 1e6,
+            oi_sz_cap_per_perp: l.oi_sz_cap_per_perp as f64,
+            total_oi_cap: l.total_oi_cap as f64 / 1e6,
+        }),
+        None => None,
+    })
+}
