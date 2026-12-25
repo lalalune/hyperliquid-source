@@ -314,7 +314,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x22a6e70	0x22a6f5a	234	library	no	owner-on-main	names no fees type; unit: between 0x22a6710 and 0x22a71e0	foundation/vendored-crates	yes	
 0x22a6f60	0x22a7082	290	library	no	owner-on-main	names no fees type; unit: between 0x22a6710 and 0x22a71e0	foundation/vendored-crates	yes	
 0x22a7090	0x22a71d7	327	library	no	owner-on-main	names no fees type; unit: between 0x22a6710 and 0x22a71e0	foundation/vendored-crates	yes	
-0x22a71e0	0x22a737a	410	fees	yes	type-name	passes the type name FeeTiers	fees	yes	no
+0x22a71e0	0x22a737a	410	fees	yes	type-name	passes the type name FeeTiers	fees	yes	yes
 0x22a7380	0x22a74e2	354	library	no	owner-on-main	names no fees type; unit: between 0x22a71e0 and 0x22aa1d0	foundation/vendored-crates	yes	
 0x22a74f0	0x22a76be	462	fees	yes	by-hand	reader of Option<UserFeeState>; same size and callee pattern as 0x4515be0, which passes only that fees name [tested: name:UserFeeState callers:0x1ef6e90]	fees	yes	yes
 0x22a76c0	0x22a76c5	5	library	no	owner-on-main	names no fees type; unit: between 0x22a71e0 and 0x22aa1d0	foundation/rust-core	yes	
@@ -352,7 +352,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x22a9d50	0x22a9ee8	408	library	no	owner-on-main	names no fees type; unit: between 0x22a71e0 and 0x22aa1d0	foundation/vendored-crates	yes	
 0x22a9ef0	0x22aa06a	378	library	no	owner-on-main	names no fees type; unit: between 0x22a71e0 and 0x22aa1d0	foundation/vendored-crates	yes	
 0x22aa070	0x22aa1ce	350	library	no	owner-on-main	names no fees type; unit: between 0x22a71e0 and 0x22aa1d0	foundation/vendored-crates	yes	
-0x22aa1d0	0x22aa352	386	fees	yes	type-name	passes the type name StakeDiscountTiers	fees	yes	no
+0x22aa1d0	0x22aa352	386	fees	yes	type-name	passes the type name StakeDiscountTiers	fees	yes	yes
 0x22aa4b0	0x22aa60e	350	library	no	owner-on-main	names no fees type; twin: of 0x4d42fd0	foundation/vendored-crates	yes	
 0x22aaa50	0x22aabe9	409	library	no	owner-on-main	names no fees type; twin: of 0x4d43510	foundation/vendored-crates	yes	
 0x22aad20	0x22aaeb9	409	library	no	owner-on-main	names no fees type; twin: of 0x4d43510	foundation/vendored-crates	yes	
@@ -584,12 +584,12 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x2678f70	0x267915d	493	library	no	owner-on-main	names no fees type; reached-only: from 0x1a001c0	foundation/vendored-crates	yes	
 0x267a270	0x267a420	432	library	no	owner-on-main	names no fees type; reached-only: from 0x1959690	foundation/vendored-crates	yes	
 0x267b950	0x267bab0	352	fees	yes	by-hand	reads a list of StakeDiscount and passes the type name (the string table cuts it short); the readers of lists of VipFees are counted for the same reason [tested: name:StakeDis only-from-fees]	fees	yes	yes
-0x267bab0	0x267bc10	352	fees	yes	by-hand	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason [tested: name:MmFees name:maker_fraction_cutoff only-from-fees]	fees	yes	no
+0x267bab0	0x267bc10	352	fees	yes	by-hand	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason [tested: name:MmFees name:maker_fraction_cutoff only-from-fees]	fees	yes	yes
 0x267e080	0x267e23e	446	library	no	owner-on-main	names no fees type; twin: of 0x2688a90 0x38a4e70 0x58d35c0	foundation/vendored-crates	yes	
 0x2683550	0x2683700	432	library	no	owner-on-main	names no fees type; reached-only: from 0x1a001c0	foundation/vendored-crates	yes	
 0x2688a90	0x2688c4e	446	library	no	owner-on-main	names no fees type; reached-only: from 0x1a001c0	foundation/vendored-crates	yes	
 0x268cbc0	0x268cd58	408	library	no	owner-on-main	names no fees type; reached-only: from 0x1a001c0	foundation/vendored-crates	yes	
-0x268d6a0	0x268d847	423	fees	yes	type-name	passes the type name VipFees	fees	yes	no
+0x268d6a0	0x268d847	423	fees	yes	type-name	passes the type name VipFees	fees	yes	yes
 0x269d730	0x269dd38	1544	other:assets	no	owner-on-main	no derive text, vtable or field of fees; twin: of 0x50bf0d0	assets	yes	
 0x269de40	0x269e448	1544	other:assets	no	owner-on-main	no derive text, vtable or field of fees; twin: of 0x50bf0d0	assets	yes	
 0x26a88f0	0x26a8917	39	other:foundation	no	owner-on-main	no derive text, vtable or field of fees; reached-only: from 0x2766e30 0x2767200 0x28b7cf0	foundation	yes	
@@ -2254,8 +2254,8 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x38a4d10	0x38a4e70	352	fees	yes	by-hand	reads a list of StakeDiscount and passes the type name (the string table cuts it short); the readers of lists of VipFees are counted for the same reason [tested: name:StakeDis only-from-fees]	fees	yes	yes
 0x38a4e70	0x38a502e	446	library	no	owner-on-main	names no fees type; reached-only: from 0x324bbc0	foundation/vendored-crates	yes	
 0x38a6d90	0x38a6f4e	446	library	no	owner-on-main	names no fees type; twin: of 0x2688a90 0x38a4e70 0x58d35c0	foundation/vendored-crates	yes	
-0x38a8ea0	0x38a9047	423	fees	yes	type-name	passes the type name VipFees	fees	yes	no
-0x38aaac0	0x38aac20	352	fees	yes	by-hand	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason [tested: name:MmFees name:maker_fraction_cutoff only-from-fees]	fees	yes	no
+0x38a8ea0	0x38a9047	423	fees	yes	type-name	passes the type name VipFees	fees	yes	yes
+0x38aaac0	0x38aac20	352	fees	yes	by-hand	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason [tested: name:MmFees name:maker_fraction_cutoff only-from-fees]	fees	yes	yes
 0x38eaa80	0x38eaad6	86	library	no	owner-on-main	names no fees type; reached-only: from 0x3393070 0x3c193d0 0x40ebcb0	foundation/rust-core	yes	
 0x38f2d80	0x38f2d9b	27	library	no	owner-on-main	names no fees type; reached-only: from 0x3c18a80	foundation/rust-core	yes	
 0x38feb20	0x38feb9c	124	library	no	owner-on-main	names no fees type; reached-only: from 0x3393070 0x3c193d0 0x40ebcb0	foundation/rust-core	yes	
@@ -4138,7 +4138,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x58c8ce0	0x58c8e9e	446	library	no	owner-on-main	names no fees type; twin: of 0x2688a90 0x38a4e70 0x58d35c0	foundation/vendored-crates	yes	
 0x58c8ea0	0x58c9038	408	library	no	owner-on-main	names no fees type; reached-only: from 0x4b0ab40	foundation/vendored-crates	yes	
 0x58cc2e0	0x58cc440	352	fees	yes	by-hand	reads a list of StakeDiscount and passes the type name (the string table cuts it short); the readers of lists of VipFees are counted for the same reason [tested: name:StakeDis only-from-fees]	fees	yes	yes
-0x58cca80	0x58ccbe0	352	fees	yes	by-hand	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason [tested: name:MmFees name:maker_fraction_cutoff only-from-fees]	fees	yes	no
+0x58cca80	0x58ccbe0	352	fees	yes	by-hand	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason [tested: name:MmFees name:maker_fraction_cutoff only-from-fees]	fees	yes	yes
 0x58cd730	0x58cd91d	493	library	no	owner-on-main	names no fees type; reached-only: from 0x4b0ab40	foundation/vendored-crates	yes	
 0x58d0d80	0x58d0f18	408	library	no	owner-on-main	names no fees type; reached-only: from 0x4afc160	foundation/vendored-crates	yes	
 0x58d1700	0x58d18a7	423	fees	yes	type-name	passes the type name VipFees	fees	yes	yes

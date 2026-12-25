@@ -1017,6 +1017,33 @@
           ]
         }
       }
+    },
+    {
+      "id": "node115-evm-raw-tx-recovery-5ae6250",
+      "label": "recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x5ae6250, second copy)",
+      "component": "evm",
+      "target": "node115",
+      "start": 95314512,
+      "end": 95320298,
+      "target_body_sha256": "272ae3da77fffcb696606b1e55bee077385a786b250fd275d14a4f05b7b861df",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-recovery/body.bin",
+        "encoding": "binary",
+        "offset": 5261,
+        "length": 5786,
+        "body_sha256": "b19ac008e47a4aa0a4baa1fd8f959c45c6a52b025371050c0eec8f58a3be1bdd"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-raw-tx-recovery/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-recovery/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
