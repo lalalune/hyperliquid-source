@@ -82,9 +82,9 @@ class FlagsLogicOverflowTests(unittest.TestCase):
                 self.check_logic(code, rax, rcx, zf, sf)
 
     def test_shift_of_stays_unmodelled(self):
-        # c1/d1 shifts do not define OF here; the logic fix must not
-        # silently turn their OF into False.
-        for code in (b"\x48\xc1\xe0\x02", b"\x48\xd1\xe0", b"\x48\xc1\xe8\x02"):
+        # OF is undefined after a shift by more than 1; the logic fix must
+        # not silently turn it into False.
+        for code in (b"\x48\xc1\xe0\x02", b"\x48\xc1\xe8\x02"):
             with self.subTest(code=code.hex()):
                 m = self.make_machine(code, rax=0x4000_0000_0000_0000)
                 m.step(m.image.base)
