@@ -522,6 +522,9 @@ def decode(read, va):
         if two == 0xB1:
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), width)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
@@ -954,13 +957,23 @@ class Machine:
             self.zf = count == 0
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
-            count = (row.target if row.target is not None else self.regs[RCX]) & 63
-            high, low = self.get(row.a, 8), self.get(row.b, 8)
-            if op == "shld":
-                value = (high << count | low >> (64 - count)) if count else high
-            else:
-                value = (high >> count | low << (64 - count)) if count else high
-            self.put(row.a, 8, value)
+            bits = 8 * width
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
+            if count:
+                high, low = self.get(row.a, width), self.get(row.b, width)
+                if op == "shld":
+                    pair = high << bits | low
+                    value = pair << count >> bits & MASK[width]
+                    self.cf = bool(pair >> (2 * bits - count) & 1) if count <= 2 * bits else False
+                else:
+                    pair = low << bits | high
+                    value = pair >> count & MASK[width]
+                    self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
