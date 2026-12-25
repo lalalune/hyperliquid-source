@@ -380,7 +380,7 @@ def copy_store(raw):
     if len(raw) == 3 and raw == bytes.fromhex('0f1103'):
         return 0, 16
     if len(raw) == 4 and raw[:2] == bytes.fromhex('0f11') and raw[2] in (0x43,0x4b,0x53,0x5b):
-        return raw[3], 16
+        return struct.unpack_from('<b', raw, 3)[0], 16  # disp8 is signed
     raise ValueError('unsupported publication store')
 
 
