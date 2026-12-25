@@ -1,0 +1,86 @@
+$ bash build.sh OUT        # first build
+(printed by an older build.sh that showed only the last cargo run of each part)
+    Finished `release` profile [optimized] target(s) in 16.35s
+   Compiling serde_json v1.0.152 (src/global-constants/vendor/serde_json-1.0.152)
+reload: 87 objects
+    Finished `release` profile [optimized] target(s) in 11.96s
+    Finished `release` profile [optimized] target(s) in 6.71s
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+initial: 101 objects
+
+$ bash build.sh OUT        # second build, from empty folders. The last cargo run is the allocator project of RE-012-i3911-alert-decoder,
+#                            whose serde_json 1.0.154 is not linked to the decoder
+    Finished `release` profile [optimized] target(s) in 16.93s
+   Compiling serde_json v1.0.152 (src/global-constants/vendor/serde_json-1.0.152)
+reload: 87 objects
+    Finished `release` profile [optimized] target(s) in 11.67s
+   Compiling serde_json v1.0.152 (src/global-constants/vendor/serde_json-1.0.152)
+    Finished `release` profile [optimized] target(s) in 6.87s
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+initial: 101 objects
+
+$ python3 -B release.py --collect OUT   # second build; compiled.json is byte for byte the one of the first build
+0x477ad40: 101 objects, 1 compiled functions of 3723 bytes equal outside the relocation fields
+0x526d450: 87 objects, 1 compiled functions of 1475 bytes equal outside the relocation fields
+
+$ python3 -B release.py --check
+0x477ad40 initial: 3723 bytes, 3455 equal before the 69 fields were filled, all after; classes {"equal": 21, "equal code": 44, "name only": 3, "other code": 1}
+   +403 other code: _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7525e01fc95e5c0bE 1069 bytes compiled, 619 in #115
+   +2586 name only: _rjem_sdallocx no body in the build
+   +2743 name only: _rjem_sdallocx no body in the build
+   +3635 name only: _rjem_sdallocx no body in the build
+   data operands 21; Locations: serde_json/src/de.rs:1176:38, serde_json/src/de.rs:1186:34, serde_json/src/de.rs:1838:17, serde_json/src/de.rs:1849:17, serde_json/src/read.rs:570:9
+   unwind record padding (84 bytes, exception table 137 bytes), digest 743624889cfc993b
+   destinations that the read-fields packet derived without reading the window: 30 of 69
+0x526d450 reload: 1475 bytes, 1285 equal before the 48 fields were filled, all after; classes {"equal": 14, "equal code": 26, "name only": 2, "other code": 6}
+   +105 other code: _RNvMs3_NtCsesThNgqB6zj_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCscQ4aCgKpT3_19jso 207 bytes compiled, 102 in #115
+   +556 other code: _RNvXs8_NtCsesThNgqB6zj_10serde_json4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115
+   +858 other code: _RNvMs3_NtCsesThNgqB6zj_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCscQ4aCgKpT3_19jso 207 bytes compiled, 102 in #115
+   +981 other code: _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsesThNgqB6zj_10serde_json5error9ErrorCodeECscQ4aCgKpT3_19jso 192 bytes compiled, 242 in #115
+   +1003 other code: _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsesThNgqB6zj_10serde_json5error9ErrorCodeECscQ4aCgKpT3_19jso 192 bytes compiled, 242 in #115
+   +1019 name only: sdallocx no body in the build
+   +1065 other code: _RNvMs3_NtCsesThNgqB6zj_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCscQ4aCgKpT3_19jso 207 bytes compiled, 102 in #115
+   +1418 name only: sdallocx no body in the build
+   data operands 14; Locations: serde_json/src/de.rs:1838:17, serde_json/src/de.rs:1849:17, serde_json/src/read.rs:570:9
+   unwind record equal (84 bytes, exception table 89 bytes), digest 33dfb4b8e0d0badb
+   destinations that the read-fields packet derived without reading the window: 45 of 48
+build with 1.0.154, 0x526d450: 5 Locations, contradicted by #115: ['+1302 read.rs:597:9 for read.rs:570:9']
+check passed
+
+$ python3 -B release.py --self-test
+refused    14 times: a Location with another column
+refused    14 times: a Location with another line
+refused    14 times: a Location with another path
+refused     2 times: a body one byte short
+refused    66 times: a callee with another body
+refused    14 times: a changed byte in compiled data
+refused  4730 times: a changed byte outside the fields
+refused   117 times: a field one byte off its operand
+refused   117 times: a missing relocation record
+refused     1 times: a moved entry of a jump table
+refused     4 times: an import with another name
+refused     6 times: an object with another word
+refused     2 times: an unwind record with another cfa
+refused     2 times: an unwind record with another cie
+refused     2 times: an unwind record with another lsda
+refused     2 times: an unwind record with another personality
+refused     2 times: an unwind record with another range
+refused     1 times: the Location of serde_json 1.0.154 at +1302
+self-test passed
+
+# 15 other settings for 0x526d450 (l = older symbol names, u = codegen units, j = units of serde_json, s = feature second)
+l16 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['..Read$GT$9parse_str17h98dce8cef4c3ddbaE 1069 bytes compiled, 619 in #115', '818e62e5d2bd22E.llvm.2731539425654903477 192 bytes compiled, 242 in #115', 'LT$R$GT$10peek_error17h6874cbb0c2d81b90E 207 bytes compiled, 102 in #115']
+l12 {'other code': 7, 'equal code': 25, 'equal': 14, 'name only': 2} ['..Read$GT$9parse_str17h3dcb8fc1f7a84230E 1069 bytes compiled, 619 in #115', '01c40cf84c19b4E.llvm.5444149228490180575 192 bytes compiled, 242 in #115', '3c91e544f5b559E.llvm.5444149228490180575 1500 bytes compiled, 1516 in #115', 'LT$R$GT$10peek_error17h9fb5d8ffb5c5ab1dE 207 bytes compiled, 102 in #115']
+l8 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['..Read$GT$9parse_str17h362ac73dd1046b8dE 1069 bytes compiled, 619 in #115', 'LT$R$GT$10peek_error17hc8cbbe46b2c9b4a7E 207 bytes compiled, 102 in #115', 'f4addf7dd2559E.llvm.12800333542805054589 192 bytes compiled, 242 in #115']
+lj1 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['..Read$GT$9parse_str17h429767310dc8b031E 1019 bytes compiled, 619 in #115', 'LT$R$GT$10peek_error17hf08018cd19a26c4aE 207 bytes compiled, 102 in #115', 'b3568e113d3c0eE.llvm.8821617829358346584 192 bytes compiled, 242 in #115']
+l16s no: 0x526d450: 0 different candidates
+u8 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', 'struct_readers.llvm.13532862462323779707 192 bytes compiled, 242 in #115']
+u12 {'other code': 7, 'equal code': 25, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', 'struct_readers.llvm.12683338206332241940 1500 bytes compiled, 1516 in #115', 'struct_readers.llvm.12683338206332241940 192 bytes compiled, 242 in #115']
+u24 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', 'struct_readers.llvm.14851937830888281085 192 bytes compiled, 242 in #115']
+u32 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', '_struct_readers.llvm.837053482642939764 192 bytes compiled, 242 in #115']
+s16 no: 0x526d450: 0 different candidates
+j1 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1019 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', 'struct_readers.llvm.15774164576442793814 192 bytes compiled, 242 in #115']
+j2 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1009 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', '_struct_readers.llvm.2860432336633417266 192 bytes compiled, 242 in #115']
+j4 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1009 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', '_struct_readers.llvm.9972334430624056748 192 bytes compiled, 242 in #115']
+j8 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', 'struct_readers.llvm.12484219958529137359 192 bytes compiled, 242 in #115']
+j32 {'other code': 6, 'equal code': 26, 'equal': 14, 'name only': 2} ['4readNtB5_7StrReadNtB5_4Read9parse_str 1069 bytes compiled, 619 in #115', '_struct_readers 207 bytes compiled, 102 in #115', '_struct_readers.llvm.5832152453624110737 192 bytes compiled, 242 in #115']
