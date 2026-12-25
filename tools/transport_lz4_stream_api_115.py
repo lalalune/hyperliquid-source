@@ -273,6 +273,11 @@ def decode_uncached(img, va):
         p += 1
         b = img.byte(p)
     wide = 64 if rex & 8 else (16 if opsize16 else 32)
+    # Stack operand size: 16-bit with 66, 64-bit otherwise in
+    # long mode (REX.W wins over 66); there is no 32-bit form.
+    # Push/pop ignored 66 (rsp always moved by 8), 66 68 read
+    # an imm32 instead of an imm16, and 8F pop r/m did not decode.
+    stack = 16 if opsize16 and not rex & 8 else 64
     p += 1
 
     def done(op, **kw):
@@ -431,15 +436,20 @@ def decode_uncached(img, va):
         if kind in (0, 1):
             return done('inc' if kind == 0 else 'dec', bits=bits, dst=rm)
         if b == 0xff and kind == 6:
-            return done('push', bits=64, dst=rm)
+            return done('push', bits=stack, dst=rm)
         if b == 0xff and kind in (2, 4):
             return done('call' if kind == 2 else 'jmp', bits=64, dst=rm, src=('i',))
         raise Fault('unsupported group 5 form')
     if b in (0x68, 0x6a):
-        n = 4 if b == 0x68 else 1
+        n = (2 if stack == 16 else 4) if b == 0x68 else 1
         imm = int.from_bytes(img.window(p, n), 'little', signed=True)
         p += n
-        return done('push', bits=64, imm=imm, src=('i',))
+        return done('push', bits=stack, imm=imm, src=('i',))
+    if b == 0x8f:
+        _, sub, rm, p = modrm(img, p, rex)
+        if sub & 7 != 0:
+            raise Fault('unsupported pop form')
+        return done('pop', bits=stack, dst=rm)
     if b == 0xc2:
         imm = struct.unpack('<H', img.window(p, 2))[0]
         p += 2
@@ -458,9 +468,9 @@ def decode_uncached(img, va):
             p += 4
         return done('mov', bits=wide, dst=('r', reg), imm=imm, src=('i',))
     if 0x50 <= b <= 0x57:
-        return done('push', dst=('r', (b - 0x50) | ((rex & 1) << 3)))
+        return done('push', bits=stack, dst=('r', (b - 0x50) | ((rex & 1) << 3)))
     if 0x58 <= b <= 0x5f:
-        return done('pop', dst=('r', (b - 0x58) | ((rex & 1) << 3)))
+        return done('pop', bits=stack, dst=('r', (b - 0x58) | ((rex & 1) << 3)))
     if 0x70 <= b <= 0x7f:
         rel = struct.unpack('<b', bytes([img.byte(p)]))[0]
         p += 1
@@ -568,13 +578,13 @@ class Machine:
         else:
             raise Fault('bad destination')
 
-    def push(self, v):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, v, record=False)
+    def push(self, v, width=8):
+        self.regs[4] = (self.regs[4] - width) & M64
+        self.store(self.regs[4], width, v, record=False)
 
-    def pop(self):
-        v = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, width=8):
+        v = self.load(self.regs[4], width)
+        self.regs[4] = (self.regs[4] + width) & M64
         return v
 
     # flags -----------------------------------------------------------
@@ -868,11 +878,15 @@ class Machine:
             r[4] = (r[4] + ins.imm) & M64
             return target
         if op == 'push':
-            self.push(ins.imm & M64 if ins.src is not None and ins.src[0] == 'i'
-                      else self.read(ins.dst, 64) if ins.dst[0] == 'm' else r[ins.dst[1]])
+            # Read before rsp moves: push rsp pushes the old rsp.
+            value = ins.imm if ins.src is not None and ins.src[0] == 'i' \
+                else self.read(ins.dst, bits)
+            self.push(value, bits // 8)
             return nxt
         if op == 'pop':
-            r[ins.dst[1]] = self.pop()
+            # Write after rsp moves: pop rsp ends with the popped
+            # value, and an rsp-based destination uses the new rsp.
+            self.write(ins.dst, bits, self.pop(bits // 8))
             return nxt
         raise Fault(f'unimplemented operation {op}')
 
