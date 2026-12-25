@@ -367,6 +367,25 @@ class Machine:
             iv = self.imm(1 if sz == 1 else (2 if sz == 2 else 4))
             self.write_rm(op, sz, iv)
             return
+        if b in (0xf6, 0xf7):
+            # Group 3: /0 TEST r/m, imm; /2 NOT r/m; /3 NEG r/m.  TEST
+            # clears CF/OF; NOT writes the ones' complement and leaves
+            # every flag unchanged; NEG is 0 - operand, so CF is set
+            # unless the operand is zero and OF only for the most
+            # negative value.  Only /0 carries an immediate.
+            sz = 1 if b == 0xf6 else size
+            _, reg, op = self.modrm(rex, byte_rm=b == 0xf6)
+            ext = reg & 7
+            if ext == 0:
+                self.arith('test', self.read_rm(op, sz),
+                           self.imm(1 if sz == 1 else (2 if sz == 2 else 4)), sz)
+            elif ext == 2:
+                self.write_rm(op, sz, ~self.read_rm(op, sz))
+            elif ext == 3:
+                self.write_rm(op, sz, self.arith('sub', 0, self.read_rm(op, sz), sz))
+            else:
+                raise Fail('f6/f7 form not modelled')
+            return
         if b == 0xc1:
             _, reg, op = self.modrm(rex)
             n = self.imm(1, False)
