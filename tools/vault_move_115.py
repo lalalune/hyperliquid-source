@@ -1345,16 +1345,23 @@ class Machine:
             else:
                 self.store(self.ea(rm, f, va), 8, self.xmm[dst] & M64)
         elif op == 0x0f2a and f["f2"]:  # cvtsi2sd xmm, r/m32/64
-            v = sext(self.get(rm, size, f, va), size)
+            # No r/m16 form exists: a 66 prefix before the F2 mandatory
+            # prefix is not an operand-size override here, so the
+            # source is r/m32, or r/m64 with REX.W (size would be 16).
+            w = 64 if f["rex"] & 8 else 32
+            v = sext(self.get(rm, w, f, va), w)
             self.xmm[dst] = (self.xmm[dst] & ~M64 & M128) | dbits(float(v))
-        elif op == 0x0f2c and f["f2"]:  # cvttsd2si r, xmm/m64
+        elif op == 0x0f2c and f["f2"]:  # cvttsd2si r32/64, xmm/m64
+            # As above, the destination is r32 (zero-extended), or r64
+            # with REX.W; 66 does not make it r16.
+            w = 64 if f["rex"] & 8 else 32
             d = bdouble(self.sse_src(f, va, 8))
-            lim = 1 << (size - 1)
+            lim = 1 << (w - 1)
             if d != d or not (-lim <= d < lim):
                 v = lim
             else:
                 v = int(d)
-            self.set_reg(dst, size, v, f)
+            self.set_reg(dst, w, v, f)
         elif op in (0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f) and f["f2"]:
             a, b = bdouble(self.xmm[dst] & M64), bdouble(self.sse_src(f, va, 8))
             if op == 0x0f58:

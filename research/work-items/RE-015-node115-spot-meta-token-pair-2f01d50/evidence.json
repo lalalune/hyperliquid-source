@@ -1,0 +1,193 @@
+{
+  "work_item": "RE-015-node115-spot-meta-token-pair-2f01d50",
+  "issue": "#3929",
+  "related_issues": [
+    "#11361",
+    "#3908"
+  ],
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x2f01d50",
+    "va_end": "0x2f01e1d",
+    "file_offset": "0x2f00d50",
+    "bytes": 205,
+    "body_sha256": "d3bbfc34bb47bc49d7db09d6336ba3014db4258dbfc78233a2ec7bd9b184774d",
+    "fde_index": 43325,
+    "fde_va": "0xda432c",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_caller_fde": {
+      "va_start": "0x2ec3260",
+      "va_end": "0x2ec33e0",
+      "fde_index": 42914
+    },
+    "tail_callers": [
+      "0x2ec331a"
+    ],
+    "tail_caller_count": 1,
+    "direct_call_count": 0
+  },
+  "external_witnesses": [
+    {
+      "offset": 41,
+      "insn_offset": 40,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2ee1ee0",
+      "target_end": "0x2ee2092",
+      "target_fde_index": 43125,
+      "role": "write_u64 for element 0 (base token)"
+    },
+    {
+      "offset": 77,
+      "insn_offset": 76,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2ee1ee0",
+      "target_end": "0x2ee2092",
+      "target_fde_index": 43125,
+      "role": "write_u64 for element 1 (quote token)"
+    },
+    {
+      "offset": 135,
+      "insn_offset": 134,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2ef3770",
+      "target_end": "0x2ef37fe",
+      "target_fde_index": 43261,
+      "role": "RawVecInner::reserve::do_reserve_and_handle for '['"
+    },
+    {
+      "offset": 165,
+      "insn_offset": 164,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2ef3770",
+      "target_end": "0x2ef37fe",
+      "target_fde_index": 43261,
+      "role": "RawVecInner::reserve::do_reserve_and_handle for ','"
+    },
+    {
+      "offset": 195,
+      "insn_offset": 194,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2ef3770",
+      "target_end": "0x2ef37fe",
+      "target_fde_index": 43261,
+      "role": "RawVecInner::reserve::do_reserve_and_handle for ']'"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs",
+      "harness/ser_core/src/lib.rs",
+      "harness/ser_json/src/lib.rs"
+    ],
+    "main_sha256": "8acf88309df8a34b2855d88f39695f9d4d4c066c589116c1c83550a71a216159",
+    "ser_core_sha256": "001bd2437e5ec766dd8d465221bf21c39f12d202aaa1b9ff8560504f493e5dfb",
+    "ser_json_sha256": "54c59d8d68f4f2d35a38a0eb195bb8606c9da929ba31ec8c8accaed4e7a2b4f8",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "2f3e64118f9ba1ca51e901637cc377fa53980a08120b80b03da1e6132f0e11c5",
+    "symbol": "_ZN62_$LT$$u5b$T$u3b$$u20$2$u5d$$u20$as$u20$ser_core..Serialize$GT$9serialize17hHASH_REDACTED_E",
+    "bytes": 205,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 41,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN8ser_json13write_u64_vec17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 77,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN8ser_json13write_u64_vec17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 135,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 165,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 195,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 205,
+    "raw_equal_bytes": 185,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 185,
+    "equal_non_relocation_bytes": 185,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      41,
+      42,
+      43,
+      44,
+      77,
+      78,
+      79,
+      80,
+      135,
+      136,
+      137,
+      138,
+      165,
+      166,
+      167,
+      168,
+      195,
+      196,
+      197,
+      198
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 205/205 B extent and 185/185 non-relocation byte match (90.24% raw-equal, relocation_qualified=True) across all five 4-byte R_X86_64_PLT32 direct call slots (+0x29/+0x4d -> 0x2ee1ee0 write_u64; +0x87/+0xa5/+0xc3 -> 0x2ef3770 do_reserve_and_handle). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
