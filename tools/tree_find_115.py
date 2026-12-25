@@ -142,6 +142,11 @@ class Tree:
             _exact(root, "root") & ((1 << 64) - 1)
         if self.root == self.sentinel:
             raise ValueError("root must not be the header sentinel")
+        # The header itself is never a node: a root at the header
+        # address would let the walk return the header struct's
+        # own address as a found node.
+        if self.root == self.header:
+            raise ValueError("root must not be the header itself")
         self.nodes = {}
 
     def add(self, node_id, node):
@@ -152,6 +157,8 @@ class Tree:
         # against the sentinel to decide nothing was found.
         if node_id == self.sentinel:
             raise ValueError("node id must not be the header sentinel")
+        if node_id == self.header:
+            raise ValueError("node id must not be the header itself")
         if type(node) is not Node:
             raise ValueError("node must be an exact Node")
         self.nodes[node_id] = node
@@ -190,6 +197,12 @@ def tree_find(tree, key):
         node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
         if node_id == sentinel:
             raise ValueError("walk reached the header sentinel as a node")
+        # A mutated root/child link (or a directly forged nodes
+        # entry) can still spell the header address after
+        # construction; the header is never a node, so the walk
+        # must not resolve it as one.
+        if node_id == tree.header:
+            raise ValueError("walk reached the header itself as a node")
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)

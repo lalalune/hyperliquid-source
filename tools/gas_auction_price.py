@@ -798,7 +798,12 @@ class Machine:
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left = self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            product = left * row.target
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -810,6 +815,27 @@ class Machine:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 self.set_logic(result, width)
+                # Shifts are not logic ops: CF is the last bit shifted
+                # out (set_logic cleared it), and OF is defined for a
+                # count of one. A following adc/sbb/jb/setb/cmovb reads
+                # that CF, so clearing it flips the modelled branch.
+                bits = 8 * width
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) \
+                        if count <= bits else False
+                elif op == "shr":
+                    self.cf = bool(value >> (count - 1) & 1) \
+                        if count <= bits else False
+                else:
+                    self.cf = bool(value >> (count - 1) & 1) \
+                        if count < bits else bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -825,7 +851,13 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "bswap":

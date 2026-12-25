@@ -56,9 +56,48 @@ CARGO += [("RE-002-node115-serde-family-b@" + f, ["cargo", "+1.95.0", "build", "
 CARGO += [("RE-004-i3908-p02g-order-core-pretty", ["cargo", "+1.95.0", "build", "--quiet", "--release", "--target", TRIPLE,
            "--offline", "--locked"], dict(RUSTFLAGS="-C save-temps"), TRIPLE + "/release/deps/*.o")]
 ENGINE = ["RE-012-node115-state-encoders"]
+PROBE = ["RE-007-node115-dex-registry-st1-cancel-twins"]
+OBJECT = ["RE-010-node115-clearinghouse-row-collect"]
 B4 = ["RE-007-node115-dex-registry-identity-batch-4", "RE-007-node115-dex-registry-identity-batch-7",
       "RE-007-node115-dex-registry-identity-batch-8"]
-BUILDS = [c[0] for c in CARGO] + [p for p, _ in SH] + B4 + ENGINE
+BUILDS = [c[0] for c in CARGO] + [p for p, _ in SH] + B4 + ENGINE + PROBE + OBJECT
+
+
+def object_build(packet, out):
+    """compile_sources() of a verify.py that parses its objects with d.Object (OBJECT); d.Object is wrapped to
+    keep each object, which are written to out."""
+    spec = importlib.util.spec_from_file_location("dexreg_object", WI / packet / "verify.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not out.exists():
+        out.mkdir(parents=True)
+        blobs, parse = [], mod.d.Object
+        mod.d.Object = lambda b: blobs.append(b) or parse(b)
+        try:
+            mod.compile_sources()
+        finally:
+            mod.d.Object = parse
+        for i, b in enumerate(blobs):
+            (out / ("%04d.o" % i)).write_bytes(b)
+    return sorted(out.glob("*.o"))
+
+
+def probe_build(packet, out):
+    """The probe builds of a verify.py with build(probe, patches=...) and specs.json (PROBE), as its --rebuild runs
+    them; its functions() is wrapped to keep each object it parses, which are written to out."""
+    spec = importlib.util.spec_from_file_location("dexreg_probe", WI / packet / "verify.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not out.exists():
+        out.mkdir(parents=True)
+        blobs, parse = [], mod.functions
+        mod.functions = lambda b: blobs.append(b) or parse(b)
+        specs = json.loads((WI / packet / "specs.json").read_text())
+        for probe in sorted({w["probe"] for w in specs["windows"]}):
+            mod.build(probe, patches=specs.get("patches", []))
+        for i, b in enumerate(blobs):
+            (out / ("%04d.o" % i)).write_bytes(b)
+    return sorted(out.glob("*.o"))
 
 
 def engine_build(packet, out):
@@ -145,6 +184,10 @@ def build(packet, out):
         return b4_build(packet, out)
     if packet in ENGINE:
         return engine_build(packet, out)
+    if packet in PROBE:
+        return probe_build(packet, out)
+    if packet in OBJECT:
+        return object_build(packet, out)
     raise SystemExit("unknown build " + packet)
 
 

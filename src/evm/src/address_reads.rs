@@ -18,12 +18,15 @@ pub mod vault_amount;
 pub mod vault_clock;
 pub mod vault_duration;
 pub mod vault_index;
+pub mod vault_lending;
 pub mod vault_lockup;
 pub mod vault_quote;
 pub mod vault_reserve;
 pub mod vault_rows;
+pub mod vault_spot;
 pub mod vault_time;
 pub mod vault_user_index;
+pub mod vault_valuation;
 
 use crate::precompiles::{
     read_precompile_preflight_gas, read_precompile_total_gas, ReadPrecompileOutput,

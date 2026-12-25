@@ -1,0 +1,61 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+d799a8e5c67587ad49031b4c6e15e3d1fe0d24c40ad43ff8e8c8e36df930d883  src/hl-node/Cargo.lock
+6535c239bd3bbb62f18498b1f5937eff64ca189a4533d4b7777f0d55b41c6f90  research/work-items/RE-005-node115-spot-deploy/actions.tsv
+5e379a6fb4d6b7ff8eb74f3e59a294c932460081ad59f59644daeed35a0f6a77  src/hl-node/src/spot_deployment.rs
+dbf46545a83014eee3209ac12c583651daefc17f2a4febff0ccbafde5c0a74bc  src/hl-node/src/spot_deploy.rs
+cc898351546d24dfa2cabc37a2a48b190968f717f7579137a26cc4facc478a50  src/hl-node/src/spot_pairs.rs
+1a0beb3e02df123b189af2b2c61d2e58ff01341539245066a4dbfd050439eef4  src/hl-node/src/quote_tokens.rs
+8066bc78e9f2b10bdd80d5714ba6d3164612d5246f65e2857f7b6d86458a13cb  src/exchange/src/stake_requirement.rs
+Baseline
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deploy
+running 1 test
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 249 filtered out; finished in 0.06s
+
+With spot_deployment.rs and module declaration
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deploy
+running 10 tests
+test spot_deployment::tests::book_and_pair_errors_straddle_the_quote_write ... ok
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... ok
+test spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve ... ok
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... ok
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... ok
+test spot_deployment::tests::market_checkpoint_preserves_reserve_bits_and_rejects_truncation ... ok
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... ok
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
+test spot_deployment::tests::wire_dispatch_is_bounded_to_registration_and_the_two_quote_arms ... ok
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 249 filtered out; finished in 0.06s
+
+After restoring the source from mutation controls
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib -- spot_deploy quote_tokens spot_pairs
+running 14 tests
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... ok
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... ok
+test spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve ... ok
+test spot_deployment::tests::book_and_pair_errors_straddle_the_quote_write ... ok
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... ok
+test spot_deployment::tests::market_checkpoint_preserves_reserve_bits_and_rejects_truncation ... ok
+test spot_deployment::tests::wire_dispatch_is_bounded_to_registration_and_the_two_quote_arms ... ok
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... ok
+test quote_tokens::tests::enable_arm_checks_as_0x2c52d30 ... ok
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test quote_tokens::tests::post_enable_runs_as_0x2c5315d ... ok
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+test spot_pairs::tests::pairs_register_as_0x2c53850 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 245 filtered out; finished in 0.17s
+
+5e379a6fb4d6b7ff8eb74f3e59a294c932460081ad59f59644daeed35a0f6a77  src/hl-node/src/spot_deployment.rs
