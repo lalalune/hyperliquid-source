@@ -1,7 +1,7 @@
 # Rules: who owns a function of node #115
 
 Use them in this order; the first rule that applies decides. Per function the answer is in [effects.tsv](effects.tsv), in [answers.tsv](answers.tsv) for the 1,024 functions that another session asked about, and in
-[answers-round-3.tsv](answers-round-3.tsv) for the 1,096 of round three.
+[answers-round-3.tsv](answers-round-3.tsv) for the 1,108 of round three.
 A label in the registry or a caller is never evidence, for no component.
 
 **Strength.** *strong*: the body itself shows it. *probable*: one good sign, or a reviewed reading. *weak*: anything else. A weak row never changes an owner and never counts as
@@ -50,13 +50,24 @@ Two bodies that show nothing themselves are not equal if a deeper callee shows a
 
 - **T1** A body of the type stands in the base part of `.text` → foundation.
 - **T2** Its *writers* stand between code of one component on both sides, within 20,000 bytes, in at least two units. Readers do not count: their order says nothing.
-- **T3** All types that hold it have one owner. The owner of a holder comes from T1 to T4 again, not straight from the table. A generic wrapper is not a holder: the type that holds the wrapper is. Carriers do not count as holders: `Action`, `DelayedAction`, `DelayedActionId`, `DelayedActionBroadcaster`, `MultiSigPayload`, `Exchange`, `ExchangeMisc`, `Locus`, `AbciStateDe`.
+- **T3** Only if T1 and T2 are silent or agree with it: all types that hold it have one owner. The owner of a holder comes from T1 to T4 again, not straight from the table. A generic wrapper is not a holder: the type that holds the wrapper is. An undecided holder gives no owner.
+  *Message carriers* do not count as holders: `Action`, `DelayedAction`, `DelayedActionId`, `DelayedActionBroadcaster`, `MultiSigPayload`.
+  *State carriers* store values of every component: `Exchange`, `ExchangeMisc`, `Locus`, `AbciStateDe`. If one of them holds the type directly, T3 is silent, whatever the other holders are, and T4 decides.
 - **T4** Only if T1 to T3 are silent, `type-owners.tsv`: basis `reviewed`, `file`, `path`, `payload` is strong, any other basis probable.
 
-**T2 against T3 is not ranked.** If they name two owners and nothing else speaks, the type is `undecided`, main stays, and its rows are open. So far that was applied to `OrderTypeWire` only. `GrowthMode` has the same contradiction and keeps T2 from before;
-`SpotMeta` has it too and keeps assets, because its own source file is in #115. One ranking has to hold for all three.
+**T2 ranks before T3.** T2 looks at where the writers of the type itself stand, T3 only at who uses the type. `SpotMeta` is the check case: its own file `l1/src/spot_meta.rs` is in #115 and agrees with T2, not with T3.
+The ranking holds for every type; three have the contradiction: `SpotMeta` and `GrowthMode` are assets, `OrderTypeWire` is orderbook. A type with a T2 answer and a contradicting T3 is never strong.
+No type with an own source file contradicts its T2 answer: T2 speaks for three of them (`SpotMeta`, `Position`, `VaultTransferAction`) and agrees each time.
 
-**The carrier list is not settled for `Locus` and `Exchange`.** Both store values, so leaving them out can turn a silent T3 into an answer. `Hip3CrossMarginTradingMode` depends on it and is `undecided`. `UserAbstraction`, `TwapTracker` and `LiquidationCounters` need the same decision.
+**State carriers, applied to every type.** `Hip3CrossMarginTradingMode` and `LiquidationCounters` are risk, `UserAbstraction` is exchange, `TwapTracker` is orderbook, each by its reviewed table row. `ErrDurGuard` loses its owner: the table row names none.
+`ActionDelayer` is undecided: only `Exchange` holds it, and the basis of its table row is that same holder. `DelayedAction`, held by it alone, keeps action-wire by its reviewed row.
+
+**Not settled: T3 against the table.** Two points that no decision covers; the owners stay as they were.
+- *An own source file against T3.* By the letter T3 comes before `file`. For `PerpMeta` (`l1/src/perp_meta.rs`, assets) that is wrong: its only holder `Clearinghouse` is risk. With `PerpMeta` at assets the same happens to `MarginTableSerde` (`l1/src/clearinghouse/margin_table.rs`, risk).
+  These tables keep the owner of the file for both. An own source file should rank before T3; that needs a decision.
+- *Reviewed rows that T3 contradicts.* `TokenGenesis`, `UsdcNtlScaleSerde` and `UsdcBigSpotNtl` (assets, T3 risk), `Side` (assets, T3 orderbook), `FpDecimal` (l1-shared, T3 exchange), `NRounds` (l1-shared, T3 staking), `Hardfork` (node-runtime by a split, T3 l1-shared), `RawHash` (foundation, T3 abci),
+  `Hip3DeployerFee` (dex-registry, T3 risk; no row rests on it), `OutcomeTracker` and `Outcome` (exchange, T3 assets, because `SpotMeta` alone holds `OutcomeTracker`). `DeployerState` follows its only holder `OutcomeTracker`: exchange while the table row counts, assets if T3 does.
+  Their holders were walked for the first time now. None of them is changed here: all have the same contradiction, T3 agrees with the reviewed table in only about two of three cases, and it is wrong for `SpotMeta` and `PerpMeta`.
 
 T2 or T3 alone is probable. Strong needs two of T1, T2, T3. One name with two field sets is two types; `UserState`, `UserStates`, `User`, `Token` and `Signature` are decided by keys or reader only.
 Decisions that differ from the table of before: [types.tsv](types.tsv).
@@ -80,6 +91,8 @@ Decisions that differ from the table of before: [types.tsv](types.tsv).
 | `0x3f7acf0` `0x3f7bcc0` `0x1e208d0` `0x3fb8c80` `0x3fbb040` `0x1e215b0`, and their copy `0x1deea60` | as on main, open | equal bodies of `UsdcRouting` (bridge) and `SetUsdcRouting` (action-wire) |
 | 21 bodies of 341 bytes that look like `0x2861470`, without `0x2861470` `0x44403d0` `0x4d61060` | as on main, weak | R7: they serve other enums than `VaultSpotMode` |
 | ten `visit_enum` and `Deserialize` bodies of `BoleOperation` | exchange as on main, weak | R7: equal to bodies for `Chain` and `ProposalCategory` |
+| `0x1bdd100` `0x32ab7a0` `0x4ac1940`, readers of `ActionDelayer` | exchange as on main, open | the outer type is undecided |
+| twelve name visitors of `SetBole`: `0x286c9d0` `0x286cc60` `0x286cef0` `0x286d0c0` `0x4682ab0` `0x4682d40` `0x4682fd0` `0x46831b0` `0x4699090` `0x288f7f0` `0x534dbc0` `0x534de50` | action-wire, probable | R1: they hand the array of the 18 variants, or of the 9 fields of `SetBole::Reserve`, to the unknown-name error |
 | `0x525b610` | foundation/rust-core, strong | R2: drop glue by the body, whatever its label says |
 
 ## How to use the table

@@ -1,0 +1,9 @@
+#!/bin/bash
+# no Linux linker here and the program is never run: keep the objects, create the output name and succeed
+k=$OBJOUT; mkdir -p "$k"
+l=(); for a in "$@"; do case "$a" in @*) while IFS= read -r x; do l+=("$x"); done < "${a#@}";; *) l+=("$a");; esac; done
+p=""; for a in "${l[@]}"; do
+  a=${a%\"}; a=${a#\"}
+  if [ "$p" = -o ]; then printf '#!/bin/sh\nexit 0\n' > "$a"; chmod +x "$a"; fi
+  case "$a" in *.rcgu.o) cp "$a" "$k/";; esac; p=$a
+done; exit 0

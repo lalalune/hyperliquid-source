@@ -1,0 +1,35 @@
+# 2026-12-25T21:51:19Z base d4b67ea8e0, Linux x86-64, python 3.12.3
+# input: node115 .gcc_except_table/.eh_frame, registered data windows of other shards and their committed sources; no build
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w21-lsda-copies/register.py  # import run 1, from scratch
+ "windows": 1799,
+ "bytes": 41532,
+ "named_by_fde": 241,
+ "orphans": 1558,
+ "distinct_tables": 363,
+ "tables_bin_bytes": 12196,
+outputs sha256: 854ea95a4e92595d7f99e8181019f5e91cbfad4307c66aa0e29d1c5a3b8f8eb1
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w21-lsda-copies/register.py  # import run 2, from scratch
+ "windows": 1799,
+ "bytes": 41532,
+ "named_by_fde": 241,
+ "orphans": 1558,
+ "distinct_tables": 363,
+ "tables_bin_bytes": 12196,
+outputs sha256: 854ea95a4e92595d7f99e8181019f5e91cbfad4307c66aa0e29d1c5a3b8f8eb1
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w21-lsda-copies/register.py --check
+check: 1799 windows, 41532 B, equal to node #115 and to their compiled origin tables
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w21-lsda-copies/register.py --self-test
+control rejected: flipped tables.bin byte
+control rejected: non-zero fill byte
+control rejected: window moved by four bytes
+control rejected: other origin table
+control rejected: orphan said to be named by an FDE
+control rejected: shorter table extent
+self-test: 6 controls rejected, committed windows verify
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ load_coverage (tools/byte_progress.py) on the w21 windows
+1799 windows 41532 B, 1799 raw-equal
+Ran 2 tests in 8.324s
+
+OK

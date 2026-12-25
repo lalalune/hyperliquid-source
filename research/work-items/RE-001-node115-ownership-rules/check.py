@@ -16,6 +16,7 @@ PEER = {'transport', 'bridge', 'fees', 'action-wire'}
 CORE = 'foundation/rust-core'
 LINE = re.compile(r'\b((?:base|db|evm_rpc|global_constants|info_server|l1|net_utils|node)/src/[\w/]+\.rs):(\d+)')
 NAMED = re.compile(r'(?:derive text names|reader or writer of|field names of|passes the type name) (\w+)')
+GRADED = re.compile(r'(?:derive text names|uses the names of|holds the field names of|passes the type name) (\w+)(?![\w,])')
 UTILITY = re.compile(r'base/|global_constants/|l1/src/qtys/|l1/src/asset/')
 GLUE_ARGS = {'rdx', 'rcx', 'r8', 'r9'}  # a pointer may come with its length or vtable in rsi
 
@@ -30,6 +31,7 @@ def check_tables(rows, travel, types, ruled, answers=()):
     bad = []
     seen = set()
     decided = {t['type']: t['owner'] for t in types}
+    grade = {t['type']: t['strength'] for t in types}
     for r in rows:
         a, old, new = r['address'], r['owner_on_main'], r['owner_under_rules']
         if a in seen:
@@ -51,6 +53,9 @@ def check_tables(rows, travel, types, ruled, answers=()):
         named = NAMED.search(r['evidence'])
         if r['rule'] == 'R1' and named and decided.get(named[1], new) != new:
             bad.append(f'{a}: {named[1]} belongs to {decided[named[1]]}')
+        graded = GRADED.search(r['evidence'])
+        if r['rule'] == 'R1' and r['strength'] == 'strong' and graded and grade.get(graded[1]) == 'probable':
+            bad.append(f'{a}: {graded[1]} is only probable')
         if r['rule'] == 'R5a':
             lines = [(p, int(n)) for p, n in LINE.findall(r['evidence'])]
             if not lines or any(x in travel for x in lines):
@@ -100,6 +105,7 @@ def check_round_three(third, rows, answers, types, groups):
     """Errors in answers-round-3.tsv and in the groups of equal bodies."""
     bad, seen = [], set()
     decided = {t['type']: t['owner'] for t in types}
+    grade = {t['type']: t['strength'] for t in types}
     by, before = {r['address']: r for r in rows}, {r['address']: r for r in answers}
     for r in third:
         a, old, new, weak = r['address'], r['owner_on_main'], r['owner_under_rules'], r['strength'] == 'weak'
@@ -120,6 +126,8 @@ def check_round_three(third, rows, answers, types, groups):
             bad.append(f'{a}: a decided row has a lead')
         if r['rule'] == 'R1' and not weak and decided.get(r['type'], new) != new:
             bad.append(f'{a}: {r["type"]} belongs to {decided[r["type"]]}')
+        if r['rule'] == 'R1' and r['strength'] == 'strong' and grade.get(r['type']) == 'probable':
+            bad.append(f'{a}: {r["type"]} is only probable')
         for name, other in (('effects.tsv', by), ('answers.tsv', before)):
             if a in other and any(other[a][k] != r[k] for k in ('bytes', 'owner_on_main', 'owner_under_rules', 'rule', 'strength', 'body')):
                 bad.append(f'{a}: {name} says something else')

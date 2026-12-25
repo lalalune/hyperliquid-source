@@ -1,0 +1,52 @@
+[workspace]
+
+[package]
+name = "vt_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["serde_no_std"] }
+base = { path = "base" }
+
+[features]
+address = []
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[[bin]]
+name = "vtmain"
+path = "main.rs"
+
+[patch.crates-io]
+serde = { path = "../../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+rmp-serde = { path = "../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rmp = { path = "../../../../src/node-runtime/vendor/rmp-0.8.15" }
+byteorder = { path = "../../../../src/node-runtime/vendor/byteorder-1.5.0" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+syn = { path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+primitive-types = { path = "../../../../src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2" }
+fixed-hash = { path = "../../../../src/node115-risk-outcome-rmp/vendor/fixed-hash-0.8.0" }
+impl-serde = { path = "../../../../src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0" }
+uint = { path = "../../../../src/node115-risk-outcome-rmp/vendor/uint-0.9.5" }
+hex = { path = "../../../../src/node115-risk-outcome-rmp/vendor/hex-0.4.3" }
+static_assertions = { path = "../../../../src/node115-risk-outcome-rmp/vendor/static_assertions-1.1.0" }
+crunchy = { path = "../../../../src/node115-l1-block-number-precompile/vendor/crunchy-0.2.4" }
