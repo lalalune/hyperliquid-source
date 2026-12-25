@@ -71,8 +71,68 @@ JUMP_MNEMS = {
 }
 
 
+# Stored exhibits are whole GNU objdump output.  A valid exhibit is the
+# file-format line, the section line, the symbol label and blank lines
+# (all only before the first row), then instruction rows -- one leading
+# space, address, tab, whole lower-case hex bytes, padding, tab,
+# lower-case mnemonic -- and byte-continuation rows, which carry bytes
+# only and end in one space.  Rows must tile address by address.
+_INSN_LINE_RE = re.compile(
+    r"^ ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
+    r"([a-z][a-z0-9]*)(?: +(.*\S))?$")
+_CONT_LINE_RE = re.compile(
+    r"^ ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) $")
+_LABEL_LINE_RE = re.compile(r"^[0-9a-f]+ <.+>:$")
+_SECTION_LINE_RE = re.compile(r"^Disassembly of section \S+:$")
+_FILE_FORMAT_SUFFIX = ":     file format elf64-x86-64"
+
+
+def strict_lines(lines):
+    """Instruction rows of a stored objdump exhibit, refusing the rest.
+
+    The bare STRICT_RE sum silently dropped every line that did not
+    match -- a garbage row appended to an exhibit left the strict
+    count unchanged, so the exhibit text itself was never checked --
+    and counted rows it should not have, such as an odd-nibble byte
+    column.  Here every line must be an exact header, label, blank,
+    instruction or byte-continuation line, headers may only precede
+    the first instruction, rows must tile with no gap, repeat or
+    reorder, and anything else raises ValueError.  Continuation rows
+    are validated and tiled but not returned.
+    """
+    if type(lines) not in (list, tuple):
+        raise ValueError("objdump exhibit rows must be a list or tuple")
+    out = []
+    expected = None
+    for line in lines:
+        if type(line) is not str:
+            raise ValueError("objdump exhibit row is not text: %r" % (line,))
+        if expected is None and (not line
+                                 or line.endswith(_FILE_FORMAT_SUFFIX)
+                                 or _SECTION_LINE_RE.match(line)
+                                 or _LABEL_LINE_RE.match(line)):
+            continue
+        match = _INSN_LINE_RE.match(line)
+        continuation = match is None
+        if continuation:
+            match = _CONT_LINE_RE.match(line)
+        if match is None:
+            raise ValueError("malformed objdump exhibit line: %r" % line)
+        addr = int(match.group(1), 16)
+        if expected is not None and addr != expected:
+            raise ValueError(
+                "objdump exhibit rows do not tile: %r" % line)
+        expected = addr + len(match.group(2).split(" "))
+        if not continuation:
+            out.append(line)
+    if not out:
+        raise ValueError("objdump exhibit has no instruction rows")
+    return out
+
+
 def strict_count(lines):
-    return sum(1 for l in lines if STRICT_RE.match(l))
+    """Strict mnemonic count, refusing malformed exhibit lines."""
+    return len(strict_lines(lines))
 
 
 def strip_header(lines):
@@ -185,9 +245,14 @@ def main():
               "%s: hex bytes differ from binary" % name)
         lines = open(os.path.join(packet_dir, e["objdump"])).read() \
             .splitlines()
-        check(strict_count(lines) == e["strict_instructions"],
+        try:
+            got_strict = strict_count(lines)
+        except ValueError as exc:
+            fail("%s: malformed objdump exhibit: %s" % (name, exc))
+            got_strict = -1
+        check(got_strict == e["strict_instructions"],
               "%s: strict count %d != records %d" % (
-                  name, strict_count(lines), e["strict_instructions"]))
+                  name, got_strict, e["strict_instructions"]))
         regen = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
              "--stop-address=%s" % hex(en), binary],
