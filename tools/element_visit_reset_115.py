@@ -83,12 +83,23 @@ def element_visit_reset(obj, visit):
         visit(cursor)
         visited.append(cursor)
         cursor = (cursor + STEP) & MASK64
-    # The visit callback can respell a field under a hash-equal
-    # non-offset key (0.0/16.0 or an int subclass): the final
-    # obj[0x10] store would then land under that alias and the
-    # zeroed 0x00 would be gone, yet success was reported.
-    # Re-check the exact offsets before the reset store.
-    _check_exact_offsets(obj)
+        # The visit callback can respell a field under a
+        # hash-equal non-offset key (0.0/16.0 or an int
+        # subclass): the final obj[0x10] store would then land
+        # under that alias and the zeroed 0x00 would be gone,
+        # yet success was reported. It can equally rewrite the
+        # values under the exact keys -- 0x00 back to nonzero
+        # or 0x08 away from begin -- which the key check alone
+        # accepted, breaking the documented "0x00 becomes 0,
+        # 0x08 is untouched" outcome. Check after every visit,
+        # not only at the end, so a corrupting first visit does
+        # not let the remaining elements be visited before the
+        # refusal.
+        _check_exact_offsets(obj)
+        if type(obj[0x00]) is not int or obj[0x00] & MASK64:
+            raise ValueError("visit undid the 0x00 zero store")
+        if type(obj[0x08]) is not int or obj[0x08] & MASK64 != begin:
+            raise ValueError("visit rewrote the 0x08 begin field")
     obj[0x10] = begin
     return visited
 

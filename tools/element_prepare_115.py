@@ -114,11 +114,18 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         # The zeroed store key is checked here too: a respelled
         # key on a later element otherwise refuses only after
         # every earlier element was zeroed, prepared and counted.
+        seen_elements = set()
         for index in range(total):
             element = (_field(collection, "first")[index] if index < 8
                        else _field(collection, "second")[index - 8])
             _exact_dict(element, "element")
             _check_store_key(element, "zeroed_0xa88")
+            # The two arrays hold distinct inline elements: the
+            # same dict in two visited slots would be zeroed,
+            # prepared and counted twice for one element.
+            if id(element) in seen_elements:
+                raise ValueError("element visited more than once")
+            seen_elements.add(id(element))
 
     # The ready store always runs, so its store key is checked
     # before the guard too: a respelled ready key otherwise
@@ -128,6 +135,7 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
     if guard_log is None:
         guard_log = []
     guard_log.append(("acquire", 9))
+    prepared_elements = set()
     try:
         for index in range(total):
             # R12 holds the count. The array bases at +0x48/+0x50
@@ -149,6 +157,12 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
                 element = _field(collection, "second")[index - 8]
             _exact_dict(element, "element")
             _check_store_key(element, "zeroed_0xa88")
+            # Bases reload after each callback, so a swapped-in
+            # array can also re-present an already-prepared
+            # element; refuse before zeroing/preparing it again.
+            if id(element) in prepared_elements:
+                raise ValueError("element visited more than once")
+            prepared_elements.add(id(element))
             element["zeroed_0xa88"] = True
             prepare(element)
             # The zero store is re-checked after the callback, as
@@ -158,10 +172,25 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             # documented field name, and the walk still reports
             # success.
             _check_store_key(element, "zeroed_0xa88")
+            # The key-spelling check alone let prepare delete
+            # the zero mark or flip it back to False/1 and still
+            # report success with the counter incremented and
+            # ready set, although the +0xa88 zero store the
+            # window exists to make is no longer recorded.
+            if not any(type(key) is str and key == "zeroed_0xa88"
+                       for key in element) \
+                    or element["zeroed_0xa88"] is not True:
+                raise ValueError("prepare undid the zeroed_0xa88 store")
             # The counter is a dword store: re-validate it
             # after the callback, so a callback mutating it
             # to a bool/float refuses instead of aliasing 1.
             _check_store_key(holder, "counter")
+            # A prepare deleting the counter crashed raw with
+            # KeyError after the element was zeroed/prepared,
+            # unlike the respelled-counter refusal above.
+            if not any(type(key) is str and key == "counter"
+                       for key in holder):
+                raise ValueError("prepare deleted the holder counter")
             holder["counter"] = (_exact(_field(holder, "counter"),
                                          "counter") + 1) & MASK32
         _check_store_key(holder, "ready")
