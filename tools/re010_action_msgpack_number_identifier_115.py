@@ -343,6 +343,8 @@ def decode(img, va):
                 raise Fault(f'memory cvtss2sd at {va:#x}')
             ins.op, ins.a, ins.b = 'cvtss2sd', reg, rm[1]
         elif 0xc8 <= op2 <= 0xcf:
+            if opsz == 16 and not W:
+                raise Fault(f'bswap r16 result is undefined at {va:#x}')
             ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
         elif op2 == 0x0b:
             ins.op = 'ud2'
