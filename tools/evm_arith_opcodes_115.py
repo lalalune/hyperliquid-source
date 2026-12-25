@@ -73,16 +73,26 @@ def decode(code, va):
         form["reg"] |= 3
         return form
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
-    if real in (0x0f50, 0x0feb):
-        # The mandatory prefix is the one closest to the opcode:
+    if real in (0x0f50, 0x0feb, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
+                0x0f29, 0x0f6c, 0x0fef):
+        # F2 or F3 is the mandatory prefix even with a 66 after it:
         # movmskps (none) / movmskpd (66) reject F2/F3, and por is
         # only the 128-bit SSE2 form with 66 (plain 0F EB is the
         # 64-bit MMX form, which this evaluator does not model).
-        mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+        # Likewise andps/andnps/orps/xorps and movaps (none) and
+        # their pd forms (66) reject F2/F3, while punpcklqdq and
+        # pxor are only the 128-bit SSE2 forms with 66 (the plain
+        # encodings are the 64-bit MMX forms).
+        mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
         if real == 0x0f50 and mandatory in (0xf2, 0xf3):
             fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
         if real == 0x0feb and mandatory != 0x66:
             fail(f"por without 66 mandatory prefix at {va:#x}")
+        if real in (0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28, 0x0f29) \
+                and mandatory in (0xf2, 0xf3):
+            fail(f"sse logical/movaps with F2/F3 mandatory prefix at {va:#x}")
+        if real in (0x0f6c, 0x0fef) and mandatory != 0x66:
+            fail(f"punpcklqdq/pxor without 66 mandatory prefix at {va:#x}")
     if real in SWAP:
         c = bytearray(code)
         if real > 0xff:
@@ -162,6 +172,22 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (src & M64) << 64
         elif op == 0x0feb:
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
+        elif op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
+            # xorps/xorpd and movaps/movapd fault on a misaligned
+            # m128; the base evaluator loads it unaligned.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            if op == 0x0f57:
+                self.xmm[f["reg"]] ^= self.load(at, 16)
+            else:
+                self.xmm[f["reg"]] = self.load(at, 16)
+        elif op == 0x0f29 and f["rm"][0] == "m":
+            # movaps/movapd store faults on a misaligned m128 too.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0x0fef and f["rm"][0] == "m":
             self.xmm[f["reg"]] ^= self.xmm_operand(f, va)
         elif op in (0x0fad, 0x0fac, 0x0fa4):

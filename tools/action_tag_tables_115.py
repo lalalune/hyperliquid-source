@@ -228,6 +228,13 @@ class Emu:
         self.r[4] += 8
         return val
 
+    def flags_add(self, a, b, size):
+        mask = (1 << (8 * size)) - 1
+        total = (a & mask) + (b & mask)
+        self.cf = 1 if total > mask else 0
+        self.zf = 1 if (total & mask) == 0 else 0
+        return total & mask
+
     def flags_sub(self, a, b, size):
         mask = (1 << (8 * size)) - 1
         a &= mask
@@ -270,10 +277,25 @@ class Emu:
             self.rip = start + n
 
         if 0x50 <= op <= 0x57:
-            self.push(r[(op - 0x50) | (8 if rex & 1 else 0)])
+            val = r[(op - 0x50) | (8 if rex & 1 else 0)]
+            if opsz == 2:
+                # 66h push r16 moves a 2-byte slot (push sp keeps the
+                # pre-decrement value, read above).
+                r[4] -= 2
+                self.mem.w(r[4], 2, val)
+            else:
+                self.push(val)
             return fin(i)
         if 0x58 <= op <= 0x5F:
-            r[(op - 0x58) | (8 if rex & 1 else 0)] = self.pop()
+            dst = (op - 0x58) | (8 if rex & 1 else 0)
+            if opsz == 2:
+                val = self.mem.u(r[4], 2)
+                r[4] += 2
+                # Pop r16 preserves the upper 48 bits (pop sp takes them
+                # from the already-incremented rsp).
+                r[dst] = (r[dst] & ~0xFFFF & MASK) | val
+            else:
+                r[dst] = self.pop()
             return fin(i)
         if op == 0xC3:
             self.done = True
@@ -289,9 +311,11 @@ class Emu:
                 self.zf = 1 if v == 0 else 0
                 self.cf = 0
             elif op == 0x01:
-                self.put(loc, opsz, self.get(loc, opsz) + r[reg])
+                self.put(loc, opsz, self.flags_add(self.get(loc, opsz), r[reg], opsz))
             else:
-                v = self.get(loc, opsz) ^ r[reg]
+                v = (self.get(loc, opsz) ^ r[reg]) & ((1 << (8 * opsz)) - 1)
+                self.cf = 0
+                self.zf = 1 if v == 0 else 0
                 self.put(loc, opsz, v)
             return fin(i)
         if op == 0x8D:
@@ -323,12 +347,14 @@ class Emu:
                 imm = struct.unpack_from('<i', d, i)[0]
             i += size_imm
             size = 1 if op == 0x80 else opsz
+            if op == 0x80 and not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
+                raise Fault('high-byte register not modelled')
             if op == 0xC7:
                 if ext != 0:
                     raise Fault('c7 ext')
                 self.put(loc, size, imm & MASK)
             elif ext == 0:
-                self.put(loc, size, self.get(loc, size) + imm)
+                self.put(loc, size, self.flags_add(self.get(loc, size), imm, size))
             elif ext == 5:
                 self.put(loc, size, self.flags_sub(self.get(loc, size), imm & MASK, size))
             elif ext == 7:
@@ -343,9 +369,19 @@ class Emu:
             self.put(('r', reg), opsz, self.get(loc, opsz) * imm)
             return fin(i)
         if 0xB8 <= op <= 0xBF:
-            self.put(('r', (op - 0xB8) | (8 if rex & 1 else 0)), 4, struct.unpack_from('<I', d, i)[0])
+            dst = ('r', (op - 0xB8) | (8 if rex & 1 else 0))
+            if rex & 8:
+                # REX.W B8 is MOVABS r64, imm64: eight immediate bytes.
+                self.put(dst, 8, struct.unpack_from('<Q', d, i)[0])
+                return fin(i + 8)
+            if opsz == 2:
+                self.put(dst, 2, struct.unpack_from('<H', d, i)[0])
+                return fin(i + 2)
+            self.put(dst, 4, struct.unpack_from('<I', d, i)[0])
             return fin(i + 4)
         if 0xB0 <= op <= 0xB7:
+            if not rex and (op - 0xB0) in (4, 5, 6, 7):
+                raise Fault('high-byte register not modelled')
             self.put(('r', (op - 0xB0) | (8 if rex & 1 else 0)), 1, d[i])
             return fin(i + 1)
         if op == 0xFF:
@@ -389,10 +425,14 @@ class Emu:
                 return fin(i)
             if op2 == 0x94:
                 reg, loc, i = self.ea(d, i, rex)
+                if not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
+                    raise Fault('high-byte register not modelled')
                 self.put(loc, 1, self.zf)
                 return fin(i)
             if op2 == 0xB6:
                 reg, loc, i = self.ea(d, i, rex)
+                if not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
+                    raise Fault('high-byte register not modelled')
                 self.put(('r', reg), opsz, self.get(loc, 1))
                 return fin(i)
         raise Fault('unsupported opcode at %#x' % start)
