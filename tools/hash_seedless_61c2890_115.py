@@ -77,20 +77,34 @@ def _bytes_like(value, name):
         # bytes(value) return a different buffer and length than
         # the native pointer+length pair this body hashes.
         raise ValueError("%s must be a bytes-like buffer" % name)
-    if type(value) is memoryview and (
-            value.ndim != 1 or value.format not in (None, "B", "b", "c")):
-        # A wider-element view would be flattened by bytes() into a
-        # different byte string (and length) than the buffer holds.
-        raise ValueError("%s must be a one-dimensional byte buffer" % name)
-    if type(value) is memoryview and not value.c_contiguous:
-        # A strided view (memoryview(buf)[::2]) is still a 1-d byte
-        # view in the >=241 contract range, but bytes() gathers
-        # every other byte: the hash was of a byte string that
-        # exists nowhere in the buffer, while the native body
-        # reads length contiguous bytes from the pointer. The
-        # sibling hash64/hash-delegate models refuse this spelling.
-        raise ValueError("%s must be a contiguous byte buffer" % name)
-    return bytes(value)
+    if type(value) is memoryview:
+        try:
+            shape = (value.ndim, value.format, value.c_contiguous)
+        except ValueError:
+            # A released view raises ValueError from ndim; refuse it
+            # with the static message above instead of leaking the
+            # raw "operation forbidden on released memoryview".
+            raise ValueError(
+                "%s must be a bytes-like buffer" % name) from None
+        if shape[0] != 1 or shape[1] not in (None, "B", "b", "c"):
+            # A wider-element view would be flattened by bytes() into a
+            # different byte string (and length) than the buffer holds.
+            raise ValueError(
+                "%s must be a one-dimensional byte buffer" % name)
+        if not shape[2]:
+            # A strided view (memoryview(buf)[::2]) is still a 1-d byte
+            # view in the >=241 contract range, but bytes() gathers
+            # every other byte: the hash was of a byte string that
+            # exists nowhere in the buffer, while the native body
+            # reads length contiguous bytes from the pointer. The
+            # sibling hash64/hash-delegate models refuse this spelling.
+            raise ValueError(
+                "%s must be a contiguous byte buffer" % name)
+    try:
+        return bytes(value)
+    except ValueError:
+        # Released between the view check and the snapshot.
+        raise ValueError("%s must be a bytes-like buffer" % name) from None
 
 PRIME32_1 = 0x9E3779B1
 PRIME64_1 = 0x9E3779B185EBCA87
