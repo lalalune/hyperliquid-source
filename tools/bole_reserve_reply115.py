@@ -24,8 +24,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bole_rate115 as rate  # noqa: E402  (merged rule list of the four callees)
 from x86_115 import (  # noqa: E402
-    HEAP_BASE, MARK_BASE, POISON, R8, RAX, RCX, RDI, RDX, RSI, SHA256, EvidenceError, Halt, Machine, Panicked, decode_range,
-    load_image, to_bits, to_float,
+    HEAP_BASE, MARK_BASE, POISON, R8, RAX, RCX, RDI, RDX, RSI, SHA256, EvidenceError, Halt, Machine, Panicked, decode,
+    decode_range, load_image, to_bits, to_float,
 )
 
 ENTRY = 0x38E64B0
@@ -412,8 +412,40 @@ def spec(case, layout, m=frozenset()):
 
 # ----- the bytes -----
 
+class _PsubqCache(dict):
+    """Decode cache that also recognizes PSUBQ (66 0F FB), which the shared
+    decoder's vector table omits (it models PADDQ 66 0F D4 only). The operand
+    form is decoded via the PADDQ spelling; MMX/F2/F3 forms fail closed."""
+
+    def __init__(self, machine):
+        super().__init__()
+        self.machine = machine
+
+    def get(self, va, default=None):
+        row = super().get(va, default)
+        if row is not None:
+            return row
+        raw = bytes(self.machine.read_code(va, 16))
+        if raw[0] == 0x66:
+            q = 1
+            if 0x40 <= raw[q] <= 0x4F:
+                q += 1
+            if raw[q:q + 2] == b"\x0f\xfb":
+                fixed = bytearray(raw)
+                fixed[q + 1] = 0xD4
+                row = decode(lambda at, n: bytes(fixed[:n]), va)
+                row.op = "psubq"
+                self[va] = row
+                return row
+        return default
+
+
 class ReplyMachine(Machine):
-    """The shared interpreter plus the two forms this body needs and the shared module does not model."""
+    """The shared interpreter plus the forms this body needs and the shared module does not model."""
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.cache = _PsubqCache(self)
 
     def step(self, row):
         if row.op == "mul" and row.width == 8:
@@ -426,6 +458,11 @@ class ReplyMachine(Machine):
         return super().step(row)
 
     def step_vector(self, row, op):
+        if op == "psubq":
+            # packed qword subtract; EFLAGS untouched, unaligned m128 allowed
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = (((left & TOP) - (right & TOP)) & TOP) | ((((left >> 64) - (right >> 64)) & TOP) << 64)
+            return
         if op == "cvtsi2sd" and not self.encoding_rex(row) & 8:
             # 32 bit signed source (0x38e687b)
             self.set_low(row.a[1], to_bits(float(i32(self.get(row.b, 4)))))

@@ -54,6 +54,19 @@ def decode_ext(code, va):
         return {"op": 0xf5 if code[2] == 0x8b else 0xf6, "rex": 0x48, "size": 64, "len": 9, "bytes": bytes(code[:9])}
     if code[0] == 0x48 and code[1] == 0x98:
         return {"op": 0x98, "rex": 0x48, "size": 64, "len": 2, "bytes": bytes(code[:2])}
+    # PSUBQ (66 0F FB): packed qword subtract, modeled like the movaps
+    # form for operand decoding; MMX/F2/F3 spellings stay undecodable.
+    if code[0] == 0x66:
+        q = 1
+        if 0x40 <= code[q] <= 0x4f:
+            q += 1
+        if code[q:q + 2] == b"\x0f\xfb":
+            fixed = bytearray(code)
+            fixed[q + 1] = 0x28
+            form = base.decode(bytes(fixed), va)
+            form["op"] = 0x0ffb
+            form["bytes"] = bytes(code[:form["len"]])
+            return form
     p = _opcode_at(code)
     op = code[p]
     fixed = None
@@ -125,6 +138,12 @@ class Machine(base.Machine):
     def step(self, va):
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
+        if op == 0x0ffb:
+            rm = f["rm"]
+            src = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            dst = self.xmm[f["reg"]]
+            self.xmm[f["reg"]] = (((dst & M64) - (src & M64)) & M64) | ((((dst >> 64) - (src >> 64)) & M64) << 64)
+            return nxt
         if op == 0xfa1e or op == 0x0f18:
             return nxt
         if op == 0xf5:
