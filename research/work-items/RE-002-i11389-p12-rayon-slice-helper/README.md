@@ -4,6 +4,12 @@ Target: Linux x86-64 hl-node 115, sha256 a6e2897cd051213d004802deca416e8eca62b7a
 Static only: the captured binary is read, never executed. Raw log of every number below: offline.log.
 Owner (RE-001 owners.tsv): crate:rayon, reached from the exchange function 0x2bdf8f0. Issue #11389 (vendored-crates p12).
 
+## Superseded (2026-12-25)
+
+`RE-002-i11389-rayon-for-each-helpers` rebuilds both functions equal to the node and replaces the two windows. Two inferences below were wrong: the
+node iterates by mutable reference (panic location `rayon/src/slice/mod.rs:984`, `IterMutProducer`), and the nested pass is a `flat_map`, not a
+`for_each` inside a `for_each`. The observations and the negative result are unchanged. `build.py --register` must not be run again.
+
 ## Observations
 
 - 0x29f8f40 and 0x29fb4b0 are complete 423-byte .text FDEs with the same bytes apart from call destinations.
