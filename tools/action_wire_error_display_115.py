@@ -105,7 +105,10 @@ def modrm(img, va, rex):
             index = idx
         base = (sib & 7) | ((rex & 1) << 3)
         if sib & 7 == 5 and mod == 0:
-            raise Reject('sib disp32 no base')
+            # SIB with mod=0 and base=101: no base register, a
+            # disp32 follows the SIB byte instead.
+            d = struct.unpack('<i', img.read(va + n, 4))[0]
+            return mod, reg, ('mem', None, index, scale, d), n + 4
     elif rm == 5 and mod == 0:
         d = struct.unpack('<i', img.read(va + n, 4))[0]
         return mod, reg, ('rip', d), n + 4
@@ -123,6 +126,17 @@ def modrm(img, va, rex):
 
 def decode(img, va):
     """Decode one instruction of the fixed subset; anything else is rejected."""
+    if img.byte(va) == 0x66:
+        # PSRAD xmm, xmm/m128 (66 0F E2) is the only 66h form modelled;
+        # the MMX form (no 66h) and F2/F3 forms stay rejected below.
+        p, rex = va + 1, 0
+        if 0x40 <= img.byte(p) <= 0x4f:
+            rex = img.byte(p)
+            p += 1
+        if img.byte(p) == 0x0f and img.byte(p + 1) == 0xe2:
+            mod, reg, opd, n = modrm(img, p + 2, rex)
+            return dict(op='psrad', reg=reg, opd=opd, len=p + 2 + n - va)
+        raise Reject('66 form at %#x' % va)
     p, rex = va, 0
     if 0x40 <= img.byte(p) <= 0x4f:
         rex = img.byte(p)
@@ -176,7 +190,7 @@ def ea(st, d, va):
     if k[0] == 'rip':
         return va + d['len'] + k[1]
     _, base, index, scale, disp = k
-    a = st['r'][base] + disp
+    a = (st['r'][base] if base is not None else 0) + disp
     if index is not None:
         a += st['r'][index] * scale
     return a & M64
@@ -191,6 +205,7 @@ class Machine:
         self.written = set()
         self.r = [0] * 16
         self.xmm = bytes(16)
+        self.xmms = [0] * 16
         self.r[7], self.r[6], self.r[4] = PB, FB, SP0
         self.stack[SP0 - STACK_LOW:SP0 - STACK_LOW + 8] = RET_ADDR.to_bytes(8, 'little')
 
@@ -250,6 +265,22 @@ class Machine:
                 self.xmm = self.read(ea(st, d, va), 16)
             elif op == 'movups_st':
                 self.write(ea(st, d, va), self.xmm)
+            elif op == 'psrad':
+                # Arithmetic shift right of each packed signed dword
+                # by the count in the source low 64 bits; count > 31
+                # fills each dword with its sign bit.  Unaligned
+                # m128 source allowed, EFLAGS untouched.
+                src = self.xmms[d['opd'][1]] if d['opd'][0] == 'reg' else \
+                    int.from_bytes(self.read(ea(st, d, va), 16), 'little')
+                count = src & M64
+                a = self.xmms[d['reg']]
+                out = 0
+                for k in range(4):
+                    v = (a >> (32 * k)) & 0xFFFFFFFF
+                    v -= 1 << 32 if v >> 31 else 0
+                    out |= ((v >> count) & 0xFFFFFFFF) << (32 * k) if count <= 31 else \
+                        (0xFFFFFFFF if v < 0 else 0) << (32 * k)
+                self.xmms[d['reg']] = out
             elif op == 'jmp_rel':
                 nxt = nxt + d['rel']
             elif op == 'jmp_rm':

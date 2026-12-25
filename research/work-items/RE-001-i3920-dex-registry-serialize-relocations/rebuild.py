@@ -317,13 +317,16 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
                 fmt_esc_by_band.setdefault(b4, set()).add(dest)
 
     # Phase 2: Freeze ALL predictions for the 80 `dex-registry` `serialize-*` windows BEFORE reading target `.text`
-    raw_ser_windows = [
+    # Selection above uses the historical owner. Unwrapping a nested
+    # placement can reintroduce a later owner's label, so restore the
+    # selected compiler rows too before reproducing the original report.
+    raw_ser_windows = restore([
         load_original_window(w)
         for w in wins
         if w["component"] == "dex-registry"
         and not w.get("dependency")
         and load_original_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
-    ]
+    ])
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_ser_windows:

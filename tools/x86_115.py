@@ -222,7 +222,7 @@ def decode(read, va):
         mod, reg, rm = mod_rm >> 6, ((mod_rm >> 3) & 7) | ((rex & 4) << 1), mod_rm & 7
         if mod == 3:
             return reg, ("x" if vector else "r", rm | ((rex & 1) << 3))
-        base, index, scale, rip = None, None, 1, False
+        base, index, scale, rip, disp32 = None, None, 1, False, False
         if rm == 4:
             sib = window[pos]
             pos += 1
@@ -232,19 +232,26 @@ def decode(read, va):
                 index = None
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
-                base = None
-                disp = struct.unpack_from("<i", window, pos)[0]
-                pos += 4
-                return reg, ("m", base, index, scale, disp, False)
+                # mod=00 base=101 has no base and a disp32. REX.B makes that base 101
+                # the register r13, so the address is [r13 + disp32], not [disp32].
+                if not rex & 1:
+                    base = None
+                disp32 = True
         elif rm == 5 and mod == 0:
-            rip = True
+            # rm=101 is RIP-relative with mod=00 only while REX.B is clear; with
+            # REX.B the operand is [r13 + disp32].
+            if rex & 1:
+                base = 13
+                disp32 = True
+            else:
+                rip = True
         else:
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
             disp = struct.unpack_from("<b", window, pos)[0]
             pos += 1
-        elif mod == 2 or rip:
+        elif mod == 2 or rip or disp32:
             if rip:
                 rip_at = pos
             disp = struct.unpack_from("<i", window, pos)[0]

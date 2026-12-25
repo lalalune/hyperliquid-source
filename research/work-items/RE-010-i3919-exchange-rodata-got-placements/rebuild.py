@@ -118,13 +118,16 @@ def parse_rela_dyn_unique_slots(blob: bytes, secs: dict[str, dict]) -> dict[str,
         end = dynstr_bytes.find(b"\x00", st_name)
         return dynstr_bytes[st_name:end].decode("ascii", errors="replace")
 
+    got = secs[".got"]
     rel_by_addend: dict[int, list[int]] = {}
     glob_dat_by_sym: dict[str, list[int]] = {}
     for i in range(0, rela["size"], 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", blob, rela["offset"] + i)
         r_type = r_info & 0xFFFFFFFF
         r_sym = r_info >> 32
-        if r_type == 8:  # R_X86_64_RELATIVE
+        # A RELATIVE addend naming a callee also occurs in vtables, .init_array
+        # and other function-pointer slots; only a slot inside .got is a GOT slot.
+        if r_type == 8 and got["address"] <= r_off < got["address"] + got["size"]:
             rel_by_addend.setdefault(r_add, []).append(r_off)
         elif r_type == 6:  # R_X86_64_GLOB_DAT
             glob_dat_by_sym.setdefault(sym_name(r_sym), []).append(r_off)

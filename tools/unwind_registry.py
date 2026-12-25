@@ -179,7 +179,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 1. Bulk ledger
     bulk_path = root / BULK_RESULTS
-    if bulk_path.is_file():
+    if bulk_path.is_file() and bulk_path.resolve() not in excluded:
         for line in bulk_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
@@ -189,7 +189,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 2. Build-variants supplement
     bv_path = root / BV_RESULTS
-    if bv_path.is_file():
+    if bv_path.is_file() and bv_path.resolve() not in excluded:
         for line in bv_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
@@ -199,7 +199,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 3. Native-7 supplement
     n7_path = root / NATIVE7_RESULTS
-    if n7_path.is_file():
+    if n7_path.is_file() and n7_path.resolve() not in excluded:
         for line in n7_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
@@ -208,7 +208,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 4. Settled call-site windows (records.json)
     cs_path = root / CALLSITE_RECORDS
-    if cs_path.is_file():
+    if cs_path.is_file() and cs_path.resolve() not in excluded:
         doc = json.loads(cs_path.read_text())
         for w in doc.get("windows", []):
             status = w.get("status", "")
@@ -221,7 +221,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 5. Staking unwind ledger (explicit 16-hex compiled_record digest per this-packet row)
     st_path = root / STAKING_RESULTS
-    if st_path.is_file():
+    if st_path.is_file() and st_path.resolve() not in excluded:
         lines = st_path.read_text().splitlines()
         if len(lines) >= 2:
             hdr = lines[0].split("\t")

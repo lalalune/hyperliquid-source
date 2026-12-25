@@ -258,6 +258,12 @@ class Machine(B.Machine):
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+            elif op == 'cbw':
+                src = size // 2
+                self.put(('reg', 0), B.u64(B.sx(self.get(('reg', 0), src), 8 * src)), size)
+            elif op == 'cwd':
+                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                self.put(('reg', 2), -1 if sign else 0, size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':

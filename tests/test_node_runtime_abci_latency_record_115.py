@@ -36,6 +36,24 @@ class AbciLatencyRecord(unittest.TestCase):
         code = self.moved(LINK.FUNCTIONS[function][0], len(compiled[function]['body']) // 2, offset, change)
         LINK.check_operands(self.elf, self.labels, compiled, {function: code})
 
+    def test_bufwriter_evidence_is_independent_of_labels(self):
+        packet = 'research/work-items/RE-009-i3910-buf36/'
+        registry = LINK.BASE.load_registry(ROOT)
+        rows = [dict(w, label='renamed') for w in registry['windows']
+                if w['evidence'] == packet + 'comparison.json']
+        registry['windows'] = rows
+        drops = REBUILD.bufwriter_drops(self.elf, registry)
+        self.assertEqual(drops, {0x2337a10, 0x41d42a0, 0x4779700, 0x582c410})
+        for name in ('comparison.json', 'placed.bin'):
+            pins = {**registry['evidence_sha256'], packet + name: '0' * 64}
+            with self.assertRaisesRegex(ValueError, 'unpinned BufWriter'):
+                REBUILD.bufwriter_drops(self.elf, dict(registry, evidence_sha256=pins))
+        for change in (dict(end=rows[0]['end'] - 1), dict(target_body_sha256='0' * 64),
+                       dict(id='unrelated'), dict(target='other')):
+            bad = [{**rows[0], **change}, *rows[1:]]
+            with self.assertRaisesRegex(ValueError, 'invalid BufWriter'):
+                REBUILD.bufwriter_drops(self.elf, dict(registry, windows=bad))
+
     def test_manifest(self):
         for expected, relative in parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(digest(resolved(ROOT, PACKET, relative)), expected)
