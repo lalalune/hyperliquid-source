@@ -745,14 +745,19 @@ def byte_candidates(decoded):
                 raise ValueError("instruction imm must be an exact int in signed/unsigned 64-bit range")
             if "rex" in f:
                 _check_int("instruction rex", f["rex"], 0, 0xff)
+            # A 0x66 operand-size prefix (without REX.W, which would
+            # override it) shrinks the immediate of the imm forms
+            # below to imm16: 66 b8+r is 4 bytes, 66 81/c7 with a
+            # register ModRM is 5, 66 3d is 4.
+            op16 = b[0] == 0x66 and not (f.get("rex", 0) & 8)
             floor = 2 if 0x70 <= op <= 0x7f else 6 if 0x0f80 <= op <= 0x0f8f else \
-                3 if op in (0x83, 0xc1, 0x80, 0x6b) else 6 if op in (0x81, 0xc7) else 5 if op == 0x3d else 1
+                3 if op in (0x83, 0xc1, 0x80, 0x6b) else (5 if op16 else 6) if op in (0x81, 0xc7) else (4 if op16 else 5) if op == 0x3d else 1
             if len(b) < floor:
                 raise ValueError("instruction bytes shorter than the native encoding floor")
             if 0x0f80 <= op <= 0x0f8f and bytes((0x0f, op & 0xff)) not in b:
                 raise ValueError("near-condition bytes must contain the 0f 8x opcode")
             # The decoder stores rex 0 when there is no prefix: b8+r imm32 is then 5 bytes.
-            if 0xb8 <= op <= 0xbf and ("rex" not in f or len(b) < (10 if f["rex"] & 8 else 6 if f["rex"] else 5)):
+            if 0xb8 <= op <= 0xbf and ("rex" not in f or len(b) < (10 if f["rex"] & 8 else 4 if op16 else 6 if f["rex"] else 5)):
                 raise ValueError("mov immediate requires an exact rex byte and room for its immediate")
             if va + len(b) - 1 > M64:
                 raise ValueError("instruction va + length exceeds the u64 address width")
@@ -763,10 +768,11 @@ def byte_candidates(decoded):
             elif op in (0x83, 0xc1, 0x80, 0x6b) and "imm" in f:
                 out.append((va + len(b) - 1, (b[-1] + 1) & 0xff, f"{start:#x} imm8 {b[-1]:#x} + 1"))
             elif 0xb8 <= op <= 0xbf:
-                n = 8 if f["rex"] & 8 else 4
+                n = 8 if f["rex"] & 8 else 2 if op16 else 4
                 out.append((va + len(b) - n, b[len(b) - n] ^ 1, f"{start:#x} mov imm{8 * n} low byte {b[len(b) - n]:#x} ^ 1"))
             elif op in (0x81, 0x3d, 0xc7) and "imm" in f:
-                out.append((va + len(b) - 4, b[len(b) - 4] ^ 1, f"{start:#x} imm32 low byte {b[len(b) - 4]:#x} ^ 1"))
+                n = 2 if op16 else 4
+                out.append((va + len(b) - n, b[len(b) - n] ^ 1, f"{start:#x} imm{8 * n} low byte {b[len(b) - n]:#x} ^ 1"))
     return out
 
 
