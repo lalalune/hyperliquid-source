@@ -1,25 +1,18 @@
-$ git rev-parse HEAD  (working tree: this commit plus the packet)
-0b5f178f3a7ba3b4f90f0099476e81cb0bdd766a
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+10aff042f75a2c24e366a69ada44e4cae45e6e16
 $ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 4640,
-   "bytes": 4745362,
-   "compared": 4615,
-   "raw_equal": 999,
-   "compared_bytes": 4726605
-  },
-  "C private-callee": {
-   "functions": 1,
-   "bytes": 851,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
+   "functions": 4649,
+   "bytes": 4780491,
+   "compared": 4649,
+   "raw_equal": 1126,
+   "compared_bytes": 4780491
   },
   "M owner-inventory": {
-   "functions": 4,
-   "bytes": 12570,
+   "functions": 1,
+   "bytes": 4570,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -37,36 +30,30 @@ $ python3 -B inventory.py --write
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
-  },
-  "open only-action-wire-callers": {
-   "functions": 1,
-   "bytes": 6219,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 4645,
-  "bytes": 4758783,
-  "compared": 4615,
-  "raw_equal": 999,
-  "normalized_only": 3613,
-  "differs_outside_relocations": 3,
-  "compared_bytes": 4726605
+  "functions": 4650,
+  "bytes": 4785061,
+  "compared": 4649,
+  "raw_equal": 1126,
+  "normalized_only": 3522,
+  "differs_outside_relocations": 1,
+  "compared_bytes": 4780491
  }
 }
 [rc 0]
 $ python3 -B verify.py
 {
- "rows": 4653,
+ "rows": 4657,
  "counted": {
-  "functions": 4645,
-  "bytes": 4758783
+  "functions": 4650,
+  "bytes": 4785061
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
+  "unchanged_rows_pass": true,
   "seed_set": "A",
   "drop_one_seed_breaks_C": true,
   "shift_C_start_rejected": true
@@ -83,7 +70,7 @@ issue 3912 items
   0x50d20a0 A registered | registered action-wire
   0x46d0470 A registered | registered action-wire
   0x46cde00 A registered | registered action-wire
-  0x46d1dd0 M owner-inventory | unregistered
+  0x46d1dd0 A registered | registered action-wire
   0x2bd34f0 A registered | registered action-wire
   0x36bf4f0 A registered | registered action-wire
   0x2bd6140 A registered | registered action-wire
@@ -100,7 +87,7 @@ issue 3912 items
   0x50c35b0 A registered | registered action-wire
   0x50c5a90 A registered | registered action-wire
   0x28926d0 A registered | registered action-wire
-  0x5b58140 open only-action-wire-callers;call | unregistered
+  0x5b58140 A registered | registered action-wire
   0x5430950 A registered | registered action-wire
   0x5b5ce60 A registered | registered action-wire
   0x5b6ee00 not in inventory | registered abci:rust-alloc
@@ -121,12 +108,12 @@ issue 3912 items
   0x184b270 not in inventory | registered risk
   0x2fd1aa0 not in inventory | registered risk
   0x4822800 not in inventory | registered risk
-A windows whose owners.tsv owner is not action-wire 648 774406
+A windows whose owners.tsv owner is not action-wire 653 795792
   103 175111 ('unknown', '')
   82 36678 ('lead', 'component:staking')
   63 60493 ('lead', 'component:dex-registry')
   57 31165 ('lead', 'component:vaults')
-  45 84955 ('lead', 'crate:serde_json')
+  49 100122 ('lead', 'crate:serde_json')
   32 18209 ('lead', 'crate:rmp_serde')
   31 70304 ('lead', 'component:exchange')
   30 37308 ('lead', 'crate:serde')
@@ -134,7 +121,7 @@ A windows whose owners.tsv owner is not action-wire 648 774406
   21 8124 ('lead', 'component:bridge')
   21 28979 ('lead', 'component:risk')
   20 9775 ('lead', 'component:fees')
-  18 40282 ('lead', 'sysroot:alloc')
+  19 46501 ('lead', 'sysroot:alloc')
   16 95334 ('lead', 'component:node-runtime')
   14 9031 ('lead', 'component:consensus')
   11 6440 ('lead', 'component:abci')

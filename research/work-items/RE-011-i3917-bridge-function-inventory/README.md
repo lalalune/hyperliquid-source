@@ -38,11 +38,16 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 371 | 402,971 | 371 (135 raw-equal) |
-| **Counted** | **371** | **402,971** | **371** |
-| open, only bridge callers | 1 | 6,032 | not counted |
+| A registered | 370 | 403,816 | 370 (135 raw-equal), 403,816 B |
+| **Counted** | **370** | **403,816** | **370** |
+| open, only bridge callers | 0 | 0 | not counted |
 
-`total_function_windows` for bridge is 371 in `research/progress.json`. `raw_equal_bodies` 135 and
+`total_function_windows` for bridge is 370: 135 raw-equal, 235 equal only outside relocation
+fields, 0 differing and 0 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 371. New counted rows: `0x36879a0`. No longer counted: `0x14ceb60`, `0x4de2150`,
+because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
+
+The earlier runs, newest first. The previous count was 371. `raw_equal_bodies` 135 and
 `normalized_only_bodies` 236 are the compared A rows. Every counted function is compared now. The open row is
 `0x514ef40`, a tree step with the latency test of consensus inlined
 ([call targets](../RE-011-i3917-bridge-call-targets/README.md)).
