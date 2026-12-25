@@ -368,6 +368,10 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC2:
+        # RET imm16: pop the return address, then discard imm16
+        # bytes of caller-pushed arguments from the stack.
+        return finish("reti", target=immediate(2) & 0xFFFF)
     if byte == 0xCC:
         return finish("int3")
     if byte in (0xC6, 0xC7):
@@ -984,6 +988,10 @@ class Machine:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
             return self.pop()
+        elif op == "reti":
+            target = self.pop()
+            self.regs[RSP] += row.target
+            return target
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
