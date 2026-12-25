@@ -281,6 +281,11 @@ def one_per_program(name):
         re.match(r"_RNv([MX](s\w*?_)?)?(Nt|Nv)*Cs\w*?_(4core|5alloc|3std)", name) is not None
 
 
+def instance_key(name):
+    """The name without its crate disambiguators: one function compiled from two builds of the same crates."""
+    return re.sub(r"Cs[0-9A-Za-z]*_(?=\d)", "Cs_", name)
+
+
 def field_names(files, row):
     """offset -> (symbol keys, the compiled constants) recorded for a window's fields by it and its predecessors."""
     names, constants = defaultdict(set), {}
@@ -485,6 +490,8 @@ def predict(image, start, listing, x, blocks, names, want, witnesses):
             hit = witnesses["symbols"].get(name, {})
             for rule, key in (("window-symbol", "windows"), ("peer-symbol", "peers")):
                 places = {w[0] for w in hit.get(key, [])}
+                if key == "windows":
+                    places |= {w[0] for w in hit.get("instances", [])}
                 copies = image.copies(min(places)) if places else set()
                 if not places or not places <= copies:
                     continue  # the name stands for more than one function
@@ -549,6 +556,12 @@ def judge(image, start, listing, x, form, tail, blocks):
                 return "jump table entry outside the window's instructions"
             return va, va, "jump table" if count or run > 3 else "jump table of unknown length"
     return va, va, section
+
+
+def instance_windows(witnesses, names):
+    """Windows of the functions the names stand for, where #115 holds instances of one that differ in code."""
+    hits = [witnesses["symbols"].get(name, {}) for name in names]
+    return {w[0] for hit in hits if "instances" in hit for w in hit.get("windows", []) + hit["instances"]}
 
 
 def place_window(image, files, row, witnesses, code=None):
@@ -621,6 +634,8 @@ def place_window(image, files, row, witnesses, code=None):
                 tail = op[1] - off
                 if all(p + off + tail + struct.unpack_from("<i", b, off)[0] == va for p, b in zip(row["peers"], peers)):
                     note = "peer"
+        if not guess and not note and not isinstance(result, str) and result[1] in instance_windows(witnesses, names.get(off, ())):
+            note = "instance"
         if str(off) in row.get("contradicted", {}):
             result = "contradicted: " + row["contradicted"][str(off)]
         if isinstance(result, str):
@@ -833,7 +848,11 @@ def harvest(image, needed, others):
 
     Only records a registry row points at count: the registry comparison has tied those to their window.
     """
-    found = defaultdict(lambda: {"windows": {}, "peers": {}})
+    found = defaultdict(lambda: {"windows": {}, "peers": {}, "instances": {}})
+    generic = defaultdict(set)
+    for name in needed:
+        if name.startswith("_R") and not one_per_program(name):
+            generic[instance_key(name)].add(name)
     token = re.compile(rb'"((?:\.text\.)?_[RZ_r][\w.$]+|[a-z]+)"')
     by_path = defaultdict(list)
     for start, end, refs in others:
@@ -841,7 +860,8 @@ def harvest(image, needed, others):
             by_path[path].append((start, end, pointer))
     for path in sorted(by_path):
         raw = (ROOT / path).read_bytes()
-        if not any(symbol_key(t.decode()) in needed for t in set(token.findall(raw))):
+        keys = {symbol_key(t.decode()) for t in set(token.findall(raw))} - {None}
+        if not any(k in needed or instance_key(k) in generic for k in keys):
             continue
         doc = json.loads(raw)
         for start, end, pointer in sorted(by_path[path], key=repr):
@@ -851,6 +871,9 @@ def harvest(image, needed, others):
             name = symbol_key(owner.get("symbol"))
             if name in needed and name not in C_NAMES:
                 found[name]["windows"].setdefault(start, [start, path, pointer[:-1]])
+            for twin in generic.get(instance_key(name), ()) if name else ():
+                if twin != name:
+                    found[twin]["instances"].setdefault(start, [start, path, pointer[:-1]])
             rows = owner[pointer[-1]]
             for i, x in enumerate(rows if isinstance(rows, list) else ()):
                 name = symbol_key(x.get("symbol"))
@@ -880,6 +903,10 @@ def check_witnesses(image, files, witnesses, selected):
         for start, path, pointer in hit.get("windows", []):
             node = follow(files.json(path), pointer)
             need(symbol_key(node["symbol"]) == name and number(node["start"]) == start and start in image.starts, "witness window of " + name)
+        for start, path, pointer in hit.get("instances", []):
+            node = follow(files.json(path), pointer)
+            need(instance_key(symbol_key(node["symbol"])) == instance_key(name) and number(node["start"]) == start and start in image.starts,
+                 "witness instance of " + name)
         for final, path, pointer, start, end in hit.get("peers", []):
             x, owner = follow(files.json(path), pointer), follow(files.json(path), pointer[:-2])
             need((start, end) not in selected, "witness of %s is a window of this packet" % name)
