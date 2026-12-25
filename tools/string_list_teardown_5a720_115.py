@@ -64,7 +64,7 @@ def dispose_string(string):
     return (_qword("capacity", string["capacity"]) + 1) & MASK64
 
 
-def destroy_node(node):
+def destroy_node(node, _seen_heap=None):
     """Ordered ops for one 0x68-byte list node.
 
     node: {"a": string, "b": string}. String A (node+0x30) is
@@ -73,13 +73,24 @@ def destroy_node(node):
     if type(node) is not dict or set(node) != {"a", "b"} or any(
             type(key) is not str for key in node):
         raise ValueError("node is not an exact map")
+    if _seen_heap is None:
+        _seen_heap = set()
     ops = []
-    size = dispose_string(node["a"])
-    if size is not None:
-        ops.append(("free_string", "a", size))
-    size = dispose_string(node["b"])
-    if size is not None:
-        ops.append(("free_string", "b", size))
+    for name in ("a", "b"):
+        string = node[name]
+        size = dispose_string(string)
+        if size is not None:
+            # Strings A and B are distinct embedded strings
+            # (node+0x30 and node+0x10): the same heap string
+            # dict in both slots -- or in a later node -- is one
+            # allocation, and disposing it twice frees it twice.
+            # Distinct equal dicts are distinct strings, and a
+            # shared inline dict frees nothing either way.
+            if id(string) in _seen_heap:
+                raise ValueError(
+                    "heap string shared between teardown slots")
+            _seen_heap.add(id(string))
+            ops.append(("free_string", name, size))
     ops.append(("free_node", NODE_SIZE))
     return ops
 
@@ -102,8 +113,18 @@ def destroy_holder(nodes, begin, count):
     if type(nodes) is not list:
         raise ValueError("nodes is not a list")
     ops = []
+    seen_nodes = set()
+    seen_heap = set()
     for node in nodes:
-        ops.extend(destroy_node(node))
+        # A repeated node dict is the same 0x68-byte node
+        # reached twice -- in the binary that is a cycle, not
+        # two nodes -- so its strings and the node itself
+        # would each be freed twice.
+        if type(node) is dict:
+            if id(node) in seen_nodes:
+                raise ValueError("node shared between list slots")
+            seen_nodes.add(id(node))
+        ops.extend(destroy_node(node, seen_heap))
     ops.append(("memset_buffer", (count * 8) & MASK64))
     ops.append(("zero_fields", ["+0x10", "+0x18"]))
     if begin in ("heap", None):
