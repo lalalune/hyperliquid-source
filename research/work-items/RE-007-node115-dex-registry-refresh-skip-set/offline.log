@@ -1,0 +1,19 @@
+tests refresh.rs test result: ok. 3 passed
+1 builds, each made twice: 16 identical objects
+0x5aeb8e0 refresh-a: 471 bytes, raw-equal 446, outside fields 443/443, 7 operands, exception table 24 bytes equal, 443 bit flips rejected
+  +0x056 -> 0x3d6f260 callee 259/259 bytes, equal outside fields
+  +0x05d -> 0x451c00 data operand, not compared
+  +0x0ba -> 0x5b810d0 callee 1660/1545 bytes, different
+  +0x0cf -> 0x4dbf480 callee 480/481 bytes, different
+  +0x195 -> 0x5180e40 callee 800/3935 bytes, different
+  +0x1cb -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x1d3 -> 0x63f0a50 external callee, not compared
+0x5aebac0 refresh-b: 471 bytes, raw-equal 446, outside fields 443/443, 7 operands, exception table 24 bytes equal, 443 bit flips rejected
+  +0x056 -> 0x3d6f260 callee 259/259 bytes, equal outside fields
+  +0x05d -> 0x451c00 data operand, not compared
+  +0x0ba -> 0x5b810d0 callee 1660/1545 bytes, different
+  +0x0cf -> 0x4dbf480 callee 480/481 bytes, different
+  +0x195 -> 0x5180e40 callee 800/3935 bytes, different
+  +0x1cb -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x1d3 -> 0x63f0a50 external callee, not compared
+packet reproduced
