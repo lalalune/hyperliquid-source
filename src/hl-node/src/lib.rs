@@ -64,6 +64,7 @@ pub mod spot_pairs;
 mod spot_orders;
 mod spot_send;
 pub mod spot_state;
+pub mod state_start;
 pub mod sub_accounts;
 #[cfg(target_os = "linux")]
 pub mod http_client;

@@ -87,6 +87,7 @@ use crate::spot_orders::{self, FIRST_SPOT_ASSET};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
+use crate::state_start::Started;
 use crate::sub_accounts::{self, SubAccounts};
 use crate::user_vaults::{self, Vaults};
 use crate::usd;
@@ -110,6 +111,8 @@ pub(crate) const TAG_BUILDER_BALANCE: u16 = 0x138;
 pub(crate) const STAKING_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 pub(crate) const TAG_STAKING_LIMIT: u16 = 0x154;
 const TAG_NO_NATIVE_TOKEN: u16 = 0x10a;
+/// `0x2c1d590`, if `evm_enabled` (Exchange `+0x42ad`) is off.
+const TAG_NO_EVM: u16 = 0x92;
 const TAG_NOTHING_TO_WITHDRAW: u16 = 0x31;
 const TAG_NOTHING_TO_DEPOSIT: u16 = 0x30;
 pub(crate) const TAG_SPOT_BALANCE: u16 = 0x2d;
@@ -219,10 +222,10 @@ pub(crate) struct Plan {
 /// and the usage to the account that it acts for (`0x59222b8`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct ReplayLedger {
-    time_ms: u64,
-    counters: ReplayCounters,
-    rings: BTreeMap<Address, NonceRing>,
-    usage: BTreeMap<Address, ExpiryUsage>,
+    pub(crate) time_ms: u64,
+    pub(crate) counters: ReplayCounters,
+    pub(crate) rings: BTreeMap<Address, NonceRing>,
+    pub(crate) usage: BTreeMap<Address, ExpiryUsage>,
 }
 
 impl ReplayLedger {
@@ -319,7 +322,15 @@ pub(crate) fn plan(
         bundles.extend(client_payload.attachments.iter().filter_map(|(_, attachment)| {
             crate::client_block_sync::decode_signed_action_bundle(attachment, &CURVE)
         }));
-        if bundles.is_empty() {
+        if ledgers.started.is_some() {
+            // Such a state follows the clock of #115, also through empty blocks.
+            if bundles.len() != client_payload.attachments.len() {
+                return Err("an attachment cannot be read".into());
+            }
+            if client_payload.timestamp_nanos % 1_000_000 != 0 {
+                return Err("a block time finer than a millisecond".into());
+            }
+        } else if bundles.is_empty() {
             return Ok(None);
         }
         let records = bundles.iter().flat_map(|bundle| bundle.actions()).collect();
@@ -703,6 +714,31 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
 }
 
 impl Plan {
+    /// Whether a state from a #115 state file has all that these actions need
+    /// (`state_start`).
+    pub(crate) fn check_started(&self, ledgers: &Ledgers) -> Result<(), String> {
+        if self.time_ms <= ledgers.replay.time_ms {
+            return Err("the block time is not after that of the state".into());
+        }
+        for (index, action) in self.actions.iter().enumerate() {
+            let known = match &action.step {
+                Step::Noop | Step::BigBlocks(_) | Step::DisplayName(_) | Step::ConvertMultiSig(_) => true,
+                // A named one needs the volume of the account.
+                Step::ApproveAgent { name, .. } => name.is_none(),
+                _ => false,
+            };
+            if !known || action.named.is_some() {
+                return Err(format!("action {index}: it needs more of the state file than hl-node uses"));
+            }
+        }
+        let now = schedule_cancel::moment(self.time_ms).ok_or("block time out of range")?;
+        let due = |deadline| deadline <= now;
+        if ledgers.scheduled_cancels.entries.values().any(|entry| entry.deadline.is_some_and(due)) {
+            return Err("a scheduled cancel is due, and hl-node does not use the orders of the state file".into());
+        }
+        Ok(())
+    }
+
     #[cfg(test)]
     pub(crate) fn run(self, ledgers: &mut Ledgers, round: u64) -> Result<Vec<ActionResult>, String> {
         self.run_with_claims(ledgers, (round, round), &mut Vec::new())
@@ -719,6 +755,9 @@ impl Plan {
         // 0x5483850 moves the clock only for a later block time.
         let previous_ms = ledgers.replay.time_ms;
         ledgers.replay.time_ms = previous_ms.max(self.time_ms);
+        if let Some(started) = &mut ledgers.started {
+            started.previous_ms = previous_ms;
+        }
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let new_bucket = begin_block(ledgers, previous_ms, self.time_ms, (now, clock), |l1| l1.begin_block(round, self.chain, clock));
@@ -769,7 +808,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -831,6 +870,7 @@ impl Plan {
                 disabled_nodes,
                 l1_votes,
                 outcomes,
+                started,
                 deployment,
                 has_twaps,
                 chain: self.chain,
@@ -995,6 +1035,7 @@ struct State<'a> {
     disabled_nodes: &'a mut DisabledNodes,
     l1_votes: &'a mut Option<L1Votes>,
     outcomes: &'a mut Option<l1_votes::Outcomes>,
+    started: &'a mut Option<Started>,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -1594,7 +1635,13 @@ impl Planned {
                 paid.map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             // `0x2c1d590`
+            Step::BigBlocks(_) if state.started.as_ref().is_some_and(|started| !started.evm_enabled) => {
+                ActionResult::Rejected(TAG_NO_EVM)
+            }
             Step::BigBlocks(on) => {
+                if let Some(started) = state.started {
+                    started.evm_users.insert(signer);
+                }
                 let users = &mut state.settings.big_block_users;
                 if on { users.insert(signer) } else { users.remove(&signer) };
                 ActionResult::Applied

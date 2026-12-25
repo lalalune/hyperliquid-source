@@ -223,6 +223,7 @@ const COMMON_VALUES: &[&str] = &[
     "http-bind",
     "loopback-listen",
     "loopback-peers",
+    "abci-state",
 ];
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
@@ -474,7 +475,7 @@ where
     // The pending EOF check at 0x164eefb reads this key's entire
     // value vector. Bare occurrences still count at 0x1651a06.
     for &name in &interrupted {
-        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers")
+        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers" | "abci-state")
             // INFERRED #115 RE-012-peer-ingress. Require a value every time.
             || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes");
         if local || !values.contains_key(name) {
@@ -665,7 +666,8 @@ pub fn help_text() -> String {
          \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n\
          \nLOCAL OPTIONS (not part of node #115):\n\
          \x20   --http-bind <IP:PORT> (serve local state, no live peers), --data-dir <DIR>,\n\
-         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>\n",
+         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>,\n\
+         \x20   --abci-state <FILE.rmp> (start from a #115 state file)\n",
     );
     // INFERRED #115 RE-012-peer-ingress.
     #[cfg(unix)]

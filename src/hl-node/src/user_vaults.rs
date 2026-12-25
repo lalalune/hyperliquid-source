@@ -60,7 +60,7 @@ const TAG_AMOUNT: u16 = 0x154;
 
 #[derive(Debug, Default)]
 pub struct Vaults {
-    rows: BTreeMap<Address, Vault>,
+    pub(crate) rows: BTreeMap<Address, Vault>,
     /// Time of the last `vaultTransfer` of anyone, at +0x42a0.
     last_transfer: Option<Moment>,
 }

@@ -57,6 +57,7 @@ use crate::schedule_cancel::{self, Tracker};
 use crate::trades::{ReferralLinks, Trading};
 use crate::spot_send::TokenIds;
 use crate::staking_rewards;
+use crate::state_start::Started;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
 use crate::multi_sig_users::MultiSigUsers;
@@ -163,6 +164,8 @@ pub(crate) struct Ledgers {
     pub rewards: RewardCycle,
     /// What fills the queues of the EVM. `None` until a state gives it.
     pub l1_to_evm: Option<L1ToEvm>,
+    /// Set if the state came from a #115 state file, of which this has a part.
+    pub started: Option<Started>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -491,6 +494,7 @@ impl Ledgers {
             outcomes: None,
             rewards: RewardCycle::default(),
             l1_to_evm: None,
+            started: None,
         }
     }
 
@@ -649,6 +653,7 @@ impl Ledgers {
             staking_rewards::encode(&self.rewards),
             L1ToEvm::encode(self.l1_to_evm.as_ref()),
             self.perps.prices.encode(),
+            Started::encode(self.started.as_ref()),
         ];
         if !sections.iter().chain(&last).all(zeros) {
             sections.push(self.coverage.encode());
@@ -901,6 +906,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps.prices = PriceLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.started = Started::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
