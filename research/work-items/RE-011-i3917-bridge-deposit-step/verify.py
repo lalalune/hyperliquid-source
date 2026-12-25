@@ -12,10 +12,11 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from byte_progress import compare, digest, load_registry, require
 from elf_index import sections
 from fde_extents import eh_frame_records
+from replaced_rows import ReplacedRows
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["-Csave-temps", "-Crelocation-model=pie", "-Cllvm-args=-import-instr-limit=40", "--emit=obj"]
@@ -140,7 +141,10 @@ def audit(raw, objects):
 
 
 def registry_check(report, before):
-    windows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+    registry = load_registry(ROOT)
+    history = ReplacedRows(ROOT, registry)
+    evidence = (HERE / "records.json").relative_to(ROOT).as_posix()
+    windows = [w for w in registry["windows"] if w["target"] == "node115"]
     for rec in report["records"]:
         hits = [w for w in windows if w["start"] < rec["end"] and rec["start"] < w["end"]]
         if rec["start"] == STEP and before:
@@ -149,6 +153,8 @@ def registry_check(report, before):
         w, = hits
         require((w["start"], w["end"], w["component"]) == (rec["start"], rec["end"], "bridge"), "overlap")
         if rec["start"] == STEP:
+            # Check any newer placement against node 115 before comparing our unlinked body.
+            w = history.pinned(w, lambda row: row["evidence"] == evidence)
             require(w["source"]["body_sha256"] == rec["source_body_sha256"]
                     and w["target_body_sha256"] == rec["target_sha256"], "registration drift")
     print("Registry check passed", "before" if before else "after", "registration")

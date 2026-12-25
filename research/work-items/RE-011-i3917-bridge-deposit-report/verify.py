@@ -11,10 +11,11 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from byte_progress import compare, digest, load_registry, require
 from elf_index import sections
 from fde_extents import eh_frame_records
+from replaced_rows import ReplacedRows
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["-Csave-temps", "-Cllvm-args=-import-instr-limit=40", "--emit=obj"]
@@ -162,6 +163,8 @@ def audit(raw, objects):
 
 def registry_check(report, before):
     registry = load_registry(ROOT)
+    history = ReplacedRows(ROOT, registry)
+    evidence = (HERE / "records.json").relative_to(ROOT).as_posix()
     for rec in report["records"]:
         start, end = rec["start"], rec["end"]
         hits = [w for w in registry["windows"] if w["target"] == "node115"
@@ -173,6 +176,9 @@ def registry_check(report, before):
         require((w["start"], w["end"]) == (start, end) and w["component"] == "bridge", "overlap")
         if not before:
             dep = None if start == LOOKUP else "rust-core" if start == 0x4544F20 else "rust-alloc"
+            if start == LOOKUP:
+                # Only the lookup was replaced. Keep the five dependency checks on the live rows.
+                w = history.pinned(w, lambda row: row["evidence"] == evidence)
             require(w.get("dependency") == dep and w["source"]["body_sha256"] == rec["source_body_sha256"]
                     and w["target_body_sha256"] == rec["target_sha256"], "registration drift")
     print("Registry check passed", "before" if before else "after", "registration")
