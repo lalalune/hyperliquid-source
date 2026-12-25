@@ -681,11 +681,16 @@ class Machine:
     def xrd64(self, o):
         return self.xmm[o[1]][0] if o[0] == 'x' else self.load(self.ea(o), 8)
 
-    def xrd128(self, o):
+    def xrd128(self, o, aligned=True):
+        # Only legacy-SSE arithmetic m128 sources reach here
+        # (punpck/subpd/unpckhpd and xb() for pcmpeq/pand/
+        # punpcklbw/pshuf), and those require 16-byte alignment.
+        # movups/movupd/movdqu allow unaligned m128 and load
+        # directly in do_sse, never through this helper.
         if o[0] == 'x':
             return list(self.xmm[o[1]])
         a = self.ea(o)
-        if a % 16:
+        if aligned and a % 16:
             raise Unmodelled(f'unaligned m128 source {a:#x}')
         return [self.load(a, 8), self.load(a + 8, 8)]
 

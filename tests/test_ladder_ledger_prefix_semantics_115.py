@@ -103,6 +103,25 @@ class LadderMandatoryPrefix(unittest.TestCase):
                 machine.step()
 
 
+    def test_mandatory_prefix_synthetic_and_truncated(self):
+        import types
+        # Synthetic insn without off: decoder fields win.
+        insn = types.SimpleNamespace(rep=0xF2, wide16=False)
+        self.assertEqual(LADDER._mandatory_prefix(b"\xca", insn), (0xF2, False))
+        # Stub image whose byte at off is a ModRM, not a prefix:
+        # rep still wins (direct two_byte unit-test surface).
+        insn = types.SimpleNamespace(rep=0xF2, wide16=False, off=0)
+        self.assertEqual(LADDER._mandatory_prefix(b"\xca", insn), (0xF2, False))
+        # Real bytes: scan stops at REX, mandatory is pre-REX.
+        insn = types.SimpleNamespace(rep=0, wide16=False, off=0)
+        self.assertEqual(
+            LADDER._mandatory_prefix(bytes.fromhex("f266480f58c1"), insn),
+            (0x66, False))
+        # Truncated all-prefix image: ToolError, not IndexError.
+        with self.assertRaises(LADDER.cpu.ToolError):
+            LADDER._mandatory_prefix(bytes.fromhex("f266"), insn)
+
+
 class LedgerMandatoryPrefix(unittest.TestCase):
     def test_decode_by_last_mandatory_prefix(self):
         cases = {
@@ -148,6 +167,17 @@ class LedgerMandatoryPrefix(unittest.TestCase):
         machine.regs[LEDGER.R["rax"]] = arena.base + 8
         with self.assertRaises(LEDGER.Unmodelled):
             machine.run(VA)
+    def test_unaligned_movups_movupd_movdqu_load(self):
+        # movups/movupd/movdqu explicitly allow unaligned m128;
+        # only the legacy arithmetic forms (pcmpeqd above) fault.
+        for code in ("0f1000", "660f1000", "f30f6f00"):
+            insn = decode(code)
+            ret = LEDGER.decode_one(b"\xc3", 0, VA + insn.size)
+            machine = LEDGER.Machine(None, [insn, ret])
+            arena = machine.arena(0x1000, strict=False)
+            machine.regs[LEDGER.R["rax"]] = arena.base + 8
+            machine.run(VA)
+
         # Aligned control runs.
         machine = LEDGER.Machine(None, [insn, ret])
         arena = machine.arena(0x1000, strict=False)

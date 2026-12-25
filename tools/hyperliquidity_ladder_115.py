@@ -76,13 +76,26 @@ def _mandatory_prefix(data, insn):
     forms and 67 truncates the effective address to 32 bits,
     which the shared operand() does not model.
     """
-    mand, bad, i = 0, False, insn.off
-    while data[i] in cpu.PREFIXES:
+    # Synthetic insns (unit tests calling two_byte directly) may
+    # carry no off, or an off into a stub image whose bytes are
+    # not this instruction; fall back to the decoder fields then.
+    off = getattr(insn, "off", None)
+    if off is None or not 0 <= off < len(data):
+        return insn.rep or (0x66 if insn.wide16 else 0), False
+    mand, bad, i = 0, False, off
+    while i < len(data) and data[i] in cpu.PREFIXES:
         if data[i] in (0x66, 0xF2, 0xF3):
             mand = data[i]
         elif data[i] in (0xF0, 0x67):
             bad = True
         i += 1
+    if i >= len(data):
+        cpu.fail("truncated instruction: prefixes to end of image")
+    if data[i] != 0x0F and not 0x40 <= data[i] <= 0x4F:
+        # Scan did not land on the two-byte escape (or a REX before
+        # it): the image bytes are not this instruction (synthetic
+        # insn), so trust rep/wide16 instead of the stub bytes.
+        return insn.rep or (0x66 if insn.wide16 else 0), False
     return mand, bad
 
 
