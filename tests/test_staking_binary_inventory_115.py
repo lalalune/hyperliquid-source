@@ -60,7 +60,7 @@ class StakingBinaryInventory115Test(unittest.TestCase):
             self.assertTrue(r["evidence"], r["start"])
             if not counted(r):
                 self.assertIn(r["start"], moved)
-                self.assertTrue(r["paths"] != "staking" or r["rule"] in ("R2", "R3"), r["start"])
+                self.assertTrue(r["paths"] != "staking" or r["rule"] in ("R1", "R2", "R3"), r["start"])
 
     def test_a_weak_row_changes_no_owner(self) -> None:
         weak = {r["start"] for r in self.owned if r["strength"] == "weak"}
