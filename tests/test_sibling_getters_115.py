@@ -285,7 +285,31 @@ def test_missing_fields_refuse_instead_of_key_error():
     assert calls == [5]
 
 
+def test_next_link_loaded_after_callee():
+    # 0x5f13409 mov (%rbx),%rbx follows the call at 0x5f13404: a
+    # callee that relinks the current node steers the walk.
+    header, nodes = make_list([1, 2, 4])
+
+    def unlink_second(payload):
+        if payload == 1:
+            nodes["n0"]["next"] = "n2"
+        return payload
+
+    assert list_sum(header, nodes, unlink_second) == 5
+
+    header, nodes = make_list([1])
+
+    def append_node(payload):
+        if payload == 1:
+            nodes["n1"] = {"payload": 8, "next": HEADER}
+            nodes["n0"]["next"] = "n1"
+        return payload
+
+    assert list_sum(header, nodes, append_node) == 9
+
+
 TESTS = [
+    test_next_link_loaded_after_callee,
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
     test_list_sum_wraps_64_bit,

@@ -382,3 +382,68 @@ $ python3 -m unittest tests.test_l1_shared_residual_ownership_115
 Ran 3 tests in 5.901s
 
 OK
+
+# eighth pass, 2026-12-25
+$ python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py --write
+Checked 243 functions, 373 anchors.
+  abci: 5 functions, 4175 bytes
+  abci/callers-owned: 4 functions, 1936 bytes
+  abci/own-location: 1 functions, 2239 bytes
+  action-wire: 11 functions, 13246 bytes
+  action-wire/callers-owned: 11 functions, 13246 bytes
+  assets: 12 functions, 11549 bytes
+  assets/named-string: 6 functions, 5600 bytes
+  assets/own-location: 6 functions, 5949 bytes
+  dependency: 26 functions, 26373 bytes
+  dependency/library-callees: 3 functions, 1323 bytes
+  dependency/library-generic: 1 functions, 816 bytes
+  dependency/library-location: 21 functions, 23319 bytes
+  dependency/library-strings: 1 functions, 915 bytes
+  evm: 3 functions, 48 bytes
+  evm/prior-packet: 3 functions, 48 bytes
+  exchange: 9 functions, 86441 bytes
+  exchange/callee-location: 1 functions, 1653 bytes
+  exchange/callers-owned: 2 functions, 888 bytes
+  exchange/field-names: 2 functions, 914 bytes
+  exchange/inlined-callees: 1 functions, 46769 bytes
+  exchange/own-location: 3 functions, 36217 bytes
+  fees: 1 functions, 221 bytes
+  fees/named-string: 1 functions, 221 bytes
+  foundation: 4 functions, 1932 bytes
+  foundation/library-generic: 2 functions, 521 bytes
+  foundation/own-location: 2 functions, 1411 bytes
+  l1-shared: 116 functions, 151263 bytes
+  l1-shared/callers-owned: 5 functions, 4124 bytes
+  l1-shared/field-chain: 11 functions, 6509 bytes
+  l1-shared/field-names: 7 functions, 5264 bytes
+  l1-shared/file-bracket: 1 functions, 999 bytes
+  l1-shared/named-string: 7 functions, 13516 bytes
+  l1-shared/own-location: 10 functions, 38828 bytes
+  l1-shared/prior-packet: 24 functions, 28061 bytes
+  l1-shared/private-callee: 3 functions, 1568 bytes
+  l1-shared/same-code-copy: 6 functions, 14067 bytes
+  l1-shared/sole-caller-in-file: 1 functions, 212 bytes
+  l1-shared/sole-caller-owned: 29 functions, 14237 bytes
+  l1-shared/static-reader: 3 functions, 2904 bytes
+  l1-shared/tracker-run: 8 functions, 20796 bytes
+  l1-shared/value-constants: 1 functions, 178 bytes
+  node-runtime: 8 functions, 2797 bytes
+  node-runtime/callers-owned: 3 functions, 574 bytes
+  node-runtime/named-string: 5 functions, 2223 bytes
+  orderbook: 1 functions, 253 bytes
+  orderbook/named-string: 1 functions, 253 bytes
+  risk: 1 functions, 1276 bytes
+  risk/own-location: 1 functions, 1276 bytes
+  staking: 4 functions, 1871 bytes
+  staking/field-names: 4 functions, 1871 bytes
+  unresolved: 42 functions, 81351 bytes
+  unresolved/caller-only: 1 functions, 572 bytes
+  unresolved/field-names: 3 functions, 2631 bytes
+  unresolved/inlined-location: 8 functions, 51060 bytes
+  unresolved/none: 30 functions, 27088 bytes
+  hold-out, Locations used <= 2: 54 same file, 4 other
+  hold-out, Locations used <= 5: 75 same file, 6 other
+  hold-out, Locations used <= 12: 101 same file, 10 other
+  hold-out, Locations used <= 50: 195 same file, 19 other
+  hold-out, Locations used <= 1000000: 797 same file, 57 other
+Negative controls rejected (22/22).

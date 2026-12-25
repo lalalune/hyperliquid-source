@@ -1,0 +1,41 @@
+RE-011 #3917, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64, Python 3.12.3, rustc 1.95.0, tree on origin/main df4231c5bc
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-settle-in-begin-block/verify.py
+0x54b66b0..0x54c2ae8: returns ['0x54c058e'], without the call at 0x54c03d3 [], jump tables ['0x54b8ccc at 0x926a0c', '0x54b8dbb at 0x926a0c']
+0x54a9c70..0x54b66a2: returns ['0x54b3ea2'], without the call at 0x54b3e09 [], jump tables ['0x54ac39c at 0x9269fc', '0x54ac48b at 0x9269fc']
+0x2a8a600 finds the same row in 160 images; 0x2b91aec is 488b6a08
+160 rows, the same in both bodies
+control 0x54c03d2 f9->f1 (exchange): stopped: read outside every mapping: 0x1111111111111a7e
+control 0x5aff9e5 02->03 (amount): True
+control 0x5aff9e1 10->18 (counter): True
+control 0x54c0398 b8->b0 (member set): True
+control 0x54c03a7 a0->a8 (Bridge2): True
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib settles_deposits_as_115
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-b17084eeef9ac005)
+running 1 test
+test block_actions::tests::a_begin_block_settles_deposits_as_115_does ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 398 filtered out; finished in 0.03s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test deposit_votes
+     Running tests/deposit_votes.rs (work/target/debug/deps/deposit_votes-c1123b21eb9d9d7e)
+running 9 tests
+test members_vote_with_their_accounts ... ok
+test small_deposits_stay_and_known_users_are_not_marked ... ok
+test a_later_snapshot_does_not_vote ... ok
+test contract_signatures_are_checked_in_blocks ... ok
+test votes_are_refused_with_the_tags_of_node_115 ... ok
+test a_deposited_account_owes_the_fee ... ok
+test a_quorum_of_validators_credits_a_deposit ... ok
+test a_quorum_of_validators_finishes_a_withdrawal ... ok
+test a_later_begin_block_settles_a_deposit ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-settle-in-begin-block/mutants.py
+killed   bridge.settle_deposits(&l1_validators.members, replay, at); ->
+killed   bridge.settle_deposits(&l1_validators.members, -> bridge.settle_deposits(&l1_validators.unpaid,
+killed   BridgeTime::new(clock.date, clock.seconds, clock.nanos); bridge -> BridgeTime::new(clock.date, clock.seconds, 0); bridge
+killed   |usage| &mut usage.weight) -> |usage| &mut usage.weight).filter(|weight| **weight < 300)
+killed   self.usage.get_mut(signer).map( -> self.usage.get_mut(&[0; 20]).or(None).map(
+5/5 killed

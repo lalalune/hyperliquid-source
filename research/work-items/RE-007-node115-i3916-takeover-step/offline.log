@@ -1,0 +1,39 @@
+$ python3 research/work-items/RE-007-node115-i3916-takeover-step/verify.py --twins --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x2c300a0..0x2c3190e (6254 B)
+ok   FDE 0x5570660..0x5571e6f (6159 B)
+ok   FDE 0x5571e70..0x557367a (6154 B)
+ok   FDE 0x22f6090..0x22f6366 (726 B)
+ok   FDE 0x4201850..0x42019a7 (343 B)
+ok   FDE 0x42051d0..0x420536a (410 B)
+ok   call 0x262ae09 -> 0x2c300a0, in the function 0x262aa00..0x262bb67
+ok   call 0x2bf7276 -> 0x2c300a0, in the function 0x2bf2ed0..0x2bf8ad4
+ok   call 0x54d9c3a -> 0x5571e70, in the function 0x54d57b0..0x54db474
+ok   call 0x523e901 -> 0x5571e70, in the function 0x523e710..0x523f76c
+ok   call 0x54d3f7a -> 0x5570660, in the function 0x54cfa90..0x54d57a4
+ok   call 0x523d8a1 -> 0x5570660, in the function 0x523d6b0..0x523e70c
+ok   398 calls equal vectors.txt: {'isolated': 29, 'not-below': 55, 'panic': 7, 'taken over': 219, 'underwater': 88}
+ok   0x5571e70 gives the same 398 results
+ok   0x5570660 gives the same 398 results
+0x2c300a0: 793 of 1176 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: 68, {'another result': 48, 'none': 10, 'stopped': 10}, without effect ['0x2c30815', '0x2c30d4c', '0x2c30d56', '0x2c3124b', '0x2c3126c', '0x2c312e3', '0x2c31306', '0x2c31334', '0x2c31357', '0x2c313cd']
+
+$ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test takeover_step_115
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+Single edits of the Rust code, and how many of the 398 calls then differ:
+unchanged: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+books with an isolated position are cancelled too: 26 of 398 differ
+an isolated position without size keeps its orders: 10 of 398 differ
+no number for a position without size: 8 of 398 differ
+filled at the mark: 157 of 398 differ
+price rounded up: 126 of 398 differ
+price may be zero: 13 of 398 differ
+integer share: 5 of 398 differ
+sizes after the fill: 192 of 398 differ
+sides exchanged: 192 of 398 differ
+notional without its limit: 1 of 398 differ
+restored: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s

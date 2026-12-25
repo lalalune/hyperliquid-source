@@ -1,0 +1,50 @@
+$ python3 research/work-items/RE-007-node115-i3916-risk-step/verify.py --twins --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x2c300a0..0x2c3190e (6254 B)
+ok   FDE 0x2bf2ed0..0x2bf8ad4 (23556 B)
+ok   FDE 0x446c200..0x4472001 (24065 B)
+ok   FDE 0x4479a20..0x4479c89 (617 B)
+ok   FDE 0x4479590..0x4479a1e (1166 B)
+ok   326 calls equal backstop-vectors.txt: {'panic': 4, 'with fills': 225, 'without fills': 97}
+0x2bf6d66..0x2bf73e0: 240 of 272 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 13, 'none': 5, 'stopped': 6}, without effect ['0x2bf7098', '0x2bf70c9', '0x2bf70d0', '0x2bf7285', '0x2bf7292']
+ok   379 calls equal vectors.txt: {'early': 2, 'panic': 39, 'with fills': 188, 'without fills': 150}
+ok   0x54d57b0 gives the same 379 results
+ok   0x54cfa90 gives the same 379 results
+0x2bf2ed0..0x2bf3fac: 633 of 752 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 23, 'none': 10, 'stopped': 12}, without effect ['0x2bf323f', '0x2bf325e', '0x2bf3284', '0x2bf3386', '0x2bf38e4', '0x2bf3907', '0x2bf3955', '0x2bf3978', '0x2bf3afe', '0x2bf3f14']
+
+$ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test risk_step_115 --test named_dex_backstop_115
+running 1 test
+test every_interpreted_backstop_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+Single edits of the Rust code, and how many of the 379 calls of the first part then differ:
+unchanged: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+traded at the new marks: 117 of 379 differ
+accounts looked for at the old marks: 45 of 379 differ
+backstop requirement: 2 of 379 differ
+always every account: 28 of 379 differ
+liquidators are not closed at once: 14 of 379 differ
+counted without a trade: 150 of 379 differ
+counted once a trade: 140 of 379 differ
+sides exchanged: 188 of 379 differ
+limit for the main DEX too: 2 of 379 differ
+limit reached is refused: 1 of 379 differ
+restored: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+The same for the 326 calls of the second part:
+unchanged: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+maintenance requirement: 11 of 326 differ
+every account: 78 of 326 differ
+the DEX's own account too: 35 of 326 differ
+assets with isolated margin only too: 40 of 326 differ
+on the main DEX too: 1 of 326 differ
+in mode 1 too: 1 of 326 differ
+an error ends the step: 25 of 326 differ
+restored: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s

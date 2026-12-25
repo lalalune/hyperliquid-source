@@ -138,6 +138,10 @@ def acquire(obj, hooks):
     flag_nonzero = _get(obj, "flag_nonzero")
     if type(flag_nonzero) is not bool:
         raise ValueError("flag_nonzero must be an exact bool")
+    # 0x606ca76 tests the full ctx qword (test %r12,%r12): an exact
+    # integer whose low 64 bits are zero is the null context.
+    if type(ctx) is int and not ctx & MASK64:
+        ctx = None
     if flag_nonzero and ctx is not None:
         _exact_keys(_exact_dict(ctx, "ctx"), "ctx", {"byte"})
     gated = flag_nonzero and ctx is not None

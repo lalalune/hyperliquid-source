@@ -45,7 +45,7 @@ has them, and faults in the Rust source, one at a time, each with the tests that
   come only from a stored state.
 - No stored trigger order in these runs. `hl-node` keeps trigger orders without their links and refuses such a cancel.
 - The contents of the events are not compared, only their number: two for each order and one for the row.
-- `modify` and trades in `hl-node` still refuse linked orders.
+- `modify` and trades of linked orders in `hl-node`: [`RE-010-i3919-linked-trades`](../RE-010-i3919-linked-trades/README.md).
 - No gate changes.
 
 ## Reproduce

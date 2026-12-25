@@ -771,7 +771,7 @@ fn corrupt_checkpoint_evm_blocks_ledgers_and_sidecars_fail_closed_without_panick
         .unwrap();
         assert!(matches!(
             NodeEngine::open_or_restore(ChainName::Testnet, dir.path()),
-            Err(EngineError::StateHardforkNewer(_))
+            Err(EngineError::CheckpointLoad(_))
         ));
     }
 }

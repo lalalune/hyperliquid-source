@@ -59,6 +59,20 @@ pub struct Support {
     pub listed: BTreeSet<Address>,
 }
 
+/// The key of a proposal. `l` is a set in #115, so the order of its assets on
+/// the wire and repeated ones do not make another proposal.
+fn proposal(action: &GlobalVote<'_>) -> Result<Vec<u8>, VoteError> {
+    let encoded = if let GlobalVote::l(assets) = action {
+        let mut assets = assets.clone();
+        assets.sort_unstable();
+        assets.dedup();
+        GlobalVote::l(assets).encode(ContainerMode::Map)
+    } else {
+        action.encode(ContainerMode::Map)
+    };
+    encoded.map_err(|_| VoteError::LengthOverflow)
+}
+
 impl Support {
     fn meets_quorum(&self, snapshots: &SnapshotStore, listed: &[Address], minimum: usize) -> bool {
         snapshots
@@ -116,10 +130,7 @@ impl GlobalVotes {
     }
 
     pub fn pending(&self, action: &GlobalVote<'_>) -> Result<Option<&Support>, VoteError> {
-        let key = action
-            .encode(ContainerMode::Map)
-            .map_err(|_| VoteError::LengthOverflow)?;
-        Ok(self.candidates.get(&key))
+        Ok(self.candidates.get(&proposal(action)?))
     }
 
     fn record(
@@ -136,9 +147,7 @@ impl GlobalVotes {
             action,
             GlobalVote::l(_) | GlobalVote::G(_) | GlobalVote::zz(true) | GlobalVote::LL(_)
         ));
-        let key = action
-            .encode(ContainerMode::Map)
-            .map_err(|_| VoteError::LengthOverflow)?;
+        let key = proposal(action)?;
         let mut selected = false;
         // 0x28b02b0 processes a 32-byte key before the optional address.
         // The second part sees the first part's insertion.

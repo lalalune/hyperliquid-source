@@ -1,0 +1,1212 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "dex-registry",
+  "issue": 3920,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--release",
+    "--offline",
+    "--locked",
+    "opt-level=3",
+    "lto=thin",
+    "codegen-units=16",
+    "overflow-checks=true",
+    "-Csave-temps"
+  ],
+  "vendored_crates": [
+    "tikv-jemallocator =0.6.0"
+  ],
+  "total_windows": 4,
+  "total_bytes": 8224,
+  "total_raw_equal_bytes": 7747,
+  "total_relocations": 148,
+  "deterministic_double_build": true,
+  "rust_unit_tests": [
+    "tests::drop_payload_and_prefix_sizes_match_node115",
+    "tests::drop_payload_and_prefix_sizes_match_node115",
+    "tests::inlined_depth_and_drop_arg_layout_match_node115",
+    "tests::inlined_depth_and_drop_arg_layout_match_node115",
+    "tests::recording_state_layout_matches_node115_offsets",
+    "tests::recording_state_layout_matches_node115_offsets",
+    "tests::timed_state_layout_matches_node115_offsets",
+    "tests::timed_state_layout_matches_node115_offsets"
+  ],
+  "negative_controls": [
+    {
+      "name": "rl_rec_dex_abs_offset_shift",
+      "target_id": "node115-dex-registry-abs-w4-rl-rec-5591630",
+      "rejected": true,
+      "reason": "2 non-reloc byte diffs"
+    },
+    {
+      "name": "rl_timed_perp_dexs_offset_shift",
+      "target_id": "node115-dex-registry-abs-w4-rl-timed-5593810",
+      "rejected": true,
+      "reason": "9 non-reloc byte diffs"
+    },
+    {
+      "name": "rl_inlined_rec_depth_offset_shift",
+      "target_id": "node115-dex-registry-abs-w4-rl-inlined-rec-558bb80",
+      "rejected": true,
+      "reason": "29 non-reloc byte diffs"
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-dex-registry-abs-w4-rl-rec-5591630",
+      "label": "RecordingExchange::with_asset_rate_limited wrapper (0x5591630, 1,699 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "rl_rec",
+      "start": 89724464,
+      "end": 89726163,
+      "size": 1699,
+      "target_body_sha256": "d8ae8bc58f8939a6f5173356e8e26536e46ce4eed742b0cf10ccc1284351e711",
+      "source_body_sha256": "37a5a20ad15782783f5cc29b731f14c4f55dae81753e70e774d56c8779f355ea",
+      "source_offset": 0,
+      "source_length": 1699,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1699,
+        "body_sha256": "37a5a20ad15782783f5cc29b731f14c4f55dae81753e70e774d56c8779f355ea"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+      "harness_symbol": "s1_rl_rec::State::with_asset_nrl",
+      "raw_equal_bytes": 1581,
+      "relocation_count": 37,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 502,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 552,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 626,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 664,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 746,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 811,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 936,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 989,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1238,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1375,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1517,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1524,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1546,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1568,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1575,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1582,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1598,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1613,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1621,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1636,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1644,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1659,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1667,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1695,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    },
+    {
+      "id": "node115-dex-registry-abs-w4-rl-timed-5593810",
+      "label": "TimedExchange::with_asset_rate_limited wrapper (0x5593810, 1,699 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "rl_timed",
+      "start": 89733136,
+      "end": 89734835,
+      "size": 1699,
+      "target_body_sha256": "c903c69c3e9f882095294f4702f74111f6edd07ee6641243cc33b56fb9e84ca8",
+      "source_body_sha256": "665fa15466249e1517787e204f083fb5037553ae429263b01608a6cfb0e1ff3d",
+      "source_offset": 1699,
+      "source_length": 1699,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 1699,
+        "length": 1699,
+        "body_sha256": "665fa15466249e1517787e204f083fb5037553ae429263b01608a6cfb0e1ff3d"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+      "harness_symbol": "s1_rl_timed::State::with_asset_nrl",
+      "raw_equal_bytes": 1581,
+      "relocation_count": 37,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 502,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 552,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 626,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 664,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 746,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 811,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 936,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 989,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1238,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1375,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1517,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1524,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1546,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1568,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1575,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1582,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 1598,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1613,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1621,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1636,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1644,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1659,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1667,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1695,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    },
+    {
+      "id": "node115-dex-registry-abs-w4-rl-inlined-rec-558bb80",
+      "label": "RecordingExchange::with_asset_rate_limited inlined-action wrapper (0x558bb80, 2,413 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "rl_inlined_rec",
+      "start": 89701248,
+      "end": 89703661,
+      "size": 2413,
+      "target_body_sha256": "92c555fe5e9fc8b6c62a09e11fa845d7da32e85447f5f095d0d3d4df60991aff",
+      "source_body_sha256": "9b1dad9b45b7bf9ddacab9004fd94e0967590591a675ae647b741fa0d26afb86",
+      "source_offset": 3398,
+      "source_length": 2413,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 3398,
+        "length": 2413,
+        "body_sha256": "9b1dad9b45b7bf9ddacab9004fd94e0967590591a675ae647b741fa0d26afb86"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+      "harness_symbol": "s1_rl_inlined_rec::State::with_asset_nrl",
+      "raw_equal_bytes": 2292,
+      "relocation_count": 37,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 710,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1033,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1121,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1159,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1245,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1307,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1429,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1720,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1774,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1900,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1954,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2076,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2231,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2250,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2282,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2289,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2308,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2334,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2352,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2360,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2378,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2386,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2401,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2409,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    },
+    {
+      "id": "node115-dex-registry-abs-w4-rl-inlined-timed-5591ce0",
+      "label": "TimedExchange::with_asset_rate_limited inlined-action wrapper (0x5591ce0, 2,413 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "rl_inlined_timed",
+      "start": 89726176,
+      "end": 89728589,
+      "size": 2413,
+      "target_body_sha256": "70c237ff2e8b5d32d5c78c393190e50669187283b0ff801dd70673166e3623e5",
+      "source_body_sha256": "d385bbe979eadbf7f4e617fd7dd909cddb50eed251bbcab6b5798d87e17f3d81",
+      "source_offset": 5811,
+      "source_length": 2413,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 5811,
+        "length": 2413,
+        "body_sha256": "d385bbe979eadbf7f4e617fd7dd909cddb50eed251bbcab6b5798d87e17f3d81"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+      "harness_symbol": "s1_rl_inlined_timed::State::with_asset_nrl",
+      "raw_equal_bytes": 2293,
+      "relocation_count": 37,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 710,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1033,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1121,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1159,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1245,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1307,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1429,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1720,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 1774,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1900,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 1954,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2076,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2231,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2250,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2282,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2289,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "type": "R_X86_64_PC32"
+        },
+        {
+          "offset": 2308,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2334,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2352,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2360,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2378,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2386,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 2401,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 2409,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    }
+  ]
+}

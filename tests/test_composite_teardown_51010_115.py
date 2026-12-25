@@ -38,10 +38,32 @@ def test_constants():
 def test_empty_object():
     obj = CompositeObject()
     events = teardown_composite(obj)
-    check("empty object only records the vacuous re-walk",
-          events == [("rewalk_vacuous",)])
+    check("empty object records nothing", events == [])
     check("empty head count stays zero", obj.head_count == 0)
-    check("empty second end reset recorded", obj.second_end_reset is True)
+    # begin == end takes the je at 0x5d510a4 to 0x5d51119, past
+    # the +0x200 store (0x5d510dd) and the re-walk (0x5d510e4).
+    check("empty second array stores no end reset",
+          obj.second_end_reset is False)
+    obj = CompositeObject(second=[], second_buffer_size=0x60)
+    check("empty second array still frees its buffer",
+          teardown_composite(obj) == [("delete", "second_buffer", 0x60)]
+          and obj.second_end_reset is False)
+    # One inline element deletes nothing but does reach the reset.
+    obj = CompositeObject(second=[StringField(None, 0, inline=True)])
+    check("inline-only second array resets and re-walks",
+          teardown_composite(obj) == [("rewalk_vacuous",)]
+          and obj.second_end_reset is True)
+
+
+def test_zero_pointer_qwords_are_null():
+    for null in (0, 1 << 64):
+        obj = CompositeObject(member=null, ptr_begin=null, ptr_end=null)
+        check("zero member and vector pointers are null",
+              teardown_composite(obj) == [])
+        obj = CompositeObject(ptr_begin=null, ptr_end="q")
+        check("zero begin resets the end and deletes nothing",
+              teardown_composite(obj) == [("reset", "ptr_end")]
+              and obj.ptr_end is None)
 
 
 def test_member_phase():
@@ -91,7 +113,7 @@ def test_head_count_and_pointer_vector():
     events = teardown_composite(obj)
     check("head count zeroed", obj.head_count == 0)
     check("pointer end reset before the tail delete",
-          events == [("rewalk_vacuous",), ("zero", "head_count"),
+          events == [("zero", "head_count"),
                      ("reset", "ptr_end"), ("tail_delete", "p", 0x40)])
     check("pointer end now equals begin", obj.ptr_end == "p")
 
@@ -100,7 +122,7 @@ def test_pointer_null_begin_resets_end():
     obj = CompositeObject(ptr_begin=None, ptr_end="q")
     events = teardown_composite(obj)
     check("null begin still resets the end, no delete",
-          events == [("rewalk_vacuous",), ("reset", "ptr_end")])
+          events == [("reset", "ptr_end")])
     check("pointer end reset to null", obj.ptr_end is None)
 
 
@@ -251,8 +273,7 @@ def test_exact_shapes_refused_before_mutation():
         first=[StringField(42, "junk", inline=True)],
         ptr_begin=None, ptr_end="q", ptr_cap_size="junk")
     check("unread junk accepted",
-          teardown_composite(obj) ==
-          [("rewalk_vacuous",), ("reset", "ptr_end")])
+          teardown_composite(obj) == [("reset", "ptr_end")])
 
 
 def test_count_width_and_array_identity():
@@ -260,14 +281,14 @@ def test_count_width_and_array_identity():
     obj = CompositeObject()
     obj.first_count = 1 << 64
     check("zero low qword bypasses store",
-          teardown_composite(obj) == [("rewalk_vacuous",)]
+          teardown_composite(obj) == []
           and obj.first_count == 1 << 64)
     for high in (-1, 1):
         obj = CompositeObject(first=[StringField("x", 2)])
         obj.first_count = (high << 64) + 1
         check("low count one for high %d" % high,
               teardown_composite(obj) ==
-              [("delete", "x", 3), ("rewalk_vacuous",)]
+              [("delete", "x", 3)]
               and obj.first_count == 0)
 
     class LooksLikeList(type):
@@ -334,8 +355,7 @@ def test_deleted_fields_refused_before_mutation():
                           ptr_end="q")
     del obj.ptr_cap_size
     check("deleted unread slots stay unread",
-          teardown_composite(obj) ==
-          [("rewalk_vacuous",), ("reset", "ptr_end")])
+          teardown_composite(obj) == [("reset", "ptr_end")])
 
 
 def test_respelled_stored_field_keys_refused():
@@ -389,8 +409,7 @@ def test_respelled_stored_field_keys_refused():
                           ptr_end="q")
     respell(obj, "ptr_cap_size")
     check("respelled unread slots stay unread",
-          teardown_composite(obj) ==
-          [("rewalk_vacuous",), ("reset", "ptr_end")])
+          teardown_composite(obj) == [("reset", "ptr_end")])
     check("exact object still tears down",
           teardown_composite(build())[0] == ("delete", "a", 2))
 
@@ -398,6 +417,7 @@ def test_respelled_stored_field_keys_refused():
 def main():
     test_constants()
     test_empty_object()
+    test_zero_pointer_qwords_are_null()
     test_member_phase()
     test_first_array_backwards()
     test_second_array_forwards_and_buffer()

@@ -349,6 +349,8 @@ def typed(r):
     e = r['owner_evidence']
     if e['kind'] == 'newtype':
         return f"Loads the newtype name {e['name']!r}"
+    if e['kind'] == 'decoded-variants':
+        return f"Decodes the unit enum {e['name']}"
     return f"Debug of a fieldless enum whose first variant name is {e['name']!r}"
 
 
@@ -562,6 +564,21 @@ def totals(rows):
             'by_owner': {k: v for k, v in sorted(by.items(), key=lambda x: -x[1][1])}}
 
 
+def decoded_variants(im, s, count):
+    """The first count names of every string table that a function at most two calls below s loads."""
+    level, tables = {s}, []
+    for _ in range(2):
+        level = {x for f in level for _, k, x, _ in im.refs(f)[1] if k == 'c' and x in im.frames}
+        for f in sorted(level):
+            for _, k, x, _ in im.refs(f)[1]:
+                rows = [(im.rel.get(x + 16 * i), im.read(x + 16 * i + 8, 8)) for i in range(count)] if k == 'd' else []
+                if rows and all(p and n and 0 < int.from_bytes(n, 'little') < 60 for p, n in rows):
+                    names = [im.read(p, int.from_bytes(n, 'little')) for p, n in rows]
+                    if all(b and b.isascii() for b in names):
+                        tables.append([b.decode() for b in names])
+    return tables
+
+
 def check(group):
     """Returns the number of records and negative controls; raises on the first disagreement."""
     im, so = Image(), Sources()
@@ -603,6 +620,8 @@ def check(group):
                 assert any(im.read(x, len(name)) == name.encode() for x in data), at
             elif kind == 'variants':
                 assert any(im.rel.get(x) and im.read(im.rel[x], len(name)) == name.encode() for x in data), at
+            elif kind == 'decoded-variants':
+                assert name.split(': ')[1].split('/') in decoded_variants(im, s, name.count('/') + 1), at
             else:
                 twin = next(w for w in load_registry(ROOT)['windows'] if w['id'] == r['twin'])
                 assert twin.get('dependency') == name, at

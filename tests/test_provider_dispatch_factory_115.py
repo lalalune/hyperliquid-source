@@ -442,5 +442,13 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertTrue(cb.destroyed)
 
 
+    def test_holder_init_zero_qword_cipher_as_null(self):
+        for np in (0, 1 << 64):
+            h = Holder(np)
+            self.assertIsNone(h.cipher.control)
+        with self.assertRaises(ValueError):
+            Holder(False)
+
+
 if __name__ == "__main__":
     unittest.main()

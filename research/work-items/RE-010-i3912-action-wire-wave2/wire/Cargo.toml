@@ -1,0 +1,9 @@
+[package]
+name = "wire"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sig = { path = "../sig" }
+primitive-types = { version = "0.12.2", default-features = false }
+tiny-keccak = { version = "2.0.2", features = ["keccak"] }

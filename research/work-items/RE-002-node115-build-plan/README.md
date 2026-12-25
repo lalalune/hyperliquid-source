@@ -207,8 +207,10 @@ because all those builds set the count.
 The [unset codegen-units test](../RE-002-i11391-unset-codegen-units/README.md) leaves the setting
 out. rustc then still aims at 16 units but joins small ones. All eight dependencies stand in that
 order; with an explicit 16, five of them do not. `profile.codegen_units` is now inferred as not
-set. Writing 16 changes where functions of small crates lie, but hardly their code: the requests
-harness reproduces the same 229 records either way.
+set. Writing 16 changes where functions of small crates lie. The requests harness reproduces the
+same 229 records either way, but the [second set](../RE-002-i11391-unset-second-set/README.md) loses
+116 functions of #115 with an explicit 16, 87 of them in h2: `tracing` then has more units, and its
+`__is_enabled` is inlined where #115 calls it.
 The same test excludes `debug = 2` and confirms opt-level 3, overflow checks, unwinding and
 no debug assertions for tokio and chrono. The new field `profile.debuginfo` records the first.
 

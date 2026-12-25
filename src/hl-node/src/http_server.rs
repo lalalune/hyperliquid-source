@@ -2,6 +2,7 @@
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
 mod active_asset_data;
+mod web_data;
 mod block_overrides;
 pub(crate) mod deployed_dexs;
 #[cfg(test)]
@@ -12,6 +13,10 @@ mod gas_search;
 mod fee_history;
 #[cfg(test)]
 mod evm_request_tests;
+#[cfg(test)]
+mod evm_state_tests;
+#[cfg(test)]
+mod read_params_tests;
 #[cfg(test)]
 mod fee_history_rpc_tests;
 #[cfg(test)]
@@ -25,8 +30,9 @@ mod refusal_tests;
 mod refused_writers;
 mod rpc_params;
 mod state_overrides;
+mod state_params;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -607,6 +613,17 @@ fn has_builtin_main_meta(perps: &crate::perp_ledger::PerpLedger) -> bool {
             .all(|market| market.margin_table > 0 && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT)
 }
 
+// Main Clearinghouse +0x3d0 holds the local market indices chosen by GlobalVote::l.
+// Arm 32 emits their names in BTreeSet order. An unknown market cannot be answered.
+fn main_capped_perps(perps: &crate::perp_ledger::PerpLedger) -> Option<BTreeSet<String>> {
+    perps
+        .oi_caps
+        .markets
+        .iter()
+        .map(|&asset| Some(perps.markets.get(usize::try_from(asset).ok()?)?.name.clone()))
+        .collect()
+}
+
 fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSnapshot {
     let universe = perps
         .markets
@@ -693,7 +710,6 @@ pub(crate) fn handle_info_request(
         }
         InfoRequest::Meta { dex }
         | InfoRequest::ClearinghouseState { dex, .. }
-        | InfoRequest::PerpsAtOpenInterestCap { dex }
         | InfoRequest::PerpDexStatus { dex }
         | InfoRequest::SubAccounts { dex, .. }
         | InfoRequest::MarginTable { dex, .. }
@@ -909,14 +925,22 @@ pub(crate) fn handle_info_request(
                 eng.deployment().into_iter().flat_map(crate::perp_deploy::Deployment::hip3_dexes),
             ))
         }
-        // Main Clearinghouse +0x3d0 (`assets_at_oi_cap`) is zeroed in `0x447edf0`
-        // and only replaced by VoteGlobalAction word 30 (`GlobalVote::l`, refused here).
-        // `0x2eed380 -> 0x2eec960 -> 0x44883f0 -> 0x2ef4640` emits `[]`.
-        // See RE-012-i11361-oi-cap-and-auction-replies.
+        // Of a created DEX the assets are tested (RE-012-i11361-capped-perps). It has no trades
+        // here, so no open interest.
+        InfoRequest::PerpsAtOpenInterestCap { dex } if deployed(dex).is_some() => {
+            match deployed(dex).and_then(|slot| deployed_dexs::at_open_interest_cap(slot, &BTreeMap::new())) {
+                Some(coins) => perps_at_open_interest_cap_json(&coins),
+                None => return unanswered(wire_name, "a price of this DEX is not usable"),
+            }
+        }
+        // RE-012-i11361-oi-cap-and-auction-replies and RE-010-i3919-cap-markets-vote.
         InfoRequest::PerpsAtOpenInterestCap { dex }
             if dex.is_empty() && !eng.perps().markets.is_empty() =>
         {
-            perps_at_open_interest_cap_json(&BTreeSet::new())
+            match main_capped_perps(eng.perps()) {
+                Some(coins) => perps_at_open_interest_cap_json(&coins),
+                None => return unanswered(wire_name, "unknown capped market"),
+            }
         }
         // All three deploy gas auctions (+0x4570, +0x45b0, +0x45f0) are only created by
         // `rel[0x64e6b68] = 0x3be5a00` from the refused `VoteGlobalAction` handlers. Fail closed
@@ -944,7 +968,21 @@ pub(crate) fn handle_info_request(
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        // Ungrounded /info variants (including webData2 and webData3)
+        // See RE-015-i3921-cum-ledger-writers-115.
+        InfoRequest::WebData3 { user: User(user) } if !eng.perps().markets.is_empty() => {
+            match web_data::web_data3(&eng, user) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
+        // See RE-015-i3921-web-data-state-115. A request without a user has no reply.
+        InfoRequest::WebData2 { user: Some(User(user)) } if has_builtin_main_meta(eng.perps()) && !has_deployed => {
+            match web_data::web_data2(&eng, user) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        // Ungrounded /info variants
         // stay on the unsupported path until their backing state is loaded.
         // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {
@@ -1110,18 +1148,18 @@ fn evm_result(
             format!(r#""0x{quote:x}""#)
         }
         "eth_usingBigBlocks" => {
-            let user = evm_rpc_views::parse_single_address(params)?;
+            let user = state_params::address(params)?;
             eng.user_has_big_blocks(&user).to_string()
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBalance" => {
             // #115 decodes the block argument of the four account reads and then ignores it: the
             // current state answers for every block (RE-012-i11361-simulation-context).
-            let address = evm_rpc_views::parse_address_opt_block(params)?;
+            let address = state_params::address_and_block(params)?;
             format!("\"0x{:x}\"", eng.evm_balance(&address))
         }
         "eth_getBlockByNumber" => {
-            let (selector, full_txs) = evm_rpc_views::parse_block_by_number(params)?;
+            let (selector, full_txs) = state_params::number_and_full(params)?;
             // #115 0x2a0bf50: pending is null without a read (0x2a0c265); every other height
             // is read without a head comparison and a missing block is -32603
             // (RE-011-i3922-block-number-missing).
@@ -1135,14 +1173,14 @@ fn evm_result(
             }
         }
         "eth_getBlockByHash" => {
-            let (hash, full_txs) = evm_rpc_views::parse_block_by_hash(params)?;
+            let (hash, full_txs) = state_params::hash_and_full(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => block.json(full_txs),
                 None => "null".to_string(),
             }
         }
         "eth_getBlockTransactionCountByNumber" => {
-            let selector = evm_rpc_views::parse_single_block_number(params)?;
+            let selector = state_params::number(params)?;
             let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
@@ -1152,21 +1190,21 @@ fn evm_result(
             }
         }
         "eth_getBlockTransactionCountByHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => format!("\"0x{:x}\"", block.transactions.len()),
                 None => "null".to_string(),
             }
         }
         "eth_getTransactionByHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             let found = eng.evm_tx_by_hash(&hash);
             found
                 .and_then(|(block, tx_index, _)| block.transaction_json(tx_index))
                 .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockNumberAndIndex" => {
-            let (selector, tx_index) = evm_rpc_views::parse_tx_by_number_and_index(params)?;
+            let (selector, tx_index) = state_params::number_and_index(params)?;
             let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
@@ -1176,14 +1214,14 @@ fn evm_result(
             block.transaction_json(tx_index).unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockHashAndIndex" => {
-            let (hash, tx_index) = evm_rpc_views::parse_tx_by_hash_and_index(params)?;
+            let (hash, tx_index) = state_params::hash_and_index(params)?;
             let block = eng.evm_block_by_hash(&hash);
             block
                 .and_then(|block| block.transaction_json(tx_index))
                 .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionReceipt" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_receipt_by_hash(&hash) {
                 Some((block, tx_index, _)) => {
                     evm_rpc_views::format_receipt_json(eng.chain(), block, tx_index)?
@@ -1192,37 +1230,26 @@ fn evm_result(
             }
         }
         "eth_getBlockReceipts" => {
-            let block_id = evm_rpc_views::parse_block_receipts_param(params)?;
-            match block_id {
-                evm_rpc_views::BlockIdSpec::Pending => "null".to_string(),
-                evm_rpc_views::BlockIdSpec::Hash(hash) => match eng.evm_block_by_hash(&hash) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => "null".to_string(),
-                },
-                evm_rpc_views::BlockIdSpec::Latest => {
-                    let height = eng.evm_head();
-                    match eng.evm_block_at(height) {
-                        Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                        None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+            let block = match state_params::block(params)? {
+                state_params::Block::Hash(hash) => eng.evm_block_by_hash(&hash),
+                state_params::Block::Number(selector) => {
+                    let height = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head());
+                    match height.map(|height| eng.evm_block_at(height).ok_or(height)) {
+                        Some(Err(height)) => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+                        block => block.and_then(Result::ok),
                     }
                 }
-                evm_rpc_views::BlockIdSpec::Earliest => match eng.evm_block_at(0) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(0))),
-                },
-                evm_rpc_views::BlockIdSpec::Number(height) => match eng.evm_block_at(height) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
-                },
+            };
+            match block {
+                Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                None => "null".to_string(),
             }
         }
         "eth_getTransactionCount" | "eth_getCode" => {
-            let address = evm_rpc_views::parse_address_opt_block(params)?;
+            let address = state_params::address_and_block(params)?;
             if method == "eth_getTransactionCount" {
-                let nonce = eng
-                    .evm_account_nonce(&address)
-                    .or_else(|| eng.user_nonce(&address))
-                    .unwrap_or(0);
+                // The nonce of the EVM account (0x2a47710). The nonces of L1 actions are others.
+                let nonce = eng.evm_account_nonce(&address).unwrap_or(0);
                 format!("\"0x{nonce:x}\"")
             } else {
                 let code = eng.evm_code(address).unwrap_or_default();
@@ -1231,9 +1258,10 @@ fn evm_result(
             }
         }
         "eth_getStorageAt" => {
-            let evm_rpc_views::StorageAtParams { address, slot } =
-                evm_rpc_views::parse_storage_params(params)?;
-            format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
+            let (address, slot) = state_params::address_and_slot(params)?;
+            // #115 looks for the account first and has 0 without one (0x43c89a0).
+            let value = eng.evm_account_nonce(&address).and_then(|_| eng.evm_storage_slot(address, slot));
+            format!("\"{}\"", format_hex_32(&value.unwrap_or_default()))
         }
         "eth_getLogs" => {
             let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
@@ -1241,8 +1269,8 @@ fn evm_result(
                 eng.evm_head(),
                 |hash| eng.evm_block_number_by_hash(hash),
             )?;
-            // #115 also charges spans of 10 or more to a per-client range limiter
-            // (`0x2502740`); its budget is not reconstructed, so no charge is refused here.
+            // #115 also charges spans of 10 or more to the client (`0x2502740`), but that
+            // charge always returns 0, so nothing is refused here.
             let _permit = if query.needs_permit {
                 let outcome = state
                     .evm_limiter
@@ -1291,7 +1319,7 @@ fn evm_result(
             }
         }
         "eth_getSystemTxsByBlockNumber" => {
-            let selector = evm_rpc_views::parse_single_block_number(params)?;
+            let selector = state_params::number(params)?;
             // #115 `0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`: `pending` returns `null`,
             // missing height returns `-32603 invalid block height: <h>`, existing block projects
             // its system transactions via `0x232dff0` -> `0x255bc60`.
@@ -1304,7 +1332,7 @@ fn evm_result(
             }
         }
         "eth_getSystemTxsByBlockHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => block.system_transactions_json(),
                 None => "null".to_string(),
@@ -2058,7 +2086,7 @@ mod tests {
             r#"{"jsonrpc":"2.0","id":37,"method":"eth_feeHistory","params":[2,"latest",[0,25,50,75,100]]}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":38,"method":"eth_feeHistory","params":[0,"latest",[90,10]]}"#.to_string(),
             // eth_getStorageAt across all #115 JsonStorageKey forms (string grammars, u64 integer,
-            // 32-byte array, named params) + strict rejection of non-u64 / wrong-len keys.
+            // 32-byte array, named params). `evm_state_tests` compares refused keys with #115.
             format!(r#"{{"jsonrpc":"2.0","id":39,"method":"eth_getStorageAt","params":["{}","0x0","latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":40,"method":"eth_getStorageAt","params":["{}","1","latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":41,"method":"eth_getStorageAt","params":["{}","0b0000_0001","latest"]}}"#, format_hex_20(&emitter)),
@@ -2069,13 +2097,6 @@ mod tests {
             format!(r#"{{"jsonrpc":"2.0","id":46,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":47,"method":"eth_getStorageAt","params":{{"address":"{}","index":1,"block_id":"latest"}}}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":48,"method":"eth_getStorageAt","params":{{"address":"{}","index":"0x0"}}}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":49,"method":"eth_getStorageAt","params":["{}",-0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":50,"method":"eth_getStorageAt","params":["{}",1.0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":51,"method":"eth_getStorageAt","params":["{}",1e0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":52,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":53,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,256],"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":54,"method":"eth_getBalance","params":["{}",{{"blockNumber":"0x2","blockHash":null}}]}}"#, format_hex_20(&bob)),
-            format!(r#"{{"jsonrpc":"2.0","id":55,"method":"eth_getBalance","params":["{}",{{"blockHash":"{b2_hash}","blockNumber":null}}]}}"#, format_hex_20(&bob)),
             // Remaining methods completing all 29/29 #115 EVM JSON-RPC endpoints.
             r#"{"jsonrpc":"2.0","id":56,"method":"eth_chainId","params":[]}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":57,"method":"net_version","params":[]}"#.to_string(),

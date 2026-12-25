@@ -243,19 +243,47 @@ def test_byte_widths():
 
 
 def test_sweep():
-    check("sweep limit resumes without filling",
+    check("sweep below the limit resumes without filling",
+          sweep_aftermath(99, 100, [5, 6]) == ("resume", []))
+    check("sweep at the limit resumes without filling",
           sweep_aftermath(100, 100, [5, 6]) == ("resume", []))
-    check("sweep below limit fills later clear entries",
-          sweep_aftermath(99, 100, [5, 6]) == ("epilogue", [5, 6]))
+    check("sweep above the limit fills the clear entries",
+          sweep_aftermath(101, 100, [5, 6]) == ("epilogue", [5, 6]))
+    check("sweep limit compare is unsigned",
+          sweep_aftermath(1, -1, [5]) == ("resume", [])
+          and sweep_aftermath(-1, 1, [5]) == ("epilogue", [5]))
+
+
+def test_sweep_limit_and_fill_match_binary():
+    # 0x5f0df69 cmp %rsi,0x78(%rax) / 0x5f0df6d jae 0x5f0ddab: under
+    # the limit the driver loop goes on and nothing is filled.
+    base = dict(n=5, skip={1}, flag=1, probe_present=True,
+                probe_pass={0: True, 2: False, 3: True, 4: True},
+                driver={0: "status6", 3: "sweep", 4: "status6"},
+                second_word={3: 7}, f10=0)
+    records, _, f10, ended = run_batch(options78=7, **base)
+    check("at the limit later entries still reach the driver",
+          records == {0: (6, 0, None), 4: (6, 0, None)}
+          and f10 == 7 and ended == "normal")
+    # 0x5f0df73 restarts at the range start: the earlier status6
+    # entry 0 and the probe miss 2 are filled along with entry 4,
+    # the skipped entry 1 and the swept entry 3 are not.
+    records, _, f10, ended = run_batch(options78=6, **base)
+    check("above the limit the whole range is refilled",
+          records == {j: (10, 0, None) for j in (0, 2, 4)}
+          and f10 == 7 and ended == "sweep-epilogue")
 
 
 def test_member_feed():
     check("max-update keeps the larger value",
           max_update(10, 7) == 10 and max_update(10, 12) == 12)
-    check("pair index rule",
-          pair_index(0x1030, 0x1000) == 3)
-    check("pair address rule",
-          pair_address(0x1000, 3) == 0x1060)
+    # 0x5f0e0cc..0x5f0e0d8: both table operands are loaded qwords.
+    check("pair index rule", pair_index(0x9018, 0x9000) == 3)
+    check("pair index shift is arithmetic",
+          pair_index(0x9000, 0x9008) == MASK64)
+    check("pair address rule", pair_address(0x7000, 3) == 0x7030)
+    check("pair address wraps for a negative index",
+          pair_address(0x7000, MASK64) == 0x6FF0)
 
 
 def test_end_to_end():
@@ -263,13 +291,14 @@ def test_end_to_end():
         n=6, skip={1}, flag=1, probe_present=True,
         probe_pass={0: True, 2: False, 3: True, 4: True, 5: True},
         driver={0: "next", 3: "status6", 4: "sweep", 5: "next"},
-        second_word={4: 7}, f10=0, options78=100)
+        second_word={4: 7}, f10=0, options78=6)
     check("probe hit/miss counters", counters == {"hit": 4, "miss": 1})
-    check("probe-fail entry never reaches the driver",
-          2 not in records)
-    check("status6 installed", records.get(3) == (6, 0, None))
+    check("sweep fill covers the probe-fail entry",
+          records.get(2) == (10, 0, None))
+    check("sweep fill replaces the earlier status6",
+          records.get(3) == (10, 0, None))
     check("sweep adds the second word", f10 == 7)
-    check("sweep fills later clear entries",
+    check("sweep fills the later clear entry",
           records.get(5) == (10, 0, None))
     check("sweep fill ends the function", ended == "sweep-epilogue")
 
@@ -289,7 +318,7 @@ def test_end_to_end_sweep_limit():
     records, counters, f10, ended = run_batch(
         n=4, skip=set(), flag=1, probe_present=False,
         probe_pass={}, driver={1: "sweep", 2: "status6", 3: "next"},
-        second_word={1: 10}, f10=95, options78=100)
+        second_word={1: 5}, f10=95, options78=100)
     check("sweep at the limit resumes the driver loop",
           ended == "normal" and records.get(2) == (6, 0, None))
     check("no fill when the limit is reached", 3 not in records)
@@ -375,9 +404,9 @@ def test_presence_and_fill_read_exactly():
     for fn in (lambda: collect_direct("false", 0),
                lambda: collect_direct(1, 0),
                lambda: collect_direct([0], 0),
-               lambda: sweep_aftermath(99, 100, "ab"),
-               lambda: sweep_aftermath(99, 100, {5: 1}),
-               lambda: sweep_aftermath(99, 100, [True])):
+               lambda: sweep_aftermath(101, 100, "ab"),
+               lambda: sweep_aftermath(101, 100, {5: 1}),
+               lambda: sweep_aftermath(101, 100, [True])):
         try:
             fn()
         except ValueError:
@@ -389,7 +418,7 @@ def test_presence_and_fill_read_exactly():
     check("resume arm leaves fill unread",
           sweep_aftermath(100, 100, "ab") == ("resume", []))
     check("epilogue fill exact",
-          sweep_aftermath(99, 100, [5, 6]) == ("epilogue", [5, 6]))
+          sweep_aftermath(101, 100, [5, 6]) == ("epilogue", [5, 6]))
 
 def main():
     test_flag()
@@ -403,6 +432,7 @@ def main():
     test_driver_outcomes()
     test_byte_widths()
     test_sweep()
+    test_sweep_limit_and_fill_match_binary()
     test_member_feed()
     test_end_to_end()
     test_end_to_end_no_probe()

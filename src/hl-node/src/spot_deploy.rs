@@ -5,7 +5,8 @@
 //! arm: `research/work-items/RE-004-i3908-spot-genesis`; [`DeployGate::user_genesis`] stages it:
 //! `research/work-items/RE-004-i3908-spot-user-genesis`.
 //!
-//! Signed actions enter via `spot_deployment` and `spot_token_deployment` when their inputs are known.
+//! Signed actions enter via `spot_deployment`, `spot_token_deployment` and `spot_token_actions` when
+//! their inputs are known.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::num::IntErrorKind;
