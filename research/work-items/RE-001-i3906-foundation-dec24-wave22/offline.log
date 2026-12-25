@@ -1,0 +1,78 @@
+two builds agree with bodies.bin and records.json
+0x15ed290..0x15ed954 1732 bytes, 1486 raw-equal, 0 differences outside 252 operand bytes
+  +33 kind 2 table:51,94,81,984 -> 0x46a064: the node has a jump table with the same 4 cases there
+  +84 kind 2 location:base/src/lu.rs:310:62 -> 0x6401df8: the node has the same panic location there
+  +90 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_co -> 0x1681e80: compiled callee equals the 25-byte destination outside its operands
+  +97 kind 2 location:base/src/lu.rs:310:62 -> 0x6401df8: the node has the same panic location there
+  +103 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_co -> 0x1681e60: compiled callee equals the 25-byte destination outside its operands
+  +123 kind 4 _ZN86_$LT$metrics..Intervals$LT$T$GT$$u20$as$u20$core..iter. -> 0x14e5330: compiled callee equals the 1528-byte destination outside its operands
+  +166 kind 9 memcpy -> memcpy: same import
+  +284 kind 9 __floattidf -> 0x63f0160: compiled callee equals the 168-byte destination outside its operands
+  +292 kind 2 const:95d626e80b2e113e -> 0x459508: the node has the same constant b'\x95\xd6&\xe8\x0b.\x11>' there
+  +330 kind 2 const:6f627365727665720000000000000000 -> 0x451560: the node has the same constant b'observer\x00\x00\x00\x00\x00\x00\x00\x00' there
+  +338 kind 2 const:746f6b696f5f7363686564756c65645f -> 0x455fe0: the node has the same constant b'tokio_scheduled_' there
+  +364 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +418 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +445 kind 9 memcpy -> memcpy: same import
+  +452 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +498 kind 4 _ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..Ha -> 0x15543f0: compiled callee equals the 861-byte destination outside its operands
+  +561 kind 2 const:9a9999999999b93f -> 0x4593e0: the node has the same constant b'\x9a\x99\x99\x99\x99\x99\xb9?' there
+  +572 kind 9 _ZN4base8observer8Observer3new -> 0x1548bb0: compiled callee equals the 909-byte destination outside its operands
+  +620 kind 9 memcpy -> memcpy: same import
+  +776 kind 9 memcpy -> memcpy: same import
+  +792 kind 2 const:0000000000000000ffffffffffffffff -> 0x450790: the node has the same constant b'\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff' there
+  +827 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +841 kind 2 location:base/src/lu.rs:328:38 -> 0x6401e10: the node has the same panic location there
+  +859 kind 9 _ZN4base8observer8Observer6record -> 0x1547530: NOT PROVEN: compiled callee has [65] bytes, destination 5747 (unregistered)
+  +881 kind 9 _ZN4base2lu13ALL_SCHEDULED -> 0x64f0428: the static variable named in plan.json
+  +925 kind 2 location:base/src/lu.rs:336:34 -> 0x6401e28: the node has the same panic location there
+  +940 kind 9 _ZN4base8observer8Observer6record -> 0x1547530: NOT PROVEN: compiled callee has [65] bytes, destination 5747 (unregistered)
+  +998 kind 4 _ZN4base2lu13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15ebbe0: compiled callee equals the 955-byte destination outside its operands
+  +1063 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x5ce8da0: NOT PROVEN: compiled callee has [801] bytes, destination 801 (alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4c45b5e1b6a2ae6e)
+  +1080 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x5ce86d0: NOT PROVEN: compiled callee has [389] bytes, destination 389 (alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha6057981584fe1e9)
+  +1092 kind 4 _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio -> 0x15f5af0: NOT PROVEN: compiled callee has [210] bytes, destination 136 (rustc 1.95.0 _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$)
+  +1115 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x15c33a0: compiled callee equals the 30-byte destination outside its operands
+  +1135 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x15c33a0: compiled callee equals the 30-byte destination outside its operands
+  +1158 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1228 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x6401cf8: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +1235 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x6401ce0: the node has the same panic location there
+  +1251 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +1263 kind 9 _ZN4base2lu13ALL_SCHEDULED -> 0x64f0428: the static variable named in plan.json
+  +1274 kind 9 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow -> 0x5bb59d0: NOT PROVEN: compiled callee has [1709] bytes, destination 1693 (IP registry parking_lot contended lock (0x5bb59d0))
+  +1286 kind 9 _ZN4base2lu13ALL_SCHEDULED -> 0x64f0428: the static variable named in plan.json
+  +1294 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650: compiled callee equals the 885-byte destination outside its operands
+  +1331 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x6401cb8: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +1338 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x6401ce0: the node has the same panic location there
+  +1354 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +1366 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +1377 kind 9 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow -> 0x5bb59d0: NOT PROVEN: compiled callee has [1709] bytes, destination 1693 (IP registry parking_lot contended lock (0x5bb59d0))
+  +1389 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +1397 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650: compiled callee equals the 885-byte destination outside its operands
+  +1471 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1531 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1550 kind 4 _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio -> 0x15f5af0: NOT PROVEN: compiled callee has [210] bytes, destination 136 (rustc 1.95.0 _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$)
+  +1558 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1574 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +1587 kind 9 _ZN4base2lu15NAMED_SCHEDULED -> 0x64f03f8: the static variable named in plan.json
+  +1595 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650: compiled callee equals the 885-byte destination outside its operands
+  +1621 kind 9 _ZN4base2lu13ALL_SCHEDULED -> 0x64f0428: the static variable named in plan.json
+  +1629 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650: compiled callee equals the 885-byte destination outside its operands
+  +1642 kind 4 _ZN4core3ptr73drop_in_place$LT$base..lu..sleep_seconds..$u7b -> 0x15f5b80: compiled callee equals the 126-byte destination outside its operands
+  +1667 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x15c33a0: compiled callee equals the 30-byte destination outside its operands
+  +1687 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x15c33a0: compiled callee equals the 30-byte destination outside its operands
+  +1707 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1722 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1728 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+0x14e5330..0x14e5928 1528 bytes, 1520 raw-equal, 0 differences outside 8 operand bytes
+  +37 kind 9 _ZN7metrics10RawMetrics7metrics -> 0x5cfebc0: NOT PROVEN: compiled callee has [667] bytes, destination 728 (tokio 1.53.1 _ZN13tokio_metrics4task10RawMetrics7metrics)
+  +1248 kind 9 memcpy -> memcpy: same import
+rejected: calls moved one byte off an FDE start (21)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (65)
+rejected: one-bit code changes (3000)
+rejected: starts inside an FDE (2)
+rejected: truncated bodies (2)

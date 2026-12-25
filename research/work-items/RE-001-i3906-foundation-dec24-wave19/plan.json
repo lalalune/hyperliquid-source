@@ -1,0 +1,62 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w19-",
+ "harness": "research/work-items/RE-001-node115-state-type-drop-glue/harness",
+ "edits": [
+  {
+   "file": "Cargo.toml",
+   "old": "codegen-units = 64\n",
+   "new": "codegen-units = 5\n",
+   "count": 1,
+   "why": "codegen units of the crate with the drops"
+  },
+  {
+   "file": "l/src/bridge.rs",
+   "old": "    walk::<CValidator, DepositStats>(std::hint::black_box(Default::default()));\n",
+   "new": "",
+   "count": 1,
+   "why": "user of the deposit statistics map"
+  },
+  {
+   "file": "k/src/kinds.rs",
+   "old": "    keep::<alt_state_decode::VoteTracker<alt_state_decode::HardQuorum, alt_state_decode::bridge::EthEventId, alt_state_decode::UserUsd, alt_state_decode::Validator, alt_state_decode::CValidator, ()>>();\n",
+   "new": "",
+   "count": 1,
+   "why": "out-of-line user of a drop that the node has inline"
+  },
+  {
+   "file": "k/src/kinds.rs",
+   "old": "    keep::<alt_state_decode::VoteTrackerInner<alt_state_decode::HardQuorum, alt_state_decode::bridge::EthEventId, alt_state_decode::UserUsd, alt_state_decode::Validator, alt_state_decode::CValidator, ()>>();\n",
+   "new": "",
+   "count": 1,
+   "why": "out-of-line user of a drop that the node has inline"
+  },
+  {
+   "file": "k/src/kinds.rs",
+   "old": "    keep_map::<alt_state_decode::CValidator, alt_state_decode::bridge::DepositStats>();\n",
+   "new": "",
+   "count": 2,
+   "why": "out-of-line user of a drop that the node has inline"
+  }
+ ],
+ "data": {},
+ "thread_local": {},
+ "held_by": {
+  "shard": "research/byte-windows/vaults-p01.json",
+  "id": "node115-i3925-p01-3d09390",
+  "comparison_mode": "extent-mismatch"
+ },
+ "cases": [
+  {
+   "name": "bridge2",
+   "symbol": "drop_in_place.*bridge..Bridge2\\$GT",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::ptr::drop_in_place::<Bridge2>, third copy, with the deposit vote tracker drop inline",
+   "starts": [
+    "0x3d09390"
+   ]
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 # Action that links perp assets to spot pairs by token name (three copies)
 
-- Component: assets; dependencies: none. Issues: #3908, #3927, #3929.
+- Component: exchange; dependencies: none. Issues: #3919, #3908, #3927, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `b2975835b2`.
+- Base: `origin/main` `03bddc8a0a`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -17,6 +17,8 @@
 Builds: `main` is `harness/Cargo.toml`, 16 units.
 
 The three functions are copies of one method on the exchange state. They differ only in the offset of the perp dex vector: pointer at +0x7c8 in 0x2bf9e20 and 0x54de500, at +0x1338 in 0x54dda00.
+
+Owner: `exchange`, as in RE-001-node115-open-lead-rulings (strong, by the order of the neighbouring functions). The locations in spot_meta.rs and clearinghouses.rs inside the body come from inlined functions and do not show the owner.
 
 What the code does (read from the disassembly; names are descriptive, not recovered):
 

@@ -12,3 +12,14 @@ pub struct State<const N: usize, const C: usize> { pub base: Base, pub pad: [u8;
 pub type Main = State<{ 0xb78 - 0x6e8 }, 0>;
 pub type Second = State<{ 0xb78 - 0x6e8 }, 1>;
 pub type Third = State<{ 0x16e8 - 0x6e8 }, 2>;
+
+/// Kinds 0 to 3 of a lending operation.
+#[derive(Clone, Copy)]
+#[repr(u8)]
+pub enum Op { A, B, C, D }
+/// New rows of an operation (0x108 bytes).
+#[repr(C)]
+pub struct Update { pub reserve: Reserve, pub state: UserState, pub token: u64, pub user: User }
+/// Plan of an operation (0x118 bytes): the new rows, the amount and whether the user pays it.
+#[repr(C)]
+pub struct Plan { pub update: Update, pub amount: u64, pub pays: bool }
