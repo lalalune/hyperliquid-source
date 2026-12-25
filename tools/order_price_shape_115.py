@@ -576,12 +576,15 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shrd", rm, ("r", reg), width, target=value)
-        if two == 0xB1:
+        if two in (0xB0, 0xB1):
             reg, rm = modrm()
-            return finish("cmpxchg", rm, ("r", reg), width)
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
