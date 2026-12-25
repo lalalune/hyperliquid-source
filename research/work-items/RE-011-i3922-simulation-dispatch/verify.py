@@ -4,8 +4,10 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import platform
 import struct
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -18,6 +20,9 @@ SOURCE = HERE / "harness.rs"
 FLAGS = ["rustc", "+1.95.0", "--edition=2021", "--crate-type=rlib", "--crate-name=model",
          "-O", "-C", "overflow-checks=yes", "-C", "codegen-units=1", "-C",
          "symbol-mangling-version=v0", "--emit=obj"]
+# The compared object is Linux x86-64 ELF. On that host the command is unchanged; a compiler on another host has to be told so,
+# or it emits that host's object format and the ELF parse below cannot read it.
+CROSS_FLAGS = [] if (sys.platform, platform.machine()) == ("linux", "x86_64") else ["--target=x86_64-unknown-linux-gnu"]
 # Route, handler table LEA, outer drop, poll, state-3 call, child, input and job cleanup.
 ROUTES = [
     ("eth_estimateGas", 0x2d06804, 0x29eadd0, 0x2a225c0, 0x29eadf9, 0x29effc0, 0x29ebee0, 0x29f32d0),
@@ -32,7 +37,7 @@ def build(short=False):
     with tempfile.TemporaryDirectory(dir=scratch) as tmp:
         path = Path(tmp)
         (path / SOURCE.name).write_bytes(SOURCE.read_bytes())
-        subprocess.run([*FLAGS, *(["--cfg", "short_wait"] if short else []), SOURCE.name],
+        subprocess.run([*FLAGS, *CROSS_FLAGS, *(["--cfg", "short_wait"] if short else []), SOURCE.name],
                        cwd=path, check=True)
         data = (path / "model.o").read_bytes()
     obj = rpc.ELFFile(io.BytesIO(data))
