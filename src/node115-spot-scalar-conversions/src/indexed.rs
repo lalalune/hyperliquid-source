@@ -466,3 +466,144 @@ impl SideTwoLedger {
         Ok(Some(start.sequence))
     }
 }
+
+/// Journal payload on the converted branch of 0x2d301b0. The status is
+/// an owned string here. Its native descriptor occupies +128..+152.
+#[derive(Debug, PartialEq)]
+pub struct ConvertedEntry {
+    pub view: super::TerminalEntry,
+    pub status: String,
+}
+
+impl ConvertedEntry {
+    /// Leave both string descriptors, padding and inactive bytes untouched.
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        let descriptor = u64::from_le_bytes(dst[128..136].try_into().unwrap());
+        self.view.write_with_signal(dst, descriptor);
+    }
+}
+
+impl super::SideTwoAccounts {
+    /// Converted events only (0x2d30465). Supply the successful formatting
+    /// result of the tag-200 or general branch. A missing quantity skips
+    /// the append. Conversion stops precede both append and removal.
+    pub fn journal_conversion(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        status: String,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<ConvertedEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        let pair = u64::from_le_bytes(value[..8].try_into().unwrap());
+        let asset = indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+        let view =
+            super::TerminalEntry::from_value(value, asset, pairs, decimals, key, clock, account)?;
+        journal.push(ConvertedEntry { view, status });
+        // 0x2d305ab removes first-store keys in preference to the source
+        // of the view. Even an error only drops the result at 0x2d30629.
+        let _ = super::remove_spot_quantity(first, self, account, key);
+        Ok(())
+    }
+}
+
+/// Exit from the tag-200 branch of 0x2d301b0. Continue hands off to
+/// 0x2d30eb0. DisplayPanic denotes the diverging call at 0x2d307c1.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Tag200Exit {
+    Missing,
+    Continue,
+    DisplayPanic,
+    Recorded,
+}
+
+impl super::SideTwoAccounts {
+    /// Run through the journal and removal on the converting branch.
+    /// The formatter consumes the original event word, not its bit index.
+    pub fn journal_tag200(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        word: u64,
+        display: impl FnOnce(u64) -> Result<String, std::fmt::Error>,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<ConvertedEntry>,
+    ) -> Result<Tag200Exit, BatchError> {
+        if self.account(account).selected(key).is_none() {
+            return Ok(Tag200Exit::Missing);
+        }
+        // BT at 0x2d302ef wraps the index modulo 64. Nonnegative
+        // words select bit two, which is clear.
+        if word >> 63 == 0 || (0x07fc_02f9u64 >> (word & 63)) & 1 == 0 {
+            return Ok(Tag200Exit::Continue);
+        }
+        let Ok(status) = display(word) else {
+            return Ok(Tag200Exit::DisplayPanic);
+        };
+        self.journal_conversion(
+            first, account, key, clock, status, pairs, decimals, links, journal,
+        )?;
+        Ok(Tag200Exit::Recorded)
+    }
+}
+
+/// Display input for the converting subset of tag 200. The event stores
+/// these words at +8, +16 and +24. Only the BBO arm reads the latter two.
+#[derive(Clone, Copy, Debug)]
+pub struct Tag200Status([u64; 3]);
+
+impl Tag200Status {
+    /// Restrict the full jump-table index to known converting variants.
+    /// BT alone also accepts aliases that are not valid discriminants.
+    pub fn from_words(words: [u64; 3]) -> Option<Self> {
+        let index = words[0] ^ (1 << 63);
+        (index < 27 && (0x07fc_02f9u64 >> index) & 1 != 0).then_some(Self(words))
+    }
+
+    pub fn word(self) -> u64 {
+        self.0[0]
+    }
+}
+
+impl std::fmt::Display for Tag200Status {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let [word, first, second] = self.0;
+        out.write_str(match word ^ (1 << 63) {
+            0 => "Price must be divisible by tick size.",
+            3 => "Insufficient margin to place order.",
+            4 => "Order would exceed maximum position size for current leverage. Reduce leverage to increase maximum position size.",
+            5 => "Reduce only order would increase position.",
+            6 => {
+                return write!(
+                    out,
+                    "Post only order would have immediately matched, bbo was {}@{}.",
+                    f64::from_bits(first),
+                    f64::from_bits(second)
+                );
+            }
+            7 => "Post only order would have immediately matched.",
+            9 => "Invalid TP/SL price.",
+            18 => "Insufficient spot balance",
+            19 => "Price too far from oracle",
+            20 => "Outcome has been settled",
+            21 => "Cross margin currently only supports reduce-only orders",
+            22 => "Cross margin disabled",
+            23 => "Halted",
+            24 => "Too many open orders",
+            25 => "Invalid priority rate for order",
+            26 => "Priority ALO orders cannot be reduce only.",
+            _ => unreachable!("validated tag-200 status"),
+        })
+    }
+}

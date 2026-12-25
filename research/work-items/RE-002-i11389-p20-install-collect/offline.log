@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ HLM_TARGET=<scratch> python3 verify.py --rebuild
+rebuilt 1 bodies equal to bodies.bin
+0x565dc10 360 bytes 299 raw equal 17 fields 64 lsda
+verified 1 functions 360 bytes
+$ python3 verify.py --controls
+0x565dc10 360 bytes 299 raw equal 17 fields 64 lsda
+verified 1 functions 360 bytes
+controls rejected: 8 not applicable: 1
+$ fields per model (records.json): offset kind relaxation target symbol
+model 0x565dc10 360 bytes
+  +0x28 22 gottpoff-ie-le tls:-1160 _ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$c
+  +0x78 4  0x3d9ce60 _RINvXsv_NtNtCsf5d8qkLzPTa_5rayon4iter6extendINtNtCslNYArtu3iFV_5alloc3vec3VecNtCskny6rks7
+  +0x91 4  0x5620c90 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1VAbPXJGDb2_10rayon_core3job9JobResult
+  +0xaa 4  0x565be80 _RNvXsd_NtCs1VAbPXJGDb2_10rayon_core5latchINtB5_8LatchRefNtB5_9LockLatchENtB5_5Latch3setCs
+  +0xbb 2  0x928cb4 .rodata..Lanon.c5e0de971deb55173aae4afc18c083f8.1
+  +0xc2 2  0x64a88b0 .data.rel.ro..Lanon.c5e0de971deb55173aae4afc18c083f8.6
+  +0xcd 9  0x1680e60 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  +0xd6 2  0x64ab630 .data.rel.ro..Lanon.c5e0de971deb55173aae4afc18c083f8.13
+  +0xdc 9  0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  +0xeb 4  0x452db50 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCskny6rks7
+  +0xf6 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x113 9  0x5bbf660 _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h427
+  +0x11b 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x124 9  0x5bb19f0 _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+  +0x12b 9  0x6500090 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+  +0x138 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x140 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+$ referents basis
+  0x5620c90 equal body _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1VAbPXJGDb2_10rayon_core3job9JobResult
+  0x452db50 equal body _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCskny6rks7
+  0x3d9ce60 equal body _RINvXsv_NtNtCsf5d8qkLzPTa_5rayon4iter6extendINtNtCslNYArtu3iFV_5alloc3vec3VecNtCskny6rks7
+  0x5bb19f0 equal body _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+  0x1680c10 equal body _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  0x1680cab equal body _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x1680e60 equal body _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  0x6500090 static or table _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+  0x565be80 equal body _RNvXsd_NtCs1VAbPXJGDb2_10rayon_core5latchINtB5_8LatchRefNtB5_9LockLatchENtB5_5Latch3setCs
+  0x5bbf660 equal body _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h427

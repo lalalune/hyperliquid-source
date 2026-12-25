@@ -45,6 +45,87 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if matches!(action, 0xbe | 0xd0) {
+        // Both writers use the byte-indexed operation table at 0x5f2b60.
+        let system = action == 0xbe;
+        let (variant, token_at, key) = if system {
+            ("SystemBoleAction", 24, "wei")
+        } else {
+            ("borrowLend", 32, "amount")
+        };
+        let operations = ["borrow", "supply", "repay", "withdraw"];
+        let operation = operations.get(*record.get(token_at + 8)? as usize)?;
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x84 } else { 0x94 });
+        field_str(&mut out, mode, "type", variant.as_bytes());
+        field_str(&mut out, mode, "operation", operation.as_bytes());
+        field_u64(&mut out, mode, "token", word(token_at)?);
+        if map {
+            write_str(&mut out, key.as_bytes());
+        }
+        if system {
+            // 0x28cd251 compares a dword, ignoring four padding bytes.
+            match u32::from_le_bytes(record[8..12].try_into().ok()?) {
+                0 => out.push(0xc0),
+                1 => super::write_u64(&mut out, word(16)?),
+                _ => return None,
+            }
+        } else if word(8)? == 1 << 63 {
+            // 0x291d458 skips both pointer and length for None.
+            out.push(0xc0);
+        } else {
+            write_str(&mut out, span(8)?);
+        }
+        return Some(out);
+    }
+    if action == 0xc7 {
+        // 0x290a8c0 treats 2 as absent, retaining the second field.
+        let marker = match *record.get(8)? {
+            v @ 0..=1 => 0xc2 | v,
+            2 => 0xc0,
+            _ => return None,
+        };
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x82 } else { 0x92 });
+        field_str(&mut out, mode, "type", b"evmUserModify");
+        if map {
+            write_str(&mut out, b"usingBigBlocks");
+        }
+        out.push(marker);
+        return Some(out);
+    }
+    if action == 0xc5 {
+        // 0x2d3c35e loads a required bool after the chain byte.
+        let chain = HyperliquidChain::from_byte(*record.get(48)?)?;
+        let flag = *record.get(49)?;
+        if flag > 1 {
+            return None;
+        }
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x85 } else { 0x95 });
+        field_str(&mut out, mode, "type", b"cUserModify");
+        field_str(
+            &mut out,
+            mode,
+            "signatureChainId",
+            &u256_hex(record[8..40].try_into().ok()?),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+        if map {
+            write_str(&mut out, b"extendLongTermStaking");
+        }
+        out.push(0xc2 | flag);
+        field_u64(&mut out, mode, "nonce", word(40)?);
+        return Some(out);
+    }
     if action == 0xbd {
         // 0x2bce074 advances past the tag. 0x24096e0 writes four
         // consecutive String descriptors, with no chain or nonce fields.

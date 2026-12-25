@@ -221,3 +221,28 @@ impl WithdrawalKeys {
 pub mod word_layout;
 
 pub mod invalidation;
+
+/// Which aggregate addition reaches the encoder overflow call at 0x169e50c.
+/// These are diagnostics for a detached layout, not wire errors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CapacityOverflow {
+    Head,
+    Tail,
+    Total,
+}
+
+/// Initial word slots reserved by the common request encoder at 0x169e350.
+/// The sum of byte projections is used directly as a count of 32-byte slots.
+/// Individual descriptor overflows still panic in the recursive projections.
+pub fn encoder_word_capacity(layouts: &[word_layout::WordLayout]) -> Result<u32, CapacityOverflow> {
+    let (mut head, mut tail) = (0u32, 0u32);
+    for layout in layouts {
+        head = head
+            .checked_add(layout.head_bytes())
+            .ok_or(CapacityOverflow::Head)?;
+        tail = tail
+            .checked_add(layout.tail_bytes())
+            .ok_or(CapacityOverflow::Tail)?;
+    }
+    head.checked_add(tail).ok_or(CapacityOverflow::Total)
+}

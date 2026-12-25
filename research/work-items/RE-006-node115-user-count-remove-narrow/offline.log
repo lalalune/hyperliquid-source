@@ -1,0 +1,213 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-006-node115-user-count-remove-narrow/narrow.py --rebuild
+target 0x23f6680 0x23f6a2b 939 bytes 230 instructions 13 calls
+target 0x23f6a30 0x23f6dfe 974 bytes 235 instructions 13 calls
+cargo exit 0
+model for 0x23f6680 939 bytes 226 instructions; target 939 bytes 230
+normalized differing lines 92
+  -mov dword ptr [rsp+0x20], eax
+  +mov dword ptr [rsp+0x60], eax
+  -movaps xmmword ptr [rsp+0x10], xmm0
+  +movaps xmmword ptr [rsp+0x50], xmm0
+  -lea rax, [rsp+0x10]
+  +lea rax, [rsp+0x50]
+  -mov qword ptr [rsp+0x48], rbp
+  -mov qword ptr [rsp+0x50], r13
+  +mov qword ptr [rsp+0x28], rbp
+  +mov qword ptr [rsp+0x30], r13
+  -lea rax, [rsp+0x48]
+  -mov ecx, dword ptr [rsp+0x20]
+  +lea rax, [rsp+0x28]
+  +mov ecx, dword ptr [rsp+0x60]
+  -movaps xmm0, xmmword ptr [rsp+0x10]
+  +movaps xmm0, xmmword ptr [rsp+0x50]
+  -mov qword ptr [rsp+0x30], rbp
+  +mov qword ptr [rsp+0x10], rbp
+  -mov qword ptr [rsp+0x38], rcx
+  -mov qword ptr [rsp+0x40], rax
+  -lea rdi, [rsp+0x30]
+  +mov qword ptr [rsp+0x18], rcx
+  +mov qword ptr [rsp+0x20], rax
+  +lea rdi, [rsp+0x10]
+  -lea rsi, [r15+0xa38]
+  +lea rsi, [r15+0xa38]
+  -lea rdi, [rsp+0x30]
+  +lea rdi, [rsp+0x10]
+  -cmp dword ptr [rsp+0x30], 0x1
+  -jne X
+  -mov rcx, qword ptr [rsp+0x38]
+  -mov r12, qword ptr [rsp+0x40]
+  -mov r8, qword ptr [rsp+0x48]
+  +cmp byte ptr [rsp+0x10], 0x0
+  +je X
+  +mov rcx, qword ptr [rsp+0x18]
+  +mov r12, qword ptr [rsp+0x20]
+  +mov r8, qword ptr [rsp+0x28]
+  -mov r13, qword ptr [rsp+0x50]
+  -test rax, rax
+  -je X
+  -dec rax
+  -je X
+  -lea rcx, [rcx+r8*8]
+  -add rcx, 0x8
+  -mov qword ptr [rcx], rax
+  -jmp X
+  -mov qword ptr [rsp+0x10], rcx
+  -mov qword ptr [rsp+0x18], r12
+  -mov qword ptr [rsp+0x20], r8
+  -mov qword ptr [rsp+0x28], r13
+  +cmp rax, 0x1
+  +ja X
+  +mov r13, qword ptr [rsp+0x30]
+  +mov qword ptr [rsp+0x50], rcx
+  +mov qword ptr [rsp+0x58], r12
+  +mov qword ptr [rsp+0x60], r8
+  +mov qword ptr [rsp+0x68], r13
+  -lea rsi, [rsp+0x10]
+  +lea rsi, [rsp+0x50]
+  -test rax, rax
+  -je X
+  -dec rax
+  -je X
+  -lea rcx, [rsi+r9]
+  -add rcx, 0x18
+  -mov qword ptr [rcx], rax
+  -jmp X
+  +cmp rax, 0x2
+  +jae X
+  +lea rcx, [rcx+r8*8]
+  +add rcx, 0x8
+  +jmp X
+  +lea rcx, [rsi+r9]
+  +add rcx, 0x18
+  +dec rax
+  +mov qword ptr [rcx], rax
+  +jmp X
+  -lea r12, [rsp+0x30]
+  +lea r12, [rsp+0x10]
+  +mov qword ptr [rsp+0x10], 0x0
+  +mov qword ptr [rsp+0x18], rbx
+  +mov qword ptr [rsp+0x20], rax
+  +mov qword ptr [rsp+0x28], rcx
+  -mov qword ptr [rsp+0x38], rbx
+  -mov qword ptr [rsp+0x40], rax
+  -mov qword ptr [rsp+0x48], rcx
+  -mov qword ptr [rsp+0x50], 0x0
+  -mov qword ptr [rsp+0x58], rsi
+  +mov qword ptr [rsp+0x38], rsi
+  -lea rsi, [rsp+0x30]
+  +lea rsi, [rsp+0x10]
+model for 0x23f6a30 958 bytes 231 instructions; target 974 bytes 235
+normalized differing lines 110
+  -mov dword ptr [rsp+0x20], eax
+  +mov dword ptr [rsp+0x60], eax
+  -movaps xmmword ptr [rsp+0x10], xmm0
+  +movaps xmmword ptr [rsp+0x50], xmm0
+  -lea rax, [rsp+0x10]
+  +lea rax, [rsp+0x50]
+  -mov qword ptr [rsp+0x48], rbp
+  -mov qword ptr [rsp+0x50], r13
+  +mov qword ptr [rsp+0x28], rbp
+  +mov qword ptr [rsp+0x30], r13
+  -lea rax, [rsp+0x48]
+  -mov ecx, dword ptr [rsp+0x20]
+  +lea rax, [rsp+0x28]
+  +mov ecx, dword ptr [rsp+0x60]
+  -movaps xmm0, xmmword ptr [rsp+0x10]
+  +movaps xmm0, xmmword ptr [rsp+0x50]
+  -mov qword ptr [rsp+0x30], rbp
+  +mov qword ptr [rsp+0x10], rbp
+  -mov qword ptr [rsp+0x38], rcx
+  -mov qword ptr [rsp+0x40], rax
+  -lea rdi, [rsp+0x30]
+  +mov qword ptr [rsp+0x18], rcx
+  +mov qword ptr [rsp+0x20], rax
+  +lea rdi, [rsp+0x10]
+  -lea rsi, [r15+0xa38]
+  +lea rsi, [r15+0xa38]
+  -lea rdi, [rsp+0x30]
+  +lea rdi, [rsp+0x10]
+  -cmp dword ptr [rsp+0x30], 0x1
+  -jne X
+  -mov rcx, qword ptr [rsp+0x38]
+  -mov r12, qword ptr [rsp+0x40]
+  -mov r8, qword ptr [rsp+0x48]
+  +cmp byte ptr [rsp+0x10], 0x0
+  +je X
+  +mov rcx, qword ptr [rsp+0x18]
+  +mov r12, qword ptr [rsp+0x20]
+  +mov r8, qword ptr [rsp+0x28]
+  -mov r13, qword ptr [rsp+0x50]
+  -test rax, rax
+  -je X
+  -dec rax
+  -je X
+  -lea rcx, [rcx+r8*8]
+  -add rcx, 0x8
+  -mov qword ptr [rcx], rax
+  -jmp X
+  -mov qword ptr [rsp+0x10], rcx
+  -mov qword ptr [rsp+0x18], r12
+  -mov qword ptr [rsp+0x20], r8
+  -mov qword ptr [rsp+0x28], r13
+  +cmp rax, 0x1
+  +ja X
+  +mov r13, qword ptr [rsp+0x30]
+  +mov qword ptr [rsp+0x50], rcx
+  +mov qword ptr [rsp+0x58], r12
+  +mov qword ptr [rsp+0x60], r8
+  +mov qword ptr [rsp+0x68], r13
+  -lea rsi, [rsp+0x10]
+  +lea rsi, [rsp+0x50]
+  -test rax, rax
+  -je X
+  -dec rax
+  -je X
+  -lea rcx, [rsi+r9]
+  -add rcx, 0x18
+  -mov qword ptr [rcx], rax
+  -jmp X
+  +cmp rax, 0x2
+  +jae X
+  +lea rcx, [rcx+r8*8]
+  +add rcx, 0x8
+  +jmp X
+  +lea rcx, [rsi+r9]
+  +add rcx, 0x18
+  +dec rax
+  +mov qword ptr [rcx], rax
+  +jmp X
+  -lea r12, [rsp+0x30]
+  +lea r12, [rsp+0x10]
+  -cmp rsi, r11
+  -setl bpl
+  -setg r11b
+  -sub r11b, bpl
+  +cmp rbx, qword ptr [r10+0x8]
+  +seta r11b
+  +sbb r11b, 0x0
+  -jne X
+  -cmp rbx, qword ptr [r10+0x8]
+  -seta r11b
+  -sbb r11b, 0x0
+  +je X
+  +cmp rsi, r11
+  +setl bpl
+  +setg r11b
+  +sub r11b, bpl
+  -mov qword ptr [rsp+0x30], 0x1
+  -mov qword ptr [rsp+0x38], rbx
+  -mov qword ptr [rsp+0x40], rax
+  -mov qword ptr [rsp+0x48], rcx
+  -mov qword ptr [rsp+0x50], 0x0
+  -mov qword ptr [rsp+0x58], rdi
+  +mov qword ptr [rsp+0x10], 0x1
+  +mov qword ptr [rsp+0x18], rbx
+  +mov qword ptr [rsp+0x20], rax
+  +mov qword ptr [rsp+0x28], rcx
+  +mov qword ptr [rsp+0x30], 0x0
+  +mov qword ptr [rsp+0x38], rdi
+  -lea rsi, [rsp+0x30]
+  +lea rsi, [rsp+0x10]

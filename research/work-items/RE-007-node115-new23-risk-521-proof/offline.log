@@ -1,0 +1,70 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+test named_deployer ... ok
+OutcomeDeployer::serialize 114 41574156534883ec304989d64889f24889fb49bf00000000000000800f57c00f1144241a0f294424100f2904244889e7be2a000000b9140000004531c0ff15000000004c89f74889c6e8000000004883f80275064983cf04eb0848894308488953104c893b4889d84883c4305b415e415fc3
+  ELF offset type addend symbol 63 9 -4 _ZN10impl_serde9serialize10to_hex_raw
+  ELF offset type addend symbol 74 4 -4 _ZN3rmp6encode3str9write_str
+  2eabb62 66c7073078 mov word ptr [rdi], 0x7830
+  2eabb89 488d05b0a15afd lea rax, [rip - 0x2a55e50]
+  2eabbaa 4c8d158fa15afd lea r10, [rip - 0x2a55e71]
+455d40 0123456789abcdef
+rejected wrong hexadecimal alphabet
+R_X86_64_RELATIVE 0x64e4d08 -> 0x2eabb50 to_hex_raw
+4d7aa20 exchange prior raw differences 67/590 in 80 relocation bytes
+  4d7ab94 41807f7801 cmp byte ptr [r15 + 0x78], 1
+  4d7ab99 7571 jne 0x4d7ac0c
+  4d7ab9b 4d8d4779 lea r8, [r15 + 0x79]
+  4d7ab9f 488d15b3a0bafb lea rdx, [rip - 0x4455f4d]
+  4d7abab b90f000000 mov ecx, 0xf
+  4d7abb3 e858695700 call 0x52f1510
+  4d7ac14 e867545700 call 0x52f0080
+  924c59 OutcomeDeployer
+  52f00b4 c60431c0 mov byte ptr [rcx + rsi], 0xc0
+  52f1529 4883f90a cmp rcx, 0xa
+  52f152d 751d jne 0x52f154c
+  52f1560 be2a000000 mov esi, 0x2a
+  52f1565 b914000000 mov ecx, 0x14
+  52f156a 4c89c2 mov rdx, r8
+  52f156d 4531c0 xor r8d, r8d
+  52f1570 ff1592371f01 call qword ptr [rip + 0x11f3792]
+  52f157c e8dfe24d00 call 0x57cf860
+  shared runs raw differences 7/82 offsets 63 64 65 66 74 75 76
+rejected wrong newtype
+3c04aa0 exchange prior raw differences 61/942 in 76 relocation bytes
+  3c04c18 41807f7801 cmp byte ptr [r15 + 0x78], 1
+  3c04c1d 7554 jne 0x3c04c73
+  3c04c1f 4d8d4779 lea r8, [r15 + 0x79]
+  3c04c23 488d15893abcfc lea rdx, [rip - 0x343c577]
+  3c04c2f b90f000000 mov ecx, 0xf
+  3c04c37 e804d95900 call 0x41a2540
+  3c04c7b e8304b5900 call 0x41997b0
+  7c86b3 OutcomeDeployer
+  41997c4 42c60409c0 mov byte ptr [rcx + r9], 0xc0
+  41a2559 4883f90a cmp rcx, 0xa
+  41a255d 751d jne 0x41a257c
+  41a2590 be2a000000 mov esi, 0x2a
+  41a2595 b914000000 mov ecx, 0x14
+  41a259a 4c89c2 mov rdx, r8
+  41a259d 4531c0 xor r8d, r8d
+  41a25a0 ff1562273402 call qword ptr [rip + 0x2342762]
+  41a25ac e85f400200 call 0x41c6610
+  shared runs raw differences 7/82 offsets 63 64 65 66 74 75 76
+4d7adf0 exchange prior raw differences 61/942 in 76 relocation bytes
+  4d7af68 41807f7801 cmp byte ptr [r15 + 0x78], 1
+  4d7af6d 7554 jne 0x4d7afc3
+  4d7af6f 4d8d4779 lea r8, [r15 + 0x79]
+  4d7af73 488d15df9cbafb lea rdx, [rip - 0x4456321]
+  4d7af7f b90f000000 mov ecx, 0xf
+  4d7af87 e8b49e5700 call 0x52f4e40
+  4d7afcb e8a0515700 call 0x52f0170
+  924c59 OutcomeDeployer
+  52f0184 42c60409c0 mov byte ptr [rcx + r9], 0xc0
+  52f4e59 4883f90a cmp rcx, 0xa
+  52f4e5d 751d jne 0x52f4e7c
+  52f4e90 be2a000000 mov esi, 0x2a
+  52f4e95 b914000000 mov ecx, 0x14
+  52f4e9a 4c89c2 mov rdx, r8
+  52f4e9d 4531c0 xor r8d, r8d
+  52f4ea0 ff1562fe1e01 call qword ptr [rip + 0x11efe62]
+  52f4eac e81fa74d00 call 0x57cf5d0
+  shared runs raw differences 7/82 offsets 63 64 65 66 74 75 76

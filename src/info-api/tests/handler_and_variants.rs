@@ -152,8 +152,10 @@ fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
             builder_hex
         );
         let resp = srv.handle_post(loopback, req.as_bytes(), 0.005);
-        use InfoRequestKind::{FileSnapshot, WebData2, WebData3};
-        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3) { 500 } else { 200 };
+        use InfoRequestKind::{BorrowLendReserveState, FileSnapshot, WebData2, WebData3};
+        // No reserve is seeded for token 0: the #115 query error (0x2a40cc0).
+        let refused = matches!(kind, BorrowLendReserveState | FileSnapshot | WebData2 | WebData3);
+        let status = if refused { 500 } else { 200 };
         assert_eq!(resp.status, status, "variant {:?} failed: {}", kind, resp.body);
         assert_eq!(srv.active_snapshot_readers(), 0);
         let metric = srv.last_metric.expect("metric recorded");
@@ -494,7 +496,9 @@ fn required_numeric_fields_do_not_default_to_zero() {
             let req = format!(r#"{{"type":"{name}","{key}":{value}}}"#);
             // Parsed, not 422. A marginTable id >= 50 missing from the DEX's custom map is the
             // #115 query error 0x16a, answered 500 (RE-015-i3921-margin-table-refusal-115).
-            let want = if key == "id" && value == max { 500 } else { 200 };
+            // A token without a borrow-lend reserve is an error too (0x2a40cc0).
+            let refused = (key == "id" && value == max) || name == "borrowLendReserveState";
+            let want = if refused { 500 } else { 200 };
             assert_eq!(server.handle_post(peer, req.as_bytes(), 0.0).status, want, "{req}");
         }
     }

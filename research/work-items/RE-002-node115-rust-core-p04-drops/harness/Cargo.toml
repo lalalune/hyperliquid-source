@@ -27,6 +27,11 @@ path = "src/bin/eng.rs"
 edition = "2024"
 
 [[bin]]
+name = "lsn"
+path = "src/bin/lsn.rs"
+edition = "2024"
+
+[[bin]]
 name = "a95"
 path = "src/bin/a95.rs"
 edition = "2024"
@@ -51,8 +56,13 @@ codegen-units = 64
 [dependencies]
 tikv-jemallocator = "=0.6.0"
 up = { path = "up" }
+tokio = { version = "=1.53.1", default-features = false, features = ["net", "rt-multi-thread"] }
 
 [patch.crates-io]
+mio = { path = "../../../../src/net-utils/vendor/mio-1.2.5" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+socket2 = { path = "../../../../src/net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }
 autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
 byteorder = { path = "../../../../src/node-runtime/vendor/byteorder-1.5.0" }
 cc = { path = "../../../../src/node115-consensus/vendor/cc-1.12.0" }

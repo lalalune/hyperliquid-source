@@ -3,5 +3,27 @@
 version = 4
 
 [[package]]
+name = "l1-shared"
+version = "0.1.0"
+dependencies = [
+ "node115-agent-erase-state",
+ "node115-daycount-date",
+]
+
+[[package]]
+name = "node115-agent-erase-state"
+version = "0.1.0"
+dependencies = [
+ "node115-daycount-date",
+]
+
+[[package]]
+name = "node115-daycount-date"
+version = "0.1.0"
+
+[[package]]
 name = "node115-scale-zero-caller"
 version = "0.1.0"
+dependencies = [
+ "l1-shared",
+]

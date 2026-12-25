@@ -1,12 +1,12 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "objects_tsv_xz_sha256": "c54a35311bb02f2216852af463835d4f17c5f443daac8d6954b18e4aa8e0ef8b",
- "windows": 663,
- "referenced_addresses": 109,
+ "windows": 699,
+ "referenced_addresses": 147,
  "addresses_outside_any_object": 0,
- "objects": 109,
- "object_bytes": 7109,
- "equal_bytes": 164,
+ "objects": 147,
+ "object_bytes": 8153,
+ "equal_bytes": 173,
  "exclusive_objects": 56,
  "exclusive_bytes": 4386,
  "exclusive_equal_bytes": 0,
@@ -14,8 +14,8 @@
   {
    "kind": "Rust vtable",
    "owners": "shared",
-   "objects": 2,
-   "bytes": 72,
+   "objects": 3,
+   "bytes": 104,
    "equal_bytes": 0
   },
   {
@@ -23,6 +23,13 @@
    "owners": "exclusive",
    "objects": 2,
    "bytes": 24,
+   "equal_bytes": 0
+  },
+  {
+   "kind": "binary data, referenced",
+   "owners": "shared",
+   "objects": 5,
+   "bytes": 209,
    "equal_bytes": 0
   },
   {
@@ -35,8 +42,8 @@
   {
    "kind": "constant loaded by code",
    "owners": "shared",
-   "objects": 25,
-   "bytes": 356,
+   "objects": 28,
+   "bytes": 380,
    "equal_bytes": 64
   },
   {
@@ -49,15 +56,15 @@
   {
    "kind": "jump table",
    "owners": "shared",
-   "objects": 5,
-   "bytes": 1840,
+   "objects": 6,
+   "bytes": 1900,
    "equal_bytes": 0
   },
   {
    "kind": "panic location",
    "owners": "shared",
-   "objects": 9,
-   "bytes": 216,
+   "objects": 13,
+   "bytes": 312,
    "equal_bytes": 96
   },
   {
@@ -68,11 +75,18 @@
    "equal_bytes": 0
   },
   {
+   "kind": "string slices",
+   "owners": "shared",
+   "objects": 17,
+   "bytes": 544,
+   "equal_bytes": 0
+  },
+  {
    "kind": "text, length from a slice",
    "owners": "shared",
-   "objects": 1,
-   "bytes": 4,
-   "equal_bytes": 4
+   "objects": 2,
+   "bytes": 8,
+   "equal_bytes": 8
   },
   {
    "kind": "text, referenced",
@@ -84,9 +98,9 @@
   {
    "kind": "text, referenced",
    "owners": "shared",
-   "objects": 11,
-   "bytes": 235,
-   "equal_bytes": 0
+   "objects": 17,
+   "bytes": 310,
+   "equal_bytes": 5
   }
  ]
 }

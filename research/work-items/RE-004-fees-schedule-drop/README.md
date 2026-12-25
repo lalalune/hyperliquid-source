@@ -104,3 +104,5 @@ The wrapper follows [the foundation registration](../RE-001-foundation-insert-2d
 reference fields. Neither earns credit here. The allocator body, transitive linkage, other
 callers, complete layout, parent reader, component denominator and
 whole-ELF identity remain open.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-9): build_delta in census.py now tags a window rust-core when its recorded symbol is core::ptr::drop_in_place glue (registry rule, RE-002-node115-alloc-owner-corrections-4), otherwise as before; the registry shard was retagged to match. census.json and bodies.bin are unchanged; census.py main was not rerun.

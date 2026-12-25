@@ -125,6 +125,17 @@ pub mod hip3_deploy {
         SetOracle { oracle_pxs: Prices },
     }
 
+    /// #115 keeps the open-interest caps and the deployer fees in maps (deque or tree) keyed by coin; feature
+    /// hip3-maps selects that form (RE-002-i11389-hip3-l1map-entries). The default keeps the earlier vectors.
+    #[cfg(not(feature = "hip3-maps"))]
+    pub type OpenInterestCaps = UnvalidatedVec<(Coin, Option<u64>)>;
+    #[cfg(feature = "hip3-maps")]
+    pub type OpenInterestCaps = UnvalidatedMap<Coin, Option<u64>>;
+    #[cfg(not(feature = "hip3-maps"))]
+    pub type DeployerFees = UnvalidatedVec<(Coin, Hip3DeployerFee)>;
+    #[cfg(feature = "hip3-maps")]
+    pub type DeployerFees = UnvalidatedMap<Coin, Hip3DeployerFee>;
+
     #[derive(Serialize)]
     #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
     pub enum Hip3DeployAction {
@@ -159,7 +170,7 @@ pub mod hip3_deploy {
             fee_recipient: User,
         },
         SetMarginTableIds(UnvalidatedVec<(Coin, Unvalidated<MarginTableId>)>),
-        SetOpenInterestCaps(UnvalidatedVec<(Coin, Option<u64>)>),
+        SetOpenInterestCaps(OpenInterestCaps),
         SetFundingMultipliers(UnvalidatedVec<(Coin, Decimal)>),
         SetFundingInterestRates(UnvalidatedVec<(Coin, Decimal)>),
         SetFundingClamps(UnvalidatedVec<(Coin, Decimal)>),
@@ -168,7 +179,7 @@ pub mod hip3_deploy {
             sub_deployers: UnvalidatedVec<SetSubDeployerInput>,
         },
         SetMarginModes(UnvalidatedVec<(Coin, MarginMode)>),
-        SetDeployerFees(UnvalidatedVec<(Coin, Hip3DeployerFee)>),
+        SetDeployerFees(DeployerFees),
         DisableDex(UnvalidatedString),
         SetPerpAnnotation {
             coin: Coin,

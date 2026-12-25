@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-hip3-l1map-entry-41b2d80",
+   "label": "rmp-serde (1.3.0) / serde_core (1.0.229) _ZN10serde_core3ser12SerializeMap15serialize_entry (<str, L1Map<Coin, Hip3DeployerFee>> on Serializer<Vec<u8>>, SetDeployerFees)",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:rmp-serde",
+   "target": "node115",
+   "start": 68889984,
+   "end": 68890620,
+   "target_body_sha256": "feb25033bd1f0088b94843576533afa79b473cd8da6f929ac7e86142c265c381",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 636,
+    "body_sha256": "631265cf82982b6410d47415a2461c4e7cecc90db146847424499b94c8720589"
+   },
+   "source_kind": "Rust Serde generic over first-party payload types",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 2) of unmodified rmp-serde 1.3.0 / serde 1.0.229 over src/node115-alt-trading-action-serialize with feature hip3-maps (Hip3DeployAction SetDeployerFees and SetOpenInterestCaps as UnvalidatedMap); MessagePack Serializer<Vec<u8>> with struct maps",
+   "evidence": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-hip3-l1map-entry-41b37b0",
+   "label": "rmp-serde (1.3.0) / serde_core (1.0.229) _ZN10serde_core3ser12SerializeMap15serialize_entry (<str, L1Map<Coin, Option<u64>>> on Serializer<Vec<u8>>, SetOpenInterestCaps)",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:rmp-serde",
+   "target": "node115",
+   "start": 68892592,
+   "end": 68893234,
+   "target_body_sha256": "f33a1ed0d671129aa49236978eae5a6e733e53e6a2048c8fc070ed79ded3217f",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/bodies.bin",
+    "encoding": "binary",
+    "offset": 636,
+    "length": 642,
+    "body_sha256": "4a2c97ae359dc7e7a46dc20ac536d14c5fa968fb2d1eed611a0b309750d3b325"
+   },
+   "source_kind": "Rust Serde generic over first-party payload types",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 2) of unmodified rmp-serde 1.3.0 / serde 1.0.229 over src/node115-alt-trading-action-serialize with feature hip3-maps (Hip3DeployAction SetDeployerFees and SetOpenInterestCaps as UnvalidatedMap); MessagePack Serializer<Vec<u8>> with struct maps",
+   "evidence": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+    "pointer": [
+     "models",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-hip3-l1map-entry-dcopy-41b3b50",
+   "label": "rmp-serde (1.3.0) / serde_core (1.0.229) _ZN10serde_core3ser12SerializeMap15serialize_entry (<str, L1Map<Coin, Hip3DeployerFee>>, differing-callee copy for the BufWriter serializer, SetDeployerFees)",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:rmp-serde",
+   "target": "node115",
+   "start": 68893520,
+   "end": 68894156,
+   "target_body_sha256": "ed90b4e342c72908609954ffe5ea5a49db9ae328c192394685bdb05fb7f17725",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 636,
+    "body_sha256": "631265cf82982b6410d47415a2461c4e7cecc90db146847424499b94c8720589"
+   },
+   "source_kind": "Rust Serde generic over first-party payload types",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 2) of unmodified rmp-serde 1.3.0 / serde 1.0.229 over src/node115-alt-trading-action-serialize with feature hip3-maps (Hip3DeployAction SetDeployerFees and SetOpenInterestCaps as UnvalidatedMap); MessagePack Serializer<Vec<u8>> with struct maps; this window reuses the Vec<u8> body for the BufWriter instance, whose call fields name other functions",
+   "evidence": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-hip3-l1map-entry-dcopy-41b7600",
+   "label": "rmp-serde (1.3.0) / serde_core (1.0.229) _ZN10serde_core3ser12SerializeMap15serialize_entry (<str, L1Map<Coin, Option<u64>>>, differing-callee copy for the BufWriter serializer, SetOpenInterestCaps)",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:rmp-serde",
+   "target": "node115",
+   "start": 68908544,
+   "end": 68909186,
+   "target_body_sha256": "51bbb1d149fb534ad51affbf366d95acc59926d701d38eda9ad3c6f5aab0f02d",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/bodies.bin",
+    "encoding": "binary",
+    "offset": 636,
+    "length": 642,
+    "body_sha256": "4a2c97ae359dc7e7a46dc20ac536d14c5fa968fb2d1eed611a0b309750d3b325"
+   },
+   "source_kind": "Rust Serde generic over first-party payload types",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 2) of unmodified rmp-serde 1.3.0 / serde 1.0.229 over src/node115-alt-trading-action-serialize with feature hip3-maps (Hip3DeployAction SetDeployerFees and SetOpenInterestCaps as UnvalidatedMap); MessagePack Serializer<Vec<u8>> with struct maps; this window reuses the Vec<u8> body for the BufWriter instance, whose call fields name other functions",
+   "evidence": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-hip3-l1map-entries/records.json",
+    "pointer": [
+     "models",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

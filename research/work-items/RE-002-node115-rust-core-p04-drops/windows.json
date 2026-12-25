@@ -10,22 +10,23 @@
   "eng",
   "fut",
   "kv",
+  "lsn",
   "result",
   "ring48",
   "small",
   "tables"
  ],
  "summary": {
-  "windows": 18,
-  "bytes": 10020,
-  "raw_equal_bytes": 8719,
+  "windows": 20,
+  "bytes": 11160,
+  "raw_equal_bytes": 9600,
   "every_reference_equal": {
    "windows": 0,
    "bytes": 0
   },
   "some_callee_not_reproduced": {
-   "windows": 18,
-   "bytes": 10020
+   "windows": 20,
+   "bytes": 11160
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -87,21 +88,21 @@
      "offset": 61,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137",
-     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hfd0c224ae72482e4E",
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h554ca894eec500fdE",
      "field_target": 38168736
     },
     {
      "offset": 77,
      "outcome": "equal",
      "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
-     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h708e9696012300bbE",
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17ha05bba2f63321ad7E",
      "field_target": 38724448
     },
     {
      "offset": 236,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.6e707a86ab301c4ea28f80b1b9e5532a.7",
+     "symbol": "anon.ae4d18e77c81e4d82866f2f9cedbe5f8.7",
      "field_target": 105055424
     },
     {
@@ -115,7 +116,7 @@
      "offset": 249,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.be3b0e00309367a9076c99c89cfaa971.1",
+     "symbol": "anon.910c4aac1517373764194d1e1a8d7774.1",
      "field_target": 105124264
     },
     {
@@ -182,21 +183,21 @@
      "offset": 61,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137",
-     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hfd0c224ae72482e4E",
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h554ca894eec500fdE",
      "field_target": 38168736
     },
     {
      "offset": 77,
      "outcome": "equal",
      "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
-     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h708e9696012300bbE",
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17ha05bba2f63321ad7E",
      "field_target": 38724448
     },
     {
      "offset": 250,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.6e707a86ab301c4ea28f80b1b9e5532a.7",
+     "symbol": "anon.ae4d18e77c81e4d82866f2f9cedbe5f8.7",
      "field_target": 105055424
     },
     {
@@ -210,7 +211,7 @@
      "offset": 263,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.7ce2dbd445662b989a1e0c9ce445b166.1",
+     "symbol": "anon.ab6c60ae801d0deb55765fa588d729e3.1",
      "field_target": 105124264
     },
     {
@@ -646,7 +647,7 @@
      "offset": 183,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7c6c827485714318E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9cbd15ab2ba447a0E",
      "field_target": 38046368
     },
     {
@@ -667,7 +668,7 @@
      "offset": 257,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
-     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h7fa775b1d5b36f6eE",
      "field_target": 36748432
     },
     {
@@ -716,14 +717,14 @@
      "offset": 407,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
      "offset": 421,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
@@ -779,28 +780,28 @@
      "offset": 711,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2ba11c0d0e83680bE",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h79751c84f44f74e5E",
      "field_target": 38032208
     },
     {
      "offset": 743,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h958480d5fb43608cE",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8c786cb1c88112f3E",
      "field_target": 38262736
     },
     {
      "offset": 830,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
      "offset": 841,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
@@ -835,7 +836,7 @@
      "offset": 982,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
@@ -912,7 +913,7 @@
      "offset": 1264,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
-     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h7fa775b1d5b36f6eE",
      "field_target": 36748432
     },
     {
@@ -961,14 +962,14 @@
      "offset": 1416,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
      "offset": 1430,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
@@ -1211,14 +1212,14 @@
      "offset": 50,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.7c4ece1bb75162bb300fb20f03dc56c9.0",
+     "symbol": ".Lanon.4d7fcfff04bfd63c2c1d6f661dfef0db.0",
      "field_target": 4554016
     },
     {
      "offset": 64,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.7c4ece1bb75162bb300fb20f03dc56c9.0",
+     "symbol": ".Lanon.4d7fcfff04bfd63c2c1d6f661dfef0db.0",
      "field_target": 4554016
     },
     {
@@ -1274,21 +1275,21 @@
      "offset": 295,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha7172f6a71e76ce0E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h1208e3646c809d2bE",
      "field_target": 38043536
     },
     {
      "offset": 315,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h87c0d60751eefa3fE",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha4013463b7fe48c4E",
      "field_target": 38217408
     },
     {
      "offset": 423,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha7172f6a71e76ce0E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h1208e3646c809d2bE",
      "field_target": 38043536
     },
     {
@@ -1309,7 +1310,7 @@
      "offset": 510,
      "outcome": "equal",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5812176bed6d77d5E",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3d72b0e217b848bbE",
      "field_target": 38200224
     },
     {
@@ -1358,7 +1359,7 @@
      "offset": 630,
      "outcome": "equal",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5812176bed6d77d5E",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3d72b0e217b848bbE",
      "field_target": 38200224
     },
     {
@@ -1393,10 +1394,980 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2a9e0f0",
+   "start": 44687600,
+   "end": 44688170,
+   "source_offset": 2917,
+   "source_body_sha256": "cb1474b88fadf4ca87a9f9418486f457880f64051674c153e92f84f68daa8b44",
+   "target_body_sha256": "a1cbfbd3614bd1da57f7f28d0cbd01b07acbd33d5e72132f8827db44052c7b4f",
+   "raw_equal_bytes": 441,
+   "label": "drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vtable drop slot; poll 0x2ad5980, panic location node/src/connections.rs:192): an async move block capturing a tokio TcpListener wrapper, an enum of two Arcs and two values, four Arcs, three Arcs and Option<(Arc, Arc)> moved into a per-connection context, awaiting an accept future (layout stand-ins; harness/src/bin/lsn.rs)",
+   "dependency": null,
+   "binary": "lsn",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 56,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 78,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 444,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 470,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 526,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 535,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 543,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 558,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 566,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 35,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Acc>: length 313 vs 297",
+     "symbol": "",
+     "field_target": 44686544
+    },
+    {
+     "offset": 47,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524",
+     "symbol": "",
+     "field_target": 44857200
+    },
+    {
+     "offset": 56,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 64,
+     "outcome": "differs",
+     "detail": "callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345",
+     "symbol": "_ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc1f080bc9479f3fdE",
+     "field_target": 40807648
+    },
+    {
+     "offset": 78,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 86,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 117,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h89f197d04c334d3dE",
+     "field_target": 105804400
+    },
+    {
+     "offset": 148,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 251 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd8aa91855a355d5fE",
+     "field_target": 105804408
+    },
+    {
+     "offset": 174,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9ccf1cf51d6eb9e4E",
+     "field_target": 105804416
+    },
+    {
+     "offset": 200,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105804296
+    },
+    {
+     "offset": 209,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 217,
+     "outcome": "differs",
+     "detail": "callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345",
+     "symbol": "_ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc1f080bc9479f3fdE",
+     "field_target": 40807648
+    },
+    {
+     "offset": 231,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 239,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 261,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 303,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9ccf1cf51d6eb9e4E",
+     "field_target": 105804416
+    },
+    {
+     "offset": 311,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 331,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<(alloc::sync::Arc<up::B>,alloc::sync::Arc<up",
+     "symbol": "",
+     "field_target": 44694576
+    },
+    {
+     "offset": 357,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105804296
+    },
+    {
+     "offset": 366,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 395,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 403,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 411,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 428,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 436,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 444,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 455,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L>",
+     "symbol": "",
+     "field_target": 44805264
+    },
+    {
+     "offset": 470,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 483,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L>",
+     "symbol": "",
+     "field_target": 44805264
+    },
+    {
+     "offset": 498,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 506,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 526,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524",
+     "symbol": "",
+     "field_target": 44857200
+    },
+    {
+     "offset": 535,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 543,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L>",
+     "symbol": "",
+     "field_target": 44805264
+    },
+    {
+     "offset": 558,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 566,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-2a9fca0",
+   "start": 44694688,
+   "end": 44695258,
+   "source_offset": 2917,
+   "source_body_sha256": "cb1474b88fadf4ca87a9f9418486f457880f64051674c153e92f84f68daa8b44",
+   "target_body_sha256": "622ee752af2d62cab3f94a2037e8151cf5fee034a9ce74a00f8f207fa477ce42",
+   "raw_equal_bytes": 440,
+   "label": "drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vtable drop slot; poll 0x2ad6560, panic location node/src/connections.rs:192): an async move block capturing a tokio TcpListener wrapper, an enum of two Arcs and two values, four Arcs, three Arcs and Option<(Arc, Arc)> moved into a per-connection context, awaiting an accept future (layout stand-ins; harness/src/bin/lsn.rs)",
+   "dependency": null,
+   "binary": "lsn",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 56,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 78,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 444,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 470,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 526,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 535,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 543,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 558,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 566,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 35,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Acc>: length 313 vs 297",
+     "symbol": "",
+     "field_target": 44686544
+    },
+    {
+     "offset": 47,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524",
+     "symbol": "",
+     "field_target": 44649776
+    },
+    {
+     "offset": 56,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 64,
+     "outcome": "differs",
+     "detail": "callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345",
+     "symbol": "_ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc1f080bc9479f3fdE",
+     "field_target": 40807648
+    },
+    {
+     "offset": 78,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 86,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 117,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 430 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h89f197d04c334d3dE",
+     "field_target": 105804288
+    },
+    {
+     "offset": 148,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 251 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd8aa91855a355d5fE",
+     "field_target": 105804408
+    },
+    {
+     "offset": 174,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9ccf1cf51d6eb9e4E",
+     "field_target": 105804416
+    },
+    {
+     "offset": 200,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105804296
+    },
+    {
+     "offset": 209,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 217,
+     "outcome": "differs",
+     "detail": "callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345",
+     "symbol": "_ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc1f080bc9479f3fdE",
+     "field_target": 40807648
+    },
+    {
+     "offset": 231,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 239,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 261,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 303,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9ccf1cf51d6eb9e4E",
+     "field_target": 105804416
+    },
+    {
+     "offset": 311,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 331,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<(alloc::sync::Arc<up::B>,alloc::sync::Arc<up",
+     "symbol": "",
+     "field_target": 44694576
+    },
+    {
+     "offset": 357,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105804296
+    },
+    {
+     "offset": 366,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 395,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 403,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 411,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 428,
+     "outcome": "equal",
+     "detail": "import close",
+     "symbol": "close",
+     "field_target": 105774712
+    },
+    {
+     "offset": 436,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<tokio::runtime::io::registration::Registration>",
+     "symbol": "",
+     "field_target": 44809840
+    },
+    {
+     "offset": 444,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 455,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L>",
+     "symbol": "",
+     "field_target": 44805264
+    },
+    {
+     "offset": 470,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 483,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L>",
+     "symbol": "",
+     "field_target": 44805264
+    },
+    {
+     "offset": 498,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 506,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 526,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524",
+     "symbol": "",
+     "field_target": 44649776
+    },
+    {
+     "offset": 535,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<X>: length 156 vs 310",
+     "symbol": "",
+     "field_target": 44766064
+    },
+    {
+     "offset": 543,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L>",
+     "symbol": "",
+     "field_target": 44805264
+    },
+    {
+     "offset": 558,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Y>",
+     "symbol": "",
+     "field_target": 44657712
+    },
+    {
+     "offset": 566,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2aa2510",
    "start": 44705040,
    "end": 44705413,
-   "source_offset": 2917,
+   "source_offset": 3487,
    "source_body_sha256": "f4d17680d68fea1e0751411949abdf0078ea40d32155002e76ddbe237fe13012",
    "target_body_sha256": "a61af82c6e7c79ed3243a7478acefb941a9b72eeedd9ccd0043f29ae893d1cbc",
    "raw_equal_bytes": 311,
@@ -1621,7 +2592,7 @@
    "id": "node115-p04-drop-2aa5eb0",
    "start": 44719792,
    "end": 44720137,
-   "source_offset": 3290,
+   "source_offset": 3860,
    "source_body_sha256": "c7496b8f701f6a3bc635eb649d891aa3a12611c2654abf16509e818ff8f24d2a",
    "target_body_sha256": "2deb0723ab30fbddc879f255b4aad0b90d04785476746bdb5980e67098716fb3",
    "raw_equal_bytes": 288,
@@ -1833,7 +2804,7 @@
    "id": "node115-p04-drop-2abfeb0",
    "start": 44826288,
    "end": 44826663,
-   "source_offset": 3635,
+   "source_offset": 4205,
    "source_body_sha256": "78e9893bfebfcf4d111331f631bb7a8adc37916bd0ac3f8f79999cb12a1d58df",
    "target_body_sha256": "3c9e01f211d211be12678368d0e94d2b710dd2ac5255fddbe1bc92a799f825a9",
    "raw_equal_bytes": 345,
@@ -1954,7 +2925,7 @@
    "id": "node115-p04-drop-2ac4d80",
    "start": 44846464,
    "end": 44846609,
-   "source_offset": 4010,
+   "source_offset": 4580,
    "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
    "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
    "raw_equal_bytes": 123,
@@ -2049,7 +3020,7 @@
    "id": "node115-p04-drop-2ac4e20",
    "start": 44846624,
    "end": 44847079,
-   "source_offset": 4155,
+   "source_offset": 4725,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
    "raw_equal_bytes": 387,
@@ -2663,7 +3634,7 @@
      "offset": 183,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7c6c827485714318E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9cbd15ab2ba447a0E",
      "field_target": 38046368
     },
     {
@@ -2684,7 +3655,7 @@
      "offset": 257,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
-     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h7fa775b1d5b36f6eE",
      "field_target": 36748432
     },
     {
@@ -2733,14 +3704,14 @@
      "offset": 407,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
      "offset": 421,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
@@ -2796,28 +3767,28 @@
      "offset": 711,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2ba11c0d0e83680bE",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h79751c84f44f74e5E",
      "field_target": 38032208
     },
     {
      "offset": 743,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h958480d5fb43608cE",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8c786cb1c88112f3E",
      "field_target": 38262736
     },
     {
      "offset": 830,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
      "offset": 841,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
@@ -2852,7 +3823,7 @@
      "offset": 982,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
@@ -2929,7 +3900,7 @@
      "offset": 1264,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
-     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h7fa775b1d5b36f6eE",
      "field_target": 36748432
     },
     {
@@ -2978,14 +3949,14 @@
      "offset": 1416,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
      "offset": 1430,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
@@ -3228,14 +4199,14 @@
      "offset": 50,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.7c4ece1bb75162bb300fb20f03dc56c9.0",
+     "symbol": ".Lanon.4d7fcfff04bfd63c2c1d6f661dfef0db.0",
      "field_target": 4554016
     },
     {
      "offset": 64,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.7c4ece1bb75162bb300fb20f03dc56c9.0",
+     "symbol": ".Lanon.4d7fcfff04bfd63c2c1d6f661dfef0db.0",
      "field_target": 4554016
     },
     {
@@ -3291,21 +4262,21 @@
      "offset": 295,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha7172f6a71e76ce0E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h1208e3646c809d2bE",
      "field_target": 38043536
     },
     {
      "offset": 315,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h87c0d60751eefa3fE",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha4013463b7fe48c4E",
      "field_target": 38217408
     },
     {
      "offset": 423,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha7172f6a71e76ce0E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h1208e3646c809d2bE",
      "field_target": 38043536
     },
     {
@@ -3326,7 +4297,7 @@
      "offset": 510,
      "outcome": "equal",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5812176bed6d77d5E",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3d72b0e217b848bbE",
      "field_target": 38200224
     },
     {
@@ -3375,7 +4346,7 @@
      "offset": 630,
      "outcome": "equal",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5812176bed6d77d5E",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3d72b0e217b848bbE",
      "field_target": 38200224
     },
     {
@@ -3413,7 +4384,7 @@
    "id": "node115-p04-drop-2c8e280",
    "start": 46719616,
    "end": 46719989,
-   "source_offset": 2917,
+   "source_offset": 3487,
    "source_body_sha256": "f4d17680d68fea1e0751411949abdf0078ea40d32155002e76ddbe237fe13012",
    "target_body_sha256": "f04378fff6cbfdb852be60e05ef411c94b1b0d4a50eb9be1e82be87a50808523",
    "raw_equal_bytes": 312,
@@ -3638,7 +4609,7 @@
    "id": "node115-p04-drop-2c90c60",
    "start": 46730336,
    "end": 46730681,
-   "source_offset": 3290,
+   "source_offset": 3860,
    "source_body_sha256": "c7496b8f701f6a3bc635eb649d891aa3a12611c2654abf16509e818ff8f24d2a",
    "target_body_sha256": "08fc24f7dfc2093e1428bd67e057ec318fe3111cbe3af58263d49ddffaec250f",
    "raw_equal_bytes": 288,
@@ -3850,7 +4821,7 @@
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 4610,
+   "source_offset": 5180,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -3893,7 +4864,7 @@
    "id": "node115-p04-drop-2ca8240",
    "start": 46826048,
    "end": 46826503,
-   "source_offset": 4155,
+   "source_offset": 4725,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
    "raw_equal_bytes": 387,
@@ -4507,7 +5478,7 @@
      "offset": 183,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7c6c827485714318E",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9cbd15ab2ba447a0E",
      "field_target": 38046368
     },
     {
@@ -4528,7 +5499,7 @@
      "offset": 257,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
-     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h7fa775b1d5b36f6eE",
      "field_target": 36748432
     },
     {
@@ -4577,14 +5548,14 @@
      "offset": 407,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
      "offset": 421,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
@@ -4640,28 +5611,28 @@
      "offset": 711,
      "outcome": "differs",
      "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2ba11c0d0e83680bE",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h79751c84f44f74e5E",
      "field_target": 38032208
     },
     {
      "offset": 743,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798",
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h958480d5fb43608cE",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8c786cb1c88112f3E",
      "field_target": 38262736
     },
     {
      "offset": 830,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
      "offset": 841,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
@@ -4696,7 +5667,7 @@
      "offset": 982,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
-     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17h181aaa7dcc6ba529E",
      "field_target": 38462624
     },
     {
@@ -4773,7 +5744,7 @@
      "offset": 1264,
      "outcome": "differs",
      "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
-     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h7fa775b1d5b36f6eE",
      "field_target": 36748432
     },
     {
@@ -4822,14 +5793,14 @@
      "offset": 1416,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
      "offset": 1430,
      "outcome": "equal",
      "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
-     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "symbol": ".Lanon.4667d9593e6c304ebe17f2489364465b.0",
      "field_target": 4554016
     },
     {
@@ -4952,21 +5923,21 @@
      "offset": 61,
      "outcome": "differs",
      "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137",
-     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hfd0c224ae72482e4E",
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h554ca894eec500fdE",
      "field_target": 86062048
     },
     {
      "offset": 77,
      "outcome": "equal",
      "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
-     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h708e9696012300bbE",
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17ha05bba2f63321ad7E",
      "field_target": 92490720
     },
     {
      "offset": 236,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.6e707a86ab301c4ea28f80b1b9e5532a.7",
+     "symbol": "anon.ae4d18e77c81e4d82866f2f9cedbe5f8.7",
      "field_target": 105529016
     },
     {
@@ -4980,7 +5951,7 @@
      "offset": 249,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.be3b0e00309367a9076c99c89cfaa971.1",
+     "symbol": "anon.910c4aac1517373764194d1e1a8d7774.1",
      "field_target": 105551992
     },
     {

@@ -41,6 +41,10 @@ class PatternGapTests(unittest.TestCase):
 
     def test_existing_pins_unchanged(self):
         pe = entry("TtlMergeOperator", [("://test", 2)])
+        # 0x61f845c -> 0x61f8550: equal-length query with non-empty elements
+        # is gated by flag (+0x48), which defaults to 1.
+        self.assertTrue(pe.matches("TtlMergeOperator"))
+        pe.flag = 0
         self.assertFalse(pe.matches("TtlMergeOperator"))
         self.assertTrue(pe.matches("TtlMergeOperator://test"))
         self.assertFalse(pe.matches("TtlMergeOperator://tes"))

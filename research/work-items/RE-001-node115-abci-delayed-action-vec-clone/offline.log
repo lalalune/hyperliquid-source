@@ -1,0 +1,64 @@
+offline.log: commands run from the repository root (rustc 1.95.0, hl-node 115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301).
+Cargo progress and warning lines of the --build and --units-control runs were filtered out (grep -v of Compiling/warning/source-snippet lines);
+every result line is as printed. The packet directory was renamed from RE-001-node115-alloc-action-entry-vec-clone before the final
+--match/--register; the build and control runs above it were made under the old name (same probe, same bodies).
+
+$ python3 research/work-items/RE-001-node115-abci-delayed-action-vec-clone/build.py --build
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 1m 04s
+bodies 1 bytes 659 lengths {'vec_clone': 659}
+
+$ python3 research/work-items/RE-001-node115-abci-delayed-action-vec-clone/build.py --match
+{
+ "windows": 1,
+ "bytes": 659,
+ "raw_equal_bytes": 633,
+ "by_probe": {
+  "vec_clone": 1
+ },
+ "already_registered_controls": 0
+}
+
+$ python3 research/work-items/RE-001-node115-abci-delayed-action-vec-clone/build.py --units-control
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 1m 25s
+codegen-units 1 bodies {'vec_clone': 602}
+
+$ python3 research/work-items/RE-001-node115-abci-delayed-action-vec-clone/variants.py | grep -- "->"
+   --> /home/user/w/rust-alloc-p05/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   --> /home/user/w/rust-alloc-p05/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   --> /home/user/w/rust-alloc-p05/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   --> /home/user/w/rust-alloc-p05/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+Action replaced by a 240-byte stand-in enum with an opaque out-of-line clone -> length 435 (target 659) 
+expires_after: Option<u64> instead of Option<ExpiresAfter> -> length 659 (target 659) non-relocation differences 0
+is_frontend dropped -> length 630 (target 659) 
+committed probe -> length 659 (target 659) non-relocation differences 0
+
+
+$ python3 research/work-items/RE-001-node115-abci-delayed-action-vec-clone/build.py --register
+{
+ "windows": 1,
+ "bytes": 659,
+ "raw_equal_bytes": 633,
+ "by_probe": {
+  "vec_clone": 1
+ },
+ "already_registered_controls": 0
+}

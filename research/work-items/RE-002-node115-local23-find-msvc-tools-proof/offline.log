@@ -1,0 +1,27 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+local consensus find-msvc-tools 0.1.16 MIT OR Apache-2.0
+local db find-msvc-tools 0.1.17 MIT OR Apache-2.0
+local risk-spot-keyed-refresh find-msvc-tools 0.1.18 MIT OR Apache-2.0
+local tikv-jemallocator@0.6.0 -> tikv-jemalloc-sys@0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 -> cc@1.14.0 -> find-msvc-tools@0.1.18
+source find_tools.rs bb4d69681e72fd2e985412403295548ff5799ede9adb0fd1ceb88a5d86b97432
+source lib.rs 0a0e4f2280ac1a0a9f95ebdb032d2eb41daf537eb8e430fce7db0290b3419e76
+source Cargo.toml fd7e5631c06d39846e5e0f5b44f3600bc774e134611c48c60df459610dcd58aa
+source build.rs 4b8ab07fb8b0f7d3d7d65aa4765e8d63935187f205b64905ca34b4875bc347e4
+source tcache.c 57faba678111a65dca299aaffbe024d90768d4b6e4d200602d9f17593dfecd31
+source tcache_structs.h 3258b324ac33e2d0efa7a57c8f46f98f7ffdb73ff2dbcc6ce57ce8b06d679f3f
+_rjem_je_tcache_boot FDE=0x103d04c [0x63ee350,0x63ee7c4) raw_diff=0 both=db9310f3107f1d139f832805f448862dadc8a364247ca06d45bb96719af3f331
+tcache_gc_small FDE=0x103cbd8 [0x63eb7a0,0x63eb865) raw_diff=0 both=1ab001b6fded48be8c51ea8b0672a2a17ec0f9934261e1cbe4748bb80ebb85ca
+_rjem_je_tcache_alloc_small_hard FDE=0x103cb40 [0x63e9c40,0x63e9cc8) raw_diff=0 both=1347f6921536d724e6fe1ae3a64c7d846a692477b204cd9d605fea6b5d609616
+_rjem_je_arena_cache_bin_fill_small FDE=0x102e07c [0x6362190,0x6362901) raw_diff=0 both=386d1335f743cc7a71a99c1346eb8e863a1bc0b13c519e4efd9fd69fa4888756
+_rjem_je_base_alloc FDE=0x102edc4 [0x636b370,0x636b37c) raw_diff=0 both=264d7134c33b3ccd74b023ca437d0ca6d88c5effc606d0cfea591d38322e51e5
+0x63ee416 PC32+0xc9 object=9c5c975e6c9ffdb68f7e2857c6cfdc763c343de8a504e59c137b0f586ece8afb differences=160 mov_to_lea=[34, 54, 93, 273]
+0x63eb840 PC32+0xa3 object=9b75dc2c0e98836b4174b6a0a28f9f644ca67663c630219dfc8e02adf88e0b8c differences=14 mov_to_lea=[97]
+0x63e9c57 PC32+0x1a object=534bc41c0ee1da5c3c96d0fd6554bedf313c9dd2de048eb40f782f3147c30c8f differences=7 mov_to_lea=[]
+0x63ee3f0 ba240000004889efb9400000004c89e6448b1d49a433004139d3490f43d34801d2e85acff7ff4889054ba43300
+0x63eb840 488b3d21d033000fb6741d34440fb7145f8d4e0141d3fa4585d27496884c1d34
+0x63e9c57 488b050aec33004c8b2a4a8d1460430fb64c2534440fb70a41d3f94889d14889dae81385f7ff488b3343c644255801
+call 0x63ee411 -> 0x636b370
+call 0x63e9c78 -> 0x6362190
+nhbins=0x6728850 pointer_slot=0x6728868 bytes=2*max(nhbins,36) align=64
+slow lg_fill_div=0x34 bin_refilled=0x58 delta=36
+control 488b0512ec3300 -> 0x6728870 rejected: slot mismatch

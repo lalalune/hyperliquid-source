@@ -1,0 +1,105 @@
+RE-002 #11388 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+FDE 0x116b71c 8c0100001ce11200fc458b014d1f0000042b500eff 0x2a1fd20 8013 0bc56ac13e111c463248040e60f6654e91eff695fde3caa0b04a0108f389ec0d
+2a2197c 4c8b6c2408           mov r13, qword ptr [rsp + 8]
+2a21981 4d89fe               mov r14, r15
+2a21984 e93f010000           jmp 0x2a21ac8
+2a21ac8 4180bde902000000     cmp byte ptr [r13 + 0x2e9], 0
+2a21ad0 740c                 je 0x2a21ade
+2a21ad2 498dbd28010000       lea rdi, [r13 + 0x128]
+2a21ad9 e822f5fcff           call 0x29f1000
+2a21ade 41c685e902000000     mov byte ptr [r13 + 0x2e9], 0
+2a21ae6 4180bdea02000000     cmp byte ptr [r13 + 0x2ea], 0
+2a21aee 741f                 je 0x2a21b0f
+2a21af0 498bb510010000       mov rsi, qword ptr [r13 + 0x110]
+2a21af7 4885f6               test rsi, rsi
+2a21afa 7413                 je 0x2a21b0f
+2a21afc 498bbd18010000       mov rdi, qword ptr [r13 + 0x118]
+2a21b03 48c1e603             shl rsi, 3
+2a21b07 31d2                 xor edx, edx
+2a21b09 ff1591d9ab03         call qword ptr [rip + 0x3abd991]
+2a21b0f 41c685ea02000000     mov byte ptr [r13 + 0x2ea], 0
+2a21b17 4180bdeb02000000     cmp byte ptr [r13 + 0x2eb], 0
+2a21b1f 741f                 je 0x2a21b40
+2a21b21 498bb5f8000000       mov rsi, qword ptr [r13 + 0xf8]
+2a21b28 4885f6               test rsi, rsi
+2a21b2b 7413                 je 0x2a21b40
+2a21b2d 498bbd00010000       mov rdi, qword ptr [r13 + 0x100]
+2a21b34 48c1e604             shl rsi, 4
+2a21b38 31d2                 xor edx, edx
+2a21b3a ff1560d9ab03         call qword ptr [rip + 0x3abd960]
+2a21b40 41c685eb02000000     mov byte ptr [r13 + 0x2eb], 0
+2a21b48 4180bdec02000000     cmp byte ptr [r13 + 0x2ec], 0
+2a21b50 741f                 je 0x2a21b71
+2a21b52 498bb5e0000000       mov rsi, qword ptr [r13 + 0xe0]
+2a21b59 4885f6               test rsi, rsi
+2a21b5c 7413                 je 0x2a21b71
+2a21b5e 498bbde8000000       mov rdi, qword ptr [r13 + 0xe8]
+2a21b65 48c1e603             shl rsi, 3
+2a21b69 31d2                 xor edx, edx
+2a21b6b ff152fd9ab03         call qword ptr [rip + 0x3abd92f]
+2a21b71 41c685ec02000000     mov byte ptr [r13 + 0x2ec], 0
+2a21b79 4180bded02000000     cmp byte ptr [r13 + 0x2ed], 0
+2a21b81 741f                 je 0x2a21ba2
+2a21b83 498bb5c8000000       mov rsi, qword ptr [r13 + 0xc8]
+2a21b8a 4885f6               test rsi, rsi
+2a21b8d 7413                 je 0x2a21ba2
+2a21b8f 498bbdd0000000       mov rdi, qword ptr [r13 + 0xd0]
+2a21b96 48c1e604             shl rsi, 4
+2a21b9a 31d2                 xor edx, edx
+2a21b9c ff15fed8ab03         call qword ptr [rip + 0x3abd8fe]
+2a21ba2 41c685ed02000000     mov byte ptr [r13 + 0x2ed], 0
+2a21baa 4180bdee02000000     cmp byte ptr [r13 + 0x2ee], 0
+2a21bb2 741f                 je 0x2a21bd3
+2a21bb4 498bb5a8000000       mov rsi, qword ptr [r13 + 0xa8]
+2a21bbb 4885f6               test rsi, rsi
+2a21bbe 7e13                 jle 0x2a21bd3
+2a21bc0 498bbdb0000000       mov rdi, qword ptr [r13 + 0xb0]
+2a21bc7 48c1e603             shl rsi, 3
+2a21bcb 31d2                 xor edx, edx
+2a21bcd ff15cdd8ab03         call qword ptr [rip + 0x3abd8cd]
+2a21bd3 41c685ee02000000     mov byte ptr [r13 + 0x2ee], 0
+2a21bdb 41c685e802000002     mov byte ptr [r13 + 0x2e8], 2
+2a21be3 4889df               mov rdi, rbx
+2a21be6 e84593fcff           call 0x29eaf30
+2a21beb 4180bdf202000000     cmp byte ptr [r13 + 0x2f2], 0
+2a21bf3 7431                 je 0x2a21c26
+2a21bf5 488b8424d0010000     mov rax, qword ptr [rsp + 0x1d0]
+2a21bfd 488d044500000000     lea rax, [rax*2]
+2a21c05 4885c0               test rax, rax
+2a21c08 741c                 je 0x2a21c26
+2a21c0a 488bb424d0010000     mov rsi, qword ptr [rsp + 0x1d0]
+2a21c12 48c1e603             shl rsi, 3
+2a21c16 488bbc24f0010000     mov rdi, qword ptr [rsp + 0x1f0]
+2a21c1e 31d2                 xor edx, edx
+2a21c20 ff157ad8ab03         call qword ptr [rip + 0x3abd87a]
+2a21c26 41c685f202000000     mov byte ptr [r13 + 0x2f2], 0
+2a21c2e 4180bdf102000000     cmp byte ptr [r13 + 0x2f1], 0
+2a21c36 7419                 je 0x2a21c51
+2a21c38 498b7510             mov rsi, qword ptr [r13 + 0x10]
+2a21c3c 4885f6               test rsi, rsi
+2a21c3f 7e10                 jle 0x2a21c51
+2a21c41 498b7d18             mov rdi, qword ptr [r13 + 0x18]
+2a21c45 48c1e603             shl rsi, 3
+2a21c49 31d2                 xor edx, edx
+2a21c4b ff154fd8ab03         call qword ptr [rip + 0x3abd84f]
+2a21c51 41c685f002000002     mov byte ptr [r13 + 0x2f0], 2
+2a21c59 4c89f7               mov rdi, r14
+2a21c5c e8efed9c03           call 0x63f0a50
+Container({'r_offset': 105772192, 'r_info': 8, 'r_info_sym': 0, 'r_info_type': 8, 'r_addend': 104193584})
+rustc 1.95.0 (59807616e 2026-04-14)
+255 [0, 0, 0, 0, 0, 0, 0] field128 2e9=0 2ea=0 2eb=0 2ec=0 2ed=0 2ee=0 2e8=2 owner 2f2=0 2f0=2 resume
+255 [1, 1, 1, 1, 1, 1, 1] field128 2e9=0 free0:8 2ea=0 free1:16 2eb=0 free2:8 2ec=0 free3:16 2ed=0 free4:8 2ee=0 2e8=2 owner free5:8 2f2=0 free6:8 2f0=2 resume
+255 [9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808] field128 2e9=0 free0:0 2ea=0 free1:0 2eb=0 free2:0 2ec=0 free3:0 2ed=0 2ee=0 2e8=2 owner 2f2=0 2f0=2 resume
+255 [9223372036854775809, 9223372036854775809, 9223372036854775809, 9223372036854775809, 9223372036854775809, 9223372036854775809, 9223372036854775809] field128 2e9=0 free0:8 2ea=0 free1:16 2eb=0 free2:8 2ec=0 free3:16 2ed=0 2ee=0 2e8=2 owner free5:8 2f2=0 2f0=2 resume
+255 [0, 2, 3, 4, 5, 6, 7] field128 2e9=0 2ea=0 free1:32 2eb=0 free2:24 2ec=0 free3:64 2ed=0 free4:40 2ee=0 2e8=2 owner free5:48 2f2=0 free6:56 2f0=2 resume
+255 [1, 0, 3, 4, 5, 6, 7] field128 2e9=0 free0:8 2ea=0 2eb=0 free2:24 2ec=0 free3:64 2ed=0 free4:40 2ee=0 2e8=2 owner free5:48 2f2=0 free6:56 2f0=2 resume
+255 [1, 2, 0, 4, 5, 6, 7] field128 2e9=0 free0:8 2ea=0 free1:32 2eb=0 2ec=0 free3:64 2ed=0 free4:40 2ee=0 2e8=2 owner free5:48 2f2=0 free6:56 2f0=2 resume
+255 [1, 2, 3, 0, 5, 6, 7] field128 2e9=0 free0:8 2ea=0 free1:32 2eb=0 free2:24 2ec=0 2ed=0 free4:40 2ee=0 2e8=2 owner free5:48 2f2=0 free6:56 2f0=2 resume
+255 [1, 2, 3, 4, 0, 6, 7] field128 2e9=0 free0:8 2ea=0 free1:32 2eb=0 free2:24 2ec=0 free3:64 2ed=0 2ee=0 2e8=2 owner free5:48 2f2=0 free6:56 2f0=2 resume
+255 [1, 2, 3, 4, 5, 0, 7] field128 2e9=0 free0:8 2ea=0 free1:32 2eb=0 free2:24 2ec=0 free3:64 2ed=0 free4:40 2ee=0 2e8=2 owner 2f2=0 free6:56 2f0=2 resume
+255 [1, 2, 3, 4, 5, 6, 0] field128 2e9=0 free0:8 2ea=0 free1:32 2eb=0 free2:24 2ec=0 free3:64 2ed=0 free4:40 2ee=0 2e8=2 owner free5:48 2f2=0 2f0=2 resume
+PASS 2311 cases 82 instructions reached
+rejected 0x2a21bbe je 0x2a21bd3 32 [9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808]
+rejected 0x2a21b34 shl rsi, 3 4 [1, 1, 1, 1, 1, 1, 1]
+rejected 0x2a21bfd lea rax, [rax] 64 [9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808, 9223372036854775808]
+rejected 0x2a21c51 mov byte ptr [r13 + 0x2f0], 1 0 [0, 0, 0, 0, 0, 0, 0]

@@ -1,0 +1,31 @@
+RE-006 #3915 spot removal node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64 Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Crelocation-model=pic -Coverflow-checks=yes -Cembed-bitcode=yes --crate-type=rlib -Ccodegen-units=1 event.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Crelocation-model=pic -Coverflow-checks=yes -Cembed-bitcode=yes --crate-type=staticlib -Ccodegen-units=16 -Csave-temps -Clto=thin probe.rs --extern event=libevent.rlib -Cllvm-args=-tail-merge-size=2
+Direct call sites 8 RELATIVE references 0
+Two clean builds agree on both symbols, RELAs, placements, CIEs, FDEs, LSDA and nested comparisons
+0x58e1f40 0x58e2a74 target 2868 34c675f2dda0a756f173c72ca26313f16e6d15d5055fd03dc712484d806e5137 Rust 2863 5d683433dc9e70e99c8c0e895a5f3ef130b8485c0d54fdcdcbb05239d12c2ff9
+  calls 51 51 data 3 3 LSDA rows 27 27 extent mismatch
+0x58e1400 0x58e1f34 target 2868 e978a87b5223ae9319a66a1b651849d36df81823cda84d9e0a688bffc74e9827 Rust 2863 8fd383850018923ba2095c5e6c62180fe670e4f936930f92804dc43893e693e0
+  calls 51 51 data 3 3 LSDA rows 27 27 extent mismatch
+Target pad for calls 9,16,17 split in Rust as 9 and 16,17. Zero-based indexing.
+Nested search raw and clone placed match. Row-local recursion differs in 8 bytes.
+Row recursive binding 0x5b1e430 reproduces 0x5953470 and 0x5b1e430.
+plain variant sizes [2832, 2832] observed wrong quantities []
+original variant sizes [2863, 2863] observed wrong quantities [300, 300]
+Replay per program {"cases": 385, "hold_results": {"bounds": 20, "debit": 255, "metadata": 12, "overflow": 9}, "outcomes": {"0": 6, "1": 264, "abort": 9, "propagate": 24, "resume": 82}, "rust": {"counter_instructions": 141, "counter_runs": 254, "leaf_instructions": 106, "leaf_searches": 183, "release_instructions": 163, "release_runs": 296, "seen_arms": 60, "seen_calls": 51, "seen_instructions": 553, "unseen_arms": [["0x3a8", true], ["0x5de", true], ["0x962", true], ["0xad9", false]], "unseen_instructions": ["0x369", "0xa3a", "0xadb", "0xadd", "0xae0", "0xae3", "0xae7", "0xaee"]}, "secondary_removals": 8, "target": {"counter_instructions": 141, "counter_runs": 254, "leaf_instructions": 106, "leaf_searches": 183, "release_instructions": 163, "release_runs": 296, "seen_arms": 57, "seen_calls": 51, "seen_instructions": 548, "unseen_arms": [["0x38b", true], ["0x5a5", false], ["0x5c8", true], ["0x98d", true], ["0xae2", false]], "unseen_instructions": ["0x34c", "0xa5b", "0xae4", "0xae6", "0xae9", "0xaec", "0xaf0", "0xaf7"]}, "transfer_differences": 115}
+Controls detected per program [10, 10, 10, 10]
+records.json 162233 babfe05cf724137169d0f14dad38bf8c6752f6c2b6cf09b675f85880790e8fc3
+traces.tsv 284376 0d2727799b3ecb272e6c7443aba4231cb33b032249d90d400842d11fac7fa7d5
+unplaced.bin 5726 9b8eecbbf952f40c8e28f38a5d00e5b636789e7b3799e44a5f3c0b0d5e14e5a3
+synthetic.bin 5726 a2b3f7624c41daa47337c56355e394389829d683bb6eba5c73b3f75744d4198b
+alternates.bin 11390 540e16c8f22a0109be57bef03283d5116889905485aa81514524e3f57d0bc734
+candidates.json 1818 124084e889d4b6187bdb88b7e308ebbd4d7d939dc87ab3557942a6de58cf1442
+No wrapper byte identity, helper closure, component gate or ELF claim.

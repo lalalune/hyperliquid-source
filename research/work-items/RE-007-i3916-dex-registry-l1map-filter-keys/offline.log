@@ -1,0 +1,24 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-i3916-dex-registry-l1map-filter-keys/verify.py --write   (initial export, run before this log)
+$ python3 -B research/work-items/RE-007-i3916-dex-registry-l1map-filter-keys/verify.py --rebuild --report
+node115-dexreg-l1map-filter-keys-22b2120 0x22b2120..0x22b244d status=unmatched built=813 target=813
+  reloc +0x0094 kind=4  addend=-4  built=00000000 target=38890d00 -> 0x238aaf0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCscDT4Y5Lg0iP_24dex_registry_filter_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x0125 kind=9  addend=-4  built=00000000 target=37d22204 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0204 kind=4  addend=-4  built=00000000 target=c8870d00 -> 0x238aaf0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCscDT4Y5Lg0iP_24dex_registry_filter_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x02a9 kind=4  addend=-4  built=00000000 target=83bc0600 -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECscDT4Y5Lg0iP_24dex_registry_filter_
+  reloc +0x0301 kind=9  addend=-4  built=00000000 target=73d02204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0321 kind=9  addend=-4  built=00000000 target=5bd02204 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0329 kind=4  addend=-4  built=00000000 target=03e61304 -> 0x63f0a50 _Unwind_Resume
+  bytes=813 raw_equal=727 relocation_field=28 non_relocation_differences=[130, 156, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 203, 204, 205, 206, 222, 270, 499, 500, 501, 502, 503, 504, 505, 506, 509, 510, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557]
+node115-dexreg-l1map-filter-keys-5aca0f0 0x5aca0f0..0x5aca41d status=unmatched built=813 target=813
+  reloc +0x0094 kind=4  addend=-4  built=00000000 target=18df66ff -> 0x51380a0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCscDT4Y5Lg0iP_24dex_registry_filter_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x0125 kind=9  addend=-4  built=00000000 target=6752a100 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0204 kind=4  addend=-4  built=00000000 target=a8dd66ff -> 0x51380a0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCscDT4Y5Lg0iP_24dex_registry_filter_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x02a9 kind=4  addend=-4  built=00000000 target=7396e9ff -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECscDT4Y5Lg0iP_24dex_registry_filter_
+  reloc +0x0301 kind=9  addend=-4  built=00000000 target=a350a100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0321 kind=9  addend=-4  built=00000000 target=8b50a100 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0329 kind=4  addend=-4  built=00000000 target=33669200 -> 0x63f0a50 _Unwind_Resume
+  bytes=813 raw_equal=728 relocation_field=28 non_relocation_differences=[130, 156, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 203, 204, 205, 206, 222, 270, 499, 500, 501, 502, 503, 504, 505, 506, 509, 510, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557]
+RE-007-i3916-dex-registry-l1map-filter-keys: 0/2 complete FDEs relocation-qualified (0 raw-equal), 1626 target bytes, 1455 raw-equal bytes, 122 non-relocation differences, 2 unmatched, 0 data fields equal, 0 negative controls rejected, rebuild identical
+rc=0

@@ -202,6 +202,7 @@ pub struct CliArgs {
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut chains = Vec::new();
     let mut interrupted_chain = false;
+    let mut repeated_key = false;
     let mut key = None;
     let mut subcmd_idx = None;
     let mut i = 0;
@@ -221,24 +222,21 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             }
         }
         // At 0x1631290 an option token bypasses value consumption.
-        // Send long lookup misses back to the root scanner, preserving
-        // the terminator and local key handling. This
-        // command-only API has no help/version action, so those tokens
-        // follow the existing top-level flag error path.
-        if matches!(tok, "--chain" | "--key")
+        // Return unknown names and same-option repetitions to the scanner.
+        // Leave transitions between distinct root options to their existing handlers.
+        if pending
             && let Some(next) = args.get(i + 1).map(AsRef::as_ref)
             && starts_option_token(next)
-            && (!next.starts_with("--")
-                || (tok == "--chain"
-                    && next != "--"
-                    && next != "--key"
-                    && !next.starts_with("--key=")))
+            && next != "--"
         {
-            // 0x163a239 records a bare occurrence even without a value.
-            interrupted_chain |=
-                tok == "--chain" && (next == "--chain" || next.starts_with("--chain="));
-            i += 1;
-            continue;
+            let name = next.split_once('=').map_or(next, |(name, _)| name);
+            if name == tok || !matches!(name, "--key" | "--chain") {
+                // 0x163a239 counts bare occurrences before scanning the next token.
+                interrupted_chain |= name == "--chain";
+                repeated_key |= name == "--key";
+                i += 1;
+                continue;
+            }
         }
         if tok == "--chain" {
             let Some(val) = args.get(i + 1).filter(|arg| arg.as_ref() != "--") else {
@@ -260,11 +258,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
                         .ok_or_else(|| NodeError::Cli("missing value for --key".into()))?
                 }
             };
-            if key.replace(value.to_owned()).is_some() {
-                return Err(NodeError::Cli(
-                    "The argument '--key' was provided more than once, but cannot be used multiple times".into(),
-                ));
-            }
+            repeated_key |= key.replace(value.to_owned()).is_some();
             i += 1;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
             chains.push(rest);
@@ -391,6 +385,11 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     // Only supplied values reach the callback before the count at 0x1651a06.
     if interrupted_chain {
         return Err(ChainError::Repeated.into());
+    }
+    if repeated_key {
+        return Err(NodeError::Cli(
+            "The argument '--key' was provided more than once, but cannot be used multiple times".into(),
+        ));
     }
     Ok(CliArgs { chain, key, command })
 }

@@ -49,10 +49,22 @@ fn group(i: usize, spec: &str) -> RefreshGroup {
 
 #[test]
 fn ordered_groups_write_record_keys_and_credit_once() {
-    let mut count = 0;
     let cases = include_str!(
         "../../../research/work-items/RE-004-node115-fee-tier-selection-115/group-settlement/cases.txt"
     );
+    check_groups(cases, 24);
+}
+
+#[test]
+fn drift_groups_preserve_ledger_selection_and_credit_order() {
+    let cases = include_str!(
+        "../../../research/work-items/RE-004-node115-fee-tier-selection-115/drift-settlement/cases.txt"
+    );
+    check_groups(cases, 30);
+}
+
+fn check_groups(cases: &str, expected_count: usize) {
+    let mut count = 0;
     for line in cases.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split_whitespace().collect();
         let groups = f[0]
@@ -77,7 +89,7 @@ fn ordered_groups_write_record_keys_and_credit_once() {
             .collect();
         let mut collected = BTreeMap::from([(0, f[4].parse().unwrap())]);
         let mut reports = Reports::default();
-        RefreshGroup::settle_small(groups, &mut users, &mut collected, &mut reports).unwrap();
+        RefreshGroup::settle(groups, &mut users, &mut collected, &mut reports);
         assert_eq!(collected[&0].to_string(), f[5]);
         assert_eq!(reports.0.to_string(), f[6]);
         assert_eq!(users.len(), f.len() - 7);
@@ -90,7 +102,7 @@ fn ordered_groups_write_record_keys_and_credit_once() {
         }
         count += 1;
     }
-    assert_eq!(count, 24);
+    assert_eq!(count, expected_count);
 }
 
 #[test]
@@ -104,4 +116,43 @@ fn unsupported_sort_has_no_partial_effects() {
         assert_eq!(result.is_err(), n == 21);
         assert!(users.is_empty() && collected.is_empty() && sink.0 == 0);
     }
+}
+
+#[test]
+fn worker_list_order_controls_duplicate_replacement() {
+    let cases = include_str!(
+        "../../../research/work-items/RE-004-node115-fee-tier-selection-115/worker-list-reduction/cases.txt"
+    );
+    let mut checked = 0;
+    for line in cases.lines().filter(|l| !l.starts_with('#')) {
+        let mut fields = line.split_whitespace();
+        let spec = fields.next().unwrap();
+        let capacity: usize = fields.next().unwrap().parse().unwrap();
+        let mut index = 0;
+        let workers = spec
+            .split('/')
+            .filter(|part| *part != "-")
+            .map(|part| {
+                part.chars()
+                    .map(|owner| {
+                        let row = group(index, &format!("{owner}0:0"));
+                        index += 1;
+                        row
+                    })
+                    .collect()
+            })
+            .collect();
+        let reduced = RefreshGroup::reduce_workers(workers);
+        assert_eq!(reduced.capacity(), capacity, "{spec}");
+        let owners: Vec<_> = spec.chars().filter(|&c| c != '/').collect();
+        let expected: Vec<_> = fields
+            .map(|field| {
+                let i: usize = field.parse().unwrap();
+                group(i, &format!("{}0:0", owners[i]))
+            })
+            .collect();
+        assert_eq!(reduced, expected, "{spec}");
+        checked += 1;
+    }
+    assert_eq!(checked, 15);
 }

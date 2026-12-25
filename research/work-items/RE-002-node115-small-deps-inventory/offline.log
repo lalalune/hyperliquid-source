@@ -514,5 +514,15 @@ native block 0x5d0ed60..0x63efd60: 12328 fde starts, 0 without a window starting
   by label crate: librocksdb-sys 10221 w 5053719 B; zstd-sys 487 w 877557 B; tikv-jemalloc-sys 1165 w 675903 B; blst 268 w 118859 B; secp256k1-sys 103 w 118532 B; lz4-sys 26 w 113330 B; bzip2-sys 21 w 67663 B; blake3 11 w 60507 B; libz-sys 35 w 47230 B; sha3-asm 4 w 1197 B
   10443 padding gaps (78118 B); fde-less windows 13: node115-zstd-A(0x62e4700,1149) node115-zstd-B(0x62e4b7d,1269) node115-native-w2-1085(0x633a680,10816) node115-native-w2-1086(0x633d0c0,512) node115-native-w2-1087(0x633d2c0,536) node115-native-w2-1088(0x633d500,9664) node115-native-w2-1089(0x633fac0,448) node115-native-w2-1090(0x633fc80,477) node115-native-w2-1091(0x633fe80,9612) node115-native-w2-1092(0x6342440,14208) node115-native-w2-1093(0x6345bc0,384) node115-native-w2-1094(0x6345d40,448) node115-native-w2-1095(0x6345f00,13402)
   non-padding gap 0x633a4d2 0x633a680 430 explained by RE-002-node115-keccak-native-link linked-text.bin 0x633a4d2..0x633a64d
+  data refs librocksdb-sys: .data 0/5, .data.rel.ro 361/610, .rodata 3495/3690 ; file-backed uncovered 449 (open); named sentinels none
+  data refs zstd-sys: .data.rel.ro 10/10, .rodata 301/301 ; file-backed uncovered 0; named sentinels none
+  data refs tikv-jemalloc-sys: .data 0/57, .data.rel.ro 16/30, .rodata 598/637 ; file-backed uncovered 110 (open); named sentinels none
+  data refs blst: .rodata 54/54 ; file-backed uncovered 0; named sentinels none
+  data refs secp256k1-sys: .rodata 91/91 ; file-backed uncovered 0; named sentinels none
+  data refs lz4-sys: .rodata 26/26 ; file-backed uncovered 0; named sentinels none
+  data refs bzip2-sys: .data 2/2, .rodata 36/37 ; file-backed uncovered 0; named sentinels 0x987ffc
+  data refs blake3: .rodata 46/46 ; file-backed uncovered 0; named sentinels none
+  data refs libz-sys: .data.rel.ro 5/5, .rodata 49/49 ; file-backed uncovered 0; named sentinels none
+  data refs sha3-asm:  ; file-backed uncovered 0; named sentinels none
   native-libraries windows outside the block: node115-crt-1419300(0x1419300,38) node115-crt-1419330(0x1419330,41) node115-crt-1419360(0x1419360,57) node115-crt-14193a0(0x14193a0,57) node115-crt-14193e0(0x14193e0,9) node115-bzip2-internal-error(0x161dcf0,55) node115-crt-63f09d0(0x63f09d0,18) node115-crt-63f09f0(0x63f09f0,16)
 OK

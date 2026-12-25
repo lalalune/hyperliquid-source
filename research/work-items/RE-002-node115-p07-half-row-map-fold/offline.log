@@ -1,0 +1,23 @@
+research/work-items/RE-002-node115-p07-half-row-map-fold offline log (2026-12-24); commands run from the repository root, TMPDIR is scratch
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p07-half-row-map-fold/rebuild.py
+{"functions": 2, "windows": 4, "bytes": 2408, "relocation_fields": 20, "fold": {"windows": 4, "bytes": 2408}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p07-half-row-map-fold/rebuild.py --build $TMPDIR/hrf-fresh 2>&1 | tail -1
+{"functions": 2, "windows": 4, "bytes": 2408, "relocation_fields": 20, "fold": {"windows": 4, "bytes": 2408}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p07-half-row-map-fold/register.py
+windows 4 shard ok
+(exit 0)
+$ python3 research/work-items/RE-002-node115-p07-half-row-map-fold/raw_equal.py
+0x294b130 602 B raw-equal 585 outside-relocation diffs 0
+0x294ba70 602 B raw-equal 585 outside-relocation diffs 0
+0x4fceb70 602 B raw-equal 586 outside-relocation diffs 0
+0x4fcef30 602 B raw-equal 585 outside-relocation diffs 0
+total 2408 raw-equal 2341
+(exit 0)
+$ overlaps.py | tail -1
+261491 windows 0 overlaps
+(exit 0)

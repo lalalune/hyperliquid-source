@@ -42,5 +42,5 @@ stop-unordered|row[0] > volume|!(row[0] <= volume)
 minimum-tie|base < adjusted|base <= adjusted
 unordered-adjustment|adjusted.is_nan()|false
 positive-only|v > 0.0|v >= 0.0
-inclusive-benefit|adjusted[i] > 0.0|adjusted[i] >= 0.0
+inclusive-benefit|(original[i] - adjusted[i]).max(0.0) != 0.0|original[i] - adjusted[i] >= 0.0
 CASES

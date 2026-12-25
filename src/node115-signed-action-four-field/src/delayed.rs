@@ -119,6 +119,18 @@ impl VaultSet<'_> {
     }
 }
 
+// 0x2699d20 formats a single string with the template at 0x447160.
+fn write_profile(out: &mut Vec<u8>, profile: &[u8]) -> Option<()> {
+    let number = u64::from_le_bytes(profile[..8].try_into().ok()?);
+    let mut value = number.to_string().into_bytes();
+    for address in profile[8..].chunks_exact(20) {
+        value.push(b'-');
+        value.extend_from_slice(&address_hex(address.try_into().ok()?));
+    }
+    write_str(out, &value);
+    Some(())
+}
+
 fn cancel_batch(
     prefix: &[u8],
     mode: ContainerMode,
@@ -320,6 +332,85 @@ fn action_with_format(
             return Some(out);
         }
         0x98 => b"scheduleCancel",
+        0xa2 => {
+            // 0x26125a0 flattens the external variant into a two-entry map.
+            // The requested container mode applies only to its payload.
+            let opt_out = match record.get(8)? {
+                0 => 0xc2,
+                1 => 0xc3,
+                _ => return None,
+            };
+            let mut out = prefix.to_vec();
+            out.push(0x82);
+            field_str(&mut out, ContainerMode::Map, "type", b"spotUser");
+            write_str(&mut out, b"toggleSpotDusting");
+            if mode == ContainerMode::Map {
+                out.push(0x81);
+                write_str(&mut out, b"optOut");
+            } else {
+                out.push(0x91);
+            }
+            out.push(opt_out);
+            return Some(out);
+        }
+        0xa4 | 0xb4 => {
+            // 0x23cbaa0 passes a tree to 0x220b550 before writing the epoch.
+            let signed = tag == 0xa4;
+            let name: &[u8] = if signed {
+                b"SignValidatorSetUpdateAction"
+            } else {
+                b"VoteEthFinalizedValidatorSetUpdateAction"
+            };
+            let map = mode == ContainerMode::Map;
+            let mut out = prefix.to_vec();
+            let fields = if signed { 3 } else { 2 };
+            out.push(if map { 0x80 } else { 0x90 } | fields);
+            field_str(&mut out, mode, "type", name);
+            if map {
+                write_str(&mut out, b"validatorSet");
+                out.push(0x82);
+                write_str(&mut out, b"profiles");
+            } else {
+                out.push(0x92);
+            }
+            let root = word(8)?;
+            let count = word(24)?;
+            if root == 0 {
+                if count != 0 {
+                    return None;
+                }
+                write_array_len(&mut out, 0);
+            } else {
+                if word(16)? != 0 || count > 11 {
+                    return None;
+                }
+                let offset = usize::try_from(root.checked_sub(snapshot_base)?).ok()?;
+                root.checked_add(540)?;
+                let leaf = snapshot.get(offset..)?.get(..540)?;
+                if u16::from_le_bytes(leaf[538..].try_into().ok()?) as u64 != count {
+                    return None;
+                }
+                write_array_len(&mut out, count as u32);
+                for profile in leaf[..count as usize * 48].chunks_exact(48) {
+                    write_profile(&mut out, profile)?;
+                }
+            }
+            field_u64(&mut out, mode, "epoch", word(32)?);
+            if signed {
+                // 0x29ad085 advances past the set to the 65-byte signature.
+                let signature = record.get(40..105)?;
+                if map {
+                    write_str(&mut out, b"signature");
+                }
+                out.push(if map { 0x83 } else { 0x93 });
+                for (key, part) in [("r", &signature[..32]), ("s", &signature[32..64])] {
+                    let value = super::u256_hex(part.try_into().ok()?);
+                    field_str(&mut out, mode, key, &value);
+                }
+                field_u64(&mut out, mode, "v", signature[64].into());
+            }
+            return Some(out);
+        }
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
             let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);
@@ -494,6 +585,26 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finalized_profile_leaf_bounds_and_format() {
+        let mut record = [0u8; 40];
+        record[0] = 0xb4;
+        record[8] = 8;
+        record[24] = 1;
+        let mut leaf = [0u8; 540];
+        leaf[538] = 1;
+        leaf[0] = 123;
+        for (i, b) in leaf[8..48].iter_mut().enumerate() {
+            *b = i as u8;
+        }
+        let encode =
+            |pool: &[u8]| encode_action_record(b"", ContainerMode::Array, &record, 8, pool);
+        assert!(encode(&leaf).unwrap().ends_with(b"\x92\x91\xd9Y123-0x000102030405060708090a0b0c0d0e0f10111213-0x1415161718191a1b1c1d1e1f2021222324252627\0"));
+        assert!(encode(&leaf[..539]).is_none());
+        leaf[538] = 12;
+        assert!(encode(&leaf).is_none());
+    }
 
     #[test]
     fn spot_and_frozen_addresses_end_at_different_offsets() {
