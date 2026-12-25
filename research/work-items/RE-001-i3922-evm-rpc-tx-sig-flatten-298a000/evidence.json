@@ -1,0 +1,364 @@
+{
+  "work_item": "RE-001-i3922-evm-rpc-tx-sig-flatten-298a000",
+  "issue": "#3922",
+  "related_issues": [
+    "#3918",
+    "#3924"
+  ],
+  "component": "evm-rpc",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x298a000",
+    "va_end": "0x298a142",
+    "file_offset": "0x2989000",
+    "bytes": 322,
+    "body_sha256": "ddd9f11e94a7589258832619eebc6e008cece3545cb3f424922289df9c51e40d",
+    "fde_index": 33904,
+    "fde_va": "0xd72c88",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 1,
+    "direct_call_sites": [
+      "0x22d9f92"
+    ],
+    "tail_call_count": 0,
+    "rela_dyn_ref_count": 0,
+    "caller_fde": {
+      "fde_index": 17216,
+      "va_start": "0x22d9da0",
+      "va_end": "0x22da78f",
+      "bytes": 2543
+    }
+  },
+  "rodata_witnesses": {
+    "r": {
+      "va": "0x5ea95f",
+      "ascii": "r",
+      "len": 1
+    },
+    "s": {
+      "va": "0x5ea960",
+      "ascii": "s",
+      "len": 1
+    },
+    "yParity": {
+      "va": "0x5ea958",
+      "ascii": "yParity",
+      "len": 7
+    },
+    "v": {
+      "va": "0x5eabb3",
+      "ascii": "v",
+      "len": 1
+    },
+    "hash": {
+      "va": "0x459eb4",
+      "ascii": "hash",
+      "len": 4
+    }
+  },
+  "callee_witnesses": {
+    "inner_tx": {
+      "va_start": "0x2961fa0",
+      "va_end": "0x29620da",
+      "bytes": 314,
+      "fde_index": 33701,
+      "registered_window_id": "node115-p12-legacy-tx-json-2961fa0"
+    },
+    "u256_field": {
+      "va_start": "0x25b3530",
+      "va_end": "0x25b367f",
+      "bytes": 335,
+      "fde_index": 23311,
+      "registered_window_id": "node115-i3924-eth-rpc-json-25b3530"
+    },
+    "parity_field": {
+      "va_start": "0x250efb0",
+      "va_end": "0x250f11d",
+      "bytes": 365,
+      "fde_index": 22460,
+      "registered_window_id": "node115-i3924-eth-rpc-json-250efb0"
+    },
+    "hash_field": {
+      "va_start": "0x2595d80",
+      "va_end": "0x2595e3f",
+      "bytes": 191,
+      "fde_index": 23065,
+      "registered_window_id": "node115-i3922-server-macro-2595d80"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 24,
+      "insn_offset": 23,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2961fa0",
+      "role": "direct call 0x2961fa0 (node115-p12-legacy-tx-json-2961fa0, inner tx map fields)"
+    },
+    {
+      "offset": 151,
+      "insn_offset": 148,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5ea95f",
+      "role": ".rodata JSON key 'r' (len 1)"
+    },
+    {
+      "offset": 161,
+      "insn_offset": 160,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x25b3530",
+      "role": "direct call 0x25b3530 (node115-i3924-eth-rpc-json-25b3530, serialize 'r')"
+    },
+    {
+      "offset": 187,
+      "insn_offset": 184,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5ea960",
+      "role": ".rodata JSON key 's' (len 1)"
+    },
+    {
+      "offset": 197,
+      "insn_offset": 196,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x25b3530",
+      "role": "direct call 0x25b3530 (node115-i3924-eth-rpc-json-25b3530, serialize 's')"
+    },
+    {
+      "offset": 213,
+      "insn_offset": 210,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5ea958",
+      "role": ".rodata JSON key 'yParity' (len 7)"
+    },
+    {
+      "offset": 233,
+      "insn_offset": 232,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x250efb0",
+      "role": "direct call 0x250efb0 (node115-i3924-eth-rpc-json-250efb0, serialize 'yParity')"
+    },
+    {
+      "offset": 254,
+      "insn_offset": 251,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5eabb3",
+      "role": ".rodata JSON key 'v' (len 1)"
+    },
+    {
+      "offset": 269,
+      "insn_offset": 268,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x250efb0",
+      "role": "direct call 0x250efb0 (node115-i3924-eth-rpc-json-250efb0, serialize 'v')"
+    },
+    {
+      "offset": 297,
+      "insn_offset": 294,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x459eb4",
+      "role": ".rodata JSON key 'hash' (len 4)"
+    },
+    {
+      "offset": 310,
+      "insn_offset": 309,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2595d80",
+      "role": "direct call 0x2595d80 (node115-i3922-server-macro-2595d80, serialize 'hash')"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs"
+    ],
+    "main_sha256": "95d5211e3dddc0e44b24c3af8a4763f3628e5711753ad2c4c8dfbffbabb80f98",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "41ef25fab7d463fe80de05131580944868cbf1330a7ba5bf2b5af8f11527c057",
+    "symbol": "_ZN14evm_tx_sig_ser19serialize_signed_tx17hHASH_REDACTED_E",
+    "bytes": 322,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 24,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN14evm_tx_sig_ser9ser_inner17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 151,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.dff69e47e024e2b15055e060335d5bd1.0"
+      },
+      {
+        "offset": 161,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN14evm_tx_sig_ser8ser_u25617hHASH_REDACTED_E"
+      },
+      {
+        "offset": 187,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.dff69e47e024e2b15055e060335d5bd1.1"
+      },
+      {
+        "offset": 197,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN14evm_tx_sig_ser8ser_u25617hHASH_REDACTED_E"
+      },
+      {
+        "offset": 213,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.dff69e47e024e2b15055e060335d5bd1.2"
+      },
+      {
+        "offset": 233,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN14evm_tx_sig_ser11ser_opt_u6417hHASH_REDACTED_E"
+      },
+      {
+        "offset": 254,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.dff69e47e024e2b15055e060335d5bd1.3"
+      },
+      {
+        "offset": 269,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN14evm_tx_sig_ser11ser_opt_u6417hHASH_REDACTED_E"
+      },
+      {
+        "offset": 297,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.dff69e47e024e2b15055e060335d5bd1.4"
+      },
+      {
+        "offset": 310,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN14evm_tx_sig_ser8ser_b25617hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 322,
+    "raw_equal_bytes": 278,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 278,
+    "equal_non_relocation_bytes": 278,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      24,
+      25,
+      26,
+      27,
+      151,
+      152,
+      153,
+      154,
+      161,
+      162,
+      163,
+      164,
+      187,
+      188,
+      189,
+      190,
+      197,
+      198,
+      199,
+      200,
+      213,
+      214,
+      215,
+      216,
+      233,
+      234,
+      235,
+      236,
+      254,
+      255,
+      256,
+      257,
+      269,
+      270,
+      271,
+      272,
+      297,
+      298,
+      299,
+      300,
+      310,
+      311,
+      312,
+      313
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 322/322 B extent and 278/278 non-relocation byte match (278/322 = 86.34% raw-equal, relocation_qualified=True) across all eleven 4-byte RIP-relative relocation slots (5 .rodata keys 'r'/'s'/'yParity'/'v'/'hash' + 6 direct E8 calls to registered Eth RPC JSON serializers 0x2961fa0, 0x25b3530 x2, 0x250efb0 x2, 0x2595d80). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
