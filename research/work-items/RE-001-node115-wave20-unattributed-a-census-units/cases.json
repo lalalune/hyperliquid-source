@@ -1,0 +1,51 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #11389 #3929: functions of node #115 from the wave20-unattributed-a-census harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hl_node115_rmp_opaq_bin-u2": {
+   "manifest": "../RE-001-node115-wave20-unattributed-a-census/harness/rmp_opaq/Cargo.toml",
+   "package": "hl_node115_rmp_opaq_bin",
+   "target": "hl_node115_rmp_opaq_bin",
+   "cargo": [
+    "--bin",
+    "hl_node115_rmp_opaq_bin",
+    "--config",
+    "profile.release.package.hl_node115_rmp_opaq_bin.codegen-units=2",
+    "--config",
+    "profile.release.package.hl_node115_rmp_opaq_lib.codegen-units=2"
+   ],
+   "own_units": 2
+  }
+ },
+ "bindings": {
+  "^_ZN9rmp_serde6decode7any_num17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3480520",
+  "^_ZN10serde_core2de7Visitor9visit_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x58a71f0",
+  "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5247710",
+  "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4b52570",
+  "^_ZN5alloc11collections5btree3map25BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x51d3a70",
+  "^_ZN207_\\$LT\\$serde_core\\.\\.de\\.\\.impls\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$alloc\\.\\.collections\\.\\.btree\\.\\.set\\.\\.BTreeSet\\$LT\\$T\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.SeqVisitor\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4820240",
+  "^_ZN10serde_core2de7Visitor20visit_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5888380",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core3str8converts9from_utf8(\\.llvm\\.\\d+)?$": "0x16815e0",
+  "^_ZN10serde_core2de7Visitor11visit_bytes17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5871390",
+  "^_ZN10serde_core2de7Visitor9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x58bca80",
+  "^_ZN4core3ptr45drop_in_place\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x48736b0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_ZN4core3ptr153drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.set\\.\\.BTreeSet\\$LT\\$hl_node115_rmp_opaq_lib\\.\\.Ls20\\$GT\\$\\$C\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4860de0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x4abc7c0",
+   "build": "hl_node115_rmp_opaq_bin-u2",
+   "symbol": "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rmp_serde::decode::Deserializer<R,C>::any_inner",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

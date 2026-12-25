@@ -22,7 +22,7 @@
  "auto_readme": {
   "title": "Order a modify request names: lookup and checks (0x23e7280, 0x23e7940, 0x58f9270, 0x58f9900)",
   "issues": "#3915 #3929",
-  "notes": "## What the functions do\n\nObserved in the code of node #115 (names are inferred). 0x23e7280 (spot) and 0x23e7940 (perp), 1,726 bytes, are in the third copy of the book;\n0x58f9900 (spot) and 0x58f9270 (perp), 1,672 bytes, in the second. Arguments: result, book, user (20 bytes by pointer), order name, a flag, new order.\n\n1. The order name is an id (first byte 0, id at +8) or a client id (16 bytes at +1). A client id goes through the maps at book +0x38: 0x4716950 finds the\n   user, 0x4716730 the client id in the map at +0x38 of that entry.\n2. If the user has a waiting order with this id and its first word is not 2 (a trigger order, not a child), the result is error 0x3c.\n3. The order is looked up: id map and slab, or the waiting orders of the user. If it is missing the result is `Ok(None)` when the flag is set, else error 0x3b.\n4. Error 0x3c when reduce-only (+0xa0 against +0x31 of the new order) or side (+0xb2 against +0x30) differ, or when the new order is a limit order\n   (byte +0x19 is 2) and the old one has a parent (+0x10).\n5. With the flag set the result is the id and a clone of the terms (0x2455120 / 0x59678c0).\n6. Without it a waiting order must not become a limit order, and a resting order must stay one. The time in force at +0x10 of the new order then goes through a\n   jump table: 0 passes, 2 is rewritten to 0, 1, 3 and 4 are refused with 0x3c.\n\nThe kind of market of the second copy follows RE-006-node115-orderbook-p03-modify-58f9270. For the third copy it is inferred from the order of the calls:\n0x2c26ca0 calls 0x23e7280 and then 0x23e7940, its twin 0x555d440 calls 0x58f9900 and then 0x58f9270 at almost the same distances.\n\nThe rows of the second copy replace the unequal rows of RE-006-node115-orderbook-p03-modify-58f9270 (394 and 391 of 398 instructions equal there).\n\n## What decided the match\n\n- `L1Map::get` has no attribute and is inlined at the link step, as in RE-006-node115-book-links-exchange-copy. With that the id is stored before the first\n  lookup and the spill slots agree, the two gaps of the earlier packets.\n- The test for a waiting trigger order is written in the function itself, so the id is a local variable whose address is taken.\n- The match on the order name tests for the id variant first (`cmp byte [rcx], 0`). A plain match on both variants compares with 1.\n- The user is passed on by value to the map of the users, so that the map address is computed before the user is copied.\n- The parent word is read as a two-valued tag (`and dl, byte [rsi+0x10]`), so the parent link is an `Option`.\n- The condition on the parent comes before the test for a limit order. The other order gives 1,729 bytes.\n\n## Build devices, not recovered source\n\n- One source, two builds: 16 codegen units for the third copy, 5 units for the second copy.\n- `#[inline(always)]` on the lookups, `#[inline(never)]` on the compared function. `Spot` holds a word, so that LLVM does not merge the twins.\n- `UserMap::get` and `CloidMap::get` are placeholders for the two map lookups; `Terms::clone` is a function of its own.\n- The modules `links` and `extra` and the function `more_ids` are taken from RE-006-node115-book-links-relink. They move the split into codegen units and are not compared.\n- `Book`, `Terms`, `NewOrder`, `OrderType` and `L1Err` are stand-ins with the offsets and tag values above. Fields named `wNN` are not studied.\n\n## Open\n\nThe callers 0x2c26ca0, 0x555d440 and 0x555f0d0.\n"
+  "notes": "## What the functions do\n\nObserved in the code of node #115 (names are inferred). 0x23e7280 (perp) and 0x23e7940 (spot), 1,726 bytes, are in the third copy of the book;\n0x58f9900 (perp) and 0x58f9270 (spot), 1,672 bytes, in the second. Arguments: result, book, user (20 bytes by pointer), order name, a flag, new order.\n\n1. The order name is an id (first byte 0, id at +8) or a client id (16 bytes at +1). A client id goes through the maps at book +0x38: 0x4716950 finds the\n   user, 0x4716730 the client id in the map at +0x38 of that entry.\n2. If the user has a waiting order with this id and its first word is not 2 (a trigger order, not a child), the result is error 0x3c.\n3. The order is looked up: id map and slab, or the waiting orders of the user. If it is missing the result is `Ok(None)` when the flag is set, else error 0x3b.\n4. Error 0x3c when reduce-only (+0xa0 against +0x31 of the new order) or side (+0xb2 against +0x30) differ, or when the new order is a limit order\n   (byte +0x19 is 2) and the old one has a parent (+0x10).\n5. With the flag set the result is the id and a clone of the terms (0x2455120 / 0x59678c0).\n6. Without it a waiting order must not become a limit order, and a resting order must stay one. The time in force at +0x10 of the new order then goes through a\n   jump table: 0 passes, 2 is rewritten to 0, 1, 3 and 4 are refused with 0x3c.\n\nThe kind of market comes from the callers, since both functions of a pair have the same bytes. 0x2c26ca0 (third copy) and 0x555d440 (second copy) resolve\nthe asset with 0x46aac00, which stores 1 beside the index when the number belongs to a spot pair, and test that word (+0x4c, +0x51). The path for\nany other value looks up the book through 0x2c68a80 / 0x55e9f00, which divides the asset by 10,000 to find the perp dex, and passes the result straight to\n0x23e7280 (+0x22d) / 0x58f9900 (+0x22f). The path for the value 1 calls 0x23e7940 (+0x4c7) / 0x58f9270 (+0x4d9). An earlier version of this packet had all\nfour the other way round, after the kind that RE-006-node115-orderbook-p03-modify-58f9270 gives.\n\nThe rows of the second copy replace the unequal rows of RE-006-node115-orderbook-p03-modify-58f9270 (394 and 391 of 398 instructions equal there).\n\n## What decided the match\n\n- `L1Map::get` has no attribute and is inlined at the link step, as in RE-006-node115-book-links-exchange-copy. With that the id is stored before the first\n  lookup and the spill slots agree, the two gaps of the earlier packets.\n- The test for a waiting trigger order is written in the function itself, so the id is a local variable whose address is taken.\n- The match on the order name tests for the id variant first (`cmp byte [rcx], 0`). A plain match on both variants compares with 1.\n- The user is passed on by value to the map of the users, so that the map address is computed before the user is copied.\n- The parent word is read as a two-valued tag (`and dl, byte [rsi+0x10]`), so the parent link is an `Option`.\n- The condition on the parent comes before the test for a limit order. The other order gives 1,729 bytes.\n\n## Build devices, not recovered source\n\n- One source, two builds: 16 codegen units for the third copy, 5 units for the second copy.\n- `#[inline(always)]` on the lookups, `#[inline(never)]` on the compared function. `Spot` holds a word, so that LLVM does not merge the twins.\n- `UserMap::get` and `CloidMap::get` are placeholders for the two map lookups; `Terms::clone` is a function of its own.\n- The modules `links` and `extra` and the function `more_ids` are taken from RE-006-node115-book-links-relink. They move the split into codegen units and are not compared.\n- `Book`, `Terms`, `NewOrder`, `OrderType` and `L1Err` are stand-ins with the offsets and tag values above. Fields named `wNN` are not studied.\n\n## Open\n\nThe callers 0x2c26ca0, 0x555d440 and 0x555f0d0.\n"
  },
  "bindings": {
   "^_RNvMs2_NtCs[0-9A-Za-z]+_26node115_book_modify_target4bookNtB5_7UserMap3get(\\.llvm\\.\\d+)?$": "0x4716950",
@@ -36,21 +36,9 @@
   {
    "address": "0x23e7280",
    "build": "main",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
-   "component": "orderbook",
-   "label": "Book: find the order a modify request names and check that the new order may replace it, spot, third copy [names inferred] (0x23e7280)",
-   "bindings": {
-    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x24c6ea0",
-    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x24c68e0",
-    "^_RNvXs_NtCs[0-9A-Za-z]+_26node115_book_modify_target4bookNtB4_5TermsNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x2455120"
-   }
-  },
-  {
-   "address": "0x23e7940",
-   "build": "main",
    "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
-   "label": "Book: find the order a modify request names and check that the new order may replace it, perp, third copy [names inferred] (0x23e7940)",
+   "label": "Book: find the order a modify request names and check that the new order may replace it, perp, third copy [names inferred] (0x23e7280)",
    "bindings": {
     "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4PerpEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x24c6ea0",
     "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4PerpEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x24c68e0",
@@ -58,26 +46,38 @@
    }
   },
   {
+   "address": "0x23e7940",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: find the order a modify request names and check that the new order may replace it, spot, third copy [names inferred] (0x23e7940)",
+   "bindings": {
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x24c6ea0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x24c68e0",
+    "^_RNvXs_NtCs[0-9A-Za-z]+_26node115_book_modify_target4bookNtB4_5TermsNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x2455120"
+   }
+  },
+  {
    "address": "0x58f9270",
    "build": "book",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
-   "label": "Book: find the order a modify request names and check that the new order may replace it, perp, second copy [names inferred] (0x58f9270)",
+   "label": "Book: find the order a modify request names and check that the new order may replace it, spot, second copy [names inferred] (0x58f9270)",
    "bindings": {
-    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4PerpEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
-    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4PerpEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50",
     "^_RNvXs_NtCs[0-9A-Za-z]+_26node115_book_modify_target4bookNtB4_5TermsNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x59678c0"
    }
   },
   {
    "address": "0x58f9900",
    "build": "book",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_26node115_book_modify_target6modify6targetNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
-   "label": "Book: find the order a modify request names and check that the new order may replace it, spot, second copy [names inferred] (0x58f9900)",
+   "label": "Book: find the order a modify request names and check that the new order may replace it, perp, second copy [names inferred] (0x58f9900)",
    "bindings": {
-    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
-    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book9UserStateNtB1i_4PerpEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E3get0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_26node115_book_modify_target4book7WaitingNtB1d_4PerpEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E3get0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50",
     "^_RNvXs_NtCs[0-9A-Za-z]+_26node115_book_modify_target4bookNtB4_5TermsNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x59678c0"
    }
   }
