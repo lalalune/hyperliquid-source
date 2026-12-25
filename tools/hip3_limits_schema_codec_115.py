@@ -199,6 +199,11 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and 4 <= reg <= 7:
                 raise Reject('legacy high-byte register at 0x%x' % va)
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                # Without REX, r/m byte regs 4-7 are AH/CH/DH/BH
+                # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
+                # touch the wrong register's low byte.
+                raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x8d and rm[0] == 'reg':
             # LEA r64, m has no register form: mod == 3 is #UD
             # (48 8d c0), and ea() cannot take a register operand.
@@ -232,6 +237,11 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                # Without REX, r/m byte regs 4-7 are AH/CH/DH/BH
+                # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
+                # touch the wrong register's low byte.
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
             n = 4 if w else 2 if opsize16 else 4
@@ -244,6 +254,11 @@ def decode(image, va):
         kw.update(op='movsxd', reg=reg, rm=rm)
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            # Without REX, r/m byte regs 4-7 are AH/CH/DH/BH
+            # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
+            # touch the wrong register's low byte.
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0f95:
         reg, rm, _ = modrm()
@@ -438,7 +453,10 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                count = ins.imm & 31
+                # 64-bit mode masks the shift count to 6 bits,
+                # not 5: shl al, 32 shifts by 32 (result 0),
+                # it is not a count-0 no-op.
+                count = ins.imm & 63
                 a = self.get(ins.rm, 1)
                 r = (a << count) & 0xff
                 if count:
