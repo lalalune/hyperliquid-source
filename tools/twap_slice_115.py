@@ -522,6 +522,13 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0xC2 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0x6C and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1548,6 +1555,22 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op == "punpcklqdq":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
+        elif op == "cmppd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pred = row.target & 7
+            value = 0
+            for shift in (0, 64):
+                one = to_float((left >> shift) & MASK[8])
+                two = to_float((right >> shift) & MASK[8])
+                unordered = one != one or two != two
+                hit = (one == two, one < two, one <= two, unordered,
+                       one != two, not one < two, not one <= two,
+                       not unordered)[pred]
+                if hit:
+                    value |= MASK[8] << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
