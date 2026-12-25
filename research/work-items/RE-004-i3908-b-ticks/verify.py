@@ -198,7 +198,10 @@ def check(live=False):
     index = json.loads((ROOT / "research/byte-windows.json").read_text())
     shard = "research/byte-windows/assets-b-ticks.json"
     require(shard in index["shards"], "shard missing")
-    require(json.loads((ROOT / shard).read_text()) == windows(saved), "window mismatch")
+    current = json.loads((ROOT / shard).read_text())
+    # A later packet placed the relocation fields; the row of this packet is then its prior candidate.
+    current["windows"] = [row.get("prior_candidate", row) for row in current["windows"]]
+    require(current == windows(saved), "window mismatch")
     for file in ("records.json", "bodies.bin"):
         path = HERE / file
         require(index["evidence_sha256"][str(path.relative_to(ROOT))] == sha(path.read_bytes()),
