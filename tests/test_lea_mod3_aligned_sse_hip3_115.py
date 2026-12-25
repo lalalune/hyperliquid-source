@@ -75,11 +75,17 @@ class LeaRegisterSource(unittest.TestCase):
 class DisabledAlignedSse(unittest.TestCase):
     def test_pcmpeqb_unaligned_m128_rejected(self):
         m = machine(disabled, b"\x66\x0f\x74\x00\xc3", SCRATCH + 1)
+        # Store the operand first, so the Reject below can only be
+        # the alignment check, not the unset-scratch guard.
+        m.store(SCRATCH + 1, VALUE, 16)
         with self.assertRaises(disabled.Reject):
             m.run(BASE)
 
     def test_pand_unaligned_m128_rejected(self):
         m = machine(disabled, b"\x66\x0f\xdb\x00\xc3", SCRATCH + 1)
+        # Store the operand first, so the Reject below can only be
+        # the alignment check, not the unset-scratch guard.
+        m.store(SCRATCH + 1, VALUE, 16)
         with self.assertRaises(disabled.Reject):
             m.run(BASE)
 
@@ -102,6 +108,9 @@ class DisabledAlignedSse(unittest.TestCase):
 class LimitsMovapsLoad(unittest.TestCase):
     def test_movaps_unaligned_load_rejected(self):
         m = machine(limits, b"\x0f\x28\x00\xc3", SCRATCH + 1)
+        # Store the operand first, so the Reject below can only be
+        # the alignment check, not the unset-scratch guard.
+        m.store(SCRATCH + 1, VALUE, 16)
         with self.assertRaises(limits.Reject):
             m.run(BASE)
 
