@@ -1,0 +1,45 @@
+Node #115 user-row collectors, 2026-12-25T11:23Z, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3
+
+$ python3 -B verify.py --objects <deps folder of the finished build>
+rebuilt 4 bodies equal to bodies.bin
+0x29debe0 509 bytes 465 raw equal 11 fields 36 lsda
+   DATA GAP 0x648c5f8 built {'kind': 'vtable', 'size': 112, 'align': 8} node {'kind': 'vtable', 'size': 112, 'align': 16}
+0x2a3b6a0 2162 bytes 1975 raw equal 47 fields 96 lsda
+0x2a49ce0 2175 bytes 1988 raw equal 47 fields 96 lsda
+0x2a55b20 2290 bytes 2090 raw equal 50 fields 96 lsda
+verified 4 functions 7136 bytes
+OPEN 0x23703e0 node 1168 built 1168 bytes; 23 fixed bytes differ; unwind equal; exception table equal
+OPEN 0x2350ba0 node 836 built 836 bytes; 21 fixed bytes differ; unwind different; exception table equal
+OPEN 0x235ed60 node 1049 built 1055 bytes; lengths differ; unwind different; exception table different
+exit 0
+
+$ python3 -B verify.py --controls
+0x29debe0 509 bytes 465 raw equal 11 fields 36 lsda
+   DATA GAP 0x648c5f8 built {'kind': 'vtable', 'size': 112, 'align': 8} node {'kind': 'vtable', 'size': 112, 'align': 16}
+0x2a3b6a0 2162 bytes 1975 raw equal 47 fields 96 lsda
+0x2a49ce0 2175 bytes 1988 raw equal 47 fields 96 lsda
+0x2a55b20 2290 bytes 2090 raw equal 50 fields 96 lsda
+verified 4 functions 7136 bytes
+OPEN 0x23703e0 node 1168 built 1168 bytes; 23 fixed bytes differ; unwind equal; exception table equal
+OPEN 0x2350ba0 node 836 built 836 bytes; 21 fixed bytes differ; unwind different; exception table equal
+OPEN 0x235ed60 node 1049 built 1055 bytes; lengths differ; unwind different; exception table different
+controls rejected: 32 not applicable: 4
+open-body controls rejected: 9
+exit 0
+
+$ python3 -B callers.py
+0x29debe0 from 0x2350c49 in 0x2350ba0 call
+0x29debe0 from 0x2350dcd in 0x2350ba0 call
+0x2b80e80 from 0x2381003 in 0x2380f50 call
+0x235ed60 from 0x2a3ba5c in 0x2a3b6a0 call
+0x235ed60 from 0x2a3bcac in 0x2a3b6a0 call
+0x2350ba0 from 0x2a4a0a4 in 0x2a49ce0 call
+0x2350ba0 from 0x2a4a2f9 in 0x2a49ce0 call
+0x23703e0 from 0x2a55ece in 0x2a55b20 call
+0x23703e0 from 0x2a56177 in 0x2a55b20 call
+0x2b80e80 from 0x2b7d568 in 0x2b7d0a0 call
+0x23703e0 from 0x2b810a2 in 0x2b80e80 call
+0x23703e0 from 0x2c76233 in 0x2c75620 call
+exit 0
+
+Not run: verify.py --rebuild. Free disk had dropped to 857 MB, below the 1,200 MB floor of this task.
