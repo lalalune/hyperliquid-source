@@ -95,5 +95,29 @@ def main():
     print("%d checks pass" % CHECKS)
 
 
+
+
+def test_zero_qword_smallest_and_largest_pointers_are_null():
+    from selector_dispatch_6a820_115 import SelectorDispatch
+    # 0x5f6a862/0x5f6a922/0x5f6a9c5/0x5f6aa38/0x5f6aaa0 test %rcx/%r13/%r8 for 0.
+    entries = [((b"a" * 10, 10), (b"z" * 10, 10))]
+    for null_ptr in (0, 1 << 64):
+        # scan arm: smallest=null, largest=null -> 1 without calling compare
+        calls = []
+        d = SelectorDispatch(0, 1, entries, null_ptr, null_ptr,
+                             lambda a, b: calls.append((a, b)) or 0,
+                             lambda built: 0)
+        assert d.run() == 1 and calls == []
+        # find arm: smallest=null (index=0), largest=null -> returns flag
+        d2 = SelectorDispatch(7, 1, entries, null_ptr, null_ptr,
+                              lambda a, b: 0,
+                              lambda built: (_ for _ in ()).throw(AssertionError("find called")))
+        assert d2.run() == 7
+        # scan arm: non-null smallest, null largest -> compares only smallest vs key_b
+        d3 = SelectorDispatch(0, 1, entries, (b"aa", 2), null_ptr,
+                              lambda a, b: 0, lambda built: 0)
+        assert d3.run() == 1
+
+
 if __name__ == "__main__":
     main()

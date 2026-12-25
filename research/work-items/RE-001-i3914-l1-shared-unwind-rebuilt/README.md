@@ -38,7 +38,9 @@ That is 32 comparisons over 31 distinct windows (`0x57c3c90` is rebuilt by both 
 equal, with 21 exception tables of 3 to 9 call sites. The readers tables have three call sites with one landing
 pad, for example
 `(0, 77, 0, 0), (77, 20, 131, 0), (97, 65, 0, 0)` for the JSON nonce reader `0x469a0e0`. Every window has its
-registered extent and component l1-shared.
+registered extent and, when built, component l1-shared. On 2026-12-25 the registry moved eight of these starts to
+node-runtime (`0x1543ce0`, `0x1553730`, `0x57c3c90`) and action-wire (`0x469a0e0`, `0x469a190`, `0x469a280`, `0x50ba870`,
+`0x50ba930`); records.json carries the new component and nothing else changed.
 
 The records are not all alike: the 31 windows have 22 distinct records. Three leaf functions (`0x1553730`,
 `0x421a3c0`, `0x421a520`) have no CFA instructions at all, so for them the check only shows that the rebuild

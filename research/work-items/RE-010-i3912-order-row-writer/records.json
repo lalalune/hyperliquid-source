@@ -1,0 +1,264 @@
+{
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-i3912-order-row-writer-3be5030",
+   "start": 62804016,
+   "end": 62804792,
+   "length": 776,
+   "source_offset": 0,
+   "source_body_sha256": "14004e10eae53c412634e7da586eef4e207016e3cd6694d97db9a2de0cc70844",
+   "target_body_sha256": "0dabd0cedd502e95dc86da6790c7d4e48989549e203a0e8afcaee8237353fe38",
+   "fixed_bytes": 704,
+   "raw_equal_bytes": 708,
+   "cfi": "410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602030c020e38410e30420e28420e20420e18420e10410e08410eb001",
+   "call_sites": [
+    [
+     281,
+     20,
+     707,
+     0
+    ],
+    [
+     301,
+     63,
+     0,
+     0
+    ],
+    [
+     364,
+     247,
+     673,
+     0
+    ],
+    [
+     611,
+     26,
+     0,
+     0
+    ],
+    [
+     637,
+     16,
+     749,
+     0
+    ],
+    [
+     655,
+     16,
+     728,
+     0
+    ],
+    [
+     671,
+     105,
+     0,
+     0
+    ]
+   ],
+   "relocations": [
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 607,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 633,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 649,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 667,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 695,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 703,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 716,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 724,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 764,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 772,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": "0x84",
+     "symbol": "_rjem_malloc",
+     "node": "0x64df480"
+    },
+    {
+     "offset": "0xa1",
+     "symbol": "_rjem_malloc",
+     "node": "0x64df480"
+    },
+    {
+     "offset": "0xbe",
+     "symbol": "_rjem_malloc",
+     "node": "0x64df480"
+    },
+    {
+     "offset": "0x129",
+     "symbol": "6concat",
+     "node": "0x3d9e820"
+    },
+    {
+     "offset": "0x130",
+     "symbol": "_rjem_sdallocx",
+     "node": "0x64df4a0"
+    },
+    {
+     "offset": "0x173",
+     "symbol": "grow_one",
+     "node": "0x64df688"
+    },
+    {
+     "offset": "0x23b",
+     "symbol": "do_reserve_and_handle",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": "0x25f",
+     "symbol": "do_reserve_and_handle",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": "0x279",
+     "symbol": "handle_error",
+     "node": "0x64df498"
+    },
+    {
+     "offset": "0x289",
+     "symbol": "handle_error",
+     "node": "0x64df498"
+    },
+    {
+     "offset": "0x29b",
+     "symbol": "handle_error",
+     "node": "0x64df498"
+    },
+    {
+     "offset": "0x2b7",
+     "symbol": "_rjem_sdallocx",
+     "node": "0x64df4a0"
+    },
+    {
+     "offset": "0x2bf",
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": "0x2cc",
+     "symbol": "drop_in_place",
+     "node": "0x3d102e0"
+    },
+    {
+     "offset": "0x2d4",
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": "0x2e7",
+     "symbol": "_rjem_sdallocx",
+     "node": "0x64df4a0"
+    },
+    {
+     "offset": "0x2fc",
+     "symbol": "_rjem_sdallocx",
+     "node": "0x64df4a0"
+    },
+    {
+     "offset": "0x304",
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    }
+   ]
+  }
+ ]
+}

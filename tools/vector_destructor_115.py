@@ -52,6 +52,15 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _is_null_qword(value):
+    """Null test for the node pointer qwords (list heads, +0x18
+    child, +0x10 next): `test %rbp,%rbp` at 0x5d5e2b0/0x5d5e317 on
+    the heads, `test %r14,%r14` at 0x5d5e303/0x5d5e36a on +0x10,
+    and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
 TREE_OFFSETS = (0x318, 0x2E8)
 STRINGS_AFTER_TREES = (0x2B8, 0x298, 0x278, 0x258, 0x238, 0x218,
@@ -136,7 +145,7 @@ def _check_list(head, seen, seen_strings):
     stack = [(head, False)]
     while stack:
         node, expanded = stack.pop()
-        if node is None:
+        if _is_null_qword(node):
             continue
         if expanded:
             _check_string(_field(node, "str_b"), seen_strings)
@@ -182,7 +191,7 @@ def _destroy_list(head, deletes, seen):
     stack = [(head, False)]
     while stack:
         node, expanded = stack.pop()
-        if node is None:
+        if _is_null_qword(node):
             continue
         if expanded:
             size = _field(node, "str_b").delete_size()

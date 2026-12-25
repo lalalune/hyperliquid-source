@@ -1903,6 +1903,12 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.disabled_nodes, get_mut: |l| &mut l.disabled_nodes }
     }
 
+    /// The votes of validators on the L1. Blocks take no `validatorL1Vote`
+    /// without a tracker, or while the period of the epochs is 0.
+    pub fn l1_votes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::L1Votes>> {
+        LedgerMut { engine: self, get: |l| &l.l1_votes, get_mut: |l| &mut l.l1_votes }
+    }
+
     pub fn disabled_nodes(&self) -> &DisabledNodes {
         &self.ledgers.disabled_nodes
     }
@@ -1942,6 +1948,11 @@ impl NodeEngine {
 
     pub fn delegations(&self) -> &DelegationState {
         &self.ledgers.delegations
+    }
+
+    #[cfg(test)]
+    pub(crate) fn settings_mut(&mut self) -> LedgerMut<'_, crate::ledgers::AccountSettings> {
+        LedgerMut { engine: self, get: |l| &l.settings, get_mut: |l| &mut l.settings }
     }
 
     pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {
@@ -3429,6 +3440,9 @@ mod leading_vaults_tests;
 
 #[cfg(test)]
 mod user_vault_equities_tests;
+
+#[cfg(test)]
+mod vault_blocks_tests;
 
 #[cfg(test)]
 mod vault_summaries_tests;

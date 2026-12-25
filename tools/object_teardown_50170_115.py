@@ -84,6 +84,11 @@ def _read_string(name, string):
     return ("delete", pointer, size)
 
 
+def _is_null_qword(value):
+    # 0x5d50182 / 0x5d501d5 / 0x5d501e7 / 0x5d5023a: test %rbp,%rbp and test %r12,%r12 treat 64-bit zero pointers as null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _read_chain(name, node, seen, ops):
     """Snapshot one chain exactly, appending its ops in native order.
 
@@ -92,7 +97,7 @@ def _read_chain(name, node, seen, ops):
     visited exactly once across both chains (no sharing, no cycles);
     field_18 is passed to the callee as-is, pinned by call shape only.
     """
-    while node is not None:
+    while not _is_null_qword(node):
         if type(node) is not Node:
             raise ValueError("%s node is not a Node" % name)
         if id(node) in seen:

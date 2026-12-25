@@ -174,7 +174,9 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
                 "status": status,
             })
         return 0
-    if result is None:
+    # 0x5f77222 mov (%rsp),%rax; 0x5f77226 test %rax,%rax; 0x5f77229 je:
+    # zero 64-bit result pointer qword is null.
+    if result is None or (type(result) is int and (result & MASK64) == 0):
         return 0
     # Read every copy source before writing any element field: a
     # result missing a later source (the model-only

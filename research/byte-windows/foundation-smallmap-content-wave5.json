@@ -6138,24 +6138,44 @@
       "end": 92002468,
       "target_body_sha256": "f7ebd1244bab7ceda497e2a061522b4cc29df4f8501e4192a66f589b962ee0f2",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 86480,
+        "offset": 2333956,
         "length": 148,
-        "body_sha256": "19f217a982303b4dc8741ce4ebfb36cb248820bb22f4d892d51965cb0b49b874"
+        "body_sha256": "f7ebd1244bab7ceda497e2a061522b4cc29df4f8501e4192a66f589b962ee0f2"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
-        "pointer": [
-          "records",
-          142,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-alloc"
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-57bd810",
+        "label": "VecDeque::shrink_to::Guard::drop (0x57bd810)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 92002320,
+        "end": 92002468,
+        "target_body_sha256": "f7ebd1244bab7ceda497e2a061522b4cc29df4f8501e4192a66f589b962ee0f2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 86480,
+          "length": 148,
+          "body_sha256": "19f217a982303b4dc8741ce4ebfb36cb248820bb22f4d892d51965cb0b49b874"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            142,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-foundation-smallmap-content-w5-5941c70",

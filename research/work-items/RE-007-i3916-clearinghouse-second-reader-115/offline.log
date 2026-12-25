@@ -1,0 +1,51 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+first reader 0x1beb080..0x1bf03eb, second 0x4b04cf0..0x4b0a05b: 21355 bytes each
+side by side: 3860 instructions, the same operation and length at every offset; 20091 of 21355 bytes equal
+every difference is a 4-byte relative field: 169 calls and jumps out of the function, and operands relative to the instruction (82 name the same address in both, the rest name 31 pairs of addresses, each first address always with the same second)
+functions called: 47 pairs, one to one: 2 other length, 44 same length, 1 the same entry of the linkage table
+calls through a slot: 39 sites, each naming the same slot in both readers (8 slots)
+the pairs of addresses: 1 functions taken by address; 4 jump tables, every entry to the same offset; 20 read-only bytes; 6 tables of addresses
+  0x5ace44 and 0x8b7370: jump tables, every entry to the same offset (225 entries)
+  0x5ad1c8 and 0x8b76f4: jump tables, every entry to the same offset (18 entries)
+  0x5ad210 and 0x8b773c: jump tables, every entry to the same offset (225 entries)
+  0x5ad594 and 0x8b7ac0: jump tables, every entry to the same offset (20 entries, end not known)
+  0x5c876e and 0x90e3c2: read-only bytes (first 64 equal)
+  0x5cac3a and 0x910863: read-only bytes (first 64 equal)
+  0x5cac40 and 0x910869: read-only bytes (first 64 equal)
+  0x5cac51 and 0x91087a: read-only bytes (first 64 equal)
+  0x5cac69 and 0x910892: read-only bytes (first 64 equal)
+  0x5cac82 and 0x9108ab: read-only bytes (first 64 equal)
+  0x5cac99 and 0x9108c2: read-only bytes (first 64 equal)
+  0x5cacad and 0x9108d6: read-only bytes (first 64 equal)
+  0x5caccf and 0x9108f8: read-only bytes (first 64 equal)
+  0x5cacdc and 0x910905: read-only bytes (first 64 equal)
+  0x5cad05 and 0x91092e: read-only bytes (first 64 equal)
+  0x5cad1a and 0x910943: read-only bytes (first 64 equal)
+  0x5cad2e and 0x910957: read-only bytes (first 64 equal)
+  0x5cad33 and 0x91095c: read-only bytes (first 64 equal)
+  0x5cad41 and 0x91096a: read-only bytes (first 64 equal)
+  0x5cad52 and 0x91097b: read-only bytes (first 64 equal)
+  0x5cad61 and 0x91098a: read-only bytes (first 64 equal)
+  0x5f1876 and 0x91b7bd: read-only bytes (first 9 equal)
+  0x5f209b and 0x91bfdb: read-only bytes (first 7 equal)
+  0x24a7c50 and 0x5616320: functions taken by address (19 and 19 bytes)
+  0x641ccb0 and 0x6497718: tables of addresses (1 words, 0 the same address)
+  0x641ce90 and 0x64978f8: read-only bytes (first 64 equal)
+  0x641f0e0 and 0x6499ae8: tables of addresses (1 words, 0 the same address)
+  0x641f9b0 and 0x649a3a8: tables of addresses (1 words, 1 the same address)
+  0x641f9c8 and 0x649a3c0: tables of addresses (1 words, 1 the same address)
+  0x641f9e0 and 0x649a3d8: tables of addresses (1 words, 1 the same address)
+  0x641f9f8 and 0x649a3f0: tables of addresses (1 words, 1 the same address)
+  other length: 0x1ab1a90 (2310 bytes) and 0x49ce8a0 (2126 bytes)
+  other length: 0x1c3a7f0 (10745 bytes) and 0x4be2cc0 (10845 bytes)
+clearinghouse-defaults: 252 inputs through the second reader, every line equal to the one committed for the first
+clearinghouse-elements: 257 inputs through the second reader, every line equal to the one committed for the first
+clearinghouse-collection-order: 80 inputs through the second reader, every line equal to the one committed for the first
+clearinghouse-collection-sizes: 108 inputs through the second reader, every line equal to the one committed for the first
+697 inputs in all; 315 more functions entered (467163 bytes)
+control: other hasher keys and other fill of record words +0 and +8: same outcomes on the sample
+mutation 0x4b066c7 (first reader 0x1beca57) 0x84 -> 0x85, found with `without meta`: error kind 165; changed 5 of the sample; as recorded for the first reader
+mutation 0x4b07ee1 (first reader 0x1bee271) 0x85 -> 0x84, found with `without moh`: stopped: read outside every mapping: 0xa5a5a5a5a5a5a5ad; changed 3 of the sample; the first reader: stopped: call of a function outside the listed ones
+mutation 0x4b0797a (first reader 0x1bedd0a) 0x85 -> 0x84, found with `without usdc_ntl_scale`: read; changed 4 of the sample; as recorded for the first reader
+mutation 0x4b05f8a (first reader 0x1bec31a) 0x01 -> 0x02, found with `twice znfn`: read; changed 1 of the sample; as recorded for the first reader
+ok

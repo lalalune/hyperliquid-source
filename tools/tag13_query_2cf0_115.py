@@ -163,8 +163,8 @@ def gate(obj, tag):
     # The tag selects through the jump table only once the
     # limit passes: a float 13.0 hash-equalled tag 13 and took
     # its mask.  An unknown exact tag keeps the counter path.
-    if type(tag) is not int:
-        raise ValueError("gate tag must be an exact integer")
+    # 0x61b1949: movzbl 0x0(%rbp),%edx reads tag as an unsigned byte.
+    tag = _byte(tag, "gate tag")
     mask = TAG_MASK.get(tag)
     if mask is not None and _qword(obj.flags18, "flag bits") & mask:
         return False

@@ -23,6 +23,8 @@ const JSONRPC_TRANSACTION_REJECTED: i32 = -32003;
 pub(super) enum RpcError {
     MissingParams,
     InvalidParams,
+    /// Parameters that a decoder refuses, with its text, which #115 sends as `data`.
+    RefusedParams(String),
     /// State overrides that #115 reads and then refuses to apply, with its text.
     InvalidOverride(String),
     /// An `eth_getLogs` admission error with the code and message of #115.
@@ -45,6 +47,10 @@ impl RpcError {
         let (code, data) = match self {
             Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#.to_string()),
             Self::InvalidParams | Self::InvalidOverride(_) => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::RefusedParams(text) => {
+                let text = serde_json::to_string(text).expect("string serializes to JSON");
+                (JSONRPC_INVALID_PARAMS, format!(r#","data":{text}"#))
+            }
             Self::Log(error) => (
                 error.code,
                 error
@@ -76,7 +82,7 @@ impl RpcError {
 impl fmt::Display for RpcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
+            Self::MissingParams | Self::InvalidParams | Self::RefusedParams(_) => f.write_str("Invalid params"),
             Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
             Self::InvalidOverride(message)

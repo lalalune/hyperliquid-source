@@ -135,6 +135,8 @@ other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these
 [RE-001](../RE-001-node115-chain-decoder-owners/README.md) (`REVIEWED_OWNERS`), which were hand edits of the shard before.
 Five more copies (`0x2674e40`, `0x467fc30`, `0x467fec0`, `0x57c23c0`, `0x57c2930`) read the names of Chain and follow
 [RE-015](../RE-015-node115-chain-awsname-decoders/README.md) to constants.
+Nine more (`0x23c1930`, `0x241c5b0`, `0x269baf0`, `0x3bd70a0`, `0x3c31740`, `0x3d43700`, `0x3d43ae0`, `0x4d69e90`, `0x57c2e00`) read the names of
+ProposalCategory or BoleOperation and follow [RE-001](../RE-001-node115-unit-enum-type-ties/README.md) to staking and exchange.
 
 ### Drop of `Box<Action>` (2026-12-19, fourth step)
 

@@ -325,6 +325,33 @@ def main():
         ("clear_ptr_count", 0), ("reset_ptr_end",),
     ], "respelled unread element fields stay unread")
 
+    # Pointer-vector slots are qwords: `test %rbp,%rbp` at 0x5d50f8c
+    # skips any zero qword, so 0 and a wide zero are null like None,
+    # in either chunk.
+    for null in (0, 1 << 64):
+        check(destroy_composite(CompositeObject(
+            "nullq", ptr_first=["p0", null, "p2"])) == [
+            ("reset_elem_count", 0), ("reset_elem_end",),
+            ("destroy", "p0"), ("delete_pointer", "p0", 0x290),
+            ("destroy", "p2"), ("delete_pointer", "p2", 0x290),
+            ("clear_ptr_count", 0), ("reset_ptr_end",),
+        ], "zero pointer qword %#x skipped in first chunk" % null)
+        check(destroy_composite(CompositeObject(
+            "nullq2", ptr_first=[null] * 8, ptr_second=[null, "p9"])) == [
+            ("reset_elem_count", 0), ("reset_elem_end",),
+            ("destroy", "p9"), ("delete_pointer", "p9", 0x290),
+            ("clear_ptr_count", 0), ("reset_ptr_end",),
+        ], "zero pointer qword %#x skipped in second chunk" % null)
+    # A nonzero qword is no token, and False is not a qword; both the
+    # constructor and the teardown refuse them.
+    for bad in (1, (1 << 64) + 1, False):
+        expect_raises(lambda bad=bad: CompositeObject("b", ptr_first=[bad]),
+                      "non-null pointer slot %r refused" % bad)
+        mutated = CompositeObject("b", ptr_first=["q"])
+        mutated.ptr_first[0] = bad
+        expect_raises(lambda mutated=mutated: destroy_composite(mutated),
+                      "mutated pointer slot %r refused" % bad)
+
     print("%d checks pass" % CHECKS[0])
 
 

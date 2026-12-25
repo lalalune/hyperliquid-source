@@ -18,7 +18,9 @@ use global_constants::ChainName;
 use node115_consensus::verification_primitives;
 use std::path::PathBuf;
 
+#[cfg(test)]
 mod info;
+mod l1_votes;
 
 const START: u64 = 1_735_689_600_000;
 const CHAIN: ChainName = ChainName::Testnet;
@@ -2082,3 +2084,6 @@ fn checkpoint_rejects_caps_outside_the_row_or_admissible_range() {
         assert_eq!(metadata(&node, "xyz"), before);
     }
 }
+
+mod quote_token_cancels;
+mod token_actions;

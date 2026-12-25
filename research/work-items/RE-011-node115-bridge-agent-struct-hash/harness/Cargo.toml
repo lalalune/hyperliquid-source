@@ -14,7 +14,7 @@ opt-level = 3
 overflow-checks = true
 lto = "thin"
 
-# The Agent code, the Vec instances and the RawVec instances are in three units.
+# Three units: the weight method of Vec, the 49 push wrappers, and the Agent hash with the RawVec instances (2 units match too).
 [profile.release.package.wire]
 codegen-units = 3
 

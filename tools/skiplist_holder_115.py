@@ -430,7 +430,7 @@ def _validate_slot(slot):
     if type(slot) is not list or len(slot) != 1:
         raise ValueError("slot must be a one-element list")
     old = slot[0]
-    if old is not None:
+    if not _is_null_pointer(old):
         _validate_holder(old)
     return old
 
@@ -459,7 +459,7 @@ def setter_skip(text, slot):
     value = parse_decimal(tail) if found else SKIP_DEFAULT_A
     new = build_skiplist_holder(value)
     slot[0] = new
-    if old is not None:
+    if not _is_null_pointer(old):
         old.destroyed_via_slot1 = True
     return new
 
@@ -474,7 +474,7 @@ def setter_hash(text, slot):
     rsi, rdx, rcx, r8 = HASH_FIXED_ARGS
     new = build_hashlink_holder(value, rsi=rsi, rdx=rdx, rcx=rcx, r8=r8)
     slot[0] = new
-    if old is not None:
+    if not _is_null_pointer(old):
         old.destroyed_via_slot1 = True
     return new
 

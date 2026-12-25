@@ -596,24 +596,52 @@
       "end": 48182775,
       "target_body_sha256": "563da537abf85460f287854d4dfb74850531e878bed119910d88455da140da40",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9397,
+        "offset": 781694,
         "length": 215,
-        "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        "body_sha256": "5a672e12977ba51d4579207aca62741c72b234f02c2f496c30c3394e83d53a93"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          21,
+          2647,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-2df3520",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x2df3520)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48182560,
+        "end": 48182775,
+        "target_body_sha256": "563da537abf85460f287854d4dfb74850531e878bed119910d88455da140da40",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 9397,
+          "length": 215,
+          "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-34ab0b0",
@@ -1044,24 +1072,52 @@
       "end": 56972785,
       "target_body_sha256": "cfaddb2e29528c678a5ddede96c5ff97d602ae825794f95c5b55dc16985b5656",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 7725,
+        "offset": 976454,
         "length": 625,
-        "body_sha256": "fbbf71a86e8712f9ad19f0a2e3f1be8885b9927d5c4fa01e8d557ab85d4df2c7"
+        "body_sha256": "7e56db47c4cfff1c9919ed6da824f97c77b5a305c3337429fdb8ca27c7942601"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          37,
+          3217,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-3655380",
+        "label": "alloc (rustc-1.95.0-sysroot) DedupSortedIter::next for a row layout read from the node [stand-in types] (0x3655380)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 56972160,
+        "end": 56972785,
+        "target_body_sha256": "cfaddb2e29528c678a5ddede96c5ff97d602ae825794f95c5b55dc16985b5656",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 7725,
+          "length": 625,
+          "body_sha256": "fbbf71a86e8712f9ad19f0a2e3f1be8885b9927d5c4fa01e8d557ab85d4df2c7"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            37,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-3708900",
@@ -1235,24 +1291,52 @@
       "end": 64647575,
       "target_body_sha256": "174951171bbaa458320023c77dc681437831e39b59e6587b736e4376759b15f1",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 35336,
+        "offset": 1675504,
         "length": 119,
-        "body_sha256": "988df3dc93ddbc13b6eacbb762b30b20ef7e7d243ba44733ef5d089991d7c51f"
+        "body_sha256": "cf6bdc1d2843e18261299a27754ea2abf3b363511f700586c9978578ea6baec2"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          43,
+          4360,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-3da7120",
+        "label": "alloc (rustc-1.95.0-sysroot) Vec::drop for a row layout read from the node [stand-in types] (0x3da7120)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 64647456,
+        "end": 64647575,
+        "target_body_sha256": "174951171bbaa458320023c77dc681437831e39b59e6587b736e4376759b15f1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 35336,
+          "length": 119,
+          "body_sha256": "988df3dc93ddbc13b6eacbb762b30b20ef7e7d243ba44733ef5d089991d7c51f"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            43,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-3dbf930",
@@ -1375,24 +1459,52 @@
       "end": 72547322,
       "target_body_sha256": "84bc88f4134c15a8324eab5c17f53a05e69967bb9c80e030c84e9c4ffa1b1f85",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 4073,
+        "offset": 1851716,
         "length": 298,
-        "body_sha256": "f050f6a7cc68c705ad113c86358674d577bd65c6f9645d208baccaa000f66596"
+        "body_sha256": "681192880b52109ce4c40e78c1cf585c93fa1e1f77e5308f6094af1867c86aba"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          48,
+          4805,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-452fad0",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x452fad0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72547024,
+        "end": 72547322,
+        "target_body_sha256": "84bc88f4134c15a8324eab5c17f53a05e69967bb9c80e030c84e9c4ffa1b1f85",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 4073,
+          "length": 298,
+          "body_sha256": "f050f6a7cc68c705ad113c86358674d577bd65c6f9645d208baccaa000f66596"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            48,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-4531a40",
@@ -1403,24 +1515,52 @@
       "end": 72555370,
       "target_body_sha256": "3aca6be47d6bf30adbe6e0566f2b1d8f1452b8b5b34a891c9107510bd578685b",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 4073,
+        "offset": 1853639,
         "length": 298,
-        "body_sha256": "f050f6a7cc68c705ad113c86358674d577bd65c6f9645d208baccaa000f66596"
+        "body_sha256": "f46f43f70bc6c5ff6d8b1cdf7c85fa8e6063ba8c3d0274ec7d839ed731eed6cb"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          49,
+          4817,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-4531a40",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x4531a40)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72555072,
+        "end": 72555370,
+        "target_body_sha256": "3aca6be47d6bf30adbe6e0566f2b1d8f1452b8b5b34a891c9107510bd578685b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 4073,
+          "length": 298,
+          "body_sha256": "f050f6a7cc68c705ad113c86358674d577bd65c6f9645d208baccaa000f66596"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            49,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-4533780",
@@ -1431,24 +1571,52 @@
       "end": 72562874,
       "target_body_sha256": "8189a162e4cbcda07a95e78dcb2c678c768970f2b8e38f0d84e66eb49dfdaec1",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 4535,
+        "offset": 1855474,
         "length": 314,
-        "body_sha256": "782f1d8b54205a90a9fa3f4e66b874675bbd250374e0600082a410e16b41d2ff"
+        "body_sha256": "13d9263b0a43fc5d4da60a5cc5e5590101e2dcee137b4053f31865dfecd7d0ec"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          50,
+          4829,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-4533780",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x4533780)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72562560,
+        "end": 72562874,
+        "target_body_sha256": "8189a162e4cbcda07a95e78dcb2c678c768970f2b8e38f0d84e66eb49dfdaec1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 4535,
+          "length": 314,
+          "body_sha256": "782f1d8b54205a90a9fa3f4e66b874675bbd250374e0600082a410e16b41d2ff"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            50,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-458dcb0",
@@ -1459,24 +1627,52 @@
       "end": 72933266,
       "target_body_sha256": "da6f8df56855ac4dc234497784b16c89529f3bc7104b1646536fac37b871d705",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 6987,
+        "offset": 1866309,
         "length": 738,
-        "body_sha256": "24f954728c8145ec467022a59eeb34f227bda741ae6f547616c0f76fec3a09cb"
+        "body_sha256": "f2c4691a5edc88fc49699d9d568685d028bf977b4ef46e5d15427a7c5ed27d0b"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          51,
+          4863,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-458dcb0",
+        "label": "alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x458dcb0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72932528,
+        "end": 72933266,
+        "target_body_sha256": "da6f8df56855ac4dc234497784b16c89529f3bc7104b1646536fac37b871d705",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 6987,
+          "length": 738,
+          "body_sha256": "24f954728c8145ec467022a59eeb34f227bda741ae6f547616c0f76fec3a09cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            51,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-458eff0",
@@ -1487,24 +1683,52 @@
       "end": 72938210,
       "target_body_sha256": "bd99ccc2888bd93b78e0c7b896afd296f0b48941e50981bb0077bf95af3102e0",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 5505,
+        "offset": 1868022,
         "length": 754,
-        "body_sha256": "75f87ad665498fbca63e27c4aa5297d5d49afedd9212df01e1a1b826374f6dff"
+        "body_sha256": "e9662e6181de0f9dfe6484f2e6aefc225fc96ac144da0c5f4c3a5fc84a9556fc"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          52,
+          4869,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-458eff0",
+        "label": "alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x458eff0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72937456,
+        "end": 72938210,
+        "target_body_sha256": "bd99ccc2888bd93b78e0c7b896afd296f0b48941e50981bb0077bf95af3102e0",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 5505,
+          "length": 754,
+          "body_sha256": "75f87ad665498fbca63e27c4aa5297d5d49afedd9212df01e1a1b826374f6dff"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            52,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-4d16ad0",
@@ -1652,24 +1876,52 @@
       "end": 81738071,
       "target_body_sha256": "1877a45149c5b685ce570f7c9e88252ef8c5ab8c746a63a4eccfafc947c87d6e",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9397,
+        "offset": 2082459,
         "length": 215,
-        "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        "body_sha256": "bb365340a2d23c2877966f4eeee8a3d35a34e5cc87517f5a66e0f067be6e3b12"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          57,
+          5549,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-4df3880",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x4df3880)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81737856,
+        "end": 81738071,
+        "target_body_sha256": "1877a45149c5b685ce570f7c9e88252ef8c5ab8c746a63a4eccfafc947c87d6e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 9397,
+          "length": 215,
+          "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            57,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-4df3e90",
@@ -1680,24 +1932,52 @@
       "end": 81739623,
       "target_body_sha256": "604529eb22c28f190aa04d38751637a5f7c89295dfa219f38cccbdf68a87373c",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9397,
+        "offset": 2083597,
         "length": 215,
-        "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        "body_sha256": "030a119554b6a3946e4e782ea541731e7c684ef12a62bcd73a180f1de83126fd"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          58,
+          5555,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-4df3e90",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x4df3e90)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81739408,
+        "end": 81739623,
+        "target_body_sha256": "604529eb22c28f190aa04d38751637a5f7c89295dfa219f38cccbdf68a87373c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 9397,
+          "length": 215,
+          "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            58,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-4e63060",
@@ -1840,24 +2120,52 @@
       "end": 92145015,
       "target_body_sha256": "ce9361fc475e51561d9ec49d7d68d8fb9ef620bfb2cdb5c0aaf9e9ea4c9880db",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9397,
+        "offset": 2341729,
         "length": 215,
-        "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        "body_sha256": "b09fc43fb045e7fccdcd027e0fb034fece7e4cadc509cbd06d785620e899f809"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          63,
+          6254,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-57e04a0",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x57e04a0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 92144800,
+        "end": 92145015,
+        "target_body_sha256": "ce9361fc475e51561d9ec49d7d68d8fb9ef620bfb2cdb5c0aaf9e9ea4c9880db",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 9397,
+          "length": 215,
+          "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            63,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-57e0d70",
@@ -1896,24 +2204,52 @@
       "end": 92147591,
       "target_body_sha256": "16aa885fd8bba4c9e204092e6a09750536270427ce73275154b2708edb9afa7a",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9397,
+        "offset": 2342542,
         "length": 215,
-        "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        "body_sha256": "c87df080c4eebc7dd8fb3a54049b98f33ae33d8498fe7be57c2b948d944bfc35"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          65,
+          6259,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-57e0eb0",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x57e0eb0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 92147376,
+        "end": 92147591,
+        "target_body_sha256": "16aa885fd8bba4c9e204092e6a09750536270427ce73275154b2708edb9afa7a",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 9397,
+          "length": 215,
+          "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            65,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-585b560",
@@ -2148,24 +2484,52 @@
       "end": 95527927,
       "target_body_sha256": "c0e2d23b42bc3dbc7ef7b3bc606066e7d70f5a70c5ad31a00697df220c6d2d7f",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9397,
+        "offset": 2381775,
         "length": 215,
-        "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        "body_sha256": "2e94edc32e0a9e5d1169c997adcb365b9f679e669e97f7f28c8e37042ef8af32"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          74,
+          6421,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-splits-5b1a320",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x5b1a320)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 95527712,
+        "end": 95527927,
+        "target_body_sha256": "c0e2d23b42bc3dbc7ef7b3bc606066e7d70f5a70c5ad31a00697df220c6d2d7f",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin",
+          "encoding": "binary",
+          "offset": 9397,
+          "length": 215,
+          "body_sha256": "a7d3e11e5b01d437cddf02c7fa1acf503d6960bc76bfa3d67e07e9c0d8c571cb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json",
+          "pointer": [
+            "records",
+            74,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloc-p03-splits-5b1a7b0",

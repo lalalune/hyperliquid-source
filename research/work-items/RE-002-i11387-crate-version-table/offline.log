@@ -11,6 +11,10 @@ REJECTED hyper 0.14.30 kept despite binary witness
 REJECTED ark-bn254 0.5.0-alpha.0 kept despite binary witness
 REJECTED itoa 1.0.17 kept despite binary witness
 REJECTED range row missing resolution reason
+REJECTED tokio 1.53.0 kept despite its TypeId build
+REJECTED openssl 0.10.73 instead of the TypeId build
+REJECTED h2 unstable from a module declared with and without it
+REJECTED feature closure without a TypeId build
 REJECTED want 0.3.0 kept despite binary witness
 REJECTED sec1 0.3.0 kept despite k256/elliptic-curve requirement
 REJECTED icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness
@@ -26,6 +30,7 @@ REJECTED lru 0.16.1 kept despite hashbrown-0.16.1 call-graph witness
 REJECTED jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness
 REJECTED ethers-core 2.0.10 kept despite 2.0.14 line 406 assert_eq!(64) witness
 REJECTED anyhow 1.0.101 kept despite +0x28 ErrorVTable object_backtrace witness
+REJECTED alloy-primitives 1.8.0 kept despite unbounded BytesVisitor::visit_seq alloc witness
 REJECTED memchr 2.8.2 with every column shifted by one
 REJECTED impl-serde 0.4.0 with every column shifted by one
 REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)
@@ -43,4 +48,6 @@ REJECTED lru 0x24a614e flipped call to hashbrown-0.16.1
 REJECTED jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest
 REJECTED ethers-core 0x16a2462 flipped assert_eq!(pubkey.len(), 64) lea
 REJECTED anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30
-PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 86, 'range': 45, 'range_proven_indistinguishable': 42, 'range_open_code_diff': 3, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE 1269c4f4e842af4149ab83ed53c14a4e17092999777e99814a067df8c851f921
+REJECTED serde_json 0x158f635 flipped quote check in next_key_seed
+REJECTED alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 100, 'range': 31, 'range_proven_indistinguishable': 29, 'range_open_code_diff': 2, 'unknown': 0, 'with_evidenced_features': 18, 'with_typeid_proven_build': 31, 'total_published_releases_scored': 7269} 131/131 directories TABLE 591d45542b0274c27729e50bb0df7c4e1a517e996b53a2ce6752bb919c37c82b

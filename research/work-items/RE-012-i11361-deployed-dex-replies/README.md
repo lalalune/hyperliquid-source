@@ -39,8 +39,9 @@ funding rows (0x200 bytes) and interprets the collector `0x294b8d0` with the pro
 gives their names and coins to the refusals. For a created DEX `openOrders` and `frontendOpenOrders` are `[]`, since
 `hl-node` runs no trades there, and `perpAnnotation` is `null` for its coins.
 
-`meta`, `clearinghouseState`, `subAccounts`, `perpDexStatus`, `perpsAtOpenInterestCap`, `marginTable` and
-`activeAssetData` for such a DEX, and `allPerpMetas` when there is one, are not reconstructed. They give the local 500 with
+`perpsAtOpenInterestCap` is in [its own packet](../RE-012-i11361-capped-perps/README.md). `meta`, `clearinghouseState`,
+`subAccounts`, `perpDexStatus`, `marginTable` and `activeAssetData` for such a DEX, and `allPerpMetas` when there is
+one, are not reconstructed. They give the local 500 with
 an error text, not the `null` of #115 and not a reply about Main.
 
 ## Checks

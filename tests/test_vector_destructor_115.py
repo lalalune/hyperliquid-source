@@ -332,6 +332,30 @@ def main():
           "deep child chain deletes innermost first, in full")
     check(out[-1] == ("delete-storage", ELEMENT_STRIDE),
           "deep child chain still frees storage last")
+    # List heads and the +0x18/+0x10 links are pointer qwords: the
+    # `test reg,reg` at 0x5d5e2b0/0x5d5e317 (heads), 0x5d5e303/
+    # 0x5d5e36a (+0x10) and 0x5d4cfd0 (+0x18) take any zero qword as
+    # null, so 0 and a wide zero end a list exactly like None.
+    def one(trees):
+        return {"begin_present": True, "elements": [element(trees=trees)],
+                "capacity_bytes": ELEMENT_STRIDE}
+
+    for null in (0, 1 << 64):
+        check(destroy_vector(one({0x318: null, 0x2E8: null}))
+              == [("delete-storage", ELEMENT_STRIDE)],
+              "zero-qword heads %#x are null" % null)
+        node = Node("a", child=Node("c", child=null, nxt=null), nxt=null)
+        check(destroy_vector(one({0x318: null, 0x2E8: node}))
+              == [("delete-node", "c", 0x60), ("delete-node", "a", 0x60),
+                  ("delete-storage", ELEMENT_STRIDE)],
+              "zero-qword links %#x are null" % null)
+    # A nonzero qword is not null, and False is not a qword.
+    for bad in (1, (1 << 64) + 1, False):
+        refused(one({0x318: bad, 0x2E8: None}), "head %r refused" % bad)
+        refused(one({0x318: Node("a", child=bad), 0x2E8: None}),
+                "child %r refused" % bad)
+        refused(one({0x318: Node("a", nxt=bad), 0x2E8: None}),
+                "next %r refused" % bad)
     print("checks pass (%d)" % CHECKS[0])
 
 
