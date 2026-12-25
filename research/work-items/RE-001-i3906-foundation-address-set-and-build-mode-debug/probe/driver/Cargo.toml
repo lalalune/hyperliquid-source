@@ -1,0 +1,17 @@
+[package]
+name = "driver"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[features]
+default = []
+control_addr_len_16 = ["addr_set/control_addr_len_16"]
+control_rename_release = ["build_mode/control_rename_release"]
+
+[dependencies]
+addr_set = { path = "../addr_set" }
+crate_enum = { path = "../crate_enum" }
+build_mode = { path = "../build_mode" }
+tikv-jemallocator = "=0.6.0"

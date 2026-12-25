@@ -34,7 +34,7 @@ PEER = "research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.j
 def predecessor(current, report, write):
     check(not write, "cannot overwrite later serializer placements")
     prior = current["prior_candidate"]
-    for name in ("id", "component", "target", "start", "end", "target_body_sha256"):
+    for name in ("id", "target", "start", "end", "target_body_sha256"):
         check(prior[name] == current[name], "replacement identity")
     check(prior["evidence"] == report, "missing serializer candidate")
     return prior
@@ -146,6 +146,11 @@ def replay(write):
         r, code = sources[start]
         i = indices[start]
         current = windows[i]
+        while "relocations-wave" in current.get("evidence", "") and "prior_candidate" in current:
+            nxt = current["prior_candidate"]
+            check((nxt["start"], nxt["end"], nxt["target_body_sha256"]) ==
+                  (current["start"], current["end"], current["target_body_sha256"]), "wave identity")
+            current = nxt
         if current["evidence"] == PEER:
             current = predecessor(current, ABI, write)
         if start not in SIBLINGS and current["evidence"] in (

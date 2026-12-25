@@ -1,0 +1,62 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 node #115: whether a spot buy becomes a changed order (three copies)",
+  "issues": "#3919, #3929",
+  "notes": "## What the function does\n\n`0x2bb2ec0`, `0x547d430` and `0x547d910` are one function of 1,247 bytes in three copies; they differ only in three call targets (`0x2a8a770` / `0x55feb10` / `0x55fea90`, `0x2bbbb40` / `0x5493020`, `0x2bba100` / `0x548f430`). Two order routing functions, `0x22e7620` and `0x22e7ad0`, call `0x2bb2ec0`. Arguments: result pointer, order (72 bytes), user (20 bytes), exchange state. The function decides whether a spot buy order is to be replaced by a changed order (inference: a buy with borrowed funds) and returns 96 bytes: tag 1 = changed order, tag 2 = no, with a flag byte at `+8`, tag 3 = error code at `+8`.\n\n\"No, flag 0\" follows when one of these checks fails, in this order:\n\n1. State bytes `+0x7bc` set and `+0x7bd` clear. After that the bounds check of the pair table (`+0x98`, `+0xa0`, rows of 32 bytes) can panic (`l1/src/spot_meta.rs:590:25`).\n2. The order has a size, byte `+0x30` is not 0, byte `+0x31` is 0, and byte `+0x19` is 2 (inference: buy, not reduce-only, limit order).\n3. Both tokens of the pair are keys of the map at `+0x6c8` (a ring that is searched by halves, or a B-tree).\n4. The account row has mode 4 at `+0x3c`, and state byte `+0x7b8` is clear.\n5. The class of the loan account is at least 2.\n6. Size in wei (`0x3c4b1a0`) exists, and (largest change + total - hold) is below half of it. The largest change comes from `0x2bba100`, called with kind 3 and the limits {0, 3, byte `+0x6f0`, 90,000,000,000,000}. Sums saturate and report `l1/src/qtys/impl_wei.rs:6:1`.\n7. `0x3693bd0` returns a row, and its amount at `+0x20` is above the largest change.\n8. Price times size fits (at most `i64::MAX - 1`), and its value in the quote token (`0x3c49220`) is at least 1,000,000,000.\n\n\"No, flag 1\" follows when the time-in-force tag is 0, 2 or 4, or when the larger of the two prices is above the row's worst price. Otherwise the new order has that larger price and the smaller of the two sizes, plus 1 if it is below the size of the order; both tokens and the row's amount follow at `+0x48`, `+0x50` and `+0x58`.\n\n## What the code shows about the source (inference)\n\n* `BTreeMap::get` is inlined but its `search_tree` (`0x35bf460`) is called: ThinLTO imports a callee only up to a limit that falls with each call level. The harness gets this with `contains` of a wrapper type, then `L1Map::contains_key`, then `BTreeMap::contains_key`, each in its own unit and none marked `#[inline]`.\n* The two map lookups are two `if` statements. As one `if a || b` the code has the same blocks but another register allocation.\n* The map tag is read again for the second lookup, so the state is not read-only for the compiler. The harness has a `Cell` in it; where the node has one is not known.\n* The whole order is taken apart before the checks: the 8 bytes behind the time-in-force tag are read early and bytes `+0x1a` to `+0x1f` at the end.\n* The byte `+0x30` is compared as an enum of two values. As a `bool` it gives the second lookup a frequency below 2 percent, and it is not inlined.\n* The two flag tests are methods that LLVM inlined, not rustc.\n\n## Harness and build devices\n\n* 12 codegen units for the crate `l1`; the allocator is in the final crate.\n* `Flags::lends`, `Flags::open_for` and `Exchange::mode_of` contain two assertions that always hold. They only keep the methods out of rustc's own inliner.\n* `account`, `class`, `largest_change`, `offer`, `balance`, `user_state` and `LoanBook::get` are stand-ins with `#[inline(never)]`; their bodies are not modelled. `others` is a second user of `largest_change`, and `routes::keep` stands for the callers in another unit.\n* All names and field types are descriptive; offsets, sizes, constants, call targets and the two source positions are observed."
+ },
+ "bindings": {
+  "^_ZN5alloc11collections5btree6search142_\\$LT\\$impl\\$u20\\$alloc\\.\\.collections\\.\\.btree\\.\\.node\\.\\.NodeRef\\$LT\\$BorrowType\\$C\\$K\\$C\\$V\\$C\\$alloc\\.\\.collections\\.\\.btree\\.\\.node\\.\\.marker\\.\\.LeafOrInternal\\$GT\\$\\$GT\\$11search_tree17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x35bf460",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4556410",
+  "^_ZN2l17lending8LoanBook3get17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x369a210",
+  "^_ZN2l17lending9SpotUsers10user_state17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3bf4c30",
+  "^_ZN2l17lending8UserSpot7balance17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c00800",
+  "^_ZN4base14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_ZN2l19spot_meta8SpotMeta17checked_sz_to_wei17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c4b1a0",
+  "^_ZN2l17lending5offer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3693bd0",
+  "^_ZN2l19spot_meta8SpotMeta19token_scale_clamped17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c49220",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf"
+ },
+ "cases": [
+  {
+   "address": "0x2bb2ec0",
+   "build": "main",
+   "symbol": "^_ZN2l110margin_buy4plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Decision whether a spot buy order is replaced by a changed order (inference: a borrowed buy): l1::margin_buy::plan [probe names]",
+   "bindings": {
+    "^_ZN2l110margin_buy8Exchange7account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a8a770",
+    "^_ZN2l110margin_buy5class17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2bbbb40",
+    "^_ZN2l110margin_buy14largest_change17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2bba100"
+   }
+  },
+  {
+   "address": "0x547d430",
+   "build": "main",
+   "symbol": "^_ZN2l110margin_buy4plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Decision whether a spot buy order is replaced by a changed order (inference: a borrowed buy): l1::margin_buy::plan [probe names]",
+   "bindings": {
+    "^_ZN2l110margin_buy8Exchange7account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55feb10",
+    "^_ZN2l110margin_buy5class17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5493020",
+    "^_ZN2l110margin_buy14largest_change17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x548f430"
+   }
+  },
+  {
+   "address": "0x547d910",
+   "build": "main",
+   "symbol": "^_ZN2l110margin_buy4plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Decision whether a spot buy order is replaced by a changed order (inference: a borrowed buy): l1::margin_buy::plan [probe names]",
+   "bindings": {
+    "^_ZN2l110margin_buy8Exchange7account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55fea90",
+    "^_ZN2l110margin_buy5class17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5493020",
+    "^_ZN2l110margin_buy14largest_change17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x548f430"
+   }
+  }
+ ]
+}

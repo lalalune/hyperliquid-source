@@ -66,10 +66,16 @@ class AllocP04Collect16(unittest.TestCase):
 
     def test_registry_rows_use_the_packet(self):
         registry = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
+        pkt_bin = str(PACKET.relative_to(ROOT)/"bodies.bin")
         for i, record in enumerate(self.report["records"]):
-            row = registry[record["start"]]
-            self.assertEqual(row["end"], record["end"])
-            self.assertEqual(row["source"]["path"], str(PACKET.relative_to(ROOT)/"bodies.bin"))
+            live = registry[record["start"]]
+            self.assertEqual(live["end"], record["end"])
+            row = live
+            while row["source"]["path"] != pkt_bin and "prior_candidate" in row:
+                row = row["prior_candidate"]
+            self.assertEqual(row["source"]["path"], pkt_bin)
+            self.assertEqual((live["start"], live["end"], live["target_body_sha256"]),
+                             (row["start"], row["end"], row["target_body_sha256"]))
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(row["source"]["offset"], record["source_offset"])
 

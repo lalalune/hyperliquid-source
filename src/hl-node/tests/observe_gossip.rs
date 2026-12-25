@@ -460,6 +460,62 @@ fn split_and_default_greetings_fragmentation_lz4_and_corruption() {
     assert!(!dir.0.join("data").exists());
 }
 
+// Always reap follow, even when an assertion or a deadline fails.
+#[cfg(target_os = "linux")]
+struct Follower(std::process::Child);
+
+#[cfg(target_os = "linux")]
+impl Drop for Follower {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn follow_retries_the_old_list_on_refusal_and_reloads_after_disconnect() {
+    use node_processes::ip;
+    let dir = Dir::new("observe-reload");
+    let first = TcpListener::bind((ip(25), 4001)).unwrap();
+    let replacement = TcpListener::bind((ip(26), 4001)).unwrap();
+    let rpc = TcpListener::bind((ip(26), 4002)).unwrap();
+    rpc.set_nonblocking(true).unwrap();
+    configure(&dir, ip(25), false);
+    let _guard = Follower(node(&dir).arg("follow").spawn().unwrap());
+    let mut peer = accept(&first);
+    assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+    let path = dir.0.join("override_gossip_config.json");
+    let stamp = fs::metadata(&path).unwrap().modified().unwrap();
+    configure(&dir, ip(26), true);
+    fs::File::open(path)
+        .unwrap()
+        .set_modified(stamp + Duration::from_secs(2))
+        .unwrap();
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    // The refusal wait alone outlasts the file gate. The old root and
+    // greeting must survive it until a connected session finishes.
+    let mut peer = accept(&first);
+    assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+    peer.write_all(&frame(&[3])).unwrap();
+    drop(peer);
+    let mut peer = accept(&replacement);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    // try_new_peers is true in the replacement, but the command did
+    // not request discovery. A second greeting brackets the RPC check.
+    assert_eq!(
+        read_frame(&mut accept(&replacement)),
+        wire("live/greeting", "dialer")
+    );
+    assert_eq!(
+        rpc.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
@@ -472,14 +528,6 @@ fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
         .spawn()
         .unwrap();
     let input = std::io::BufReader::new(child.stdout.take().unwrap());
-    // Always reap follow, even when an assertion or a deadline fails.
-    struct Follower(std::process::Child);
-    impl Drop for Follower {
-        fn drop(&mut self) {
-            let _ = self.0.kill();
-            let _ = self.0.wait();
-        }
-    }
     let _follower = Follower(child);
     let (send, lines) = std::sync::mpsc::channel();
     thread::spawn(move || {

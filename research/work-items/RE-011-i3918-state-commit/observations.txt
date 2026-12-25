@@ -1,0 +1,67 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+own cases: database calls of the commit, per transaction (in the order of #115), then the elements of the three hashes
+  emptied-with-slots
+    put account a1a1..a1; put account 0000..00; erase account e5e5..e5; scan e5e5..5: 2; erase 2 rows
+      -> 3 0 2
+    put account a1a1..a1; put account e5e5..e5; put account 0000..00
+      -> 4 0 2
+    put account 0000..00; put account a1a1..a1
+      -> 4 0 2
+  missing-with-slots
+    put account a1a1..a1; put account 0000..00; scan e5e5..5: 2; erase 2 rows
+      -> 3 0 2
+  emptied-by-call
+    put account a1a1..a1; put account 0000..00; erase account e5e5..e5; scan e5e5..5: 2; erase 2 rows
+      -> 5 2 2
+  emptied-by-staticcall
+    put account a1a1..a1; put account 0000..00; erase account e5e5..e5; scan e5e5..5: 2; erase 2 rows
+      -> 5 2 2
+  funded-with-slots
+    put account a1a1..a1; put account 0000..00; put account e5e5..e5
+      -> 4 0 4
+    put account 0000..00; put account a1a1..a1
+      -> 4 0 4
+  read-with-slots
+    put account 0000..00; put account a1a1..a1
+      -> 4 1 4
+  slots
+    put slot c3c3..c3 3; put slot c3c3..c3 0; erase slot c3c3..c3 1; put account a1a1..a1; put account 0000..00
+      -> 4 1 3
+    put account a1a1..a1; put account 0000..00
+      -> 4 1 3
+  same-code-twice
+    put account 0000..00; put account a1a1..a1; put account a24d..f3
+      -> 6 1 0
+    put account a1a1..a1; put code e791..48; put account ead6..17; put account 0000..00
+      -> 7 2 0
+  code-991
+    put account 0000..00; put account a1a1..a1; put code 266b..58; put account a24d..f3
+      -> 5 2 0
+  code-992
+    put account 0000..00; put account a1a1..a1; put code 19ec..d5; put account a24d..f3
+      -> 5 2 0
+  code-993
+    put account 0000..00; put account a1a1..a1; put code 515b..bf; put account a24d..f3
+      -> 5 2 0
+  code-2015
+    put account 0000..00; put code 38d9..3a; put account a24d..f3; put account a1a1..a1
+      -> 5 2 0
+  code-2016
+    put account 0000..00; put code 8a8b..bb; put account a24d..f3; put account a1a1..a1
+      -> 5 2 0
+  code-2017
+    put account 0000..00; put code 288a..b5; put account a24d..f3; put account a1a1..a1
+      -> 5 2 0
+  code-5000
+    put account 0000..00; put code 642d..79; put account a24d..f3; put account a1a1..a1
+      -> 5 2 0
+
+commits.txt equal: 350 cases, 4 erase account, 134 erase rows, 37 erase slot, 827 hash triples, 1014 put account, 39 put code, 215 put slot, 134 scan, 477 transactions
+
+controls: one byte of the target changed, the named case must change
+  0x38c2d42 length of the prefix whose slots go, emptied-with-slots: detected
+  0x38c2cec the test for an empty account, emptied-with-slots: detected
+  0x3c27eb9 lanes taken out for a deleted slot, emptied-with-slots: detected
+  0x3c29105 byte order of the nonce in the account element, funded-with-slots: detected
+  0x3c293d2 place of the slot in the storage element, slots: detected

@@ -1,0 +1,8 @@
+$ verify.py --controls
+rebuilt 29 windows as recorded
+control neg_unwrap_or: 0x1502f90 no longer has the code of #115
+control neg_empty_slice: 0x1505a50 no longer has the code of #115
+control neg_inline_new: 0x15028f0 no longer has the code of #115
+control neg_inline_ok: 0x1535fd0 no longer has the code of #115
+control neg_property_name: 0x1692ff0 keeps its code, fields 0x7d are refused
+PASS 29 windows, 15554 B, 568 fields: 253 code, 102 data, 0 table, 132 symbol, 26 location, 36 cell, 0 position, 6 callees, 13 other; every reference equal in 15 windows, 6426 B (3 damaged records refused)

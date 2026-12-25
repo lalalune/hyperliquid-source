@@ -31051,23 +31051,50 @@
       "end": 87436515,
       "target_body_sha256": "767bc0bc68864db7991ab88324ea8d2fcc3db85150e80ea00f54fbca33a545bd",
       "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (owned Vec) (0x53629d0)",
-      "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
       "source": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
+        "offset": 2395239,
         "length": 787,
-        "offset": 0,
-        "body_sha256": "56e006ec88a0a47f59c03d89c632ce8fd7b066fa6ac4f90fe26530c3b17aef94"
+        "body_sha256": "3711ae935d699e7f825f922b91e0a429af1c4a5d17d0549e1e506c20e18f916e"
       },
       "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          1259,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-outcome-subdeployer-53629d0",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 87435728,
+        "end": 87436515,
+        "target_body_sha256": "767bc0bc68864db7991ab88324ea8d2fcc3db85150e80ea00f54fbca33a545bd",
+        "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (owned Vec) (0x53629d0)",
+        "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+        "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
+        "source": {
+          "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+          "encoding": "binary",
+          "length": 787,
+          "offset": 0,
+          "body_sha256": "56e006ec88a0a47f59c03d89c632ce8fd7b066fa6ac4f90fe26530c3b17aef94"
+        },
+        "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -31078,23 +31105,50 @@
       "end": 87439442,
       "target_body_sha256": "4cc87f34c31ea1ad56d07deef133652162e8485e6236c2599a1bdd5918c29648",
       "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (borrowed fallible buffer) (0x5363610)",
-      "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
       "source": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
+        "offset": 2396806,
         "length": 578,
-        "offset": 787,
-        "body_sha256": "97c221b2766fc861f4590666952716e9e036530069c50d927dfc6e53013de8bb"
+        "body_sha256": "6c18616f6938cc2dc5a70371862c3340c5b74b4daf6178d0e69c4d40f3bc1610"
       },
       "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          1261,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-outcome-subdeployer-5363610",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 87438864,
+        "end": 87439442,
+        "target_body_sha256": "4cc87f34c31ea1ad56d07deef133652162e8485e6236c2599a1bdd5918c29648",
+        "label": "action-wire Outcome SetSubDeployerInput MessagePack serialization (borrowed fallible buffer) (0x5363610)",
+        "evidence": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+        "source_kind": "rustc 1.95.0 ThinLTO dex-registry serializer probe",
+        "source": {
+          "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/objects.bin",
+          "encoding": "binary",
+          "length": 578,
+          "offset": 787,
+          "body_sha256": "97c221b2766fc861f4590666952716e9e036530069c50d927dfc6e53013de8bb"
+        },
+        "boundary_basis": "Complete #115 FDE, rmp-serde caller edges and decoded CFI, equal-size compiler symbol",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32581,21 +32635,13 @@
       "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 13342,
+        "offset": 22522,
         "length": 4428,
-        "body_sha256": "c03312d8f58d05a8268b12ea3ab684cb6a3003011e8c5b12421033eb3d4b201e"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          19,
-          "surviving_relocations"
-        ]
+        "body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813"
       },
       "prior_candidate": {
         "id": "node115-config-median-state-4761d30",
@@ -32607,21 +32653,48 @@
         "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
         "source_kind": "Rust 1.95.0",
         "boundary_basis": "Complete FDE and STT_FUNC",
-        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "source": {
-          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 36683,
+          "offset": 13342,
           "length": 4428,
-          "body_sha256": "01c34d64bb13989f8fe1c48b6dafdd05a9636ddb44027bf448d2dd7f2c5bd4a0"
+          "body_sha256": "c03312d8f58d05a8268b12ea3ab684cb6a3003011e8c5b12421033eb3d4b201e"
         },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            9,
-            "relocations"
+            19,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-config-median-state-4761d30",
+          "label": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of AlertConfig (IP limiter alert)",
+          "target": "node115",
+          "component": "transport",
+          "start": 74849584,
+          "end": 74854012,
+          "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
+          "source_kind": "Rust 1.95.0",
+          "boundary_basis": "Complete FDE and STT_FUNC",
+          "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "source": {
+            "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 36683,
+            "length": 4428,
+            "body_sha256": "01c34d64bb13989f8fe1c48b6dafdd05a9636ddb44027bf448d2dd7f2c5bd4a0"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+            "pointer": [
+              "records",
+              9,
+              "relocations"
+            ]
+          }
         }
       }
     },

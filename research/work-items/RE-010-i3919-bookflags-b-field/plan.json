@@ -1,0 +1,27 @@
+{
+ "windows": [
+  {
+   "start": "0x37bb4f0",
+   "key": "b",
+   "what": "rmp-serde Compound<&mut FallibleWriter>::serialize_field for BookFlags key b: record {e: Option<f64> skipped if None, er: IndexMap<u64, _> as a pair sequence, skipped if empty}, key folded in",
+   "symbol_parts": [
+    "15serialize_field",
+    "14FallibleWriter",
+    "6BField"
+   ],
+   "component": "exchange"
+  },
+  {
+   "start": "0x3699a90",
+   "key": "BookFlags",
+   "what": "check only: BookFlags Serialize (rmp-serde FallibleWriter), registered by RE-010-p15-bookflags-abci-copy",
+   "symbol_parts": [
+    "9BookFlags",
+    "9serialize",
+    "14FallibleWriter"
+   ],
+   "component": "exchange",
+   "check_only": true
+  }
+ ]
+}
