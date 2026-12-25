@@ -299,10 +299,18 @@ def relocations(data):
             symbol = None
             if rtype in (6, 7):
                 sym = r_info >> 32
+                sym_off = sym * dynsym['entsize']
+                if dynsym['entsize'] < 4 or sym_off + 4 > dynsym['size']:
+                    raise ValueError(f'dynsym index {sym} out of range')
                 st_name = struct.unpack_from(
-                    '<I', data, dynsym['offset'] + sym * dynsym['entsize'])[0]
-                end = data.index(b'\0', strtab['offset'] + st_name)
-                symbol = data[strtab['offset'] + st_name:end].decode()
+                    '<I', data, dynsym['offset'] + sym_off)[0]
+                if st_name >= strtab['size']:
+                    raise ValueError(f'symbol name offset {st_name} outside strtab')
+                base = strtab['offset'] + st_name
+                end = data.find(b'\0', base, strtab['offset'] + strtab['size'])
+                if end < 0:
+                    raise ValueError('unterminated symbol name in strtab')
+                symbol = data[base:end].decode()
             relmap[r_off] = {'type': rtype,
                              'addend': r_add & 0xffffffffffffffff,
                              'symbol': symbol}
