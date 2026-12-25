@@ -149,6 +149,41 @@ class SortedUniqueClearTest(unittest.TestCase):
             self.assertIsNone(o["head"])
             self.assertEqual(o["chain"], [])
 
+    def test_null_or_numeric_chain_func_refused_at_its_read(self):
+        # Each chain node is called through its func pointer
+        # before deletion: a null func (None, plain 0, or a wide
+        # zero) is a call through address 0, and a bool/float
+        # spelling aliases the address it hashes equal to.
+        # Neither is recorded as a call and deleted past; a
+        # preceding live node keeps its call/delete record.
+        for func in (None, 0, 1 << 64, False, 0.0):
+            with self.subTest(func=func):
+                tracker = new_tracker()
+                o = obj(pairs=[], head="h", head_args=(1, 2),
+                        chain=[{"func": "c1", "args": (3, 4)},
+                               {"func": func, "args": (5, 6)}])
+                with self.assertRaises(ValueError):
+                    clear_container(o, tracker)
+                self.assertEqual(tracker["head_calls"], [("h", 1, 2)])
+                self.assertEqual(tracker["chain_calls"],
+                                 [("c1", 3, 4)])
+                self.assertEqual(tracker["chain_deleted"], [32])
+
+    def test_numeric_head_spelling_refused_after_disposal(self):
+        # The head is a qword function pointer: False/0.0 alias
+        # the null address by equality without being it, so
+        # they take neither the null arm nor a recorded call.
+        for head in (False, 0.0):
+            with self.subTest(head=head):
+                tracker = new_tracker()
+                o = obj(pairs=[(1, 10)], head=head, head_args=(3, 4),
+                        chain=[{"func": "c1", "args": (5, 6)}])
+                with self.assertRaises(ValueError):
+                    clear_container(o, tracker)
+                self.assertEqual(tracker["disposed"], [(1, 10)])
+                self.assertEqual(tracker["head_calls"], [])
+                self.assertEqual(tracker["chain_calls"], [])
+
     def test_no_buffer_nothing_freed(self):
         tracker = new_tracker()
         o = obj(pairs=[], buffer=False)
