@@ -1,0 +1,44 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Second pretty JSON writer of the spot token record",
+  "issues": "#3908, #11389",
+  "notes": "`0x3c43f00` writes the spot token record as pretty JSON into a byte vector. It has the keys and offsets of `0x2926800` (RE-001-node115-token-info-pretty-2926800).\nTwo fields differ: `full_name` (+0x68) and `seeded_usdc` (+0) are written by the shared map-entry functions `0x4649970` and `0x4641c20` with the key passed in,\nwhere `0x2926800` calls a `serialize_field` with the key built in.\n\nWhat the difference depends on: serde_json's `serialize_field` is one generic function per field type. Where a single call of it remains, the compiler builds the\nkey into it and keeps it; otherwise it is inlined and the map-entry function is called with the key.\n\nControl: the harness reproduces both copies from the same record. `Shared` holds second uses of field types. With an `Option<String>` and an `Option<Wei>` in it\nthe compiled function equals `0x3c43f00` (at 8 and 16 units); without these two (parts `u3 u4`) it equals `0x2926800`. The inference for the node is that the\nunit of `0x3c43f00` holds another record with fields of these two types; which one is not known.\n\nObserved: bytes, keys, offsets (size 0x158, `deployer` at +0x142), that `annotation` is written only when present, call targets, and the panic locations of\nserde_json 1.0.154. Inferred: type names and the meaning of the bytes that this function only passes on. `Freeze` is a stand-in: the offsets fix its size, and its\nwriter gives a set or null.\n\nThe field types come from RE-002-node115-trading-state-encoders, whose modules are used from their place; `main.rs` is its `body.rs` with this record added and\nother roots. `serialize` is written out like the derived code because the keys come in another order than the offsets, which `repr(C)` fixes. Earlier packets needed\nhelper functions marked `inline(never)` for this record; here none is used.\n\nBuild device: `Shared` and the list of roots in `main`.\n"
+ },
+ "bindings": {
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtCs[0-9A-Za-z]+_15token_info_json4UserEEB3q_(\\.llvm\\.\\d+)?$": "0x46474b0",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_15token_info_json(\\.llvm\\.\\d+)?$": "0x4713ba0",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_15token_info_json7recordss0_1__NtB5_9TokenSpecNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB21_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x3c44b90",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeIBN_NtNtCs[0-9A-Za-z]+_15token_info_json4exch4SpotEEB2U_(\\.llvm\\.\\d+)?$": "0x4642c50",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_strINtNvXNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime5serdeNtB2X_13NaiveDateTimeNtB1U_9Serialize9serialize13FormatWrappedRB3G_EECs[0-9A-Za-z]+_15token_info_json(\\.llvm\\.\\d+)?$": "0x4592eb0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtCs[0-9A-Za-z]+_15token_info_json3WeiEB2O_(\\.llvm\\.\\d+)?$": "0x46505b0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtCs[0-9A-Za-z]+_15token_info_json5TokenEB2O_(\\.llvm\\.\\d+)?$": "0x4646890",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_15token_info_json5small11EvmContractEEB3A_(\\.llvm\\.\\d+)?$": "0x3d2ba80",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtBR_6string6StringEECs[0-9A-Za-z]+_15token_info_json(\\.llvm\\.\\d+)?$": "0x4649970",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtCs[0-9A-Za-z]+_15token_info_json3WeiEEB3q_(\\.llvm\\.\\d+)?$": "0x4641c20",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtNtNtBR_11collections5btree3set8BTreeSetNtCs[0-9A-Za-z]+_15token_info_json4UserEEB3w_(\\.llvm\\.\\d+)?$": "0x4667c80",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_15token_info_json7records7DecibpsEB2Y_(\\.llvm\\.\\d+)?$": "0x3d2b6d0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtCs[0-9A-Za-z]+_15token_info_json6FreezeEB2W_(\\.llvm\\.\\d+)?$": "0x3d2b240",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_15token_info_json4exch10AnnotationEEB3A_(\\.llvm\\.\\d+)?$": "0x3d2cc70",
+  "^_RNvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct3endCs[0-9A-Za-z]+_15token_info_json(\\.llvm\\.\\d+)?$": "0x3d2dd80",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_15token_info_json(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x3c43f00",
+   "build": "main",
+   "symbol": "^_RINvXs5_Cs[0-9A-Za-z]+_15token_info_jsonNtB6_9TokenInfoNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1M_15PrettyFormatterEEB6_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "<token_info_json::TokenInfo as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  }
+ ]
+}
