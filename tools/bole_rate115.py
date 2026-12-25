@@ -160,7 +160,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 6: "sal", 7: "sar"}
 
 
 def decode(read, va):
@@ -995,7 +995,9 @@ class Machine:
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
             self.put(row.a, width, result)
-        elif op in ("shl", "shr", "sar"):
+        elif op in ("shl", "shr", "sar", "sal"):
+            if op == "sal":  # SAL is the /6 alias of SHL
+                op = "shl"
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
             if op == "shl":
