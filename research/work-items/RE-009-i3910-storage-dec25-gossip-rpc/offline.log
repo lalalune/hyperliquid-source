@@ -1,0 +1,9 @@
+unwind 5a60a50 result equal
+unwind 5a5ae00 result equal
+callees compiled here, equal: 141e264 141e3a0 15ed960 1680bd0 1680c30 1680cab 1681e60 1681e80 16885f0 1689420 4e39140 5616320 5a40000 5a41860 5a445b0 5a44a10 5a462f0 5a47120 5a4c110 5a51a80 5a57c90 5a5ae00 5aa9050 5bb5650 5c84210 5c842e0 5ca0d20 5ce9840 5cf1ce0 5cf1ee0 5cf2b50
+callees compiled here, not equal: 1457050 4e3fb80 5860970 58616b0 5a4fa00 5a50650 5a59590 5a5dbc0 5aaa0c0 5ab4390 5ab5b50 5ab6ce0 5bb59d0 5ce94c0
+two offline builds with an empty CARGO_HOME: identical
+controls {"one_bit_flips_rejected": 4983, "structural_controls_rejected": 12}
+5a60a50 5096 bytes, 4631 raw-equal, 559 in relocation fields, task
+5a5ae00 531 bytes, 453 raw-equal, 88 in relocation fields, drop
+PASS 2 windows, 5627 bytes
