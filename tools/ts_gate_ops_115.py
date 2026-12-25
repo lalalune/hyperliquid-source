@@ -218,10 +218,13 @@ class Status:
         return (_exact(self.code, "status code", 0xFFFF) & 0xFF) == OK
 
     def copy(self):
-        # The wrappers deep-copy a failure message (strdup helper).
+        # The wrappers deep-copy a failure message through the strdup
+        # helper 0x61cf610, which sizes the copy with strlen
+        # (0x61cf621): bytes from the first NUL on are not copied.
         return Status(self.code, self.subcode,
                       None if self.message is None
-                      else _text(self.message, "status message"))
+                      else _text(self.message,
+                                 "status message").split("\x00", 1)[0])
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, message=%r)" % (
@@ -557,7 +560,10 @@ class DbStub:
         self.dispatches.append(
             (op, bytes(batch._rep()), _ts_size(batch.ts_size)))
         if self.write_status is not None:
-            return self.write_status.copy()
+            # Slot 0xe0 writes sret out itself: no strdup on this path.
+            return Status(self.write_status.code,
+                          self.write_status.subcode,
+                          self.write_status.message)
         return Status()
 
 

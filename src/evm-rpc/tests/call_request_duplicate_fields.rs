@@ -62,7 +62,7 @@ fn single_fields_are_unchanged() {
         (format!(r#"{{"from":"{addr}","to":"{addr}"}}"#), "0x5208"),
         (r#"{"to":null}"#.to_string(), "0xcf08"),
         (
-            format!(r#"{{"to":"{addr}","authorizationList":[{{}}]}}"#),
+            format!(r#"{{"to":"{addr}","authorizationList":[{{"chainId":"0x3e7","address":"{addr}","nonce":"0x0","yParity":"0x0","r":"0x1","s":"0x2"}}]}}"#),
             "0xb3b0",
         ),
         (
