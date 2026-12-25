@@ -1,0 +1,73 @@
+RE-009 #3923 / abci / Locus.cls / private integration
+Base 3ec973d625a1aced38545d4d46000651ed099323
+Linux 7.0.0-44-generic x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_TEST_DEBUG=0 RUST_TEST_THREADS=1 CARGO_NET_OFFLINE=true
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+b93684dd0091f7fb29d3478ab01532b8c206c9c59277c73136e9469d778226d9  research/work-items/RE-009-node115-abci-clearing-checkpoint/samples.py
+9250bfcc8314a398bb096525251abf02353476b7fdd0bcb46cd2785e1d95000c  research/work-items/RE-009-node115-abci-clearing-checkpoint/verify.py
+$ python3 -Bu research/work-items/RE-009-node115-abci-clearing-checkpoint/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated 1514 -> 2724 bytes 3c5f0ab763fef45b90b27b0b6da00e89d8a34fa39539149589cabc20d7219d99
+alternate 939 -> 1986 bytes 843e1e2427466666e4d51ef9e8cb27bae3a3f792e3b065c2c689c2523e6edcc3
+empty 1 -> 1 bytes
+two-rows 968 -> 2257 bytes
+mixed-oracle 1635 -> 3483 bytes
+sparse-positions 688 -> 1241 bytes
+actions 1049 -> 1781 bytes
+approval 592 -> 1350 bytes
+reference-order 568 -> 1181 bytes
+duplicates 477 -> 1136 bytes
+boundaries 770 -> 1372 bytes
+Named mutations {'refuse': 50, 'rewrite': 6, 'accept': 6}
+Locus.cls verified against the compact and expanded named writers
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+f8bef6ba919bc44c4687ecb4329c632a4e82b9d85421da69a53981eb93b4d4f9  src/node115-abci/src/state/named_checkpoint_typed/clearing/market.rs
+7a5effe21ba2efc64a8bebe088c5e5b16e79e45160571bb6abd6241052f54f1f  src/node115-abci/src/state/named_checkpoint_typed/clearing/mod.rs
+772a4f96537cec5dc99a1b2437e1f51e894d6dae92348347d126dcb7e9be9133  src/node115-abci/src/state/named_checkpoint_typed/clearing/oracle.rs
+ce349c0533bc2e36c799e209d7972223cdd89aec25554fcc85499417f03db02e  src/node115-abci/src/state/named_checkpoint_typed/clearing/tests.rs
+43b92cb1cdead886058f7aced7da78545e3108dbcdcf793cf0cf9b1bad2b0944  src/node115-abci/src/state/named_checkpoint_typed/clearing/users.rs
+$ rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/clearing/mod.rs
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --lib named_checkpoint_typed::clearing:: -- --test-threads=1
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+running 5 tests
+test state::named_checkpoint_typed::clearing::tests::edits_are_typed_and_checked ... ok
+test state::named_checkpoint_typed::clearing::tests::framing_and_truncations ... ok
+test state::named_checkpoint_typed::clearing::tests::named_writers_round_trip ... ok
+test state::named_checkpoint_typed::clearing::tests::signed_values_order_and_omissions ... ok
+test state::named_checkpoint_typed::clearing::tests::target_mutations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.15s
+
+$ Testing a private registration and single-field replacement using the existing envelope suite
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test named_checkpoint_typed -- --test-threads=1
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+running 12 tests
+test all_known_groups_reencoded_after_replacement ... ok
+test every_truncation_and_corrupt_nested_values_fail ... ok
+test insertion_order_sparse_agent_records_and_nested_sets ... ok
+test interpreted_field_values_wrong_types_and_normalized_inputs ... ok
+test invalid_updated_maps_heaps_and_ordered_sets_fail_closed ... ok
+test mutable_values_obey_type_and_duration_constraints ... ok
+test nested_exchange_boundaries_match_both_writers_and_stay_scoped ... ok
+test nested_rate_stream_and_the_other_misc_record ... ok
+test strict_frame_order_aliases_aux_and_no_trailing_bytes ... ok
+test twap_heap_order_and_all_four_combinations_of_sparse_flags ... ok
+test values_keep_clock_width_nan_payload_set_order_and_sparse_defaults ... ok
+test writer_frames_and_explicit_boundary ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-abci/Cargo.toml --lib --tests --no-deps
+warning: `shlex` (lib) generated 5 warnings (run `cargo clippy --fix --lib -p shlex -- --no-deps` to apply 4 suggestions)
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)
+warning: `node115-abci` (test "behavior_emulation_115") generated 2 warnings (run `cargo clippy --fix --test "behavior_emulation_115" -p node115-abci -- --no-deps` to apply 2 suggestions)
+warning: `node115-abci` (test "state_restore_verify") generated 1 warning (run `cargo clippy --fix --test "state_restore_verify" -p node115-abci -- --no-deps` to apply 1 suggestion)
+warning: `node115-abci` (test "state_file") generated 1 warning (run `cargo clippy --fix --test "state_file" -p node115-abci -- --no-deps` to apply 1 suggestion)
+warning: `node115-abci` (test "threshold_dispatch_115") generated 1 warning
+warning: `node115-abci` (lib test) generated 10 warnings (10 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.52s
+No diagnostic paths in named_checkpoint_typed/clearing/
