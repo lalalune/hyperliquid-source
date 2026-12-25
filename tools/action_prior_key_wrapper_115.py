@@ -377,8 +377,9 @@ class Machine:
             _, reg, op = self.modrm(rex, byte_rm=b == 0xf6)
             ext = reg & 7
             if ext == 0:
-                self.arith('test', self.read_rm(op, sz),
-                           self.imm(1 if sz == 1 else (2 if sz == 2 else 4)), sz)
+                # The immediate comes first: a rip-relative operand counts from its end.
+                iv = self.imm(1 if sz == 1 else (2 if sz == 2 else 4))
+                self.arith('test', self.read_rm(op, sz), iv, sz)
             elif ext == 2:
                 self.write_rm(op, sz, ~self.read_rm(op, sz))
             elif ext == 3:
