@@ -45,6 +45,48 @@ EXPECTED_NAMES = {
     "zero_realloc": 0x440bf4,
 }
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+
+
+_BYTE_COL = r"(?:[0-9a-f]{2} )*[0-9a-f]{2}"
+_INSN_LINE_RE = re.compile(
+    r"^\s*[0-9a-f]+:\t" + _BYTE_COL + r" *\t"
+    r"(?:[a-z][A-Za-z0-9.]*|\(bad\)|\.[a-z]+)(\s.*)?$")
+_CONT_LINE_RE = re.compile(r"^\s*[0-9a-f]+:\t" + _BYTE_COL + r" *$")
+_LABEL_LINE_RE = re.compile(r"^[0-9a-f]+ <[^>]+>:$")
+
+
+def _validate_objdump_lines(lines):
+    """Refuse any line that is not well-formed objdump output.
+
+    Blank lines, file-format/disassembly/contents headers, symbol
+    labels, byte-continuation rows and instruction rows (hex byte
+    pairs + mnemonic) are accepted; anything else raises ValueError
+    instead of being silently skipped by the strict-line filter,
+    which would otherwise return the expected lines for a corrupted
+    exhibit.
+    """
+    for line in lines:
+        text = line.rstrip("\r\n")
+        if not text.strip():
+            continue
+        if (_INSN_LINE_RE.match(text) or _CONT_LINE_RE.match(text)
+                or _LABEL_LINE_RE.match(text)):
+            continue
+        if text.rstrip().endswith("file format elf64-x86-64"):
+            continue
+        if text.startswith("Disassembly of section ") and text.endswith(":"):
+            continue
+        if text.startswith("Contents of section ") and text.endswith(":"):
+            continue
+        if text.strip() == "...":
+            continue
+        raise ValueError("malformed objdump exhibit line: %r" % text)
+
+
+def strict_count(lines):
+    """Strict instruction count, refusing malformed lines."""
+    _validate_objdump_lines(lines)
+    return sum(1 for line in lines if STRICT_RE.match(line))
 SKIP_KEYS = ("census", "cited", "cited_only_not_claimed", "survey",
              "callers", "largest_caller_fde")
 
@@ -155,7 +197,12 @@ def main():
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
         txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
-        strict = sum(1 for l in txt if STRICT_RE.match(l))
+        try:
+            strict = strict_count(txt)
+        except ValueError as exc:
+            check(False, "%s malformed exhibit: %s"
+                  % (name, exc))
+            strict = -1
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
     check(rec["totals"]["bytes"] == 1194, "total bytes 1194")
