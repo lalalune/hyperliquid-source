@@ -1,0 +1,61 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+Routes on Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3df548db2a0ddf17a19b33ee54382e8e5c2f864986d61b31c74154f539b8d8e8  libnode115_base-889ac007d45daf1b.rlib
+6647a8e64d01c3fa9c5f075a678ad3c26a2f3f398cca7c080addd916d2a16ef7  libnode115_db-f4d4cff90e99d6ec.rlib
+1651f11f72dcd282a244f09b6a752d11b50651d410ba0dfb86b319bbf628b2d7  libchrono-62037a94a129639e.rlib
+dc39647ee169d20790e48510b5ee677e703c7c02625e8dbd11decf363db11eeb  libanyhow-2b15496f70d8f475.rlib
+1f1bb8003f2b26371cbe379495a244af56a9d2e66e1f3fa4bde8d4661c15bfe1  librocksdb-e537f9873d3c2501.rlib
+89b108a78542f2d50895a48eebf8e4cafb4f933afc7f206ece75760861adddd8  libtikv_jemallocator-b30db4defcd55941.rlib
+route 218 objects
+plain 218 objects
+writer 219 objects
+Original extraction from four cross-compiled and three native object sets
+PASS source digest list
+snapshot 18 windows, 12560 B, 366 fields: 250 code, 0 data, 0 table, 116 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 18 windows, 12560 B
+snapshot2 2 windows, 388 B, 14 fields: 8 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+snapshot4 2 windows, 388 B, 14 fields: 6 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+tracker 6 windows, 138 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 138 B
+route 5 windows, 765 B, 40 fields: 22 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 1 windows, 153 B
+plain 5 windows, 765 B, 40 fields: 20 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 10 other; every reference equal in 0 windows, 0 B
+writer 5 windows, 765 B, 40 fields: 13 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 17 other; every reference equal in 0 windows, 0 B
+PASS compiler replay
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused
+Fresh builds, same archive-private dependency pair
+PASS source digest list
+snapshot 18 windows, 12560 B, 366 fields: 250 code, 0 data, 0 table, 116 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 18 windows, 12560 B
+snapshot2 2 windows, 388 B, 14 fields: 8 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+snapshot4 2 windows, 388 B, 14 fields: 6 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+tracker 6 windows, 138 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 138 B
+route 5 windows, 765 B, 40 fields: 22 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 1 windows, 153 B
+plain 5 windows, 765 B, 40 fields: 20 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 10 other; every reference equal in 0 windows, 0 B
+writer 5 windows, 765 B, 40 fields: 13 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 17 other; every reference equal in 0 windows, 0 B
+PASS compiler replay
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused
+Target and records only
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused

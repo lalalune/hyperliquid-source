@@ -1,0 +1,257 @@
+--- attempt.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+== checkpoint-listing ==
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling anyhow v1.0.86
+   Compiling tikv-jemallocator v0.6.0
+   Compiling checkpoint-listing v0.1.0 (/home/user/storage-1223/files34/research/work-items/RE-009-node115-checkpoint-listing)
+    Finished `release` profile [optimized] target(s) in 1m 47s
+8af704adb21850921b184d07e61272e79af863b9d2483f29e858bde83981f6e2  /home/user/storage-1223/files34/work/release/checkpoint-listing
+== checkpoint-parent ==
+error: failed to get `global-constants` as a dependency of package `hub-ownership v0.1.0 (/home/user/storage-1223/files34/research/work-items/RE-009-node115-db-hub-ownership)`
+    ... which satisfies path dependency `hub-ownership` (locked to 0.1.0) of package `checkpoint-parent v0.1.0 (/home/user/storage-1223/files34/research/work-items/RE-009-node115-checkpoint-parent)`
+
+Caused by:
+  failed to load source for dependency `global-constants`
+
+Caused by:
+  unable to update /home/user/storage-1223/files34/src/global-constants
+
+Caused by:
+  failed to read `/home/user/storage-1223/files34/src/global-constants/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
+
+--- lock-attempt.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+== checkpoint-listing ==
+    Finished `release` profile [optimized] target(s) in 0.05s
+8af704adb21850921b184d07e61272e79af863b9d2483f29e858bde83981f6e2  /home/user/storage-1223/files34/work/release/checkpoint-listing
+== checkpoint-parent ==
+error: cannot update the lock file /home/user/storage-1223/files34/research/work-items/RE-009-node115-checkpoint-parent/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+--- build.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+== checkpoint-listing ==
+    Finished `release` profile [optimized] target(s) in 0.03s
+8af704adb21850921b184d07e61272e79af863b9d2483f29e858bde83981f6e2  /home/user/storage-1223/files34/work/release/checkpoint-listing
+== checkpoint-publication ==
+   Compiling shlex v1.3.0
+   Compiling publish-checkpoint v0.1.0 (/home/user/storage-1223/files34/research/work-items/RE-009-node115-checkpoint-publication)
+    Finished `release` profile [optimized] target(s) in 14.07s
+36342a3a6ad823eea9fe6b1d6dca5225e6ab38418c3f1c4034c0e7c08b9f89f8  /home/user/storage-1223/files34/work/release/publish-checkpoint
+== file-utils ==
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.2
+   Compiling serde_core v1.0.229 (/home/user/storage-1223/files34/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.14.0
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229 (/home/user/storage-1223/files34/src/node-runtime/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.229 (/home/user/storage-1223/files34/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling anyhow v1.0.86 (/home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86)
+   Compiling serde_json v1.0.154 (/home/user/storage-1223/files34/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling rmp v0.8.15 (/home/user/storage-1223/files34/src/node-runtime/vendor/rmp-0.8.15)
+   Compiling libc v0.2.191
+   Compiling byteorder v1.5.1
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling rmp-serde v1.3.0 (/home/user/storage-1223/files34/src/node-runtime/vendor/rmp-serde-1.3.0)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/storage-1223/files34/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling shlex v1.3.0
+   Compiling base v0.1.0 (/home/user/storage-1223/files34/research/work-items/RE-009-node115-file-utils/base)
+warning: function `is_release` is never used
+ --> base/src/build_mode.rs:7:15
+  |
+7 | pub(crate) fn is_release() -> bool {
+  |               ^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `base` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 (/home/user/storage-1223/files34/research/work-items/RE-009-node115-file-utils/app)
+    Finished `release` profile [optimized] target(s) in 3m 43s
+5f95108394c13b3c87b68a604942cee7f8b6fe0cecf744401fa387e4d528e256  /home/user/storage-1223/files34/work/release/app
+
+--- linux-replay.log ---
+Verified linked build checkpoint-listing 8af704adb21850921b184d07e61272e79af863b9d2483f29e858bde83981f6e2
+Verified linked build shared fa997f8d9cf109400fd882d4b2b6ed52275baac0503fe29b07151d6d5dd532b7
+Verified linked build publish-checkpoint 36342a3a6ad823eea9fe6b1d6dca5225e6ab38418c3f1c4034c0e7c08b9f89f8
+Verified linked build app 5f95108394c13b3c87b68a604942cee7f8b6fe0cecf744401fa387e4d528e256
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Identical predictions with all 24 intervals erased using 00 and cc
+directories 0x1501290 203 bytes, original 189 previous 193 now 203 fields 4
+parent 0x15020f0 210 bytes, original 186 previous 198 now 210 fields 6
+non_dirs 0x15021d0 203 bytes, original 189 previous 193 now 203 fields 4
+write_error 0x15026e0 132 bytes, original 103 previous 111 now 132 fields 9
+remove 0x1502b80 530 bytes, original 429 previous 429 now 530 fields 27
+move 0x1502da0 482 bytes, original 422 previous 446 now 482 fields 16
+literal 0x43caba 31 raw bytes
+literal 0x446b0f 6 raw bytes
+literal 0x465a0c 2 raw bytes
+Unwind records already registered 15 bytes 459
+Comparison {'bytes': 1760, 'unplaced': 1518, 'previous': 1570, 'now': 1760, 'fields': 66, 'remaining': 53}
+Rejected 3010 {'bit_at_each_byte': 2258, 'wrong_extent': 48, 'wrong_start': 144, 'masked_operand': 66, 'same_shape_aliased_target': 468, 'opposite_source_predicate': 2, 'swapped_collectors': 2, 'swapped_wrappers': 2, 'misaligned_witness': 3, 'wrong_dynamic_addend': 3, 'unterminated_format': 1, 'different_linked_child': 13}
+Live registry {'predecessor': 6}
+PASS six full Foundation bodies, 39 literal bytes and 15 existing unwind records. No execution.
+

@@ -1,0 +1,70 @@
+mode=solo Zlib_Supported=1 version=1.3.1
+default-index tag=2 Open=2 VerifyChecksum=skipped
+expected-status=Corruption: Corrupted compressed block contents: Zlib
+callbacks 0 result=-2
+callbacks 1 result=-2
+callbacks 2 result=-2
+callbacks 3 result=0 decoded=ABC
+direct empty-legacy v=0 status=2 payload=0 output=- allocations=-
+direct legacy v=1 status=2 payload=5 output=- allocations=-
+direct legacy-page v=1 status=2 payload=819 output=- allocations=-
+direct legacy-page v=1 status=2 payload=820 output=- allocations=-
+direct legacy-page v=1 status=2 payload=4096 output=- allocations=-
+direct empty-prefix v=2 status=2 payload=0 output=- allocations=-
+direct short v=2 status=2 payload=1 output=- allocations=-
+direct sixth v=3 status=2 payload=11 output=- allocations=-
+direct fifth-high v=4 status=2 payload=10 output=- allocations=-
+direct overlong v=4 status=2 payload=7 output=- allocations=-
+direct zero-empty v=5 status=2 payload=3 output=- allocations=-
+direct zero-grow v=5 status=2 payload=6 output=- allocations=-
+direct small-grow v=5 status=2 payload=6 output=- allocations=-
+direct large v=5 status=2 payload=6 output=- allocations=-
+direct trailing v=5 status=2 payload=14 output=- allocations=-
+direct truncated v=5 status=2 payload=4 output=- allocations=-
+direct reserved v=5 status=2 payload=2 output=- allocations=-
+direct dictionary v=5 status=2 payload=6 output=- allocations=-
+direct max-u32 v=5 status=2 payload=10 output=- allocations=-
+direct sst v=0 status=2 payload=33 output=- allocations=-
+get v=0 tag=0 damage=0 verify=1 status=ok
+get v=0 tag=2 damage=0 verify=1 status=zlib-corruption
+get v=0 tag=2 damage=0 verify=0 status=zlib-corruption
+get v=0 tag=2 damage=1 verify=1 status=checksum
+get v=0 tag=2 damage=1 verify=0 status=zlib-corruption
+direct sst v=1 status=2 payload=43 output=- allocations=-
+get v=1 tag=0 damage=0 verify=1 status=ok
+get v=1 tag=2 damage=0 verify=1 status=zlib-corruption
+get v=1 tag=2 damage=0 verify=0 status=zlib-corruption
+get v=1 tag=2 damage=1 verify=1 status=checksum
+get v=1 tag=2 damage=1 verify=0 status=zlib-corruption
+direct sst v=2 status=2 payload=35 output=- allocations=-
+get v=2 tag=0 damage=0 verify=1 status=ok
+get v=2 tag=2 damage=0 verify=1 status=zlib-corruption
+get v=2 tag=2 damage=0 verify=0 status=zlib-corruption
+get v=2 tag=2 damage=1 verify=1 status=checksum
+get v=2 tag=2 damage=1 verify=0 status=zlib-corruption
+bad-prefix v=2 repaired=0 status=checksum
+bad-prefix v=2 repaired=1 status=zlib-corruption
+direct sst v=3 status=2 payload=45 output=- allocations=-
+get v=3 tag=0 damage=0 verify=1 status=ok
+get v=3 tag=2 damage=0 verify=1 status=zlib-corruption
+get v=3 tag=2 damage=0 verify=0 status=zlib-corruption
+get v=3 tag=2 damage=1 verify=1 status=checksum
+get v=3 tag=2 damage=1 verify=0 status=zlib-corruption
+bad-prefix v=3 repaired=0 status=checksum
+bad-prefix v=3 repaired=1 status=zlib-corruption
+direct sst v=4 status=2 payload=38 output=- allocations=-
+get v=4 tag=0 damage=0 verify=1 status=ok
+get v=4 tag=2 damage=0 verify=1 status=zlib-corruption
+get v=4 tag=2 damage=0 verify=0 status=zlib-corruption
+get v=4 tag=2 damage=1 verify=1 status=checksum
+get v=4 tag=2 damage=1 verify=0 status=zlib-corruption
+bad-prefix v=4 repaired=0 status=checksum
+bad-prefix v=4 repaired=1 status=zlib-corruption
+direct sst v=5 status=2 payload=47 output=- allocations=-
+get v=5 tag=0 damage=0 verify=1 status=ok
+get v=5 tag=2 damage=0 verify=1 status=zlib-corruption
+get v=5 tag=2 damage=0 verify=0 status=zlib-corruption
+get v=5 tag=2 damage=1 verify=1 status=checksum
+get v=5 tag=2 damage=1 verify=0 status=zlib-corruption
+bad-prefix v=5 repaired=0 status=checksum
+bad-prefix v=5 repaired=1 status=zlib-corruption

@@ -1,0 +1,324 @@
+[
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-02.json",
+    "row": {
+      "id": "node115-alt-decode2-24f9cd0",
+      "label": "<alloc::collections::vec_deque::VecDeque<(alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState)> as core::ops::drop::Drop>::drop (0x24f9cd0) [body matched at 16 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 38771920,
+      "end": 38772046,
+      "target_body_sha256": "b4b6b541307f1d1c07b94156652f7dd7e80cfec52909766d0473bfeb1ce5e9c1",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 583280,
+        "length": 126,
+        "body_sha256": "471ecdf465a0896fdae6217ab29373ed51a5679bfbe4ac5a00a6ab50de4e3299"
+      },
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          1915,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-alt-decode2-24f9cd0",
+        "label": "<alloc::collections::vec_deque::VecDeque<(alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState)> as core::ops::drop::Drop>::drop (0x24f9cd0) [body matched at 16 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 38771920,
+        "end": 38772046,
+        "target_body_sha256": "b4b6b541307f1d1c07b94156652f7dd7e80cfec52909766d0473bfeb1ce5e9c1",
+        "source": {
+          "path": "research/work-items/RE-008-alt-staking-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 124492,
+          "length": 126,
+          "body_sha256": "8387ff83156b73ce785012267cd2475b481ba258422e608665acfc3d35cabbfc"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-staking-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-staking-decoders/census.json",
+          "pointer": [
+            "windows",
+            156,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-i3929-hse3-187f1b0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 25686448,
+      "end": 25686514,
+      "label": "core::ptr::drop_in_place, type not identified (0x187f1b0): 3 of 4 references agree",
+      "target_body_sha256": "cbcf96b1440c99fd1bc3b0510be415880ff3703f00b2940a81656404aa178b7b",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 180889,
+        "length": 66,
+        "body_sha256": "e7cd5e8936a70ae6ad7fcd9b75d099db3813411f55f9802a582e9d26182dfbd7"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild of a committed harness",
+      "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          829,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse3-187f1b0",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 25686448,
+        "end": 25686514,
+        "label": "core::ptr::drop_in_place, type not identified (0x187f1b0): 3 of 4 references agree",
+        "target_body_sha256": "cbcf96b1440c99fd1bc3b0510be415880ff3703f00b2940a81656404aa178b7b",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 12084,
+          "length": 66,
+          "body_sha256": "0507600f76104b1df483cd00f63c62d3f29eb78d5d614518c2180281357342af"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO rebuild of a committed harness",
+        "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
+        "evidence": "research/work-items/RE-002-node115-harness-rematch-01/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-harness-rematch-01/census.json",
+          "pointer": [
+            "records",
+            123,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3929-hse3-187f1b0",
+          "label": "core unmatched same-extent candidate: _ZN4core3ptr148drop_in_place$LT$core..result..Result$LT$hl_i3929_sq_lib..UntaggedWrap$LT$hl_i392",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 25686448,
+          "end": 25686514,
+          "target_body_sha256": "cbcf96b1440c99fd1bc3b0510be415880ff3703f00b2940a81656404aa178b7b",
+          "source": {
+            "path": "research/work-items/RE-002-i3929-harness-same-extent-wave3/bodies.bin",
+            "encoding": "binary",
+            "offset": 946,
+            "length": 66,
+            "body_sha256": "230aeeea3d561ca92a41f9e4d1ecd51718876ae565f926520973f76d28987a96"
+          },
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-serde-content-visitor-census harness rebuild (unmatched same-extent candidate)",
+          "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json",
+            "pointer": [
+              "records",
+              33,
+              "relocations"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-w4-thinlto-rust-alloc-282a5e0",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodies)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 42116576,
+      "end": 42116748,
+      "target_body_sha256": "7f332b2e83155e592d369d0b8f0688c4c903bd89d64de9e42ea83d2247d4b232",
+      "source": {
+        "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 649700,
+        "length": 172,
+        "body_sha256": "32465650b0ce352c266634eafd1a23d8702a2d27a327a4fce589b21ba672ac7a"
+      },
+      "source_kind": "Rust ThinLTO external bindings",
+      "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+      "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "pointer": [
+          "records",
+          1164,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-w4-thinlto-rust-alloc-282a5e0",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodies)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 42116576,
+        "end": 42116748,
+        "target_body_sha256": "7f332b2e83155e592d369d0b8f0688c4c903bd89d64de9e42ea83d2247d4b232",
+        "source": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave4-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 273851,
+          "body_sha256": "71122449ab2b743949ed2e7f642e821c1bfefd89a3fa7d95c5496a4d42889fa2"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization (high-entropy multi-copy 2..4 hits, >=128 B, >=96 B unmasked)",
+        "evidence": "research/work-items/RE-002-node115-thinlto-wave4-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave4-census/census.json",
+          "pointer": [
+            "records",
+            479,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/exact-copies-differing-callees.json",
+    "row": {
+      "id": "node115-dcopy-18bdbb0",
+      "label": "same compiled body as node115-aw-twap-custom-30461f0 (0x30461f0), but 2 of 11 callee/data referents differ: +0x74 0x3025070->0x189d310, +0xc8 0x3025070->0x189d310. Concrete type not established",
+      "component": "action-wire",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 25942960,
+      "end": 25943178,
+      "target_body_sha256": "1017319aed3b0eb260375e1ae76de608d2743b7dfaaf207a6f57e5d4d62569c1",
+      "source": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "encoding": "binary",
+        "offset": 920362,
+        "length": 218,
+        "body_sha256": "aeee4a6ddfd5962a58b7ee13e525812810031029e266a5885ca0e1f38768e431"
+      },
+      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          1083,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-i3929-hse-2327c00",
+      "label": "Relocation-qualified Vec drop layout (element type unverified) 0x2327c00",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 36862976,
+      "end": 36863092,
+      "target_body_sha256": "14f4ac101cf0286464e943a53d386e69d5faaa82f9d2701d65bb15ee8f2b1819",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 495872,
+        "length": 116,
+        "body_sha256": "a2e7364d29047cca45e79d2ffc239fbfea61592f4752998a92e50ee23be2c0d7"
+      },
+      "source_kind": "Rust 1.95.0 locked release compiler object, unmodified function section",
+      "boundary_basis": "Complete #115 .text FDE and STT_FUNC extent. Earlier mask preserved. Unresolved relocations.",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          1671,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-2327c00",
+        "label": "Relocation-qualified Vec drop layout (element type unverified) 0x2327c00",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 36862976,
+        "end": 36863092,
+        "target_body_sha256": "14f4ac101cf0286464e943a53d386e69d5faaa82f9d2701d65bb15ee8f2b1819",
+        "source": {
+          "path": "research/work-items/RE-002-node115-hashbrown-vec-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 473,
+          "length": 116,
+          "body_sha256": "f6d22e6349611d99e58f6e9e498ce98a86387ae58bb6d32758d7f936f79fd2c1"
+        },
+        "source_kind": "Rust 1.95.0 locked release compiler object, unmodified function section",
+        "boundary_basis": "Complete #115 .text FDE and STT_FUNC extent. Earlier mask preserved. Unresolved relocations.",
+        "evidence": "research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3929-hse-2327c00",
+          "label": "alloc unmatched same-extent candidate: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1f8cea35eea0b",
+          "component": "foundation",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 36862976,
+          "end": 36863092,
+          "target_body_sha256": "14f4ac101cf0286464e943a53d386e69d5faaa82f9d2701d65bb15ee8f2b1819",
+          "source": {
+            "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 89930,
+            "length": 116,
+            "body_sha256": "b45f50d4f6e9c8487dfcda5e853c457231d5e9a681409af192f99ea8eac5da1b"
+          },
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (unmatched same-extent candidate)",
+          "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+            "pointer": [
+              "records",
+              983,
+              "relocations"
+            ]
+          }
+        }
+      }
+    }
+  }
+]

@@ -24988,29 +24988,21 @@
       "id": "node115-deps-wave-newtypes-21d8eb0",
       "label": "serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 35491504,
       "end": 35491949,
       "target_body_sha256": "9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892",
+      "dependency": "vendored-crates",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-serde35/placed.bin",
         "encoding": "binary",
-        "offset": 424677,
+        "offset": 93,
         "length": 445,
-        "body_sha256": "445527126ab31b68f31eb77078c7ea4781aa31cf461ea6e859c0de1fd8c462fc"
+        "body_sha256": "9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892"
       },
-      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          1514,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 ThinLTO Serde monomorph linked from disjoint compiler peers and data",
+      "boundary_basis": "Complete STT_FUNC and node #115 FDE. Three bodies hidden together for operand prediction with independent unwind and unmasked raw comparison.",
+      "evidence": "research/work-items/RE-009-i3910-serde35/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-newtypes-21d8eb0",
         "label": "serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E",
@@ -25021,22 +25013,50 @@
         "end": 35491949,
         "target_body_sha256": "9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-newtypes/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 424677,
           "length": 445,
-          "body_sha256": "d261e12bc48bc5b1bcf4e8a0a60a92d223cbe45d60564ea77b26bcc8eb53d64f"
+          "body_sha256": "445527126ab31b68f31eb77078c7ea4781aa31cf461ea6e859c0de1fd8c462fc"
         },
         "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            126,
+            1514,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-newtypes-21d8eb0",
+          "label": "serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 35491504,
+          "end": 35491949,
+          "target_body_sha256": "9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-newtypes/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 445,
+            "body_sha256": "d261e12bc48bc5b1bcf4e8a0a60a92d223cbe45d60564ea77b26bcc8eb53d64f"
+          },
+          "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+            "pointer": [
+              "records",
+              126,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -25050,22 +25070,42 @@
       "end": 35504330,
       "target_body_sha256": "467dfbb31d686d19855da70ce4583371f3fe0e1cdb7f1f3891aa44cf42e7f6f7",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-newtypes/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-helpers41/placed.bin",
         "encoding": "binary",
-        "offset": 22444,
+        "offset": 293,
         "length": 74,
-        "body_sha256": "6fc27ddf7177df0a9107892c3f1c549d522d5dc95558847cc5372d07efd5f023"
+        "body_sha256": "467dfbb31d686d19855da70ce4583371f3fe0e1cdb7f1f3891aa44cf42e7f6f7"
       },
-      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
-        "pointer": [
-          "records",
-          127,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All sixteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-helpers41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-newtypes-21dc080",
+        "label": "rmp_serde 1.3.0 _ZN4core3ptr97drop_in_place$LT$serde..private..de..content..MapDeserializer$LT$rmp_serde..decode..Error$GT$$GT$17h2bacc09eb5935ce7E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 35504256,
+        "end": 35504330,
+        "target_body_sha256": "467dfbb31d686d19855da70ce4583371f3fe0e1cdb7f1f3891aa44cf42e7f6f7",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-newtypes/bodies.bin",
+          "encoding": "binary",
+          "offset": 22444,
+          "length": 74,
+          "body_sha256": "6fc27ddf7177df0a9107892c3f1c549d522d5dc95558847cc5372d07efd5f023"
+        },
+        "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+          "pointer": [
+            "records",
+            127,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -58891,32 +58931,52 @@
       }
     },
     {
-      "id": "node115-deps-wave-join-3b91fe0",
-      "label": "rayon_core 1.12.1 _ZN10rayon_core8registry9in_worker17h0538b82b955f51ceE",
+      "boundary_basis": "Complete #115 FDE, Rust STT_FUNC, CFI and LSDA where present. All eight bodies withheld together for placement.",
       "component": "foundation",
       "dependency": "vendored-crates",
-      "target": "node115",
-      "start": 62463968,
       "end": 62464132,
-      "target_body_sha256": "d3b68a66826018559937272bb417de6c448232e1b1aa7755bb1c677d4ffcf5d3",
-      "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join/bodies.bin",
-        "encoding": "binary",
-        "offset": 7639,
-        "length": 164,
-        "body_sha256": "464f194de49c88b3184fe7e9beed1ae8f7e76ac60395a0252b07feeb3cae4a0a"
+      "evidence": "research/work-items/RE-009-i3910-locusjob43/comparison.json",
+      "id": "node115-deps-wave-join-3b91fe0",
+      "label": "rayon_core 1.12.1 _ZN10rayon_core8registry9in_worker17h0538b82b955f51ceE",
+      "prior_candidate": {
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "end": 62464132,
+        "evidence": "research/work-items/RE-002-node115-deps-wave-join/census.json",
+        "id": "node115-deps-wave-join-3b91fe0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core8registry9in_worker17h0538b82b955f51ceE",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join/census.json",
+          "pointer": [
+            "records",
+            100,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "464f194de49c88b3184fe7e9beed1ae8f7e76ac60395a0252b07feeb3cae4a0a",
+          "encoding": "binary",
+          "length": 164,
+          "offset": 7639,
+          "path": "research/work-items/RE-002-node115-deps-wave-join/bodies.bin"
+        },
+        "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored rayon-core",
+        "start": 62463968,
+        "target": "node115",
+        "target_body_sha256": "d3b68a66826018559937272bb417de6c448232e1b1aa7755bb1c677d4ffcf5d3"
       },
-      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored rayon-core",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-join/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join/census.json",
-        "pointer": [
-          "records",
-          100,
-          "relocations"
-        ]
-      }
+      "source": {
+        "body_sha256": "d3b68a66826018559937272bb417de6c448232e1b1aa7755bb1c677d4ffcf5d3",
+        "encoding": "binary",
+        "length": 164,
+        "offset": 1164,
+        "path": "research/work-items/RE-009-i3910-locusjob43/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO ET_REL, placed by Locus worker graph and exterior peer roles",
+      "start": 62463968,
+      "target": "node115",
+      "target_body_sha256": "d3b68a66826018559937272bb417de6c448232e1b1aa7755bb1c677d4ffcf5d3"
     },
     {
       "id": "node115-deps-wave-join-3b92150",
@@ -71502,22 +71562,42 @@
       "end": 71064062,
       "target_body_sha256": "1a59d0b3c96279da8322b91209226e0bf74a510c68b6865aad3de225426ff9c0",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-helpers41/placed.bin",
         "encoding": "binary",
-        "offset": 103690,
+        "offset": 2264,
         "length": 46,
-        "body_sha256": "ff4ebdaad2ec81d2ad852c92806b185a347e94ac1e8caeda7907ae2a7bc48245"
+        "body_sha256": "1a59d0b3c96279da8322b91209226e0bf74a510c68b6865aad3de225426ff9c0"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          325,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All sixteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-helpers41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-43c59d0",
+        "label": "ruint 1.21.1 _ZN5ruint7support5serde82_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$11deserialize17h05633fbbd44357fdE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 71064016,
+        "end": 71064062,
+        "target_body_sha256": "1a59d0b3c96279da8322b91209226e0bf74a510c68b6865aad3de225426ff9c0",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 103690,
+          "length": 46,
+          "body_sha256": "ff4ebdaad2ec81d2ad852c92806b185a347e94ac1e8caeda7907ae2a7bc48245"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            325,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -75863,23 +75943,15 @@
       "end": 85752718,
       "target_body_sha256": "2676f82d6d0197537b92f8d5a4e0d7edbbb01be422d811bb97af179bf68187c4",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 2210756,
+        "offset": 4145,
         "length": 94,
-        "body_sha256": "e064fb541c1cebae7d192fb61d3d291e3bbd4e9a34361fb0fdb740d46199dbf3"
+        "body_sha256": "2676f82d6d0197537b92f8d5a4e0d7edbbb01be422d811bb97af179bf68187c4"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          5909,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-alloy-serde-51c7b30",
         "label": "alloy_consensus 2.1.1 _ZN4core3ptr131drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..signed..Signed$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$$GT$$GT$17h69dab528537247c8E",
@@ -75890,22 +75962,50 @@
         "end": 85752718,
         "target_body_sha256": "2676f82d6d0197537b92f8d5a4e0d7edbbb01be422d811bb97af179bf68187c4",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 4009,
+          "offset": 2210756,
           "length": 94,
-          "body_sha256": "00bdd4be2bff1fbfc96bc155614671f2b9160457c3a479947180eecfdf1fb09e"
+          "body_sha256": "e064fb541c1cebae7d192fb61d3d291e3bbd4e9a34361fb0fdb740d46199dbf3"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            538,
+            5909,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-alloy-serde-51c7b30",
+          "label": "alloy_consensus 2.1.1 _ZN4core3ptr131drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..signed..Signed$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$$GT$$GT$17h69dab528537247c8E",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 85752624,
+          "end": 85752718,
+          "target_body_sha256": "2676f82d6d0197537b92f8d5a4e0d7edbbb01be422d811bb97af179bf68187c4",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+            "encoding": "binary",
+            "offset": 4009,
+            "length": 94,
+            "body_sha256": "00bdd4be2bff1fbfc96bc155614671f2b9160457c3a479947180eecfdf1fb09e"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+            "pointer": [
+              "records",
+              538,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -76731,23 +76831,15 @@
       "end": 92164894,
       "target_body_sha256": "09b66fd2a37f88ec8ca36754b40232db66850268a8463314b101b3f39d0b4729",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 2344778,
+        "offset": 4536,
         "length": 94,
-        "body_sha256": "967f5ea69d5647bb8b60d4660a911fb5ebc3e5c6d7e968bb31a5a73ade16d1f3"
+        "body_sha256": "09b66fd2a37f88ec8ca36754b40232db66850268a8463314b101b3f39d0b4729"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          6267,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-alloy-serde-57e52c0",
         "label": "alloy_consensus 2.1.1 _ZN4core3ptr131drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..signed..Signed$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$$GT$$GT$17h69dab528537247c8E",
@@ -76758,22 +76850,50 @@
         "end": 92164894,
         "target_body_sha256": "09b66fd2a37f88ec8ca36754b40232db66850268a8463314b101b3f39d0b4729",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 4009,
+          "offset": 2344778,
           "length": 94,
-          "body_sha256": "00bdd4be2bff1fbfc96bc155614671f2b9160457c3a479947180eecfdf1fb09e"
+          "body_sha256": "967f5ea69d5647bb8b60d4660a911fb5ebc3e5c6d7e968bb31a5a73ade16d1f3"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            557,
+            6267,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-alloy-serde-57e52c0",
+          "label": "alloy_consensus 2.1.1 _ZN4core3ptr131drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..signed..Signed$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$$GT$$GT$17h69dab528537247c8E",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 92164800,
+          "end": 92164894,
+          "target_body_sha256": "09b66fd2a37f88ec8ca36754b40232db66850268a8463314b101b3f39d0b4729",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+            "encoding": "binary",
+            "offset": 4009,
+            "length": 94,
+            "body_sha256": "00bdd4be2bff1fbfc96bc155614671f2b9160457c3a479947180eecfdf1fb09e"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+            "pointer": [
+              "records",
+              557,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -78598,31 +78718,51 @@
       }
     },
     {
-      "id": "node115-deps-wave-tasks-2b183b0",
-      "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h1a871a6a3155d693E",
+      "boundary_basis": "Complete STT_FUNC and Linux #115 FDE. Four methods and two vtable pointers withheld for independent placement. Raw comparison with no masks.",
       "component": "foundation",
       "dependency": "vendored-crates",
-      "target": "node115",
-      "start": 45188016,
       "end": 45188478,
-      "target_body_sha256": "e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b",
+      "evidence": "research/work-items/RE-009-i3910-taskslot42/comparison.json",
+      "id": "node115-deps-wave-tasks-2b183b0",
+      "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h1a871a6a3155d693E",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-taskslot42/placed.bin",
         "encoding": "binary",
-        "offset": 1044,
+        "offset": 0,
         "length": 462,
-        "body_sha256": "e682e67d3b1a545211b512a4cf80125dc88db3c85a119a943f19caa0db54ab24"
+        "body_sha256": "e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 generic blocking task",
+      "start": 45188016,
+      "target": "node115",
+      "target_body_sha256": "e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b",
+      "prior_candidate": {
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "end": 45188478,
+        "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "id": "node115-deps-wave-tasks-2b183b0",
+        "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h1a871a6a3155d693E",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "e682e67d3b1a545211b512a4cf80125dc88db3c85a119a943f19caa0db54ab24",
+          "encoding": "binary",
+          "length": 462,
+          "offset": 1044,
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+        "start": 45188016,
+        "target": "node115",
+        "target_body_sha256": "e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b"
       }
     },
     {
@@ -79195,22 +79335,42 @@
       "end": 45207138,
       "target_body_sha256": "3c0ee57f240ad9a4a7f0e2c132f2b6cbf2f34fb6c160d0d3aa0d4b392f5ccded",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tokio39/placed.bin",
         "encoding": "binary",
-        "offset": 9108,
+        "offset": 0,
         "length": 674,
-        "body_sha256": "b509b67a94509f07b4063eefb145a5d0935387067f2de07be44bf3ac4dd989b9"
+        "body_sha256": "3c0ee57f240ad9a4a7f0e2c132f2b6cbf2f34fb6c160d0d3aa0d4b392f5ccded"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-        "pointer": [
-          "records",
-          33,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 generic task specialization",
+      "boundary_basis": "Full STT_FUNC and node #115 FDE. Four bodies hidden together for disjoint reference placement and unique adjacent FDE and LSDA comparison. No masks.",
+      "evidence": "research/work-items/RE-009-i3910-tokio39/comparison.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-tasks-2b1cbc0",
+        "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h334e62c46f3488b5E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 45206464,
+        "end": 45207138,
+        "target_body_sha256": "3c0ee57f240ad9a4a7f0e2c132f2b6cbf2f34fb6c160d0d3aa0d4b392f5ccded",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+          "encoding": "binary",
+          "offset": 9108,
+          "length": 674,
+          "body_sha256": "b509b67a94509f07b4063eefb145a5d0935387067f2de07be44bf3ac4dd989b9"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+          "pointer": [
+            "records",
+            33,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -79858,31 +80018,51 @@
       }
     },
     {
-      "id": "node115-deps-wave-tasks-2b2eef0",
-      "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw8shutdown17h1920878566b04df8E",
+      "boundary_basis": "Complete STT_FUNC and Linux #115 FDE. Four methods and two vtable pointers withheld for independent placement. Raw comparison with no masks.",
       "component": "foundation",
       "dependency": "vendored-crates",
-      "target": "node115",
-      "start": 45281008,
       "end": 45281326,
-      "target_body_sha256": "c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75",
+      "evidence": "research/work-items/RE-009-i3910-taskslot42/comparison.json",
+      "id": "node115-deps-wave-tasks-2b2eef0",
+      "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw8shutdown17h1920878566b04df8E",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-taskslot42/placed.bin",
         "encoding": "binary",
-        "offset": 40454,
+        "offset": 462,
         "length": 318,
-        "body_sha256": "4e6f4e538724d23143a327a41411ccad4e6fbc6e43a41aed416c60ef462338cf"
+        "body_sha256": "c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-        "pointer": [
-          "records",
-          71,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 generic blocking task",
+      "start": 45281008,
+      "target": "node115",
+      "target_body_sha256": "c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75",
+      "prior_candidate": {
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "end": 45281326,
+        "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "id": "node115-deps-wave-tasks-2b2eef0",
+        "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw8shutdown17h1920878566b04df8E",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+          "pointer": [
+            "records",
+            71,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "4e6f4e538724d23143a327a41411ccad4e6fbc6e43a41aed416c60ef462338cf",
+          "encoding": "binary",
+          "length": 318,
+          "offset": 40454,
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+        "start": 45281008,
+        "target": "node115",
+        "target_body_sha256": "c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75"
       }
     },
     {
@@ -80250,31 +80430,51 @@
       }
     },
     {
-      "id": "node115-deps-wave-tasks-2b34b40",
-      "label": "tokio 1.53.1 _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8complete17h6a41b98552ea2896E",
+      "boundary_basis": "Complete STT_FUNC and Linux #115 FDE. Four methods and two vtable pointers withheld for independent placement. Raw comparison with no masks.",
       "component": "foundation",
       "dependency": "vendored-crates",
-      "target": "node115",
-      "start": 45304640,
       "end": 45305303,
-      "target_body_sha256": "ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce",
+      "evidence": "research/work-items/RE-009-i3910-taskslot42/comparison.json",
+      "id": "node115-deps-wave-tasks-2b34b40",
+      "label": "tokio 1.53.1 _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8complete17h6a41b98552ea2896E",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-taskslot42/placed.bin",
         "encoding": "binary",
-        "offset": 48233,
+        "offset": 1131,
         "length": 663,
-        "body_sha256": "6fcb35497b94a9df37e311563057614f765f7167fdab4e4cd4dbb927b3f3e330"
+        "body_sha256": "ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-        "pointer": [
-          "records",
-          96,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 generic blocking task",
+      "start": 45304640,
+      "target": "node115",
+      "target_body_sha256": "ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce",
+      "prior_candidate": {
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "end": 45305303,
+        "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "id": "node115-deps-wave-tasks-2b34b40",
+        "label": "tokio 1.53.1 _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8complete17h6a41b98552ea2896E",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+          "pointer": [
+            "records",
+            96,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "6fcb35497b94a9df37e311563057614f765f7167fdab4e4cd4dbb927b3f3e330",
+          "encoding": "binary",
+          "length": 663,
+          "offset": 48233,
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+        "start": 45304640,
+        "target": "node115",
+        "target_body_sha256": "ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce"
       }
     },
     {
@@ -80595,22 +80795,42 @@
       "end": 45324308,
       "target_body_sha256": "1bda7fbf801b497d43e3a4753e7fdbac65e86d6c007702202e2521825ae64a12",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tokio39/placed.bin",
         "encoding": "binary",
-        "offset": 64183,
+        "offset": 674,
         "length": 900,
-        "body_sha256": "34607d30618c692b009eb175b32d81e0b4255c2b796f0617a3da68f6f2342d32"
+        "body_sha256": "1bda7fbf801b497d43e3a4753e7fdbac65e86d6c007702202e2521825ae64a12"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
-        "pointer": [
-          "records",
-          117,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 generic task specialization",
+      "boundary_basis": "Full STT_FUNC and node #115 FDE. Four bodies hidden together for disjoint reference placement and unique adjacent FDE and LSDA comparison. No masks.",
+      "evidence": "research/work-items/RE-009-i3910-tokio39/comparison.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-tasks-2b39490",
+        "label": "tokio 1.53.1 _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8complete17h3397363d559fd274E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 45323408,
+        "end": 45324308,
+        "target_body_sha256": "1bda7fbf801b497d43e3a4753e7fdbac65e86d6c007702202e2521825ae64a12",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+          "encoding": "binary",
+          "offset": 64183,
+          "length": 900,
+          "body_sha256": "34607d30618c692b009eb175b32d81e0b4255c2b796f0617a3da68f6f2342d32"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+          "pointer": [
+            "records",
+            117,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -169178,22 +169398,42 @@
       "end": 40989311,
       "target_body_sha256": "8dfe7e1fd9db83c162ed7d7b6b220c26f4987a6884a56cf68fe1c7139a43cd64",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-helpers41/placed.bin",
         "encoding": "binary",
-        "offset": 405971,
+        "offset": 661,
         "length": 527,
-        "body_sha256": "c89bf5da3df9d446ba141d2084e9792b864689e84bb3244acbbbbc74e9b33cab"
+        "body_sha256": "8dfe7e1fd9db83c162ed7d7b6b220c26f4987a6884a56cf68fe1c7139a43cd64"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-        "pointer": [
-          "records",
-          137,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All sixteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-helpers41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-2717070",
+        "label": "serde_core 1.0.229 _ZN10serde_core2de7Visitor14visit_byte_buf17h1f4ab71bf5f78548E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 40988784,
+        "end": 40989311,
+        "target_body_sha256": "8dfe7e1fd9db83c162ed7d7b6b220c26f4987a6884a56cf68fe1c7139a43cd64",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 405971,
+          "length": 527,
+          "body_sha256": "c89bf5da3df9d446ba141d2084e9792b864689e84bb3244acbbbbc74e9b33cab"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            137,
+            "relocations"
+          ]
+        }
       }
     },
     {

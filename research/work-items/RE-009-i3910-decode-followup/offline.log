@@ -1,0 +1,113 @@
+Linux x86_64 isolated reconstruction / single low-priority build job / no captured execution
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33 Capstone 5.0.7
+sha256sum --quiet --check "$p/PINNED.sha256"
+PASS pinned files
+bash "$p/build.sh" (new Cargo target and generated sources, selected output)
+Warnings grouped by first line, paths omitted
+      1 warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+      1 warning: `block-buffer` (lib) generated 14 warnings
+      1 warning: `chrono` (lib) generated 1 warning
+      1 warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+      1 warning: `crypto-common` (lib) generated 17 warnings
+      1 warning: `digest` (lib) generated 16 warnings
+      1 warning: direct cast of function item into an integer
+      1 warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+      2 warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+      1 warning: generic-array@0.14.9: generic-array 0.14 is deprecated; please upgrade to generic-array 1.x
+      1 warning: `generic-array` (lib) generated 8 warnings (run `cargo fix --lib -p generic-array` to apply 2 suggestions)
+     17 warning: hiding a lifetime that's elided elsewhere is confusing
+      1 warning: `ident_case` (lib) generated 2 warnings
+      1 warning: `rmp` (lib) generated 1 warning
+      1 warning: `sha2` (lib) generated 4 warnings
+      1 warning: struct `MarkerWriteError` is never constructed
+      1 warning: `tikv-jemallocator` (lib) generated 2 warnings
+      4 warning: unexpected `cfg` condition name: `relaxed_coherence`
+      1 warning: unexpected `cfg` condition value: `bench`
+      1 warning: unexpected `cfg` condition value: `mipsel`
+      1 warning: unexpected `cfg` condition value: `powerpc64le`
+      2 warning: unexpected `cfg` condition value: `zeroize`
+     28 warning: unused Cargo path patch
+      1 warning: unused import: `std::ascii::AsciiExt`
+      2 warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+      4 warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+      1 warning: use of deprecated crate `crypto_common::generic_array`: please upgrade to generic-array 1.x
+      2 warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+      2 warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+      4 warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+      8 warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+     11 warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+     17 warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+      1 warning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead
+    Finished `release` profile [optimized] target(s) in 1m 58s
+PASS object and ELF unwind, FDE 0x1097698 88 B, CIE 0x103d604 32 B, LSDA 0x1ae584 377 parsed bytes, 61 call-site entries, rust_eh_personality
+PASS four damaged unwind controls
+PASS actual linked visitor at +0x670, 1687 B
+PASS seven earlier children preserved 48 successful field classes, gained 0x18a86d0+8
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 1 windows, 12255 B, 172 fields: 98 code, 29 data, 5 table, 26 symbol, 13 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+PASS 145 to 163 to 171, zero earlier successes lost
+PASS parent 11567 nonfield bytes, 172 linked operands (54 PC32, 69 PLT32, 49 GOT)
+ELF 748104c551504300adb19193b262561bed8f32c7a3be2eb3caca4bc4e0ca6af6, reader cb71bee12a635fed21091a701e564cb6101802b0ed0d58abdb967d4a72a1565e
+0x17b82e0 725 B child 13/13
+0x188f050 446 B child 11/13
+0x1896930 297 B child 4/8
+0x18a49a0 696 B child 20/24
+0x18a4f00 192 B child 6/6
+0x18a86d0 94 B child 4/4
+0x18bdbb0 218 B child 9/11
+0x2327c00 116 B child 4/4
+0x2327e80 173 B child 6/7
+0x247ce10 96 B child 0/1
+0x41d5d90 828 B child 8/16
+PASS 172 bad node destinations, 172 changed linked operands, 99 bad callee claims, 1 changed instruction
+python3 -B "$p/replay.py"
+PASS output equal to --built test/wire2/release --write
+Stored Linux ELF and fresh run
+PASS matching reader, ELF hashes, unwind and classifications
+python3 -B "$p/sensitivity.py" wire{N}=test/wire{N}/release for N below (all twelve profiles)
+wire2 748104c551504300adb19193b262561bed8f32c7a3be2eb3caca4bc4e0ca6af6 visitor 1687 B, matched 171/172
+wire3 e4444d7b732aa905231dedb9b077f61950989870a1c855407f0a44f73229b422 visitor 2086 B, matched 155/172
+wire4 63b2fa5761e5f870db7bc751dc5f99a73eb47319c51a9302d82f10e37ec7f34b visitor 1587 B, matched 153/172
+wire5 b79e5fef408ef8a00ec8ed235b5eab6ebbc9e1a1acc7cb8258b54330eb45c534 visitor 1935 B, matched 169/172
+wire6 aa0ca885dc78a348f29e1c964b579ce7765a32754266f926821231814b635b63 visitor 1867 B, matched 159/172
+wire7 40a256b47cdaebbf565e1ecf4b43ba6c8dc685aef7b0ef0bbe53cf376fbf22b5 visitor 1867 B, matched 153/172
+wire8 9d8e06e77e63df01bf6886daaacbc11c5e66fd1fbf56e30e925471bf6621a6d9 visitor 1867 B, matched 155/172
+wire9 093bc1abc2e24799f9fb8ceb46eedf40202388395691bc55a35f0c1ece95e139 visitor 1867 B, matched 153/172
+wire10 93bfe0285f23dbd716c7e6f73d3d7365d3169688175ca5c6986b38cf954651f2 visitor 1935 B, matched 169/172
+wire12 fdee39f58901c49e316e50c345bef631f21a6e955bda16195075b1c4829441f5 visitor 1867 B, matched 158/172
+wire16 18ea96dcc2c0de2c4a97223bfed0ab1bdad8e1fee7f5a3669979eafda67122bb visitor 1867 B, matched 158/172
+wire24 7fd2bbefbe59f594fd6ab01dd2c5edd47b150c8955a46bc36824e916844a46a9 visitor 1867 B, matched 158/172
+Linux replay after 08fa1849962168868d276b5c745ebff2498566e0 moved historical comparisons to storage-integration/baseline
+sha256sum --quiet --check "$p/PINNED.sha256"
+PASS refreshed pins
+python3 -B "$p/replay.py" --built work/decode-followup.RwWB62JQ/target/x86_64-unknown-linux-gnu/release
+PASS object and ELF unwind, FDE 0x1097698 88 B, CIE 0x103d604 32 B, LSDA 0x1ae584 377 parsed bytes, 61 call-site entries, rust_eh_personality
+PASS four damaged unwind controls
+PASS actual linked visitor at +0x670, 1687 B
+PASS seven earlier children preserved 48 successful field classes, gained 0x18a86d0+8
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 1 windows, 12255 B, 172 fields: 98 code, 29 data, 5 table, 26 symbol, 13 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+PASS 145 to 163 to 171, zero earlier successes lost
+PASS parent 11567 nonfield bytes, 172 linked operands (54 PC32, 69 PLT32, 49 GOT)
+ELF 748104c551504300adb19193b262561bed8f32c7a3be2eb3caca4bc4e0ca6af6, reader cb71bee12a635fed21091a701e564cb6101802b0ed0d58abdb967d4a72a1565e
+0x17b82e0 725 B child 13/13
+0x188f050 446 B child 11/13
+0x1896930 297 B child 4/8
+0x18a49a0 696 B child 20/24
+0x18a4f00 192 B child 6/6
+0x18a86d0 94 B child 4/4
+0x18bdbb0 218 B child 9/11
+0x2327c00 116 B child 4/4
+0x2327e80 173 B child 6/7
+0x247ce10 96 B child 0/1
+0x41d5d90 828 B child 8/16
+PASS 172 bad node destinations, 172 changed linked operands, 99 bad callee claims, 1 changed instruction
+PASS current frozen baseline produced the identical transcript

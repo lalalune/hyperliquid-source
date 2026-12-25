@@ -8,24 +8,16 @@
       "start": 21081520,
       "end": 21081952,
       "label": "Storage snapshot root BufWriter::write_all_cold (0x141adb0)",
-      "source_kind": "Independent Rust storage root visitor with std BufWriter",
-      "boundary_basis": "Complete #115 FDE, Rust 1.95 STT_FUNC/FDE, CFI and LSDA. All link fields resolved including error data and cleanup.",
-      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
+      "source_kind": "Rust 1.95.0 compiler text with all original fields placed from disjoint #115 code, tables and dynamic relocations",
+      "boundary_basis": "Full #115 FDE and compiler extent, raw comparison after withholding all 30 bodies together",
+      "evidence": "research/work-items/RE-009-i3910-other-drops/comparison.json",
       "target_body_sha256": "1b9cee791588e83669d099b52ddf12e27db8f387e21267086496023e83047bc6",
       "source": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-other-drops/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 7914,
         "length": 432,
-        "body_sha256": "e01f207ddd25cf84c4a144496b27c340d61b0c0fae92058f9c90e6d9e2eb861c"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          0,
-          "surviving_relocations"
-        ]
+        "body_sha256": "1b9cee791588e83669d099b52ddf12e27db8f387e21267086496023e83047bc6"
       },
       "dependency": "rust-std",
       "prior_candidate": {
@@ -55,7 +47,8 @@
           ]
         },
         "dependency": "rust-std"
-      }
+      },
+      "relocations": null
     }
   ]
 }

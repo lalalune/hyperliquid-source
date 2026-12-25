@@ -14,6 +14,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+from packet_files import previous as step_back  # noqa: E402
 import verify_packets  # noqa: E402
 
 
@@ -51,8 +52,17 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         text = next(s for s in self.mod.sections(self.target) if s["name"] == ".text")
 
         def unwrap(w):
-            while "relocations-wave" in w.get("evidence", "") and "prior_candidate" in w:
-                w = w["prior_candidate"]
+            # Exercise the same historical owner that reviewed_peers checks.
+            # The five linked Storage replacements sit above that row, in
+            # four cases with a foundation placement in between.
+            while "prior_candidate" in w:
+                if "relocations-wave" in w.get("evidence", ""):
+                    w = w["prior_candidate"]
+                elif w.get("relocations") is None:
+                    self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+                    w = step_back(w)
+                else:
+                    break
             return w
 
         def replay():

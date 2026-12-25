@@ -1,0 +1,24 @@
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ELF selected 2971884755236a8c0c532a32a8df2241f20226c86accaa7e0a24d58e5518d146 guard count and extents (1, 2364, 1401, 231, 286, 442, 347)
+ELF defaults 5f4a348470cc7af5618f4558fe701fdbb926ab96b786bfff1bf61e38f19da324 guard count and extents (1, 1468, 1401, 231, 286, 442, 347)
+ELF system a4f28ffa9336139c11d75f7f57c57e3991d68368a2deba5050b283e0206bf84f guard count and extents (1, 2538, 1397, 212, 256, 442, 339)
+ELF portable 0c9e9a3080d3f07cc473c5983df9abb634dec0b0f4cbb7593be13bbf084e2dcb guard count and extents (0, 2364, 1401, 231, 286, 581, 434)
+MATCH 0x1560a40 extent 107 raw equal 67 fields 10 fixed equal 67 FDE padding delta 0 sites 0
+MATCH 0x5c87d50 extent 540 raw equal 508 fields 10 fixed equal 500 FDE padding delta 0 sites 3
+MATCH 0x155fd80 extent 78 raw equal 67 fields 3 fixed equal 66 FDE padding delta 0 sites 0
+MATCH 0x1568980 extent 78 raw equal 66 fields 3 fixed equal 66 FDE padding delta 0 sites 0
+MATCH 0x5c9d1a0 extent 29 raw equal 19 fields 3 fixed equal 17 FDE padding delta 0 sites 0
+MATCH 0x1568de0 extent 2364 raw equal 2163 fields 54 fixed equal 2148 FDE padding delta 0 sites 12
+MATCH 0x16961b0 extent 1401 raw equal 1299 fields 35 fixed equal 1261 FDE padding delta 0 sites 4
+MATCH 0x1696780 extent 231 raw equal 180 fields 14 fixed equal 175 FDE padding delta 4 sites 4
+MATCH 0x1697d00 extent 286 raw equal 224 fields 16 fixed equal 222 FDE padding delta -4 sites 4
+MATCH 0x1696730 extent 79 raw equal 64 fields 4 fixed equal 63 FDE padding delta 0 sites 2
+MATCH 0x1697a60 extent 79 raw equal 63 fields 4 fixed equal 63 FDE padding delta 0 sites 2
+MATCH 0x1560e30 extent 442 raw equal 346 fields 25 fixed equal 342 FDE padding delta 0 sites 3
+MATCH 0x1570bf0 extent 347 raw equal 255 fields 24 fixed equal 251 FDE padding delta 0 sites 5
+MATCH 0x1569a40 extent 19 raw equal 15 fields 1 fixed equal 15 FDE padding delta 0 sites 0
+MATCH 0x5bb5650 extent 885 raw equal 818 fields 22 fixed equal 797 FDE padding delta 0 sites 0
+PASS 15 functions, 84 destinations {'size': 6965, 'raw': 6154, 'fields': 228, 'fixed': 6053, 'sites': 39, 'lsda': 301}
+LIMIT five local coordinates and three vendor paths differ, absolute helper placement supplied
+PASS fresh and archived matches, records identical including placement True
+PASS rejected 228 field displacements and 14 structural controls

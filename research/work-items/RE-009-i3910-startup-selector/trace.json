@@ -1,0 +1,303 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selector_body_sha256": "23e92e995ecc417a1f4dc7cf37a9036792b985cf03c59b3f7cb6be8fa113a3c6",
+  "marker_template": "0x44bb44",
+  "panic_location": "node/src/gossip_config.rs:439:81",
+  "panic_literal": "0x46e992",
+  "panic_text": "called `Option::unwrap()` on a `None` value",
+  "rejected_unrelated_panic": "unrelated unwrap at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/lifecycle.rs:251:14",
+  "calls_on_paths_to_builder": {
+    "0x564680d": "pthread_join",
+    "0x56468d2": "0x5c98b40",
+    "0x56468e8": "0x5a8ea90",
+    "0x5646a27": "0x59ffa30",
+    "0x5646a7a": "0x6355830",
+    "0x5646a97": "memcpy",
+    "0x5646ba2": "0x3c13610"
+  },
+  "sites": [
+    [
+      "0x2ad9768",
+      "ff157272a003",
+      "call qword ptr [rip + 0x3a07272]",
+      "slot 0x64e09e0 relative",
+      "0x1505a50"
+    ],
+    [
+      "0x2ad976e",
+      "4885c0",
+      "test rax, rax"
+    ],
+    [
+      "0x2ad9771",
+      "7408",
+      "je 0x2ad977b"
+    ],
+    [
+      "0x2ad9779",
+      "ff11",
+      "call qword ptr [rcx]"
+    ],
+    [
+      "0x2ad9fcc",
+      "ff15b6d3a003",
+      "call qword ptr [rip + 0x3a0d3b6]",
+      "slot 0x64e7388 relative",
+      "0x56467d0"
+    ],
+    [
+      "0x56469ef",
+      "4080fd44",
+      "cmp bpl, 0x44"
+    ],
+    [
+      "0x56469f3",
+      "0f85a9000000",
+      "jne 0x5646aa2"
+    ],
+    [
+      "0x56469fe",
+      "498b5c2428",
+      "mov rbx, qword ptr [r12 + 0x28]"
+    ],
+    [
+      "0x5646a03",
+      "4c89f5",
+      "mov rbp, r14"
+    ],
+    [
+      "0x5646a06",
+      "4c39f3",
+      "cmp rbx, r14"
+    ],
+    [
+      "0x5646a09",
+      "0f85f8000000",
+      "jne 0x5646b07"
+    ],
+    [
+      "0x5646a24",
+      "4889ea",
+      "mov rdx, rbp"
+    ],
+    [
+      "0x5646a27",
+      "e804903b00",
+      "call 0x59ffa30",
+      "direct",
+      "0x59ffa30"
+    ],
+    [
+      "0x5646a2c",
+      "488b842480000000",
+      "mov rax, qword ptr [rsp + 0x80]"
+    ],
+    [
+      "0x5646a34",
+      "48b90000000000000080",
+      "movabs rcx, 0x8000000000000000"
+    ],
+    [
+      "0x5646a3e",
+      "4839c8",
+      "cmp rax, rcx"
+    ],
+    [
+      "0x5646a41",
+      "0f842c050000",
+      "je 0x5646f73"
+    ],
+    [
+      "0x5646a61",
+      "488b842498000000",
+      "mov rax, qword ptr [rsp + 0x98]"
+    ],
+    [
+      "0x5646a69",
+      "4889442450",
+      "mov qword ptr [rsp + 0x50], rax"
+    ],
+    [
+      "0x5646b55",
+      "488b442450",
+      "mov rax, qword ptr [rsp + 0x50]"
+    ],
+    [
+      "0x5646b5a",
+      "4889842458010000",
+      "mov qword ptr [rsp + 0x158], rax"
+    ],
+    [
+      "0x5646b8f",
+      "488db42440010000",
+      "lea rsi, [rsp + 0x140]"
+    ],
+    [
+      "0x5646ba2",
+      "ff15f807ea00",
+      "call qword ptr [rip + 0xea07f8]",
+      "slot 0x64e73a0 relative",
+      "0x3c13610"
+    ],
+    [
+      "0x5646bdb",
+      "e8b0f47fff",
+      "call 0x4e46090",
+      "direct",
+      "0x4e46090"
+    ],
+    [
+      "0x5646f64",
+      "488d3d9538e600",
+      "lea rdi, [rip + 0xe63895]"
+    ],
+    [
+      "0x5646f6b",
+      "ff15bf88e900",
+      "call qword ptr [rip + 0xe988bf]",
+      "slot 0x64df830 relative",
+      "0x1680c10"
+    ],
+    [
+      "0x5646f73",
+      "488d3dde3fe600",
+      "lea rdi, [rip + 0xe63fde]"
+    ],
+    [
+      "0x5646f7a",
+      "ff15b088e900",
+      "call qword ptr [rip + 0xe988b0]",
+      "slot 0x64df830 relative",
+      "0x1680c10"
+    ],
+    [
+      "0x1680c14",
+      "4889fa",
+      "mov rdx, rdi"
+    ],
+    [
+      "0x1680c17",
+      "488d3d74dddefe",
+      "lea rdi, [rip - 0x121228c]"
+    ],
+    [
+      "0x1680c1e",
+      "be2b000000",
+      "mov esi, 0x2b"
+    ],
+    [
+      "0x1680c23",
+      "ff1507ebe504",
+      "call qword ptr [rip + 0x4e5eb07]",
+      "slot 0x64df730 relative",
+      "0x1680e60"
+    ],
+    [
+      "0x59ffa41",
+      "48899424e8000000",
+      "mov qword ptr [rsp + 0xe8], rdx"
+    ],
+    [
+      "0x59ffeb4",
+      "488d3589bca4fa",
+      "lea rsi, [rip - 0x55b4377]"
+    ],
+    [
+      "0x59ffed6",
+      "ff15740aae00",
+      "call qword ptr [rip + 0xae0a74]",
+      "slot 0x64e0950 relative",
+      "0x1500d20"
+    ],
+    [
+      "0x59ffede",
+      "7417",
+      "je 0x59ffef7"
+    ],
+    [
+      "0x59ffee8",
+      "747b",
+      "je 0x59fff65"
+    ],
+    [
+      "0x59ffef5",
+      "eb6e",
+      "jmp 0x59fff65"
+    ],
+    [
+      "0x59fff21",
+      "be02000000",
+      "mov esi, 2"
+    ],
+    [
+      "0x59fff26",
+      "e8656cc9fb",
+      "call 0x1696b90",
+      "direct",
+      "0x1696b90"
+    ],
+    [
+      "0x59fff38",
+      "ff15120aae00",
+      "call qword ptr [rip + 0xae0a12]",
+      "slot 0x64e0950 relative",
+      "0x1500d20"
+    ],
+    [
+      "0x59fff56",
+      "4584e4",
+      "test r12b, r12b"
+    ],
+    [
+      "0x59fff63",
+      "7469",
+      "je 0x59fffce"
+    ],
+    [
+      "0x5a00472",
+      "488bac24e8000000",
+      "mov rbp, qword ptr [rsp + 0xe8]"
+    ],
+    [
+      "0x5a00499",
+      "498d4720",
+      "lea rax, [r15 + 0x20]"
+    ],
+    [
+      "0x5a004b0",
+      "48b80000000000000080",
+      "movabs rax, 0x8000000000000000"
+    ],
+    [
+      "0x5a004ba",
+      "4839c6",
+      "cmp rsi, rax"
+    ],
+    [
+      "0x5a004bd",
+      "0f85da000000",
+      "jne 0x5a0059d"
+    ],
+    [
+      "0x5a004db",
+      "488b70e0",
+      "mov rsi, qword ptr [rax - 0x20]"
+    ],
+    [
+      "0x5a004df",
+      "483968f8",
+      "cmp qword ptr [rax - 8], rbp"
+    ],
+    [
+      "0x5a004e3",
+      "74cb",
+      "je 0x5a004b0"
+    ]
+  ],
+  "rejected_nops": 51,
+  "rejected_branch_mutations": {
+    "0x5646a09->0x5646ba2": "builder bypasses required site",
+    "0x5646a41->0x5646a27": "repeat on normal path",
+    "0x5646a41->0x5646a47": "failure rejoins selection or build"
+  }
+}

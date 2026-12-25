@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "address": 4527408,
+      "boundary_basis": "One .rodata.cst16 entry, two neighboring objects and SIMD load",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-451530",
+      "label": "str::to_uppercase SIMD constant for 0x141d8f0",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 16,
+      "source": {
+        "body_sha256": "46aab65014ba7dd5577c45b160b73dc538fb9d9f42d26b0f835231eee84746a5",
+        "encoding": "binary",
+        "length": 16,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "46aab65014ba7dd5577c45b160b73dc538fb9d9f42d26b0f835231eee84746a5"
+    },
+    {
+      "address": 6242395,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-5f405b",
+      "label": "base64 STANDARD engine for 0x26e2a80",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 323,
+      "source": {
+        "body_sha256": "1f212a9c12e26c282381cd68d17e152199e8be39d05e2c0858a242269d568661",
+        "encoding": "binary",
+        "length": 323,
+        "offset": 139,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "1f212a9c12e26c282381cd68d17e152199e8be39d05e2c0858a242269d568661"
+    },
+    {
+      "address": 6243470,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-5f448e",
+      "label": "base64 UTF-8 expectation for 0x26e2a80",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 12,
+      "source": {
+        "body_sha256": "5b3788bf9224c2a4535fc33817a0aca40e16ad5a39c1fcf70d4d0590bb0f1a6b",
+        "encoding": "binary",
+        "length": 12,
+        "offset": 462,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "5b3788bf9224c2a4535fc33817a0aca40e16ad5a39c1fcf70d4d0590bb0f1a6b"
+    },
+    {
+      "address": 6301218,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-602622",
+      "label": "RocksDB get_pinned_opt read options diagnostic for 0x2a0d810",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 152,
+      "source": {
+        "body_sha256": "9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955",
+        "encoding": "binary",
+        "length": 152,
+        "offset": 534,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955"
+    },
+    {
+      "address": 6311498,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-604e4a",
+      "label": "Tokio spawn_blocking task repeat diagnostic for 0x2b2be60",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 45,
+      "source": {
+        "body_sha256": "ddbe974bb7154ec758119e6a897227c03b1bba7458d783ddf0a2b3c501b16f6f",
+        "encoding": "binary",
+        "length": 45,
+        "offset": 686,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "ddbe974bb7154ec758119e6a897227c03b1bba7458d783ddf0a2b3c501b16f6f"
+    },
+    {
+      "address": 7960960,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-797980",
+      "label": "EIP-7702 error display length table for 0x3046600",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 24,
+      "source": {
+        "body_sha256": "05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927",
+        "encoding": "binary",
+        "length": 24,
+        "offset": 731,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927"
+    },
+    {
+      "address": 8116034,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-7bd742",
+      "label": "RocksDB get_pinned_opt read options diagnostic for 0x3d5e960",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 152,
+      "source": {
+        "body_sha256": "9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955",
+        "encoding": "binary",
+        "length": 152,
+        "offset": 755,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955"
+    },
+    {
+      "address": 9728512,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-core",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-947200",
+      "label": "split_at bound diagnostic in shlex for 0x5c67050",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 9,
+      "source": {
+        "body_sha256": "61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7",
+        "encoding": "binary",
+        "length": 9,
+        "offset": 1147,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7"
+    },
+    {
+      "address": 9728566,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-core",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-947236",
+      "label": "unreachable! diagnostic in shlex for 0x5c67050",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 40,
+      "source": {
+        "body_sha256": "ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+        "encoding": "binary",
+        "length": 40,
+        "offset": 1201,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560"
+    },
+    {
+      "address": 9728606,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-94725e",
+      "label": "shlex quoted empty argument for 0x5c67050",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 2,
+      "source": {
+        "body_sha256": "6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede",
+        "encoding": "binary",
+        "length": 2,
+        "offset": 1241,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede"
+    },
+    {
+      "address": 9728608,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-947260",
+      "label": "shlex progress assertion for 0x5c67050",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 45,
+      "source": {
+        "body_sha256": "572aa0b011e7afce704a6968a0a2373472af5e12b1f6cc480d0514a3033081fc",
+        "encoding": "binary",
+        "length": 45,
+        "offset": 1243,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "572aa0b011e7afce704a6968a0a2373472af5e12b1f6cc480d0514a3033081fc"
+    }
+  ]
+}

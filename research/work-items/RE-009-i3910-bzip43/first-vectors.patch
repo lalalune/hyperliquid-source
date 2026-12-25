@@ -1,0 +1,64 @@
+--- first-vectors.py
++++ vectors.py
+@@ -212,6 +212,61 @@
+     data = b"BZh" + bytes([49 + i % 9]) + b"1AY&SY" + rng.randbytes(i + 1)
+     assert reference(data, 65536) == "invalid"
+     request("random invalid", data, 0, 65536, "invalid")
++# Single-symbol block. RUNA and EOB occupy two bits each in an incomplete
++# tree. The old library validates every unary rank but clips the stored list.
++def pack_bits(bits):
++    padded = bits + "0" * (-len(bits) % 8)
++    return int(padded, 2).to_bytes(len(padded)//8, "big")
++
++
++def bits_of(data):
++    return "".join(f"{b:08b}" for b in data)
++
++
++start_mark = f"{0x314159265359:048b}"
++end_mark = f"{0x177245385090:048b}"
++one_crc = bits_of(encode(b"a", 1)[10:14])
++
++
++def simple(count=1, trees=2, ranks=None, origin=0, length=2, body="0010"):
++    if ranks is None:
++        ranks = "0" * count
++    header = start_mark + one_crc + "0" + f"{origin:024b}"
++    masks = f"{0x02004000:032b}"
++    groups = f"{trees:03b}{count:015b}" + ranks
++    tables = (f"{length:05b}" + "000") * trees
++    return b"BZh1" + pack_bits(header + masks + groups + tables + body + end_mark + one_crc)
++
++
++for count in (1, 18_001, 18_002, 18_003, 32_767):
++    data = simple(count)
++    assert reference(data, 2) == b"a"
++    request("selector boundary", data, 1, 1, b"a")
++for data in [simple(trees=1), simple(trees=7), simple(count=0), simple(ranks="110"),
++             simple(count=18_003, ranks="0" * 18_002 + "110"), simple(origin=1),
++             simple(origin=0xffffff), simple(length=0), simple(length=21),
++             simple(body="00"*18 + "10"), simple(body="11"*20)]:
++    assert reference(data, 65536) == "invalid"
++    request("structured rejection", data, 1, 65536, "invalid")
++
++# Arrange for the first randomization mask to hit the *repeat count*.
++# RLE1 encodes six Z bytes as four Zs then 2. Masking 2 gives 3.
++before = bytes(i % 64 for i in range(613))
++orig = before + b"Z"*6 + b"suffix"
++altered = before + b"Z"*7 + b"suffix"
++bits = bits_of(encode(altered, 1))
++crc = bits_of(encode(orig, 1)[10:14])
++block = start_mark + crc + "1" + bits[113:bits.rindex(end_mark)]
++data = b"BZh1" + pack_bits(block + end_mark + crc)
++assert reference(data, len(orig)) == orig
++request("randomized run count", data, 1, len(orig), orig)
++# A second block must reset both countdown and mask index.
++n = int(crc, 2)
++combined = ((n << 1) | (n >> 31)) & 0xffffffff ^ n
++data = b"BZh1" + pack_bits(block * 2 + end_mark + f"{combined:032b}")
++assert reference(data, len(orig)*2) == orig * 2
++request("randomized second block", data, 1, 2 * len(orig), orig * 2)
++
+ child.stdin.close()
+ assert child.wait() == 0
+ for group in sorted(tests):

@@ -1,0 +1,634 @@
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized] target(s) in 8.93s
+     Running unittests src/lib.rs (../target-f/debug/deps/node115_db-2d9c7c1fb2cfc934)
+
+running 43 tests
+test block_reader::block_contents::bzip2::tests::bzip2_first_stream_stops_before_tail ... ok
+test block_reader::block_contents::bzip2::tests::bzip2_protocol_constants ... ok
+test block_reader::block_contents::dictionary::tests::exact_key_and_null_handle ... ok
+test block_reader::block_contents::dictionary::tests::malformed_restart_structure_and_order_are_rejected ... ok
+test block_reader::block_contents::zstd::dictionary_tests::dictionary_restarts_after_each_frame ... ok
+test block_reader::block_contents::zstd::dictionary_tests::distinguish_full_dictionary_header_from_short_raw_bytes ... ok
+test block_reader::block_contents::zstd::dictionary_tests::short_history_repeats_across_the_dictionary_boundary ... ok
+test block_reader::block_contents::zstd::sequences::repeat_codes_depend_on_the_literal_run ... ok
+test block_reader::block_contents::zstd::tests::capacity_precedes_content_and_only_actual_output_is_reserved ... ok
+test block_reader::block_contents::zstd::tests::checksum_and_size_are_per_frame_and_capacity_is_shared ... ok
+test block_reader::block_contents::zstd::tests::no_history_before_the_current_frame ... ok
+test block_reader::block_contents::zstd::tests::zero_id_assumes_the_standard_initial_distances ... ok
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::metadata_probe::tests::first_failure_short_circuits_and_only_second_failure_initializes ... ok
+test db_home::publish::name_tests::first_unrepresentable_clock_second_is_rejected - should panic ... ok
+test db_home::publish::name_tests::last_packed_clock_instant ... ok
+test db_home::publish::name_tests::one_nanosecond_before_epoch_is_rejected - should panic ... ok
+test db_home::publish::name_tests::word_then_clock_once ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::core_directories::tests::core_names_preserve_separators_and_exclude_evm ... ok
+test owned_db_home::core_directories::tests::invalid_root_checks_the_rendered_name ... ok
+test owned_db_home::evm_directories::tests::evm_hub_holds_only_the_evm_shard ... ok
+test owned_db_home::evm_directories::tests::evm_root_checks_the_rendered_name ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test root_dispatch::tests::create_once_reuse_and_stop_at_first_error ... ok
+test root_dispatch::tests::only_a_59_child_container_can_launch ... ok
+test snapshot::tests::snapshot_record_ownership_layout ... ok
+test snapshot_root::tests::constructors_preserve_absent_slots ... ok
+test snapshot_root::tests::leaf_capacity_and_flush_boundary ... ok
+test snapshot_root::tests::leaf_retains_bytes_when_writer_rejects_flush ... ok
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test table_prefix::tests::arbitrary_hash_bytes_remain_in_order_and_owned ... ok
+test table_prefix::tests::height_is_an_ordered_eight_byte_suffix ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/adversarial_storage_115.rs (../target-f/debug/deps/adversarial_storage_115-320ffa08ff789254)
+
+running 7 tests
+test db_home_skips_incomplete_and_non_numeric_checkpoints_and_picks_highest_complete ... ok
+test latest_checkpoint_does_not_skip_newest_complete_row_for_missing_payload ... ok
+test offline_and_indexed_block_reader_bounds_and_single_run_guard ... ok
+test persistent_shard_kv_rejects_corrupt_magic_truncated_and_trailing_bytes ... ok
+test persistent_shard_kv_write_batch_unknown_cf_is_atomic_and_reopen_preserves_state ... ok
+test shard_profiles_and_path_guards_enforce_node115_constants ... ok
+test tcp_rocksdb_size_ceiling_matches_shift_11_threshold_exactly ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch_flush_failure.rs (../target-f/debug/deps/batch_flush_failure-aec271feeb649976)
+
+running 1 test
+test failed_batch_flush_restores_both_keys_in_the_default_family ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (../target-f/debug/deps/behavior_emulation_115-3bc63b38e1077b81)
+
+running 1 test
+test matches_all_137_emulated_node115_storage_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_table.rs (../target-f/debug/deps/block_table-73fe0b7a29ce8c27)
+
+running 3 tests
+test empty_prefix_and_equal_endpoints_preserve_zero_height ... ok
+test only_successful_rows_consume_the_limit_in_either_direction ... ok
+test point_and_range_share_big_endian_keys_and_a_namespace ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_allocation.rs (../target-f/debug/deps/checkpoint_allocation-aecebf4ba58229d1)
+
+running 2 tests
+test capacity_tracks_input_storage_even_when_all_rows_are_kept ... ok
+test moved_paths_keep_distinct_buffers_through_sort_and_skip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_backup.rs (../target-f/debug/deps/checkpoint_backup-a42ba76717da5b33)
+
+running 4 tests
+test only_a_regular_typed_marker_skips_the_second_copy ... ok
+test retry_refuses_an_existing_destination_and_preserves_its_contents ... ok
+test second_copy_preserves_history_and_uses_the_selected_height ... ok
+test typed_marker_follows_symlinks_like_the_native_predicate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_current.rs (../target-f/debug/deps/checkpoint_current-614b755c7dae0236)
+
+running 3 tests
+test a_short_descriptor_stops_before_current ... ok
+test checkpoint_replaces_current_with_the_captured_descriptor ... ok
+test stages_the_selected_prefix_and_current_in_the_same_private_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_file_inventory.rs (../target-f/debug/deps/checkpoint_file_inventory-bc2c4e043a794bca)
+
+running 6 tests
+test classifies_checkpoint_filenames_and_preserves_archive_identity ... ok
+test excludes_names_outside_the_supported_syntax ... ok
+test options_consume_a_decimal_prefix_after_testing_the_temporary_suffix ... ok
+test read_only_options_probe_only_the_canonical_unsigned_maximum ... ok
+test read_only_options_skip_zero_and_propagate_the_selected_size_error ... ok
+test retains_rocksdb_aliases_without_treating_them_as_unique_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_home.rs (../target-f/debug/deps/checkpoint_home-c7e96d3522887aaa)
+
+running 3 tests
+test exact_and_latest_scan_the_same_outer_directory ... ok
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_large_maintenance.rs (../target-f/debug/deps/checkpoint_large_maintenance-93f9b9e329295da9)
+
+running 1 test
+test keep_one_hundred_splits_aliases_before_retry_and_recheck ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_large_sort.rs (../target-f/debug/deps/checkpoint_large_sort-581ff6ce8c6641e8)
+
+running 1 test
+test distinct_paths_survive_equal_height_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/checkpoint_maintenance.rs (../target-f/debug/deps/checkpoint_maintenance-b6adad4553f7243b)
+
+running 2 tests
+test recheck_each_alias_and_continue_after_four_failures ... ok
+test scan_errors_survive_even_when_keep_exceeds_count ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_marker_path_validation.rs (../target-f/debug/deps/checkpoint_marker_path_validation-4fba054939d47216)
+
+running 1 test
+test write_checkpoint_marker_rejects_traversal_and_absolute_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_options_layout.rs (../target-f/debug/deps/checkpoint_options_layout-ac75cd8ea9d523f9)
+
+running 3 tests
+test checks_persisted_layout_ranges ... ok
+test compare_with_reference_loader ... ok
+test rejects_unbound_tables_missing_values_and_unknown_versions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_overwrite_failure.rs (../target-f/debug/deps/checkpoint_overwrite_failure-dd701aa7fba5849b)
+
+running 1 test
+test failed_shard_checkpoint_overwrite_revokes_completion_markers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_scan_layout.rs (../target-f/debug/deps/checkpoint_scan_layout-5c35573d9fc280d9)
+
+running 1 test
+test scan_owns_exact_path_copies_through_sort_and_skip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_tail.rs (../target-f/debug/deps/checkpoint_tail-06c89e3fea4483a3)
+
+running 2 tests
+test descending_unsigned_stable_tail ... ok
+test keep_counts_aliases_across_sort_dispatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_transfer.rs (../target-f/debug/deps/checkpoint_transfer-359d971d71d745ed)
+
+running 5 tests
+test copy_error_is_terminal_even_when_it_is_enotsup ... ok
+test last_accepted_log_can_precede_a_filtered_entry ... ok
+test link_tables_and_earlier_logs_but_copy_the_last_sorted_log ... ok
+test other_link_failures_stop_without_copying ... ok
+test unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract_value.rs (../target-f/debug/deps/contract_value-47b62b933ee8a829)
+
+running 2 tests
+test distinguishes_invalid_designators_from_short_or_unsupported_frames ... ok
+test persisted_contract_point_lookups_match_the_upstream_pinned_reader ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/current_manifest_pointer.rs (../target-f/debug/deps/current_manifest_pointer-2b78be989975c624)
+
+running 2 tests
+test matches_the_pinned_version_set_on_every_reference_input ... ok
+test preserves_newline_and_descriptor_error_classes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/db_home_maintenance_restore_emulation_115.rs (../target-f/debug/deps/db_home_maintenance_restore_emulation_115-dd3a1e177217fe95)
+
+running 2 tests
+test maint_is_dir_recheck_skips_non_dir_tail_and_restore_copy_status_checks_full_word ... ok
+test replay_all_115_db_home_maintenance_and_restore_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/external_blob_record_reader.rs (../target-f/debug/deps/external_blob_record_reader-856b16f5771e8c40)
+
+running 1 test
+test resolves_both_indexes_written_by_a_flushed_blob_enabled_database ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_publication.rs (../target-f/debug/deps/file_publication-8786e10e0e12e311)
+
+running 12 tests
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test generated_names_follow_the_native_display_shape ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration.rs (../target-f/debug/deps/integration-45bc81b3617f134e)
+
+running 14 tests
+test checkpoint_shard_marker_uses_node115_ascii_uppercase ... ok
+test db_home_checkpoint_subdir_lt_hashes_and_74_slot_capture_offsets ... ok
+test db_home_guard_discovery_plan_restore_copy_and_replica_height ... ok
+test db_hub_29_kind_prefix_table_and_3_shard_routing ... ok
+test db_hub_byte_key_storage_decode_and_snapshot_selectors ... ok
+test indexed_block_reader_point_and_range_query_inclusive ... ok
+test latest_checkpoint_checks_both_regular_marker_forms ... ok
+test latest_checkpoint_checks_markers_under_rendered_heights ... ok
+test latest_checkpoint_parses_only_directories ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test rocks_db_niche_block_reader_and_indexed_artifact_variants ... ok
+test rocks_db_owned_db_dir_guard ... ok
+test rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip ... ok
+test storage_db_closure_latest_checkpoint_loader_db_hub_path_and_single_run_block_query ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/kv_atomic_tmp_cleanup.rs (../target-f/debug/deps/kv_atomic_tmp_cleanup-1188c12b92f09f94)
+
+running 1 test
+test failed_atomic_kv_write_removes_temporary_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kv_snapshot_exhaustion.rs (../target-f/debug/deps/kv_snapshot_exhaustion-b7ff366046ed9645)
+
+running 1 test
+test shard_restore_requires_exactly_one_complete_column_family_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/load_latest_checkpoint_twins_115.rs (../target-f/debug/deps/load_latest_checkpoint_twins_115-1a6c31e9796e529c)
+
+running 2 tests
+test marker_directory_is_rejected_and_not_admitted_as_regular_file ... ok
+test replay_all_115_load_latest_checkpoint_twin_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/manifest_live_table_reader.rs (../target-f/debug/deps/manifest_live_table_reader-bd2a30938df837a0)
+
+running 3 tests
+test checkpoint_manifest_agrees_with_live_files_metadata ... ok
+test rejects_broken_countdowns_and_unsupported_required_fields ... ok
+test rejects_conflicting_live_table_edits_and_preserves_trivial_moves ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned_directory.rs (../target-f/debug/deps/owned_directory-0d9257c89a1191ac)
+
+running 3 tests
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restore.rs (../target-f/debug/deps/restore-5bbf58df803bfb03)
+
+running 14 tests
+test both_directory_failures_stop_before_publication ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test checkpoint_publication_hands_off_the_marker_before_hashes_and_height ... ok
+test copy_runner_failures_reach_the_parent_before_publication ... ok
+test copy_status_tests_the_entire_wait_word ... ok
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test live_preflight_orders_home_before_source_in_both_modes ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test zero_mode_height_publication_reports_temp_failure_without_a_move ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/restore_publication.rs (../target-f/debug/deps/restore_publication-a5221c99e2f5466b)
+
+running 5 tests
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/restore_runner.rs (../target-f/debug/deps/restore_runner-48d99a99fd1f3a5f)
+
+running 5 tests
+test a_failed_copy_keeps_its_output_and_names_the_wrapped_text ... ok
+test a_failed_height_move_reports_the_tag_0_text_and_is_not_fatal ... ok
+test an_unquoted_output_path_with_a_space_breaks_the_copy_shell_text ... /bin/sh: 1: Syntax error: word unexpected
+ok
+test checkpoint_restore_copies_with_tag_2_and_moves_with_tag_0 ... ok
+test zero_mode_copies_once_and_publishes_the_height ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/shard_guards.rs (../target-f/debug/deps/shard_guards-84c53c1f1f6fa84e)
+
+running 6 tests
+test auxiliary_open_uses_the_default_home_only_for_nonzero_input ... ok
+test block_size_follows_the_open_body_even_with_cache_override ... ok
+test bundle_names_are_case_sensitive_substrings_in_the_rendered_home ... ok
+test default_hub_spelling_preserves_the_literal_separator ... ok
+test opening_a_shard_checks_its_bundle_group_before_creating_directories ... ok
+test writer_names_follow_the_configuration_mask_and_table_kind ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_write_rollback.rs (../target-f/debug/deps/shard_write_rollback-87e843ff0ede447b)
+
+running 1 test
+test failed_single_writes_leave_live_and_reopened_shard_values_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shared_registration.rs (../target-f/debug/deps/shared_registration-09f94e9d29f67331)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shell_runner.rs (../target-f/debug/deps/shell_runner-d0dc9c01582444a3)
+
+running 8 tests
+test a_failing_shell_move_names_the_wrapped_command ... ok
+test a_successful_shell_move_publishes_the_file ... ok
+test blank_words_are_dropped_before_the_join ... ok
+test discard_wrapping_follows_the_three_branches ... ok
+test foreign_spellings_are_refused ... ok
+test quoted_words_run_through_the_shell ... ok
+test unquoted_words_join_with_one_space ... ok
+test words_shlex_would_quote_are_quoted ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/shell_runner_capture.rs (../target-f/debug/deps/shell_runner_capture-68c06e44ce6fc121)
+
+running 7 tests
+test discard_tag_prepares_but_never_writes_the_output ... ok
+test failure_keeps_stdout_and_stderr_in_the_output ... ok
+test only_tag_two_forces_build_mode_before_the_spawn ... ok
+test output_parent_failure_is_returned_before_any_command ... ok
+test redirection_and_parenthesis_checks_precede_the_tag ... ok
+test success_removes_the_output ... ok
+test template_names_the_output_twice_unquoted ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/snapshot_child_counts.rs (../target-f/debug/deps/snapshot_child_counts-6c0dbd97ca94ae7f)
+
+running 1 test
+test lower_constructor_counts_and_last_slot_independence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/snapshot_key.rs (../target-f/debug/deps/snapshot_key-4924cfe9c86cf3c7)
+
+running 2 tests
+test boundary_spellings_and_unsigned_maximum ... ok
+test canonical_output_round_trips_through_the_separate_parser ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_block_trailer.rs (../target-f/debug/deps/sst_block_trailer-70ab3903fe4292ff)
+
+running 2 tests
+test checks_data_blocks_written_by_all_five_reference_checksum_modes ... ok
+test rejects_unknown_footer_codes_and_out_of_file_handles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_codec_dispatch.rs (../target-f/debug/deps/sst_codec_dispatch-c05ffc45a09137c5)
+
+running 4 tests
+test codec_specific_boundaries ... ok
+test empty_plain_snappy_and_unknown_methods_keep_the_store_contract ... ok
+test expanded_lengths_are_checked_independently_of_the_hint ... ok
+test native_tables_verify_before_decode_or_allocation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_dictionary_reader.rs (../target-f/debug/deps/sst_dictionary_reader-1c20c240d14db180)
+
+running 6 tests
+test checksum_scope_and_optional_handle_boundaries ... ok
+test complete_tables_resolve_optional_dictionary_and_bound_output ... ok
+test dictionary_ids_huffman_fse_and_repeat_offsets ... ok
+test external_sequence_override_and_no_checksum ... ok
+test framing_and_metadata_errors_are_distinct_from_inner_codec_errors ... ok
+test trained_and_finalized_dictionaries_in_complete_files ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sst_footer.rs (../target-f/debug/deps/sst_footer-8ebe24d1ab763ecf)
+
+running 3 tests
+test locates_blocks_from_both_published_rocksdb_footer_encodings ... ok
+test matches_reference_error_precedence_for_short_current_footers ... ok
+test rejects_invalid_table_identity_version_checksum_and_short_tails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_index_properties_policy.rs (../target-f/debug/deps/sst_index_properties_policy-7ec49ba9f6e6398f)
+
+running 2 tests
+test legacy_defaults_and_bad_field_types ... ok
+test loaded_reference_files_select_the_record_encoding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_index_value.rs (../target-f/debug/deps/sst_index_value-bba32448da18d0d4)
+
+running 3 tests
+test distinguishes_missing_absolute_delta_and_key_inputs ... ok
+test preserves_reference_varint32_first_key_width ... ok
+test reads_published_absolute_and_delta_rows_with_and_without_first_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_lz4_block_reader.rs (../target-f/debug/deps/sst_lz4_block_reader-315d1426b7648486)
+
+running 3 tests
+test lz4_needs_a_version_and_respects_the_allocation_bound ... ok
+test release_length_and_corruption_match_native_decoder ... ok
+test stored_frames_expand_like_native_plain_tables ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_range_deletion_reader.rs (../target-f/debug/deps/sst_range_deletion_reader-ae076546e1c4c33e)
+
+running 2 tests
+test bad_offsets_type_and_endpoints_fail ... ok
+test physical_intervals_match_all_held_snapshot_reads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_restart_block.rs (../target-f/debug/deps/sst_restart_block-b017a48c49a028ef)
+
+running 3 tests
+test decodes_native_builder_rows_at_three_restart_intervals_and_empty ... ok
+test reconstructs_rows_before_table_key_order_validation ... ok
+test rejects_nonboundary_restarts_and_an_impossible_shared_prefix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_snappy_block_reader.rs (../target-f/debug/deps/sst_snappy_block_reader-9f9b6bb22406a05f)
+
+running 3 tests
+test flagging_crc_mismatch_does_not_depend_on_decode_failure ... ok
+test reference_files_expand_to_the_reference_uncompressed_block ... ok
+test rejects_missing_trailer_unknown_codec_and_invalid_raw_snappy ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/storage_rebuild_rows.rs (../target-f/debug/deps/storage_rebuild_rows-f3d6551fd3e2fc0d)
+
+running 1 test
+test replays_rows_from_a_reopened_two_flush_database ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/typed_marker_retry.rs (../target-f/debug/deps/typed_marker_retry-8d24b534590d74f4)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wal_fragment_reader.rs (../target-f/debug/deps/wal_fragment_reader-010462dc593cef05)
+
+running 3 tests
+test reconstructs_complete_batches_and_checks_every_payload_byte ... ok
+test reports_checksum_and_fragment_boundary_errors ... ok
+test skips_the_three_byte_block_trailer_before_the_second_full_record ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wal_logical_mutations.rs (../target-f/debug/deps/wal_logical_mutations-58fddb7c8d3c2c41)
+
+running 3 tests
+test checks_the_complete_payload_count_and_sequence_range ... ok
+test checks_the_internal_key_sequence_ceiling_without_charging_log_data ... ok
+test reads_both_source_writer_batches_in_callback_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write_batch_validation.rs (../target-f/debug/deps/write_batch_validation-9f800d9c193e17e7)
+
+running 1 test
+test bad_column_family_leaves_earlier_batch_operations_unapplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

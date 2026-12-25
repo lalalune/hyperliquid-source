@@ -1,0 +1,427 @@
+RE-009 #3910 · Linux node #115 · static archive store
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Only Rust fixtures were run. The controls ctl_equal, ctl_height and
+ctl_format must fail the named cases. All three are checked by test.sh.
+The container scratch prefix is replaced by $WORK.
+export CARGO_NET_OFFLINE=true RUSTUP_TOOLCHAIN=1.95.0 CARGO_BUILD_JOBS=1
+p=research/work-items/RE-009-i3910-archive-private-placement
+
+----- Boat 08 first trial excerpt, missing fixture declaration -----
+0000000000000000 000000000000054b T store
+error[E0433]: cannot find module or crate `fixture` in this scope
+error[E0433]: cannot find module or crate `fixture` in this scope
+error[E0433]: cannot find module or crate `fixture` in this scope
+error: aborting due to 3 previous errors
+
+----- Boat 08 corrected source, two clean builds -----
+for trial in exact2 exact3; do
+    bash "$p/build.sh" "../$trial"
+    bash "$p/test.sh" "../$trial"
+done
+--- exact2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling glob v0.3.4 ($WORK/packet/src/node115-db/vendor/glob-0.3.4)
+   Compiling clang-sys v1.9.1 ($WORK/packet/src/node115-db/vendor/clang-sys-1.9.1)
+   Compiling libc v0.2.192
+   Compiling prettyplease v0.2.37 ($WORK/packet/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling cfg-if v1.0.5
+   Compiling regex-syntax v0.8.12 ($WORK/packet/src/node115-db/vendor/regex-syntax-0.8.12)
+   Compiling memchr v2.8.4 ($WORK/packet/src/node115-db/vendor/memchr-2.8.4)
+   Compiling minimal-lexical v0.2.1 ($WORK/packet/src/node115-db/vendor/minimal-lexical-0.2.1)
+   Compiling nom v7.1.3 ($WORK/packet/src/node115-db/vendor/nom-7.1.3)
+   Compiling regex-automata v0.4.19 ($WORK/packet/src/node115-db/vendor/regex-automata-0.4.19)
+   Compiling libloading v0.8.9 ($WORK/packet/src/node115-db/vendor/libloading-0.8.9)
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1 ($WORK/packet/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling regex v1.13.2 ($WORK/packet/src/node115-db/vendor/regex-1.13.2)
+   Compiling cexpr v0.6.0 ($WORK/packet/src/node115-db/vendor/cexpr-0.6.0)
+   Compiling shlex v1.3.0 ($WORK/packet/src/node115-db/vendor/shlex-1.3.0)
+   Compiling shlex v2.0.1
+   Compiling bitflags v1.3.2 ($WORK/packet/src/node115-db/vendor/bitflags-1.3.2)
+   Compiling lazycell v1.3.0 ($WORK/packet/src/node115-db/vendor/lazycell-1.3.0)
+   Compiling find-msvc-tools v0.1.18
+   Compiling peeking_take_while v0.1.2 ($WORK/packet/src/node115-db/vendor/peeking_take_while-0.1.2)
+   Compiling lazy_static v1.5.1 ($WORK/packet/src/node115-db/vendor/lazy_static-1.5.1)
+   Compiling rustc-hash v1.1.0 ($WORK/packet/src/node115-db/vendor/rustc-hash-1.1.0)
+   Compiling cc v1.15.0
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.230
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($WORK/packet/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling rocksdb v0.21.0 ($WORK/packet/src/node115-db/vendor/rocksdb-0.21.0)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 1m 44s
+0000000000000000 000000000000054b T store
+
+running 7 tests
+test fixture::first_only_negative_sink_and_submit_error ... ok
+test fixture::height_big_endian_and_named ... ok
+test fixture::kind_masks_all_29 ... ok
+test fixture::panic_releases_batch_and_owned_row ... ok
+test fixture::partial_writer_failure_discards_bytes ... ok
+test fixture::stale_equal_advance_and_saturation ... ok
+test fixture::tracker_miss_seeks_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ctl_equal
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_height
+test fixture::first_only_negative_sink_and_submit_error ... FAILED
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test fixture::partial_writer_failure_discards_bytes ... FAILED
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test fixture::tracker_miss_seeks_zero ... FAILED
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_format
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+--- exact3
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4 ($WORK/packet/src/node115-db/vendor/glob-0.3.4)
+   Compiling clang-sys v1.9.1 ($WORK/packet/src/node115-db/vendor/clang-sys-1.9.1)
+   Compiling prettyplease v0.2.37 ($WORK/packet/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling libc v0.2.192
+   Compiling minimal-lexical v0.2.1 ($WORK/packet/src/node115-db/vendor/minimal-lexical-0.2.1)
+   Compiling regex-syntax v0.8.12 ($WORK/packet/src/node115-db/vendor/regex-syntax-0.8.12)
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4 ($WORK/packet/src/node115-db/vendor/memchr-2.8.4)
+   Compiling nom v7.1.3 ($WORK/packet/src/node115-db/vendor/nom-7.1.3)
+   Compiling libloading v0.8.9 ($WORK/packet/src/node115-db/vendor/libloading-0.8.9)
+   Compiling regex-automata v0.4.19 ($WORK/packet/src/node115-db/vendor/regex-automata-0.4.19)
+   Compiling syn v2.0.119
+   Compiling autocfg v1.5.2
+   Compiling bindgen v0.65.1 ($WORK/packet/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling num-traits v0.2.19
+   Compiling regex v1.13.2 ($WORK/packet/src/node115-db/vendor/regex-1.13.2)
+   Compiling cexpr v0.6.0 ($WORK/packet/src/node115-db/vendor/cexpr-0.6.0)
+   Compiling peeking_take_while v0.1.2 ($WORK/packet/src/node115-db/vendor/peeking_take_while-0.1.2)
+   Compiling shlex v1.3.0 ($WORK/packet/src/node115-db/vendor/shlex-1.3.0)
+   Compiling bitflags v1.3.2 ($WORK/packet/src/node115-db/vendor/bitflags-1.3.2)
+   Compiling lazy_static v1.5.1 ($WORK/packet/src/node115-db/vendor/lazy_static-1.5.1)
+   Compiling find-msvc-tools v0.1.18
+   Compiling rustc-hash v1.1.0 ($WORK/packet/src/node115-db/vendor/rustc-hash-1.1.0)
+   Compiling shlex v2.0.1
+   Compiling lazycell v1.3.0 ($WORK/packet/src/node115-db/vendor/lazycell-1.3.0)
+   Compiling cc v1.15.0
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.230
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($WORK/packet/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling rocksdb v0.21.0 ($WORK/packet/src/node115-db/vendor/rocksdb-0.21.0)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 1m 37s
+0000000000000000 000000000000054b T store
+
+running 7 tests
+test fixture::first_only_negative_sink_and_submit_error ... ok
+test fixture::height_big_endian_and_named ... ok
+test fixture::kind_masks_all_29 ... ok
+test fixture::panic_releases_batch_and_owned_row ... ok
+test fixture::partial_writer_failure_discards_bytes ... ok
+test fixture::stale_equal_advance_and_saturation ... ok
+test fixture::tracker_miss_seeks_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ctl_equal
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_height
+test fixture::first_only_negative_sink_and_submit_error ... FAILED
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test fixture::partial_writer_failure_discards_bytes ... FAILED
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test fixture::tracker_miss_seeks_zero ... FAILED
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_format
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+----- Boat 08 independent result control -----
+for b in ../exact2 ../exact3; do bash "$p/result.sh" "$b"; done
+cd ..
+for i in 2 3; do (cd exact$i/ctl_result; sha256sum *.o) > "rejected$i.sha"; done
+cmp rejected2.sha rejected3.sha && echo "Both negative builds match"
+tar czf ctl-result.tgz exact[23]/ctl_result/*.o rejected*.sha
+sha256sum ctl-result.tgz
+0000000000000000 0000000000000534 T store
+0000000000000000 0000000000000534 T store
+Both negative builds match
+21b6f7f0da2a5045077ab24496cfa363060e7f8660516e49bdde0b2334ea57e0  ctl-result.tgz
+
+----- Boat 08 replays, no compilation -----
+sha256sum artifacts/node/115/hl-node
+rustc +1.95.0 -Vv
+python3 -c 'import capstone,elftools;print(capstone.__version__,elftools.__version__)'
+nice -n 15 taskset -c 8 python3 -B "$p/compare.py" ../exact2
+nice -n 15 taskset -c 8 python3 -BO "$p/compare.py" ../exact3
+nice -n 15 taskset -c 8 python3 -B "$p/controls.py" ../exact2
+nice -n 15 taskset -c 8 python3 -BO "$p/controls.py" ../exact3
+cmp ../exact2.sha ../exact3.sha
+cmp ../rejected2.sha ../rejected3.sha
+wc -l ../exact2.sha ../rejected2.sha
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+5.0.7 0.33
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1355 target bytes 1355
+Raw 1261/1355, outside compiler fields 1239/1239, placed 1355/1355
+Disjoint predictions 17 roles
+Linked unwind {'.eh_frame_hdr': 8, 'cie': 32, 'fde': 84, '.gcc_except_table': 77}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 33/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences [] CFA offsets []
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal True
+Stored body, placed body, disassembly and comparison agree
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1355 target bytes 1355
+Raw 1261/1355, outside compiler fields 1239/1239, placed 1355/1355
+Disjoint predictions 17 roles
+Linked unwind {'.eh_frame_hdr': 8, 'cie': 32, 'fde': 84, '.gcc_except_table': 77}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 33/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences [] CFA offsets []
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal True
+Stored body, placed body, disassembly and comparison agree
+Withheld all 1,556 bytes using 0x00, recovered all 29 operands and 201 unwind bytes
+Withheld all 1,556 bytes using 0xcc, recovered all 29 operands and 201 unwind bytes
+Rejected 22 changed sibling calls and four missing child bodies
+Rejected 17 shifted bindings
+Rejected one bit at each of 1355 text and 201 unwind byte positions
+Rejected unchanged Results, 1,332 bytes with only 277 matching outside the fields
+Rejected 116 compiler field changes (kind, addend, offset, symbol)
+Rejected 29 native call redirections
+Rejected missing and duplicate fields and truncated compiler body
+Rejected inverted stale-height branch and changed writer unwind destination
+Rejected 7 operand-only changes using middle def-use slices
+Rejected three mask mutations and four changes to the write data or its reference
+Rejected symbol, offset and inconsistent checkout renaming
+Rejected prior 1340-byte vec! candidate, 240 raw, 232 outside RELA and the wrong allocation helper
+Rejected prior 1355-byte vec! candidate, 137 raw, 124 outside RELA and the wrong allocation helper
+Withheld all 1,556 bytes using 0x00, recovered all 29 operands and 201 unwind bytes
+Withheld all 1,556 bytes using 0xcc, recovered all 29 operands and 201 unwind bytes
+Rejected 22 changed sibling calls and four missing child bodies
+Rejected 17 shifted bindings
+Rejected one bit at each of 1355 text and 201 unwind byte positions
+Rejected unchanged Results, 1,332 bytes with only 277 matching outside the fields
+Rejected 116 compiler field changes (kind, addend, offset, symbol)
+Rejected 29 native call redirections
+Rejected missing and duplicate fields and truncated compiler body
+Rejected inverted stale-height branch and changed writer unwind destination
+Rejected 7 operand-only changes using middle def-use slices
+Rejected three mask mutations and four changes to the write data or its reference
+Rejected symbol, offset and inconsistent checkout renaming
+Rejected prior 1340-byte vec! candidate, 240 raw, 232 outside RELA and the wrong allocation helper
+Rejected prior 1355-byte vec! candidate, 137 raw, 124 outside RELA and the wrong allocation helper
+  59 ../exact2.sha
+   8 ../rejected2.sha
+  67 total
+
+----- Boat 09 fresh checkout and build -----
+sha256sum artifacts/node/115/hl-node
+rustc +1.95.0 -Vv
+bash "$p/build.sh" ../exact4
+bash "$p/test.sh" ../exact4
+bash "$p/result.sh" ../exact4
+python3 -B "$p/compare.py" ../exact4
+python3 -BO "$p/controls.py" ../exact4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling glob v0.3.4 ($WORK/exact-check/src/node115-db/vendor/glob-0.3.4)
+   Compiling clang-sys v1.9.1 ($WORK/exact-check/src/node115-db/vendor/clang-sys-1.9.1)
+   Compiling prettyplease v0.2.37 ($WORK/exact-check/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling libc v0.2.192
+   Compiling regex-syntax v0.8.12 ($WORK/exact-check/src/node115-db/vendor/regex-syntax-0.8.12)
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4 ($WORK/exact-check/src/node115-db/vendor/memchr-2.8.4)
+   Compiling minimal-lexical v0.2.1 ($WORK/exact-check/src/node115-db/vendor/minimal-lexical-0.2.1)
+   Compiling nom v7.1.3 ($WORK/exact-check/src/node115-db/vendor/nom-7.1.3)
+   Compiling libloading v0.8.9 ($WORK/exact-check/src/node115-db/vendor/libloading-0.8.9)
+   Compiling regex-automata v0.4.19 ($WORK/exact-check/src/node115-db/vendor/regex-automata-0.4.19)
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1 ($WORK/exact-check/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling regex v1.13.2 ($WORK/exact-check/src/node115-db/vendor/regex-1.13.2)
+   Compiling cexpr v0.6.0 ($WORK/exact-check/src/node115-db/vendor/cexpr-0.6.0)
+   Compiling shlex v2.0.1
+   Compiling shlex v1.3.0 ($WORK/exact-check/src/node115-db/vendor/shlex-1.3.0)
+   Compiling lazycell v1.3.0 ($WORK/exact-check/src/node115-db/vendor/lazycell-1.3.0)
+   Compiling bitflags v1.3.2 ($WORK/exact-check/src/node115-db/vendor/bitflags-1.3.2)
+   Compiling lazy_static v1.5.1 ($WORK/exact-check/src/node115-db/vendor/lazy_static-1.5.1)
+   Compiling peeking_take_while v0.1.2 ($WORK/exact-check/src/node115-db/vendor/peeking_take_while-0.1.2)
+   Compiling rustc-hash v1.1.0 ($WORK/exact-check/src/node115-db/vendor/rustc-hash-1.1.0)
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.15.0
+   Compiling serde_core v1.0.230
+   Compiling paste v1.0.15
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($WORK/exact-check/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rocksdb v0.21.0 ($WORK/exact-check/src/node115-db/vendor/rocksdb-0.21.0)
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 2m 01s
+0000000000000000 000000000000054b T store
+
+running 7 tests
+test fixture::first_only_negative_sink_and_submit_error ... ok
+test fixture::height_big_endian_and_named ... ok
+test fixture::kind_masks_all_29 ... ok
+test fixture::panic_releases_batch_and_owned_row ... ok
+test fixture::partial_writer_failure_discards_bytes ... ok
+test fixture::stale_equal_advance_and_saturation ... ok
+test fixture::tracker_miss_seeks_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ctl_equal
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_height
+test fixture::first_only_negative_sink_and_submit_error ... FAILED
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test fixture::partial_writer_failure_discards_bytes ... FAILED
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test fixture::tracker_miss_seeks_zero ... FAILED
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_format
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+0000000000000000 0000000000000534 T store
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1355 target bytes 1355
+Raw 1261/1355, outside compiler fields 1239/1239, placed 1355/1355
+Disjoint predictions 17 roles
+Linked unwind {'.eh_frame_hdr': 8, 'cie': 32, 'fde': 84, '.gcc_except_table': 77}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 33/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences [] CFA offsets []
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal True
+Checkout-dependent compiler symbol spellings 7
+anon.fae8329e807e830a6695b2ace61e8bec.8.llvm.6773845512457316931 -> anon.578818604bdb9d5e919a0988e8457a58.8.llvm.3175787366184913641
+anon.fae8329e807e830a6695b2ace61e8bec.14.llvm.6773845512457316931 -> anon.578818604bdb9d5e919a0988e8457a58.14.llvm.3175787366184913641
+anon.fae8329e807e830a6695b2ace61e8bec.15.llvm.6773845512457316931 -> anon.578818604bdb9d5e919a0988e8457a58.15.llvm.3175787366184913641
+_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hf3ea3c2a2e5a6b37E -> _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17ha3f68468f7f5d0feE
+_ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17h59cd7a51f1196449E -> _ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17h0ba433b419066d83E
+anon.705cd56e6fc86db4a70aad9e4ad9b2dd.1.llvm.9864530605254670988 -> anon.dda5f277d23b0d6cc2fcb8f83946ed02.1.llvm.3488927051954755877
+_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h92565d66910859caE.llvm.9864530605254670988 -> _ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h598c3291f0887f7aE.llvm.3488927051954755877
+Stored body, placed body, disassembly and comparison agree
+Withheld all 1,556 bytes using 0x00, recovered all 29 operands and 201 unwind bytes
+Withheld all 1,556 bytes using 0xcc, recovered all 29 operands and 201 unwind bytes
+Rejected 22 changed sibling calls and four missing child bodies
+Rejected 17 shifted bindings
+Rejected one bit at each of 1355 text and 201 unwind byte positions
+Rejected unchanged Results, 1,332 bytes with only 277 matching outside the fields
+Rejected 116 compiler field changes (kind, addend, offset, symbol)
+Rejected 29 native call redirections
+Rejected missing and duplicate fields and truncated compiler body
+Rejected inverted stale-height branch and changed writer unwind destination
+Rejected 7 operand-only changes using middle def-use slices
+Rejected three mask mutations and four changes to the write data or its reference
+Rejected symbol, offset and inconsistent checkout renaming
+Rejected prior 1340-byte vec! candidate, 240 raw, 232 outside RELA and the wrong allocation helper
+Rejected prior 1355-byte vec! candidate, 137 raw, 124 outside RELA and the wrong allocation helper
+
+----- Rechecked extracted objects after download -----
+exact1/ verified 59 hashes against exact2.sha
+exact2/ verified 59 hashes against exact2.sha
+exact3/ verified 59 hashes against exact2.sha
+ab57d467aa0b5ed6141bf8b419c21e3291486bcbc84748588a6b0ce1108574b5  exact2.sha
+exact2/ctl_result verified 8 hashes against rejected2.sha
+exact3/ctl_result verified 8 hashes against rejected2.sha
+1285485e6ffb0aedb663bf64a74db0fe943bc336a103fc657b4bb80b560adac5  rejected2.sha
+
+----- Isolated byte_progress.load_coverage and overlap scan -----
+Against origin/main 524e7df06f5b8af34e667c8b3c2a4f49a1a075c4
+Complete node115 registry 133725 windows 1764 shards
+Hits [('node115-storage-3910-dec24-5828a30', '0x5828a30', '0x5828f7b')]
+Isolated load_coverage for research/work-items/RE-009-i3910-storage-dec24-block-write/bodies.bin {'bytes': 1355, 'raw_equal_bytes': 1261, 'relocation_bytes': 116, 'non_relocation_bytes': 1239, 'equal_non_relocation_bytes': 1239, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Isolated load_coverage for research/work-items/RE-009-i3910-archive-private-placement/placed.bin {'bytes': 1355, 'raw_equal_bytes': 1355, 'relocation_bytes': 0, 'non_relocation_bytes': 1355, 'equal_non_relocation_bytes': 1355, 'windows': 1, 'raw_equal_windows': 1, 'relocation_qualified_windows': 1}

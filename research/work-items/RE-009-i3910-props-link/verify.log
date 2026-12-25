@@ -1,0 +1,27 @@
+frozen placed.bin 7908 031e1f1270d615ead79ca00319c583da3e33064075c3b03b95e883c5fefb868e
+frozen unwind.bin 832 6d63ea7a21de47746b31254f2cf2bb0ee376e5404b77e90941790f5c00106f24
+frozen prediction.json 26671 daf13df81a12f2a7c474b8ee3e8433cb943eb868ad78d5b6bb1451a5dfb299f8
+0x16913c0 raw 252 264 272 / 272 fields 7 4 0 compiler CFI equal
+0x16914d0 raw 2239 2331 2369 / 2369 fields 33 10 0 compiler CFI padding
+0x1691e20 raw 2166 2254 2300 / 2300 fields 37 15 0 compiler CFI padding
+0x1694390 raw 345 361 376 / 376 fields 9 5 0 compiler CFI equal
+0x16945a0 raw 72 84 86 / 86 fields 4 1 0 compiler CFI equal
+0x1694600 raw 1158 1174 1188 / 1188 fields 9 5 0 compiler CFI equal
+0x16957a0 raw 1269 1293 1317 / 1317 fields 12 6 0 compiler CFI padding
+0x18ccc0 .gcc_except_table 0x16913c0 32 raw equal
+0x18cce0 .gcc_except_table 0x16914d0 64 raw equal
+0x18cd20 .gcc_except_table 0x1691e20 92 raw equal
+0x18ceb4 .gcc_except_table 0x1694390 28 raw equal
+0x18ced0 .gcc_except_table 0x16945a0 12 raw equal
+0x18cedc .gcc_except_table 0x1694600 20 raw equal
+0x18cf2c .gcc_except_table 0x16957a0 52 raw equal
+0x1069810 .eh_frame 0x16913c0 60 raw equal
+0x106984c .eh_frame 0x16914d0 84 raw equal
+0x10698a0 .eh_frame 0x1691e20 88 raw equal
+0x1069b44 .eh_frame 0x1694390 68 raw equal
+0x1069b88 .eh_frame 0x16945a0 60 raw equal
+0x1069bc4 .eh_frame 0x1694600 84 raw equal
+0x1069d08 .eh_frame 0x16957a0 88 raw equal
+totals {'size': 7908, 'compiler_raw': 7501, 'prior_raw': 7761, 'placed_raw': 7908, 'compiler_fields': 111, 'prior_pending_fields': 46, 'compiler_masked_equal': 7464, 'prior_masked_equal': 7724, 'placed_masked_equal': 7908}
+rejected controls {'masked_range_read': 14, 'ambiguous_or_no_unused_copy': 18, 'missing_sort_cleanup': 1, 'single_relocation_flip': 111, 'opcode_flip': 7, 'unwind_flip': 14}
+records.json 0ff12f7a9c005354fb4864001be70e8c02dfe29e19cc71fb3c2cdc139f8a345f

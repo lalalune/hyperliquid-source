@@ -1,0 +1,78 @@
+Task RE-009 #3910, previous manifest inputs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a0f078a4c5e002326e0258e0bcdb8ca86e56c232
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/node115-db/src/db_home/publish.rs
+make: *** [verify] Error 1
+research/work-items/RE-009-node115-restore-publication-staging/MANIFEST.sha256
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
++ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+research/work-items/RE-009-node115-checkpoint-probes/MANIFEST.sha256
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  ../../../src/node115-base/src/build_mode.rs
++ python3 -B research/work-items/RE-009-node115-checkpoint-probes/verify_probes.py
+0x1500a60 291 65 state reads 1
+0x1500d20 291 65 state reads 1
+0x1696780 231 64 state reads 1
+0x4468c20 518 140 state reads 2
+0x4468e30 2960 646 state reads 3
+0x25d3f20 3467 762 state reads 5
+0x59ffa30 3467 762 state reads 5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 redirected state-word controls passed
+research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/MANIFEST.sha256
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
++ python3 -B research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/check.py
+byte window node115-vendored-crates-storage-restore-copy-5c67050 does not cover the quoter
+FAILED research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting
+research/work-items/RE-009-node115-restore-metadata/MANIFEST.sha256
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  ../../../src/node115-base/src/build_mode.rs
++ python3 -B research/work-items/RE-009-node115-restore-metadata/verify_restore_metadata.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 11 full decodes 67 redirects rejected
+research/work-items/RE-012-i3929-send-slack-alert-move-failure/MANIFEST.sha256
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
++ python3 -B research/work-items/RE-012-i3929-send-slack-alert-move-failure/check.py
+62 instruction anchors, 11 data records and 9 slots match
+controls: 73 one-bit changes and 9 moved slots each reported once
+research/work-items/RE-009-i3910-shell-runner-capture-tags/MANIFEST.sha256
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
++ python3 -B research/work-items/RE-009-i3910-shell-runner-capture-tags/check.py
+44 instruction anchors, 5 data records, 7 slots and 2 FDEs match
+controls: 49 one-bit changes and 7 moved slots each reported once
+Updated source digests
+e3f0ae20884d1a2477ee8ff8a3a2845205a495bf9281f59aa3f9211e3d9ad48d  src/node115-base/src/build_mode.rs
+afdda10b1f18bce34e67fe48d415828c7f70dc04257d7cb94f6c47a89a2ea588  src/node115-db/src/db_home/publish.rs
+
+Quoter comparison including the original shlex excerpt, intermediate placement and full body
++ python3 -BO research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/check.py
+17 instruction anchors, 1 data record and 1 slot match; 3 exact FDEs; byte window node115-vendored-crates-storage-restore-copy-5c67050 covers the quoter (1284 bytes)
+controls: 18 one-bit changes, 2 mask-bit changes and 1 moved slot each reported once
+Pass including 3 quoter substitution controls
+
+Retained and current manifest pins
+research/work-items/RE-009-node115-restore-publication-staging/MANIFEST.sha256 src/node115-db/src/db_home/publish.rs
+old bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d
+new afdda10b1f18bce34e67fe48d415828c7f70dc04257d7cb94f6c47a89a2ea588
+research/work-items/RE-009-node115-checkpoint-probes/MANIFEST.sha256 src/node115-base/src/build_mode.rs
+old ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44
+new e3f0ae20884d1a2477ee8ff8a3a2845205a495bf9281f59aa3f9211e3d9ad48d
+research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/MANIFEST.sha256 research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/check.py
+old 1cbf51adf4b862480adb08f68fe2f7d2bc8342ba1b0cb30f2550b9898add9b41
+new 793cd9d758dea88147c4441705c22bc5aff23b2ce94659f171f056122a978f23
+research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/MANIFEST.sha256 src/node115-db/src/db_home/publish.rs
+old bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d
+new afdda10b1f18bce34e67fe48d415828c7f70dc04257d7cb94f6c47a89a2ea588
+research/work-items/RE-009-node115-restore-metadata/MANIFEST.sha256 src/node115-base/src/build_mode.rs
+old ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44
+new e3f0ae20884d1a2477ee8ff8a3a2845205a495bf9281f59aa3f9211e3d9ad48d
+research/work-items/RE-012-i3929-send-slack-alert-move-failure/MANIFEST.sha256 src/node115-db/src/db_home/publish.rs
+old bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d
+new afdda10b1f18bce34e67fe48d415828c7f70dc04257d7cb94f6c47a89a2ea588
+research/work-items/RE-009-i3910-shell-runner-capture-tags/MANIFEST.sha256 src/node115-db/src/db_home/publish.rs
+old bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d
+new afdda10b1f18bce34e67fe48d415828c7f70dc04257d7cb94f6c47a89a2ea588

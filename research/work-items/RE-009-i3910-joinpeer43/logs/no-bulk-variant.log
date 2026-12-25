@@ -1,0 +1,35 @@
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/work/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.77s
+fdb4a538c48557353be10b8a5eac85352ff384d8d32b374ebc8b6e32a087ec0e  /home/user/storage-1223/joinpeer43/work/no-bulk-variant/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+caeb5bb8dd4c3e4992688d2b335626c58b8af2ccdad6d04174c348a51fdc042d  /home/user/storage-1223/joinpeer43/work/no-bulk-variant/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+3365e5ec9f4d57bc1db778737a81d279033ded880c75234287c2f1970a4c7333  /home/user/storage-1223/joinpeer43/work/no-bulk-variant/ordinary
+64M	/home/user/storage-1223/joinpeer43/work

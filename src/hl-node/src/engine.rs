@@ -67,7 +67,6 @@ use node115_consensus::commit::{
     has_strict_two_thirds_quorum_u128,
 };
 use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
-use node115_db::db_hub::DbKind;
 use node115_db::rocks_db::{
     DbWriteBatchOp, RocksDbShard, RocksDbTooLargeError, ShardKvStore, validate_tcp_rocksdb_size,
 };
@@ -1200,11 +1199,12 @@ impl NodeEngine {
     /// are not stored here.
     pub(crate) fn begin_hardfork(&mut self) {
         let (height, round) = (self.latest_height(), self.latest_round());
-        let Ledgers { hardfork, freeze, epochs, validators, delegations, .. } = &mut self.ledgers;
+        let Ledgers { hardfork, freeze, epochs, validators, delegations, l1_validators, .. } = &mut self.ledgers;
         *hardfork = hardfork.next(height);
         freeze.height = None;
-        epochs.begin_hardfork(round, delegations);
+        epochs.begin_hardfork_with_members(round, delegations, &l1_validators.members);
         validators.restore_jailed_signers();
+        epochs.record_jailed_snapshot(round, &validators.jailed_signers);
         self.abci_state.hardfork_height = None;
         // The first block has a certificate for this round and no block. Those
         // of the last hardfork cannot follow it.
@@ -1292,8 +1292,36 @@ impl NodeEngine {
     }
 
     /// The `multi_sig_tracker` row of `user`, as `userToMultiSigSigners` reads it.
-    pub(crate) fn multi_sig_signers(&self, user: &[u8; 20]) -> Option<&crate::multi_sig_users::Signers> {
+    pub fn multi_sig_signers(&self, user: &[u8; 20]) -> Option<&crate::multi_sig_users::Signers> {
         self.ledgers.multi_sig.get(user)
+    }
+
+    /// Load decoded #115 `multi_sig_tracker` rows (`state_maps::read_multi_sig_users`).
+    pub fn load_multi_sig_users(&mut self, users: crate::multi_sig_users::MultiSigUsers) {
+        self.ledgers.multi_sig = users;
+        self.refresh_state_root();
+    }
+
+    /// Load decoded #115 Locus field 4 `ust` rows (`state_ust::read_locus_ust`).
+    pub fn load_locus_ust(&mut self, ust: &node115_abci::state::state_ust::Ust) {
+        self.ledgers.replay.load_ust(ust);
+        self.refresh_state_root();
+    }
+
+    /// Whether `user` currently has a Locus `ust` (`+0x968`) membership row.
+    pub fn has_ust_row(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.replay.has_ust_row(user)
+    }
+
+    /// Usage weight charged to `user` in Locus `ust` (`+0x08`).
+    pub fn charged_weight(&self, user: &[u8; 20]) -> u64 {
+        self.ledgers.replay.charged(user)
+    }
+
+    /// Mark `user` in the exchange `restricted` set (`[exchange+0xb78]`).
+    pub fn restrict_user(&mut self, user: [u8; 20]) {
+        self.ledgers.restricted.insert(user);
+        self.refresh_state_root();
     }
 
     /// The `subAccounts` reply of `owner`. See `sub_accounts::info_reply`.
@@ -2372,6 +2400,7 @@ impl NodeEngine {
         system_transactions: Vec<StoredEvmTx>,
     ) -> Result<(), String> {
         self.evm_blocks.set_system_transactions(height, system_transactions)?;
+        self.sync_live_rpc_block(height);
         self.refresh_state_root();
         Ok(())
     }
@@ -2822,8 +2851,8 @@ impl NodeEngine {
                 self.upsert_evm_kv_batch(&kv_writes)?;
                 self.ledgers.epochs.begin_block(block.round);
                 // The payload has no time, so no reward gets due.
-                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
-                epochs.end_block(validators, delegations);
+                let Ledgers { epochs, validators, delegations, l1_validators, .. } = &mut self.ledgers;
+                epochs.end_block_with_members(validators, delegations, &l1_validators.members);
                 Vec::new()
             }
         };
@@ -3301,21 +3330,11 @@ impl NodeEngine {
     /// native RocksDB `Rpc` shard under `#115`'s `DbKind` prefixes (`Eb`, `En`, `Et`).
     fn expected_rpc_kvs(&self) -> BTreeMap<Vec<u8>, Vec<u8>> {
         let mut out = BTreeMap::new();
-        for (&number, block) in self.evm_blocks.blocks() {
-            out.insert(
-                DbKind::EvmBlocks.prefixed_key(&number.to_be_bytes()),
-                EvmBlockStore::encode_single_block(block),
-            );
-            out.insert(
-                DbKind::EvmBlockNumbers.prefixed_key(&block.hash),
-                number.to_be_bytes().to_vec(),
-            );
-            for (tx_index, tx) in block.transactions.iter().enumerate() {
-                let mut loc = Vec::with_capacity(16);
-                loc.extend_from_slice(&number.to_be_bytes());
-                loc.extend_from_slice(&(tx_index as u64).to_be_bytes());
-                out.insert(DbKind::EvmTxs.prefixed_key(&tx.hash), loc);
-            }
+        for block in self.evm_blocks.blocks().values() {
+            block.submit_archive(|key, value| {
+                out.insert(key, value);
+                Ok::<_, std::convert::Infallible>(())
+            });
         }
         out
     }
@@ -3381,33 +3400,18 @@ impl NodeEngine {
         let Some(block) = self.evm_blocks.block_by_number(height) else {
             return;
         };
-        if self.rpc_kv_store.is_none() {
+        let Some(store) = &mut self.rpc_kv_store else {
             return;
-        }
-        let mut ops = Vec::with_capacity(2 + block.transactions.len());
-        ops.push(DbWriteBatchOp::Put {
-            cf: EVM_KV_FAMILY.to_string(),
-            key: DbKind::EvmBlocks.prefixed_key(&height.to_be_bytes()),
-            value: EvmBlockStore::encode_single_block(block),
-        });
-        ops.push(DbWriteBatchOp::Put {
-            cf: EVM_KV_FAMILY.to_string(),
-            key: DbKind::EvmBlockNumbers.prefixed_key(&block.hash),
-            value: height.to_be_bytes().to_vec(),
-        });
-        for (tx_index, tx) in block.transactions.iter().enumerate() {
-            let mut loc = Vec::with_capacity(16);
-            loc.extend_from_slice(&height.to_be_bytes());
-            loc.extend_from_slice(&(tx_index as u64).to_be_bytes());
-            ops.push(DbWriteBatchOp::Put {
+        };
+        // #115 0x5b57860 submits En, then each Et, then Eb. A failed
+        // submission can leave a prefix of the event visible on restart.
+        block.submit_archive(|key, value| {
+            store.write_batch(&[DbWriteBatchOp::Put {
                 cf: EVM_KV_FAMILY.to_string(),
-                key: DbKind::EvmTxs.prefixed_key(&tx.hash),
-                value: loc,
-            });
-        }
-        if let Some(store) = &mut self.rpc_kv_store {
-            let _ = store.write_batch(&ops);
-        }
+                key,
+                value,
+            }])
+        });
     }
 
     fn refresh_state_root(&mut self) {

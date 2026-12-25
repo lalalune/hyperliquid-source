@@ -7,8 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-002-node115-i11390-std-or-default"
 import sys
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 ROWS = {0x22F3160: ("node115-i3929-hse2-22f3160", 535, 471), 0x29AEF60: ("node115-i3929-hse2-29aef60", 766, 706)}
 
@@ -52,14 +53,12 @@ class StdOrDefault115(unittest.TestCase):
             self.assertFalse(byte_progress.compare(bad, code, fields)["relocation_qualified"])
 
     def test_registry_points_here(self):
+        rr = ReplacedRows(ROOT, self.reg)
+        prefix = "research/work-items/RE-002-node115-i11390-std-or-default/"
         for i, r in enumerate(sorted(self.doc["records"], key=lambda r: r["start"])):
             wid, size, _ = ROWS[r["start"]]
-            w = self.starts[r["start"]]
-            if w["id"] != wid:
-                # A later packet matched this body and kept this window as its prior candidate.
-                self.assertIn("RE-011-node115-cache-db-or-default/", w["evidence"])
-                self.assertNotIn("comparison_mode", w)
-                w = dict(w, **w["prior_candidate"])
+            w = rr.pinned(self.starts[r["start"]], lambda row: row["evidence"].startswith(prefix),
+                          same=("target", "start", "end", "target_body_sha256", "dependency"))
             self.assertEqual(w["id"], wid)
             self.assertEqual((w["start"], w["end"]), (r["start"], r["start"] + size))
             self.assertNotIn("unmatched", w["label"])

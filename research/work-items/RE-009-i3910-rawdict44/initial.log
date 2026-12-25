@@ -1,0 +1,23 @@
+one-shot Zstandard 1.5.6
+one-shot Zstandard 1.6.0
+short 1 first byte offset 1 decoded 616161
+short 2 first byte offset 2 decoded 616261
+short 3 first byte offset 3 decoded 616263
+short 4 first byte offset 4 decoded 616263
+short 5 first byte offset 5 decoded 616263
+short 6 first byte offset 6 decoded 616263
+short 7 first byte offset 7 decoded 616263
+short 8 first byte offset 8 decoded 616263
+changed 2 7 dict-byte same False 38ee43223e818ae22b76370b2e1a059dcfbb9faea7064f4eb037721b6a7d8fc6
+changed 2 7 dict-replaced same False 04a733a71c7a48e77986aa67e327abdd8ee803775a91bead4ebece4a0f877847
+changed 5 64 dict-byte same False 0cca47d70720308e9c7a2645f7f12d10c2e39f9ea19ce5ccc0e7791afb45785a
+changed 5 64 dict-replaced same False e0530ab3f1ee48e8f43337f53b9a299dbe9cc53c997209514752965388ca98ae
+Traceback (most recent call last):
+  File "/home/user/storage-1223/rawdict44/research/work-items/RE-009-i3910-rawdict44/check.py", line 251, in <module>
+    constructed()
+  File "/home/user/storage-1223/rawdict44/research/work-items/RE-009-i3910-rawdict44/check.py", line 233, in constructed
+    dual("frame-reset",a+skip+b,history,len(left)+3,want,(distance,len(left)))
+  File "/home/user/storage-1223/rawdict44/research/work-items/RE-009-i3910-rawdict44/check.py", line 75, in dual
+    assert a == b, (key, label, "native disagreement")
+           ^^^^^^
+AssertionError: ('frame-reset', (1, 131072), 'native disagreement')

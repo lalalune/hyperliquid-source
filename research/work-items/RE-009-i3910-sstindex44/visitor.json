@@ -1,0 +1,189 @@
+{
+  "observations": {
+    "first_successor_unchanged": {
+      "first": [
+        10,
+        12,
+        18
+      ],
+      "firstfull": [
+        10,
+        12,
+        18
+      ]
+    },
+    "index": "bdf2694242f35d538bb9ad34f1b7a496f1a281b8b5c17dc68e551dccb7b27b66",
+    "initial_index": "081dc799f74ad0102a1b80c28b329240b5e5e16c55d6a7926bc6b979113b72c5",
+    "inputs": {
+      "skip.patch": "d31998ac39791d091ecfab7863d40d598f2c1cd659120c03011e88e13e6ec8eb",
+      "skip.sh": "b04d753da343a178b7fb9e1d0f092e8d14639dc48b896539f51d6cbf599273f2",
+      "skip.txt": "6bef18a0ae20424095f48b7f2481ef7f6e63317a8b296b88ebc1d93d9379b7a3",
+      "visitor.patch": "a83cbad8f80c428c765b8deda05bd551876316464f1ff7d7438ccfadeb0cc7f3",
+      "visits.rs": "06f1231ea8a32d9d133239d22abc56b2b093619b846d4e74b5f340ac0b4545b8",
+      "visits.sh": "313ac7620cf39de7f6c54f143fd6936b58d4ddb64672a8c376b34f5ce4f57fb9"
+    },
+    "reads": {
+      "0": 40,
+      "1": 279,
+      "2": 96
+    },
+    "unguarded_probe": "652bce7fcfe4e6e1b913a59f7268aed8b0b1bb2c684d69a618a0c871d6b31c44"
+  },
+  "static": {
+    "bodies": {
+      "0x60f65d0": {
+        "end": "0x60f65d9",
+        "fde": "0x10155f4",
+        "length": 9,
+        "name": "_ZN7rocksdb14IndexBlockIter8NextImplEv",
+        "offset": 474669,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "2118a58a42d79033fdf4fe34c493d67164bc4b07ea0ce60d6c4a75a7bd1af6da",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60f6730": {
+        "end": "0x60f6894",
+        "fde": "0x1015664",
+        "length": 356,
+        "name": "_ZN7rocksdb9BlockIterINS_10IndexValueEE4NextEv",
+        "offset": 3411881,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "665ea978fc8e5086a7fc1ed7a929910accb81a946f6da343abade98e6595576b",
+        "unit": "76f427614eeda70f-block.o"
+      }
+    },
+    "excerpts": [
+      [
+        "610a9f8 xor ebx, 1",
+        "610a9fb cmp qword ptr [rbp - 0x650], 0",
+        "610aa03 sete al",
+        "610aa06 and bl, al",
+        "610aa08 mov r13d, ebx",
+        "610aa0b jne 0x610b6c0",
+        "610aa11 mov edx, dword ptr [rbp - 0x16c]",
+        "610aa17 mov eax, dword ptr [rbp - 0x170]",
+        "610aa1d cmp edx, eax",
+        "610aa1f jae 0x610ac38"
+      ],
+      [
+        "610abcc call 0x60fbe80",
+        "610abd1 mov edx, dword ptr [rbp - 0x16c]",
+        "610abd7 mov eax, dword ptr [rbp - 0x170]",
+        "610abdd mov qword ptr [rbp - 0x110], 0",
+        "610abe8 cmp edx, eax",
+        "610abea jae 0x610ac38"
+      ],
+      [
+        "610ac38 mov dword ptr [rbp - 0x5d0], 0",
+        "610ac42 xor ebx, ebx",
+        "610ac44 xor r13d, r13d",
+        "610ac47 mov qword ptr [rbp - 0x648], 0"
+      ],
+      [
+        "610af9a mov rdi, qword ptr [rbp - 0x588]",
+        "610afa1 test r13b, r13b",
+        "610afa4 jne 0x610b77f"
+      ],
+      [
+        "610b0cf mov rax, qword ptr [r14]",
+        "610b0d2 mov rdi, r14",
+        "610b0d5 mov rdx, qword ptr [rax + 0x38]",
+        "610b0d9 cmp rdx, qword ptr [rip + 0x3e2c78]",
+        "610b0e0 jne 0x610b9e0",
+        "610b0e6 call qword ptr [rax + 0xe8]",
+        "610b0ec mov qword ptr [r14 + 0xa0], 0",
+        "610b0f7 mov rax, qword ptr [r14]",
+        "610b0fa mov rdx, qword ptr [rax + 0x10]",
+        "610b0fe cmp rdx, qword ptr [rip + 0x3e2bdb]",
+        "610b105 jne 0x610ba7a",
+        "610b10b mov ebx, dword ptr [r14 + 0x40]",
+        "610b10f cmp dword ptr [r14 + 0x44], ebx",
+        "610b113 jae 0x610a63c"
+      ],
+      [
+        "610b119 mov rax, qword ptr [r14 + 0x50]",
+        "610b11d cmp byte ptr [r14 + 0x88], 0",
+        "610b125 mov rbx, qword ptr [r14 + 0x58]",
+        "610b129 mov qword ptr [rbp - 0x5a8], rax",
+        "610b130 jne 0x610b5d8",
+        "610b136 mov r12, qword ptr [r14 + 0x110]",
+        "610b13d cmp r12, -1",
+        "610b141 je 0x610b5d8"
+      ],
+      [
+        "610b1cf jmp 0x610a635"
+      ],
+      [
+        "610b5d8 cmp qword ptr [r14 + 0x48], rax",
+        "610b5dc mov qword ptr [r14 + 0xf8], rax",
+        "610b5e3 mov rax, qword ptr [r14]",
+        "610b5e6 mov qword ptr [r14 + 0x100], rbx",
+        "610b5ed setne byte ptr [r14 + 0x108]",
+        "610b5f5 mov rdx, qword ptr [rax + 0x10]",
+        "610b5f9 cmp rdx, qword ptr [rip + 0x3e26e0]",
+        "610b600 je 0x610a649",
+        "610b606 mov rdi, r14",
+        "610b609 call rdx",
+        "610b60b test al, al",
+        "610b60d je 0x610b7ad",
+        "610b613 mov rax, qword ptr [r14]",
+        "610b616 jmp 0x610a657"
+      ],
+      [
+        "610b9e0 call rdx",
+        "610b9e2 jmp 0x610a635"
+      ],
+      [
+        "610a635 mov rax, qword ptr [r14]",
+        "610a638 mov rdx, qword ptr [rax + 0x10]",
+        "610a63c cmp rdx, qword ptr [rip + 0x3e369d]",
+        "610a643 jne 0x610b606",
+        "610a649 mov ebx, dword ptr [r14 + 0x40]",
+        "610a64d cmp dword ptr [r14 + 0x44], ebx",
+        "610a651 jae 0x610b7ad",
+        "610a657 lea rbx, [rbp - 0x550]",
+        "610a65e mov rsi, r14",
+        "610a661 mov rdi, rbx",
+        "610a664 call qword ptr [rax + 0x60]",
+        "610a667 mov rax, qword ptr [rbp - 0x538]",
+        "610a66e test rax, rax",
+        "610a671 je 0x610a680",
+        "610a673 cmp byte ptr [rbp - 0x635], 0",
+        "610a67a je 0x610b8e0"
+      ],
+      [
+        "610b98c call qword ptr [rax + 0x10]",
+        "610b98f test eax, eax",
+        "610b991 jns 0x610a680",
+        "610b997 jmp 0x610b7ad"
+      ],
+      [
+        "60f6730 endbr64",
+        "60f6734 push r15",
+        "60f6736 lea rdx, [rip - 0x16d]",
+        "60f673d push r14",
+        "60f673f push r13",
+        "60f6741 push r12",
+        "60f6743 push rbp",
+        "60f6744 push rbx",
+        "60f6745 mov rbx, rdi",
+        "60f6748 sub rsp, 8",
+        "60f674c mov rax, qword ptr [rdi]",
+        "60f674f mov rax, qword ptr [rax + 0xe8]",
+        "60f6756 cmp rax, rdx",
+        "60f6759 jne 0x60f6870",
+        "60f675f call 0x60f5f30"
+      ],
+      [
+        "60f65d0 endbr64",
+        "60f65d4 jmp 0x60f5f30"
+      ]
+    ],
+    "got": "0x64edd58",
+    "slots": {
+      "0x64d41e8": "0x60f6730",
+      "0x64d4298": "0x60f65d0"
+    }
+  },
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
