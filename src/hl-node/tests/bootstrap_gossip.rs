@@ -107,6 +107,57 @@ fn first_batch_requires_bootstrap_and_an_independent_signed_release() {
 }
 
 #[test]
+fn startup_evm_budget_requires_explicit_bootstrap_and_respects_the_native_ceiling() {
+    let dir = Dir::new("evm-budget");
+    for (args, limit) in [
+        (vec![], "268435456"),
+        (vec!["--bootstrap-evm-bytes", "1"], "1"),
+        (vec!["--bootstrap-evm-bytes=99999999999"], "99999999999"),
+    ] {
+        let out = node(&dir, "Testnet")
+            .args(args)
+            .arg("--dry-run")
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(err.contains(&format!("evm_limit={limit}\n")), "{err}");
+    }
+    for args in [
+        vec!["--bootstrap-evm-bytes"],
+        vec!["--bootstrap-evm-bytes=0"],
+        vec!["--bootstrap-evm-bytes=-1"],
+        vec!["--bootstrap-evm-bytes=100000000000"],
+        vec!["--bootstrap-evm-bytes=18446744073709551616"],
+        vec!["--bootstrap-evm-bytes=1", "--bootstrap-evm-bytes", "2"],
+    ] {
+        let out = node(&dir, "Testnet")
+            .args(args)
+            .arg("--dry-run")
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2), "{out:?}");
+    }
+    let unpaired = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .current_dir(&dir.0)
+        .env("HOME", &dir.0)
+        .args([
+            "--chain",
+            "Testnet",
+            "run-non-validator",
+            "--observe-gossip",
+            "status",
+            "--bootstrap-evm-bytes",
+            "55",
+            "--dry-run",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(unpaired.status.code(), Some(2), "{unpaired:?}");
+    assert!(!dir.0.join("snapshot").exists());
+}
+
+#[test]
 fn startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations() {
     let dir = Dir::new("bootstrap-guard");
     let out = dir.0.join("snapshot");

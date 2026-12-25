@@ -160,9 +160,19 @@ After signature, linked digest, chain, height and complete paired-root
 checks, the node publishes `new-checkpoint/verified/` with `state.rmp`,
 `lt_hashes.json`, the EVM database, `greeting_hash.bin` and `receipt.json`.
 Only that final directory denotes success. A crash can leave an unpublished
-`.incoming` tree. The CLI accepts canonical named snapshots and uses
-256 MiB limits for the greeting and charged EVM rows separately. Real
-snapshots may exceed these limits. The command stops before execution.
+`.incoming` tree. The CLI accepts canonical named snapshots. It limits the
+in-memory greeting to 256 MiB. Real snapshots may exceed this limit.
+The command stops before execution.
+
+EVM rows stream to disk with a separate 256 MiB default budget per
+snapshot. With `--bootstrap-gossip`, the [inferred EVM budget](../../research/work-items/RE-012-peer-ingress/evm-budget.md)
+option `--bootstrap-evm-bytes N` accepts 1 through 99,999,999,999 bytes.
+Each row costs 32 bytes plus its key and value lengths. Allow additional
+disk space for RocksDB and compaction. The 4,000,000-byte frame limit and
+600-second transfer deadline still apply. Reopening an existing directory
+checks the stored rows up to the #115 ceiling without reading a budget
+from the receipt.
+
 Adding `--gossip-release active` or a numeric pin as above checks the
 state version before receiving EVM pages and publishes the signed
 `node_metadata.json` alongside the verified pair. The output reports

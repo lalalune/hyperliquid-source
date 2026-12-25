@@ -428,7 +428,7 @@ where
             idx += 1;
         } else if optional_values_for(sub).contains(&name)
             // INFERRED #115 RE-012-peer-ingress: local non-validator extension.
-            || (cfg!(unix) && sub == Subcommand::RunNonValidator && matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release"))
+            || (cfg!(unix) && sub == Subcommand::RunNonValidator && matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes"))
         {
             let val = match inline_val {
                 Some(v) => v,
@@ -476,7 +476,7 @@ where
     for &name in &interrupted {
         let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers")
             // INFERRED #115 RE-012-peer-ingress. Require a value every time.
-            || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release");
+            || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes");
         if local || !values.contains_key(name) {
             return Err(CliError::MissingOptionValue(name.to_string()));
         }
@@ -551,6 +551,9 @@ where
     }
 
     // INFERRED #115 RE-012-peer-ingress. No implicit listener on other launches.
+    if values.contains_key("bootstrap-evm-bytes") && !values.contains_key("bootstrap-gossip") {
+        return Err(CliError::MissingRequiredOption("bootstrap-gossip"));
+    }
     if flags.contains("verify-first-batch") {
         for required in ["bootstrap-gossip", "gossip-release"] {
             if !values.contains_key(required) {
@@ -672,7 +675,7 @@ pub fn help_text() -> String {
 
 // INFERRED #115 RE-012-peer-ingress. This switch is outside the recovered CLI.
 #[cfg(unix)]
-const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify one batch using a trusted named checkpoint, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
+const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify one batch using a trusted named checkpoint, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
 
 /// Show the option scope that the reconstructed parser accepts for this command.
 pub fn command_help_text(sub: Subcommand) -> String {

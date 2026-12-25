@@ -40,10 +40,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-// The #115 greeting and EVM snapshot ceilings are 4 GB and 100 GB. Bound
-// this implementation's resident input while the projection uses full scans.
+// The greeting remains memory-resident. EVM receipt and recheck
+// stream pages and rows independently of that allocation.
 const GREETING_LIMIT: u64 = 256 << 20;
-const EVM_LIMIT: u64 = 256 << 20;
+// INFERRED #115 RE-012-peer-ingress. Keep the old disk budget unless
+// explicitly changed. 0x2adb117..0x2adb121 requires total < 100 GB.
+pub(super) const DEFAULT_EVM_BYTES: u64 = 256 << 20;
+pub(super) const MAX_EVM_BYTES: u64 = 99_999_999_999;
 struct Continuation {
     socket: TcpStream,
     _callbacks: Option<tokio::runtime::Runtime>,
@@ -51,9 +54,20 @@ struct Continuation {
 
 impl Continuation {
     fn page(&self, limit: u64, deadline: Instant) -> Result<EvmKvsMsg, String> {
-        let until = deadline.min(Instant::now() + Duration::from_secs(60));
-        read_bincode_frame(&mut Timed(&self.socket, until), limit, limit, Some(limit))
-            .map_err(|e| e.to_string())
+        use std::io::Read;
+        // INFERRED #115 RE-012-peer-ingress. 0x2ad9416 enables the
+        // 40 s header timer. The 4,000,000-byte ceiling fits exactly
+        // one body chunk, with its own 20 s timer at 0x2b79a72.
+        let mut header = [0; 5];
+        let until = deadline.min(Instant::now() + Duration::from_secs(40));
+        Timed(&self.socket, until)
+            .read_exact(&mut header)
+            .map_err(|e| TcpError::Read(e).to_string())?;
+        let until = deadline.min(Instant::now() + Duration::from_secs(20));
+        // Give the existing decoder the entire frame, including the
+        // original prefix. Only the body still needs a socket read.
+        let mut frame = header.as_slice().chain(Timed(&self.socket, until));
+        read_bincode_frame(&mut frame, limit, limit, Some(limit)).map_err(|e| e.to_string())
     }
 }
 
@@ -147,6 +161,7 @@ pub(super) fn run(
     dry: bool,
     selection: Option<&str>,
     verify_first: Option<ChainName>,
+    evm_limit: u64,
 ) -> Result<(), NodeError> {
     let chain = config.chain;
     if !matches!(chain, Chain::Testnet | Chain::Mainnet) {
@@ -187,7 +202,7 @@ pub(super) fn run(
         );
     }
     eprintln!(
-        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry}",
+        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry} evm_limit={evm_limit}",
         chain.as_str(),
         maps.is_some()
     );
@@ -199,6 +214,7 @@ pub(super) fn run(
         config.clone(),
         out,
         release.as_ref(),
+        evm_limit,
         |req| exchange(req, bind),
         quorum(chain, curve, maps.as_ref()),
         std::thread::sleep,
@@ -262,6 +278,7 @@ fn restore_from_roots(
     config: GossipConfigInner,
     out: &Path,
     release: Option<&release::Release>,
+    evm_limit: u64,
     mut request: impl FnMut(CatchUpRequest) -> Result<(AbciStreamGreeting, Continuation), NodeError>,
     check: impl Fn(&node_runtime::StateVote, StateQuorum<'_>) -> bool,
     mut wait: impl FnMut(Duration),
@@ -296,7 +313,7 @@ fn restore_from_roots(
         };
         let stream = continuation.ok_or(NodeError::PeerTimeout)?;
         let deadline = Instant::now() + Duration::from_secs(600);
-        let result = restore(out, chain, state, release, |limit| {
+        let result = restore(out, chain, state, release, evm_limit, |limit| {
             stream.page(limit, deadline)
         });
         match result {
@@ -324,13 +341,21 @@ fn restore_from_roots(
 
 // Reject keys that the root scanner would skip and require the strictly
 // increasing order produced by #115's inclusive resume scan (0x2b202ab).
-#[derive(Default)]
 struct PageBudget {
+    limit: u64,
     bytes: u64,
     last: Vec<u8>,
 }
 
 impl PageBudget {
+    fn new(limit: u64) -> Self {
+        Self {
+            limit: limit.min(MAX_EVM_BYTES),
+            bytes: 0,
+            last: Vec::new(),
+        }
+    }
+
     fn check(&mut self, msg: &EvmKvsMsg) -> Result<(), String> {
         if let EvmKvsMsg::Batch(rows) = msg {
             if rows.is_empty() {
@@ -349,8 +374,14 @@ impl PageBudget {
         value: &[u8],
         hashes: Option<&mut LtHashes>,
     ) -> Result<(), String> {
-        self.bytes += 32 + key.len() as u64 + value.len() as u64;
-        if self.bytes > EVM_LIMIT {
+        // 0x2adb007..0x2adb03e. Charge the two slice descriptors
+        // and their payloads. Both the wire and database walks use this.
+        self.bytes = self
+            .bytes
+            .saturating_add(32)
+            .saturating_add(key.len() as u64)
+            .saturating_add(value.len() as u64);
+        if self.bytes > self.limit {
             return Err("local EVM budget exceeded".into());
         }
         if key <= self.last.as_slice() {
@@ -369,7 +400,9 @@ impl PageBudget {
 fn persisted_hashes(dir: &Path, height: u64) -> std::io::Result<LtHashes> {
     let home = DbHome::new(dir).map_err(std::io::Error::other)?;
     let mut hashes = LtHashes::default();
-    let mut budget = PageBudget::default();
+    // The local limit governs new writes. On restart the authenticated
+    // pair must be readable without trusting a limit from receipt.json.
+    let mut budget = PageBudget::new(MAX_EVM_BYTES);
     NativeShardKvStore::visit_evm_receipt(&home, height, |k, v| {
         budget
             .row(k, v, Some(&mut hashes))
@@ -385,6 +418,7 @@ fn restore(
     chain: Chain,
     state: AdmittedState,
     release: Option<&release::Release>,
+    evm_limit: u64,
     mut read: impl FnMut(u64) -> Result<EvmKvsMsg, String>,
 ) -> Result<Published, NodeError> {
     let height = state.height;
@@ -418,7 +452,7 @@ fn restore(
                 .to_owned(),
         );
         let mut store = NativeEvmCheckpointStore::new(&home).map_err(gossip_error)?;
-        let mut budget = PageBudget::default();
+        let mut budget = PageBudget::new(evm_limit);
         // The native receiver uses EvmKvsRead for failed local opens
         // and writes too. Retry only errors raised by the input callback.
         let mut bad_input = false;
@@ -509,6 +543,37 @@ mod tests {
         EvmKvsMsg::Batch(vec![(ByteVec(key), ByteVec(vec![0x80]))])
     }
 
+    #[test]
+    fn evm_page_socket_uses_separate_header_and_body_deadlines() {
+        use std::net::{Ipv4Addr, TcpListener};
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let sample = |wire: &[u8], outer: u64, done: bool| {
+            let mut sender = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+            let reader = Continuation {
+                socket: listener.accept().unwrap().0,
+                _callbacks: None,
+            };
+            sender.write_all(wire).unwrap();
+            drop(sender);
+            let result = reader.page(4_000_000, Instant::now() + Duration::from_secs(outer));
+            if done {
+                assert!(matches!(result, Ok(EvmKvsMsg::Done)));
+            } else {
+                assert!(result.is_err());
+            }
+            reader.socket.read_timeout().unwrap().unwrap().as_secs_f64()
+        };
+        let header = sample(&[0, 0, 0], 90, false);
+        let body = sample(&[0, 0, 0, 3, 0, 0], 90, false);
+        let complete = sample(&[0, 0, 0, 1, 0, 1], 90, true);
+        let outer = sample(&[0, 0, 0, 1, 0, 1], 3, true);
+        println!("EVM read timeouts in seconds: {header} {body} {complete} {outer}");
+        // SO_RCVTIMEO rounds to the host timer resolution.
+        for (actual, expected) in [(header, 40.), (body, 20.), (complete, 20.), (outer, 3.)] {
+            assert!((actual - expected).abs() < 0.5);
+        }
+    }
+
     // Only in this test binary. Exercise post-admission code without
     // private chain signers. The process test rejects these empty lists.
     fn admitted() -> AdmittedState {
@@ -524,9 +589,13 @@ mod tests {
         hashes
             .accounts_hash
             .mix_in(&evm::encode_account_row(&[9; 20], &[0x80]).unwrap());
+        admitted_with_evm(blob, height, &hashes)
+    }
+
+    fn admitted_with_evm(blob: &[u8], height: u64, hashes: &LtHashes) -> AdmittedState {
         let frame = read_state_file(blob).unwrap();
         let report =
-            Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&frame, Some(&hashes))
+            Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&frame, Some(hashes))
                 .unwrap();
         assert_eq!(report.height(), height);
         let last = report.compute_state_root().unwrap();
@@ -564,6 +633,7 @@ mod tests {
                 Chain::Mainnet,
                 admitted_blob(bytes),
                 Some(&release),
+                DEFAULT_EVM_BYTES,
                 read,
             )
         };
@@ -574,12 +644,27 @@ mod tests {
         assert!(error.to_string().contains("hardfork version"), "{error}");
         assert!(!out.exists());
         named.locus.ctx.hardfork.version = 109;
+        // The first valid row costs 55. Refuse before asking for Done,
+        // remove staging and allow a fresh restore at exactly 55.
+        let mut first = Some(row());
+        let error = restore(
+            &out,
+            Chain::Mainnet,
+            admitted_blob(&named.encode().unwrap()),
+            Some(&release),
+            54,
+            |_| Ok(first.take().expect("read past the local budget")),
+        )
+        .unwrap_err();
+        assert!(matches!(error, NodeError::EvmKvsRead(ref why) if why.contains("budget")));
+        assert!(!out.exists());
         let mut msgs = [row(), EvmKvsMsg::Done].into_iter();
         let saved = restore(
             &out,
             Chain::Mainnet,
             admitted_blob(&named.encode().unwrap()),
             Some(&release),
+            55,
             |_| Ok(msgs.next().unwrap()),
         )
         .unwrap();
@@ -644,10 +729,17 @@ mod tests {
         })
         .unwrap();
         let deadline = Instant::now() + Duration::from_secs(10);
-        let Published { receipt, .. } = restore(&out, Chain::Testnet, state, None, |limit| {
-            assert_eq!(limit, 4_000_000);
-            stream.page(limit, deadline)
-        })
+        let Published { receipt, .. } = restore(
+            &out,
+            Chain::Testnet,
+            state,
+            None,
+            DEFAULT_EVM_BYTES,
+            |limit| {
+                assert_eq!(limit, 4_000_000);
+                stream.page(limit, deadline)
+            },
+        )
         .unwrap();
         sender.join().unwrap();
         assert_eq!(receipt["height"], 14);
@@ -667,7 +759,17 @@ mod tests {
             .unwrap(),
             receipt
         );
-        assert!(restore(&out, Chain::Testnet, admitted(), None, |_| panic!()).is_err());
+        assert!(
+            restore(
+                &out,
+                Chain::Testnet,
+                admitted(),
+                None,
+                DEFAULT_EVM_BYTES,
+                |_| panic!()
+            )
+            .is_err()
+        );
         assert_eq!(fs::read(verified.join("state.rmp")).unwrap(), BLOB);
         // Re-read the published wire evidence. The test-only callback
         // checks both lists and the original vote independent of receipt.json.
@@ -699,26 +801,50 @@ mod tests {
         let mut state = admitted();
         state.height += 1;
         assert!(matches!(
-            restore(&out, Chain::Testnet, state, None, |_| panic!()),
+            restore(
+                &out,
+                Chain::Testnet,
+                state,
+                None,
+                DEFAULT_EVM_BYTES,
+                |_| panic!()
+            ),
             Err(NodeError::L1HashHeightMismatch { .. })
         ));
         assert!(matches!(
-            restore(&out, Chain::Mainnet, admitted(), None, |_| panic!()),
+            restore(
+                &out,
+                Chain::Mainnet,
+                admitted(),
+                None,
+                DEFAULT_EVM_BYTES,
+                |_| panic!()
+            ),
             Err(NodeError::Chain)
         ));
         assert!(!out.exists());
         let mut first = Some(row());
         assert!(matches!(
-            restore(&out, Chain::Testnet, admitted(), None, |_| first
-                .take()
-                .ok_or("EOF".into())),
+            restore(
+                &out,
+                Chain::Testnet,
+                admitted(),
+                None,
+                DEFAULT_EVM_BYTES,
+                |_| first.take().ok_or("EOF".into())
+            ),
             Err(NodeError::EvmKvsRead(_))
         ));
         assert!(!out.exists());
         assert!(matches!(
-            restore(&out, Chain::Testnet, admitted(), None, |_| Ok(
-                EvmKvsMsg::Done
-            )),
+            restore(
+                &out,
+                Chain::Testnet,
+                admitted(),
+                None,
+                DEFAULT_EVM_BYTES,
+                |_| Ok(EvmKvsMsg::Done)
+            ),
             Err(NodeError::AbciDigestMismatch { .. })
         ));
         assert!(!out.exists());
@@ -778,6 +904,7 @@ mod tests {
             config(5),
             &out,
             None,
+            DEFAULT_EVM_BYTES,
             |req| {
                 assert!(!out.exists());
                 assert!(seen.insert(req.peer));
@@ -806,6 +933,7 @@ mod tests {
             config(2),
             &out,
             None,
+            DEFAULT_EVM_BYTES,
             |req| request(req, vec![EvmKvsMsg::Done]),
             check,
             |_| waits += 1,
@@ -818,6 +946,7 @@ mod tests {
             config(2),
             &out.join("missing-parent"),
             None,
+            DEFAULT_EVM_BYTES,
             |req| request(req, vec![]),
             check,
             |_| panic!("retried a local error"),
@@ -829,6 +958,7 @@ mod tests {
             config(2),
             &out,
             None,
+            DEFAULT_EVM_BYTES,
             |_| Err(NodeError::Config("bind".into())),
             check,
             |_| panic!("retried a local bind error"),
@@ -839,6 +969,7 @@ mod tests {
             config(2),
             &out,
             None,
+            DEFAULT_EVM_BYTES,
             |req| {
                 let reply = request(req, vec![row(), EvmKvsMsg::Done])?;
                 fs::create_dir(&out).unwrap();
@@ -875,9 +1006,14 @@ mod tests {
 
         let out = std::env::temp_dir().join(format!("hl-receipt-disk-{}", std::process::id()));
         let mut msgs = [row(), EvmKvsMsg::Done].into_iter();
-        restore(&out, Chain::Testnet, admitted(), None, |_| {
-            Ok(msgs.next().unwrap())
-        })
+        restore(
+            &out,
+            Chain::Testnet,
+            admitted(),
+            None,
+            DEFAULT_EVM_BYTES,
+            |_| Ok(msgs.next().unwrap()),
+        )
         .unwrap();
         let dir = out.join("verified");
         let height_dir = DbHome::new(&dir).unwrap().checkpoint_dir_for_height(14);
@@ -952,20 +1088,71 @@ mod tests {
         fs::remove_dir_all(out).unwrap();
     }
 
+    fn contract_page(i: u8) -> EvmKvsMsg {
+        // Synthetic Ec value just below the sender's page ceiling.
+        let mut key = [b"Ec".as_slice(), &[0; 32]].concat();
+        key[33] = i;
+        let mut raw = vec![0xc6];
+        raw.extend_from_slice(&1_990_000u32.to_be_bytes());
+        raw.resize(1_990_005, 0);
+        EvmKvsMsg::Batch(vec![(ByteVec(key), ByteVec(raw))])
+    }
+
+    #[test]
+    fn streamed_pages_can_cross_256_mib_without_holding_the_snapshot() {
+        let mut budget = PageBudget::new(MAX_EVM_BYTES);
+        for i in 0..135 {
+            budget.check(&contract_page(i)).unwrap();
+        }
+        assert_eq!(budget.bytes, 135 * (32 + 34 + 1_990_005));
+        println!("135 ordered pages, {} charged bytes", budget.bytes);
+    }
+
+    #[test]
+    #[ignore = "writes and compacts over 256 MiB of synthetic RocksDB input"]
+    fn large_evm_snapshot_publishes_and_reopens_across_the_default_budget() {
+        let out = std::env::temp_dir().join(format!("hl-large-evm-{}", std::process::id()));
+        // Construct the expected preimages directly: suffix || original code.
+        let mut expected = LtHashes::default();
+        let mut preimage = vec![0; 32 + 1_990_000];
+        for i in 0..135 {
+            preimage[31] = i;
+            expected.contracts_hash.mix_in(&preimage);
+        }
+        let state = admitted_with_evm(BLOB, 14, &expected);
+        let mut pages = (0..135).map(contract_page).chain([EvmKvsMsg::Done]);
+        let published = restore(&out, Chain::Testnet, state, None, 268_659_585, |limit| {
+            assert_eq!(limit, 4_000_000);
+            Ok(pages.next().unwrap())
+        })
+        .unwrap();
+        assert_eq!(published.receipt["evm_bytes"], 268_659_585);
+        receipt::check_database(&out.join("verified"), 14, &expected).unwrap();
+        println!("reopened 135 contract rows: {}", published.receipt);
+        fs::remove_dir_all(out).unwrap();
+    }
+
     #[test]
     fn page_budget_rejects_skipped_rows_repeat_keys_and_overflow_before_write() {
-        let mut budget = PageBudget::default();
+        let mut budget = PageBudget::new(DEFAULT_EVM_BYTES);
         budget.check(&row()).unwrap();
         assert!(budget.check(&row()).is_err());
-        let mut budget = PageBudget::default();
+        let mut budget = PageBudget::new(DEFAULT_EVM_BYTES);
         let bad = EvmKvsMsg::Batch(vec![(ByteVec(b"Ea".to_vec()), ByteVec(vec![0x80]))]);
         assert!(budget.check(&bad).is_err());
-        let mut budget = PageBudget {
-            bytes: EVM_LIMIT - 55,
-            ..Default::default()
-        };
-        budget.check(&row()).unwrap();
-        assert_eq!(budget.bytes, EVM_LIMIT);
-        assert!(budget.check(&row()).unwrap_err().contains("budget"));
+        for (requested, ceiling) in [(DEFAULT_EVM_BYTES, 268_435_456), (u64::MAX, 99_999_999_999)] {
+            let mut budget = PageBudget::new(requested);
+            budget.bytes = ceiling - 55;
+            budget.check(&row()).unwrap();
+            assert_eq!(budget.bytes, ceiling);
+            let mut over = PageBudget::new(requested);
+            over.bytes = ceiling - 54;
+            assert!(over.check(&row()).unwrap_err().contains("budget"));
+            assert_eq!(over.bytes, ceiling + 1);
+        }
+        let mut over = PageBudget::new(MAX_EVM_BYTES);
+        over.bytes = u64::MAX - 1;
+        assert!(over.check(&row()).unwrap_err().contains("budget"));
+        assert_eq!(over.bytes, u64::MAX);
     }
 }
