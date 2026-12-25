@@ -355,6 +355,8 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif not two and op in (0xf5, 0xf8, 0xf9):
+        kw.update(op={0xf5: 'cmc', 0xf8: 'clc', 0xf9: 'stc'}[op])
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -587,6 +589,8 @@ class Machine:
                 self.regs[0] = self.stubs[key](self, args)
                 for r in (1, 2, 6, 7, 8, 9, 10, 11):
                     self.regs[r] = CLOBBER  # caller-saved clobber
+            elif op in ('cmc', 'clc', 'stc'):  # only CF changes
+                self.cf = {'clc': False, 'stc': True}.get(op, not self.cf)
             elif op == 'ret':
                 target = self.load(self.regs[4], 8)
                 self.regs[4] += 8
