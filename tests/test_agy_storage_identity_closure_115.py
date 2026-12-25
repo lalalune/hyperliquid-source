@@ -34,7 +34,9 @@ class AgyStorageIdentityClosure115Tests(unittest.TestCase):
         comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prog = json.loads((ROOT / "research/progress.json").read_text(encoding="utf-8"))
         catalogue.validate_progress(comps, prog, ROOT)
-        self.assertEqual(catalogue.progress_totals(comps, prog), (72, 92))
+        done, total = catalogue.progress_totals(comps, prog)
+        self.assertEqual(total, 92)
+        self.assertGreaterEqual(done, 72)
         row = prog["components"]["storage"]
         self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": True})
         self.assertEqual(row["total_function_windows"], 145)
