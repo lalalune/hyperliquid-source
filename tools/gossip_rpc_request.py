@@ -44,7 +44,7 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 def read(data, secs, va, size):
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va+size <= s['address']+s['size']]
     need(len(matches) == 1, 'unmapped/ambiguous image VA')
     s = matches[0]
