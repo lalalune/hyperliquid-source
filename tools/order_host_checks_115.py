@@ -221,7 +221,8 @@ class Machine(cpu.Machine):
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
         if not count:
-            return  # masked count 0: destination and flags are untouched
+            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            return
         mask = (1 << bits) - 1
         if two in (0xa4, 0xa5):
             pair = (value << bits) | fill

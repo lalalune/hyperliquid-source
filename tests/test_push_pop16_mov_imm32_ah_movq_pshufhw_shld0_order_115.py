@@ -137,14 +137,16 @@ class HostTests(unittest.TestCase):
         m.sse(insn(wide16=False, rep=0xF3), 0x70, VA)
         self.assertEqual(m.xmm[0], src[:8] + src[14:16] + src[12:14] + src[10:12] + src[8:10])
 
-    def test_shld_masked_count_zero_touches_nothing(self):
-        m = host_machine()
+    def test_shld_masked_count_zero_rewrites_the_same_value(self):
+        # Measured on x86-64: shld eax, edx, 0 keeps the flags and clears bits 63:32 of rax.
+        m, out = host_machine(), []
         m.image = types.SimpleNamespace(data=bytes([0xC1, 0x00]))
         m.operand = lambda i: ("r", 1)
         m.read = lambda op, bits: 0xAABBCCDD
         m.get = lambda reg, bits: 0x11223344
-        m.write = lambda *a: self.fail("count 0 must not write the destination")
+        m.write = lambda *a: out.append(a)
         m.two_byte(insn(), (0x0F, 0xA4), 32, 0, VA)
+        self.assertEqual(out, [(("r", 1), 32, 0xAABBCCDD)])
         self.assertEqual(m.flags, [True, False, True, False])
 
 
