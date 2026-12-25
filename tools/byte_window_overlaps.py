@@ -192,7 +192,12 @@ def main(argv):
     # An unreadable registry must not read as "no overlaps": a mistyped
     # revision (or a missing index) previously produced empty output and
     # exit 0, the documented clean result.
-    if rev:
+    # An explicitly empty revision is still a revision argument:
+    # `if rev:` folded "" into the no-argument worktree read, so
+    # a caller passing an empty rev (an unset variable) got the
+    # worktree report -- possibly the clean exit 0 -- instead of
+    # the unknown-revision error for the revision it named.
+    if rev is not None:
         r = subprocess.run(
             ['git', 'rev-parse', '--verify', '--quiet', rev + '^{tree}'],
             capture_output=True, text=True)
