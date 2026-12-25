@@ -288,11 +288,7 @@ def decode(image, va):
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0f95:
-        reg, rm, sub = modrm()
-        if sub != 0:
-            # SETNE is 0F 95 /0: the ModRM reg field is an opcode
-            # extension, not a register; /1-/7 are not SETNE.
-            raise Reject('unsupported setne form at 0x%x' % va)
+        reg, rm, _ = modrm()  # the processor ignores the reg bits
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)

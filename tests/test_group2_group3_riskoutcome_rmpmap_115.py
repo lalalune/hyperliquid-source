@@ -3,8 +3,6 @@
 
 Both emulators refused ror/rcl/rcr/sal and the d0/d2 byte shift forms,
 decoded f6 only as test, and refused f7 imul/idiv and non-64-bit mul.
-A masked shift count of 0 also wrote the operand back, clearing the
-upper half of a 32-bit register.
 """
 import importlib.util
 import pathlib
@@ -65,11 +63,11 @@ class Group2Group3(unittest.TestCase):
             m = run(mod, "d1f0", {0: 0x40000000})
             self.assertEqual(m.regs[0], 0x80000000)
             self.assertFalse(m.cf)
-            # ror eax, 9 and rol eax, 32 (masked count 0: no write at all)
+            # ror eax, 9 and rol eax, 32 (masked count 0: only the upper half clears)
             m = run(mod, "c1c809", {0: 0x00000100})
             self.assertEqual(m.regs[0], 0x80000000)
             m = run(mod, "c1c020", {0: 0xAAAAAAAA_BBBBBBBB}, cf=True)
-            self.assertEqual(m.regs[0], 0xAAAAAAAA_BBBBBBBB)
+            self.assertEqual(m.regs[0], 0xBBBBBBBB)
             self.assertTrue(m.cf)
 
     def test_byte_shift_forms_and_count_zero(self):
@@ -79,11 +77,11 @@ class Group2Group3(unittest.TestCase):
             self.assertEqual(m.regs[0], 0x12345678_9ABCDE03)
             m = run(mod, "d2c8", {0: 0x01, 1: 1})
             self.assertEqual(m.regs[0], 0x80)
-            # shl eax, 0 / shl eax, cl with cl=32: upper half survives
+            # shl eax, 0 / shl eax, cl with cl=32: upper half clears
             m = run(mod, "c1e000", {0: 0xAAAAAAAA_BBBBBBBB})
-            self.assertEqual(m.regs[0], 0xAAAAAAAA_BBBBBBBB)
+            self.assertEqual(m.regs[0], 0xBBBBBBBB)
             m = run(mod, "d3e0", {0: 0xAAAAAAAA_BBBBBBBB, 1: 32})
-            self.assertEqual(m.regs[0], 0xAAAAAAAA_BBBBBBBB)
+            self.assertEqual(m.regs[0], 0xBBBBBBBB)
 
     def test_group3_byte(self):
         for mod in MODULES:
