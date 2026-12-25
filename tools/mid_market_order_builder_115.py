@@ -469,6 +469,12 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, width)
+        if two == 0xC4 and opsize:
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish("pinsrw", ("x", reg), rm, 16, target=value)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -1053,6 +1059,9 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "pinsrw":
+            shift = 16 * (row.target & 7)
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
