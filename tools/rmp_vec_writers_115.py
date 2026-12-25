@@ -465,6 +465,8 @@ class RMachine(core.Machine):
             self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count("1") % 2 == 0]  # shld/shrd PF: even parity of low byte
             return
         if len(key) == 2 and 0xc8 <= key[1] <= 0xcf:
+            if bits == 16:  # bswap r16 result is undefined (SDM)
+                core.fail(f"bswap r16 undefined at {here:#x}")
             reg = (key[1] & 7) | ((insn.rex & 1) << 3)
             value = self.get(reg, bits)
             size = bits // 8
