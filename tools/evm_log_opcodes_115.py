@@ -617,17 +617,30 @@ class Machine:
         elif op in (0xc1, 0xd1):
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            if kind == 0:  # rol: CF is the last bit rotated; OF defined for count 1
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+            elif kind in (4, 5, 7):  # shl/shr/sar: CF is the last bit shifted out
+                if kind == 7:
+                    res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
+                elif kind == 4:
+                    res = (a << count) & mask
+                else:
+                    res = a >> count
+                if count:  # count 0 leaves every flag unchanged
+                    self.flags_logic(res, size)
+                    if kind == 4:
+                        self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    elif kind == 5:
+                        self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                    else:
+                        self.cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+                    if count == 1:  # OF is undefined for count > 1 (flags_logic left None)
+                        self.of = (bool(res >> (size - 1)) != self.cf if kind == 4
+                                   else bool(a >> (size - 1)) if kind == 5 else False)
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
