@@ -242,9 +242,9 @@ def decode(image, va):
     elif two and rep and op == 0x0f6f:
         reg, rm, _ = modrm()
         kw.update(op='movdqu', reg=reg, rm=rm, size=16)
-    elif two and opsize16 and op in (0x0f74, 0x0fdb, 0x0fd7):
+    elif two and opsize16 and not rep and op in (0x0f60, 0x0f74, 0x0fdb, 0x0fd7):
         reg, rm, _ = modrm()
-        kw.update(op={0x0f74: 'pcmpeqb', 0x0fdb: 'pand', 0x0fd7: 'pmovmskb'}[op], reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f60: 'punpcklbw', 0x0f74: 'pcmpeqb', 0x0fdb: 'pand', 0x0fd7: 'pmovmskb'}[op], reg=reg, rm=rm, size=16)
         if op == 0x0fd7 and rm[0] != 'reg':
             raise Reject('pmovmskb with memory operand at 0x%x' % va)
     elif rep or (two and opsize16):
@@ -416,12 +416,20 @@ class Machine:
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
-            elif op in ('movdqu', 'pcmpeqb', 'pand'):
+            elif op in ('movdqu', 'pcmpeqb', 'pand', 'punpcklbw'):
                 src = self.xmm[ins.rm[1]] if ins.rm[0] == 'reg' else self.load(self.ea(ins.rm), 16)
                 if op == 'movdqu':
                     self.xmm[ins.reg] = src
                 elif op == 'pand':
                     self.xmm[ins.reg] &= src
+                elif op == 'punpcklbw':
+                    # PUNPCKLBW xmm1, xmm2/m128 (66 0F 60): interleave the
+                    # low eight bytes, destination byte k then source byte
+                    # k into result bytes 2k/2k+1; flags are untouched.
+                    a = self.xmm[ins.reg]
+                    self.xmm[ins.reg] = sum((((a >> (8 * k)) & 0xff) |
+                                             (((src >> (8 * k)) & 0xff) << 8)) << (16 * k)
+                                            for k in range(8))
                 else:
                     a = self.xmm[ins.reg]
                     self.xmm[ins.reg] = sum((0xff << (8 * k)) for k in range(16)

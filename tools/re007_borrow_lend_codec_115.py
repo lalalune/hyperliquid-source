@@ -337,9 +337,9 @@ def decode(image, va):
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
-    elif two and op in (0x0f74, 0x0fdb) and opsize16:
+    elif two and op in (0x0f60, 0x0f74, 0x0fdb) and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f60: 'punpcklbw', 0x0f74: 'pcmpeqb', 0x0fdb: 'pand'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd7 and opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -574,6 +574,14 @@ class Machine:
                 self.xmm[ins.reg] = r
             elif op == 'pand':
                 self.xmm[ins.reg] &= self.xget(ins.rm)
+            elif op == 'punpcklbw':
+                # PUNPCKLBW xmm1, xmm2/m128 (66 0F 60): interleave the low
+                # eight bytes, destination byte k then source byte k into
+                # result bytes 2k/2k+1; high halves are dropped, flags kept.
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                self.xmm[ins.reg] = sum((((a >> (8 * k)) & 0xff) |
+                                         (((b >> (8 * k)) & 0xff) << 8)) << (16 * k)
+                                        for k in range(8))
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
