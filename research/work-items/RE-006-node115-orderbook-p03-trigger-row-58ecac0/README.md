@@ -1,52 +1,53 @@
-# RE-006 orderbook-p03: spot trigger row builder 0x58ecac0 (partial, unequal extent)
+# RE-006 orderbook-p03: spot trigger row builder 0x58ecac0 (complete extent)
 
 Target: Linux x86-64 node #115, artifacts/node/115/hl-node, SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. ELF VAs, exclusive ends.
 
-## What this packet adds
+## Result
 
-[RE-006-i3915-trigger-row](../RE-006-i3915-trigger-row/) (another fleet, MIT) recovered the source of the spot trigger
-row builder 0x58ecac0..0x58ed0e1 (1,569 B, FDE-bounded) and compared it without registering a window. This packet
-copies its `trigger.rs` and the `amount.rs` it links against byte for byte, rebuilds them with the same flags, reads the
-post-LTO body of `trigger::normal`, and registers the comparison as window
-`node115-fp-orderbook-p03-trigger-row-58ecac0` (comparison_mode `extent-mismatch`, component orderbook).
-The source analysis (field offsets, trigger text, PURR/USDC default symbol, outcome-id keys, children collector,
-kind name) is that packet's; see its README.
+`trigger::normal` compiles to 1,569 bytes, the extent of 0x58ecac0..0x58ed0e1. 1,437 bytes are equal raw. The other
+differences are inside 40 four-byte relocation fields. Placing those with S + A - P gives all 1,569 bytes. The 88-byte
+exception table is equal. The object FDE has four more trailing zero bytes (and the matching length word) than #115.
 
-## Observations ([offline.log](offline.log))
+This replaces the earlier partial record (1,568 bytes, 285 of 313 instructions equal with registers masked). The field
+offsets, trigger text and outcome keys come from [RE-006-i3915-trigger-row](../RE-006-i3915-trigger-row/) (MIT).
 
-* Target 1,569 B, frame 0xf8; build 1,568 B, frame 0xf8. 313 instructions each; 285 equal with registers masked,
-  252 equal with operands exact. Two runs give the same body (SHA-256 23dd0023...).
-* Calls resolved from #115 relocations: 0x3c087b0 (risk, outcome lookup) through GOT 0x64e5a60, alloc::fmt::format
-  0x141e3a0, jemalloc malloc 0x6355830, 0x5a22ef0 (assets trigger text, registered), 0x5b83370 (children collector),
-  0x4497070 (order-kind display name, through GOT 0x64e5a58), core panics, sdallocx.
-* The remaining difference is register allocation and stack-slot roles: #115 keeps the pair index in r13 and the pair
-  row in r12, the symbol length phi in rdi with capacity/pointer at rsp+0x18/0x10; the build swaps r12/r13 and the
-  two slot pairs, and on the PURR/USDC path keeps the length in r12d (`mov r12d, 9`) instead of spilling the capacity
-  before malloc. That accounts for the one-byte size difference.
+## What closed the gap
 
-## Negative results (offline.log, `record.py --variants`)
+* The one missing byte was the order of two PHIs. #115 merges the symbol capacity before its length, so the shared
+  constant 9 is spilled as the capacity before malloc. Swapping only those PHIs in the old build's final IR with the
+  LLVM 22.1.2 llc adds the byte.
+* `price` now borrows its quantity (`n: &u64`) and is in another module than its caller. The borrowed local is promoted
+  in the same round as the inlined name, which changes the order in which the name's three words are merged. Borrowing
+  the index or the size instead gives the same body, so which argument is borrowed in the original is not known.
+* `name` is in its own module and uses the plain literal. The indirect `static` used before is not needed.
+* The `cold_path` hint on the missing size is gone.
 
-Nine one-line source variants were rebuilt; none closes the gap. PURR/USDC built as `to_string()`, `String::from(..)`
-or `.into()`, an inline hint on `name`, and inlining `key` into the `name` call keep the same 1,568 B body
-(285/313). A literal `String::from("PURR/USDC")` gives 1,565 B (281), `format!` for it 1,530 B (227), dropping the
-`Coin` newtype 1,538 B (208). Removing the cold hint keeps 1,568 B and gives 289/313 masked, but RE-006-i3915-trigger-row
-reports that it swaps two blocks out of #115 order, so the packet keeps the hinted source.
+## Build setting that is not explained
+
+At LLVM's default likely-branch weight (2000) for every input, two cold blocks swap places: the saturation block
+(0x58ed014) and the first token unwrap (0x58ed005). 27 placed bytes differ, all in those blocks and the two branches to
+them. Building the metadata rlib (`meta.rs`, the token lookup) with `-likely-branch-weight=1024` or `1200` gives the
+#115 order; 1600 does not. [RE-012-info-spot-trailing-115](../RE-012-info-spot-trailing-115/) needed the same setting for
+the same two blocks. Neither the flag nor the crate boundary is inferred to be original. #115 only shows that the
+unwrap is estimated to be more frequent than the saturation. About 400 source variants of the key, size and token
+lookups at the default weight did not reproduce that order together with the rest of the body.
 
 ## Inference and unknowns
 
-Inference: the row is the spot frontend/open-order row (coin, side, limit px, size, oid, timestamp, trigger condition,
-trigger px, children, position flag, reduce-only, order type, orig size, tif 5, cloid); its callers 0x58ea606 and
-0x58eeb50 are orderbook code, so the window is attributed to orderbook although owners.tsv leads it to assets from the
-inlined l1/spot_meta.rs panic locations. Unknown: the source shape that gives #115's register assignment; the input type
-beyond the projected fields; unwind (the FDE differs, see the source packet).
+Inference: field names, and the role as the frontend open-order row for a waiting spot trigger order. Callers are
+0x58ea606 and 0x58eeb50. The lookup, collector and kind functions are declared, not linked. Panic Locations are checked
+against l1/src/spot_meta.rs lines 119, 590 and 1055 in #115; the source here has its own lines. Unknown: the original
+input type beyond the projected fields, and the source reason for the branch estimate above.
 
 ## Reproduce
+
+rustc 1.95.0, Capstone and pyelftools. [offline.log](offline.log) has the output. record.py builds twice, runs the two
+weight controls, flips every byte outside the fields and shifts every destination.
 
 ```sh
 d=research/work-items/RE-006-node115-orderbook-p03-trigger-row-58ecac0
 (cd $d && sha256sum -c MANIFEST.sha256)
-python3 $d/record.py --out "$TMPDIR/trw"
-python3 $d/record.py --out "$TMPDIR/trw" --variants
+python3 $d/record.py --out work/trigger-row
 python3 tools/run_tests.py --only tests/test_orderbook_p03_trigger_row_58ecac0_115.py
 ```

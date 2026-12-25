@@ -90,11 +90,11 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **88%** | 731 of 756 | 834 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 946 of 988 | 1,135 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 607 of 637 | 1,239 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,684 of 1,755 | 2,674 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **81%** | 619 of 672 | 961 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,689 of 1,757 | 2,678 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **82%** | 619 of 670 | 957 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,189 of 1,362 | 3,430 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 769 of 804 | 644 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **51%** | 838 of 927 | 1,235 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **51%** | 839 of 927 | 1,235 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
