@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 use action_dispatch::accounts::decimal_f64;
+use action_dispatch::deployer_oracle::Submitted;
 use action_dispatch::checks::{AdmissionKey, Selection, TradingState};
 use action_dispatch::gossip_bid::Slot;
 use action_dispatch::schedule_cancel::Volumes;
@@ -60,6 +61,8 @@ use crate::user_vaults::Vaults;
 
 mod checkpoint;
 pub mod margin_tables;
+mod migration;
+mod oracle_update;
 mod validator_votes;
 
 /// Exchange inputs not carried by the signed action or the existing ledgers.
@@ -95,16 +98,29 @@ pub struct Auction {
 
 type House = Clearinghouse<IndexedMetadata<margin_tables::Table>>;
 
-/// State paired with a registered PerpDex. The halted keys are global IDs.
+/// State paired with a registered PerpDex. The IDs of its halted assets are
+/// `house.tracked` (row +0x4c8). An asset starts in this set.
 #[derive(Debug)]
 pub struct Market {
     pub collateral: u64,
     pub house: House,
-    pub halted: BTreeSet<u64>,
+    /// Last change of the prices by the deployer (row +0x4fc, equal to +0x4f0).
+    pub oracle_time: ExchangeTime,
     /// Values set by the deployer. The funding of these markets does not run here.
     pub funding: FundingValues,
     /// By global asset ID (map +0x1e0 of the 0x200-byte row).
     pub annotations: BTreeMap<u64, Annotation>,
+}
+
+impl Market {
+    pub fn halted(&self) -> &BTreeSet<u64> {
+        static NONE: BTreeSet<u64> = BTreeSet::new();
+        self.house.tracked.as_ref().unwrap_or(&NONE)
+    }
+
+    fn halted_mut(&mut self) -> &mut BTreeSet<u64> {
+        self.house.tracked.get_or_insert_default()
+    }
 }
 
 /// The Main slot is only an index of names used by Star admission. Its
@@ -144,7 +160,7 @@ impl Deployment {
                 Market {
                     collateral: 0,
                     house,
-                    halted: BTreeSet::new(),
+                    oracle_time: exchange_time(0).expect("epoch"),
                     funding: FundingValues::default(),
                     annotations: BTreeMap::new(),
                 },
@@ -170,6 +186,12 @@ impl Deployment {
     pub(crate) fn funding_for_test(&mut self, name: &str) -> &mut FundingValues {
         let pdi = self.registry.pdi_by_name(name).unwrap();
         &mut self.registry.get_mut(pdi).unwrap().clearinghouse.funding
+    }
+
+    #[cfg(test)]
+    pub(crate) fn row_for_test(&mut self, name: &str) -> &mut PerpDexSlot<Market> {
+        let pdi = self.registry.pdi_by_name(name).unwrap();
+        self.registry.get_mut(pdi).unwrap()
     }
 
     pub fn hip3_dexes(&self) -> impl Iterator<Item = &PerpDexSlot<Market>> {
@@ -209,6 +231,50 @@ fn new_house(input: CreationInputs<'_>) -> House {
         tracked: made.tracked,
         overrides: made.overrides,
     }
+}
+
+fn new_state(now: ExchangeTime) -> Hip3State {
+    Hip3State {
+        last_settlement_time: exchange_time(0).expect("epoch").into(),
+        deploy_time: now.into(),
+        n_reserve_deployments_used: 0,
+        disabled_state: DisabledState::Na,
+        m: false,
+    }
+}
+
+fn new_pair(
+    collateral: u64,
+    house: House,
+    limits: Hip3Limits,
+    state: Hip3State,
+    star: bool,
+) -> NewPair<Market> {
+    let ss = star.then(|| {
+        let mut data = Vec::new();
+        Hip3StarState::default().encode_msgpack(WireMode::Map, &mut data);
+        data
+    });
+    NewPair {
+        clearinghouse: Market {
+            collateral,
+            house,
+            oracle_time: exchange_time(0).expect("epoch"),
+            funding: FundingValues::default(),
+            annotations: BTreeMap::new(),
+        },
+        limits,
+        state,
+        ss,
+        backstop_liquidator_state: None,
+        df: None,
+    }
+}
+
+/// The tokens that a new DEX can have as collateral.
+fn enabled(quotes: &QuoteTokenState) -> Vec<u64> {
+    let on = quotes.status.iter().filter(|(_, status)| **status == 0);
+    on.map(|(&id, _)| id as u64).collect()
 }
 
 fn index_main(main: &mut House, perps: &PerpLedger) {
@@ -344,6 +410,9 @@ pub(crate) enum Request {
     MarginModes(BTreeMap<String, u8>),
     MarginTableIds(BTreeMap<String, u32>),
     InsertTable(String, RawMarginTable),
+    SetOracle(String, Submitted),
+    /// The names of the old and the new DEX.
+    Migrate(String, String, Schema),
     Funding(FundingSetting, BTreeMap<String, String>),
     /// Scale text and growth mode.
     DeployerFees(BTreeMap<String, (String, bool)>),
@@ -467,6 +536,20 @@ impl Request {
                 };
                 Self::InsertTable(r.dex.into(), table)
             }
+            PerpDeploy::SetOracle(r) => {
+                let texts = |pairs: Vec<action_wire::user::nested::PricePair<'_>>| {
+                    unique(pairs.into_iter().map(|pair| (pair.0, pair.1.to_owned())).collect())
+                };
+                let submitted = Submitted {
+                    oracle: texts(r.oracle_pxs)?,
+                    marks: r.mark_pxs.into_iter().map(texts).collect::<Option<_>>()?,
+                    external: texts(r.external_perp_pxs)?,
+                };
+                Self::SetOracle(r.dex.into(), submitted)
+            }
+            PerpDeploy::MigrateDexQuoteToken(r) => {
+                Self::Migrate(r.dex.into(), r.new_dex.into(), r.schema.into())
+            }
             PerpDeploy::SetFundingMultipliers(e) => Self::funding(FundingSetting::Multiplier, e)?,
             PerpDeploy::SetFundingInterestRates(e) => {
                 Self::funding(FundingSetting::InterestRate, e)?
@@ -530,8 +613,10 @@ impl From<RegistryError> for Failure {
             | DuplicateDexName(_)
             | RegistryLengthMismatch
             | NoReserveDeploymentsRemaining
-            | ReserveUnavailableForMain => 0xf0,
-            DexRegistrationMismatch => TAG_UNKNOWN_DEX,
+            | ReserveUnavailableForMain
+            | DexNotDisabled
+            | DexAlreadyMigrated => 0xf0,
+            DexRegistrationMismatch | MainDexMigration => TAG_UNKNOWN_DEX,
             RegistrationValueTooLarge => 0x154,
             RegistrationContextAbsent => 0x190,
             InvalidFeeRecipient => 0x179,
@@ -621,7 +706,7 @@ impl From<RegistrationError<AppendError<RegistrationFailure>>> for Failure {
 }
 
 // The asset step operates on the clearinghouse inside the market, leaving
-// collateral and the set of halted assets in the same PDI slot.
+// collateral in the same PDI slot.
 struct Step<A>(A);
 
 impl<A: RegistrationAssetStep<House>> RegistrationAssetStep<Market> for Step<A> {
@@ -728,6 +813,7 @@ impl Deployment {
                 DexMetadata::Hip3 { ss: Some(_), .. }
             )
         };
+        let mut new_star = None;
         let star = match action {
             Request::Register { dex, schema, .. } => match existing(dex) {
                 Err(TAG_UNKNOWN_DEX) => schema.as_ref().ok_or(TAG_UNKNOWN_DEX)?.star,
@@ -739,14 +825,21 @@ impl Deployment {
             Request::MarginTableIds(ids) => flag(self.keyed_pdi(ids, block)?),
             Request::Funding(_, texts) => flag(self.keyed_pdi(texts, block)?),
             Request::DeployerFees(fees) => flag(self.keyed_pdi(fees, block)?),
+            Request::Migrate(name, _, schema) => {
+                new_star = Some(AdmissionKey::Explicit(schema.star));
+                flag(existing(name)?)
+            }
             Request::Disable(name)
             | Request::InsertTable(name, _)
+            | Request::SetOracle(name, _)
             | Request::FeeRecipient(name, _)
             | Request::Delegate(name, _) => flag(existing(name)?),
         };
         let mut trading = TradingState::default();
         std::mem::swap(&mut trading.users, &mut self.inputs.deployment_classes);
-        let checked = trading.check(user, Selection::from([AdmissionKey::Explicit(star)]), false);
+        let selection: Selection =
+            [AdmissionKey::Explicit(star)].into_iter().chain(new_star).collect();
+        let checked = trading.check(user, selection, false);
         self.inputs.deployment_classes = trading.users;
         checked
     }
@@ -863,6 +956,12 @@ impl Deployment {
                     margin_tables::insert(&mut market.house.metadata.tables, table, word)
                 })
                 .map_err(Failure::from),
+            Request::SetOracle(name, submitted) => {
+                self.set_oracle(signer, block, &name, &submitted)
+            }
+            Request::Migrate(name, new_name, schema) => {
+                self.migrate(signer, block, spot, quotes, &name, &new_name, &schema)
+            }
             Request::Funding(setting, texts) => self.set_funding(signer, block, setting, &texts),
             Request::DeployerFees(fees) => self.set_deployer_fees(signer, block, &fees),
             Request::Annotate {
@@ -1017,11 +1116,7 @@ impl Deployment {
         let supported: Vec<_> = if schema.is_some() {
             let quotes =
                 quotes.ok_or_else(|| Failure::Refuse("unknown quote token status".into()))?;
-            quotes
-                .status
-                .iter()
-                .filter_map(|(&id, &status)| (status == 0).then_some(id as u64))
-                .collect()
+            enabled(quotes)
         } else {
             Vec::new()
         };
@@ -1056,36 +1151,7 @@ impl Deployment {
         }
         let construct = |pdi, collateral, _: &dex_registry::schema::Hip3Schema| {
             let input = creation.expect("route requires a schema");
-            let house = new_house(input);
-            let state = Hip3State {
-                last_settlement_time: exchange_time(0).expect("epoch").into(),
-                deploy_time: block.now.into(),
-                n_reserve_deployments_used: 0,
-                disabled_state: DisabledState::Na,
-                m: false,
-            };
-            let ss = star.then(|| {
-                let mut data = Vec::new();
-                Hip3StarState::default().encode_msgpack(WireMode::Map, &mut data);
-                data
-            });
-            (
-                pdi,
-                NewPair {
-                    clearinghouse: Market {
-                        collateral,
-                        house,
-                        halted: BTreeSet::new(),
-                        funding: FundingValues::default(),
-                        annotations: BTreeMap::new(),
-                    },
-                    limits,
-                    state,
-                    ss,
-                    backstop_liquidator_state: None,
-                    df: None,
-                },
-            )
+            (pdi, new_pair(collateral, new_house(input), limits, new_state(block.now), star))
         };
         let asset = admission::AssetRequest {
             rules: Admission {
@@ -1146,7 +1212,7 @@ impl Deployment {
         if row
             .asset_entries
             .iter()
-            .any(|entry| !row.clearinghouse.halted.contains(&entry.word_110))
+            .any(|entry| !row.clearinghouse.halted().contains(&entry.word_110))
         {
             return Err(Failure::Tag(0xf0));
         }
@@ -1346,11 +1412,11 @@ impl Deployment {
             if block.now < last.deadline(Duration::from_secs(seconds)) {
                 return Err(Failure::Tag(TAG_RECENT_SETTLEMENT));
             }
-            if row.clearinghouse.halted.insert(id) {
+            if row.clearinghouse.halted_mut().insert(id) {
                 state.last_settlement_time = block.now.into();
             }
         } else {
-            row.clearinghouse.halted.remove(&id);
+            row.clearinghouse.halted_mut().remove(&id);
         }
         Ok(())
     }
