@@ -1,0 +1,91 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+PASS rejected one-byte RELA addend corruption before disassembly
+RELATIVE 64e7dd0 -> 3c0c7c0
+RELATIVE 64e7dd8 -> 448e650
+RELATIVE 64df4a0 -> 635de30
+GLOB_DAT 64df9f8 bcmp
+FDE e50c70 3c0c7c0..3c0c8ac 60 instructions
+FDE 118d190 2c59960..2c5bac0 1453 instructions
+2c5b059 ff1571cd8803 call qword ptr [rip + 0x388cd71]
+2c5b0da ff15f8cc8803 call qword ptr [rip + 0x388ccf8]
+2c5b069 0f85ab040000 jne 0x2c5b51a
+2c5b090 0f298424d0020000 movaps xmmword ptr [rsp + 0x2d0], xmm0
+2c5b098 48898424e0020000 mov qword ptr [rsp + 0x2e0], rax
+2c5b0cd 488d8c24d0020000 lea rcx, [rsp + 0x2d0]
+FDE 135db80 55cfe90..55d1ff0 1453 instructions
+55d1589 ff154168f100 call qword ptr [rip + 0xf16841]
+55d160a ff15c867f100 call qword ptr [rip + 0xf167c8]
+55d1599 0f85ab040000 jne 0x55d1a4a
+55d15c0 0f298424d0020000 movaps xmmword ptr [rsp + 0x2d0], xmm0
+55d15c8 48898424e0020000 mov qword ptr [rsp + 0x2e0], rax
+55d15fd 488d8c24d0020000 lea rcx, [rsp + 0x2d0]
+FDE 135dbd4 55d1ff0..55d4150 1453 instructions
+55d36e9 ff15e146f100 call qword ptr [rip + 0xf146e1]
+55d376a ff156846f100 call qword ptr [rip + 0xf14668]
+55d36f9 0f85ab040000 jne 0x55d3baa
+55d3720 0f298424d0020000 movaps xmmword ptr [rsp + 0x2d0], xmm0
+55d3728 48898424e0020000 mov qword ptr [rsp + 0x2e0], rax
+55d375d 488d8c24d0020000 lea rcx, [rsp + 0x2d0]
+FDE ebd4a8 448e650..448e890 143 instructions
+448e676 7136 jno 0x448e6ae
+448e67f 0f84db000000 je 0x448e760
+448e68f e88c0713ff call 0x35bee20
+448e694 833c2401 cmp dword ptr [rsp], 1
+448e698 0f84c2000000 je 0x448e760
+448e6ac eb40 jmp 0x448e6ee
+448e6b4 e857de0c00 call 0x455c510
+448e6bb 0f859f000000 jne 0x448e760
+448e6c1 493b5518 cmp rdx, qword ptr [r13 + 0x18]
+448e6c5 0f8395000000 jae 0x448e760
+448e6d1 4839ea cmp rdx, rbp
+448e716 e8f5200500 call 0x44e0810
+448e71e 49396d50 cmp qword ptr [r13 + 0x50], rbp
+448e722 7522 jne 0x448e746
+448e728 493b542410 cmp rdx, qword ptr [r12 + 0x10]
+448e72d 7517 jne 0x448e746
+448e738 ff15ba120502 call qword ptr [rip + 0x20512ba]
+448e740 0f8484000000 je 0x448e7ca
+448e75e eb58 jmp 0x448e7b8
+448e7da e871350000 call 0x4491d50
+448e7df 66813c24a201 cmp word ptr [rsp], 0x1a2
+448e7e5 754a jne 0x448e831
+448e7f5 e8662c0000 call 0x4491460
+448e806 740d je 0x448e815
+448e80f ff158b0c0502 call qword ptr [rip + 0x2050c8b]
+448e815 4983ff1a cmp r15, 0x1a
+448e819 7358 jae 0x448e873
+448e825 e8b62f0000 call 0x44917e0
+448e82f eb87 jmp 0x448e7b8
+448e86e e945ffffff jmp 0x448e7b8
+448e88b e928ffffff jmp 0x448e7b8
+FDE 12a59cc 4491460..44917d5 213 instructions
+0x7d06af 19 b'invalid template id'
+0x7d2598 68 b'named outcome template does not have the question template as parent'
+0x7d26d2 13 b'name too long'
+PASS rejected corrupt final byte of actual length error
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-risk-question-template/Cargo.toml
+test named_tests::parent_and_expanded_length ... ok
+test tests::rejects_other_names ... ok
+test tests::strips_template_prefix ... ok
+cargo +1.95.0 rustc --offline --locked --manifest-path src/node115-risk-question-template/Cargo.toml --profile test --bin risk_question_template -- -C opt-level=3 -C codegen-units=1 --emit=obj
+RELA +26 type=4 .text._ZN22risk_question_template13template_name17h611f547ee2d75dcbE -4
+RELA +c7 type=9 bcmp -4
+RELA +217 type=4 .text._ZN22risk_question_template7outcome6expand17h44955542e6b18de2E -4
+25 e800000000 call 0x2a
+2a 0fb7442420 movzx eax, word ptr [rsp + 0x20]
+2f 3da2010000 cmp eax, 0x1a2
+34 0f85c5000000 jne 0xff
+c5 ff1500000000 call qword ptr [rip]
+cb 85c0 test eax, eax
+cd 0f84ea000000 je 0x1bd
+216 e800000000 call 0x21b
+21b 4c8b742420 mov r14, qword ptr [rsp + 0x20]
+220 48837c243019 cmp qword ptr [rsp + 0x30], 0x19
+226 7664 jbe 0x28c
+expanded bytes 0 pass=True
+expanded bytes 24 pass=True
+expanded bytes 25 pass=True
+expanded bytes 26 pass=False
+expanded bytes 27 pass=False
+expanded bytes 9223372036854775807 pass=False

@@ -1,0 +1,33 @@
+artifacts/node/115/hl-node: OK
+doctor-ok
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+test array_block_hash_is_accepted_like_the_hex_string ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+handler-new 719ad74e92cc691c6a5da21bb82d7b587052938bc5b0aa2d84d8458b17c54fff
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+results 188 0 0 64
+Verified 39 imported files and all pinned source repositories.
+Verified 17671 evidence-packet manifests and 139876 entries (14 grandfathered rows reference no committed file).
+verify-ok
+
+After adding object_hash_probe_must_reach_the_array_end
+d2525d0c589bd0d6863c0cf4acfdcf17bca9ea93dec8349623ae4992a6a3d7f6  src/evm-rpc/tests/block_id_object_array_hash.rs
+719ad74e92cc691c6a5da21bb82d7b587052938bc5b0aa2d84d8458b17c54fff  src/evm-rpc/src/handlers.rs
+b6607de36a211db753e278c8c7456b920f955f88
+running 3 tests
+test malformed_array_block_hash_is_invalid_params ... ok
+test array_block_hash_is_accepted_like_the_hex_string ... ok
+test object_hash_probe_must_reach_the_array_end ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+results 189 0 0 64
+ 26e3776:	e8 d5 a9 2a 00       	call   298e150
+ 298e285:	e8 46 62 d0 ff       	call   26944d0
+ 298e2b1:	e8 3a 9a 3e ff       	call   1d77cf0
+ 2694568:	e8 13 cf 75 ff       	call   1df1480
+exit 0
+
+Catalogue check on b57f47d552244adac1a0e984eabad06b1e288dc0
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:37: catalogue-check] Error 1

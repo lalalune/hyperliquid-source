@@ -129,11 +129,16 @@ check(not cf_entry.matches("TtlCompactionFilter "),
       "CF trailing space does not match")
 
 # The matcher still implements the element protocol (PR #3983):
-# with elements, a prefix plus element sequence decides.
+# with non-empty elements and equal length, flag (+0x48) decides
+# (0x61f845c -> 0x61f8550); with flag=0 (or longer queries), the
+# prefix plus element sequence decides.
 pe = PatternEntry("TtlMergeOperator")
 pe.elements = [("://test", 2)]
+check(pe.matches("TtlMergeOperator"),
+      "equal-length query matches when flag (+0x48) is non-zero (0x61f8550)")
+pe.flag = 0
 check(not pe.matches("TtlMergeOperator"),
-      "mode-2 element requires the tail to reach the end")
+      "equal-length query rejected when flag (+0x48) is zero (0x61f8550)")
 check(pe.matches("TtlMergeOperator://test"),
       "mode-2 element matches the full tail")
 check(not pe.matches("TtlMergeOperator://tes"),
@@ -348,5 +353,49 @@ for tail, want in (("5.", True), (".5", True), ("-1.5", True), ("42", True),
                    ("1.2.3", False), (".", False), ("-", False),
                    ("", False), ("1.x", False)):
     check(pe4.matches("X:" + tail) is want, "mode 4 tail %r" % tail)
+
+# Binary 0x61f8430 / 0x61f8280 / 0x61f8670 fidelity:
+# 1) flag (+0x48) low byte gates equal-length match when elements non-empty
+pe_flag = PatternEntry("Foo")
+pe_flag.elements = [(":", 1)]
+pe_flag.flag = 0x100  # low byte 0 -> cmpb $0, 0x48(%rdi) fails
+check(not pe_flag.matches("Foo"),
+      "equal-length check tests low byte of flag (+0x48)")
+pe_flag.flag = 0x101  # low byte 1 -> succeeds
+check(pe_flag.matches("Foo"),
+      "equal-length check accepts non-zero low byte of flag (+0x48)")
+# Empty element vector ignores flag (0x61f8580).
+pe_empty = PatternEntry("Foo")
+pe_empty.flag = 0
+check(pe_empty.matches("Foo"),
+      "empty elements path skips flag check (0x61f8580)")
+# 2) pointer (+0x50) minimum length offset (0x61f8465..0x61f846f)
+pe_off = PatternEntry("Foo")
+pe_off.elements = [(":", 0)]
+pe_off.pointer = 3  # requires len(name) >= 3 + 3 == 6
+check(not pe_off.matches("Foo:a"),
+      "pointer (+0x50) rejects query shorter than pointer + plen")
+check(pe_off.matches("Foo:ab"),
+      "pointer (+0x50) accepts query of length pointer + plen")
+# 3) pattern_length (+0x28) passed to 0x61f8430 for primary pattern (0x61f868f)
+pe_plen = PatternEntry("Foo")
+pe_plen.pattern_length = 4
+check(not pe_plen.matches("Foo"),
+      "mismatched pattern_length (+0x28) rejects primary exact match")
+pe_plen.sub_patterns = ["Foo"]
+check(pe_plen.matches("Foo"),
+      "sub_patterns use their own length (0x61f86c1)")
+# 4) _elem_match empty element on mode != 2 (0x61f82b6) and pos > qlen (0x61f85a6)
+pe_el = PatternEntry("X")
+check(pe_el._elem_match(2, "ab", 0, "") == 3,
+      "empty element with mode != 2 skips find and returns pos + 1")
+check(pe_el._elem_match(3, "ab", 2, "") == -1,
+      "pos + len(elem) > qlen returns -1 (0x61f8294)")
+pe_over = PatternEntry("X")
+pe_over.elements = [(":", 0), ("", 0)]
+check(not pe_over.matches("X:"),
+      "mode 0 tail still rejects pos > len(name) (0x61f85a6)")
+check(pe_over.matches("X:a"),
+      "mode 0 empty second element advances by 1 into available char")
 
 print("%d checks passed" % CHECKS[0])

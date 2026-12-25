@@ -263,20 +263,48 @@ class Allocator:
         return self.arena_allocate(size)
 
     def post_direct(self):
-        """Stub for the post-direct callee 0x5f07200(this)."""
+        """Post-direct callee 0x5f07200(this): snapshot refresh."""
+        # 0x5f07204..0x5f07227: +0x958 <- +0x930, +0x960 <- +0x940,
+        # +0x968 <- +0x918, read after the carve / slow callee.
+        snap_remaining = _exact(_slot(self, "cur_remaining"),
+                                "cur remaining")
+        snap_940 = _exact(_slot(self, "member_940"), "member +0x940")
+        snap_counter = _exact(_slot(self, "member_counter"),
+                              "member counter")
         self._calls().append(("post_direct",))
+        self.snap_remaining = snap_remaining
+        self.snap_940 = snap_940
+        self.snap_counter = snap_counter
 
     def allocate(self, size, cpuid=0):
         """Allocate(size) following the window's routes.
 
-        Lock spins are abstracted (locks are taken as free); the
+        Lock spins are abstracted (locks are taken as free, so the
+        cpuid-zero fallback trylock always succeeds); the
         callee stubs stand in for the mapped arena pair and the
         by-contract refresh/post-direct callees.
         """
         size = _exact(size, "size")
         cpuid = _exact(cpuid, "cpuid")
         field40 = _slot(self, "field40")
-        if entry_route(field40, size) == "global":
+        take_global = entry_route(field40, size) == "global"
+        if not take_global:
+            index = shard_index(cpuid, _slot(self, "shift"))
+            shards = _slot(self, "shards")
+            if type(shards) is not list:
+                raise ValueError("shards must be the exact list")
+            if index >= len(shards):
+                raise ValueError("shard index out of range")
+            shard = shards[index]
+            if type(shard) is not Shard:
+                raise ValueError("shard entry must be an exact Shard")
+            # 0x5f11cb0..0x5f11cbc: cpuid zero (so shard 0) with a zero
+            # shard-0 remaining jumps to the fallback at 0x5f11fe8, whose
+            # successful trylock (0x5f120a5/0x5f120aa) enters the
+            # global-lock body at 0x5f11d8c; the shard is not touched.
+            take_global = cpuid == 0 and _exact(
+                _slot(shard, "remaining"), "remaining") == 0
+        if take_global:
             # Validate the touched stored fields before taking the
             # lock, and always release it on refusal.
             cur_end = _exact(_slot(self, "cur_end"), "cur end")
@@ -307,15 +335,6 @@ class Allocator:
             finally:
                 self.global_locked = False
             return result
-        index = shard_index(cpuid, _slot(self, "shift"))
-        shards = _slot(self, "shards")
-        if type(shards) is not list:
-            raise ValueError("shards must be the exact list")
-        if index >= len(shards):
-            raise ValueError("shard index out of range")
-        shard = shards[index]
-        if type(shard) is not Shard:
-            raise ValueError("shard entry must be an exact Shard")
         bumped = shard_bump(_slot(shard, "cursor"), _slot(shard, "remaining"), size)
         if bumped is not None:
             result, shard.cursor, shard.remaining = bumped

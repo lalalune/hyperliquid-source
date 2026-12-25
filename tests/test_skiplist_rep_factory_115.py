@@ -161,6 +161,38 @@ def test_block_pairs():
           "+0x928 points at arena+0x70")
 
 
+def test_arena_init_charges_header():
+    # 0x605df80..0x605df8d: a non-null rdx (&owner+0x80) is passed to
+    # 0x605e830 with 0x800, which adds it to header+0x08 when *(head)
+    # (0x605e837) or *(head+0x20) (0x605e83f) is nonzero.
+    for first, late, start, want in (
+            (0, 0, 5, 5),
+            (0x1000, 0, 0, 0x800),
+            (0, 0x1000, 5, 0x805),
+            (1, 1, (1 << 64) - 0x800, 0)):
+        mem = m.Memory()
+        head = mem.alloc(0x28)
+        mem.write_qword(head, first)
+        mem.write_qword(head + 0x20, late)
+        header = m.small_init(mem, mem.alloc(0x18), head)
+        mem.write_qword(header + 0x08, start)
+        arena = mem.alloc(0x9B0)
+        m.arena_init(mem, arena, 0x12340, header, 0x40, 16)
+        label = "head {%#x, %#x}" % (first, late)
+        check(mem.read_qword(header + 0x08) == want,
+              "header counter after init, " + label)
+        check(mem.read_qword(header) == head
+              and mem.read_u16(header + 0x10) == 0,
+              "only the header counter moves, " + label)
+        check(mem.read_qword(arena + 0x948) == header,
+              "header address kept, " + label)
+    # 0x605df83 je: a null rdx skips the call.
+    mem = m.Memory()
+    mem.write_qword(0, 1)
+    m.arena_subinit(mem, mem.alloc(0x9B0) + 0x60, 0x8000, 0, 0x40)
+    check(mem.read_qword(0x08) == 0, "null header is not charged")
+
+
 def test_small_init():
     mem = m.Memory()
     addr = mem.alloc(0x18)
@@ -366,12 +398,59 @@ def test_respelled_field_keys():
     check(len(allocator.calls) == 1,
           "exact allocator records its call")
 
+def test_factory_order_around_arena_calls():
+    # The second arena call (0x60636d1) runs before the zero loop
+    # (0x6063710) and after the load of factory+0x20 (0x6063662).
+    mem = m.Memory()
+    factory = mem.alloc(0x28)
+    mem.write_qword(factory + 0x20, 0x1111)
+    seen = []
+
+    class Arena(m.ArenaAllocator):
+        def allocate_aligned(self, arena, size):
+            if self.calls:
+                first = self.calls[0][3]
+                seen.append((mem.read_u32(first + 0x58),
+                             mem.read_qword(first)))
+            else:
+                mem.write_qword(factory + 0x20, 0x2222)
+            addr = super().allocate_aligned(arena, size)
+            for i in range(0, size, 8):
+                mem.write_qword(addr + i, 0xDEAD)
+            return addr
+
+    arena = Arena(mem)
+    product = m.skiplist_rep_factory(mem, factory, 0x5000, 0x6000, 0, arena)
+    # Plain asserts: the packet's verify.py pins this file's check count.
+    assert seen == [(12, 0xDEAD)], \
+        "first block still holds 12 at the second arena call"
+    first = arena.calls[0][3]
+    assert all(mem.read_qword(first + i * 8) == 0 for i in range(12)), \
+        "all 12 qwords are zero on return"
+    assert mem.read_qword(product + 0x50) == 0x1111, \
+        "record a is loaded before the arena calls"
+
+
+def test_vector_free_size_wraps():
+    # 0x5f10590..0x5f10598: cap - begin in a 64-bit register.
+    mem = m.Memory()
+    holder = mem.alloc(m.HOLDER_SIZE)
+    mem.write_qword(holder + 0x08, 0x3000)
+    mem.write_qword(holder + 0x10, 0x3000)
+    mem.write_qword(holder + 0x18, 0x2FF0)
+    assert m.destroy_holder(mem, holder) == [(0x3000, (1 << 64) - 0x10)], \
+        "vector free size wraps at 64 bits"
+
+
 def main():
+    test_factory_order_around_arena_calls()
+    test_vector_free_size_wraps()
     test_huge_align()
     test_shard_bits_and_block_size()
     test_arena_init()
     test_arena_subinit_rounding()
     test_block_pairs()
+    test_arena_init_charges_header()
     test_small_init()
     test_factory_product()
     test_owner_end_to_end()

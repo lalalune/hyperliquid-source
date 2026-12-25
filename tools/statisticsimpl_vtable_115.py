@@ -358,6 +358,15 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     return (ebx_leaf1 >> 24) & 0xFF
 
 
+def _c_string(name):
+    """The bytes a NUL-terminated read (strlen, %s) sees of a name.
+
+    The name tables hold char pointers (0x8(%rbx) at 0x60708a3,
+    0x607092f and 0x6076138), so a name ends at its first NUL.
+    """
+    return name.encode("utf-8", "surrogateescape").split(b"\0", 1)[0]
+
+
 class LengthError(Exception):
     """std::length_error from basic_string::_M_replace_aux."""
 
@@ -605,8 +614,14 @@ class StatisticsImpl:
         return self.name()
 
     def is_instance_of(self, candidate):
-        """Slot 0x80 (0x5d2e770): Name() or NickName() by length
-        then memcmp; else 0."""
+        """Slot 0x80 (0x5d2e770): 0 for an empty candidate, before
+        any virtual call; then Name() or NickName() by length then
+        memcmp; else 0."""
+        # isinstanceof-5d2e770.objdump.txt 0x5d2e774..0x5d2e779:
+        # cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor %eax,%eax; ret), so
+        # the empty NickName() can never match.
+        if len(candidate) == 0:
+            return False
         if len(candidate) != len(self.name()) and \
                 len(candidate) != len(self.nickname()):
             return False
@@ -824,16 +839,21 @@ class StatisticsImpl:
                 total = 0
                 for shard in self.shards:
                     total = (total + shard.tickers[ticker_id]) & MASK64
-                line = TICKER_LINE_FORMAT % (name, total)
-                out += line[:TOSTRING_BUF_SIZE - 1]
+                # 0x60708ad/0x60708c3: snprintf into 0xc8 bytes, so the
+                # cut is at 199 bytes, not 199 characters.
+                line = TICKER_LINE_FORMAT.replace("%lu", "%d").encode() % (
+                    _c_string(name), total)
+                out += line[:TOSTRING_BUF_SIZE - 1].decode(
+                    "utf-8", "surrogateescape")
             for hist_id, name in enumerate(hist_names):
                 data = self.get_histogram_data_unlocked(hist_id)
-                line = HISTOGRAM_LINE_FORMAT % (
-                    name, data["p50"], data["p95"], data["p99"],
+                line = HISTOGRAM_LINE_FORMAT.replace(
+                    "%lu", "%d").encode() % (
+                    _c_string(name), data["p50"], data["p95"], data["p99"],
                     data["p100"], data["count"], data["sum"])
                 # 0x6070978: cmp $0xc7,%eax; ja 0x60709ac omits lines >= 200 bytes.
                 if len(line) < TOSTRING_BUF_SIZE:
-                    out += line
+                    out += line.decode("utf-8", "surrogateescape")
         finally:
             self._unlock()
         return out
@@ -858,7 +878,9 @@ class StatisticsImpl:
                 total = 0
                 for shard in self.shards:
                     total = (total + shard.tickers[ticker_id]) & MASK64
-                out[name] = total
+                # 0x607615f: the key is built from strlen(name) bytes.
+                out[_c_string(name).decode(
+                    "utf-8", "surrogateescape")] = total
         finally:
             self._unlock()
         return out

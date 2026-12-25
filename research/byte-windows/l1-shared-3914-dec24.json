@@ -112,7 +112,7 @@
   {
    "id": "node115-due-users-collect-2a8ccc0",
    "label": "Users due at a step: parallel filter of the row table into IndexMap<Address, ()> (0x2a8ccc0)",
-   "component": "l1-shared",
+   "component": "exchange",
    "target": "node115",
    "start": 44616896,
    "end": 44618549,
@@ -210,6 +210,33 @@
    "evidence": "research/work-items/RE-001-i3914-single-event-vote-finish/README.md",
    "relocations": {
     "path": "research/work-items/RE-001-i3914-single-event-vote-finish/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-deposit-vote-add-368d380",
+   "label": "Signature tracker: vote on a bridge deposit (0x368d380)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 57201536,
+   "end": 57205469,
+   "target_body_sha256": "3ef18f1e5091e202b22dc4c38fd0f44457c63aef88aee35c427ea25d78e7148f",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-deposit-vote-add-368d380/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3933,
+    "body_sha256": "f3da17479eacf0b1ca9dc5c81df8ffca6c1bd4c75f42328347e1dfc9cceba4db"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-deposit-vote-add-368d380/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-deposit-vote-add-368d380/windows.json",
     "pointer": [
      "windows",
      0,

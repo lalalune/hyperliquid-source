@@ -195,7 +195,11 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
             fill(temp, slot)
         else:
             report(temp, REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
-    except Exception:
+    except BaseException:
+        # The 0x5d4e590 landing pad deletes a live out pointer,
+        # releases the guard and resumes for every unwind out
+        # of fill/report -- catching only Exception let a
+        # KeyboardInterrupt/SystemExit skip both.
         # 0x5d4e3ea reads the current out pointer and releases via r12.
         # A malformed pointer spelling set by the failing callee
         # is not deleted and must not mask the resumed exception

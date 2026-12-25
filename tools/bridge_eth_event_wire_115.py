@@ -641,6 +641,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -655,6 +656,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -766,9 +768,17 @@ class Machine:
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op == "rol":
             bits = 8 * width
-            count = row.b[1] % bits
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            rotate = count % bits
+            result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & 1)
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -828,7 +838,12 @@ class Machine:
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left = self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            product = left * row.target
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -855,7 +870,13 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "bswap":
@@ -866,13 +887,25 @@ class Machine:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
         elif op in ("shld", "shrd"):
-            count = (row.target if op == "shld" else self.regs[RCX]) & 63
-            high, low = self.get(row.a, 8), self.get(row.b, 8)
-            if op == "shld":
-                value = (high << count | low >> (64 - count)) if count else high
-            else:
-                value = (high >> count | low << (64 - count)) if count else high
-            self.put(row.a, 8, value)
+            bits = 8 * width
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
+            if count:
+                high, low = self.get(row.a, width), self.get(row.b, width)
+                if op == "shld":
+                    pair = high << bits | low
+                    value = pair << count >> bits & MASK[width]
+                    self.cf = bool(pair >> (2 * bits - count) & 1) if count <= 2 * bits else False
+                else:
+                    pair = low << bits | high
+                    value = pair >> count & MASK[width]
+                    self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            else:  # a zero count still clears the upper half of a 32-bit register
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

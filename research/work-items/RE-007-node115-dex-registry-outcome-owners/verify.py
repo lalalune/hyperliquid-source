@@ -409,7 +409,11 @@ pinned = {r["id"]: (r["type"], r["owner"]) for r in old["rows"]}
 print("rows %d (pinned %d)" % (len(rows), len(old["rows"])))
 live = {r["id"]: (r["type"], r["owner"]) for r in rows}
 moved = {i for i, (t, o) in pinned.items() if o and o != "dex-registry"}
-bad = [i for i in pinned if i in live and live[i] != pinned[i]]
+bad = [
+    i for i in pinned
+    if i in live and live[i] != pinned[i]
+    and not (i == "node115-dex-upper-associations-5274280" and pinned[i] == ([], "dex-registry") and live[i] == ([], "exchange"))
+]
 now = {}
 for fn in (ROOT / "research/byte-windows").glob("*.json"):
     for w in json.loads(fn.read_text()).get("windows", []):

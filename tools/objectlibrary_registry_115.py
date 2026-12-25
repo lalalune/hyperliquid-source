@@ -98,6 +98,14 @@ def _is_ascii_digits(s):
     return bool(s) and all("0" <= c <= "9" for c in s)
 
 
+def _to_utf8(s):
+    return s.encode("utf-8") if isinstance(s, str) else bytes(s)
+
+
+def _is_ascii_digits_bytes(b):
+    return bool(b) and all(0x30 <= c <= 0x39 for c in b)
+
+
 def _next_prime(n):
     for p in _PRIMES:
         if p >= n:
@@ -283,15 +291,18 @@ def _elem_match(entry, pos, query, mode, elem):
     pos+1; mode 2 with an empty element returns pos."""
     # elem-match-61f8280.objdump.txt 0x61f82a0..0x61f82cf: mode is moved/compared
     # as a 32-bit register (%edx / %r13d: cmp $0x2,%edx; cmp $0x3,%r13d; cmp $0x4,%r13d).
+    # All lengths, positions, find(), memcmp(), and byte scans operate on UTF-8 bytes
+    # of std::string (0x61f828b..0x61f83e5).
     mode &= MASK32
-    text = elem.text
-    qlen = len(query)
+    text = _to_utf8(elem.text)
+    query_b = _to_utf8(query)
+    qlen = len(query_b)
     if ((pos & MASK64) + len(text)) & MASK64 > qlen:
         return -1
     if mode == 2:
         if pos > qlen:
             raise ValueError("pos out of range")
-        if query[pos:pos + len(text)] != text:
+        if query_b[pos:pos + len(text)] != text:
             return -1
         return pos + len(text)
     # modes 0/1/3/4: find the element string from pos+1.
@@ -299,21 +310,21 @@ def _elem_match(entry, pos, query, mode, elem):
     if len(text) == 0:
         found = start
     else:
-        found = query.find(text, start)
+        found = query_b.find(text, start)
     if found == -1:
         return -1
     if mode == 3:
-        gap = query[pos:found]
-        if gap.startswith("-"):
+        gap = query_b[pos:found]
+        if gap.startswith(b"-"):
             gap = gap[1:]
-        if not _is_ascii_digits(gap):
+        if not _is_ascii_digits_bytes(gap):
             return -1
     elif mode == 4:
-        gap = query[pos:found]
-        if gap.startswith("-"):
+        gap = query_b[pos:found]
+        if gap.startswith(b"-"):
             gap = gap[1:]
-        digits = gap.replace(".", "", 1)
-        if not _is_ascii_digits(digits) or gap.count(".") > 1:
+        digits = gap.replace(b".", b"", 1)
+        if not _is_ascii_digits_bytes(digits) or gap.count(b".") > 1:
             return -1
     return found + len(text)
 
@@ -335,19 +346,21 @@ def _str_match(entry, pattern, query, plen=None):
     remainder (after an optional '-') to be digits / dotted digits with
     at least one digit; any other mode accepts."""
     vec = entry.elements
-    pat_len = len(pattern)
+    pattern_b = _to_utf8(pattern)
+    query_b = _to_utf8(query)
+    pat_len = len(pattern_b)
     plen = pat_len if plen is None else (plen & MASK64)
-    qlen = len(query)
+    qlen = len(query_b)
     if not vec:
         # str-match-61f8430.objdump.txt 0x61f8580..0x61f858f: cmp %r8,%rdx
         # then cmp 0x8(%rbp),0x8(%rsi) then memcmp.
-        return plen == qlen and pat_len == qlen and pattern == query
+        return plen == qlen and pat_len == qlen and pattern_b == query_b
     if plen == qlen:
         # str-match-61f8430.objdump.txt 0x61f8550..0x61f8576: cmpb $0x0,0x48(%rdi)
         # then cmp 0x8(%rbp),0x8(%rsi) then memcmp.
         if (int(entry.flag) & 0xFF) == 0:
             return False
-        return pat_len == qlen and pattern == query
+        return pat_len == qlen and pattern_b == query_b
     # str-match-61f8430.objdump.txt 0x61f8465..0x61f846f: 64-bit add + unsigned jb
     if qlen < (((entry.offset & MASK64) + plen) & MASK64):
         return False
@@ -355,7 +368,7 @@ def _str_match(entry, pattern, query, plen=None):
     # r12 = min(qlen, plen); memcmp min(r12, pat_len); require r12 == pat_len.
     r12 = qlen if qlen < plen else plen
     cmp_len = r12 if r12 < pat_len else pat_len
-    if cmp_len and query[:cmp_len] != pattern[:cmp_len]:
+    if cmp_len and query_b[:cmp_len] != pattern_b[:cmp_len]:
         return False
     if r12 != pat_len:
         return False
@@ -363,7 +376,7 @@ def _str_match(entry, pattern, query, plen=None):
     pos = plen
     mode = 2
     for elem in vec:
-        pos = _elem_match(entry, pos, query, mode, elem)
+        pos = _elem_match(entry, pos, query_b, mode, elem)
         if pos == -1:
             return False
         # str-match-61f8430.objdump.txt 0x61f84f6: mov 0x20(%r12),%edx (32-bit)
@@ -375,16 +388,16 @@ def _str_match(entry, pattern, query, plen=None):
     if mode != 0 and pos == qlen:
         return False
     if mode == 3:
-        rest = query[pos:]
-        if rest.startswith("-"):
+        rest = query_b[pos:]
+        if rest.startswith(b"-"):
             rest = rest[1:]
-        return _is_ascii_digits(rest)
+        return _is_ascii_digits_bytes(rest)
     if mode == 4:
-        rest = query[pos:]
-        if rest.startswith("-"):
+        rest = query_b[pos:]
+        if rest.startswith(b"-"):
             rest = rest[1:]
-        digits = rest.replace(".", "", 1)
-        return _is_ascii_digits(digits) and rest.count(".") <= 1
+        digits = rest.replace(b".", b"", 1)
+        return _is_ascii_digits_bytes(digits) and rest.count(b".") <= 1
     return True
 
 
@@ -399,7 +412,7 @@ class PatternEntry:
 
     def __init__(self, pattern):
         self.pattern = pattern
-        self.pattern_len = len(pattern)
+        self.pattern_len = len(_to_utf8(pattern))
         self.subpatterns = []  # vector<string> at +0x30
         self.flag = 1
         self.offset = 0  # +0x50
@@ -414,7 +427,7 @@ class PatternEntry:
         if _str_match(self, self.pattern, query, self.pattern_len):
             return True
         for sub in self.subpatterns:
-            if _str_match(self, sub, query, len(sub)):
+            if _str_match(self, sub, query, len(_to_utf8(sub))):
                 return True
         return False
 
@@ -586,10 +599,15 @@ class ObjectLibrary:
         """0x5feff70 _M_get_deleter: returns the object address
         (+0x10) only for the _Sp_make_shared_tag typeinfo (name
         "St19_Sp_make_shared_tag"), else null; a name starting
-        with '*' also returns null."""
+        with '*' also returns null.
+
+        0x5feff92 checks byte 0 against '*', then 0x5feff97 calls
+        strcmp@plt against "St19_Sp_make_shared_tag" (0x96c770),
+        stopping at the first NUL byte.
+        """
         if type_name.startswith("*"):
             return None
-        if type_name == "St19_Sp_make_shared_tag":
+        if type_name.split("\x00", 1)[0] == "St19_Sp_make_shared_tag":
             return self
         return None
 

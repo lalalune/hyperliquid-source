@@ -1,0 +1,30 @@
+[package]
+name = "info-depth-probe"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[[bin]]
+name = "info-depth-probe"
+path = "probe.rs"
+
+[dependencies]
+info-api = { path = "../../../src/info-api" }
+global-constants = { path = "../../../src/global-constants" }
+node115-nonce-key-decode = { path = "../../../src/node115-nonce-key-decode" }
+serde = { path = "../../../src/node-runtime/vendor/serde-1.0.229", features = ["derive"] }
+serde_json = { path = "../../../src/global-constants/vendor/serde_json-1.0.152" }
+
+[patch.crates-io]
+itoa = { path = "../../../src/node115-risk-question-entry/vendor/itoa-1.0.11" }
+memchr = { path = "../../../src/global-constants/vendor/memchr-2.8.2" }
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../../../src/global-constants/vendor/serde_json-1.0.152" }
+syn = { path = "../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../../../src/node-runtime/vendor/zmij-1.0.23" }

@@ -665,6 +665,24 @@ def main():
                it_b["field_48"] == 0 and it_b["field_50"] == 0
                and it_b["field_58"] is obj and it_b["field_60"] is ctrl_b)
 
+    # 0x5f3758a / 0x5f376fb: add %reg,0xe0(%r14) is a 64-bit add.
+    n += check("cache +0xe0 total size wraps mod 2**64",
+               TombstoneCache([(b"a", (1 << 64) - 1),
+                               (b"b", 3)]).total_size_e0 == 2)
+
+    # Deep child/sibling chains release in full: the recursive
+    # walk raised RecursionError a few hundred nodes in.
+    _deep = None
+    for _i in range(2000):
+        _deep = TreeNode(_i, child=_deep)
+    n += check("release_tree deep child chain",
+               release_tree(_deep) == list(range(2000)))
+    _deep = None
+    for _i in reversed(range(2000)):
+        _deep = TreeNode(_i, sibling=_deep)
+    n += check("release_tree deep sibling chain",
+               release_tree(_deep) == list(range(2000)))
+
     print("all %d tests passed" % n)
     return 0
 

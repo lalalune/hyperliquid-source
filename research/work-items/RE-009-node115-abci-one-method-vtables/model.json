@@ -1,0 +1,46 @@
+{
+ "rustc": "rustc +1.95.0 --edition 2021 --crate-type lib --crate-name onemethod --emit obj --target x86_64-unknown-linux-gnu -C opt-level=3 -C codegen-units=1 -C panic=abort",
+ "crate_sha256": "a54bf9d2406266939253658466f42eb7ff34e34412f812f288126648f8282702",
+ "model_sha256": "6855e2ce0b1c7487db6e0076e78f55aaf200e585eb1243576d598007d325f718",
+ "layouts": {
+  "n_16_8": {
+   "section": ".data.rel.ro..Lanon.81933d8a6a21fe63c14aa8b270709ea5.0",
+   "source_offset": 0,
+   "source_body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "model_relocations": [
+    {
+     "offset": 24,
+     "kind": 1,
+     "symbol": "_ZN53_$LT$onemethod..Tn_16_8$u20$as$u20$onemethod..One$GT$4call17hff2d5484e425c33cE",
+     "addend": 0
+    }
+   ]
+  },
+  "n_32_1": {
+   "section": ".data.rel.ro..Lanon.81933d8a6a21fe63c14aa8b270709ea5.1",
+   "source_offset": 32,
+   "source_body_sha256": "9b42059551047b9be8f0762d4395c28ac0d868a57cec0da7582287dbc850a246",
+   "model_relocations": [
+    {
+     "offset": 24,
+     "kind": 1,
+     "symbol": "_ZN53_$LT$onemethod..Tn_32_1$u20$as$u20$onemethod..One$GT$4call17hd24c9b4422c13f3eE",
+     "addend": 0
+    }
+   ]
+  },
+  "n_8_8": {
+   "section": ".data.rel.ro..Lanon.81933d8a6a21fe63c14aa8b270709ea5.2",
+   "source_offset": 64,
+   "source_body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "model_relocations": [
+    {
+     "offset": 24,
+     "kind": 1,
+     "symbol": "_ZN52_$LT$onemethod..Tn_8_8$u20$as$u20$onemethod..One$GT$4call17hbfaac1c15a03ec71E",
+     "addend": 0
+    }
+   ]
+  }
+ }
+}

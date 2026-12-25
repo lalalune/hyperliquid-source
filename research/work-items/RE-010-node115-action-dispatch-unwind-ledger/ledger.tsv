@@ -1,8 +1,12 @@
 start	end	bytes	id	status	source	open_reason
 0x1506710	0x1506834	292	node115-fp-action-dispatch-trailing_size_formatter-1506710	equal	RE-010-node115-dispatch-handler-frames	-
 0x15511c0	0x1551627	1127	node115-evm-action-product-15511c0	equal	RE-010-node115-evm-action-product	-
+0x231aec0	0x231b028	360	node115-i3924-central-cancel-collector-231aec0	equal	collect.py:RE-027-i3924-central-cancel-collector	-
 0x231c580	0x231c6ac	300	node115-cancel-oid-conversion-231c580	equal	RE-010-node115-cancel-oid-conversion	-
+0x231cae0	0x231cc28	328	node115-i3924-direct-batch-collector-231cae0	equal	collect.py:RE-028-i3924-direct-batch-collector	-
+0x231d1c0	0x231d2df	287	node115-i3924-central-cancel-collector-231d1c0	equal	collect.py:RE-027-i3924-central-cancel-collector	-
 0x2360840	0x2360b34	756	node115-l1map-keys-collect-2360840	equal	RE-010-node115-dispatch-handler-frames	-
+0x23659e0	0x2365dae	974	node115-l1map-values-collect-23659e0	padding	collect.py:RE-001-node115-l1map-values-collect-v184	-
 0x236fc70	0x236ff64	756	node115-l1map-keys-collect-236fc70	equal	RE-010-node115-dispatch-handler-frames	-
 0x23810d0	0x23813c4	756	node115-l1map-keys-collect-23810d0	equal	collect.py:RE-002-node115-l1map-keys-collect	-
 0x23853b0	0x2385465	181	node115-fp-set-referrer-inner-23853b0	equal	RE-010-node115-dispatch-handler-frames	-
@@ -58,12 +62,12 @@ start	end	bytes	id	status	source	open_reason
 0x27048a0	0x2704e4f	1455	node115-fp-action-dispatch-stream-caller-27048a0	equal	RE-010-node115-dispatch-unwind	-
 0x273fd20	0x273fda9	137	node115-i3924-adm-key-273fd20	equal	collect.py:RE-010-i3924-action-dispatch-admission-keys-wave1	-
 0x273fdb0	0x273fe80	208	node115-fp-action-dispatch-validator_l1_update_reference_oracle-273fdb0	equal	collect.py:RE-010-node115-result-wrap-handlers	-
-0x277eab0	0x277faf0	4160	node115-dcopy-277eab0	equal	collect.py:RE-005-node115-action-drop-partitions	-
 0x2784740	0x27848aa	362	node115-fp-action-dispatch-selection-collect-direct-2784740	equal	collect.py:RE-010-node115-selection-collectors	-
 0x27848b0	0x2784a1a	362	node115-fp-action-dispatch-selection-collect-direct-27848b0	equal	collect.py:RE-010-node115-selection-collectors	-
 0x27852b0	0x278541a	362	node115-fp-action-dispatch-selection-collect-direct-27852b0	equal	collect.py:RE-010-node115-selection-collectors	-
 0x2785a10	0x2785b7a	362	node115-fp-action-dispatch-selection-collect-direct-2785a10	equal	collect.py:RE-010-node115-selection-collectors	-
 0x2785b80	0x2785cea	362	node115-fp-action-dispatch-token-collect-direct-2785b80	equal	collect.py:RE-010-node115-token-selectors	-
+0x27881a0	0x278837c	476	node115-action-dispatch-intoiter72-clone-27881a0	open	-	no-record
 0x282de90	0x282df50	192	node115-xcopy-282de90	equal	collect.py:RE-001-node115-state-reply-fields	-
 0x283ad10	0x283af1e	526	node115-fp-action-dispatch-l1vote-283ad10	equal	collect.py:RE-010-node115-recording-copies-3	-
 0x283b2e0	0x283b485	421	node115-fp-action-dispatch-pair_clone_handler-283b2e0	equal	collect.py:RE-010-node115-pair-clone-handlers	-
@@ -226,6 +230,7 @@ start	end	bytes	id	status	source	open_reason
 0x2c32660	0x2c32960	768	node115-re006-idxstep-2c32660	equal	collect.py:RE-006-node115-indexed-item-step	-
 0x2c33240	0x2c3368e	1102	node115-action-dispatch-agent-send-asset-central-2c33240	padding	collect.py:RE-010-node115-dispatch-agent-send-asset	-
 0x2c33690	0x2c3387b	491	node115-fp-action-dispatch-request-wrapper-number_request-direct-2c33690	equal	collect.py:RE-010-node115-request-builders	-
+0x2c36330	0x2c36762	1074	node115-i3924-send-asset-prepare-2c36330	equal	collect.py:RE-010-node115-i3924-send-asset-prepare	-
 0x2c36940	0x2c36aef	431	node115-fp-action-dispatch-endpoint-keys-2c36940	equal	collect.py:RE-010-node115-dispatch-low-endpoint-keys	-
 0x2c4e2c0	0x2c4e548	648	node115-fp-ad-deploy-admission-2c4e2c0	equal	collect.py:RE-010-node115-deploy-admission	-
 0x2c4faf0	0x2c4fcc3	467	node115-i3924-perp-coin-parser-2c4faf0	equal	collect.py:RE-010-i3924-action-dispatch-perp-coin-parsers-wave4	-
@@ -233,6 +238,7 @@ start	end	bytes	id	status	source	open_reason
 0x2c506f0	0x2c509a6	694	node115-i3924-two-map-wrapper-2c506f0	equal	collect.py:RE-026-i3924-two-map-wrapper	-
 0x2c56940	0x2c56a74	308	node115-dispatch-spot-pair-2c56940	equal	collect.py:RE-010-node115-dispatch-spot-pairs	-
 0x2c56db0	0x2c57083	723	node115-fp-ad-spot-optional-2c56db0	equal	collect.py:RE-010-node115-spot-deploy-optional	-
+0x2c5f650	0x2c5fa7e	1070	node115-i3924-venue-deactivate-2c5f650	equal	collect.py:RE-010-node115-i3924-venue-deactivate	-
 0x2c66560	0x2c6672e	462	node115-i3924-perp-coin-parser-2c66560	equal	collect.py:RE-010-i3924-action-dispatch-perp-coin-parsers-wave4	-
 0x2c66730	0x2c66a1d	749	node115-i3924-map-single-dex-2c66730	equal	RE-002-node115-unwind-comparison	-
 0x2c66a20	0x2c66cfd	733	node115-i3924-map-single-dex-2c66a20	equal	RE-002-node115-unwind-comparison	-
@@ -253,6 +259,7 @@ start	end	bytes	id	status	source	open_reason
 0x2cf0440	0x2cf049a	90	node115-fp-action-dispatch-batch-2cf0440	equal	collect.py:RE-010-node115-selector-limits	-
 0x2cf0c40	0x2cf1096	1110	node115-fp-ad-approve-agent-2cf0c40	equal	collect.py:RE-010-node115-approve-agent-entry	-
 0x2cf8e00	0x2cf8ee8	232	node115-fp-action-dispatch-request-wrapper-link-direct-2cf8e00	equal	collect.py:RE-010-node115-router-request-wrappers	-
+0x2cf9c20	0x2cf9e7a	602	node115-i3924-kind-lists-l1map-extend-2cf9c20	equal	collect.py:RE-001-i3924-kind-lists-l1map-extend	-
 0x2cfe960	0x2cfec20	704	node115-l1-direct-link-2cfe960	equal	RE-010-node115-dispatch-handler-frames	-
 0x2d55bf0	0x2d55d2a	314	node115-reassess-central-2d55bf0	equal	collect.py:RE-010-node115-reassess-central	-
 0x2e41890	0x2e41ad9	585	node115-fp-action-dispatch-order-batch-and-vote-orders-direct-2e41890	padding	collect.py:RE-010-node115-order-batch-and-validator-vote	-
@@ -262,6 +269,7 @@ start	end	bytes	id	status	source	open_reason
 0x38fff00	0x38fffeb	235	node115-action-dispatch-transfer-build-38fff00	equal	RE-002-node115-unwind-comparison	-
 0x3c48920	0x3c48b31	529	node115-fp-action-dispatch-freeze-pair-3c48920	equal	collect.py:RE-010-node115-dispatch-admission/freeze	-
 0x3d4f490	0x3d4f57f	239	node115-p06-millis-error-3d4f490	equal	collect.py:RE-001-node115-p06-millis-error	-
+0x3d9e6a0	0x3d9e818	376	node115-alloc-p04-bs58-decode-with-3d9e6a0	equal	collect.py:RE-002-node115-alloc-p04-bs58-decode-with	-
 0x3dd26a0	0x3dd2886	486	node115-action-dispatch-transfer-vector-3dd26a0	equal	collect.py:RE-010-node115-evm-keys-recording-58c1ac0	-
 0x3fbb2a0	0x3fbb420	384	node115-fp-action-dispatch-vote-event-record-log-3fbb2a0	padding	collect.py:RE-010-node115-event-log-callers	-
 0x41d5c40	0x41d5ca4	100	node115-i3924-order-batch-weight-41d5c40	equal	collect.py:RE-024-i3924-order-batch-weight	-
@@ -285,6 +293,7 @@ start	end	bytes	id	status	source	open_reason
 0x4717440	0x47175ab	363	node115-dep-action-dispatch-hash-address-4717440	equal	RE-002-node115-unwind-comparison	-
 0x4d52680	0x4d527b2	306	node115-fp-action-dispatch-request-wrapper-sub_account_modify-timed-4d52680	equal	collect.py:RE-010-node115-fee-trial-sub-account	-
 0x4d527c0	0x4d528f2	306	node115-fp-action-dispatch-recording-sub_account_modify-recording-4d527c0	equal	collect.py:RE-010-node115-recording-copies	-
+0x4d52900	0x4d52b5a	602	node115-i3924-kind-lists-l1map-extend-4d52900	equal	collect.py:RE-001-i3924-kind-lists-l1map-extend	-
 0x4d8e0a0	0x4d8eac8	2600	node115-i3906-line-serializer-4d8e0a0	equal	RE-010-node115-dispatch-handler-frames	-
 0x4d90ba0	0x4d90d37	407	node115-fp-ad-group-pair-4d90ba0	equal	collect.py:RE-010-node115-nested-group-selection	-
 0x4d90d40	0x4d90ed7	407	node115-fp-ad-group-pair-4d90d40	equal	collect.py:RE-010-node115-nested-group-selection	-
@@ -447,6 +456,8 @@ start	end	bytes	id	status	source	open_reason
 0x54a6e70	0x54a709d	557	node115-fp-action-dispatch-option-and-vote-set_options-recording-54a6e70	equal	collect.py:RE-010-node115-option-and-vote-handlers	-
 0x54edd90	0x54edf00	368	node115-fp-action-dispatch-recording-sub_account_owner-recording-54edd90	equal	collect.py:RE-010-node115-recording-copies-2	-
 0x54edf00	0x54ee070	368	node115-fp-action-dispatch-timed_sub_account_owner-54edf00	equal	collect.py:RE-010-node115-recording-copies-3	-
+0x54ee070	0x54ee685	1557	node115-fp-action-dispatch-deposit-credit-timed-54ee070	padding	collect.py:RE-010-node115-deposit-credit-apply	-
+0x54ee690	0x54eecac	1564	node115-fp-action-dispatch-deposit-credit-recording-54ee690	padding	collect.py:RE-010-node115-deposit-credit-apply	-
 0x54f2840	0x54f2b09	713	node115-fp-action-dispatch-log-caller-vote-recording-54f2840	padding	collect.py:RE-010-node115-event-log-callers	-
 0x54f2b10	0x54f2dc3	691	node115-fp-action-dispatch-vote-event-apply-timed-54f2b10	equal	RE-002-node115-unwind-comparison	-
 0x54f3230	0x54f3498	616	node115-fp-ad-sub-spot-54f3230	equal	collect.py:RE-010-node115-sub-spot-processors	-
@@ -650,6 +661,8 @@ start	end	bytes	id	status	source	open_reason
 0x5576c90	0x55770de	1102	node115-action-dispatch-agent-send-asset-timed-5576c90	padding	collect.py:RE-010-node115-dispatch-agent-send-asset	-
 0x55770e0	0x55772cb	491	node115-fp-action-dispatch-request-wrapper-number_request-recording-55770e0	equal	collect.py:RE-010-node115-request-builders	-
 0x55772d0	0x55774bb	491	node115-fp-action-dispatch-request-wrapper-number_request-timed-55772d0	equal	collect.py:RE-010-node115-request-builders	-
+0x557cfa0	0x557d3d2	1074	node115-i3924-send-asset-prepare-557cfa0	equal	collect.py:RE-010-node115-i3924-send-asset-prepare	-
+0x557d3e0	0x557d812	1074	node115-i3924-send-asset-prepare-557d3e0	equal	collect.py:RE-010-node115-i3924-send-asset-prepare	-
 0x557dbc0	0x557dd6f	431	node115-fp-ad-recording-endpoints-557dbc0	equal	RE-010-node115-recording-endpoints	-
 0x557dd70	0x557df1f	431	node115-xcopy-557dd70	equal	collect.py:RE-010-node115-dispatch-low-endpoint-keys	-
 0x55883a0	0x5588661	705	node115-dcopy-55883a0	equal	collect.py:RE-007-i3920-pdi-refresh	-
@@ -775,5 +788,6 @@ start	end	bytes	id	status	source	open_reason
 0x5b2fbd0	0x5b2fd12	322	node115-fp-action-dispatch-handler-batch_from_iter-recording-5b2fbd0	equal	collect.py:RE-010-node115-batch-and-link-handlers	-
 0x5b30980	0x5b30ac2	322	node115-fp-action-dispatch-handler-batch_from_iter-timed-5b30980	equal	collect.py:RE-010-node115-batch-and-link-handlers	-
 0x5b84ad0	0x5b84dc4	756	node115-l1map-keys-collect-5b84ad0	equal	RE-010-node115-dispatch-handler-frames	-
+0x5b89cf0	0x5b8a0be	974	node115-l1map-values-collect-5b89cf0	padding	collect.py:RE-001-node115-l1map-values-collect-v184	-
 0x5b97c30	0x5b97f24	756	node115-l1map-keys-collect-5b97c30	equal	collect.py:RE-002-node115-l1map-keys-collect	-
 0x5ba1990	0x5ba1c84	756	node115-l1map-keys-collect-5ba1990	equal	RE-010-node115-dispatch-handler-frames	-

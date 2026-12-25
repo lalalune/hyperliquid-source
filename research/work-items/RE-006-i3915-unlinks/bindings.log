@@ -1,0 +1,35 @@
+
+running 5 tests
+test differential::grouped_house_lookup ... ok
+test differential::replay_both_markets ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test differential::grouped_house_lookup ... ok
+test differential::replay_both_markets ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+house lookups 44 unwinds 27 drop probes 20 released buffers 56
+_ZN11book_unlink11detach_core17h2dd706df9f023091E 1604 d6fe048a2b1dc08ae23f03ee8f1597742733ddf57bce1a455362fc127e29fdda
+cancel_perp 8485 65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf
+cancel_spot 8500 7e068e75b023c863e7976a5746a84d5c9bd6918e9281eb9fd25f8e5cc84c2db9
+0x243a3b0 62 2 raw equal after placement 215c6a3a4a6848d11213cd15745dfcc525287a78b93fc4bac50e20cc1aeb569a
+0x2437740 297 11 raw equal after placement 5403decbbbf9e675507c0ee45b3f5afa70f0e825730c266cbaf9fe36d2292aac
+0x230af10 297 11 raw equal after placement efeb6c6afcc31dfa23ec1b19e4b7a1fb70010e3630017d17fb0d5be79ff5634a
+0x2a8b370 139 8 raw equal after placement b32a9e205fba4ff42ccbd65e9dbe5d14a21b0bc6d59a2b21b1eb3d69d2568b35
+0x26f5d10 768 18 raw equal after placement f47caf425bcc0aed1df8764a42d915832646b35c4c55fc36a63fb6e64156f1b8
+0x24c8ac0 357 0 raw equal after placement 176f324c9eb67fa2d19d90a14696c27ca2882a3f8b947cb1e5e7bf33cd4f8ce4
+helper-unplaced.bin 18766 0a1a36636c0370c18be2681b51064e6b8b0ac078c55dde1daf336152658b0cd4
+helper-placed.bin 1920 004d4fe20b840b27417b44bb60a618b767801e584c87270626856acc16f7f782
+bindings.json 87489 1e71a785d4844b300d094a33ef307a4f1d17d70cc59b2c36a9a7fde28473facc
+6 helper FDEs, 1920 bytes, 50 independent displacement mutations rejected
+both cancellation bodies still have unequal lengths

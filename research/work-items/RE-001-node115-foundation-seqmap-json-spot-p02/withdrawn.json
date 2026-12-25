@@ -1,0 +1,33 @@
+{
+ "reason": "Not registered: RE-001-node115-alt-dec24-seqmap-visitors registered the same extent from its own compiled build first (node115-fa-dec24-seqmap-2b58580); this packet keeps the independent rebuild and its control.",
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-foundation-seqmap-json-spot-p02-2b58580",
+   "label": "Duplicate-rejecting IndexMap sequence visitor, SeqMap Pairs::visit_seq over pair sequence (0x2b58580)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 45450624,
+   "end": 45451706,
+   "target_body_sha256": "985190c8bf27168bb579095be2cb63160c2ffc0865845f332823142bb1e0176e",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-seqmap-json-spot-p02/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1082,
+    "body_sha256": "f794747492eefb361ca85c1f18d6263743a46b9bf4f7ef3e43c0551cec1a4cb1"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild, 16 codegen units, hashbrown with allocator-api2, serde_json 1.0.154 readers instantiated in the library crate, three lookup users of the SpotUserState map",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function section of equal length",
+   "evidence": "research/work-items/RE-001-node115-foundation-seqmap-json-spot-p02/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-seqmap-json-spot-p02/census.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

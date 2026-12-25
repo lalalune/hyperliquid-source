@@ -23,9 +23,9 @@ pub struct VoteRequests<'a, F> {
 impl HotStuffVoteState {
     /// Like try_vote_from_store, also append the request action if accepted.
     /// Block hashes must be the projected outputs of 0x57e8d40.
-    pub fn try_vote_with_requests<P: BlockProposerProvider>(
+    pub fn try_vote_with_requests<Q, P: BlockProposerProvider>(
         &mut self,
-        rounds: &mut RoundState,
+        rounds: &mut RoundState<Q>,
         active: &impl VoteMembership,
         proposers: &P,
         store: &BatchStore,

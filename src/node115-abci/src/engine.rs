@@ -32,6 +32,8 @@ pub const PRUNE_KEEP_EVM_CHECKPOINTS: usize = 100;
 
 mod archive_marker;
 pub use archive_marker::{TAR_COMPLETE_MARKER, mark_daily_evm_checkpoints};
+mod daily_archive;
+pub use daily_archive::{DailyArchiveIo, DailyArchiveWarning, archive_daily_evm_checkpoints};
 
 /// Per-checkpoint deletion sentinel checked by `0x3d5dca0` (`0x3d5dd85`, rodata `0x44c7fc`).
 pub const MARKED_FOR_DELETION_MARKER: &str = "MARKED_FOR_DELETION";
@@ -152,6 +154,38 @@ pub enum RootPlan {
     Skip,
     RawOnly,
     Checkpoint(CheckpointKind),
+}
+
+impl RootPlan {
+    /// Shared selector for the logical engine and both native history layouts.
+    pub(crate) fn select(
+        height: u64,
+        freeze_height: Option<u64>,
+        replay: bool,
+        cadence: u64,
+    ) -> Result<Self, RootPlanError> {
+        let fixed = height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS);
+        if let Some(freeze) = freeze_height
+            && freeze < height
+            && (!fixed || !replay)
+        {
+            return Err(RootPlanError::PastFreeze { height, freeze });
+        }
+        if replay {
+            return Ok(RootPlan::Skip);
+        }
+        if freeze_height == Some(height) {
+            return Ok(RootPlan::Checkpoint(CheckpointKind::Freeze));
+        }
+        if fixed {
+            return Ok(RootPlan::Checkpoint(CheckpointKind::Periodic));
+        }
+        match height.checked_rem(cadence) {
+            Some(0) => Ok(RootPlan::RawOnly),
+            Some(_) => Ok(RootPlan::Skip),
+            None => Err(RootPlanError::ZeroInterval),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -575,27 +609,12 @@ impl AbciEngine {
     /// Ordered checks in 0x5a07ec0. On a fixed-cadence height the first
     /// freeze check is bypassed, so mode 2 can return before the second.
     pub fn root_plan(&self, height: u64) -> Result<RootPlan, RootPlanError> {
-        let fixed = height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS);
-        if let Some(freeze) = self.state.hardfork_height
-            && freeze < height
-            && (!fixed || self.root_context_mode != 2)
-        {
-            return Err(RootPlanError::PastFreeze { height, freeze });
-        }
-        if self.root_context_mode == 2 {
-            return Ok(RootPlan::Skip);
-        }
-        if self.state.hardfork_height == Some(height) {
-            return Ok(RootPlan::Checkpoint(CheckpointKind::Freeze));
-        }
-        if fixed {
-            return Ok(RootPlan::Checkpoint(CheckpointKind::Periodic));
-        }
-        match height.checked_rem(self.state.periodic_root_cadence) {
-            Some(0) => Ok(RootPlan::RawOnly),
-            Some(_) => Ok(RootPlan::Skip),
-            None => Err(RootPlanError::ZeroInterval),
-        }
+        RootPlan::select(
+            height,
+            self.state.hardfork_height,
+            self.root_context_mode == 2,
+            self.state.periodic_root_cadence,
+        )
     }
 
     /// Compatibility predicate for synthetic fixtures where zero disables the interval.
@@ -1245,9 +1264,10 @@ pub fn select_checkpoints_to_prune(mut heights: Vec<u64>, keep: usize) -> Vec<u6
 /// Build the daily EVM checkpoint tar command after the selected rows and
 /// both output paths are known (node #115: `0x38c40f0`).
 ///
-/// A regular final tar suppresses work. A `TAR_COMPLETE` below an input
-/// member is instead excluded from the output. Heights retain their supplied
-/// order and multiplicity. This builds a command but does not run it.
+/// A regular final tar suppresses work. The exclusion argument retains
+/// both literal double quotes, so GNU tar includes nested `TAR_COMPLETE`
+/// markers. Heights retain their supplied order and multiplicity.
+/// This builds a command without running it.
 pub fn build_daily_evm_tar_command(
     db_home: &Path,
     selected_heights: &[u64],
@@ -1258,7 +1278,7 @@ pub fn build_daily_evm_tar_command(
         return None;
     }
     let mut cmd = Command::new("tar");
-    cmd.arg("--exclude=**/TAR_COMPLETE")
+    cmd.arg("--exclude=\"**/TAR_COMPLETE\"")
         .arg("-C")
         .arg(db_home.join("checkpoint"))
         .arg("-cf")

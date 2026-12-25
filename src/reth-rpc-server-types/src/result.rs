@@ -86,6 +86,8 @@ pub fn to_raw_value(s: &str) -> Result<RawJsonValue, fmt::Error> {
         match ch {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
+            '\x08' => out.push_str("\\b"),
+            '\x0c' => out.push_str("\\f"),
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
@@ -158,6 +160,12 @@ mod tests {
     fn rpc_err_empty_data_encodes_as_0x() {
         let err = rpc_err(3, "revert", Some(&[]));
         assert_eq!(err.data().unwrap().get(), "\"0x\"");
+    }
+
+    #[test]
+    fn raw_value_uses_short_escapes_between_unicode_controls() {
+        let raw = to_raw_value("\x07\x08\x0b\x0c\x0e").unwrap();
+        assert_eq!(raw.get(), r#""\u0007\b\u000b\f\u000e""#);
     }
 
     #[test]

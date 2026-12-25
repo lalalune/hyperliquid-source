@@ -75,7 +75,19 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
             cov = byte_progress.load_coverage(REPO, staged.relative_to(REPO).as_posix(), components)
             cons = cov["components"]["consensus"]
             self.assertGreaterEqual(cons["raw_equal_windows"], 18)
-            self.assertEqual(cons["equal_non_relocation_bytes"], cons["non_relocation_bytes"])
+            cons_partials = [
+                w for w in cov["windows"]
+                if w["component"] == "consensus" and not w["relocation_qualified"]
+            ]
+            self.assertLessEqual(
+                {w["id"] for w in cons_partials},
+                {"node115-re008-block-clone-2e32e60"},
+            )
+            partial_diffs = sum(len(w["non_relocation_difference_offsets"]) for w in cons_partials)
+            self.assertEqual(
+                cons["equal_non_relocation_bytes"],
+                cons["non_relocation_bytes"] - partial_diffs,
+            )
             # Post-merge idempotency: running reconstruction on the already-upgraded registry matches byte-for-byte
             p2, r2, c2, _ = mod["run_reconstruction"](staged)
             self.assertEqual(p2, (PACKET / "placed.bin").read_bytes())

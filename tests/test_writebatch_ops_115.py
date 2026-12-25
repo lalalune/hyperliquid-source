@@ -222,6 +222,26 @@ def test_pipeline_success():
           "timestamped put record bytes")
     check(len(seen) == 1, "timestamped put still dispatches")
 
+    # Virtual slot 0xe0 writes its Status directly into sret out (%rbx)
+    # across all six impls (impl_put.txt 0x5e9447a..0x5e9447d et al.).
+    def failing_dispatch(db_object, batch, op):
+        return Status(code=5, subcode=2, message="io failure on " + op)
+
+    for op, value in (("put", b"v"), ("delete", None),
+                      ("singledelete", None), ("merge", b"v"),
+                      ("deleterange", b"end"), ("putentity", b"v")):
+        status, batch, rec, path = run_operation(
+            op, Status(), CfResolve(ts_size=0, cf_id=0),
+            b"key", value, dispatch=failing_dispatch)
+        check(not status.ok and status.code == 5 and status.subcode == 2
+              and status.message == "io failure on " + op,
+              "%s propagates non-OK Status returned by slot 0xe0 dispatch" % op)
+        check(status is rec, "%s returned status is dispatch status" % op)
+        check(batch is not None and batch.count == 1,
+              "%s failing dispatch still carries built batch" % op)
+        check(path == ("inner" if op == "putentity" else "tail"),
+              "%s failing dispatch keeps append path" % op)
+
 
 def test_pipeline_errors():
     # Guard non-OK: copied, no batch, no dispatch.
@@ -477,6 +497,7 @@ def main():
     test_native_width_fields()
     test_deleted_modelled_fields_refused()
     test_respelled_modelled_fields_refused()
+    test_guard_strdup_nul_and_resolve_u16_code()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
@@ -564,6 +585,29 @@ def test_respelled_modelled_fields_refused():
     out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
     check(out.ok and batch.count == 1,
           "respelled messages stay unread")
+
+
+def test_guard_strdup_nul_and_resolve_u16_code():
+    # All six wrappers deep-copy non-null guard_status.message via 0x61cf610
+    # (strlen@plt + __strncpy_chk), truncating at the first NUL byte.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(INVALID_ARGUMENT, 7, "guard err\x00hidden"),
+            CfResolve(), b"k", val)
+        check(out.code == INVALID_ARGUMENT and out.subcode == 7
+              and out.message == "guard err" and batch is None
+              and rec is None and path is None,
+              "%s wrapper 0x61cf610 truncates guard message at NUL" % op)
+    # All six middles load 16-bit (code_, subcode_) via movzwl and store
+    # mov %r8w/%r9w,(%rbx) on non-OK resolve status.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(), CfResolve(code=0x0304, message="cf err"), b"k", val)
+        check(out.code == 0x0304 and out.message == "cf err"
+              and batch is None and rec is None and path is None,
+              "%s middle preserves full 16-bit resolve code word" % op)
 
 
 if __name__ == "__main__":

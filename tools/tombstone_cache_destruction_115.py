@@ -385,22 +385,36 @@ def rb_erase(nodes, node_size):
         stack.append(node.get("right"))
         stack.append(node.get("left"))
     freed = []
-
-    def erase(node):
+    # Explicit stack instead of recursion: validation above
+    # already walks iteratively, but the erase itself recursed
+    # once per level, so a degenerate right (or left) chain a
+    # few hundred nodes deep -- a shape validation accepts --
+    # died with RecursionError after freeing only a prefix.
+    # (node, expanded) keeps the order right subtree, node,
+    # left subtree at any depth.
+    stack = [(nodes, False)]
+    while stack:
+        node, expanded = stack.pop()
         if node is None:
-            return
-        erase(node.get("right"))
-        freed.append(node["id"])
-        erase(node.get("left"))
-
-    erase(nodes)
+            continue
+        if expanded:
+            freed.append(node["id"])
+            stack.append((node.get("left"), False))
+        else:
+            stack.append((node, True))
+            stack.append((node.get("right"), False))
     return freed
 
 
 def destroy_flush_job_info(info):
-    """The 0x5ecd650 unique_ptr<FlushJobInfo> destructor: 13 strings,
+    """The 0x5ecd650 unique_ptr<FlushJobInfo> destructor: 14 strings,
     two maps at +0x2d0/+0x300 (0x60-byte nodes), one vector at +0x328
-    of 0x38-byte elements."""
+    of 0x38-byte elements.
+
+    ``strings`` and ``maps`` are given in member (ascending offset)
+    order; members are destroyed in reverse: the +0x328 vector
+    (elements first to last), the +0x300 then +0x2d0 map, the strings
+    from +0x2a0 down to +0x8, then the 0x340-byte delete."""
     # Validate the whole shape before tracing: a non-dict info
     # crashed with a raw AttributeError, a str strings/maps was
     # iterated per character (disposing/erasing names that were
@@ -425,12 +439,15 @@ def destroy_flush_job_info(info):
             "of exact str names")
     vector_len = _qword("vector_len", info.get("vector_len", 0))
     trace = []
-    for name in strings:
-        trace.append("dispose_string:" + name)
-    for name in maps:
-        trace.append("erase_map:" + name)
+    # 0x5ecd664..0x5ecd6bf: the +0x328 vector, elements ascending.
     for i in range(vector_len):
         trace.append("destroy_vector_element:%d" % i)
+    # 0x5ecd6c4 (+0x300), then 0x5ecd730 (+0x2d0).
+    for name in reversed(maps):
+        trace.append("erase_map:" + name)
+    # 0x5ecd798 (+0x2a0) down to 0x5ecd956 (+0x8).
+    for name in reversed(strings):
+        trace.append("dispose_string:" + name)
     trace.append("delete_0x340")
     return trace
 

@@ -11,6 +11,7 @@ use node_runtime::{
 use std::{
     collections::BTreeSet,
     net::{Ipv4Addr, Shutdown, SocketAddr, TcpStream},
+    sync::Mutex,
     time::{Duration, Instant},
 };
 
@@ -377,9 +378,15 @@ fn registered_connection_age_and_replica_deadline_are_distinct() {
 fn evm_pages_and_done_follow_the_greeting_on_the_admitted_stream() {
     use node_runtime::bincode_fork::ByteVec;
 
-    for registered in [true, false] {
+    for (registered, shared) in [(true, false), (true, true), (false, false)] {
         let mut reg = ConnectionRegistry::for_gossip(true);
-        let mut listener = if registered {
+        let shared_reg = Mutex::new(ConnectionRegistry::for_gossip(true));
+        let mut listener = if shared {
+            GossipListener::WithSharedRegistry {
+                connections: &shared_reg,
+                policy: GossipPeerPolicy::Any,
+            }
+        } else if registered {
             policy(&mut reg)
         } else {
             GossipListener::WithoutRegistry
@@ -398,6 +405,7 @@ fn evm_pages_and_done_follow_the_greeting_on_the_admitted_stream() {
             )
             .unwrap()
             .unwrap();
+        assert_eq!(shared_reg.lock().unwrap().is_connected(LOCAL), shared);
 
         let mut keys = vec![];
         let next = listener
@@ -432,6 +440,7 @@ fn evm_pages_and_done_follow_the_greeting_on_the_admitted_stream() {
                 GossipNext::Stream
             }
         );
+        assert!(shared_reg.lock().unwrap().is_empty());
         assert!(reg.is_empty());
         assert_eq!(client.recv_bytes(None, None).unwrap(), [1, 1, 2, 3]);
         let mut expected = vec![0, 2, 0, 1, 255, 2, 9, 8, 251, 251, 0];

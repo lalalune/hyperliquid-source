@@ -1,0 +1,11 @@
+# Offline log, 2026-12-24. Nothing from the target was executed.
+
+## python3 -B research/work-items/RE-010-i11358-locus-ust-removal/check.py (Mac, Python 3.12.14, capstone 5.0.7)
+421 sites in 247 functions, 384 followed to the end; 184 followed again with the same result
+19 instructions wrote the length word, none lowers it on a map with 0x60-byte entries; 14 direct writes
+3 controls: real removals are reported; 0x3be8660 only reads `ust`
+reach.tsv reproduced
+
+## sites.tsv: follow.py on the box (Python 3.12.3), before the script was moved into this packet
+limit 2500000, k 3 for k = 0, 1, 2: 377 sites followed to the end, 44 stopped at the limit
+limit 40000000 for those 44: 7 followed to the end, 37 stopped at the limit

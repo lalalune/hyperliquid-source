@@ -19,7 +19,7 @@ class BridgeWithdrawalFinalVotesTests(unittest.TestCase):
         record, = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/bridge-3917-dec24.json").read_text())
         row, = [w for w in shard["windows"] if w["start"] == 0x368C5B0]
-        self.assertEqual((row["end"], row["component"]), (0x368D379, "bridge"))
+        self.assertEqual((row["end"], row["component"]), (0x368D379, "l1-shared"))
         self.assertEqual(row["target_body_sha256"], record["target_sha256"])
 
 

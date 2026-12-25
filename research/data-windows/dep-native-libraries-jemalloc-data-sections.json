@@ -1,0 +1,93 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-jemalloc-relro-64da480",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "tikv-jemalloc-sys 0.6.1 (jemalloc 5.3.0-1-ge13ca993) .data.rel.ro run 0x64da480 (48 B, 1 input sections of jemalloc.pic.o)",
+   "section": ".data.rel.ro",
+   "address": 105751680,
+   "size": 48,
+   "target_body_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+   "source": {
+    "path": "research/work-items/RE-002-node115-jemalloc-data-sections/compiled.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 48,
+    "body_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+   },
+   "source_kind": "GCC 13.3 libjemalloc_pic.a input sections placed by RE-002-node115-jemalloc-source-link (rust-lld probe link)",
+   "boundary_basis": "Part of the jemalloc .data.rel.ro output (placed input sections, compared byte for byte) that no earlier data window covers; every R_X86_64_64 field of the objects is R_X86_64_RELATIVE in #115 with the addend the source link computes",
+   "evidence": "research/work-items/RE-002-node115-jemalloc-data-sections/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-jemalloc-data-sections/records.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-jemalloc-relro-64df190",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "tikv-jemalloc-sys 0.6.1 (jemalloc 5.3.0-1-ge13ca993) .data.rel.ro run 0x64df190 (184 B, 6 input sections of ehooks.pic.o, nstime.pic.o, stats.pic.o)",
+   "section": ".data.rel.ro",
+   "address": 105771408,
+   "size": 184,
+   "target_body_sha256": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
+   "source": {
+    "path": "research/work-items/RE-002-node115-jemalloc-data-sections/compiled.bin",
+    "encoding": "binary",
+    "offset": 48,
+    "length": 184,
+    "body_sha256": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda"
+   },
+   "source_kind": "GCC 13.3 libjemalloc_pic.a input sections placed by RE-002-node115-jemalloc-source-link (rust-lld probe link)",
+   "boundary_basis": "Part of the jemalloc .data.rel.ro output (placed input sections, compared byte for byte) that no earlier data window covers; every R_X86_64_64 field of the objects is R_X86_64_RELATIVE in #115 with the addend the source link computes",
+   "evidence": "research/work-items/RE-002-node115-jemalloc-data-sections/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-jemalloc-data-sections/records.json",
+    "pointer": [
+     "windows",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-jemalloc-data-64ffab0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "tikv-jemalloc-sys 0.6.1 (jemalloc 5.3.0-1-ge13ca993) .data run 0x64ffab0 (841 B, 49 input sections of arena.pic.o, background_thread.pic.o, base.pic.o, extent.pic.o, extent_dss.pic.o, extent_mmap.pic.o, hook.pic.o, hpa_hooks.pic.o, jemalloc.pic.o, mutex.pic.o, nstime.pic.o, pages.pic.o, prof.pic.o, san.pic.o, stats.pic.o, tcache.pic.o)",
+   "section": ".data",
+   "address": 105904816,
+   "size": 841,
+   "target_body_sha256": "55251eeec40ad68667e0f753f1c1f721023589b30a177411418f5e059f554dd9",
+   "source": {
+    "path": "research/work-items/RE-002-node115-jemalloc-data-sections/compiled.bin",
+    "encoding": "binary",
+    "offset": 232,
+    "length": 841,
+    "body_sha256": "55251eeec40ad68667e0f753f1c1f721023589b30a177411418f5e059f554dd9"
+   },
+   "source_kind": "GCC 13.3 libjemalloc_pic.a input sections placed by RE-002-node115-jemalloc-source-link (rust-lld probe link)",
+   "boundary_basis": "Part of the jemalloc .data output (placed input sections, compared byte for byte) that no earlier data window covers; every R_X86_64_64 field of the objects is R_X86_64_RELATIVE in #115 with the addend the source link computes",
+   "evidence": "research/work-items/RE-002-node115-jemalloc-data-sections/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-jemalloc-data-sections/records.json",
+    "pointer": [
+     "windows",
+     2,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

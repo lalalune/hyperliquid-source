@@ -10,5 +10,5 @@
 - **Change list vs upstream `reth v2.3.0 / v2.4.1`:**
   1. Preserves the full Ethereum hardfork enum through `Prague`, `Osaka`, `Bpo1..Bpo5`, and `Amsterdam` (matching the `#115` `ParisCancunPragueOsakaAmsterdam` hardfork set and `0x5bd51a0` vtable/ordering evidence).
   2. Retains `ForkCondition` (`Block`, `TTD`, `Timestamp`, `Never`) with exact 56-byte representation and total ordering (`Block < TTD < Timestamp < Never`).
-  3. Retains `ChainHardforks::insert` deduplication by hardfork name and sorted insertion by `(ForkCondition, name)` matching `src/hardforks/mod.rs:150:20` (0-line shift).
+  3. Retains `ChainHardforks::insert` deduplication by hardfork name and insertion after equal `ForkCondition` entries with a separate name index matching `src/hardforks/mod.rs:150:20` (0-line shift).
   4. Removes upstream workspace/serde/alloy dependency coupling so the crate builds offline with zero external lockfile sources.

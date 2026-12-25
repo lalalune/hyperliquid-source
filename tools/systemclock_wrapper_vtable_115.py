@@ -49,6 +49,13 @@ def _i64(value):
     return v - (1 << 64) if v >= SIGN64 else v
 
 
+def _cstr(value):
+    """Truncate a const char* C-string at the first NUL byte per strlen@plt."""
+    if isinstance(value, str):
+        return value.split("\x00", 1)[0]
+    return value
+
+
 WRAPPER_VTABLE = 0x64CDD88
 EMULATED_VTABLE = 0x64D1650
 POSIX_VTABLE = 0x64CE930
@@ -219,7 +226,7 @@ class PosixClock(Clock):
             5: self._prepare_options,
             12: self._serialize_options,
             14: lambda: self.name,
-            15: lambda: self.name,
+            15: lambda: _cstr(self.name),
             16: self._is_instance_of,
             17: lambda: None,
             18: lambda: self.secondary_name,
@@ -242,7 +249,14 @@ class PosixClock(Clock):
         return Status(True)
 
     def _is_instance_of(self, name):
-        return name in ("DefaultClock", "PosixClock")
+        """0x5d2e770 (Customizable::IsInstanceOf): empty query returns
+        False (0x5d2e774), then checks slot 14 (Name) and slot 18
+        (NickName) without delegating to a wrapped clock."""
+        if not name:
+            return False
+        # 0x5d2e770 measures slot 14 (Name) and slot 18 (NickName) const char*
+        # results with strlen@plt before memcmp against std::string name.
+        return name == _cstr(self.call_slot(14)) or name == _cstr(self.call_slot(18))
 
     def _sleep(self, micros):
         self.slept_micros += micros
@@ -295,20 +309,22 @@ class SystemClockWrapper(Clock):
 
     def _get_option(self, name):
         """Slot 2 GetOption: the "id" fast path. Name length 2 with
-        bytes "id" (0x6469) calls slot 15 (GetId) on this and returns
-        the id string with an OK Status; any other name goes to the
-        generic path 0x6099030 (modelled as a miss)."""
+        bytes "id" (0x6469) calls virtual slot 15 (GetId, 0x609d7c0
+        call *0x78(%rax)) on this and returns the id string with an
+        OK Status; any other name goes to the generic path 0x6099030
+        (modelled as a miss)."""
         if len(name) == 2 and name == "id":
-            return self._get_id(), Status(True)
+            return self.call_slot(15), Status(True)
         return None, Status(False, "unknown option")
 
     def _are_equivalent(self, other):
         """Slot 3 AreEquivalent: config flag <= 1 or this == other
-        returns 1; a null other returns 0; otherwise memcmp the two
-        GetId() strings. Equal ids with flag <= 2 return 1; equal
-        ids with flag > 2 tail-jump to the deeper check 0x60996a0
-        (the hook); different ids write "id" into the out string
-        and return 0."""
+        returns 1; a null other returns 0; otherwise calls other's
+        slot 15 (0x609dc98) then this's slot 15 (0x609dca7) and
+        memcmps the two GetId() strings. Equal ids with flag <= 2
+        return 1; equal ids with flag > 2 tail-jump to the deeper
+        check 0x60996a0 (the hook); different ids write "id" into
+        the out string and return 0."""
         # areequivalent-609dc40.objdump.txt 0x609dc62 (cmpb $0x1,0x2c(%rsi); jbe)
         # and 0x609dd0a (cmpb $0x2,0x2c(%r12)): compare only the unsigned low byte.
         flag = self.config_flag & 0xFF
@@ -316,8 +332,9 @@ class SystemClockWrapper(Clock):
             return 1, ""
         if other is None:
             return 0, ""
-        mine = self.call_slot(15)
+        # 0x609dc98 calls other->GetId() before 0x609dca7 calls this->GetId().
         theirs = other.call_slot(15)
+        mine = self.call_slot(15)
         if mine != theirs:
             return 0, "id"
         if flag <= 2:
@@ -342,18 +359,26 @@ class SystemClockWrapper(Clock):
         the id comes from the wrapped clock's Name when one is
         installed (see the open unknown in the packet README)."""
         if self.name is not None:
-            return self.name
+            return _cstr(self.name)
         if self.target is not None:
             return self.target.call_slot(15)
         return ""
 
     def _is_instance_of(self, name):
-        """Slot 16 IsInstanceOf: the wrapper answers for its own
-        names and defers to the wrapped clock otherwise."""
-        if name in ("SystemClockWrapper",):
-            return True
-        if self.target is not None:
-            return self.target.call_slot(16, name)
+        """Slot 16 IsInstanceOf (0x5d2e770, Customizable::IsInstanceOf):
+        empty name returns False (0x5d2e774); otherwise compares against
+        slot 14 (Name, 0x5d2e792) and slot 18 (NickName, 0x5d2e7b0) and
+        returns False on miss without delegating to self.target."""
+        if not name:
+            return False
+        if _slot_value(_field(self, "vtable"), 14) is not None:
+            own_name = self.call_slot(14)
+            if own_name is not None and _cstr(own_name) == name:
+                return True
+        if _slot_value(_field(self, "vtable"), 18) is not None:
+            nick = self.call_slot(18)
+            if nick is not None and _cstr(nick) == name:
+                return True
         return False
 
     def _serialize_options(self, config, prefix):

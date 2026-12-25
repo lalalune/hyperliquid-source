@@ -275,3 +275,30 @@ fn explicit_override_keeps_the_decoder_error_across_an_equal_stamp() {
     assert_eq!(loader.try_reload_file(&path), Ok(true));
     assert_eq!(loader.last_load_error(), None);
 }
+
+#[test]
+fn unrelated_path_reload_keeps_the_watched_files_decoder_error() {
+    let f = Fixture::new();
+    let path = f.0.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    let mut loader = f.load();
+    f.write("{", 101, 0);
+    let error = loader.try_reload_file(&path).unwrap_err();
+    assert_eq!(loader.last_load_error(), Some(&error));
+
+    // A newer, unrelated file reloads successfully but is not the watched
+    // override: its success must not clear the watched file's error, just
+    // as its failure would not replace that error.
+    let other = f.0.join("other_gossip_config.json");
+    fs::write(&other, REPLACEMENT).unwrap();
+    File::open(&other)
+        .unwrap()
+        .set_modified(UNIX_EPOCH + Duration::new(102, 0))
+        .unwrap();
+    assert_eq!(loader.try_reload_file(&other), Ok(true));
+    assert_eq!(loader.last_load_error(), Some(&error));
+
+    // Repairing the watched file itself still clears the error.
+    f.write(REPLACEMENT, 103, 0);
+    assert_eq!(loader.try_reload_file(&path), Ok(true));
+    assert_eq!(loader.last_load_error(), None);
+}

@@ -3,7 +3,8 @@
 //! (stand-in K24/V88 types: only sizes and offsets are observed; the IP is at value +0x38, the user at +0x3c) and the
 //! LazyLock pair table of RE-012-i3919-node-runtime-private-ip-table. Build devices, not claims about the node:
 //! Fm is std's FilterMap with find_map behind a never-inlined wrapper (in #115 the find_map 0x543f480 is out of
-//! line), translate is marked inline. Map::next of this probe (the callee 0x5ab7c60) does NOT match; see README.
+//! line), translate is marked inline. Map::next (the callee 0x5ab7c60) matches when the private test is a pattern
+//! match with a 16..=31 range and the two directions are separate inline helpers (to_priv / to_pub); see README.
 use std::collections::{btree_map, vec_deque, BTreeSet};
 use std::hint::black_box;
 
@@ -90,21 +91,15 @@ pub static PRIVATE_TO_PUBLIC: LazyLock<Vec<(Ipv4Addr, Ipv4Addr)>> = LazyLock::ne
 });
 
 #[inline]
+fn privv(ip: Ipv4Addr) -> bool { matches!(ip.octets(), [10, ..] | [192, 168, ..] | [172, 16..=31, ..]) }
+#[inline]
+fn to_priv(ip: Ipv4Addr) -> Option<Ipv4Addr> { if privv(ip) { None } else { PRIVATE_TO_PUBLIC.iter().find_map(|&(a, b)| (ip == b).then_some(a)) } }
+#[inline]
+fn to_pub(ip: Ipv4Addr) -> Option<Ipv4Addr> { if !privv(ip) { None } else { PRIVATE_TO_PUBLIC.iter().find_map(|&(a, b)| (ip == a).then_some(b)) } }
+#[inline]
 pub fn translate(ip: Ipv4Addr, local_main: bool) -> Ipv4Addr {
-    if local_main {
-        if !ip.is_private() {
-            if let Some(private) = PRIVATE_TO_PUBLIC.iter().find_map(|&(private, public)| (ip == public).then_some(private)) {
-                return private;
-            }
-        }
-    } else if ip.is_private() {
-        if let Some(public) = PRIVATE_TO_PUBLIC.iter().find_map(|&(private, public)| (ip == private).then_some(public)) {
-            return public;
-        }
-    }
-    ip
+    if local_main { to_priv(ip) } else { to_pub(ip) }.unwrap_or(ip)
 }
-
 pub fn mk<'a>(it: SmallMapIter<'a, K24, V88>, set: &'a BTreeSet<Address>, local_main: &'a bool) -> impl Iterator<Item = (Address, Ipv4Addr)> + 'a {
     Fm { iter: it, f: move |(_, v): (&'a K24, &'a V88)| if set.contains(&v.user) { Some(v) } else { None } }
         .map(move |v| (v.user, translate(v.ip, *local_main)))

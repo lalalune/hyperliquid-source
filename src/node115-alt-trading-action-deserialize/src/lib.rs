@@ -193,6 +193,28 @@ mod tests {
     }
 
     #[test]
+    fn order_builder_without_sub_builder_shares_decodes() {
+        // The signed builder body omits `s` when shares are empty
+        // (action-wire Builder), so the JSON form with only `b`/`f`
+        // must decode the same as an explicit empty `s`.
+        let user = format!("0x{}", "11".repeat(20));
+        for builder in [
+            format!(r#"{{"b":"{user}","f":10}}"#),
+            format!(r#"{{"b":"{user}","f":10,"s":[]}}"#),
+        ] {
+            let text = format!(
+                r#"{{"type":"order","orders":[{{"a":1,"b":true,"p":"2.5","s":"1","r":true,"t":{{"trigger":{{"isMarket":true,"triggerPx":"2.4","tpsl":"sl"}}}}}}],"grouping":"normalTpsl","builder":{builder}}}"#
+            );
+            let Ok(Action::Order(action)) = read(&text) else {
+                panic!("{text}")
+            };
+            let info = action.builder.expect("builder present");
+            assert_eq!(info.f.0, 10);
+            assert!(info.s.is_empty());
+        }
+    }
+
+    #[test]
     fn votes_use_their_wire_letters() {
         let vote = |body: &str| match read(&format!(r#"{{"type":"VoteGlobalAction",{body}}}"#)) {
             Ok(Action::VoteGlobal(vote)) => vote,

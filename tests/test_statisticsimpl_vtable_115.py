@@ -102,7 +102,8 @@ check(s.name() == "BasicStatistics", "Name is BasicStatistics")
 check(s.nickname() == "", "NickName is empty")
 check(s.get_id() == "BasicStatistics", "GetId is the Name")
 check(s.is_instance_of("BasicStatistics"), "IsInstanceOf(Name)")
-check(s.is_instance_of(""), "IsInstanceOf(NickName)")
+check(not s.is_instance_of(""),
+      "IsInstanceOf(empty) is 0 (0x5d2e774 cmpq $0,0x8(%rsi); je 0x5d2e810)")
 check(not s.is_instance_of("Statistics"), "IsInstanceOf(other)")
 check(not s.is_instance_of("BasicStatisticsX"),
       "IsInstanceOf(wrong length)")
@@ -454,5 +455,19 @@ check(_s_z2.shards[0].tickers[0] == 11 and _s_z2.shards[1].tickers[0] == 88,
 
 check(m.Status(0x100).ok() is True, "Status.ok masks code to byte width")
 check(m.Status(0x101).ok() is False, "Status.ok nonzero low byte is False")
+
+# --- regression: names are C strings, ToString limits count bytes ---
+cs = fresh()
+cs.record_tick(0, 7, cpu=cpu(0))
+check(cs.to_string(["t\0junk"], []) == "t COUNT : 7\n",
+      "ToString ticker name stops at NUL (%s, 0x60708c3)")
+check(cs.to_string([], ["h\0junk"]).startswith("h P50 : "),
+      "ToString histogram name stops at NUL (%s, 0x6070971)")
+check(cs.get_ticker_map(["t\0junk"]) == {"t": 7},
+      "ticker-map key is strlen(name) bytes (0x607615f)")
+check(cs.to_string(["\u00e9" * 120], []) == "\u00e9" * 99 + "\udcc3",
+      "ToString cuts the ticker line at 199 bytes (0x60708ad)")
+check(cs.to_string([], ["\u00e9" * 70]) == "",
+      "ToString drops a histogram line of >= 200 bytes (0x6070978)")
 
 print("%d checks passed" % CHECKS)

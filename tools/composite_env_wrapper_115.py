@@ -259,7 +259,9 @@ class OptionsVector:
         otherwise (the model keeps the heap flag)."""
         if len(self.records) == self.capacity:
             self.grow()
-        heap = len(name) > self.SSO_LIMIT
+        # 0x6099d5f: cmp $0xf,%r12 on the std::string byte length.
+        heap = len(name.encode("utf-8", "surrogateescape")) \
+            > self.SSO_LIMIT
         self.records.append({"name": name, "ptr1": ptr1, "ptr2": ptr2,
                              "heap": heap})
         return self.records[-1]
@@ -286,8 +288,10 @@ class OptionsVector:
             else:
                 moved.append(dict(record))
         self.records = moved
+        # 0x6099a02: test %r13,%r13 / je skips a null old buffer.
+        if self.capacity != 0:
+            self.buffer_freed = True
         self.capacity = new_capacity
-        self.buffer_freed = True
         return new_capacity
 
     def destroy(self):
@@ -295,8 +299,10 @@ class OptionsVector:
         record (heap strings freed), then free the buffer."""
         disposed = len(self.records)
         self.records = []
+        # 0x5fcf54e: test %rbx,%rbx / je skips a null buffer.
+        if self.capacity != 0:
+            self.buffer_freed = True
         self.capacity = 0
-        self.buffer_freed = True
         return disposed
 
 
@@ -431,12 +437,19 @@ class CompositeEnvWrapper(CompositeEnv):
         if (target.sp_a is None or target.sp_a.obj is None) \
                 and target.wrapped is not None:
             src = target.wrapped.sp_a
+            if src is None and target.sp_a is not None:
+                # 0x5fd75fd..0x5fd7636 never test the source object: a
+                # null source is copied too, releasing the old control.
+                src = SharedPtr(None, None)
             if src is not None:
                 target.sp_a = _fill_null(target.sp_a, src)
                 events.append("sp-a-copied-in")
         if (target.sp_b is None or target.sp_b.obj is None) \
                 and target.wrapped is not None:
             src = target.wrapped.sp_b
+            if src is None and target.sp_b is not None:
+                # 0x5fd7649..0x5fd7681: the +0x38 twin.
+                src = SharedPtr(None, None)
             if src is not None:
                 target.sp_b = _fill_null(target.sp_b, src)
                 events.append("sp-b-copied-in")

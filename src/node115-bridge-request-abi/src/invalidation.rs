@@ -170,3 +170,242 @@ fn convert<S: TokenStorage>(
     output[24..32].copy_from_slice(&count.to_le_bytes());
     Ok(())
 }
+
+/// Detached slice passed to the ABI encoder at 0x44e6cfd.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EncoderInput {
+    pub address: u64,
+    pub count: u64,
+}
+
+/// Build the three owning tokens from the 56-byte tuple at 0x44e6c40.
+/// The caller supplies the label and message vector headers, followed by
+/// the scalar. Only initialized fields are written. Stop at encoder entry
+/// or the first error, before any outer cleanup. Use fresh storage on error.
+pub fn encoder_input(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut impl TokenStorage,
+) -> Result<EncoderInput, TokenError> {
+    let base = storage.reserve(120).ok_or(TokenError::Allocation {
+        alignment: 8,
+        bytes: 120,
+    })?;
+    let mut array = [0; 40];
+    array_token(
+        tuple[24..48].try_into().unwrap(),
+        messages,
+        storage,
+        &mut array,
+    )?;
+
+    Ok(store_input(tuple, storage, base, &array))
+}
+
+/// As encoder_input, assuming the allocation error handler unwinds.
+/// Before the first reservation succeeds the tuple owns both vectors.
+/// During conversion the inner cleanup already consumes the messages.
+/// Missing snapshot bytes stop the model immediately.
+pub fn encoder_input_with_unwind(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut impl CleanupStorage,
+) -> Result<EncoderInput, TokenError> {
+    let word = |at| u64::from_le_bytes(tuple[at..at + 8].try_into().unwrap());
+    let release_label = |arena: &mut dyn TokenStorage| {
+        if word(0) != 0 {
+            arena.release(word(8), word(0));
+        }
+    };
+    let Some(base) = storage.reserve(120) else {
+        release_label(storage);
+        if word(24) != 0 {
+            storage.release(word(32), word(24) << 5);
+        }
+        return Err(TokenError::Allocation {
+            alignment: 8,
+            bytes: 120,
+        });
+    };
+    let mut array = [0; 40];
+    let source = tuple[24..48].try_into().unwrap();
+    if let Err(err) = array_token_with_unwind(source, messages, storage, &mut array) {
+        if err != TokenError::MissingMessages {
+            release_label(storage);
+            storage.release(base, 120);
+        }
+        return Err(err);
+    }
+    Ok(store_input(tuple, storage, base, &array))
+}
+
+fn store_input(
+    tuple: &[u8; 56],
+    storage: &mut impl TokenStorage,
+    base: u64,
+    array: &[u8; 40],
+) -> EncoderInput {
+    storage.write(base, &[6]);
+    storage.write(base.wrapping_add(8), &tuple[..24]);
+    storage.write(base.wrapping_add(40), &array[..1]);
+    storage.write(base.wrapping_add(48), &array[8..32]);
+    storage.write(base.wrapping_add(80), &[4]);
+    storage.write(base.wrapping_add(88), &tuple[48..]);
+    storage.write(base.wrapping_add(96), &[0; 24]);
+    EncoderInput {
+        address: base,
+        count: 3,
+    }
+}
+
+/// Run a detached encoder over the tag-seven slice, then release its owners
+/// in the order observed after 0x44e6cfd. The encoder borrows the tokens
+/// and must return a result independent of their storage. Only normal
+/// returns are modeled. Errors during construction stop at error entry.
+pub fn with_encoder_input<S: CleanupStorage, T>(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut S,
+    encoder: impl FnOnce(EncoderInput, &S) -> T,
+) -> Result<T, TokenError> {
+    let input = encoder_input(tuple, messages, storage)?;
+    let result = encoder(input, storage);
+    let word = |at| u64::from_le_bytes(tuple[at..at + 8].try_into().unwrap());
+    if word(0) != 0 {
+        storage.release(word(8), word(0));
+    }
+    let count = word(40);
+    if count != 0 {
+        // The conversion reserved exactly count slots and 32 bytes per payload.
+        let array = storage.read_pointer(input.address.wrapping_add(56));
+        for index in 0..count {
+            let payload = storage.read_pointer(array.wrapping_add(40 * index + 16));
+            storage.release(payload, 32);
+        }
+        storage.release(array, count * 40);
+    }
+    storage.release(input.address, 120);
+    Ok(result)
+}
+
+/// Call that propagated an exception to the tag-seven owner. A failing
+/// destructor owns its own cleanup, so the caller continues at its successor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EncoderUnwind {
+    Encode,
+    DropLabel,
+    DropMessages,
+    DropScalar,
+}
+
+/// Resume outer cleanup for a live three-token slice from encoder_input.
+/// The snapshot must reflect any earlier drops. Model only the remaining
+/// owners through _Unwind_Resume, assuming no second exception.
+pub fn unwind_encoder_input(
+    input: EncoderInput,
+    site: EncoderUnwind,
+    storage: &mut impl CleanupStorage,
+) {
+    let base = input.address;
+    if site == EncoderUnwind::Encode {
+        let capacity = storage.read_pointer(base.wrapping_add(8));
+        if capacity != 0 {
+            let label = storage.read_pointer(base.wrapping_add(16));
+            storage.release(label, capacity);
+        }
+    }
+    if matches!(site, EncoderUnwind::Encode | EncoderUnwind::DropLabel) {
+        let capacity = storage.read_pointer(base.wrapping_add(48));
+        let array = storage.read_pointer(base.wrapping_add(56));
+        let length = storage.read_pointer(base.wrapping_add(64));
+        for index in 0..length {
+            let slot = array.wrapping_add(index * 40);
+            let size = storage.read_pointer(slot.wrapping_add(8));
+            if size != 0 {
+                let payload = storage.read_pointer(slot.wrapping_add(16));
+                storage.release(payload, size);
+            }
+        }
+        if capacity != 0 {
+            storage.release(array, capacity * 40);
+        }
+    }
+    // The scalar owns no allocation.
+    storage.release(base, 120);
+}
+
+/// Propagation points inside the tag-seven encoder (ELF VA 0x169e350).
+/// Only the word writer leaves a word buffer owned by this frame.
+/// Flattening takes ownership before the call at 0x169e49d.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayoutUnwind {
+    Sizing,
+    Writing { words: u64, capacity: u32 },
+    Flattening,
+    DroppingArray,
+}
+
+/// Resume cleanup of the normalized [dynamic label, array, scalar] layout.
+/// The caller supplies the detached allocation addresses and array capacity
+/// in 32-byte records from a valid snapshot. Array children are borrowed
+/// static words. The label and scalar have no allocation in this frame.
+pub fn unwind_layout(
+    layouts: u64,
+    children: u64,
+    capacity: u64,
+    stage: LayoutUnwind,
+    mut release: impl FnMut(u64, u64),
+) {
+    if let LayoutUnwind::Writing { words, capacity } = stage {
+        if capacity != 0 {
+            release(words, u64::from(capacity) * 32);
+        }
+    }
+    // The drop landing pad starts at the scalar after the in-flight array.
+    if stage != LayoutUnwind::DroppingArray && capacity != 0 {
+        release(children, capacity * 32);
+    }
+    release(layouts, 3 * 32);
+}
+
+/// Failed conversion at 0x169c216 in one tag-seven normalization frame.
+/// An array element is a borrowed word. Only a completed array in the
+/// outer frame owns another allocation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Normalizing {
+    Label,
+    Array,
+    Element { index: u64, count: u64 },
+    Scalar { children: u64, count: u64 },
+}
+
+/// Replay one 0x169c28f landing pad on a valid detached frame. The caller
+/// supplies the allocation base of that frame. Report each initialized
+/// descriptor before its descendants, then release by capacity. For nested
+/// failures the enclosing frame separately resumes at Normalizing::Array.
+pub fn unwind_normalization(
+    base: u64,
+    failed: Normalizing,
+    mut visit: impl FnMut(u64),
+    mut release: impl FnMut(u64, u64),
+) {
+    use Normalizing::*;
+    let (initialized, capacity) = match failed {
+        Label => (0, 3),
+        Array => (1, 3),
+        Element { index, count } => (index, count),
+        Scalar { .. } => (2, 3),
+    };
+    for i in 0..initialized {
+        visit(base + 32 * i);
+    }
+    if let Scalar { children, count } = failed {
+        for i in 0..count {
+            visit(children + 32 * i);
+        }
+        if count != 0 {
+            release(children, 32 * count);
+        }
+    }
+    release(base, 32 * capacity);
+}

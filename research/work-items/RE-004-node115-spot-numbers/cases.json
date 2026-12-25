@@ -1,0 +1,33 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Pair index of a spot pair number",
+  "issues": "#3908",
+  "notes": "**What the function does** (offsets from the code). `fn(number: usize in rdi, meta: &SpotMeta in rsi) -> Option<usize>` in rax and rdx.\n\n1. `number < 100,000,000`: the pair row `meta.pairs[number]` (vector at +0x00, stride 0x20) must exist. Its first word, the base token, goes with\n   `meta + 0x48` to the token classifier 0x3c07600. Class 0 gives `Some(number)`, any other class `None`.\n2. Otherwise `rest = number - 100,000,000`, `outcome = rest / 10`, `side = rest % 10`. Sides 2 to 9 give `None`.\n3. `contains_key(&outcome)` in the index map at +0xd8 (buckets of 0xa0 bytes, key at +0x98). On a miss the function builds the error with tag 0xfc\n   and drops it at once (0x46ec470), then returns `None`: a check that returns a `Result` whose error is thrown away.\n4. A second lookup of the same key returns the outcome row. The side record (0x20 bytes, at row +0x00 or +0x20) holds the token index at +0x18.\n5. `meta.tokens[token]` (vector at +0x18, stride 0x158) is unwrapped at `l1/src/spot_meta.rs:119:33`. If the pair list of the token (+0x50) has\n   exactly one element, that element is the result, else `None`.\n\nThe callers 0x46aac00 (number to asset, matched before) and 0x2c6fa00 / 0x2c6fdb0 (name to asset) test the flag before they use the value.\n\n**Observed**: constants, offsets, strides, both lookups, the error tag, the panic locations and the call targets. **Inferred**: all names, and that\nnumber, outcome and side mean what the callers suggest.\n\n**What closed the open difference.** [RE-004-spot-pair-115](../RE-004-spot-pair-115/README.md) had the function at 465 of 483 bytes: the node loads the\nonly pair behind `cmp rcx, 1; jne`, then computes the flag again with `cmp rcx, 1; sete`. Three source properties give that code together:\n\n* The list helper returns an `Option` that its caller takes apart and builds again (`let pair = only_pair(..)?; Some(pair)`), and the helper is\n  inlined by LLVM, not by rustc. LLVM then replaces the flag by the branch condition.\n* The function that looks up the outcome takes the address of its own by-value parameter (`contains_key(&outcome)`). The end of that slot's\n  lifetime keeps the exit block of the inlined function separate, so the flag is not merged with the flag of the first case and simplified away.\n* The side is chosen by a `match` that returns a reference, which gives the byte offset 0 or 0x20 before the lookups.\n\n**Build devices**: the model is a library crate of its own with four codegen units (public functions are then called through the GOT, as in the\nnode); a trait keeps the list helper generic, so that rustc's MIR inliner leaves it alone; `#[inline(never)]` on the function, on the classifier and\non the driver function; `users.rs` holds further users of the map and of the error's drop glue. The error enum is the layout model of\nRE-004-i3908-b19-wire-asset-and-scaled-product (MIT, this repository) with one name changed. The classifier body is a sketch; the node's\n0x3c07600 is matched in RE-010-node115-admission-spot-classes."
+ },
+ "bindings": {
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12spot_numbers8outcomesNtB4_8Outcomes11class_token(\\.llvm\\.\\d+)?$": "0x3c07600",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapjNtNtCs[0-9A-Za-z]+_12spot_numbers8outcomes7OutcomeE4hashjEBT_(\\.llvm\\.\\d+)?$": "0x47172c0",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCorejNtNtCs[0-9A-Za-z]+_12spot_numbers8outcomes7OutcomeE12get_index_ofjEB14_(\\.llvm\\.\\d+)?$": "0x3ed2280",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12spot_numbers3err7L1ErrorEBK_(\\.llvm\\.\\d+)?$": "0x46ec470",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf"
+ },
+ "cases": [
+  {
+   "address": "0x46aa570",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_12spot_numbers9spot_meta14pair_of_numberNtB2_5PairsEB4_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "spot_numbers::spot_meta::pair_of_number::<spot_numbers::spot_meta::Pairs> [probe names]"
+  }
+ ]
+}

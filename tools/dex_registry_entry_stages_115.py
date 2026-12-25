@@ -321,7 +321,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.mem = {}
-        self.zf = self.cf = self.sf = self.of = False
+        self.zf = self.cf = self.sf = self.of = self.pf = False
         self.log = []
         self.steps = 0
         self.heap = HEAP_BASE
@@ -411,18 +411,21 @@ class Machine:
         m = mask(size)
         self.zf = (r & m) == 0
         self.sf = bool((r >> (8 * size - 1)) & 1)
+        self.pf = bin(r & 0xFF).count('1') % 2 == 0
         self.cf, self.of = cf, of
 
     def cond(self, c):
         _require_fields('Reject')
-        z, cf, sf, of = self.zf, self.cf, self.sf, self.of
+        z, cf, sf, of, pf = self.zf, self.cf, self.sf, self.of, self.pf
+        if pf is None and c in (10, 11):
+            raise Reject('use of undefined parity flag')
         if None in (z, cf, sf, of) and c in (0, 1, 12, 13, 14, 15):
             if of is None:
                 raise Reject('use of undefined overflow flag')
         if z is None or sf is None:
             if c in (4, 5, 6, 7, 8, 9, 12, 13, 14, 15):
                 raise Reject('use of undefined zero/sign flag')
-        return [of, not of, cf, not cf, z, not z, cf or z, not (cf or z), sf, not sf, False, True,
+        return [of, not of, cf, not cf, z, not z, cf or z, not (cf or z), sf, not sf, pf, not pf,
                 sf != of, sf == of, z or sf != of, (not z) and sf == of][c]
 
     def alu(self, mn, a, b, size):
@@ -506,7 +509,7 @@ class Machine:
                 r = self.regs[0] * self.get(ins.a, 8)
                 self.regs[0], self.regs[2] = r & MASK, r >> 64
                 self.cf = self.of = bool(r >> 64)
-                self.zf = self.sf = None
+                self.zf = self.sf = self.pf = None
             elif mn in ('inc', 'dec'):
                 a = self.get(ins.a, size)
                 r = (a + (1 if mn == 'inc' else -1)) & mask(size)
@@ -519,15 +522,15 @@ class Machine:
                 cnt = self.get(ins.b, 1) & (63 if size == 8 else 31)
                 a = self.get(ins.a, size)
                 if mn == 'rol':
-                    cnt %= bits
-                    r = ((a << cnt) | (a >> (bits - cnt))) & mask(size) if cnt else a
+                    rot = cnt % bits
+                    r = ((a << rot) | (a >> (bits - rot))) & mask(size) if rot else a
                     if cnt:
                         self.cf = bool(r & 1)
                         self.of = bool(((r >> (bits - 1)) & 1) ^ (r & 1)) if cnt == 1 else None
                 elif cnt:
                     if mn == 'shl':
                         r = (a << cnt) & mask(size)
-                        cf = bool((a >> (bits - cnt)) & 1)
+                        cf = bool((a >> (bits - cnt)) & 1) if cnt <= bits else False
                         of = bool(((r >> (bits - 1)) & 1) ^ cf) if cnt == 1 else None
                     else:
                         r = a >> cnt
@@ -543,6 +546,7 @@ class Machine:
                 v = self.get(ins.b, size)
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
+                self.pf = None
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
                 self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)

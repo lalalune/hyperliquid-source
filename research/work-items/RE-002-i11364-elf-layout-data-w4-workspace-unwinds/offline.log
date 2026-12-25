@@ -1,0 +1,68 @@
+# 2026-12-25T01:19:11Z base 359bb4d6b29, Linux x86-64, python3 3.12.3, rustc 1.95.0
+# input: extract.py --run --no-data over 25 Cargo [workspace] harnesses (--offline --locked --workspace)
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr.py (run 1 == run 2 byte-identical)
+0340a1bbb5f73c382a8db8238cf3178e0f221b6fa73db9b98a8ee45ac9c604dd  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/fde.bin
+31b11f46bc8b3d5914edae9f49b9c5e70d7e99cafa1093a4c50ea15f3a72cbf3  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/lsda.bin
+891b840570d051854ad8572fbb503b1cec7594d80c13e7fbec4d238821c789fb  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv
+c4301723058d618e9da30dfa6e846adb558a0847e94198e134c93fc7ab714e6b  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/summary.json
+71ba819cc6fba32dd29cbd9b42744f2f9b391280dd49c0d444c27c4b1901aa7a  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/hdr.bin
+cb88b0003e201a38ccc382662476b7da31bfcf77e3118bfb63ea5b785861b000  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/entries.tsv
+b8c85df28ddba6fd3f9edda17c9376a9e58b7442952ef12b8bbc884613d24692  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/summary.json
+e427ef6f3ea214a459f20869d33c3775ee1e0d48cde013cebfd288349eb72038  research/data-windows/elf-layout-data-w4-eh-frame.json
+5114c088b09bf7f9c7d09efa1d74a528035d7ea910c2e99844cd0e2e8edd3d7d  research/data-windows/elf-layout-data-w4-gcc-except-table.json
+c3af015e754306c44129a762c78ed882fa42f71d62e25832d4ce09ba19c9f9fa  research/data-windows/elf-layout-data-w4-eh-frame-hdr.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/register.py --check
+2524 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/register.py --self-test
+rejected: flipped CFA program byte: FDE differs after filling
+rejected: flipped exception table byte: table differs after filling
+rejected: record bound to another function: FDE differs after filling
+rejected: another node CIE: FDE differs after filling
+rejected: function .text window gone: function no longer registered with this extent
+rejected: function .text window one byte longer: function no longer registered with this extent
+self-test passed: 6 corruptions rejected, uncorrupted controls accepted
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr.py --check
+2288 committed entries verified against the node; files, shard and pins reproduce
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+$ python3 -O -B tools/byte_window_overlaps.py
+exit 0
+
+# Wave 2: 2026-12-25T01:45:58Z base 9d887de12b1, Linux x86-64, python3 3.12.3
+# determinism run 1 == run 2 SHA-256:
+0d69aef2e9cecb4cacf199e14fcce09b3e7aaa28df49c54dc9f18b569b4340b3  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/fde.bin
+d711e342aed3f1aab5b2e3235d7af0f049b848479deb2c1682898b15aa9d76ac  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/lsda.bin
+8a77ee763b1ce24af90bc659145ba63f76ac24bc340732c75ad72491f8b8746c  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv
+3fa2a1a1aabb51de0b5a3daaab61c6b7dfd97c906a24369afc1674607f97c25d  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/summary.json
+2cfdbcdb80dca1c3b8b23508fa9ee92e16f6d97551b83cfe31950cc3cac6d56c  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/hdr.bin
+c35f33e2d00d4e91fa8ce29928575e8d645a1fba78e970772fd0f2a707249c5c  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/entries.tsv
+44da808cb9c460c9d9cc970738fd16408aa7f2eb18bd9154189bcc34c86eb9ff  research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr/summary.json
+92d52438253237ab0844ada2b56648f922ad80058e00478ea98db43a8c0b2f6c  research/data-windows/elf-layout-data-w4-eh-frame.json
+5d12792f79ec90aef8abb8dfbac39f22db4cefd32a7d0c3746f70c1b3ec57e4a  research/data-windows/elf-layout-data-w4-gcc-except-table.json
+d6eb30890fe3f240b44b9eb685cf4937effb294023320f350b4cc5cd7ddf20a6  research/data-windows/elf-layout-data-w4-eh-frame-hdr.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/register.py --check
+3874 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr.py --check
+3205 committed entries verified against the node; files, shard and pins reproduce
+
+--- Wave 3 (2026-12-25, hl115-pr-2 Ubuntu 24.04 Python 3.12.3 -O -B, rustc 1.95.0) ---
+Extracted next batch of distinct Cargo [workspace] harnesses (skipping rsc* micro-harnesses).
+Cumulative registered counts:
+  .eh_frame:         3,485 FDEs, 2,850 windows, 248,868 B raw-equal (213,136 B compiled)
+  .gcc_except_table: 894 tables, 885 windows, 47,872 B raw-equal (216 unique)
+  .eh_frame_hdr:     3,485 entries, 2,879 windows, 27,880 B raw-equal
+  Total:             6,614 windows, 324,620 B raw-equal (0 overlaps)
+Checks:
+  Double-import determinism (register.py + hdr.py): PASS
+  register.py --check: PASS (4,379 records, 0 stale owners)
+  register.py --self-test: PASS (6/6 refused)
+  hdr.py --check: PASS (3,485 entries)
+  hdr.py --self-test: PASS (7/7 refused)
+  tests.test_elf_layout_data_w4_workspace_unwinds: PASS (4/4)

@@ -228,14 +228,19 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     if allocate is not None:
         try:
             allocate(RECORD_SIZE)
-        except Exception:
-            # No pointer has been saved to the stack at this call.
+        except BaseException:
+            # No pointer has been saved to the stack at this
+            # call. The unwind releases and resumes for every
+            # exception type, not only Exception subclasses.
             _unwind(False, events)
             raise
     try:
         record = build_record(g, x, y, events)
-    except Exception:
-        # The allocation belongs to this frame until publication.
+    except BaseException:
+        # The allocation belongs to this frame until
+        # publication, on BaseException unwinds too: a
+        # KeyboardInterrupt/SystemExit from the builder
+        # skipped the free and the release/resume.
         _unwind(True, events)
         raise
     slot.record = record
@@ -246,8 +251,10 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     if notifier is not None:
         try:
             notifier(out, published)
-        except Exception:
-            # 0x61bcebd -> 0x61bcecc -> 0x61bcdb5 skips delete.
+        except BaseException:
+            # 0x61bcebd -> 0x61bcecc -> 0x61bcdb5 skips
+            # delete but still releases and resumes, on
+            # BaseException unwinds too.
             _unwind(False, events)
             raise
     events.append(("release",))

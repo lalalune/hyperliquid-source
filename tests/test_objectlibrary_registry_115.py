@@ -317,6 +317,10 @@ def test_get_deleter_tag_only():
     assert reg.get_deleter("St19_Sp_make_shared_tag") is reg
     assert reg.get_deleter("St23_Sp_counted_ptr_inplaceIN7rocksdb13ObjectLibraryESaIvELN9__gnu_cxx12_Lock_policyE2EE") is None
     assert reg.get_deleter("*St19_Sp_make_shared_tag") is None
+    # 0x5feff97 compares via strcmp@plt, stopping at the first NUL byte.
+    assert reg.get_deleter("St19_Sp_make_shared_tag\x00extra") is reg
+    assert reg.get_deleter("St19_Sp_make_shared_ta\x00g") is None
+    assert reg.get_deleter("\x00St19_Sp_make_shared_tag") is None
 
 
 def test_pinned_constants():
@@ -401,6 +405,25 @@ def test_respelled_registry_fields_refused():
             "respelled registry %s accepted" % name)
     # name is never read by count.
     assert respell(_fresh_registry(), "name").count() == (0, 0)
+
+
+def test_pattern_match_utf8_byte_lengths():
+    # 0x61f8430 / 0x61f8280 operate on std::string UTF-8 byte lengths/offsets.
+    entry = PatternEntry("café")
+    assert entry.pattern_len == 5  # b"caf\xc3\xa9"
+    # Empty element in mode 0 advances pos by 1 byte (0x61f82af lea 0x1(%rsi));
+    # on 3-byte UTF-8 "aé" (b"a\xc3\xa9"), pos=1 -> 2 != qlen(3), so mode-2 tail fails.
+    e2 = PatternEntry("a")
+    e2.elements = [SubPattern("", 0), SubPattern("", 2)]
+    assert e2.matches("ab") is True
+    assert e2.matches("aé") is False
+    # Byte offset gate (0x61f8465..0x61f846f): offset + plen <= qlen in UTF-8 bytes.
+    e3 = PatternEntry("é")
+    e3.offset = 2
+    e3.elements = [SubPattern("!", 2)]
+    assert e3.matches("é!") is False  # qlen=3 < 2+2=4
+    e3.offset = 1
+    assert e3.matches("é!") is True   # qlen=3 >= 1+2=3
 
 
 if __name__ == "__main__":

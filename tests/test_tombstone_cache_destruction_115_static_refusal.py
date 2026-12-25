@@ -66,4 +66,4 @@ def test_well_formed_unchanged():
     assert m.rb_erase({"id": 1, "right": {"id": 2}}, 0x30) == [2, 1]
     assert m.destroy_flush_job_info(
         {"strings": ["a"], "maps": [], "vector_len": 1}) == [
-        "dispose_string:a", "destroy_vector_element:0", "delete_0x340"]
+        "destroy_vector_element:0", "dispose_string:a", "delete_0x340"]

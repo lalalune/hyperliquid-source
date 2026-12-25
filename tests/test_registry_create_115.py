@@ -602,6 +602,46 @@ _prefix[7:15] = (0x2064616F6C20746F).to_bytes(8, "little")
 check("could-not-load message matches the stored immediates",
       MSG_COULD_NOT_LOAD.encode(), bytes(_prefix) + b"Statistics")
 
+# 0x6071a85 -> 0x60716d0 (0x60716fc..0x6071713): signed int32 shard_bits loop
+for _hw, _want_bits in ((0, 3), (1, 3), (8, 3), (9, 4), (16, 4),
+                        (17, 5), (32, 5), (33, 6), (64, 6),
+                        (0x40000000, 30), (0x80000000, 3), (0xFFFFFFFF, 3)):
+    _st = StatisticsImpl(hardware_concurrency=_hw)
+    check("shard_bits(%#x)" % _hw, (_st.shard_bits, _st.shard_count),
+          (_want_bits, 1 << _want_bits))
+try:
+    StatisticsImpl(hardware_concurrency=0x40000001)
+    check("shard_bits(0x40000001) non-terminating raises ValueError", False, True)
+except ValueError:
+    check("shard_bits(0x40000001) non-terminating raises ValueError", True, True)
+
+
+# Creator installs then raises a BaseException: the installed
+# object is still disposed and the exception propagates.
+for _failure in (KeyboardInterrupt(), SystemExit(3)):
+    _installed = []
+
+    def _install_then_base_raise(functor, name, slot, err,
+                                 failure=_failure,
+                                 installed=_installed):
+        obj = StatisticsImpl()
+        installed.append(obj)
+        slot.set(obj)
+        raise failure
+
+    _slot = SharedPtrSlot()
+    try:
+        create_by_name(registry_with_creator(_install_then_base_raise),
+                       "BasicStatistics", _slot)
+        check("create base raise propagates", False, True)
+    except BaseException as _caught:
+        check("create base raise propagates", _caught is _failure, True)
+    check("create base raise installed destroyed",
+          _installed[0].destroyed, True)
+    check("create base raise installed size",
+          _installed[0].deleted_size, STATISTICS_IMPL_SIZE)
+    check("create base raise slot empty", _slot.obj, None)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)

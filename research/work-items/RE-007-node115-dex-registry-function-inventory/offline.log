@@ -1,35 +1,33 @@
-$ python3 verify.py --write   (main 5732457ad4; nine MedianStreamTracker readers moved to foundation/exchange)
-$ python3 verify.py
-callers (other components)           226    760924
+callers (other components)           198    729385
 dependency                            13     18087
 registered:abci                        2       654
-registered:action-dispatch             1      1557
+registered:action-dispatch             4      4325
 registered:action-dispatch/dependency     2       260
 registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
 registered:assets                     12      7560
 registered:consensus/dependency        1       721
-registered:dex-registry              576    673524
-registered:dex-registry/dependency   142     75191
+registered:dex-registry              583    701212
+registered:dex-registry/dependency   147     79438
 registered:exchange                   38     32946
 registered:exchange/dependency        14     10218
 registered:foundation                 12     31382
-registered:foundation/dependency      65     51004
+registered:foundation/dependency      66     51432
 registered:info-api                   16      8559
 registered:info-api/dependency         3      1309
-registered:l1-shared                   1        66
-registered:orderbook                  36     42639
+registered:l1-shared                   3      6792
+registered:node-runtime/dependency     1        25
+registered:orderbook                  43     50160
 registered:orderbook/dependency        6      5322
 registered:risk                       10      7680
 registered:risk/dependency             4      2253
-registered:vaults                      1      2468
-registry                               3     27325
-registered_first_party 576
-open_registry 3
+registered:staking                     1       692
+registered:vaults                      8     11072
+registry                               1      2681
+registered_first_party 583
+open_registry 1
 undecided 0
-total_function_windows [579, 579]
-0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
+total_function_windows [584, 584]
 0x4469de0   2681 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collat
-0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-pinned rows 1251, live rows 1251, decisions changed since pinning 0
+pinned rows 1255, live rows 1255, decisions changed since pinning 0
 PASS: inventory.json reproduces

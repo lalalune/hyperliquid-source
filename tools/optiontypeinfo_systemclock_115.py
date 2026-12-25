@@ -171,7 +171,8 @@ def copy_record(out, src):
     type+verification (8 bytes at +0xa8) and flags (4 bytes at
     +0xb0). The +0x04 padding dword is never written. Returns out.
     """
-    out["+0x00"] = src["+0x00"]
+    out["+0x00"] = (src["+0x00"] & 0xFFFFFFFF
+                    if isinstance(src["+0x00"], int) else src["+0x00"])
     for off in range(0x08, 0xA8, 0x20):
         m = f"+0x{off:02x}"
         out[m] = {"functor": None, "manager": None, "invoker": None}
@@ -193,9 +194,12 @@ def copy_record(out, src):
             manager(2)
             out[m]["manager"] = hook
             out[m]["invoker"] = src[f"+0x{off + 24:02x}"]
-    out["+0xa8"] = src["+0xa8"]
-    out["+0xac"] = src["+0xac"]
-    out["+0xb0"] = src["+0xb0"]
+    out["+0xa8"] = (src["+0xa8"] & 0xFFFFFFFF
+                    if isinstance(src["+0xa8"], int) else src["+0xa8"])
+    out["+0xac"] = (src["+0xac"] & 0xFFFFFFFF
+                    if isinstance(src["+0xac"], int) else src["+0xac"])
+    out["+0xb0"] = (src["+0xb0"] & 0xFFFFFFFF
+                    if isinstance(src["+0xb0"], int) else src["+0xb0"])
     return out
 
 
@@ -231,7 +235,10 @@ def status_move(dst, src):
     """
     if dst is src:
         return dst
-    dst.code, dst.subcode = src.code & 0xFF, src.subcode
+    # 0x5fcdf7d..0x5fcdf89: movzbl (%rsi),%eax; mov %al,(%rdi) and
+    # movzbl 0x1(%rsi),%eax; mov %al,0x1(%rdi) copy both code and subcode
+    # as single unsigned bytes.
+    dst.code, dst.subcode = src.code & 0xFF, src.subcode & 0xFF
     old_state = dst.state
     dst.state = src.state
     src.code = 0
@@ -383,6 +390,15 @@ def default_init(registry):
     return b"SystemClock"
 
 
+def _cstr_bytes(value):
+    """Truncate a const char* byte string at the first NUL byte per strlen@plt."""
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value).split(b"\x00", 1)[0]
+    if isinstance(value, str):
+        return value.split("\x00", 1)[0]
+    return value
+
+
 def default_slot_0x80_predicate(clock, name_string):
     """The default slot-0x80 name predicate 0x5d2e770 (FDE
     0x5d2e770..0x5d2e832), read in full.
@@ -397,9 +413,10 @@ def default_slot_0x80_predicate(clock, name_string):
     """
     if len(name_string) == 0:
         return False
-    if name_string == clock.name_70:
+    if name_string == _cstr_bytes(clock.name_70):
         return True
-    if not _is_null_qword(clock.name_90) and name_string == clock.name_90:
+    if (not _is_null_qword(clock.name_90)
+            and name_string == _cstr_bytes(clock.name_90)):
         return True
     return False
 
@@ -495,10 +512,13 @@ def create_host(out, config_options, name_string, slot, current_slot,
         # 0x5fd4990 test %al,%al
         adopt = _low_byte_set(current.predicate_80(name_string))
     else:
+        # 0x5fd4750 and 0x5fd4a40 measure Name()/NickName() (const char*)
+        # with strlen@plt before comparing against std::string name_string.
         adopt = bool(name_string) and (
-            name_string == current.name_70 or
+            name_string == _cstr_bytes(current.name_70) or
             (not current.slot_90_is_default and
-             not _is_null_qword(current.name_90) and name_string == current.name_90))
+             not _is_null_qword(current.name_90)
+             and name_string == _cstr_bytes(current.name_90)))
     if adopt:
         result = _adopt(out, slot, saved, selector_zero)
     else:

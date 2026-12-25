@@ -58,9 +58,11 @@ def test_get_deleter_star_names_return_none():
     assert cb.get_deleter("*") is None
 
 
-def test_get_deleter_matching_typeinfo_returns_object():
+def test_get_deleter_control_block_typeinfo_returns_none():
+    # 0x61f8180 compares only against GOT 0x64ecdc8 / 0x96c770 ("St19_Sp_make_shared_tag"),
+    # never against the control block's own typeinfo.
     cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
-    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is cb
+    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is None
 
 
 def test_get_deleter_other_typeinfo_returns_none():
@@ -414,6 +416,15 @@ def test_non_callable_creator_refused_before_registering():
     else:
         raise AssertionError("non-callable registrar creator accepted")
     assert seen == []
+
+
+def test_get_deleter_strcmp_nul_truncation():
+    # 0x61f81a2..0x61f81b3 tests byte 0 against '*' then calls strcmp@plt
+    # against "St19_Sp_make_shared_tag", which stops at the first NUL byte.
+    cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
+    assert cb.get_deleter(m.MAKE_SHARED_TAG + "\x00trailing") is cb
+    assert cb.get_deleter("*" + m.MAKE_SHARED_TAG + "\x00trailing") is None
+    assert cb.get_deleter("St19_Sp_make_shared\x00_tag") is None
 
 
 if __name__ == '__main__':

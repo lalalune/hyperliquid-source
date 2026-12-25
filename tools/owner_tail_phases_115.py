@@ -500,25 +500,31 @@ def prologue_helper(mem, dest, options, arg4):
 
 
 def region_init(mem, owner, arg4_first, arg9):
-    """Phase A (0x5f105a0..0x5f10766): zero owner+0xa60..0xc38
-    with the self-pointer fields, +0xa60 = 1, +0xa80 =
-    *(arg4), +0xc20 = +0xc28 = arg9."""
+    """Phase A (0x5f105a0..0x5f10766): zero the owner+0xa60..0xc38
+    fields with the self-pointer fields, +0xa60 = 1, +0xa80 =
+    *(arg4), +0xc20 = +0xc28 = arg9. Only the stored widths are
+    written: the gaps between fields keep the bytes _Znwm
+    returned."""
     mem.write_byte(owner + 0xA60, 1)
     for off in range(0xA68, 0xA80):
         mem.write_byte(owner + off, 0)
     mem.write_qword(owner + 0xA80, arg4_first)
-    for off in range(0xA88, 0xAA0):
-        mem.write_byte(owner + off, 0)
+    mem.write_u16(owner + 0xA88, 0)     # 0x5f10603: mov %cx
+    mem.write_qword(owner + 0xA90, 0)
+    mem.write_u32(owner + 0xA98, 0)     # 0x5f10615: movl
     mem.write_qword(owner + 0xAA0, owner + 0xAB0)
     mem.write_qword(owner + 0xAA8, 0)
-    mem.write_byte(owner + 0xAB0, 0)
-    for off in range(0xAB1, 0xAC0):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xAB0, 0)    # 0x5f1062a: movb
     mem.write_qword(owner + 0xAC0, owner + 0xAD0)
     mem.write_qword(owner + 0xAC8, 0)
-    mem.write_byte(owner + 0xAD0, 0)
-    for off in range(0xAD1, 0xB38):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xAD0, 0)    # 0x5f1063c: movb
+    mem.write_bytes(owner + 0xAE0, bytes(16))
+    mem.write_qword(owner + 0xAF0, 0)
+    mem.write_u32(owner + 0xAF8, 0)     # 0x5f1064e: movl
+    mem.write_bytes(owner + 0xB00, bytes(16))
+    mem.write_qword(owner + 0xB10, 0)
+    mem.write_bytes(owner + 0xB18, bytes(16))
+    mem.write_qword(owner + 0xB28, 0)
     mem.write_u32(owner + 0xB38, 0)
     mem.write_qword(owner + 0xB40, 0)
     mem.write_qword(owner + 0xB48, owner + 0xB38)
@@ -530,16 +536,12 @@ def region_init(mem, owner, arg4_first, arg9):
     mem.write_u16(owner + 0xBCC, 0)
     mem.write_qword(owner + 0xBD0, owner + 0xBE0)
     mem.write_qword(owner + 0xBD8, 0)
-    mem.write_byte(owner + 0xBE0, 0)
-    for off in range(0xBE1, 0xBF0):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xBE0, 0)    # 0x5f10706: movb
     mem.write_byte(owner + 0xBF0, 0)
     mem.write_u32(owner + 0xBF4, 0)
     mem.write_qword(owner + 0xBF8, owner + 0xC08)
     mem.write_qword(owner + 0xC00, 0)
-    mem.write_byte(owner + 0xC08, 0)
-    for off in range(0xC09, 0xC18):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xC08, 0)    # 0x5f10730: movb
     mem.write_qword(owner + 0xC18, 0)
     mem.write_qword(owner + 0xC20, arg9)
     mem.write_qword(owner + 0xC28, arg9)
@@ -714,7 +716,7 @@ def install_table(mem, owner, table, log_k, entries):
                   BIG_CONTROL_SIZE, CACHE_OBJECT_SIZE)
     smalls = []
     releases = []
-    n = 1 << log_k
+    n = 1 << (log_k & 63)  # 0x5f1099b: shl %cl,%rax uses cl & 63
     for i in range(n):
         entry_addr = table + i * TABLE_ENTRY_SIZE
         small_addr = mem.alloc(SMALL_CONTROL_SIZE)
@@ -751,4 +753,7 @@ def caller_args(base, arg2, arg3):
     *(base)). `base` is a dict of the caller's object fields;
     rdi is the fresh 0xd20-byte owner and is the return value,
     not an argument here."""
-    return (base[0x40], base[0x368], arg2, base[0x8E0], arg3, base[0x00])
+    # 0x5d8ca33 / 0x5ed08a8: mov (%reg),%eax loads 32 bits and
+    # zero-extends before the push.
+    return (base[0x40], base[0x368], arg2, base[0x8E0], arg3,
+            base[0x00] & 0xFFFFFFFF)

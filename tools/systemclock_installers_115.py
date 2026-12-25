@@ -57,8 +57,16 @@ FACTORY_COUNTS = 0x100000001
 SCALE = 0x431BDE82D7B634DB
 
 
+def _i64(value):
+    """A qword read as the signed 64-bit value imul/sar operate on."""
+    value &= 0xFFFFFFFFFFFFFFFF
+    return value - (1 << 64) if value >> 63 else value
+
+
 def scaled_add(v40):
-    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae."""
+    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae. The
+    operand is the signed qword at +0x40 (0x6025f9c, 0x6025fa0)."""
+    v40 = _i64(v40)
     product = SCALE * v40  # signed 128-bit product
     high = product >> 64  # arithmetic shift, floor for negatives
     return (high >> 18) + (1 if v40 < 0 else 0)
@@ -263,9 +271,14 @@ class Wrapper:
         return obj
 
     def dtor_d2(self):
-        """0x6029230: the wrapper D2. Releases the wrapped clock,
-        installs the base vtable and destroys the options vector."""
+        """0x6029230: the wrapper D2. Installs the wrapper vtable,
+        releases the wrapped clock, installs the base vtable and
+        destroys the options vector."""
         events = []
+        # 0x602924a (D2), 0x602912a (Emulated D2), 0x602951a (D0) and
+        # 0x602963a (Emulated D0): mov %rax,(%rdi) stores 0x64cdd88
+        # before the null test and release of the +0x28 control block.
+        self.vtable = WRAPPER_VTABLE
         if self.wrapped is not None:
             events.extend(self.wrapped.release())
             self.wrapped = None
@@ -318,16 +331,19 @@ class EmulatedClock(Wrapper):
         _out, value_out = get_current_time(0x4FB647D0)
         obj.seeded = value_out  # +0x30
         obj.offset40 = 0  # +0x40, zeroed by the ctor
-        obj.mode = mode
-        obj.mode_dup = mode  # +0x48 and +0x49
+        # 0x60293ee movzbl %bpl,%eax; 0x60293f4 mov %cl,%ah; 0x602940f
+        # mov %ax,0x48(%rbx): only the low byte of mode is stored.
+        obj.mode = mode & 0xFF
+        obj.mode_dup = mode & 0xFF  # +0x48 and +0x49
         obj.options.append("", "this", 0x6505960)
         obj.options.append("", "this", 0x6505920)
         return obj
 
     def dtor_d2(self):
         """0x6029110: the Emulated D2. Same shape as the wrapper
-        D2: release the wrapped clock, install the base vtable,
-        destroy the options vector."""
+        D2: install the wrapper vtable (0x602912a), release the
+        wrapped clock, install the base vtable, destroy the
+        options vector."""
         return super().dtor_d2()
 
     def dtor_d0(self):
@@ -344,14 +360,15 @@ class EmulatedClock(Wrapper):
         +0x48 set returns *(node+0x30) plus the scaled add of
         *(node+0x40); flag clear recurses to the wrapped clock,
         merges the result, then runs the scaled add when the
-        merged code is 0. Returns (code, value)."""
-        if self.mode:
-            return 0, self.seeded + scaled_add(self.offset40)
+        merged code is 0. Returns (code, value). The flag is one byte
+        (0x6025ee9 movzbl) and the sum is a qword add (0x6025fae)."""
+        if self.mode & 0xFF:
+            return 0, _i64(self.seeded + scaled_add(self.offset40))
         if self.wrapped is None:
             return 0, value_out
         code, value = self.wrapped.obj.get_current_time(value_out)
         if code == 0:
-            value += scaled_add(self.offset40)
+            value = _i64(value + scaled_add(self.offset40))
         return code, value
 
 

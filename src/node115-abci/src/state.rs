@@ -16,6 +16,7 @@ use std::path::Path;
 pub mod diagnostic;
 pub mod expected;
 pub mod named_checkpoint;
+pub mod named_checkpoint_typed;
 pub mod read;
 mod publication;
 pub use publication::{SnapshotPublisher, publish_snapshot};

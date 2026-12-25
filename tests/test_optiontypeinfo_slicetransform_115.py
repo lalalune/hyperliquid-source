@@ -250,6 +250,55 @@ def test_host_empty_translated_name_releases():
     check("empty name disposes old", old_cb.disposed)
     check("empty name empties status", out.is_empty())
 
+    # 0x61ca900 -> 0x61ca7c4 / 0x61caa58: when both translated and
+    # options_map are empty, the host moves trans_status (0x60(%rsp))
+    # into out, preserving subcode and state even when code == 0.
+    old_cb2 = m.CountedBase(use=1, weak=1)
+    dest2 = m.SharedPtr(obj="old2", control=old_cb2)
+    out2 = m.Status(code=9)
+    ts = m.Status(code=0, subcode=5, state=b"ok-note")
+    m.create_host(out2, {"byte_1": False}, b"prefix_extractor", dest2,
+                  lambda cfg, nm, cur: (ts, b"", {}), m.Registry(),
+                  _noop_second())
+    check("empty release moves trans_status subcode", out2.code == 0 and out2.subcode == 5)
+    check("empty release moves trans_status state", out2.state == b"ok-note")
+    check("empty release disposes old2", dest2.obj is None and old_cb2.disposed)
+
+    # 0x61ca54d..0x61ca55d: or options_map._M_element_count (0xc8(%rsp))
+    # with translated.size() (0xf8(%rsp)); empty translated name with
+    # non-empty options_map must NOT release dest and must fall through
+    # to find_registry(registry, b"").
+    keep_cb = m.CountedBase(use=1, weak=1)
+    dest3 = m.SharedPtr(obj="keep", control=keep_cb)
+    out3 = m.Status()
+    m.create_host(out3, {"byte_1": False}, b"prefix_extractor", dest3,
+                  lambda cfg, nm, cur: (m.Status(), b"", {b"k": b"v"}),
+                  m.Registry(), _noop_second())
+    check("empty name with non-empty options misses registry with code 3",
+          out3.code == 3 and out3.state == b"Could not load SliceTransform")
+    check("empty name with non-empty options preserves dest on miss",
+          dest3.obj == "keep" and not keep_cb.disposed)
+
+    # Empty translated name with non-empty options_map invokes matching
+    # factory and installs the newly created object.
+    old_cb4 = m.CountedBase(use=1, weak=1)
+    dest4 = m.SharedPtr(obj="old4", control=old_cb4)
+    out4 = m.Status()
+    seen_key = []
+
+    def match_empty(key):
+        seen_key.append(key)
+        return key == b""
+
+    m.create_host(out4, {"byte_1": False}, b"prefix_extractor", dest4,
+                  lambda cfg, nm, cur: (m.Status(), b"", 1),
+                  _registry_with(_factory_success("from-options"),
+                                 predicate=match_empty),
+                  _noop_second())
+    check("empty name with non-empty options queries b''", seen_key == [b""])
+    check("empty name with non-empty options installs created object",
+          out4.is_empty() and dest4.obj == "from-options" and old_cb4.disposed)
+
 
 def test_host_find_miss_code_3():
     dest = m.SharedPtr()
@@ -338,16 +387,66 @@ def test_host_second_translator_on_success():
     out = m.Status(code=9)
     seen = []
 
-    def second(intermediate, cfg, obj, cur):
-        seen.append(obj)
+    def second(intermediate, cfg, obj, opts):
+        seen.append((obj, opts))
         return m.Status(code=0, subcode=0, state=None)
 
+    opts = {b"prefix_length": b"4"}
+    m.create_host(out, {"byte_1": False}, b"prefix_extractor", dest,
+                  lambda cfg, nm, cur: (m.Status(), b"prefix_extractor", opts),
+                  _registry_with(_factory_success()), second)
+    check("second translator sees installed object and options_map",
+          seen == [("created-transform", opts)])
+    check("success path empties status", out.is_empty())
+
+    # 2-tuple translator defaults options_map to empty dict {}.
+    seen2 = []
+    dest2 = m.SharedPtr()
+    out2 = m.Status(code=9)
+    m.create_host(out2, {"byte_1": False}, b"prefix_extractor", dest2,
+                  _noop_translator(name=b"prefix_extractor"),
+                  _registry_with(_factory_success("created-2")),
+                  lambda intermediate, cfg, obj, o: (
+                      seen2.append((obj, o)) or m.Status()))
+    check("second translator defaults options_map to empty dict",
+          seen2 == [("created-2", {})])
+
+
+def test_host_failed_factory_destroys_leftover_obj_slot():
+    # 0x61ca674 -> 0x61caa68 -> 0x61ca743..0x61ca74f: if a failing
+    # factory populates 0x58(%rsp) before returning NULL, the host
+    # epilogue destroys the un-released unique_ptr after building the
+    # code-4 Status and before returning.
+    events = []
+
+    class _GuardedObj:
+        def destroy(self):
+            events.append("destroy")
+
+    captured_slot = []
+
+    def failing_factory(name, obj_slot, detail):
+        captured_slot.append(obj_slot)
+        obj_slot["obj"] = _GuardedObj()
+        detail["text"] = b"init failed"
+        return False
+
+    def recording_builder(code, msg1, msg2):
+        events.append(("status", code))
+        return m.status_from_message(code, msg1, msg2)
+
+    dest = m.SharedPtr()
+    out = m.Status()
     m.create_host(out, {"byte_1": False}, b"prefix_extractor", dest,
                   _noop_translator(name=b"prefix_extractor"),
-                  _registry_with(_factory_success()), second)
-    check("second translator sees installed object",
-          seen == ["created-transform"])
-    check("success path empties status", out.is_empty())
+                  _registry_with(failing_factory), _noop_second(),
+                  error_status_builder=recording_builder)
+    check("failed factory status code 4",
+          out.code == 4 and out.state == b"init failed prefix_extractor")
+    check("failed factory builds status before destroying leftover obj",
+          events == [("status", 4), "destroy"])
+    check("failed factory clears obj_slot",
+          captured_slot[0]["obj"] is None and dest.obj is None)
 
 
 def test_find_type_match_and_predicate_scan():
@@ -498,6 +597,7 @@ def main():
     test_host_factory_unguarded_code_4()
     test_host_not_supported_resets()
     test_host_second_translator_on_success()
+    test_host_failed_factory_destroys_leftover_obj_slot()
     test_find_type_match_and_predicate_scan()
     test_find_type_mismatch_misses()
     test_find_parent_recursion()

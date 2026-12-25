@@ -7,13 +7,13 @@
 
 ## Question
 
-Which data must be reproduced along with the 1,547 functions that the
+Which data must be reproduced along with the 1,650 functions that the
 [ownership inventory](../RE-006-i3915-orderbook-ownership-inventory/README.md) names as orderbook?
 
 ## Result
 
-The functions refer to 2,418 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
-functions that use it. The input is the 1,528 reviewed orderbook windows and 19 core-file functions of the ownership
+The functions refer to 2,481 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
+functions that use it. The input is the 1,631 reviewed orderbook windows and 19 core-file functions of the ownership
 inventory, so this packet is regenerated (`data.py --write`) whenever that inventory is. (Regenerated 2026-12-22: the
 2026-12-19 inventory refreshes had grown the input from 1,228 to 1,376 functions without a regeneration, which left
 the replay red. Regenerated again in run 10 of the orderbook lead, 2026-12-22, from the refreshed inventory at
@@ -21,37 +21,42 @@ the replay red. Regenerated again in run 10 of the orderbook lead, 2026-12-22, f
 [RE-006-i3915-orderbook-table-owners](../RE-006-i3915-orderbook-table-owners/README.md). Regenerated in run 11,
 2026-12-22, from the inventory at df9ae0852a plus the seven UserData/PerpData windows moved from risk to orderbook. Regenerated in run 12, 2026-12-23, from the inventory
 refreshed at a863ef7f09 after 31 more windows of the part workers. Regenerated in run 17, 2026-12-23, from the
-inventory refreshed at 5f68698928.)
+inventory refreshed at 5f68698928. Regenerated in run 20, 2026-12-24, from the inventory refreshed at d4681ebb86.)
 
 | Section | Kind | Addresses |
 | --- | --- | ---: |
-| `.rodata` | constant or text | 1,692 |
-| `.data.rel.ro` | vtable | 332 |
-| `.data.rel.ro` | panic `Location` | 182 |
-| `.data.rel.ro` | pointer table, for example format pieces | 208 |
+| `.rodata` | constant or text | 1,740 |
+| `.data.rel.ro` | vtable | 340 |
+| `.data.rel.ro` | panic `Location` | 184 |
+| `.data.rel.ro` | pointer table, for example format pieces | 213 |
 | `.data` | other | 4 |
 
-The vtables point to 246 distinct methods and 37 distinct drop functions. 97 of the methods are among the 1,547 input
+The vtables point to 253 distinct methods and 38 distinct drop functions. 100 of the methods are among the 1,650 input
 functions.
 
 ## Who owns the slot targets
 
-[slots.tsv](slots.tsv) has one row per vtable slot (382 slots, 283 distinct targets) with the registry owner of its
+[slots.tsv](slots.tsv) has one row per vtable slot (393 slots, 291 distinct targets) with the registry owner of its
 target when the table was written (`slots.py --write`). The replay checks the slot and target columns against
 `data.tsv`; the owner column is a snapshot and later registry changes are only counted on stderr.
 Output: [slots.log](slots.log).
 
 | Owner of the slot target (snapshot) | Distinct targets |
 | --- | ---: |
-| registered library code (`dependency`; foundation 140, storage 4, orderbook 3, action-wire 2) | 149 |
-| registered orderbook | 97 |
+| registered library code (foundation 147, storage 4, orderbook 3, action-wire 6) | 160 |
+| registered orderbook | 100 |
 | registered other first-party (assets 12, foundation 10, risk 3, action-wire 1, node-runtime 2, l1-shared 1, bridge 1, consensus 1) | 31 |
-| no registered window | 6 |
+| no registered window | 0 |
 
-323 of the 332 vtables have every slot on a registered window. That compares the code the slots point to, not the
-vtable words themselves; no vtable is compared with a rebuilt one here. The 6 open targets (2026-12-23, runs 12 and 17, all drop slots): 0x22f4740,
-0x23206f0, 0x23209b0, 0x2453a40, 0x25fe560, 0x2e30500 (0x24e9ec0, 0x24e9fc0, 0x25fe820, 0x51f7420 and 0x582bdf0 have
-windows since run 11; 0x2b47620 and 0x4ecf2c0 since an earlier snapshot). None is in the orderbook work list. The list membership is a one-off join with the part lists, not part of the replay.
+All 340 vtables have every slot on a registered window. The previous inventory
+reported six unresolved targets on nine tables. Reconciliation of the compiled
+tables with that report failed because `slots.py` read only the shard directory.
+The existing `byte_progress.load_registry` reader includes both the top-level
+registry and its shards. The six targets are slot-zero Debug methods in
+`rust-core` at `0x22f4740`, `0x23206f0`, `0x23209b0`, `0x2453a40`, `0x25fe560`
+and `0x2e30500`. The slot list and data addresses are unchanged. The regression
+checks those nine references and all 393 snapshot entries. Registration of a
+method does not establish the table bytes or the method's full dependencies.
 
 ## Which data is already compared
 
@@ -61,13 +66,23 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
-| `.rodata` constant or text | 902 | 1,692 |
-| `.data.rel.ro` vtable | 291 | 332 |
-| `.data.rel.ro` pointer table | 205 | 208 |
-| `.data.rel.ro` panic `Location` | 182 | 182 |
+| `.rodata` constant or text | 1,654 | 1,740 |
+| `.data.rel.ro` vtable | 298 | 340 |
+| `.data.rel.ro` pointer table | 205 | 213 |
+| `.data.rel.ro` panic `Location` | 184 | 184 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-24 (run 18, second), the numbers in the table above: 2 more vtables (`Option<Tif>` Debug, RE-006-i3915-orderbook-expected-vtables) and 5 more constants (among them the templates and file names of [RE-006-i3915-orderbook-fmt-templates](../RE-006-i3915-orderbook-fmt-templates/README.md)) are covered; the 3 open pointer tables are the RandomState KEYS LocalKey objects of [RE-006-i3915-randomstate-localkeys](../RE-006-i3915-randomstate-localkeys/README.md), which the registry cannot hold as data windows. Earlier snapshot of 2026-12-24 (run 18; vtables 289, constants 897): coverage.py now reads research/data-windows.json and every shard it lists, not only research/data-windows/*.json, so windows in other packets' registry files (for example the assets `RE-004-node115-m-assets-b/candidates.json` Location windows and the bridge candidates) count; with the 10 Location windows of [RE-006-i3915-orderbook-foreign-locations](../RE-006-i3915-orderbook-foreign-locations/README.md) every `Location` address is covered. Earlier snapshot of 2026-12-23 (run 17, third; locations 152, pointer tables 202, vtables 281, constants 887): regenerated with data.tsv from the refreshed
+The snapshot uses the registry at `2c16f764a3` with the new `ob-rodata`
+and `ob-vtable` shards. Because the older expected-vtable test used a
+shared ID prefix, it also counted the new tables. It now checks all 206
+original and 26 additional records by ID and address in their respective
+shards. Two independent builds agree on the `Slab` table bytes and method
+relocations at `0x64255d0` and `0x64265b0`. Only the earlier registration
+counts for each.
+
+## Earlier snapshots
+
+Snapshot of 2026-12-24 (run 20, 294 tables and 1,051 constants covered). data.tsv regenerated from the run-20 ownership inventory (1,650 functions, 2,481 addresses; [offline.log](offline.log)); 149 more constants are covered, mostly by other lanes' data windows, and 3 more vtables (2 `Expected` Slab of RE-006-i3915-orderbook-expected-vtables). The 8 open pointer tables and 46 open vtables include new rows from the larger inventory. Earlier snapshot of 2026-12-24 (run 18, second): 2 more vtables (`Option<Tif>` Debug, RE-006-i3915-orderbook-expected-vtables) and 5 more constants (among them the templates and file names of [RE-006-i3915-orderbook-fmt-templates](../RE-006-i3915-orderbook-fmt-templates/README.md)) are covered; the 3 open pointer tables are the RandomState KEYS LocalKey objects of [RE-006-i3915-randomstate-localkeys](../RE-006-i3915-randomstate-localkeys/README.md), which the registry cannot hold as data windows. Earlier snapshot of 2026-12-24 (run 18; vtables 289, constants 897): coverage.py now reads research/data-windows.json and every shard it lists, not only research/data-windows/*.json, so windows in other packets' registry files (for example the assets `RE-004-node115-m-assets-b/candidates.json` Location windows and the bridge candidates) count; with the 10 Location windows of [RE-006-i3915-orderbook-foreign-locations](../RE-006-i3915-orderbook-foreign-locations/README.md) every `Location` address is covered. Earlier snapshot of 2026-12-23 (run 17, third; locations 152, pointer tables 202, vtables 281, constants 887): regenerated with data.tsv from the refreshed
 inventory (2,418 addresses; covering window components as printed in [coverage.log](coverage.log)).
 Earlier snapshot of 2026-12-23 (run 17, second; 2,393 addresses, vtables 285 of 336): 26 more vtables are covered, the market
 `Px` / `Sz` / `&Px` Debug vtables of RE-006-i3915-orderbook-expected-vtables registered under assets (assets 11 -> 37);
@@ -137,6 +152,6 @@ Output: [offline.log](offline.log).
 
 ## Next
 
-Register `.data.rel.ro` windows for the 297 vtables whose slots are all registered, starting with those whose users
-are matched from source, then compare vtable words (size, align, drop and method order)
-with the ones emitted by the packets that match their users.
+Compare the 42 remaining vtables, eight pointer-table starts, 86 constant starts
+and four other data addresses against independently built objects. Resolve the
+remaining function owners before using any of these counts as a component total.
