@@ -39171,23 +39171,15 @@
       "target": "node115",
       "label": "Vault lookup before first clearinghouse dispatch for in-memory tag 52 (0x2bef4a0)",
       "source": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 18423,
+        "offset": 37838,
         "length": 777,
-        "body_sha256": "021e86a2ac39c904b760e17a4b3356d768ca3861e8f4eeb4218a65ce340fde26"
+        "body_sha256": "dfedb028f2b92371bc45c503c79190e9bbd708ebde2ec9dc28f319eac4e83d83"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 STT_FUNC with independently checked RELA destinations",
-      "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-dexreg-vault-lookup-2bef4a0",
         "start": 46068896,
@@ -39197,20 +39189,47 @@
         "target": "node115",
         "label": "Vault lookup before first clearinghouse dispatch for in-memory tag 52 (0x2bef4a0)",
         "source": {
-          "path": "research/work-items/RE-007-node115-dex-registry-vault-lookup/body.bin",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 18423,
           "length": 777,
-          "body_sha256": "34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af"
+          "body_sha256": "021e86a2ac39c904b760e17a4b3356d768ca3861e8f4eeb4218a65ce340fde26"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 STT_FUNC with independently checked RELA destinations",
-        "evidence": "research/work-items/RE-007-node115-dex-registry-vault-lookup/records.json",
+        "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-node115-dex-registry-vault-lookup/records.json",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
           "pointer": [
+            "records",
+            5,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-dexreg-vault-lookup-2bef4a0",
+          "start": 46068896,
+          "end": 46069673,
+          "target_body_sha256": "dfedb028f2b92371bc45c503c79190e9bbd708ebde2ec9dc28f319eac4e83d83",
+          "component": "vaults",
+          "target": "node115",
+          "label": "Vault lookup before first clearinghouse dispatch for in-memory tag 52 (0x2bef4a0)",
+          "source": {
+            "path": "research/work-items/RE-007-node115-dex-registry-vault-lookup/body.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 777,
+            "body_sha256": "34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete node #115 .eh_frame FDE and unmodified Rust 1.95.0 STT_FUNC with independently checked RELA destinations",
+          "evidence": "research/work-items/RE-007-node115-dex-registry-vault-lookup/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-dex-registry-vault-lookup/records.json",
+            "pointer": [
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -39223,23 +39242,15 @@
       "target": "node115",
       "label": "Tag 52 vault lookup and first clearinghouse dispatch (long layout, 0x54cb960)",
       "source": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 62399,
+        "offset": 134398,
         "length": 777,
-        "body_sha256": "da332c9e746690ae4015460e5b32e9ca739814cb204e518a3d312f0fe7ee762c"
+        "body_sha256": "1426b460e2d7e2c2b767e0081b0cdfa653817761505176bc637d6f0a8b03f14f"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE, two unlinked Rust 1.95.0 builds and 16 verified RELA destinations",
-      "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          20,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3920-vault-54cb960",
         "start": 88914272,
@@ -39249,20 +39260,47 @@
         "target": "node115",
         "label": "Tag 52 vault lookup and first clearinghouse dispatch (long layout, 0x54cb960)",
         "source": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/long.bin",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 62399,
           "length": 777,
-          "body_sha256": "5a0b1a6330decba4277bde45982a0d0e3a0dab1b162532556ec2d77b49df3e14"
+          "body_sha256": "da332c9e746690ae4015460e5b32e9ca739814cb204e518a3d312f0fe7ee762c"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete node #115 .eh_frame FDE, two unlinked Rust 1.95.0 builds and 16 verified RELA destinations",
-        "evidence": "research/work-items/RE-007-i3920-dex-registry-upper-vault/long.json",
+        "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/long.json",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
           "pointer": [
+            "records",
+            20,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3920-vault-54cb960",
+          "start": 88914272,
+          "end": 88915049,
+          "target_body_sha256": "1426b460e2d7e2c2b767e0081b0cdfa653817761505176bc637d6f0a8b03f14f",
+          "component": "vaults",
+          "target": "node115",
+          "label": "Tag 52 vault lookup and first clearinghouse dispatch (long layout, 0x54cb960)",
+          "source": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/long.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 777,
+            "body_sha256": "5a0b1a6330decba4277bde45982a0d0e3a0dab1b162532556ec2d77b49df3e14"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete node #115 .eh_frame FDE, two unlinked Rust 1.95.0 builds and 16 verified RELA destinations",
+          "evidence": "research/work-items/RE-007-i3920-dex-registry-upper-vault/long.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/long.json",
+            "pointer": [
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -39275,23 +39313,15 @@
       "target": "node115",
       "label": "Tag 52 vault lookup and first clearinghouse dispatch (short layout, 0x54cb650)",
       "source": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 61622,
+        "offset": 133621,
         "length": 777,
-        "body_sha256": "f39b952f17b11c73b18db1115971002cb6c2569af09b21e26120a66ecb629ab7"
+        "body_sha256": "9ca9c50883b46b93c4d7a945648cecbea90596e1051ee43159d5832b9fb413b7"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE, two unlinked Rust 1.95.0 builds and 16 verified RELA destinations",
-      "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          19,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3920-vault-54cb650",
         "start": 88913488,
@@ -39301,137 +39331,164 @@
         "target": "node115",
         "label": "Tag 52 vault lookup and first clearinghouse dispatch (short layout, 0x54cb650)",
         "source": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/short.bin",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 61622,
           "length": 777,
-          "body_sha256": "34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af"
+          "body_sha256": "f39b952f17b11c73b18db1115971002cb6c2569af09b21e26120a66ecb629ab7"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete node #115 .eh_frame FDE, two unlinked Rust 1.95.0 builds and 16 verified RELA destinations",
-        "evidence": "research/work-items/RE-007-i3920-dex-registry-upper-vault/short.json",
+        "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/short.json",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
           "pointer": [
+            "records",
+            19,
             "relocations"
           ]
         },
         "prior_candidate": {
-          "id": "node115-xcopy-54cb650",
-          "label": "exact copy of node115-fp-dexreg-vault-lookup-2bef4a0 (0x2bef4a0); every callee and data referent is equivalent. Source window: Vault lookup before first clearinghouse dispatch for in-memory tag 52 (0x2bef4a0)",
-          "component": "dex-registry",
-          "target": "node115",
+          "id": "node115-i3920-vault-54cb650",
           "start": 88913488,
           "end": 88914265,
           "target_body_sha256": "9ca9c50883b46b93c4d7a945648cecbea90596e1051ee43159d5832b9fb413b7",
+          "component": "vaults",
+          "target": "node115",
+          "label": "Tag 52 vault lookup and first clearinghouse dispatch (short layout, 0x54cb650)",
           "source": {
-            "path": "research/work-items/RE-007-node115-dex-registry-vault-lookup/body.bin",
+            "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/short.bin",
             "encoding": "binary",
             "offset": 0,
             "length": 777,
             "body_sha256": "34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af"
           },
-          "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
-          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-          "relocations": [
-            {
-              "offset": 93,
-              "width": 4,
-              "type": 9,
-              "addend": -4
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete node #115 .eh_frame FDE, two unlinked Rust 1.95.0 builds and 16 verified RELA destinations",
+          "evidence": "research/work-items/RE-007-i3920-dex-registry-upper-vault/short.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-upper-vault/short.json",
+            "pointer": [
+              "relocations"
+            ]
+          },
+          "prior_candidate": {
+            "id": "node115-xcopy-54cb650",
+            "label": "exact copy of node115-fp-dexreg-vault-lookup-2bef4a0 (0x2bef4a0); every callee and data referent is equivalent. Source window: Vault lookup before first clearinghouse dispatch for in-memory tag 52 (0x2bef4a0)",
+            "component": "dex-registry",
+            "target": "node115",
+            "start": 88913488,
+            "end": 88914265,
+            "target_body_sha256": "9ca9c50883b46b93c4d7a945648cecbea90596e1051ee43159d5832b9fb413b7",
+            "source": {
+              "path": "research/work-items/RE-007-node115-dex-registry-vault-lookup/body.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "length": 777,
+              "body_sha256": "34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af"
             },
-            {
-              "offset": 302,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 499,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 559,
-              "width": 4,
-              "type": 9,
-              "addend": -4
-            },
-            {
-              "offset": 624,
-              "width": 4,
-              "type": 9,
-              "addend": -4
-            },
-            {
-              "offset": 650,
-              "width": 4,
-              "type": 9,
-              "addend": -4
-            },
-            {
-              "offset": 685,
-              "width": 4,
-              "type": 2,
-              "addend": -4
-            },
-            {
-              "offset": 692,
-              "width": 4,
-              "type": 2,
-              "addend": -4
-            },
-            {
-              "offset": 699,
-              "width": 4,
-              "type": 2,
-              "addend": -4
-            },
-            {
-              "offset": 715,
-              "width": 4,
-              "type": 9,
-              "addend": -4
-            },
-            {
-              "offset": 730,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 738,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 751,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 759,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 767,
-              "width": 4,
-              "type": 4,
-              "addend": -4
-            },
-            {
-              "offset": 773,
-              "width": 4,
-              "type": 9,
-              "addend": -4
-            }
-          ]
+            "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+            "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+            "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+            "relocations": [
+              {
+                "offset": 93,
+                "width": 4,
+                "type": 9,
+                "addend": -4
+              },
+              {
+                "offset": 302,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 499,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 559,
+                "width": 4,
+                "type": 9,
+                "addend": -4
+              },
+              {
+                "offset": 624,
+                "width": 4,
+                "type": 9,
+                "addend": -4
+              },
+              {
+                "offset": 650,
+                "width": 4,
+                "type": 9,
+                "addend": -4
+              },
+              {
+                "offset": 685,
+                "width": 4,
+                "type": 2,
+                "addend": -4
+              },
+              {
+                "offset": 692,
+                "width": 4,
+                "type": 2,
+                "addend": -4
+              },
+              {
+                "offset": 699,
+                "width": 4,
+                "type": 2,
+                "addend": -4
+              },
+              {
+                "offset": 715,
+                "width": 4,
+                "type": 9,
+                "addend": -4
+              },
+              {
+                "offset": 730,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 738,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 751,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 759,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 767,
+                "width": 4,
+                "type": 4,
+                "addend": -4
+              },
+              {
+                "offset": 773,
+                "width": 4,
+                "type": 9,
+                "addend": -4
+              }
+            ]
+          }
         }
       }
     },
