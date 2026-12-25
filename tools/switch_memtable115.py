@@ -2332,11 +2332,17 @@ def _eh_frame_record(data, target):
     raise ValueError("FDE not found for 0x%x" % target)
 
 def _read_uleb(data, off):
+    if off < 0 or off >= len(data):
+        raise ValueError("truncated ULEB128")
     result = 0
     shift = 0
     while True:
+        if off >= len(data):
+            raise ValueError("truncated ULEB128")
         b = data[off]
         off += 1
+        if shift >= 64 or (shift == 63 and (b & 0x7F) > 1):
+            raise ValueError("ULEB128 overflow")
         result |= (b & 0x7F) << shift
         if not b & 0x80:
             break

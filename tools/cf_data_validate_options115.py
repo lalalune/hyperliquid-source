@@ -1426,11 +1426,17 @@ def _messages(data, secs):
 
 
 def _uleb(data, i):
+    if i < 0 or i >= len(data):
+        raise ValueError("truncated ULEB128")
     result = 0
     shift = 0
     while True:
+        if i >= len(data):
+            raise ValueError("truncated ULEB128")
         byte = data[i]
         i += 1
+        if shift >= 64 or (shift == 63 and (byte & 0x7F) > 1):
+            raise ValueError("ULEB128 overflow")
         result |= (byte & 0x7F) << shift
         shift += 7
         if not byte & 0x80:
