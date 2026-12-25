@@ -441,12 +441,27 @@ def rela_entries(data):
 
 
 def dynsym_name(data, index):
-    dynsym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    dynstr = next(s for s in sections(data) if s['name'] == '.dynstr')
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    dynsym = secs[ds_idx]
+    if type(index) is not int or index < 0 or (index + 1) * 24 > dynsym['size']:
+        raise ValueError(f'dynsym index {index} out of range')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize = struct.unpack_from('<H', data, 58)[0]
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    dynstr = secs[sh_link]
     off = dynsym['offset'] + index * 24
     name_off = struct.unpack_from('<I', data, off)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = dynstr['offset'] + name_off
-    end = data.index(b'\x00', start)
+    end = data.find(b'\x00', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('unterminated dynsym name in string table')
     return data[start:end].decode()
 
 
