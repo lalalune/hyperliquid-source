@@ -354,7 +354,7 @@ def decode(read, va):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
-        if kind == 0:
+        if kind in (0, 1):
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
@@ -458,12 +458,12 @@ def decode(read, va):
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
-        if (two, opsize) in vector:
-            reg, rm = modrm(True)
-            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if (two, opsize) in vector:
+            reg, rm = modrm(True)
+            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, width)
@@ -479,7 +479,7 @@ def decode(read, va):
         if two == 0x70 and (opsize or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
+            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -503,12 +503,12 @@ def decode(read, va):
         if two == 0x12 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
-        if two == 0x7E and opsize and not wide:
-            reg, rm = modrm()
-            return finish("movdout", rm, ("x", reg), 4)
         if two == 0x7E and rep:
             reg, rm = modrm(True)
             return finish("movq", ("x", reg), rm, 8)
+        if two == 0x7E and opsize and not wide:
+            reg, rm = modrm()
+            return finish("movdout", rm, ("x", reg), 4)
         if two == 0x6E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", ("x", reg), rm, 8)
@@ -997,10 +997,9 @@ class Machine:
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.zf = False
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width
@@ -1158,9 +1157,8 @@ class Machine:
         elif op == "bsf":
             source = self.get(row.b, row.width)
             self.zf = source == 0
-            if source == 0:
-                raise Halt("bsf of zero at %#x" % row.va)
-            self.put(row.a, row.width, (source & -source).bit_length() - 1)
+            if source:
+                self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "popcnt":
             source = self.get(row.b, row.width)
             self.cf = self.of = self.sf = self.pf = self.af = False
