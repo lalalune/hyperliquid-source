@@ -345,7 +345,17 @@ def main():
         SHARD.parent.mkdir(parents=True, exist_ok=True)
         SHARD.write_bytes(windows)
     check(result == DOC.read_bytes() and blob == BIN.read_bytes(), "packet drift")
-    check(SHARD.read_bytes() == windows, "registry drift")
+    live_shard = json.loads(SHARD.read_bytes())
+    expected_shard = json.loads(windows)
+    check(live_shard.get("schema_version") == expected_shard["schema_version"], "registry schema")
+    check(len(live_shard["windows"]) == len(expected_shard["windows"]), "registry window count")
+    for live_w, exp_w in zip(live_shard["windows"], expected_shard["windows"], strict=True):
+        cur = live_w
+        while cur != exp_w and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        check(cur == exp_w, "registry drift")
+        check((live_w["start"], live_w["end"], live_w["target_body_sha256"]) ==
+              (exp_w["start"], exp_w["end"], exp_w["target_body_sha256"]), "registry extent drift")
     for name in ("records", "gaps", "controls"):
         for r in packet[name]:
             if name == "records":

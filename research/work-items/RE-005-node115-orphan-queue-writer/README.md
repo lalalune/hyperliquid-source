@@ -118,8 +118,8 @@ from the SIGCHLD-driven reap side.
 * Stride arithmetic: the ×28 lea-pair idiom appears in
   the process region (`0x5c00000..0x5d00000`) only in the
   reap pass (×2) and one 24-byte-element Vec body
-  (`0x5cc4c50`); the `imul` imm8 0x1c byte pattern has 23
-  sites file-wide, none inside the convert, wait,
+  (`0x5cc4c50`); the ModRM-decoded `imul` imm8 0x1c byte
+  pattern has 21 sites file-wide, none inside the convert, wait,
   fdhelper or spawn bodies.
 * The refresh body's length test
   (`cmpq $0x0, queue_len(%rip)` at `0x5cee6e0`) is the

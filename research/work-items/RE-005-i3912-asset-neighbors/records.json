@@ -1,0 +1,1830 @@
+{
+ "models": {
+  "json": {
+   "body": "4157415641554154534881ecc00000004989f64889fbbf90010000ff15000000004885c00f840105000048c744240805000000488944241048c744241800000000488d0500000000488944242048c744242814000000488d3500000000488dbc2480000000ba150000004c89f1e80000000080bc24800000001c0f840d020000bf40000000ff15000000004885c00f84730400000f108424800000000f108c24900000000f109424a00000000f109c24b00000000f1158300f1150200f1148100f1100c684248000000013488d0d0000000048898c248800000048c78424900000001100000048898424980000000f108424a00000000f108c24b00000000f114c24700f11442460488b8424900000004889442450488b84249800000048894424580fb6842480000000884424408b842481000000894424410fb784248500000066894424450fb684248700000088442447488b8424880000004889442448488d0500000000488944243048c744243804000000488b4c24084c8b6424184939cc75154c8d7c2440488d7c2408ff1500000000488b4c2408488b4424104b8d14a448c1e2040f104424700f114410400f104424300f104c24400f105424500f105c24600f115c10300f115410200f114c10100f1104104d8d6c24014c896c2418410fb65635488d3500000000488974243048c74424380a000000c644244001885424414939cd75154c8d7c2440488d7c2408ff1500000000488b4424104a8d0cad000000004c01e948c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f1104084983c4024c89642418498d4e18488d3500000000488dbc2480000000ba0d000000e80000000080bc24800000001c756a488b84248800000048894308c6031c488b7c24104c8b7c24184883c71049ffc70f1f004983ff0174114c8d775049ffcfe8000000004c89f7ebe9488b4424084885c07415488b7c241048c1e004488d348031d2ff15000000004881c4c00000005b415c415d415e415fc3bf40000000ff15000000004885c00f840e0200000f108424800000000f108c24900000000f109424a00000000f109c24b00000000f1158300f1150200f1148100f1100c684248000000013488d0d0000000048898c248800000048c78424900000000b00000048898424980000000f108424a00000000f108c24b00000000f114c24700f11442460488b8424900000004889442450488b84249800000048894424580fb6842480000000884424408b842481000000894424410fb784248500000066894424450fb684248700000088442447488b8424880000004889442448488d0500000000488944243048c7442438080000004c8b6424184c3b64240875104c8d7c2440488d7c2408ff1500000000488b4424104b8d0ca448c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f11040849ffc44c89642418418b7630488d7c2408e8000000004885c00f8531feffff410fb64634488d0d0000000048894c243048c74424380c000000c644244000884424414c8b7c24184c3b7c240875104c8d742440488d7c2408ff1500000000488b4424104b8d0cbf48c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f11040849ffc74c897c24184c897b280f104424080f1143180f10442420c6031a0f114308e9dffdffffbf08000000be40000000ff1500000000eb10bf08000000be40000000ff15000000000f0bbf08000000be90010000ff15000000004889c34c89f7e800000000e9c0000000ff15000000004889c34c89ffe800000000e9aa000000ff15000000004889c34c89ffe800000000e994000000ff15000000004889c34c89ffe800000000e97e000000ff15000000004889c3eb734889c30f1f44000049ffcf74114d8d66504c89f7e8000000004d89e6ebea488b4424084885c07455488b7c241048c1e004488d348031d2ff15000000004889dfe800000000ff15000000004889c3488dbc2480000000e800000000eb16ff15000000004889c3488dbc2480000000e800000000488d7c2408e8000000004889dfe800000000ff1500000000ff1500000000",
+   "callee_sizes": {
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>": [
+     241
+    ],
+    "<RawVec<(&str, Content)>>::grow_one": [
+     88
+    ],
+    "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>": [
+     403
+    ],
+    "drop_in_place::<Content>": [
+     1005
+    ],
+    "drop_in_place::<SerializeStruct<Error>>": [
+     192
+    ],
+    "handle_alloc_error": [
+     19
+    ],
+    "handle_error": [
+     21
+    ],
+    "panic_in_cleanup": [
+     20
+    ]
+   },
+   "copies": {
+    "1346": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1368": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1390": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1412": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1453": [
+     "drop_in_place::<Content>",
+     1
+    ],
+    "1519": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1543": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "702": [
+     "drop_in_place::<Content>",
+     1
+    ]
+   },
+   "elf": {
+    "body_sha256": "a8d1f79f7e0bb2dd0a15e71211b9b4e2da12e8c06b3510821fb7c4ed3793eb49",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "cie_offset": 1360,
+    "fde": "48000000b402000000000000290600000400000000420e10420e18420e20420e28410e30470ef00183068c058d048e038f0203dd020e30410e28420e20420e18420e10420e08410ef0010000",
+    "fde_offset": 2048,
+    "object": "rareq.rareq.c13b1e4036b8c1c-cgu.2.rcgu.o",
+    "object_sha256": "c0d3dba525acd9cafb675fe6a386c058ae0c518d9fa144e839e72ddc81d8c089",
+    "rela": [
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 29,
+      "symbol": "_rjem_malloc",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 68,
+      "symbol": ".rodata..Lanon.67466e1fee95705c9d7363a844824129.17",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 89,
+      "symbol": "anon.67466e1fee95705c9d7363a844824129.3.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 110,
+      "symbol": "_RINvXs4_NtNtNtCs8TvsYszX4oi_5serde7private3ser7contentINtB6_17ContentSerializerNtNtCshEosnCex2Pg_10serde_json5error5ErrorENtNtCs7LuG3QDuICF_10serde_core3ser10Serializer24serialize_newtype_structNtNtCslNYArtu3iFV_5alloc6string6StringECs12hGqIde1UC_5rareq",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 135,
+      "symbol": "_rjem_malloc",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 206,
+      "symbol": "anon.67466e1fee95705c9d7363a844824129.4.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 354,
+      "symbol": ".Lanon.67466e1fee95705c9d7363a844824129.12",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 399,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 488,
+      "symbol": ".rodata..Lanon.67466e1fee95705c9d7363a844824129.13",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 532,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 621,
+      "symbol": "anon.67466e1fee95705c9d7363a844824129.8.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 639,
+      "symbol": "_RINvXs4_NtNtNtCs8TvsYszX4oi_5serde7private3ser7contentINtB6_17ContentSerializerNtNtCshEosnCex2Pg_10serde_json5error5ErrorENtNtCs7LuG3QDuICF_10serde_core3ser10Serializer24serialize_newtype_structNtNtCslNYArtu3iFV_5alloc6string6StringECs12hGqIde1UC_5rareq",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 702,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.6025748550551725912",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 738,
+      "symbol": "_rjem_sdallocx",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 766,
+      "symbol": "_rjem_malloc",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 837,
+      "symbol": "anon.67466e1fee95705c9d7363a844824129.10.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 985,
+      "symbol": ".Lanon.67466e1fee95705c9d7363a844824129.14",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1027,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1111,
+      "symbol": ".text._RINvXsa_NtNtNtCs8TvsYszX4oi_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEosnCex2Pg_10serde_json5error5ErrorENtNtCs7LuG3QDuICF_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs12hGqIde1UC_5rareq4wrap11UnvalidatedNtB33_13MarginTableIdEEB35_",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 1132,
+      "symbol": ".rodata..Lanon.67466e1fee95705c9d7363a844824129.18",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1183,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1299,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1317,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1335,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1346,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1357,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1368,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1379,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1390,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1401,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1412,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1423,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1453,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.6025748550551725912",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1489,
+      "symbol": "_rjem_sdallocx",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1497,
+      "symbol": "_Unwind_Resume",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1503,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1519,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1527,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1543,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17100992617837244405",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1553,
+      "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content15SerializeStructNtNtCshEosnCex2Pg_10serde_json5error5ErrorEECs12hGqIde1UC_5rareq",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1561,
+      "symbol": "_Unwind_Resume",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1567,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1573,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     }
+    ],
+    "size": 1577,
+    "symbol": "_RINvXNvNtCs12hGqIde1UC_5rareq8registers_1__NtB5_20RegisterAssetRequestNtNtCs7LuG3QDuICF_10serde_core3ser9Serialize9serializeINtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content17ContentSerializerNtNtCshEosnCex2Pg_10serde_json5error5ErrorEEB7_.llvm.17100992617837244405"
+   },
+   "fields": [
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 29,
+     "role": "_rjem_malloc"
+    },
+    {
+     "addend": -4,
+     "bytes": "5265676973746572417373657452657175657374",
+     "kind": 2,
+     "offset": 68
+    },
+    {
+     "addend": -4,
+     "bytes": "556e76616c696461746564436f6c6c656374696f6e",
+     "kind": 2,
+     "offset": 89
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 110,
+     "role": "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 135,
+     "role": "_rjem_malloc"
+    },
+    {
+     "addend": -4,
+     "bytes": "556e76616c696461746564537472696e67",
+     "kind": 2,
+     "offset": 206
+    },
+    {
+     "addend": -4,
+     "bytes": "636f696e",
+     "kind": 2,
+     "offset": 354
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 399,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "bytes": "737a446563696d616c73",
+     "kind": 2,
+     "offset": 488
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 532,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "bytes": "446563696d616c537472696e67",
+     "kind": 2,
+     "offset": 621
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 639,
+     "role": "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 702,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 738,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 766,
+     "role": "_rjem_malloc"
+    },
+    {
+     "addend": -4,
+     "bytes": "556e76616c696461746564",
+     "kind": 2,
+     "offset": 837
+    },
+    {
+     "addend": -4,
+     "bytes": "6f7261636c655078",
+     "kind": 2,
+     "offset": 985
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1027,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1111,
+     "role": "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>"
+    },
+    {
+     "addend": -4,
+     "bytes": "6f6e6c7949736f6c61746564",
+     "kind": 2,
+     "offset": 1132
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1183,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1299,
+     "role": "handle_alloc_error"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1317,
+     "role": "handle_alloc_error"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1335,
+     "role": "handle_error"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1346,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1357,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1368,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1379,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1390,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1401,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1412,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1423,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1453,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1489,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1497,
+     "role": "_Unwind_Resume"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1503,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1519,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1527,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1543,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1553,
+     "role": "drop_in_place::<SerializeStruct<Error>>"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1561,
+     "role": "_Unwind_Resume"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1567,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1573,
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "frame": "420e10420e18420e20420e28410e30470ef00183068c058d048e038f0203dd020e30410e28420e20420e18420e10420e08410ef0010000",
+   "kind": "content",
+   "lsda": "ff9b8001017a561c930b00830310fd0a00880410e70a00ea0419930b00bd0505980b00f70710d10a00d1080a930b00930910bb0a00870a10fb0b00990a10e30b00a90a150000be0a08cb0a01d40a08e10a01ea0a08f70a01800b088d0b01a50b0cdd0b01b10b350000e60b0df50b01fe0b0da30c018b0c0a9d0c01950c1400007f00000000000000",
+   "role": "<RegisterAssetRequest as Serialize>::serialize::<ContentSerializer<Error>>"
+  },
+  "rmp": {
+   "body": "4157415641554154534881ecd00000004989f64889fbbf90010000ff15000000004885c00f848105000048c744240805000000488944241048c744241800000000488d0500000000488944242048c744242814000000488d3500000000488dbc2480000000ba150000004c89f1e80000000049bc040000000000008080bc24800000001c752b488b8424880000000f108424900000000f298424c00000004c39e00f85360200004c8b6c2418e95d010000bf40000000ff15000000004885c00f84c20400000f108424800000000f108c24900000000f109424a00000000f109c24b00000000f1158300f1150200f1148100f1100c684248000000013488d0d0000000048898c248800000048c78424900000001100000048898424980000000f108424a00000000f108c24b00000000f114c24700f11442460488b8424900000004889442450488b84249800000048894424580fb6842480000000884424408b842481000000894424410fb784248500000066894424450fb684248700000088442447488b8424880000004889442448488d0500000000488944243048c7442438040000004c8b6c24184c3b6c240875104c8d7c2440488d7c2408ff1500000000488b4424104a8d0cad000000004c01e948c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f11040849ffc54c896c2418410fb64635488d0d0000000048894c243048c74424380a000000c644244001884424414c3b6c240875104c8d7c2440488d7c2408ff1500000000488b4424104a8d0cad000000004c01e948c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f11040849ffc54c896c2418498d4e18488d3500000000488dbc2480000000ba0d000000e80000000080bc24800000001c7536488b8424880000000f108424900000000f298424c00000004c39e00f84720100000f288424c00000000f11431048894308e92d020000bf40000000ff15000000004885c00f84930200000f108424800000000f108c24900000000f109424a00000000f109c24b00000000f1158300f1150200f1148100f1100c684248000000013488d0d0000000048898c248800000048c78424900000000b00000048898424980000000f108424a00000000f108c24b00000000f114c24700f11442460488b8424900000004889442450488b84249800000048894424580fb6842480000000884424408b842481000000894424410fb784248500000066894424450fb684248700000088442447488b8424880000004889442448488d0500000000488944243048c7442438080000004c8b6c24184c3b6c240875104c8d7c2440488d7c2408ff1500000000488b4424104a8d0cad000000004c01e948c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f11040849ffc54c896c2418418b5630488d7c2430488d742408e8000000004c396424300f85a0000000410fb64634488d0d0000000048894c243048c74424380c000000c644244000884424414c8b7c24184c3b7c240875104c8d742440488d7c2408ff1500000000488b4424104b8d0cbf48c1e1040f104424700f114408400f104424300f104c24400f105424500f105c24600f115c08300f115408200f114c08100f11040849ffc74c897c24184c897b280f104424080f1143180f10442420c6031a0f114308eb69488b442440488943180f104424300f114308c6031c488b7c24104c8b7c24184883c71049ffc7666666662e0f1f8400000000004983ff0174114c8d775049ffcfe8000000004c89f7ebe9488b4424084885c07415488b7c241048c1e004488d348031d2ff15000000004881c4d00000005b415c415d415e415fc3bf08000000be40000000ff1500000000eb10bf08000000be40000000ff15000000000f0bbf08000000be90010000ff15000000004889c34c89f7e800000000e9c0000000ff15000000004889c34c89ffe800000000e9aa000000ff15000000004889c34c89ffe800000000e994000000ff15000000004889c34c89ffe800000000e97e000000ff15000000004889c3eb734889c30f1f44000049ffcf74114d8d66504c89f7e8000000004d89e6ebea488b4424084885c07455488b7c241048c1e004488d348031d2ff15000000004889dfe800000000ff15000000004889c3488dbc2480000000e800000000eb16ff15000000004889c3488dbc2480000000e800000000488d7c2408e8000000004889dfe800000000ff1500000000ff1500000000",
+   "callee_sizes": {
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>": [
+     241
+    ],
+    "<RawVec<(&str, Content)>>::grow_one": [
+     88
+    ],
+    "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>": [
+     403
+    ],
+    "drop_in_place::<Content>": [
+     1005
+    ],
+    "drop_in_place::<SerializeStruct<Error>>": [
+     192
+    ],
+    "handle_alloc_error": [
+     19
+    ],
+    "handle_error": [
+     21
+    ],
+    "panic_in_cleanup": [
+     20
+    ]
+   },
+   "copies": {
+    "1358": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1474": [
+     "drop_in_place::<Content>",
+     1
+    ],
+    "1496": [
+     "drop_in_place::<Content>",
+     1
+    ],
+    "1518": [
+     "drop_in_place::<Content>",
+     1
+    ],
+    "1540": [
+     "drop_in_place::<Content>",
+     1
+    ],
+    "1581": [
+     "drop_in_place::<Content>",
+     0
+    ],
+    "1647": [
+     "drop_in_place::<Content>",
+     1
+    ],
+    "1671": [
+     "drop_in_place::<Content>",
+     1
+    ]
+   },
+   "elf": {
+    "body_sha256": "50f96c42d928037ef53ad4ea5d6eee663e09b32255a768d04d482beacf37d5c0",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "cie_offset": 2396,
+    "fde": "480000004002000000000000a90600000400000000420e10420e18420e20420e28410e30470e800283068c058d048e038f02036d050e30410e28420e20420e18420e10420e08410e80020000",
+    "fde_offset": 2968,
+    "object": "rareq.rareq.c13b1e4036b8c1c-cgu.2.rcgu.o",
+    "object_sha256": "372d77a29c13ed63ab3d30612701fde636e74f7f0b023bc6c8fcef1cf824b892",
+    "rela": [
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 29,
+      "symbol": "_rjem_malloc",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 68,
+      "symbol": ".rodata..Lanon.ab9272fd642171ea08eb5436a5c06c5e.16",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 89,
+      "symbol": "anon.ab9272fd642171ea08eb5436a5c06c5e.1.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 110,
+      "symbol": "_RINvXs4_NtNtNtCs8TvsYszX4oi_5serde7private3ser7contentINtB6_17ContentSerializerNtNtCspVyrdA5mwX_9rmp_serde6encode5ErrorENtNtCs7LuG3QDuICF_10serde_core3ser10Serializer24serialize_newtype_structNtNtCslNYArtu3iFV_5alloc6string6StringECs12hGqIde1UC_5rareq",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 184,
+      "symbol": "_rjem_malloc",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 255,
+      "symbol": "anon.ab9272fd642171ea08eb5436a5c06c5e.2.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 403,
+      "symbol": ".Lanon.ab9272fd642171ea08eb5436a5c06c5e.11",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 445,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 534,
+      "symbol": ".rodata..Lanon.ab9272fd642171ea08eb5436a5c06c5e.12",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 580,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 668,
+      "symbol": "anon.ab9272fd642171ea08eb5436a5c06c5e.7.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 686,
+      "symbol": "_RINvXs4_NtNtNtCs8TvsYszX4oi_5serde7private3ser7contentINtB6_17ContentSerializerNtNtCspVyrdA5mwX_9rmp_serde6encode5ErrorENtNtCs7LuG3QDuICF_10serde_core3ser10Serializer24serialize_newtype_structNtNtCslNYArtu3iFV_5alloc6string6StringECs12hGqIde1UC_5rareq",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 761,
+      "symbol": "_rjem_malloc",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 832,
+      "symbol": "anon.ab9272fd642171ea08eb5436a5c06c5e.9.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 980,
+      "symbol": ".Lanon.ab9272fd642171ea08eb5436a5c06c5e.13",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1022,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1118,
+      "symbol": ".text._RINvXsa_NtNtNtCs8TvsYszX4oi_5serde7private3ser7contentINtB6_15SerializeStructNtNtCspVyrdA5mwX_9rmp_serde6encode5ErrorENtNtCs7LuG3QDuICF_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs12hGqIde1UC_5rareq4wrap11UnvalidatedNtB31_13MarginTableIdEEB33_",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 2,
+      "offset": 1141,
+      "symbol": ".rodata..Lanon.ab9272fd642171ea08eb5436a5c06c5e.17",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1192,
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTReNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentEE8grow_oneCs8jFdd27ANBw_7earlier",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1358,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.11535431010028224179",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1394,
+      "symbol": "_rjem_sdallocx",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1427,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1445,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1463,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1474,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1485,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1496,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1507,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1518,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1529,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1540,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1551,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1581,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.11535431010028224179",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1617,
+      "symbol": "_rjem_sdallocx",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1625,
+      "symbol": "_Unwind_Resume",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1631,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1647,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1655,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1671,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content7ContentECs12hGqIde1UC_5rareq.llvm.17025965329838569810",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1681,
+      "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content15SerializeStructNtNtCspVyrdA5mwX_9rmp_serde6encode5ErrorEECs12hGqIde1UC_5rareq",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 4,
+      "offset": 1689,
+      "symbol": "_Unwind_Resume",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1695,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     },
+     {
+      "addend": -4,
+      "kind": 9,
+      "offset": 1701,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "width": 4
+     }
+    ],
+    "size": 1705,
+    "symbol": "_RINvXNvNtCs12hGqIde1UC_5rareq8registers_1__NtB5_20RegisterAssetRequestNtNtCs7LuG3QDuICF_10serde_core3ser9Serialize9serializeINtNtNtNtCs8TvsYszX4oi_5serde7private3ser7content17ContentSerializerNtNtCspVyrdA5mwX_9rmp_serde6encode5ErrorEEB7_.llvm.17025965329838569810"
+   },
+   "fields": [
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 29,
+     "role": "_rjem_malloc"
+    },
+    {
+     "addend": -4,
+     "bytes": "5265676973746572417373657452657175657374",
+     "kind": 2,
+     "offset": 68
+    },
+    {
+     "addend": -4,
+     "bytes": "556e76616c696461746564436f6c6c656374696f6e",
+     "kind": 2,
+     "offset": 89
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 110,
+     "role": "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 184,
+     "role": "_rjem_malloc"
+    },
+    {
+     "addend": -4,
+     "bytes": "556e76616c696461746564537472696e67",
+     "kind": 2,
+     "offset": 255
+    },
+    {
+     "addend": -4,
+     "bytes": "636f696e",
+     "kind": 2,
+     "offset": 403
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 445,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "bytes": "737a446563696d616c73",
+     "kind": 2,
+     "offset": 534
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 580,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "bytes": "446563696d616c537472696e67",
+     "kind": 2,
+     "offset": 668
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 686,
+     "role": "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 761,
+     "role": "_rjem_malloc"
+    },
+    {
+     "addend": -4,
+     "bytes": "556e76616c696461746564",
+     "kind": 2,
+     "offset": 832
+    },
+    {
+     "addend": -4,
+     "bytes": "6f7261636c655078",
+     "kind": 2,
+     "offset": 980
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1022,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1118,
+     "role": "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>"
+    },
+    {
+     "addend": -4,
+     "bytes": "6f6e6c7949736f6c61746564",
+     "kind": 2,
+     "offset": 1141
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1192,
+     "role": "<RawVec<(&str, Content)>>::grow_one"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1358,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1394,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1427,
+     "role": "handle_alloc_error"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1445,
+     "role": "handle_alloc_error"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1463,
+     "role": "handle_error"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1474,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1485,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1496,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1507,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1518,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1529,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1540,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1551,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1581,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1617,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1625,
+     "role": "_Unwind_Resume"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1631,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1647,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1655,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1671,
+     "role": "drop_in_place::<Content>"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1681,
+     "role": "drop_in_place::<SerializeStruct<Error>>"
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 1689,
+     "role": "_Unwind_Resume"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1695,
+     "role": "panic_in_cleanup"
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1701,
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "frame": "420e10420e18420e20420e28410e30470e800283068c058d048e038f02036d050e30410e28420e20420e18420e10420e08410e80020000",
+   "kind": "content",
+   "lsda": "ff9b8001017a561c930c00b10310e70b00b80410fd0b00990519930c00f20710d10b00d3080f930c009c0910bb0b00cd0a05980c00870b10fb0c00990b10e30c00a90b150000be0b08cb0b01d40b08e10b01ea0b08f70b01800c088d0c01a50c0cdd0c01b10c350000e60c0df50c01fe0c0da30d018b0d0a9d0d01950d1400007f00000000000000",
+   "role": "<RegisterAssetRequest as Serialize>::serialize::<ContentSerializer<Error>>"
+  }
+ },
+ "records": [
+  {
+   "bindings": [
+    "_rjem_malloc",
+    "literal RegisterAssetRequest",
+    "literal UnvalidatedCollection",
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>",
+    "_rjem_malloc",
+    "literal UnvalidatedString",
+    "literal coin",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "literal szDecimals",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "literal DecimalString",
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>",
+    "drop_in_place::<Content> loops",
+    "_rjem_sdallocx",
+    "_rjem_malloc",
+    "literal Unvalidated",
+    "literal oraclePx",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "JSON <SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>",
+    "literal onlyIsolated",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "handle_alloc_error",
+    "handle_alloc_error",
+    "handle_error",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> loops",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "drop_in_place::<SerializeStruct<Error>>",
+    "_Unwind_Resume",
+    "panic_in_cleanup",
+    "panic_in_cleanup"
+   ],
+   "callees": {
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>": {
+     "compiled_sizes": [
+      241
+     ],
+     "sha256": "902648f916956446f620586de79202db1632ffce8043d424a39503e7b0fe0579",
+     "size": 241,
+     "start": 73018832
+    },
+    "<RawVec<(&str, Content)>>::grow_one": {
+     "compiled_sizes": [
+      88
+     ],
+     "sha256": "0fb250116834ca25a613dd5bcedc230f4286ef8435f0ceeeb821d1477cac8d47",
+     "size": 100,
+     "start": 71024832
+    },
+    "JSON <SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>": {
+     "compiled_sizes": [
+      403
+     ],
+     "sha256": "35bba32c8798e51599e5603956b53d6035ac9cd8f28f3b0b76e79a1c388f18b3",
+     "size": 508,
+     "start": 73029712
+    },
+    "_Unwind_Resume": {
+     "compiled_sizes": [],
+     "sha256": "5c54b6261c5a7bc6b10626c916e997c98ae28f97213f00cf579ec444264636fa",
+     "size": 16,
+     "start": 104794704
+    },
+    "_rjem_malloc": {
+     "compiled_sizes": [],
+     "sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af",
+     "size": 194,
+     "start": 104159280
+    },
+    "_rjem_sdallocx": {
+     "compiled_sizes": [],
+     "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+     "size": 165,
+     "start": 104193584
+    },
+    "drop_in_place::<Content> loops": {
+     "compiled_sizes": [
+      1005
+     ],
+     "sha256": "b27f16d25d86c63193d029556a5374e7774572cb69d20d63cda9ade1a659187d",
+     "size": 1005,
+     "start": 64556304
+    },
+    "drop_in_place::<Content> pads": {
+     "compiled_sizes": [
+      1005
+     ],
+     "sha256": "46c67a45cfc8941c790fbbe19140a98d6c18e6d5d06e55f4ed292a0d75bade00",
+     "size": 1005,
+     "start": 74370320
+    },
+    "drop_in_place::<SerializeStruct<Error>>": {
+     "compiled_sizes": [
+      192
+     ],
+     "sha256": "c3e423e1b2f97f779aeda4ae2fbd1a570a6b746a47e421cd9bf071e352c1fd11",
+     "size": 192,
+     "start": 74379712
+    },
+    "handle_alloc_error": {
+     "compiled_sizes": [
+      19
+     ],
+     "sha256": "8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9",
+     "size": 19,
+     "start": 21094993
+    },
+    "handle_error": {
+     "compiled_sizes": [
+      21
+     ],
+     "sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0",
+     "size": 21,
+     "start": 21095012
+    },
+    "panic_in_cleanup": {
+     "compiled_sizes": [
+      20
+     ],
+     "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7",
+     "size": 20,
+     "start": 23596203
+    }
+   },
+   "end": 74113113,
+   "fixed_equal": 1405,
+   "fmt": "json",
+   "offset": 0,
+   "placed_sha256": "2e81e1202c80535d32ef47f896646eb47bc13bb05c6935ddf91c8b497434d2f7",
+   "raw_equal": 1413,
+   "start": 74111536,
+   "target_sha256": "2e81e1202c80535d32ef47f896646eb47bc13bb05c6935ddf91c8b497434d2f7",
+   "unplaced_sha256": "a8d1f79f7e0bb2dd0a15e71211b9b4e2da12e8c06b3510821fb7c4ed3793eb49",
+   "unwind": {
+    "cie": 17028612,
+    "cie_sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386",
+    "fde": 19641032,
+    "frame_sha256": "d0f31a8eed8a881a995c08e3fc5a08cf488370e89597109f7aacf59d4de9958c",
+    "lsda": 3437424,
+    "lsda_bytes": 136,
+    "lsda_sha256": "928f8f44f172199aabfa94239c0c221bbf4073d895ef34d584a6e2a670d6171d"
+   }
+  },
+  {
+   "bindings": [
+    "_rjem_malloc",
+    "literal RegisterAssetRequest",
+    "literal UnvalidatedCollection",
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>",
+    "_rjem_malloc",
+    "literal UnvalidatedString",
+    "literal coin",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "literal szDecimals",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "literal DecimalString",
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>",
+    "_rjem_malloc",
+    "literal Unvalidated",
+    "literal oraclePx",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>",
+    "literal onlyIsolated",
+    "<RawVec<(&str, Content)>>::grow_one",
+    "drop_in_place::<Content> loops",
+    "_rjem_sdallocx",
+    "handle_alloc_error",
+    "handle_alloc_error",
+    "handle_error",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> loops",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "panic_in_cleanup",
+    "drop_in_place::<Content> pads",
+    "drop_in_place::<SerializeStruct<Error>>",
+    "_Unwind_Resume",
+    "panic_in_cleanup",
+    "panic_in_cleanup"
+   ],
+   "callees": {
+    "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>": {
+     "compiled_sizes": [
+      241
+     ],
+     "sha256": "902648f916956446f620586de79202db1632ffce8043d424a39503e7b0fe0579",
+     "size": 241,
+     "start": 73018832
+    },
+    "<RawVec<(&str, Content)>>::grow_one": {
+     "compiled_sizes": [
+      88
+     ],
+     "sha256": "0fb250116834ca25a613dd5bcedc230f4286ef8435f0ceeeb821d1477cac8d47",
+     "size": 100,
+     "start": 71024832
+    },
+    "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>": {
+     "compiled_sizes": [
+      403
+     ],
+     "sha256": "b28982e88669186f53d120313b0e580a97b1f6d3a0308ee9739459ecbe635a6e",
+     "size": 536,
+     "start": 73039952
+    },
+    "_Unwind_Resume": {
+     "compiled_sizes": [],
+     "sha256": "5c54b6261c5a7bc6b10626c916e997c98ae28f97213f00cf579ec444264636fa",
+     "size": 16,
+     "start": 104794704
+    },
+    "_rjem_malloc": {
+     "compiled_sizes": [],
+     "sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af",
+     "size": 194,
+     "start": 104159280
+    },
+    "_rjem_sdallocx": {
+     "compiled_sizes": [],
+     "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+     "size": 165,
+     "start": 104193584
+    },
+    "drop_in_place::<Content> loops": {
+     "compiled_sizes": [
+      1005
+     ],
+     "sha256": "b27f16d25d86c63193d029556a5374e7774572cb69d20d63cda9ade1a659187d",
+     "size": 1005,
+     "start": 64556304
+    },
+    "drop_in_place::<Content> pads": {
+     "compiled_sizes": [
+      1005
+     ],
+     "sha256": "46c67a45cfc8941c790fbbe19140a98d6c18e6d5d06e55f4ed292a0d75bade00",
+     "size": 1005,
+     "start": 74370320
+    },
+    "drop_in_place::<SerializeStruct<Error>>": {
+     "compiled_sizes": [
+      192
+     ],
+     "sha256": "c3e423e1b2f97f779aeda4ae2fbd1a570a6b746a47e421cd9bf071e352c1fd11",
+     "size": 192,
+     "start": 74379712
+    },
+    "handle_alloc_error": {
+     "compiled_sizes": [
+      19
+     ],
+     "sha256": "8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9",
+     "size": 19,
+     "start": 21094993
+    },
+    "handle_error": {
+     "compiled_sizes": [
+      21
+     ],
+     "sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0",
+     "size": 21,
+     "start": 21095012
+    },
+    "panic_in_cleanup": {
+     "compiled_sizes": [
+      20
+     ],
+     "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7",
+     "size": 20,
+     "start": 23596203
+    }
+   },
+   "end": 74114825,
+   "fixed_equal": 1533,
+   "fmt": "rmp",
+   "offset": 1577,
+   "placed_sha256": "07462d3524f31ee3e0ff56e44d35e7be5513d43987cb8d6b7e9fbfb2e6796057",
+   "raw_equal": 1540,
+   "start": 74113120,
+   "target_sha256": "07462d3524f31ee3e0ff56e44d35e7be5513d43987cb8d6b7e9fbfb2e6796057",
+   "unplaced_sha256": "50f96c42d928037ef53ad4ea5d6eee663e09b32255a768d04d482beacf37d5c0",
+   "unwind": {
+    "cie": 17028612,
+    "cie_sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386",
+    "fde": 19641108,
+    "frame_sha256": "79d09bd21b5afb055c2e825d33445e109dc165f03cf5f885f7abd9491544998a",
+    "lsda": 3437560,
+    "lsda_bytes": 136,
+    "lsda_sha256": "9e0f2ead35c7a9c39a9f305bafda9374c4d1e63a403d688bc7c212e43f52d9ac"
+   }
+  }
+ ],
+ "routes": [
+  {
+   "field": 73905312,
+   "field_sha256": "c7746352a3e11730d42e910173cb5cbc08936aeccbb2214cfc25cdbbf994c002",
+   "first": 57312785,
+   "parent": 57312592,
+   "parent_sha256": "998d63f6f5f0105f5ee2c5f73df11d10c69d98b02cd287ad4d300cc7ade4a57f",
+   "second": 73905341,
+   "target": 74111536
+  },
+  {
+   "field": 73900736,
+   "field_sha256": "1a8ed5f02136f6cb7e3224d5b7d8b777042349f82e8e170b103c980e5a3fb8c3",
+   "first": 57309408,
+   "parent": 57309152,
+   "parent_sha256": "5d01fa1b178075afdce622ed179d83a4f14d2457901002d5bd38d23eac6b4fc9",
+   "second": 73900770,
+   "target": 74113120
+  },
+  {
+   "field": 73900736,
+   "field_sha256": "1a8ed5f02136f6cb7e3224d5b7d8b777042349f82e8e170b103c980e5a3fb8c3",
+   "first": 57316704,
+   "parent": 57316448,
+   "parent_sha256": "8accab0c7d79b12a1279a855961554355d69798481f666d64061feb279df6f82",
+   "second": 73900770,
+   "target": 74113120
+  }
+ ],
+ "sibling_proof_sha256": "ecd755a911ec7d295c2ea87db1232488321fb20b62add029156f40c54098444f",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "witnesses": {
+  "<ContentSerializer<Error> as Serializer>::serialize_newtype_struct::<String>": {
+   "address": 73018832,
+   "kind": 4,
+   "witnesses": [
+    74120398,
+    74120974
+   ]
+  },
+  "<RawVec<(&str, Content)>>::grow_one": {
+   "address": 105799576,
+   "kind": 9,
+   "witnesses": [
+    74120733,
+    74120868,
+    74121310,
+    74121540
+   ]
+  },
+  "<SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>": {
+   "address": 73039952,
+   "kind": 4,
+   "witnesses": [
+    74121406
+   ]
+  },
+  "JSON <SerializeStruct<Error> as SerializeStruct>::serialize_field::<Unvalidated<MarginTableId>>": {
+   "address": 73029712,
+   "kind": 4,
+   "witnesses": [
+    74124023
+   ]
+  },
+  "_Unwind_Resume": {
+   "address": 104794704,
+   "kind": 4,
+   "witnesses": [
+    74121961,
+    74122025
+   ]
+  },
+  "_rjem_malloc": {
+   "address": 105772160,
+   "kind": 9,
+   "witnesses": [
+    74120317,
+    74120472,
+    74121049
+   ]
+  },
+  "_rjem_sdallocx": {
+   "address": 105772192,
+   "kind": 9,
+   "witnesses": [
+    74121730,
+    74121953
+   ]
+  },
+  "drop_in_place::<Content> loops": {
+   "address": 64556304,
+   "kind": 4,
+   "witnesses": [
+    74121694,
+    74121917
+   ]
+  },
+  "drop_in_place::<Content> pads": {
+   "address": 74370320,
+   "kind": 4,
+   "witnesses": [
+    74121810,
+    74121832,
+    74121854,
+    74121876,
+    74121983,
+    74122007
+   ]
+  },
+  "drop_in_place::<SerializeStruct<Error>>": {
+   "address": 74379712,
+   "kind": 4,
+   "witnesses": [
+    74122017
+   ]
+  },
+  "handle_alloc_error": {
+   "address": 105772176,
+   "kind": 9,
+   "witnesses": [
+    74121763,
+    74121781
+   ]
+  },
+  "handle_error": {
+   "address": 105772184,
+   "kind": 9,
+   "witnesses": [
+    74121799
+   ]
+  },
+  "literal DecimalString": {
+   "address": 8159710,
+   "kind": 2,
+   "witnesses": [
+    74120956
+   ]
+  },
+  "literal MarginMode": {
+   "address": 8109871,
+   "kind": 2,
+   "witnesses": [
+    74121467
+   ]
+  },
+  "literal RegisterAssetRequest": {
+   "address": 8238373,
+   "distance": -60,
+   "kind": 2,
+   "preceding": "RegisterAssetRequest2"
+  },
+  "literal RegisterAssetRequest2": {
+   "address": 8238433,
+   "kind": 2,
+   "witnesses": [
+    74120356
+   ]
+  },
+  "literal Unvalidated": {
+   "address": 8237689,
+   "kind": 2,
+   "witnesses": [
+    74121120
+   ]
+  },
+  "literal UnvalidatedCollection": {
+   "address": 8206804,
+   "kind": 2,
+   "witnesses": [
+    74120377
+   ]
+  },
+  "literal UnvalidatedString": {
+   "address": 8207149,
+   "kind": 2,
+   "witnesses": [
+    74120543
+   ]
+  },
+  "literal coin": {
+   "address": 4562624,
+   "kind": 2,
+   "witnesses": [
+    74120691
+   ]
+  },
+  "literal marginMode": {
+   "address": 8234074,
+   "kind": 2,
+   "witnesses": [
+    74121498
+   ]
+  },
+  "literal onlyIsolated": {
+   "address": 8233998,
+   "distance": 23,
+   "following": "szDecimals",
+   "kind": 2
+  },
+  "literal oraclePx": {
+   "address": 4561896,
+   "kind": 2,
+   "witnesses": [
+    74121268
+   ]
+  },
+  "literal szDecimals": {
+   "address": 8233975,
+   "kind": 2,
+   "witnesses": [
+    74120822
+   ]
+  },
+  "panic_in_cleanup": {
+   "address": 105772224,
+   "kind": 9,
+   "witnesses": [
+    74121821,
+    74121843,
+    74121865,
+    74121887,
+    74121967,
+    74121991,
+    74122031,
+    74122037
+   ]
+  }
+ }
+}

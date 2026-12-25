@@ -369,7 +369,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         return res
 
     def flags_add(self, a, b, size):
@@ -556,13 +556,17 @@ class Machine:
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
             if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+            elif kind in (4, 5):
+                res = ((a << count) & mask) if kind == 4 else (a >> count)
+                if count:
+                    self.flags_logic(res, size)
+                    self.cf = (bool(a >> (size - count) & 1) if kind == 4 else bool(a >> (count - 1) & 1)) if count <= size else False
+                    self.of = (bool(res >> (size - 1)) != self.cf if kind == 4 else bool(a >> (size - 1))) if count == 1 else None
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)

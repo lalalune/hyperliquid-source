@@ -181,8 +181,14 @@ src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
 Supply a matching working-directory override as above. The dry run inspects
 the checkpoint without opening a writer or connecting. Remove `--dry-run`
 only to connect and advance that copy. A positive number counts complete,
-verified batches. `follow` reconnects after a lost stream and discards
-pending rows. Both forms can use `--gossip-bind` for return checks. Neither
+verified batches. The [inferred reconnect path](../../research/work-items/RE-012-peer-ingress/follow.md)
+in `follow` retries a lost stream, rejected block proof or failed gap
+request after 100 ms. It drops the failed peer's pending rows and split
+transactions. The next connection starts at the last saved batch, even
+if it ended partway through a page. A live fork mismatch, excessive
+replay span or local execution or storage failure still stops the process.
+Bounded runs report the first replay failure. Both forms can use
+`--gossip-bind` for return checks. Neither
 starts an API server or relays transactions.
 
 Each output line identifies the saved height, round, fork and local ABCI

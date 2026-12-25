@@ -1,0 +1,133 @@
+{
+  "packet_id": "RE-001-i3906-foundation-l1map-pop-first-pair",
+  "issue": "#3906",
+  "component": "foundation",
+  "target_release": "hl-node-115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "summary": {
+    "window_count": 2,
+    "bytes_total": 1040,
+    "raw_equal_bytes_total": 1001,
+    "relocation_count_total": 12,
+    "non_reloc_diff_bytes_total": 0,
+    "bodies_sha256": "c8f1fab5cca3246fe0f1d5c4e77a50fc193b919ec6819bc0d1701e53451f9de9"
+  },
+  "controls": {
+    "double_build_deterministic": true,
+    "source_control_min_large_16_rejected": 2,
+    "byte_mutations_rejected": 6,
+    "relocation_omissions_rejected": 12
+  },
+  "records": [
+    {
+      "id": "node115-fp-foundation-l1map-pop-first-4de3f20",
+      "label": "base::l1_map::L1Map<KDrop, V56A>::pop_first (64 B niche row, 0x4de3f20)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81674016,
+      "end": 81674499,
+      "target_start": "0x4de3f20",
+      "target_end": "0x4de4103",
+      "length": 483,
+      "source_offset": 0,
+      "source_body_sha256": "ae379e1c246fb5680dd103834ade955854f7e6337033239b61a48e6988388d84",
+      "target_body_sha256": "9077d31b761adb83fa21df019a204857ed6edaa8ff2f5ef90f68fc77cb9d5a2b",
+      "raw_equal_bytes": 464,
+      "relocation_count": 6,
+      "non_reloc_diff_bytes": 0,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 473,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 479,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-pop-first-4de4110",
+      "label": "base::l1_map::L1Map<u64, BTreeMap<u64, [u32; 3]>>::pop_first (32 B row, 0x4de4110)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81674512,
+      "end": 81675069,
+      "target_start": "0x4de4110",
+      "target_end": "0x4de433d",
+      "length": 557,
+      "source_offset": 483,
+      "source_body_sha256": "d265f0973d76150a1a983123f00c4dd30b0b5c2a7b028c4c210983b82fec9340",
+      "target_body_sha256": "ebd9e7b53e876cbdabb9b57a2a5bdd34ae105b021b08f5e2b54b0652ba7a89e2",
+      "raw_equal_bytes": 537,
+      "relocation_count": 6,
+      "non_reloc_diff_bytes": 0,
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/bin/Cargo.toml",
+   "units": 5
+  }
+ },
+ "auto_readme": {
+  "title": "Vault follower shares after a deposit (0x44ad9e0)",
+  "issues": "#3925",
+  "notes": "`Vault::add_deposit` at 0x44ad9e0 (2,367 bytes, called from the deposit core 0x44ae810 and from 0x44af2f0). Names are inferred; offsets, constants, order and calls are read from the node.\n\nWhat the function does:\n\n- `total` = value of the vault before the deposit (argument) plus the deposit, a saturating add with an overflow report (`l1/src/qtys/mod.rs` 834:1), not below zero.\n- For a positive deposit it adds up the current value of the vault (0x44a9430 for vault +0x8c) and of its children (relationship tag 2, a `BTreeSet` of 20-byte addresses). Nothing uses this sum; the calls remain.\n- It collects `share * before / 1e6` of every follower (map at +0x50, 72-byte rows) into a new map, adds `deposit / 1e6` to the entry of the depositor, and writes `amount / total` back as the share of each user (0x3cd3550 and 0x3f19c20: entry and or_insert; a new follower gets the time argument twice).\n- The share is 0 below 1e-7, when an amount is not finite, when the total is below 1e-15, or when the quotient is not finite.\n- A last walk over all followers has no effect. The harness writes it as a sum of the shares whose result is unused; that is an example that gives these bytes.\n\nWhat decided the match:\n\n- `ratio` lies in another crate than the function. Then the two tests of the total are joined only after the loop invariants were moved (`lea r15` before `or bl, cl`).\n- The last sum is a method of its own (`total_share`) over `values()`. Written in the body, it gives the same length with two registers exchanged.\n\nBuild devices, not claims about the node: 5 codegen units, three weights in `partition.rs` (code on the types `L1Map`, `BTreeMap` and `Vault` that keeps their units apart), an unused second copy of the child address in `equity`, and `#[inline(never)]` stubs for the callees 0x44a9430 and 0x4524e40 with the calling contract only. The map functions of the harness are not claimed equal to those of the node here."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vaultNtB2_13AmountContext12vault_amount(\\.llvm\\.\\d+)?$": "0x44a9430",
+  "^_ZN17hl_i3925_dep_base6report17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RINvXsb_NtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_mapINtB6_5L1MapAhj14_dEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratorTB15_dEE9from_iterINtNtNtB1k_8adapters3map3MapINtB6_4IterB15_NtB8_13FollowerStateENCNvMs1_B8_NtB8_5Vault11add_deposit0EEBa_(\\.llvm\\.\\d+)?$": "0x3bcc440",
+  "^_RNvMs_NtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_mapINtB4_5L1MapAhj14_dE5entryB8_(\\.llvm\\.\\d+)?$": "0x3cd3dd0",
+  "^_RNvMs2_NtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_mapINtB5_5EntryAhj14_dE10or_defaultB9_(\\.llvm\\.\\d+)?$": "0x3f170d0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_dE10dying_nextCs[0-9A-Za-z]+_16hl_i3925_dep_bin(\\.llvm\\.\\d+)?$": "0x3905690",
+  "^_RNvMs_NtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_mapINtB4_5L1MapAhj14_NtB6_13FollowerStateE5entryB8_(\\.llvm\\.\\d+)?$": "0x3cd3550",
+  "^_RNvMs2_NtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_mapINtB5_5EntryAhj14_NtB7_13FollowerStateE9or_insertB9_(\\.llvm\\.\\d+)?$": "0x3f19c20",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_NtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault13FollowerStateENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB1d_(\\.llvm\\.\\d+)?$": "0x37c2a90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_map5L1MapAhj14_dEEBN_(\\.llvm\\.\\d+)?$": "0x44e42a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vault6l1_map8IntoIterAhj14_dEEBN_(\\.llvm\\.\\d+)?$": "0x44e46e0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x44ad9e0",
+   "build": "main",
+   "symbol": "^_RNvMs1_NtCs[0-9A-Za-z]+_16hl_i3925_dep_bin5vaultNtB5_5Vault11add_deposit(\\.llvm\\.\\d+)?$",
+   "component": "vaults",
+   "label": "<hl_i3925_dep_bin::vault::Vault>::add_deposit [probe names]"
+  }
+ ]
+}

@@ -37,9 +37,9 @@ sources. `build_mode`, `word`, `mv` and `main.rs` are stand-ins that keep functi
 
 ## Registry
 
-This packet registers nothing. The range is held by the `extent-mismatch` row `node115-i3927-startup-count-1500e50` in
-`research/byte-windows/fp-foundation.json`, which belongs to another worker. `proposed-window.json` is the row that can
-replace it; adding it without removing the old one would create an overlap.
+Registered on 2026-12-25 under the id `node115-i3927-startup-count-1500e50` in
+`research/byte-windows/fp-foundation.json`. It replaces the `extent-mismatch` row of
+RE-012-node115-startup-count-1500e50 (1,093 B). `proposed-window.json` is the row as prepared here, before it took over that id.
 
 ## Reproduce
 

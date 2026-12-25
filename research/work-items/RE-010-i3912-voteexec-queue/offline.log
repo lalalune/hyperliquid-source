@@ -1,0 +1,62 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU ar (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rebuild matched caller.bin ebad60ea60e83a16ecf6f65bcd53aa52718633a82a08b7b1df00b0ae334d5b48 helper.bin ecf28b561a76e8b5835750363259a4b2fec56beff6a40ed851cbb6ab08a343fc queue.bin 51eb4f450e68ee7932564f7666c1bd0f68cfadeefce296788bc93af3df36d186 vector.bin 737b6a427bb8a2ced83fb3c18538e10c73d5c35324e5b85fe507990c8150b5ab
+negative layout extents [464, 478]
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x561b850 {'bytes': 481, 'raw_equal_bytes': 475, 'relocation_bytes': 8, 'non_relocation_bytes': 473, 'equal_non_relocation_bytes': 473, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [471, 472, 473, 477, 478, 479], 'non_relocation_difference_offsets': []}
+unwind fields equal ('range', 'cfa', 'cie', 'personality', 'lsda', 'types')
+control 0x5845e40 1380 1203 different lengths
+control 0x5b40120 950 950 False
+control 0x2934140 109 109 True
+control 0x5428f70 109 109 True
+checked EE branches 3 Bytes tables 60
+rebuild matched caller.bin ebad60ea60e83a16ecf6f65bcd53aa52718633a82a08b7b1df00b0ae334d5b48 helper.bin ecf28b561a76e8b5835750363259a4b2fec56beff6a40ed851cbb6ab08a343fc queue.bin 51eb4f450e68ee7932564f7666c1bd0f68cfadeefce296788bc93af3df36d186 vector.bin 737b6a427bb8a2ced83fb3c18538e10c73d5c35324e5b85fe507990c8150b5ab
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x561b850 {'bytes': 481, 'raw_equal_bytes': 475, 'relocation_bytes': 8, 'non_relocation_bytes': 473, 'equal_non_relocation_bytes': 473, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [471, 472, 473, 477, 478, 479], 'non_relocation_difference_offsets': []}
+unwind fields equal ('range', 'cfa', 'cie', 'personality', 'lsda', 'types')
+control 0x5845e40 1380 1203 different lengths
+control 0x5b40120 950 950 False
+control 0x2934140 109 109 True
+control 0x5428f70 109 109 True
+checked EE branches 3 Bytes tables 60
+symbol _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17h017b8b24b8e7d43eE
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+test_drop_omission_and_queue_polarity (__main__.VoteQueueTests.test_drop_omission_and_queue_polarity) ... ok
+test_full_closure_and_caller (__main__.VoteQueueTests.test_full_closure_and_caller) ... ok
+test_mutate_each_target_byte_and_omit_each_relocation (__main__.VoteQueueTests.test_mutate_each_target_byte_and_omit_each_relocation) ... ok
+test_reference_targets_and_dynamic_examples (__main__.VoteQueueTests.test_reference_targets_and_dynamic_examples) ... ok
+test_three_arms_and_visitor_order (__main__.VoteQueueTests.test_three_arms_and_visitor_order) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.924s
+
+OK

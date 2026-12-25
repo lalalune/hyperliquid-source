@@ -1,0 +1,63 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg",
+    "f0",
+    "--cfg",
+    "f2",
+    "--cfg",
+    "f3"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Daily change of the fee rates (Exchange::reassess_fees) in both state layouts",
+  "issues": "#3913 #3929",
+  "notes": "**What the functions do (observed in the node).** `0x54c6f10` and `0x54c7b10` have the same instructions and differ only in the state layout: the vector of dex states is at +0x1330 or +0x7c0, the fee tracker and the chain byte (+0x170a or +0xb9a) move with it.\n\n1. The daily volume of one optional asset (tag +0x80, id +0x88) is read from the ring-or-tree map at +0x590.\n2. The change is due if the date of the argument is before the date at +0x60. When the chain byte is 2, a different minute of the day is enough.\n3. The 14-day volume of the perpetuals (`0x5b012a0`) is doubled when a flag of the tracker (+0x13f4 or +0x884) is set. The 14-day volume of every dex (`0x5b015a0`, 0x510-byte rows) is added; with chain byte 2 only the ids 0, 18, 44, 53, 55, 58, 59, 60, 108 and 109 count.\n4. A parallel search (`0x5b33240`, `0x5b33d50`) returns the changes by address; `0x4dbfd70` sorts them into a map.\n5. For each change (0x98 bytes) the user entry gets the 15 new rates. If the change carries a settlement flag, the pending credit of token 0 is either added to the credited amount (flag set) or collected, the pending field becomes 0 and the date is stored.\n6. A collected sum other than 0 is added to the map at +0x5b0 under key 0.\n\nEvery checked addition reports an overflow through `0x4524e40` and then saturates.\n\n**Inferred.** All names, the meaning of \"credited\", \"pending\" and \"settle\", and the element types behind the four stubs (`rolling_vlm` twice, `collect_rows`, `into_map`). The stubs have the node's call signature, not its body; their call targets are bound to the addresses above.\n\n**Build devices.** Five codegen units, three filler functions (`f0`, `f2`, `f3` in `users.rs`), a second user of the user map's hash (`remove`), `#[inline(never)]` on the four stubs, and the allocator with the overflow report in a second crate. The address of the map is taken once before the map is consumed, which orders four loads. The addition of the pending amount is a function with two reference parameters (`book`). LLVM then keeps an alias-scope marker in front of the two loads, so the load of the pending amount is not hoisted out of the branch, and the sum has the node's operand order. None of this is a claim about the node's own source.\n"
+ },
+ "bindings": {
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB[0-9A-Za-z]+_8VecDequeTyNtNtCs[0-9A-Za-z]+_13fees_reassess3wei3NtlEE16binary_search_byNCNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB[0-9A-Za-z]+_5L1MapyB[0-9A-Za-z]+_E3get0EB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x45547e0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_13fees_reassess8reassessNtB[0-9A-Za-z]+_5Perps11rolling_vlm(\\.llvm\\.\\d+)?$": "0x5b012a0",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_13fees_reassess8reassessNtB[0-9A-Za-z]+_3Dex11rolling_vlm(\\.llvm\\.\\d+)?$": "0x5b015a0",
+  "^_ZN7outside8overflow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvNtCs[0-9A-Za-z]+_13fees_reassess8reassess8into_map(\\.llvm\\.\\d+)?$": "0x4dbfd70",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB[0-9A-Za-z]+_8IntoIterNtNtCs[0-9A-Za-z]+_13fees_reassess8reassess7AddressINtNtB[0-9A-Za-z]+_3vec3VecNtB[0-9A-Za-z]+_6ChangeEE10dying_nextB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x51dcf80",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB[0-9A-Za-z]+_8IndexMapNtNtCs[0-9A-Za-z]+_13fees_reassess8reassess7AddressNtB[0-9A-Za-z]+_7UserRowE4hashB[0-9A-Za-z]+_EB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x4ef4560",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB[0-9A-Za-z]+_5L1MapyNtNtCs[0-9A-Za-z]+_13fees_reassess8reassess7CreditsE5entryB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x3cd7aa0",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB[0-9A-Za-z]+_5EntryyNtNtCs[0-9A-Za-z]+_13fees_reassess8reassess7CreditsE10or_defaultB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x3f14bc0",
+  "^_RNvMs0_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB[0-9A-Za-z]+_6RefMutNtNtCs[0-9A-Za-z]+_13fees_reassess8reassess7AddressNtB[0-9A-Za-z]+_7UserRowE13insert_uniqueB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x4ef4ce0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB[0-9A-Za-z]+_5L1MapyNtNtCs[0-9A-Za-z]+_13fees_reassess3wei3WeiE5entryB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x4dc0cd0",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB[0-9A-Za-z]+_5EntryyNtNtCs[0-9A-Za-z]+_13fees_reassess3wei3WeiE10or_defaultB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x4da6840",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_13fees_reassess8reassess8IntoIterNtB[0-9A-Za-z]+_7AddressINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB[0-9A-Za-z]+_6ChangeEEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x562f7c0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x54c6f10",
+   "build": "main",
+   "symbol": "^_RNvMs4_NtCs[0-9A-Za-z]+_13fees_reassess8reassessINtB[0-9A-Za-z]+_8ExchangeNtB[0-9A-Za-z]+_8ExtendedE13reassess_feesB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "<fees_reassess::reassess::Exchange<fees_reassess::reassess::Extended>>::reassess_fees [probe names]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_13fees_reassess8reassess12collect_rowsNtB2_5PlainEB4_(\\.llvm\\.\\d+)?$": "0x5b33240"
+   }
+  },
+  {
+   "address": "0x54c7b10",
+   "build": "main",
+   "symbol": "^_RNvMs4_NtCs[0-9A-Za-z]+_13fees_reassess8reassessINtB[0-9A-Za-z]+_8ExchangeNtB[0-9A-Za-z]+_5PlainE13reassess_feesB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "<fees_reassess::reassess::Exchange<fees_reassess::reassess::Plain>>::reassess_fees [probe names]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_13fees_reassess8reassess12collect_rowsNtB2_5PlainEB4_(\\.llvm\\.\\d+)?$": "0x5b33d50"
+   }
+  }
+ ]
+}

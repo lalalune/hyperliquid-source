@@ -485,7 +485,10 @@ class Machine:
         elif op == 'lea':
             self.put(ins.a, w, self.addr(ins.b, nxt), nxt)
         elif op == 'movsxd':
-            self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
+            if w == 64:
+                self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
+            else:
+                self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'movzx':
             src, dw = ins.b
             self.put(ins.a, dw, self.get(src, w, nxt), nxt)
