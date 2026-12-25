@@ -58,6 +58,18 @@ class CmpxchgTests(unittest.TestCase):
         self.assertEqual(machine.regs[tool.RAX], 8)
         self.assertFalse(machine.zf)
 
+    def test_byte_cmpxchg_high_byte_registers_refused_without_rex(self):
+        # 0F B0 E3 = CMPXCHG BL, AH and 0F B0 C4 = CMPXCHG AH, AL:
+        # without REX, fields 4-7 are AH/CH/DH/BH, which this tool
+        # refuses (finish() high-byte guard), like the other byte forms.
+        for raw in ([0x0F, 0xB0, 0xE3], [0x0F, 0xB0, 0xC4]):
+            with self.assertRaises(tool.EvidenceError):
+                tool.decode(window(raw), 0)
+        # With any REX prefix, field 4 is SPL and decodes normally.
+        row = tool.decode(window([0x40, 0x0F, 0xB0, 0xE3]), 0)
+        self.assertEqual((row.op, row.width), ("cmpxchg", 1))
+        self.assertEqual((row.a, row.b), (("r", tool.RBX), ("r", tool.RSP)))
+
 
 if __name__ == "__main__":
     unittest.main()
