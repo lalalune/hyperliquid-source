@@ -1,0 +1,95 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+FDE 0xef72c0 0x46deb90+285 internal jumps=6 .text._ZN6reader4pair9read_pair17h71ca20a792d844b2E
+554157415641554154534883ec184989d74889f0488b164d8b2f498b75104839f20f83d30000004889fb4c8b6008498b4508488d0cd248c1e1054c8bb40808010000498b6f08483b5500750431ffeb2c498b77104d8b4718488d7c24084c89f1ff15000000004c8b7424104d85f6400f94c7440fb6442408498b75104939f40f8388000000498b45084b8d0ce448c1e105488b8c08080100004c3b6500750431c0eb30498b77104589c54d8b471889fd488d7c24084c89e2ff15000000004589e889ef488b4c24104885c90f94c00fb654240840883b448843014c89730888431088531148894b184889d84883c4185b415c415d415e415f5dc3488d05000000004889d74889c2ff1500000000488d15000000004c89e7ff1500000000
+ +62 type=9 A=-4 _ZN7counter13counter_quote17hf77c22a584c9747dE 0x46debf0 call qword ptr [rip + 0x1e062f2] => 0x64e4ee8  -> 0x3c06980
+ +ba type=9 A=-4 _ZN7counter13counter_quote17hf77c22a584c9747dE 0x46dec48 call qword ptr [rip + 0x1e0629a] => 0x64e4ee8  -> 0x3c06980
+ +fd type=2 A=-4 .data.rel.ro..Lanon.91266c562266414923015caae662ab56.1 0x46dec8a lea rax, [rip + 0x1d9ef77] => 0x647dc08 ('books.rs', 14, 16)
+ +109 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x46dec97 call qword ptr [rip + 0x1e00983] => 0x64df620  -> 0x1680cbf
+ +110 type=2 A=-4 .data.rel.ro..Lanon.91266c562266414923015caae662ab56.1 0x46dec9d lea rdx, [rip + 0x1d9ef64] => 0x647dc08 ('books.rs', 14, 16)
+ +119 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x46deca7 call qword ptr [rip + 0x1e00973] => 0x64df620  -> 0x1680cbf
+ raw=261/285 masked=24 residual=[]
+peer 0x3d19d23 call qword ptr [rip + 0x27cb1bf] -> 0x64e4ee8
+R_X86_64_RELATIVE e84e4e060000000008000000000000008069c00300000000
+rejected corrupt RELA addend bit 0
+ 46debb1 jae 0x46dec8a
+ 46debca mov r14, qword ptr [rax + rcx + 0x108]
+ 46debda jne 0x46debe0
+ 46debfb test r14, r14
+ 46debfe sete dil
+ 46dec0f jae 0x46dec9d
+ 46dec21 mov rcx, qword ptr [rax + rcx + 0x108]
+ 46dec2d jne 0x46dec33
+ 46dec58 test rcx, rcx
+ 46dec5b sete al
+ 46dec63 mov byte ptr [rbx], dil
+ 46dec66 mov byte ptr [rbx + 1], r8b
+ 46dec6a mov qword ptr [rbx + 8], r14
+ 46dec6e mov byte ptr [rbx + 0x10], al
+ 46dec71 mov byte ptr [rbx + 0x11], dl
+ 46dec74 mov qword ptr [rbx + 0x18], rcx
+FDE 0xe5050c 0x3c06980+454 internal jumps=26 .text._ZN7counter13counter_quote17hf77c22a584c9747dE
+55415741564155415453504989f5498b70104839f20f83820100004d89c74889fb498b400848c1e2054c8b24104c892424498b6d104885ed0f84880000004989ce4883fd01750e498b45084c3b6008757531d2eb2f498b7d38498b75404c89e2e8000000004889e24c89ef4889c6e800000000a801744f4839ea0f8330010000498b4508488d0c52488b54c81048891424498bada00000004885ed0f84b30000004883fd017526498b8598000000483b90980000000f8599000000488b48184c39e1745beb64b003e989000000498bbdc8000000498bb5d0000000e8000000004889e2498dbd900000004889c6e800000000a801745e4839ea0f83b1000000498b85980000004885c07449488d0c9248c1e1054801c8488b48184c39e1750b488b4838b0014c39e1742c493b4f287360498b47204869c95801000048837c086001752d4801c84981fe00e1f5057626c60308eb04b004880331c0488943084889d84883c4085b415c415d415e415f5dc3c60300ebe37505c60309ebdc488b4058488b08b800e1f5054c29f048890bebca488d3d00000000ff1500000000488d05000000004889d74889c2ff1500000000488d05000000004889d74889ee4889c2ff1500000000
+ +61 type=4 A=-4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h36522c92c7829db4E 0x3c069e0 call 0x47172c0 => 0x47172c0
+ +6f type=4 A=-4 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17haa3d003e01114621E 0x3c069ee call 0x3ed2180 => 0x3ed2180
+ +dc type=4 A=-4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h36522c92c7829db4E 0x3c06a5b call 0x47172c0 => 0x47172c0
+ +ee type=4 A=-4 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h4809d47fead7919dE 0x3c06a6d call 0x3ed2280 => 0x3ed2280
+ +193 type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.2 0x3c06b10 lea rdi, [rip + 0x286fdc1] => 0x64768d8 ('spot_meta.rs', 119, 33)
+ +199 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x3c06b17 call qword ptr [rip + 0x28d8d13] => 0x64df830  -> 0x1680c10
+ +1a0 type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.1 0x3c06b1d lea rax, [rip + 0x286fb54] => 0x6476678 ('spot_meta.rs', 590, 25)
+ +1ac type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x3c06b2a call qword ptr [rip + 0x28d8af0] => 0x64df620  -> 0x1680cbf
+ +1b3 type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.4 0x3c06b30 lea rax, [rip + 0x288cff9] => 0x6493b30 ('map.rs', 762, 26)
+ +1c2 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x3c06b40 call qword ptr [rip + 0x28d8ada] => 0x64df620  -> 0x1680cbf
+ raw=418/454 masked=40 residual=[]
+hash unresolved built/target 355 371 prefix differences 277
+4883ec4848b875657370656d6f734831f848b96d6f646e61726f644831f149b86172656e6567796c4931f849b973657479626465744931f1488904244c8944240848894c24104c894c241848897c242048897424280f57c00f1144243048c7442440000000004889e64889d7e800000000488b7c243048c1e738480b7c2438488b542410488b4c24184831f9488b04244801d0488b74240848c1c20d4801ce4831c248c1c1104831f148c1c0204801d64801c848c1c2114831f248c1c11548c1c6204831c14831f84881f6ff0000004801d04801ce48c1c20d4831c248c1c11048c1c0204831f14801d648c1c2114801c84831f248c1c1154831c148c1c6204801d04801ce48c1c20d4831c248c1c11048c1c0204831f14801d648c1c2114801c84831f248c1c1154831c148c1c6204801d04801ce48c1c20d4831c248c1c1104831f14801d648c1c21148c1c1154889f048c1c0204831d04831c84831f04883c448c3
+hash relocation 0x6d 4 -4 .text._ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4hash17hf2243fd1687c82ebE
+FDE 0xe6e37c 0x3ed2180+244 internal jumps=8 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17haa3d003e01114621E
+554156534889f14c8b4708488b77104889c848c1e8394c8b4f20488b7f18660f6ec0660f60c0f20f70c000660f70c0444c8b1231c0660f76c94531db4c21c9f30f6f140f660f6fda660f74d8660fd7db6685db743bf30fbcd34801ca72694c21ca48c1e2034989fe4929d6498b56f84839f273608d6bff21dd4c8d345289eb4f3b54f00875caeb300f1f840000000000660f74d1660fd7d285d275264983fbf074454983c3104c01d97391488d3d00000000ff1500000000b8010000005b415e5dc35b415e5dc3488d3d00000000ff1500000000488d05000000004889d74889c2ff1500000000488d3d00000000ff1500000000
+ +ae type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.15 0x3ed222b lea rdi, [rip + 0x25a8726] => 0x647a958 ('mod.rs', 89, 9)
+ +b4 type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x3ed2232 call qword ptr [rip + 0x260d2e8] => 0x64df520  -> 0x1681da0
+ +ca type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.16 0x3ed2247 lea rdi, [rip + 0x25a8722] => 0x647a970 ('mod.rs', 1886, 29)
+ +d0 type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x3ed224e call qword ptr [rip + 0x260d2cc] => 0x64df520  -> 0x1681da0
+ +d7 type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.6 0x3ed2254 lea rax, [rip + 0x25a85f5] => 0x647a850 ('core.rs', 59, 35)
+ +e3 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x3ed2261 call qword ptr [rip + 0x260d3b9] => 0x64df620  -> 0x1680cbf
+ +ea type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.14 0x3ed2267 lea rdi, [rip + 0x25a86d2] => 0x647a940 ('mod.rs', 88, 9)
+ +f0 type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x3ed226e call qword ptr [rip + 0x260d2ac] => 0x64df520  -> 0x1681da0
+ raw=212/244 masked=32 residual=[]
+rejected swapped get_index_of before first relocation
+FDE 0xe6e3b8 0x3ed2280+244 internal jumps=8 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h4809d47fead7919dE
+554156534889f14c8b4708488b77104889c848c1e8394c8b4f20488b7f18660f6ec0660f60c0f20f70c000660f70c0444c8b1231c0660f76c94531db4c21c9f30f6f140f660f6fda660f74d8660fd7db6685db743bf30fbcd34801ca72694c21ca48c1e2034989fe4929d6498b56f84839f273608d6bff21dd4c8d349249c1e60589eb4f3b94309800000075c3eb2990660f74d1660fd7d285d275264983fbf074454983c3104c01d97391488d3d00000000ff1500000000b8010000005b415e5dc35b415e5dc3488d3d00000000ff1500000000488d05000000004889d74889c2ff1500000000488d3d00000000ff1500000000
+ +ae type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.15 0x3ed232b lea rdi, [rip + 0x25a8626] => 0x647a958 ('mod.rs', 89, 9)
+ +b4 type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x3ed2332 call qword ptr [rip + 0x260d1e8] => 0x64df520  -> 0x1681da0
+ +ca type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.16 0x3ed2347 lea rdi, [rip + 0x25a8622] => 0x647a970 ('mod.rs', 1886, 29)
+ +d0 type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x3ed234e call qword ptr [rip + 0x260d1cc] => 0x64df520  -> 0x1681da0
+ +d7 type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.6 0x3ed2354 lea rax, [rip + 0x25a84f5] => 0x647a850 ('core.rs', 59, 35)
+ +e3 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x3ed2361 call qword ptr [rip + 0x260d2b9] => 0x64df620  -> 0x1680cbf
+ +ea type=2 A=-4 .data.rel.ro..Lanon.422d8827ab022bd6f97ba97f19743a16.14 0x3ed2367 lea rdi, [rip + 0x25a85d2] => 0x647a940 ('mod.rs', 88, 9)
+ +f0 type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x3ed236e call qword ptr [rip + 0x260d1ac] => 0x64df520  -> 0x1681da0
+ raw=212/244 masked=32 residual=[]
+rejected swapped get_index_of before first relocation

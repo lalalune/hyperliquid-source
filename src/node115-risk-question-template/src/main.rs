@@ -81,3 +81,135 @@ mod tests {
         assert_eq!(std::mem::size_of::<RiskError>(), 0x78);
     }
 }
+
+/// Logical projection of a lookup hit at 0x448e6ee, not a memory layout.
+/// Only the parent-bearing discriminant supplies a comparable name.
+pub struct NamedOutcome<'a> {
+    pub parent: Option<&'a str>,
+    pub name_pattern: &'a str,
+}
+
+/// The caller passes the stripped question to 0x448e650. Stop before
+/// construction at 0x44917e0. Lookup and validation can both be observable,
+/// so defer them until their respective predecessors have succeeded.
+#[inline(never)]
+pub fn check_named_outcome<'a>(
+    question: &String,
+    lookup: impl FnOnce() -> Option<NamedOutcome<'a>>,
+    validate: impl FnOnce(&NamedOutcome<'a>) -> Result<(), RiskError>,
+    expand: impl FnOnce(&str) -> String,
+) -> Result<(), RiskError> {
+    let suffix = template_name(question)?;
+    let outcome = lookup().ok_or(RiskError::Static("invalid template id"))?;
+    if outcome.parent != Some(suffix.as_str()) {
+        return Err(RiskError::Static(
+            "named outcome template does not have the question template as parent",
+        ));
+    }
+    validate(&outcome)?;
+    if expand(outcome.name_pattern).len() > 25 {
+        return Err(RiskError::Static("name too long"));
+    }
+    Ok(())
+}
+
+// Exercise the registered 0x4491460 reconstruction in tests only.
+#[cfg(test)]
+#[path = "../../../research/work-items/RE-007-i3916-outcome-name-templates/src/m.rs"]
+mod m;
+#[cfg(test)]
+#[path = "../../../research/work-items/RE-007-i3916-outcome-name-templates/src/outcome.rs"]
+mod outcome;
+
+#[cfg(test)]
+mod named_tests {
+    use super::*;
+    use std::cell::Cell;
+
+    #[test]
+    fn parent_and_expanded_length() {
+        let mismatch = "named outcome template does not have the question template as parent";
+        for (question, hit, parent, valid, value, steps, expected) in [
+            (
+                "bad",
+                false,
+                None,
+                false,
+                "",
+                0,
+                "question is not from a template",
+            ),
+            (
+                "template:a",
+                false,
+                None,
+                false,
+                "",
+                1,
+                "invalid template id",
+            ),
+            ("template:", true, None, false, "", 1, mismatch),
+            ("template:a", true, Some("ab"), false, "", 1, mismatch),
+            ("template:a", true, Some("A"), false, "", 1, mismatch),
+            (
+                "template:a",
+                true,
+                Some("a"),
+                false,
+                "abcdefghijklmnopqrstuvwxyz",
+                2,
+                "validation",
+            ),
+            (
+                "template:",
+                true,
+                Some(""),
+                true,
+                "abcdefghijklmnopqrstuvwxy",
+                3,
+                "ok",
+            ),
+            (
+                "template:a",
+                true,
+                Some("a"),
+                true,
+                "abcdefghijklmnopqrstuvwxé",
+                3,
+                "name too long",
+            ),
+        ] {
+            let stage = Cell::new(0);
+            let vars = m::Map([("x".to_owned(), value.to_owned())].into());
+            let result = check_named_outcome(
+                &question.to_owned(),
+                || {
+                    assert_eq!(stage.replace(1), 0);
+                    hit.then_some(NamedOutcome {
+                        parent,
+                        name_pattern: "{x}",
+                    })
+                },
+                |_| {
+                    assert_eq!(stage.replace(2), 1);
+                    if valid {
+                        Ok(())
+                    } else {
+                        Err(RiskError::Sub(8))
+                    }
+                },
+                |pattern| {
+                    assert_eq!(stage.replace(3), 2);
+                    outcome::expand(pattern, &vars)
+                },
+            );
+            let actual = match result {
+                Ok(()) => "ok",
+                Err(RiskError::Static(message)) => message,
+                Err(RiskError::Sub(8)) => "validation",
+                _ => panic!("unexpected error"),
+            };
+            assert_eq!((stage.get(), actual), (steps, expected));
+        }
+    }
+}
