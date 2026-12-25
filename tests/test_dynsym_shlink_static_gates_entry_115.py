@@ -63,5 +63,10 @@ class TestDynsymShLinkAndBoundedNul(unittest.TestCase):
                 fn(elf_unterm, 1)
 
 
+    def test_gate_postcheck_slot_table_intact(self):
+        self.assertTrue(hasattr(gate_postcheck_static, "SLOT_TABLE"))
+        self.assertGreater(len(gate_postcheck_static.SLOT_TABLE), 0)
+        self.assertTrue(hasattr(gate_postcheck_static, "slot_census"))
+
 if __name__ == "__main__":
     unittest.main()
