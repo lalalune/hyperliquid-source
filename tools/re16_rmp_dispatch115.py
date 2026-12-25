@@ -48,13 +48,8 @@ _orig_decode = base.decode
 
 
 def decode16(code, va):
-    """The merged decoder reads imm32 for 66 c7 / 66 81; those forms carry an imm16."""
-    form = _orig_decode(code, va)
-    if form["p66"] and form["op"] in (0xC7, 0x81):
-        end = form["len"]
-        form["imm"] = struct.unpack_from("<h", code, end - 4)[0]
-        form["len"] = end - 2
-    return form
+    """The merged decoder reads imm16 for 66 c7 / 66 81 itself (opsize 16)."""
+    return _orig_decode(code, va)
 
 
 base.decode = decode16
