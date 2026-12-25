@@ -38,22 +38,29 @@ class PrettyPayload(unittest.TestCase):
     def test_registry_charges_shared_code_separately(self):
         shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
         evidence = str((HERE/'comparison.json').relative_to(ROOT))
-        windows = [w for w in shard['windows'] if w['evidence'] == evidence]
+        def find_orig(w):
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get('evidence') == evidence:
+                    return cur
+                cur = cur.get('prior_candidate')
+            return None
+        windows = [(w, find_orig(w)) for w in shard['windows'] if find_orig(w) is not None]
         self.assertEqual(len(windows), 6)
         for r in self.report['rows']:
             role = r['role']
-            w, = [w for w in windows if w['target'] == 'node115' and w['start'] == r['start']]
+            (w, orig), = [(w, o) for w, o in windows if w['target'] == 'node115' and w['start'] == r['start']]
             self.assertEqual(w.get('dependency'), 'vendored-crates' if role == 'tagged' else None)
             self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
             self.assertEqual(w['end'], r['end'])
-            self.assertEqual(w['source']['body_sha256'], proof.BODIES[role])
-            self.assertEqual(w['source']['offset'], 0)
-            file = ROOT/w['source']['path']
+            self.assertEqual(orig['source']['body_sha256'], proof.BODIES[role])
+            self.assertEqual(orig['source']['offset'], 0)
+            file = ROOT/orig['source']['path']
             self.assertEqual(file, HERE/(role+'.hex'))
             self.assertEqual(bytes.fromhex(file.read_text()), proof.validate(role, self.obj[role]))
-            self.assertEqual(ROOT/w['relocations']['path'], HERE/'compiler.json')
-            self.assertEqual(w['relocations']['pointer'], [role, 'fields'])
-            self.assertEqual('reused for an additional' in w['source_kind'], r['start'] != proof.PATHS[0][role])
+            self.assertEqual(ROOT/orig['relocations']['path'], HERE/'compiler.json')
+            self.assertEqual(orig['relocations']['pointer'], [role, 'fields'])
+            self.assertEqual('reused for an additional' in orig['source_kind'], r['start'] != proof.PATHS[0][role])
 
     def test_compiler_fields_and_source_integrity(self):
         for role in proof.BODIES:

@@ -479,6 +479,8 @@ impl NodeEngine {
                 epochs,
                 sub_accounts,
                 vaults,
+                claims,
+                coverage,
                 ..
             } = &mut self.ledgers;
 
@@ -496,10 +498,12 @@ impl NodeEngine {
                                 let vault = read_addr(words[0])?;
                                 let is_deposit = read_bool(words[1])?;
                                 let usd = read_u64_be(words[2])?;
-                                match vaults.run(
+                                let mut moves = crate::cum_ledger::Moves::new();
+                                let res = vaults.run(
                                     venue,
                                     perps,
                                     spot,
+                                    &mut moves,
                                     chain,
                                     user,
                                     time_ms,
@@ -508,7 +512,9 @@ impl NodeEngine {
                                         is_deposit,
                                         usd,
                                     },
-                                )? {
+                                )?;
+                                coverage.apply(claims, spot, |_| false, moves);
+                                match res {
                                     Ok(_) => EvmL1EffectOutcome::Applied,
                                     Err(tag) => EvmL1EffectOutcome::Rejected(tag),
                                 }

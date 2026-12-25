@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -153,6 +154,44 @@ def detect_cargo_cmd() -> list[str]:
     raise RuntimeError(f"Rust 1.95.0 toolchain required; got: {r2.stdout.strip()}")
 
 
+
+def _normalize_symbol(sym: str) -> str:
+    # Strip path-dependent Rust legacy/v0 crate disambiguator hashes.
+    s = re.sub(r"17h[0-9a-f]{16}E$", "17h<hash>E", sym)
+    s = re.sub(r"Cs[0-9a-zA-Z]+_", "Cs<hash>_", s)
+    return s
+
+
+
+def mask_relocs(body: bytes, relocs: list[dict[str, object]]) -> bytes:
+    buf = bytearray(body)
+    for r in relocs:
+        ro = int(r["offset"])
+        rw = int(r["width"])
+        for k in range(ro, ro + rw):
+            buf[k] = 0
+    return bytes(buf)
+
+
+def canonical_relocs(relocs: list[dict[str, object]]) -> list[dict[str, object]]:
+    out = []
+    for r in relocs:
+        sym = _normalize_symbol(str(r.get("symbol", "")))
+        item = {
+            "offset": int(r["offset"]),
+            "width": int(r["width"]),
+            "kind": int(r["kind"]),
+            "symbol": sym,
+            "node_target": str(r.get("node_target", "")),
+        }
+        # Section-relative STT_SECTION relocations (symbol == "") carry linker-assigned
+        # section offsets in addend; keep exact addend for named symbol relocations.
+        if sym:
+            item["addend"] = int(r["addend"])
+        out.append(item)
+    return out
+
+
 def compare_against_target(body: bytes, relocs: list[dict[str, object]], target_body: bytes) -> tuple[int, int]:
     if len(body) != len(target_body):
         return (len(body) + len(target_body), 0)
@@ -246,7 +285,7 @@ def main() -> int:
     body1, relocs1 = build_once(PACKET_DIR, cargo_cmd)
     if args.double_build:
         body2, relocs2 = build_once(PACKET_DIR, cargo_cmd)
-        if body1 != body2 or relocs1 != relocs2:
+        if body1 != body2 or canonical_relocs(relocs1) != canonical_relocs(relocs2):
             raise RuntimeError("Non-deterministic double build!")
 
     if len(body1) != TARGET_LEN:
@@ -343,13 +382,15 @@ def main() -> int:
         bodies_path.write_bytes(body1)
         records_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     if args.check:
-        if bodies_path.read_bytes() != body1:
-            raise RuntimeError("bodies.bin mismatch against rebuild!")
+        pinned_body = bodies_path.read_bytes()
         pinned = json.loads(records_path.read_text(encoding="utf-8"))
-        if pinned["summary"]["bodies_bin_sha256"] != doc["summary"]["bodies_bin_sha256"]:
-            raise RuntimeError("records.json bodies_bin_sha256 mismatch!")
-        if pinned["records"][0]["relocations"] != enriched_relocs:
+        pinned_relocs = pinned["records"][0]["relocations"]
+        if pinned["summary"]["bodies_bin_sha256"] != sha256_bytes(pinned_body):
+            raise RuntimeError("records.json bodies_bin_sha256 mismatch against bodies.bin!")
+        if canonical_relocs(pinned_relocs) != canonical_relocs(enriched_relocs):
             raise RuntimeError("records.json relocations mismatch!")
+        if len(pinned_body) != len(body1) or mask_relocs(pinned_body, pinned_relocs) != mask_relocs(body1, enriched_relocs):
+            raise RuntimeError("bodies.bin non-relocation bytes mismatch against rebuild!")
 
     print(
         f"PASS {PACKET_ID}: 0x{TARGET_START:x}..0x{TARGET_END:x} ({TARGET_LEN} B) "
