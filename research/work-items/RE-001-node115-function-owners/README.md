@@ -142,7 +142,8 @@ Packets that judged single cases reach the same answer (the Exchange visitor in 
 `ApiSecrets` visitor in RE-001-i11362-w10), RE-001-node115-vendored-crates-owner-evidence asked for this rule and found both labellings in the registry,
 and a search of the packet READMEs found none that argues the other way. `own-type` already applies this rule, and its hold-out agrees with first-party labels in 1,278 / 1,278.
 `proposed-moves.tsv` lists the 1,442 registered windows (5,086,107 bytes) that still carry a tag on such code: 1,441 `vendored-crates` and 1,
-`rust-alloc`. 889 of them go to action-wire. They are not moved yet; see Next.
+`rust-alloc`. 889 of them go to action-wire. On 2026-12-25, 372 of the 1,442 had lost the tag (moves of the exchange, orderbook, l1-shared and vaults
+leads, and the first batch under *Moves made after review*); 1,070 (3,939,022 bytes) still have it.
 
 ## Accuracy
 
@@ -643,7 +644,8 @@ Each function loads the length error of exactly one type, and a panic Location n
   purpose by the constants list) and the `RawSignatureTracker` decoders `0x1e68620` and `0x1f89dd0`. RE-001-node115-foundation-serde-dependency-tags
   tagged those two with 62 others on 2026-12-23, because "the tag follows the symbol" of a library generic. That is the opposite of rule 1. The six
   sibling decoders of `RawSignatureTracker` are untagged here, so one of the two rules has to give way; the maintainer decides which.
-- Of the 1,442 windows in `proposed-moves.tsv`, the remaining ones rest on the bases `payload`, `reviewed`, `payload-part`, `split`, `pattern` and `layer`.
+- 1,070 windows of `proposed-moves.tsv` still carry a tag. Basis of their type: `payload` 428 (1,931,407 B), `reviewed` 448 (1,425,247 B),
+  `payload-part` 67, `split` 80, `pattern` 33, `layer` 12, and two others (`0x17785d0` above and one by Location). The first two are proved classes and come next.
 
 2026-12-25 (issue #11362): 14 decoders (55,524 B) listed in `moved-windows.tsv` no longer had the owner of their last row, although no review had changed
 them; later commits wrote back an older copy of a registry file. They have their reviewed owner again:
