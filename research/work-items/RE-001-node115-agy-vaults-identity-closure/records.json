@@ -1,0 +1,60 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "component": "vaults",
+  "gates": {
+    "mapped": true,
+    "built": true,
+    "behavior": true,
+    "identity": true
+  },
+  "pillars": {
+    "denominator": {
+      "total_function_windows": 249,
+      "first_party_registered": 249,
+      "first_party_raw_equal": 249,
+      "first_party_normalized_only": 0,
+      "first_party_bytes": 400756,
+      "binary_inventory_open": 0
+    },
+    "code_identity": {
+      "raw_equal_windows": 249,
+      "raw_equal_bytes": 400756,
+      "fde_extents_exact": 249,
+      "global_code_overlaps": 0
+    },
+    "call_and_got_closure": {
+      "direct_targets_total": 945,
+      "direct_targets_registered": 945,
+      "direct_targets_unregistered": 0,
+      "final_callee_closed": "0x4e386d0",
+      "plt_targets": [
+        "0x63f0a50"
+      ],
+      "got_slots_total": 74,
+      "got_text_targets_registered": 71,
+      "got_text_targets_unregistered": 0
+    },
+    "data_and_vtable_closure": {
+      "data_refs_total": 657,
+      "data_refs_covered": 657,
+      "data_refs_uncovered": 0,
+      "by_section": {
+        ".rodata": 454,
+        ".data.rel.ro": 197,
+        ".data": 6
+      },
+      "vtables_checked": 1,
+      "vtable_text_slots_registered": 2,
+      "vtable_text_slots_unregistered": 0
+    },
+    "unwind_and_exceptions": {
+      "first_party_equal": 249,
+      "first_party_missing": 0,
+      "dependency_equal": 4,
+      "dependency_missing": 0
+    }
+  }
+}
