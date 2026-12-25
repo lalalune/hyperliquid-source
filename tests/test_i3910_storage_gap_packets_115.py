@@ -23,7 +23,8 @@ class StorageGapPackets(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
     def test_windows_are_registered(self):
-        shard = json.loads((ROOT / "research/byte-windows/fp-storage.json").read_text())
+        # RE-009-i3910-storage-dec24-row-count-u64 matched the same body first and holds the registered row.
+        shard = json.loads((ROOT / "research/byte-windows/fp-storage-3910-dec24-row-count-u64.json").read_text())
         rows = [w for w in shard["windows"] if w["start"] == 0x51EB190]
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["end"], rows[0]["component"]), (0x51EB7E9, "storage"))
