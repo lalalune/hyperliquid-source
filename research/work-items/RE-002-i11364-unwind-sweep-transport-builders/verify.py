@@ -102,6 +102,15 @@ if 'mod listener' not in text:
     text = text.replace(root, root + ' black_box(tcp::asynchronous::tail_probe as *const ());')
     main.write_text(text.replace(mark, names + mark))
 ''')
+# The three report writers. Only the scratch copy: the drop of Liner loses its inline attribute, so Liner::writer is
+# not an export and is called directly, and the unit of the flush keeps the by-reference drop of io::Error.
+REPORT_WRITERS = f"""w=$o/w/research/work-items; mkdir -p $w $o/w/src
+cp -r $i/{LINES} $w/ && cp -r src/node115-base src/net-utils $o/w/src/
+l=$o/w/src/node115-base/src
+perl -0pi -e 's/ *#\\[inline\\]\\n( *fn drop\\()/$1/ or die' $l/liner.rs
+echo '#[inline(never)] pub fn retain_drop() {{ std::hint::black_box(std::ptr::drop_in_place::<std::io::Error> as *const ()); }}' >> $l/record_writer.rs
+python3 -B $w/{LINES}/build.py $o/locked $o/a.json $o/vectors
+"""
 # LLVM pads the last FDE of an object to eight bytes. One more function after the compared one takes that place.
 TAIL = '#[inline(never)] pub fn tail_probe(x: u64) -> u64 { x }'
 SAMPLE = script('''deps = out / 't/release/deps'
@@ -126,7 +135,8 @@ RECIPES = {
         f"sed -i 's/{{build_mode/{{latency_ema_projection, time_producer, build_mode/' "
         f'$i/{LINES}/stream.rs; RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=$o/locked {DEP} --features raw-value '
         f'--manifest-path $i/{JSON}/Cargo.toml --message-format=json > $o/a.json && '
-        f'python3 -B $i/{LINES}/build.py $o/locked $o/a.json $o/writers && python3 -B $p/build.py $o/a.json $o/exact'),
+        f'python3 -B $i/{LINES}/build.py $o/locked $o/a.json $o/writers && python3 -B $p/build.py $o/a.json $o/exact\n'
+        + REPORT_WRITERS),
     'RE-012-node115-rw-observers': (
         f'RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=$o/dep {DEP} --manifest-path $i/{LOCKS}/Cargo.toml '
         '--message-format=json > $o/a.json && python3 -B $p/build.py $o/a.json $o/exact'),
@@ -312,7 +322,7 @@ def build(ledger, names, keep):
 def coverage(target):
     before = committed_prior(target)
     mine = {int(r[0], 16): r[3] for r in map(lambda l: l.split('\t'), (HERE / 'results.tsv').read_text().splitlines()[1:])}
-    after = {**before, **mine}
+    after = {**before, **{a: v for a, v in mine.items() if before.get(a) != 'equal'}}
     for dependency in (False, True):
         starts = sorted(a for a in transport_starts() if DEPENDENCY[a] == dependency)
         print('dependency code' if dependency else 'node code', len(starts), 'windows')

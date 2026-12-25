@@ -1,18 +1,18 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 646,
- "counted_bytes": 1149933,
- "edges": 12785,
- "distinct_targets": 2285,
+ "counted_functions": 648,
+ "counted_bytes": 1151809,
+ "edges": 12763,
+ "distinct_targets": 2257,
  "edges_by_kind": {
-  "got": 3499,
-  "call": 8402,
+  "got": 3491,
+  "call": 8392,
   "lea": 849,
-  "jmp": 35
+  "jmp": 31
  },
- "got_slots": 214,
- "got_sites": 4256,
- "got_slots_relative_to_function": 204,
+ "got_slots": 215,
+ "got_sites": 4250,
+ "got_slots_relative_to_function": 205,
  "got_imports": [
   "bcmp",
   "memcmp",
@@ -22,9 +22,9 @@
  ],
  "by_compare_state": {
   "differs": 2,
-  "raw-equal": 883,
-  "relocation-only": 1364,
-  "uncompared": 36
+  "raw-equal": 937,
+  "relocation-only": 1281,
+  "uncompared": 37
  },
  "not_raw_equal": [
   [
@@ -112,13 +112,6 @@
    "relocation-only"
   ],
   [
-   "0x15024a0",
-   561,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
    "0x15511c0",
    1127,
    "registered",
@@ -172,13 +165,6 @@
    409,
    "registered",
    "storage/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x16ef450",
-   468,
-   "registered",
-   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -247,13 +233,6 @@
   [
    "0x176bf90",
    80,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x176c350",
-   208,
    "registered",
    "foundation/rust-core",
    "relocation-only"
@@ -812,13 +791,6 @@
    "relocation-only"
   ],
   [
-   "0x18a7d60",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x18a8790",
    155,
    "registered",
@@ -1267,13 +1239,6 @@
    "relocation-only"
   ],
   [
-   "0x1dabc10",
-   175,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x1dacdd0",
    347,
    "registered",
@@ -1309,22 +1274,8 @@
    "relocation-only"
   ],
   [
-   "0x1db54e0",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x1db6060",
    995,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x1db78b0",
-   270,
    "registered",
    "foundation/rust-core",
    "relocation-only"
@@ -1792,6 +1743,13 @@
    "relocation-only"
   ],
   [
+   "0x22db3b0",
+   1492,
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
+  ],
+  [
    "0x22dc560",
    250,
    "registered",
@@ -1911,27 +1869,6 @@
    "relocation-only"
   ],
   [
-   "0x23012b0",
-   273,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x2303080",
-   194,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x23046c0",
-   125,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x2309250",
    80,
    "registered",
@@ -1960,43 +1897,8 @@
    "relocation-only"
   ],
   [
-   "0x230bc40",
-   80,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x230d060",
    379,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x2310540",
-   239,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x2311f50",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x2312560",
-   94,
-   "registered",
-   "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x23130f0",
-   194,
    "registered",
    "foundation/rust-core",
    "relocation-only"
@@ -2055,13 +1957,6 @@
    187,
    "registered",
    "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x232a940",
-   1317,
-   "registered",
-   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -2165,7 +2060,7 @@
   [
    "0x2336090",
    470,
-   "registered",
+   "counted",
    "evm",
    "relocation-only"
   ],
@@ -2380,10 +2275,24 @@
    "relocation-only"
   ],
   [
-   "0x2384b20",
-   474,
+   "0x2373070",
+   139,
+   "registered",
+   "assets/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x23759e0",
+   516,
    "counted",
    "evm",
+   "uncompared"
+  ],
+  [
+   "0x2384b20",
+   474,
+   "registered",
+   "evm/vendored-crates",
    "relocation-only"
   ],
   [
@@ -2447,13 +2356,6 @@
    19,
    "registered",
    "abci/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x24b8bb0",
-   1255,
-   "registered",
-   "foundation/rust-alloc",
    "relocation-only"
   ],
   [
@@ -2604,17 +2506,10 @@
    "relocation-only"
   ],
   [
-   "0x26a6af0",
-   198,
+   "0x26b09b0",
+   213,
    "registered",
-   "abci",
-   "relocation-only"
-  ],
-  [
-   "0x26a6bc0",
-   182,
-   "registered",
-   "abci",
+   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -2667,10 +2562,10 @@
    "relocation-only"
   ],
   [
-   "0x2828870",
-   195,
+   "0x2782590",
+   220,
    "registered",
-   "foundation/rust-alloc",
+   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -2762,6 +2657,13 @@
    1184,
    "registered",
    "foundation/vendored-crates",
+   "relocation-only"
+  ],
+  [
+   "0x298a630",
+   189,
+   "registered",
+   "foundation/rust-alloc",
    "relocation-only"
   ],
   [
@@ -2870,6 +2772,13 @@
    "relocation-only"
   ],
   [
+   "0x29a1290",
+   19770,
+   "unregistered",
+   "",
+   "uncompared"
+  ],
+  [
    "0x29a5fd0",
    763,
    "counted",
@@ -2881,13 +2790,6 @@
    147,
    "registered",
    "action-dispatch/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x29ba3d0",
-   2408,
-   "registered",
-   "foundation",
    "relocation-only"
   ],
   [
@@ -2975,13 +2877,6 @@
    "relocation-only"
   ],
   [
-   "0x29f26d0",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x29f2dc0",
    94,
    "registered",
@@ -3029,20 +2924,6 @@
    "counted",
    "evm",
    "uncompared"
-  ],
-  [
-   "0x2acc860",
-   811,
-   "registered",
-   "node-runtime",
-   "relocation-only"
-  ],
-  [
-   "0x2accb90",
-   844,
-   "registered",
-   "node-runtime",
-   "relocation-only"
   ],
   [
    "0x2bad4a0",
@@ -3507,13 +3388,6 @@
    "relocation-only"
   ],
   [
-   "0x3026300",
-   175,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x3027490",
    80,
    "registered",
@@ -3563,13 +3437,6 @@
    "relocation-only"
   ],
   [
-   "0x30305f0",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x3030ef0",
    39,
    "registered",
@@ -3581,13 +3448,6 @@
    859,
    "registered",
    "evm/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x3032560",
-   270,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -3976,20 +3836,6 @@
    "relocation-only"
   ],
   [
-   "0x35bdb30",
-   240,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x35bfa90",
-   389,
-   "registered",
-   "storage/rust-alloc",
-   "relocation-only"
-  ],
-  [
    "0x366c890",
    222,
    "registered",
@@ -4053,13 +3899,6 @@
    "relocation-only"
   ],
   [
-   "0x36c8430",
-   838,
-   "registered",
-   "staking",
-   "relocation-only"
-  ],
-  [
    "0x36e2350",
    258,
    "registered",
@@ -4078,34 +3917,6 @@
    258,
    "registered",
    "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x3704210",
-   1635,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3704880",
-   1523,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3704e80",
-   1543,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x37be1f0",
-   44,
-   "registered",
-   "foundation/rust-alloc",
    "relocation-only"
   ],
   [
@@ -4176,20 +3987,6 @@
    249,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x38b3830",
-   657,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x38b3ad0",
-   1212,
-   "registered",
-   "storage",
    "relocation-only"
   ],
   [
@@ -4405,9 +4202,9 @@
   [
    "0x38f74f0",
    4108,
-   "unregistered",
-   "",
-   "uncompared"
+   "registered",
+   "action-wire",
+   "relocation-only"
   ],
   [
    "0x38f85e0",
@@ -4452,20 +4249,6 @@
    "relocation-only"
   ],
   [
-   "0x3916360",
-   441,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3916520",
-   834,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
    "0x391a6f0",
    325,
    "registered",
@@ -4484,27 +4267,6 @@
    529,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x3930c40",
-   275,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x39316d0",
-   201,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x3937f60",
-   262,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -4725,13 +4487,6 @@
    "relocation-only"
   ],
   [
-   "0x3c3ae00",
-   1198,
-   "registered",
-   "staking",
-   "relocation-only"
-  ],
-  [
    "0x3c43150",
    420,
    "registered",
@@ -4797,9 +4552,9 @@
   [
    "0x3cda570",
    2075,
-   "unregistered",
-   "",
-   "uncompared"
+   "registered",
+   "foundation",
+   "relocation-only"
   ],
   [
    "0x3ce37d0",
@@ -4993,7 +4748,7 @@
   [
    "0x3d48680",
    121,
-   "registered",
+   "counted",
    "evm",
    "relocation-only"
   ],
@@ -5030,48 +4785,13 @@
    2021,
    "counted",
    "evm",
-   "uncompared"
+   "relocation-only"
   ],
   [
    "0x3d49a60",
    1925,
    "counted",
    "evm",
-   "relocation-only"
-  ],
-  [
-   "0x3d4a1f0",
-   1097,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3d4c6a0",
-   282,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3d4c7c0",
-   1056,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3d4cbe0",
-   1056,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x3d4d000",
-   1056,
-   "registered",
-   "storage",
    "relocation-only"
   ],
   [
@@ -5093,13 +4813,6 @@
    626,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x3d54580",
-   48,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -5142,13 +4855,6 @@
    139,
    "registered",
    "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x3d64d40",
-   283,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -5229,20 +4935,6 @@
    "relocation-only"
   ],
   [
-   "0x3da46e0",
-   187,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x3da4820",
-   145,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
    "0x3da5c30",
    119,
    "registered",
@@ -5254,20 +4946,6 @@
    230,
    "registered",
    "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x3ec3f40",
-   59,
-   "registered",
-   "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x3ec3f80",
-   55,
-   "registered",
-   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -5502,27 +5180,6 @@
    "relocation-only"
   ],
   [
-   "0x3f38da0",
-   178,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x3f38e60",
-   175,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x3f39f30",
-   128,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x3f39fb0",
    347,
    "registered",
@@ -5565,13 +5222,6 @@
    "relocation-only"
   ],
   [
-   "0x3f43050",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x3f43800",
    94,
    "registered",
@@ -5590,13 +5240,6 @@
    859,
    "registered",
    "evm/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x3f44db0",
-   270,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -5901,6 +5544,13 @@
    "relocation-only"
   ],
   [
+   "0x412ad90",
+   3366,
+   "registered",
+   "abci/vendored-crates",
+   "relocation-only"
+  ],
+  [
    "0x412be10",
    1712,
    "registered",
@@ -5943,13 +5593,6 @@
    "relocation-only"
   ],
   [
-   "0x419b120",
-   935,
-   "registered",
-   "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
    "0x41a66c0",
    935,
    "registered",
@@ -5964,17 +5607,10 @@
    "relocation-only"
   ],
   [
-   "0x41d5d90",
-   828,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
    "0x41f9d50",
    855,
-   "counted",
-   "evm",
+   "registered",
+   "evm/vendored-crates",
    "relocation-only"
   ],
   [
@@ -5994,8 +5630,8 @@
   [
    "0x4210800",
    516,
-   "registered",
-   "abci",
+   "counted",
+   "evm",
    "relocation-only"
   ],
   [
@@ -6125,13 +5761,6 @@
    "relocation-only"
   ],
   [
-   "0x422ebf0",
-   197,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
    "0x422ecc0",
    115,
    "registered",
@@ -6143,13 +5772,6 @@
    740,
    "counted",
    "evm",
-   "relocation-only"
-  ],
-  [
-   "0x422f670",
-   197,
-   "registered",
-   "storage",
    "relocation-only"
   ],
   [
@@ -6213,13 +5835,6 @@
    752,
    "registered",
    "evm/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x4234030",
-   208,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -6291,6 +5906,13 @@
    "registered",
    "foundation/vendored-crates",
    "relocation-only"
+  ],
+  [
+   "0x433bcf0",
+   2265,
+   "counted",
+   "evm",
+   "uncompared"
   ],
   [
    "0x433dc40",
@@ -6461,24 +6083,10 @@
    "relocation-only"
   ],
   [
-   "0x4356650",
-   103,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
    "0x43566c0",
    903,
    "counted",
    "evm",
-   "relocation-only"
-  ],
-  [
-   "0x4356b00",
-   116,
-   "registered",
-   "foundation/rust-alloc",
    "relocation-only"
   ],
   [
@@ -6491,8 +6099,8 @@
   [
    "0x4357650",
    642,
-   "counted",
-   "evm",
+   "registered",
+   "evm/vendored-crates",
    "relocation-only"
   ],
   [
@@ -6500,13 +6108,6 @@
    94,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4357ef0",
-   270,
-   "registered",
-   "foundation/rust-core",
    "relocation-only"
   ],
   [
@@ -6624,8 +6225,8 @@
   [
    "0x43cc2d0",
    86,
-   "counted",
-   "evm",
+   "registered",
+   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -6829,20 +6430,6 @@
    104,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x44681e0",
-   2434,
-   "registered",
-   "storage",
-   "relocation-only"
-  ],
-  [
-   "0x4468e30",
-   2960,
-   "registered",
-   "storage",
    "relocation-only"
   ],
   [
@@ -7086,8 +6673,8 @@
   [
    "0x44fa5c0",
    86,
-   "counted",
-   "evm",
+   "registered",
+   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -7128,8 +6715,8 @@
   [
    "0x44fc880",
    204,
-   "counted",
-   "evm",
+   "registered",
+   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -7189,62 +6776,6 @@
    "relocation-only"
   ],
   [
-   "0x4523b40",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4523c70",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4523da0",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4523ed0",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4524000",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4524130",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4524260",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x4524390",
-   301,
-   "registered",
-   "evm/vendored-crates",
-   "relocation-only"
-  ],
-  [
    "0x4524e40",
    369,
    "registered",
@@ -7284,27 +6815,6 @@
    388,
    "registered",
    "storage/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x4551930",
-   455,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x4551fd0",
-   509,
-   "registered",
-   "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x4553090",
-   477,
-   "registered",
-   "action-dispatch/rust-alloc",
    "relocation-only"
   ],
   [
@@ -7483,13 +6993,6 @@
    "relocation-only"
   ],
   [
-   "0x46dd7f0",
-   19,
-   "registered",
-   "action-wire/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x46de430",
    586,
    "registered",
@@ -7527,8 +7030,8 @@
   [
    "0x47354f0",
    936,
-   "counted",
-   "evm",
+   "registered",
+   "evm/vendored-crates",
    "relocation-only"
   ],
   [
@@ -7819,36 +7322,8 @@
    "relocation-only"
   ],
   [
-   "0x4872530",
-   144,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x48725c0",
-   144,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x4872650",
-   178,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x4872710",
    175,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x4873910",
-   128,
    "registered",
    "foundation/rust-core",
    "relocation-only"
@@ -7896,22 +7371,8 @@
    "relocation-only"
   ],
   [
-   "0x487bd70",
-   208,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x487c7e0",
    995,
-   "registered",
-   "foundation/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x487deb0",
-   270,
    "registered",
    "foundation/rust-core",
    "relocation-only"
@@ -8449,6 +7910,13 @@
    "relocation-only"
   ],
   [
+   "0x4e33680",
+   2156,
+   "unregistered",
+   "",
+   "uncompared"
+  ],
+  [
    "0x4e342b0",
    104,
    "registered",
@@ -8834,20 +8302,6 @@
    "relocation-only"
   ],
   [
-   "0x50df400",
-   182,
-   "registered",
-   "abci",
-   "relocation-only"
-  ],
-  [
-   "0x50df4c0",
-   198,
-   "registered",
-   "transport",
-   "relocation-only"
-  ],
-  [
    "0x517f110",
    222,
    "registered",
@@ -9093,20 +8547,6 @@
    "relocation-only"
   ],
   [
-   "0x56461f0",
-   535,
-   "registered",
-   "node-runtime",
-   "relocation-only"
-  ],
-  [
-   "0x5646410",
-   957,
-   "registered",
-   "node-runtime",
-   "relocation-only"
-  ],
-  [
    "0x57c1c40",
    405,
    "registered",
@@ -9202,20 +8642,6 @@
    1254,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x5a72a20",
-   494,
-   "registered",
-   "node-runtime",
-   "relocation-only"
-  ],
-  [
-   "0x5a72c10",
-   661,
-   "registered",
-   "node-runtime",
    "relocation-only"
   ],
   [
@@ -9592,8 +9018,8 @@
   [
    "0x5b691e0",
    204,
-   "counted",
-   "evm",
+   "registered",
+   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -9844,26 +9270,30 @@
  ],
  "by_class": {
   "counted": {
-   "targets": 335,
-   "bytes": 556961
+   "targets": 333,
+   "bytes": 558346
   },
   "registered": {
-   "targets": 1931,
-   "bytes": 935117
+   "targets": 1905,
+   "bytes": 932298
   },
   "unregistered": {
    "targets": 19,
-   "bytes": 96354
+   "bytes": 112097
   }
  },
  "registered_by_component": {
   "abci": {
-   "targets": 15,
-   "bytes": 6177
+   "targets": 11,
+   "bytes": 5099
   },
   "abci/rust-core": {
    "targets": 3,
    "bytes": 151
+  },
+  "abci/vendored-crates": {
+   "targets": 1,
+   "bytes": 3366
   },
   "action-dispatch": {
    "targets": 1,
@@ -9882,8 +9312,8 @@
    "bytes": 1421
   },
   "action-wire": {
-   "targets": 9,
-   "bytes": 6423
+   "targets": 10,
+   "bytes": 10531
   },
   "action-wire/rust-core": {
    "targets": 2,
@@ -9898,8 +9328,8 @@
    "bytes": 2653
   },
   "assets/rust-alloc": {
-   "targets": 2,
-   "bytes": 618
+   "targets": 3,
+   "bytes": 757
   },
   "assets/rust-core": {
    "targets": 1,
@@ -9912,10 +9342,6 @@
   "consensus": {
    "targets": 1,
    "bytes": 17
-  },
-  "evm": {
-   "targets": 2,
-   "bytes": 591
   },
   "evm-rpc/rust-core": {
    "targets": 1,
@@ -9930,8 +9356,8 @@
    "bytes": 18091
   },
   "evm/vendored-crates": {
-   "targets": 45,
-   "bytes": 20913
+   "targets": 41,
+   "bytes": 21412
   },
   "exchange": {
    "targets": 3,
@@ -9943,7 +9369,7 @@
   },
   "foundation": {
    "targets": 68,
-   "bytes": 61488
+   "bytes": 61155
   },
   "foundation/compiler-builtins": {
    "targets": 1,
@@ -9954,28 +9380,24 @@
    "bytes": 21139
   },
   "foundation/rust-alloc": {
-   "targets": 105,
-   "bytes": 34112
+   "targets": 97,
+   "bytes": 31898
   },
   "foundation/rust-core": {
-   "targets": 250,
-   "bytes": 55047
+   "targets": 243,
+   "bytes": 53692
   },
   "foundation/rust-std": {
    "targets": 20,
    "bytes": 4988
   },
   "foundation/vendored-crates": {
-   "targets": 1237,
-   "bytes": 615514
+   "targets": 1240,
+   "bytes": 614654
   },
   "l1-shared": {
    "targets": 16,
    "bytes": 19192
-  },
-  "node-runtime": {
-   "targets": 6,
-   "bytes": 4302
   },
   "orderbook": {
    "targets": 3,
@@ -10006,8 +9428,8 @@
    "bytes": 7586
   },
   "transport": {
-   "targets": 3,
-   "bytes": 476
+   "targets": 2,
+   "bytes": 278
   },
   "vaults": {
    "targets": 2,
@@ -10016,8 +9438,12 @@
  },
  "unregistered_by_owner": {
   " (unknown)": {
-   "targets": 6,
-   "bytes": 51125
+   "targets": 5,
+   "bytes": 47017
+  },
+  "component:evm (lead)": {
+   "targets": 3,
+   "bytes": 23430
   },
   "component:assets (lead)": {
    "targets": 4,
@@ -10028,16 +9454,12 @@
    "bytes": 13969
   },
   "component:foundation (lead)": {
-   "targets": 2,
-   "bytes": 5403
+   "targets": 1,
+   "bytes": 3328
   },
   "sysroot:std (lead)": {
    "targets": 1,
    "bytes": 2145
-  },
-  "component:evm (lead)": {
-   "targets": 1,
-   "bytes": 1504
   }
  },
  "unregistered": [
@@ -10054,6 +9476,12 @@
    ""
   ],
   [
+   "0x29a1290",
+   19770,
+   "call",
+   "component:evm"
+  ],
+  [
    "0x54647c0",
    18099,
    "call",
@@ -10064,12 +9492,6 @@
    6994,
    "call",
    "crate:serde_json"
-  ],
-  [
-   "0x38f74f0",
-   4108,
-   "call",
-   ""
   ],
   [
    "0x2cf8f20",
@@ -10090,16 +9512,16 @@
    "component:assets"
   ],
   [
+   "0x4e33680",
+   2156,
+   "got",
+   "component:evm"
+  ],
+  [
    "0x3ef3d40",
    2145,
    "call",
    "sysroot:std"
-  ],
-  [
-   "0x3cda570",
-   2075,
-   "call",
-   "component:foundation"
   ],
   [
    "0x3fc1c70",

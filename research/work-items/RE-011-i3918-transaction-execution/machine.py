@@ -129,6 +129,7 @@ class Tx(X.Machine):
         self.memory.write(TLS_BASE, 8, TLS_BASE)
         self.hook(self.relative[0x64DF480], self.h_alloc)
         self.hook(self.relative[0x64DF4A0], lambda m: None)
+        self.hook(self.relative[0x64DF598], self.h_calloc)
         self.hook(0x635A7A0, self.h_realloc)
 
     def hook(self, target, fn):
@@ -151,6 +152,11 @@ class Tx(X.Machine):
 
     def h_alloc(self, m):
         m.regs[RAX] = self.bump(m.regs[RDI])
+
+    def h_calloc(self, m):
+        size = m.regs[RDI] * m.regs[RSI]
+        m.regs[RAX] = self.bump(size)
+        m.memory.put_bytes(m.regs[RAX], bytes(size))
 
     def h_realloc(self, m):
         old, size = m.regs[RDI], m.regs[RSI]
@@ -289,6 +295,12 @@ class Tx(X.Machine):
             raise Halt("unmodelled %#x %s %s" % (row.va, cs.mnemonic, cs.op_str))
         out = fn(cs.operands)
         return row.next if out is None else out
+
+    def x_push(self, ops):                  # an immediate, sign-extended, or memory
+        self.push(ops[0].imm & MASK[8] if ops[0].type == capstone.x86.X86_OP_IMM else self.rd(ops[0]))
+
+    def x_prefetcht0(self, ops):
+        pass
 
     # flags left by these forms are set where the ISA defines them and marked undefined otherwise
     def undef(self, *names):

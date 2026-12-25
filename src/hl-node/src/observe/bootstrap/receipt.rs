@@ -75,6 +75,20 @@ pub(in crate::observe) fn resume(
     let admitted =
         EvmCheckpointHome::admit_state_reply(reply, quorum(selector, curve, policy.as_ref()))
             .map_err(io::Error::other)?;
+    from_admitted(chain, dir, admitted, parent, pin, release)
+}
+
+// INFERRED #115 RE-012-peer-ingress. The fresh path already checked the
+// linked hash and both quorums on the wire. Reuse those bytes, including
+// the authorized root. Restart must independently re-admit its saved proof.
+pub(super) fn from_admitted(
+    chain: ChainName,
+    dir: &Path,
+    admitted: node_runtime::connections::AdmittedState,
+    parent: Option<[u8; 32]>,
+    pin: Option<[u8; 32]>,
+    release: u64,
+) -> io::Result<NamedVerifier> {
     let height = admitted.height;
     let verifier =
         NamedVerifier::from_admitted_at_release(chain, dir, admitted, parent, pin, release)?;

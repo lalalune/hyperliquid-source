@@ -108,13 +108,16 @@ class LocusVisitors(unittest.TestCase):
                 record = self.doc[section][i]
                 self.assertEqual(w["component"], "abci")
                 self.assertEqual(w["target_body_sha256"], record["target_body_sha256"])
-                self.assertEqual(w["source"]["offset"], record["source_offset"])
-                self.assertEqual(w["source"]["body_sha256"], record["source_body_sha256"])
+                orig = w
+                while orig["source"]["body_sha256"] != record["source_body_sha256"] and "prior_candidate" in orig:
+                    orig = orig["prior_candidate"]
+                self.assertEqual(orig["source"]["offset"], record["source_offset"])
+                self.assertEqual(orig["source"]["body_sha256"], record["source_body_sha256"])
                 self.assertEqual(w.get("start", w.get("address")), record.get("start", record.get("address")))
                 if w.get("address") == 0x7B1CAC:
                     self.assertIsNone(w["relocations"])
                 else:
-                    self.assertEqual(w["relocations"]["pointer"], [section, i, "relocations"])
+                    self.assertEqual(orig["relocations"]["pointer"], [section, i, "relocations"])
             if kind == "byte":
                 self.assertEqual({w["start"] for w in rows}, {0x3B82F10, 0x3C6AAD0})
                 self.assertEqual(sum(w["end"] - w["start"] for w in rows), 1467)

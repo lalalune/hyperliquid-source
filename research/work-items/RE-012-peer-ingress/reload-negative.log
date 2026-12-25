@@ -1,0 +1,28 @@
+Negative control. Test built from new source, run against previous executable. Failure expected.
+74a86344f2d4f187f13371ace3309eadacb2f08892d0157b4e55f5020c5ed900  work/observe/hl-node-follow-darwin-arm64
+74a86344f2d4f187f13371ace3309eadacb2f08892d0157b4e55f5020c5ed900  <RAM>/target/debug/hl-node
+658d0f7e3d5fda248eb5c00d7a7d04fd52cd9a74eb5f4021fde31c2acd465100  <RAM>/target/debug/deps/sync_gossip-4126264c232aebb7
+running 1 test
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":1,"kind":"checkpoint","local_abci_root":"0xd68baf29e2d8b3949f42f402350f4e972a0b5315f1997501e09c979a27cc1b94","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":1}
+thread 'follow_changes_roots_and_split_group_only_after_an_accepted_session' (172061975) panicked at tests/sync_gossip.rs:279:13:
+assertion `left == right` failed
+  left: [0, 0, 0, 3, 0, 0, 0, 0]
+ right: [0, 0, 0, 3, 0, 0, 1, 0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test follow_changes_roots_and_split_group_only_after_an_accepted_session ... FAILED
+failures:
+failures:
+    follow_changes_roots_and_split_group_only_after_an_accepted_session
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 6.23s
+expected_failure_exit=101
+Initial HFS+ run lost the fractional timestamp before reaching the tracker
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ...
+thread 'selected_override_timestamp_errors_precede_json_and_chain_defaults' (172211452) panicked at tests/gossip_startup.rs:136:9:
+assertion `left == right` failed
+  left: SystemTime { tv_sec: -1, tv_nsec: 0 }
+ right: SystemTime { tv_sec: -1, tv_nsec: 999999999 }
+FAILED
+failures:
+failures:
+    selected_override_timestamp_errors_precede_json_and_chain_defaults
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

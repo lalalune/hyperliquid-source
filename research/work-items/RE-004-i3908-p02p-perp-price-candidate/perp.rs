@@ -1,7 +1,7 @@
-//! Perp price projection at ELF VA 0x4525b70, node #115 (unmatched same-extent candidate).
+//! Perp price projection at ELF VA 0x4525b70, node #115 (byte match outside relocation fields).
 use rust_decimal::Decimal;
-use std::num::NonZeroU64;
-use units::{from_float, scale, Failure};
+use px::Px;
+use units::{from_float, Failure};
 
 const MAX_DECIMALS: u8 = 6;
 
@@ -40,13 +40,9 @@ pub fn convert(q: &Quote, asset: u64, meta: &Meta) -> Result<u64, Failure> {
     Ok(finish(meta, asset, from_float(q.num / q.den)?)?.get())
 }
 
-fn finish(meta: &Meta, asset: u64, value: Decimal) -> Result<NonZeroU64, Failure> {
+fn finish(meta: &Meta, asset: u64, value: Decimal) -> Result<Px, Failure> {
     let places = meta.price_decimals(asset);
-    let units = scale(&value, 2, places).map_err(|_| Failure::Invalid)?;
-    if units == 0 {
-        return Err(Failure::Invalid);
-    }
-    NonZeroU64::new(units).ok_or(Failure::Invalid)
+    Px::from_decimal(value, places)
 }
 
 fn main() {

@@ -1,5 +1,5 @@
 """Prints observations.txt: the block context of every chain, a few single runs, the check of cases.txt and the
-controls. `--write` replaces cases.txt. About eight minutes on one core."""
+controls. `--write` replaces cases.txt. About ten minutes on one core."""
 import collections
 import struct
 import sys
@@ -63,7 +63,7 @@ print("  transaction of type 4: refused with tag %d" % r["words"][0])
 def everything():
     out, kinds = [], collections.Counter()
     byte = [shortened(c, image) if c["name"].count("-") == 1 else c for c in K.opcodes()]
-    for c in K.written() + byte + K.drawn(400) + [shortened(c, image) for c in K.drawn(300, 400)]:
+    for c in K.written() + byte + K.drawn(400) + [shortened(c, image) for c in K.drawn(300, 400)] + K.modexp():
         lines, _ = text(c, image)
         out += lines
         kinds.update(x.split()[0] for x in lines if x.split()[0] in ("success", "revert", "halt", "refused"))
