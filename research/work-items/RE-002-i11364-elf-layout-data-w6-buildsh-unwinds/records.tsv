@@ -22,6 +22,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	cf6504	52	22a1cc0	abci	-	4:cie-pointer:ca6ed8:840 8:pc-begin:22a1cc0:0
 .eh_frame	cf6538	52	22a1de0	abci	-	4:cie-pointer:ca6ed8:1040 8:pc-begin:22a1de0:0
 .eh_frame	cfb4fc	72	22f51c0	foundation	rust-core	4:cie-pointer:ca6ed8:312 8:pc-begin:22f51c0:0
+.eh_frame	cff0bc	56	2315db0	foundation	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:2315db0:0
 .eh_frame	d0c030	60	24214d0	foundation	-	4:cie-pointer:ca6ed8:10328 8:pc-begin:24214d0:0
 .eh_frame	d0c0a8	60	24217d0	foundation	-	4:cie-pointer:ca6ed8:10268 8:pc-begin:24217d0:0
 .eh_frame	d0c120	60	2421ad0	foundation	-	4:cie-pointer:ca6ed8:11696 8:pc-begin:2421ad0:0
@@ -33,11 +34,16 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	d0c5d0	60	2423760	foundation	-	4:cie-pointer:ca6ed8:9796 8:pc-begin:2423760:0
 .eh_frame	d0c7bc	60	2424400	foundation	-	4:cie-pointer:ca6ed8:11288 8:pc-begin:2424400:0
 .eh_frame	d0c8a8	60	2424880	foundation	-	4:cie-pointer:ca6ed8:9796 8:pc-begin:2424880:0
+.eh_frame	d0d370	52	242ab30	orderbook	rust-core	4:cie-pointer:ca6ed8:172 8:pc-begin:242ab30:0
 .eh_frame	d10738	68	2456a50	abci	-	4:cie-pointer:ca6ed8:2492 8:pc-begin:2456a50:0
 .eh_frame	d10808	48	24571f0	abci	-	4:cie-pointer:ca6ed8:744 8:pc-begin:24571f0:0
 .eh_frame	d10ad8	68	2457d10	abci	-	4:cie-pointer:ca6ed8:2172 8:pc-begin:2457d10:0
 .eh_frame	d16c74	64	24baa70	foundation	rust-alloc	4:cie-pointer:ca6ed8:1524 8:pc-begin:24baa70:0
 .eh_frame	d1bf48	72	24fee80	exchange	rust-alloc	4:cie-pointer:ca6ed8:328 8:pc-begin:24fee80:0
+.eh_frame	d2d02c	76	25f8440	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:25f8440:0
+.eh_frame	d2d078	76	25f8690	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:25f8690:0
+.eh_frame	d2d0c4	76	25f88e0	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:25f88e0:0
+.eh_frame	d2d15c	76	25f8d80	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:25f8d80:0
 .eh_frame	d30fc8	80	262f860	abci	-	4:cie-pointer:ca6ed8:10492 8:pc-begin:262f860:0
 .eh_frame	d31018	80	262fd80	abci	-	4:cie-pointer:ca6ed8:10052 8:pc-begin:262fd80:0
 .eh_frame	d31068	80	262fec0	abci	-	4:cie-pointer:ca6ed8:10152 8:pc-begin:262fec0:0
@@ -45,6 +51,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	d31108	80	26304c0	abci	-	4:cie-pointer:ca6ed8:48 8:pc-begin:26304c0:0
 .eh_frame	d31158	80	2630690	abci	-	4:cie-pointer:ca6ed8:10412 8:pc-begin:2630690:0
 .eh_frame	d311a8	80	2630b10	abci	-	4:cie-pointer:ca6ed8:10332 8:pc-begin:2630b10:0
+.eh_frame	d3e850	76	266c860	foundation	rust-alloc	4:cie-pointer:ca6ed8:124 8:pc-begin:266c860:0
 .eh_frame	d45eb8	48	26e6c90	abci	-	4:cie-pointer:ca6ed8:696 8:pc-begin:26e6c90:0
 .eh_frame	d45ee8	48	26e6d40	abci	-	4:cie-pointer:ca6ed8:696 8:pc-begin:26e6d40:0
 .eh_frame	d470e0	56	2707af0	abci	-	4:cie-pointer:ca6ed8:2012 8:pc-begin:2707af0:0
@@ -59,6 +66,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	d6285c	52	285f1a0	abci	-	4:cie-pointer:ca6ed8:2120 8:pc-begin:285f1a0:0
 .eh_frame	d71d04	48	29514e0	abci	-	4:cie-pointer:ca6ed8:792 8:pc-begin:29514e0:0
 .eh_frame	d7cf7c	44	2ab9cc0	foundation	rust-core	4:cie-pointer:ca6ed8:1200 8:pc-begin:2ab9cc0:0
+.eh_frame	d839e8	36	2bbbb40	exchange	-	4:cie-pointer:ca6ed8:280 8:pc-begin:2bbbb40:0
 .eh_frame	d89dbc	44	2c9d770	foundation	rust-core	4:cie-pointer:ca6ed8:1200 8:pc-begin:2c9d770:0
 .eh_frame	d99d94	68	2e4b5f0	abci	-	4:cie-pointer:ca6ed8:1944 8:pc-begin:2e4b5f0:0
 .eh_frame	d99e28	56	2e4b880	abci	-	4:cie-pointer:ca6ed8:640 8:pc-begin:2e4b880:0
@@ -86,6 +94,8 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	e5a55c	24	3d2e2d0	abci	-	4:cie-pointer:ca6ed8:10184 8:pc-begin:3d2e2d0:0
 .eh_frame	e5d5ec	24	3d3eaf0	abci	-	4:cie-pointer:ca6ed8:10640 8:pc-begin:3d3eaf0:0
 .eh_frame	e5d604	24	3d3eb80	abci	-	4:cie-pointer:ca6ed8:10616 8:pc-begin:3d3eb80:0
+.eh_frame	e611b8	20	3d87230	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:3d87230:0
+.eh_frame	e61cec	76	3d8e4e0	assets	-	4:cie-pointer:ca6ed8:28 8:pc-begin:3d8e4e0:0
 .eh_frame	e691c0	76	3e61d00	foundation	rust-core	4:cie-pointer:ca6ed8:636 8:pc-begin:3e61d00:0
 .eh_frame	e69a10	76	3e6dbc0	foundation	rust-core	4:cie-pointer:ca6ed8:560 8:pc-begin:3e6dbc0:0
 .eh_frame	e72c44	60	3f147f0	foundation	-	4:cie-pointer:ca6ed8:12900 8:pc-begin:3f147f0:0
@@ -108,6 +118,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	e73a50	72	3f195e0	foundation	-	4:cie-pointer:ca6ed8:11828 8:pc-begin:3f195e0:0
 .eh_frame	e73a98	72	3f19760	foundation	-	4:cie-pointer:ca6ed8:9604 8:pc-begin:3f19760:0
 .eh_frame	e73b60	60	3f19c20	foundation	-	4:cie-pointer:ca6ed8:13900 8:pc-begin:3f19c20:0
+.eh_frame	e7d4d8	76	41c6d50	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:41c6d50:0
 .eh_frame	e8e7c4	80	4247c70	foundation	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:4247c70:0
 .eh_frame	e9184c	80	42885f0	foundation	rust-core	4:cie-pointer:ca6ed8:588 8:pc-begin:42885f0:0
 .eh_frame	e9412c	80	42bd0f0	foundation	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:42bd0f0:0
@@ -118,6 +129,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	e97e94	24	4305e80	abci	-	4:cie-pointer:ca6ed8:10232 8:pc-begin:4305e80:0
 .eh_frame	e981f0	32	4307a90	abci	-	4:cie-pointer:ca6ed8:10256 8:pc-begin:4307a90:0
 .eh_frame	e98500	28	43086b0	abci	-	4:cie-pointer:ca6ed8:13208 8:pc-begin:43086b0:0
+.eh_frame	e9e800	20	4355760	foundation	rust-core	4:cie-pointer:ca6ed8:156 8:pc-begin:4355760:0
 .eh_frame	ea0eb4	72	4360630	foundation	rust-core	4:cie-pointer:ca6ed8:624 8:pc-begin:4360630:0
 .eh_frame	ea1500	72	4361ea0	foundation	rust-core	4:cie-pointer:ca6ed8:100 8:pc-begin:4361ea0:0
 .eh_frame	ea4288	20	43756c0	foundation	rust-core	4:cie-pointer:ca6ed8:108 8:pc-begin:43756c0:0
@@ -212,6 +224,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	efa500	72	4719570	abci	-	4:cie-pointer:ca6ed8:12880 8:pc-begin:4719570:0
 .eh_frame	efa858	24	471b7f0	abci	-	4:cie-pointer:ca6ed8:10592 8:pc-begin:471b7f0:0
 .eh_frame	f009e0	72	477c340	foundation	rust-core	4:cie-pointer:ca6ed8:312 8:pc-begin:477c340:0
+.eh_frame	f128e0	76	4c2b900	abci	rust-core	4:cie-pointer:ca6ed8:264 8:pc-begin:4c2b900:0
 .eh_frame	f17a10	52	4d3e770	abci	-	4:cie-pointer:ca6ed8:1040 8:pc-begin:4d3e770:0
 .eh_frame	f17a44	52	4d3e890	abci	-	4:cie-pointer:ca6ed8:840 8:pc-begin:4d3e890:0
 .eh_frame	f17a78	48	4d3e9b0	abci	-	4:cie-pointer:ca6ed8:1192 8:pc-begin:4d3e9b0:0
@@ -239,6 +252,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	f21dac	60	4da7880	foundation	-	4:cie-pointer:ca6ed8:10988 8:pc-begin:4da7880:0
 .eh_frame	f21e60	60	4da7c80	foundation	-	4:cie-pointer:ca6ed8:9796 8:pc-begin:4da7c80:0
 .eh_frame	f21e9c	60	4da81b0	foundation	-	4:cie-pointer:ca6ed8:10988 8:pc-begin:4da81b0:0
+.eh_frame	f2336c	96	4deb3c0	abci	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:4deb3c0:0
 .eh_frame	f290a0	80	4e1ab10	abci	-	4:cie-pointer:ca6ed8:10252 8:pc-begin:4e1ab10:0
 .eh_frame	f290f0	80	4e1aea0	abci	-	4:cie-pointer:ca6ed8:10152 8:pc-begin:4e1aea0:0
 .eh_frame	f29140	80	4e1b110	abci	-	4:cie-pointer:ca6ed8:10492 8:pc-begin:4e1b110:0
@@ -250,10 +264,14 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	f30094	80	4e84790	foundation	rust-core	4:cie-pointer:ca6ed8:1748 8:pc-begin:4e84790:0
 .eh_frame	f31624	80	4ea3550	foundation	rust-core	4:cie-pointer:ca6ed8:2436 8:pc-begin:4ea3550:0
 .eh_frame	f324d4	80	4eb6b30	foundation	rust-core	4:cie-pointer:ca6ed8:1508 8:pc-begin:4eb6b30:0
+.eh_frame	f369b4	96	4f2e2a0	abci	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:4f2e2a0:0
 .eh_frame	f381c4	76	4f5f3b0	foundation	rust-core	4:cie-pointer:ca6ed8:864 8:pc-begin:4f5f3b0:0
 .eh_frame	f382f4	76	4f612c0	foundation	rust-core	4:cie-pointer:ca6ed8:864 8:pc-begin:4f612c0:0
+.eh_frame	f51bd0	76	50ede10	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:50ede10:0
+.eh_frame	f51c1c	76	50ee060	storage	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:50ee060:0
 .eh_frame	f53024	48	5106a90	abci	-	4:cie-pointer:ca6ed8:696 8:pc-begin:5106a90:0
 .eh_frame	f53054	48	5106b40	abci	-	4:cie-pointer:ca6ed8:696 8:pc-begin:5106b40:0
+.eh_frame	f5d720	96	51b49f0	abci	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:51b49f0:0
 .eh_frame	f5fbac	76	51c9a70	node-runtime	-	4:cie-pointer:ca6ed8:448 8:pc-begin:51c9a70:0
 .eh_frame	f626cc	48	5209840	abci	-	4:cie-pointer:ca6ed8:744 8:pc-begin:5209840:0
 .eh_frame	f70dac	48	534b640	abci	-	4:cie-pointer:ca6ed8:544 8:pc-begin:534b640:0
@@ -261,12 +279,18 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	f70e80	52	534b8a0	abci	-	4:cie-pointer:ca6ed8:2120 8:pc-begin:534b8a0:0
 .eh_frame	f70eb4	52	534b990	abci	-	4:cie-pointer:ca6ed8:2068 8:pc-begin:534b990:0
 .eh_frame	f70ee8	52	534ba80	abci	-	4:cie-pointer:ca6ed8:2120 8:pc-begin:534ba80:0
+.eh_frame	f8398c	36	5493020	exchange	-	4:cie-pointer:ca6ed8:280 8:pc-begin:5493020:0
+.eh_frame	f89dc0	96	562b200	abci	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:562b200:0
 .eh_frame	f8a6e4	56	5639000	foundation	rust-core	4:cie-pointer:ca6ed8:1140 8:pc-begin:5639000:0
+.eh_frame	f959c8	80	57e8970	consensus	-	4:cie-pointer:ca6ed8:80 8:pc-begin:57e8970:0
 .eh_frame	f960bc	64	57ed290	foundation	rust-alloc	4:cie-pointer:ca6ed8:1524 8:pc-begin:57ed290:0
 .eh_frame	f9cfb0	48	5829540	abci	-	4:cie-pointer:ca6ed8:1896 8:pc-begin:5829540:0
 .eh_frame	f9cfe0	48	58295f0	abci	-	4:cie-pointer:ca6ed8:1896 8:pc-begin:58295f0:0
 .eh_frame	f9d8cc	72	5859950	exchange	rust-alloc	4:cie-pointer:ca6ed8:328 8:pc-begin:5859950:0
 .eh_frame	f9e434	48	586a0b0	abci	-	4:cie-pointer:ca6ed8:792 8:pc-begin:586a0b0:0
+.eh_frame	fb9164	32	5948250	orderbook	rust-core	4:cie-pointer:ca6ed8:244 8:pc-begin:5948250:0
+.eh_frame	fba9bc	44	595c270	consensus	-	4:cie-pointer:ca6ed8:224 8:pc-begin:595c270:0
+.eh_frame	fbaa8c	64	59608b0	consensus	-	4:cie-pointer:ca6ed8:188 8:pc-begin:59608b0:0
 .eh_frame	fbbbcc	68	59689e0	abci	-	4:cie-pointer:ca6ed8:2492 8:pc-begin:59689e0:0
 .eh_frame	fbcc2c	68	59d7fe0	abci	-	4:cie-pointer:ca6ed8:2240 8:pc-begin:59d7fe0:0
 .eh_frame	fc6f54	68	5ab10b0	abci	-	4:cie-pointer:ca6ed8:1944 8:pc-begin:5ab10b0:0
@@ -276,12 +300,30 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	fcb3d4	48	5ad0940	abci	-	4:cie-pointer:ca6ed8:592 8:pc-begin:5ad0940:0
 .eh_frame	fcb404	48	5ad09f0	abci	-	4:cie-pointer:ca6ed8:592 8:pc-begin:5ad09f0:0
 .eh_frame	fcdd88	72	5b08790	foundation	rust-core	4:cie-pointer:ca6ed8:312 8:pc-begin:5b08790:0
+.eh_frame	fcf478	96	5b0fdd0	abci	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:5b0fdd0:0
+.eh_frame	fcfe3c	96	5b131a0	abci	rust-core	4:cie-pointer:ca6ed8:28 8:pc-begin:5b131a0:0
 .eh_frame	1050624	60	154f2a0	foundation	-	4:cie-pointer:103d604:3084 8:pc-begin:154f2a0:0 17:lsda-pointer:179c04:0
+.eh_frame	1056f88	68	15ae6e0	foundation	rust-alloc	4:cie-pointer:103d604:180 8:pc-begin:15ae6e0:0 17:lsda-pointer:17ecfc:0
 .eh_frame	108b7d8	108	18802e0	foundation	rust-core	4:cie-pointer:103d604:340 8:pc-begin:18802e0:0 17:lsda-pointer:1a72b4:0
+.eh_frame	10a49bc	108	1c539b0	storage	-	4:cie-pointer:103d604:768 8:pc-begin:1c539b0:0 17:lsda-pointer:1bf4ec:0
+.eh_frame	10a4a28	108	1c53d70	storage	-	4:cie-pointer:103d604:660 8:pc-begin:1c53d70:0 17:lsda-pointer:1bf544:0
+.eh_frame	10a4bc0	84	1c546d0	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:1c546d0:0 17:lsda-pointer:1bf600:0
+.eh_frame	10a5b88	60	1c58ed0	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:1c58ed0:0 17:lsda-pointer:1bfb68:0
+.eh_frame	10a7134	104	1c5e2e0	foundation	rust-core	4:cie-pointer:103d604:96 8:pc-begin:1c5e2e0:0 17:lsda-pointer:1c04d4:0
 .eh_frame	10a8634	84	1c8f020	foundation	rust-alloc	4:cie-pointer:103d604:2916 8:pc-begin:1c8f020:0 17:lsda-pointer:1c21a8:0
+.eh_frame	10a882c	84	1c93e40	foundation	rust-alloc	4:cie-pointer:103d604:120 8:pc-begin:1c93e40:0 17:lsda-pointer:1c2328:0
+.eh_frame	10a89d0	84	1c98c40	foundation	rust-alloc	4:cie-pointer:103d604:120 8:pc-begin:1c98c40:0 17:lsda-pointer:1c24fc:0
+.eh_frame	10a9d2c	84	1cdba00	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1cdba00:0 17:lsda-pointer:1c3690:0
+.eh_frame	10a9ed0	84	1cde9f0	foundation	rust-alloc	4:cie-pointer:103d604:200 8:pc-begin:1cde9f0:0 17:lsda-pointer:1c37d0:0
+.eh_frame	10aa758	84	1cee690	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1cee690:0 17:lsda-pointer:1c3ea0:0
+.eh_frame	10aaf88	84	1cfc450	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1cfc450:0 17:lsda-pointer:1c44d8:0
 .eh_frame	10ab420	84	1d04bc0	foundation	rust-alloc	4:cie-pointer:103d604:120 8:pc-begin:1d04bc0:0 17:lsda-pointer:1c48d8:0
 .eh_frame	10ab66c	84	1d090e0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1d090e0:0 17:lsda-pointer:1c4aac:0
+.eh_frame	10abc00	84	1d128e0	foundation	rust-alloc	4:cie-pointer:103d604:288 8:pc-begin:1d128e0:0 17:lsda-pointer:1c4ea4:0
 .eh_frame	10ac2e4	84	1d1e010	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1d1e010:0 17:lsda-pointer:1c54a8:0
+.eh_frame	10ac3e0	84	1d1fe70	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1d1fe70:0 17:lsda-pointer:1c5574:0
+.eh_frame	10accbc	84	1d2e500	foundation	rust-alloc	4:cie-pointer:103d604:120 8:pc-begin:1d2e500:0 17:lsda-pointer:1c5c50:0
+.eh_frame	10ad53c	84	1d3caf0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:1d3caf0:0 17:lsda-pointer:1c6390:0
 .eh_frame	10b1494	108	1d990c0	foundation	rust-core	4:cie-pointer:103d604:340 8:pc-begin:1d990c0:0 17:lsda-pointer:1c8730:0
 .eh_frame	10ea988	84	229ed10	abci	-	4:cie-pointer:103d604:708 8:pc-begin:229ed10:0 17:lsda-pointer:208d38:0
 .eh_frame	10ea9dc	84	229f180	abci	-	4:cie-pointer:103d604:792 8:pc-begin:229f180:0 17:lsda-pointer:208d64:0
@@ -291,6 +333,13 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	10eab80	84	22a02e0	abci	-	4:cie-pointer:103d604:288 8:pc-begin:22a02e0:0 17:lsda-pointer:208e20:0
 .eh_frame	10eabd4	84	22a0500	abci	-	4:cie-pointer:103d604:120 8:pc-begin:22a0500:0 17:lsda-pointer:208e3c:0
 .eh_frame	10eac28	84	22a0720	abci	-	4:cie-pointer:103d604:204 8:pc-begin:22a0720:0 17:lsda-pointer:208e58:0
+.eh_frame	10efa64	84	22ef4c0	info-api	-	4:cie-pointer:103d604:244 8:pc-begin:22ef4c0:0 17:lsda-pointer:20c204:0
+.eh_frame	10efab8	84	22ef790	info-api	-	4:cie-pointer:103d604:244 8:pc-begin:22ef790:0 17:lsda-pointer:20c240:0
+.eh_frame	10efe34	64	22f9a90	storage	-	4:cie-pointer:103d604:740 8:pc-begin:22f9a90:0 17:lsda-pointer:20c60c:0
+.eh_frame	10f00ac	64	22fa360	storage	-	4:cie-pointer:103d604:740 8:pc-begin:22fa360:0 17:lsda-pointer:20c700:0
+.eh_frame	10f0ca4	84	22fd4f0	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:22fd4f0:0 17:lsda-pointer:20cbd4:0
+.eh_frame	10f5838	104	2312e20	foundation	rust-core	4:cie-pointer:103d604:140 8:pc-begin:2312e20:0 17:lsda-pointer:20e7ec:0
+.eh_frame	10f61f0	80	2315b70	foundation	rust-core	4:cie-pointer:103d604:296 8:pc-begin:2315b70:0 17:lsda-pointer:20ebc4:0
 .eh_frame	10f9dfc	80	2344d70	foundation	rust-alloc	4:cie-pointer:103d604:808 8:pc-begin:2344d70:0 17:lsda-pointer:2110f8:0
 .eh_frame	10fa220	80	2347330	foundation	rust-alloc	4:cie-pointer:103d604:808 8:pc-begin:2347330:0 17:lsda-pointer:211310:0
 .eh_frame	10fac78	72	234e000	foundation	rust-alloc	4:cie-pointer:103d604:524 8:pc-begin:234e000:0 17:lsda-pointer:211914:0
@@ -298,33 +347,80 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	10fb370	76	2352840	foundation	rust-alloc	4:cie-pointer:103d604:340 8:pc-begin:2352840:0 17:lsda-pointer:211dd4:0
 .eh_frame	10fb550	80	2353f10	foundation	rust-alloc	4:cie-pointer:103d604:600 8:pc-begin:2353f10:0 17:lsda-pointer:211ee8:0
 .eh_frame	10fbb3c	72	2358550	foundation	rust-alloc	4:cie-pointer:103d604:524 8:pc-begin:2358550:0 17:lsda-pointer:2122c4:0
+.eh_frame	10fbcc8	84	2359320	foundation	rust-alloc	4:cie-pointer:103d604:444 8:pc-begin:2359320:0 17:lsda-pointer:2123c4:0
 .eh_frame	10fbd70	72	2359970	foundation	rust-alloc	4:cie-pointer:103d604:524 8:pc-begin:2359970:0 17:lsda-pointer:21245c:0
 .eh_frame	10fbea8	76	235a510	foundation	rust-alloc	4:cie-pointer:103d604:340 8:pc-begin:235a510:0 17:lsda-pointer:212508:0
+.eh_frame	10fc344	80	235d330	foundation	rust-alloc	4:cie-pointer:103d604:416 8:pc-begin:235d330:0 17:lsda-pointer:21280c:0
+.eh_frame	10fc5d0	84	235f3a0	orderbook	rust-alloc	4:cie-pointer:103d604:508 8:pc-begin:235f3a0:0 17:lsda-pointer:21297c:0
 .eh_frame	10fcaec	84	2362530	foundation	rust-alloc	4:cie-pointer:103d604:548 8:pc-begin:2362530:0 17:lsda-pointer:212ce8:0
 .eh_frame	10fcc88	76	2363bf0	foundation	rust-alloc	4:cie-pointer:103d604:348 8:pc-begin:2363bf0:0 17:lsda-pointer:212e00:0
 .eh_frame	10fcd28	80	2364270	foundation	rust-alloc	4:cie-pointer:103d604:808 8:pc-begin:2364270:0 17:lsda-pointer:212e94:0
+.eh_frame	10fce1c	80	23650a0	foundation	rust-alloc	4:cie-pointer:103d604:416 8:pc-begin:23650a0:0 17:lsda-pointer:212f00:0
 .eh_frame	10fce6c	80	2365570	foundation	rust-alloc	4:cie-pointer:103d604:808 8:pc-begin:2365570:0 17:lsda-pointer:212f28:0
 .eh_frame	10fcf64	80	2366070	foundation	rust-alloc	4:cie-pointer:103d604:424 8:pc-begin:2366070:0 17:lsda-pointer:212f98:0
 .eh_frame	10fd284	80	2368630	foundation	rust-alloc	4:cie-pointer:103d604:808 8:pc-begin:2368630:0 17:lsda-pointer:213160:0
+.eh_frame	10fd7b0	84	236bf60	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:236bf60:0 17:lsda-pointer:213494:0
 .eh_frame	10fd804	84	236c270	foundation	rust-alloc	4:cie-pointer:103d604:600 8:pc-begin:236c270:0 17:lsda-pointer:2134d4:0
 .eh_frame	10fd8f8	80	236cd20	foundation	rust-alloc	4:cie-pointer:103d604:600 8:pc-begin:236cd20:0 17:lsda-pointer:213594:0
 .eh_frame	10fda44	80	236d970	foundation	rust-alloc	4:cie-pointer:103d604:600 8:pc-begin:236d970:0 17:lsda-pointer:213638:0
 .eh_frame	10fdfe0	80	23718d0	foundation	rust-alloc	4:cie-pointer:103d604:528 8:pc-begin:23718d0:0 17:lsda-pointer:213968:0
+.eh_frame	10fe2f4	84	2373c50	orderbook	rust-alloc	4:cie-pointer:103d604:508 8:pc-begin:2373c50:0 17:lsda-pointer:213b3c:0
+.eh_frame	10fe398	84	23740b0	foundation	rust-alloc	4:cie-pointer:103d604:444 8:pc-begin:23740b0:0 17:lsda-pointer:213b90:0
 .eh_frame	10fe438	84	2374730	foundation	rust-alloc	4:cie-pointer:103d604:536 8:pc-begin:2374730:0 17:lsda-pointer:213bfc:0
+.eh_frame	10fe628	84	2375bf0	foundation	rust-alloc	4:cie-pointer:103d604:552 8:pc-begin:2375bf0:0 17:lsda-pointer:213d2c:0
 .eh_frame	10fe6d0	84	23762f0	foundation	rust-alloc	4:cie-pointer:103d604:536 8:pc-begin:23762f0:0 17:lsda-pointer:213d90:0
 .eh_frame	10fe870	72	2377220	foundation	rust-alloc	4:cie-pointer:103d604:524 8:pc-begin:2377220:0 17:lsda-pointer:213e60:0
 .eh_frame	10ff0e4	84	237cd20	foundation	rust-alloc	4:cie-pointer:103d604:536 8:pc-begin:237cd20:0 17:lsda-pointer:214380:0
+.eh_frame	10ff274	76	237e140	foundation	rust-alloc	4:cie-pointer:103d604:636 8:pc-begin:237e140:0 17:lsda-pointer:2144c8:0
+.eh_frame	10ff4f4	84	237fcd0	foundation	rust-alloc	4:cie-pointer:103d604:536 8:pc-begin:237fcd0:0 17:lsda-pointer:21464c:0
 .eh_frame	10ff964	72	2382830	foundation	rust-alloc	4:cie-pointer:103d604:524 8:pc-begin:2382830:0 17:lsda-pointer:2148dc:0
+.eh_frame	1100cc8	84	2399e30	orderbook	-	4:cie-pointer:103d604:108 8:pc-begin:2399e30:0 17:lsda-pointer:215408:0
+.eh_frame	1100d1c	84	2399fa0	orderbook	-	4:cie-pointer:103d604:108 8:pc-begin:2399fa0:0 17:lsda-pointer:215424:0
+.eh_frame	110182c	68	23a1720	foundation	rust-alloc	4:cie-pointer:103d604:104 8:pc-begin:23a1720:0 17:lsda-pointer:215a28:0
+.eh_frame	1101980	68	23a1f10	foundation	rust-alloc	4:cie-pointer:103d604:312 8:pc-begin:23a1f10:0 17:lsda-pointer:215ac8:0
+.eh_frame	1101ad4	68	23a26f0	foundation	rust-alloc	4:cie-pointer:103d604:104 8:pc-begin:23a26f0:0 17:lsda-pointer:215b68:0
+.eh_frame	1102464	68	23a6010	foundation	rust-alloc	4:cie-pointer:103d604:588 8:pc-begin:23a6010:0 17:lsda-pointer:216034:0
+.eh_frame	1102640	68	23a6b40	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:23a6b40:0 17:lsda-pointer:21613c:0
+.eh_frame	1103564	68	23ac770	foundation	rust-alloc	4:cie-pointer:103d604:104 8:pc-begin:23ac770:0 17:lsda-pointer:21696c:0
+.eh_frame	11036fc	68	23ad0f0	foundation	rust-alloc	4:cie-pointer:103d604:104 8:pc-begin:23ad0f0:0 17:lsda-pointer:216a30:0
+.eh_frame	1103e28	68	23afcc0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:23afcc0:0 17:lsda-pointer:216e20:0
 .eh_frame	1103fc0	68	23b0640	foundation	rust-alloc	4:cie-pointer:103d604:208 8:pc-begin:23b0640:0 17:lsda-pointer:216ef8:0
+.eh_frame	1104d90	68	23b5a10	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:23b5a10:0 17:lsda-pointer:217604:0
+.eh_frame	11054bc	68	23b8640	foundation	rust-alloc	4:cie-pointer:103d604:384 8:pc-begin:23b8640:0 17:lsda-pointer:2179d8:0
 .eh_frame	11058fc	68	23ba050	foundation	rust-alloc	4:cie-pointer:103d604:276 8:pc-begin:23ba050:0 17:lsda-pointer:217c20:0
+.eh_frame	1107adc	84	23dc4e0	info-api	-	4:cie-pointer:103d604:432 8:pc-begin:23dc4e0:0 17:lsda-pointer:21880c:0
+.eh_frame	1107b30	84	23dcd80	info-api	-	4:cie-pointer:103d604:348 8:pc-begin:23dcd80:0 17:lsda-pointer:218868:0
+.eh_frame	11091b0	108	2428410	storage	-	4:cie-pointer:103d604:768 8:pc-begin:2428410:0 17:lsda-pointer:21a0b4:0
+.eh_frame	1109258	108	2428930	storage	-	4:cie-pointer:103d604:660 8:pc-begin:2428930:0 17:lsda-pointer:21a118:0
+.eh_frame	110970c	84	242a5b0	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:242a5b0:0 17:lsda-pointer:21a290:0
+.eh_frame	110b8a4	84	2435970	storage	rust-core	4:cie-pointer:103d604:96 8:pc-begin:2435970:0 17:lsda-pointer:21adc4:0
+.eh_frame	110bd44	76	2437be0	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2437be0:0 17:lsda-pointer:21afd8:0
+.eh_frame	110c098	104	24389b0	foundation	rust-core	4:cie-pointer:103d604:96 8:pc-begin:24389b0:0 17:lsda-pointer:21b104:0
+.eh_frame	110c798	80	243b020	foundation	rust-core	4:cie-pointer:103d604:76 8:pc-begin:243b020:0 17:lsda-pointer:21b410:0
 .eh_frame	110d65c	80	2449d10	foundation	rust-alloc	4:cie-pointer:103d604:480 8:pc-begin:2449d10:0 17:lsda-pointer:21b8b8:0
+.eh_frame	110fba0	80	246d940	foundation	rust-alloc	4:cie-pointer:103d604:156 8:pc-begin:246d940:0 17:lsda-pointer:21d52c:0
 .eh_frame	11124c4	84	2485400	abci	-	4:cie-pointer:103d604:540 8:pc-begin:2485400:0 17:lsda-pointer:21e448:0
 .eh_frame	111256c	84	2485930	abci	-	4:cie-pointer:103d604:288 8:pc-begin:2485930:0 17:lsda-pointer:21e488:0
 .eh_frame	11125c0	84	2485bd0	abci	-	4:cie-pointer:103d604:372 8:pc-begin:2485bd0:0 17:lsda-pointer:21e4a8:0
 .eh_frame	1112614	84	2485ec0	abci	-	4:cie-pointer:103d604:36 8:pc-begin:2485ec0:0 17:lsda-pointer:21e4c8:0
+.eh_frame	1113b84	108	24a9b70	storage	-	4:cie-pointer:103d604:768 8:pc-begin:24a9b70:0 17:lsda-pointer:2200fc:0
+.eh_frame	1113cec	108	24aa210	storage	-	4:cie-pointer:103d604:660 8:pc-begin:24aa210:0 17:lsda-pointer:2201b4:0
+.eh_frame	1113fec	84	24ab0b0	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:24ab0b0:0 17:lsda-pointer:220338:0
+.eh_frame	11152b0	84	24af750	storage	rust-core	4:cie-pointer:103d604:36 8:pc-begin:24af750:0 17:lsda-pointer:220ab8:0
 .eh_frame	1116b54	72	24b4e20	foundation	-	4:cie-pointer:103d604:180 8:pc-begin:24b4e20:0 17:lsda-pointer:2214dc:0
+.eh_frame	1116ea8	104	24b66c0	foundation	rust-core	4:cie-pointer:103d604:140 8:pc-begin:24b66c0:0 17:lsda-pointer:221684:0
+.eh_frame	1116f9c	52	24b7700	consensus	-	4:cie-pointer:103d604:36 8:pc-begin:24b7700:0 17:lsda-pointer:221700:0
+.eh_frame	112cba4	108	26a7c50	storage	-	4:cie-pointer:103d604:768 8:pc-begin:26a7c50:0 17:lsda-pointer:22d710:0
+.eh_frame	112cc4c	108	26a8140	storage	-	4:cie-pointer:103d604:660 8:pc-begin:26a8140:0 17:lsda-pointer:22d774:0
+.eh_frame	112d164	84	26a9f30	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:26a9f30:0 17:lsda-pointer:22d9bc:0
+.eh_frame	112e260	92	26afee0	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:26afee0:0 17:lsda-pointer:22e00c:0
+.eh_frame	1137e80	108	2774b90	storage	-	4:cie-pointer:103d604:768 8:pc-begin:2774b90:0 17:lsda-pointer:233a24:0
+.eh_frame	1137f90	108	2775200	storage	-	4:cie-pointer:103d604:660 8:pc-begin:2775200:0 17:lsda-pointer:233aa4:0
 .eh_frame	11380a8	72	27757f0	foundation	rust-core	4:cie-pointer:103d604:156 8:pc-begin:27757f0:0 17:lsda-pointer:233b5c:0
 .eh_frame	11380f0	72	27758d0	foundation	rust-core	4:cie-pointer:103d604:156 8:pc-begin:27758d0:0 17:lsda-pointer:233b84:0
+.eh_frame	1138454	84	2776a70	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:2776a70:0 17:lsda-pointer:233c68:0
+.eh_frame	113a900	92	277faf0	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:277faf0:0 17:lsda-pointer:23481c:0
+.eh_frame	113b57c	104	2783ba0	foundation	rust-core	4:cie-pointer:103d604:140 8:pc-begin:2783ba0:0 17:lsda-pointer:234d94:0
 .eh_frame	1159bb8	76	292f7f0	foundation	rust-core	4:cie-pointer:103d604:568 8:pc-begin:292f7f0:0 17:lsda-pointer:242e3c:0
 .eh_frame	11612c0	84	29b09f0	foundation	-	4:cie-pointer:103d604:420 8:pc-begin:29b09f0:0 17:lsda-pointer:248b94:0
 .eh_frame	1161368	84	29b1d20	foundation	-	4:cie-pointer:103d604:36 8:pc-begin:29b1d20:0 17:lsda-pointer:248cc4:0
@@ -384,21 +480,65 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	1162c34	108	29dc330	foundation	-	4:cie-pointer:103d604:912 8:pc-begin:29dc330:0 17:lsda-pointer:24b6f0:0
 .eh_frame	1162ca0	84	29dcc70	foundation	-	4:cie-pointer:103d604:420 8:pc-begin:29dcc70:0 17:lsda-pointer:24b788:0
 .eh_frame	1162d60	84	29ddf70	foundation	-	4:cie-pointer:103d604:420 8:pc-begin:29ddf70:0 17:lsda-pointer:24b8b8:0
+.eh_frame	1167e60	88	29f4540	node-runtime	rust-core	4:cie-pointer:103d604:144 8:pc-begin:29f4540:0 17:lsda-pointer:24daa8:0
 .eh_frame	116f170	84	2a81f90	abci	-	4:cie-pointer:103d604:640 8:pc-begin:2a81f90:0 17:lsda-pointer:2553ec:0
+.eh_frame	1170080	60	2a93270	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2a93270:0 17:lsda-pointer:255fbc:0
+.eh_frame	11702b8	48	2a93ba0	foundation	rust-core	4:cie-pointer:103d604:960 8:pc-begin:2a93ba0:0 17:lsda-pointer:256148:0
+.eh_frame	117036c	60	2a93d90	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2a93d90:0 17:lsda-pointer:256198:0
+.eh_frame	11706dc	60	2a949b0	node-runtime	-	4:cie-pointer:103d604:1248 8:pc-begin:2a949b0:0 17:lsda-pointer:25636c:0
+.eh_frame	117085c	60	2a94e10	foundation	rust-core	4:cie-pointer:103d604:896 8:pc-begin:2a94e10:0 17:lsda-pointer:256454:0
+.eh_frame	1170e0c	60	2a96b10	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2a96b10:0 17:lsda-pointer:2567b0:0
+.eh_frame	1170e48	60	2a96ba0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2a96ba0:0 17:lsda-pointer:2567d4:0
+.eh_frame	1171324	64	2a98740	foundation	rust-core	4:cie-pointer:103d604:896 8:pc-begin:2a98740:0 17:lsda-pointer:256b18:0
 .eh_frame	11724e0	72	2a9dba0	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:2a9dba0:0 17:lsda-pointer:25753c:0
 .eh_frame	1172778	84	2a9e540	node-runtime	rust-core	4:cie-pointer:103d604:484 8:pc-begin:2a9e540:0 17:lsda-pointer:2576c8:0
 .eh_frame	1172948	72	2a9ed50	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:2a9ed50:0 17:lsda-pointer:2577bc:0
+.eh_frame	1172c34	48	2a9fba0	foundation	rust-core	4:cie-pointer:103d604:1308 8:pc-begin:2a9fba0:0 17:lsda-pointer:25798c:0
 .eh_frame	1172d14	84	2a9ff60	foundation	rust-core	4:cie-pointer:103d604:2112 8:pc-begin:2a9ff60:0 17:lsda-pointer:257a58:0
+.eh_frame	1174a04	60	2aa96b0	consensus	-	4:cie-pointer:103d604:208 8:pc-begin:2aa96b0:0 17:lsda-pointer:258ccc:0
+.eh_frame	1175678	60	2aac510	consensus	-	4:cie-pointer:103d604:268 8:pc-begin:2aac510:0 17:lsda-pointer:2593fc:0
+.eh_frame	117643c	48	2aafb80	foundation	rust-core	4:cie-pointer:103d604:848 8:pc-begin:2aafb80:0 17:lsda-pointer:259c0c:0
+.eh_frame	1176fb8	92	2ab37b0	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:2ab37b0:0 17:lsda-pointer:25a34c:0
+.eh_frame	1178440	60	2ab9630	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ab9630:0 17:lsda-pointer:25aed4:0
+.eh_frame	117847c	60	2ab96c0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ab96c0:0 17:lsda-pointer:25aef8:0
 .eh_frame	1178ec4	72	2abbcc0	foundation	-	4:cie-pointer:103d604:180 8:pc-begin:2abbcc0:0 17:lsda-pointer:25b480:0
 .eh_frame	1179564	64	2abdc20	node-runtime	rust-core	4:cie-pointer:103d604:108 8:pc-begin:2abdc20:0 17:lsda-pointer:25b804:0
+.eh_frame	1179dd4	60	2ac0360	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ac0360:0 17:lsda-pointer:25bc4c:0
+.eh_frame	1179e4c	72	2ac0500	foundation	rust-core	4:cie-pointer:103d604:896 8:pc-begin:2ac0500:0 17:lsda-pointer:25bc9c:0
+.eh_frame	117a184	60	2ac1e10	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ac1e10:0 17:lsda-pointer:25bf00:0
+.eh_frame	117a238	76	2ac2050	foundation	rust-core	4:cie-pointer:103d604:1068 8:pc-begin:2ac2050:0 17:lsda-pointer:25bf74:0
+.eh_frame	117a284	60	2ac2350	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ac2350:0 17:lsda-pointer:25bfc8:0
+.eh_frame	117a45c	60	2ac2bf0	consensus	-	4:cie-pointer:103d604:1008 8:pc-begin:2ac2bf0:0 17:lsda-pointer:25c100:0
 .eh_frame	117a918	84	2ac3a80	foundation	rust-core	4:cie-pointer:103d604:2196 8:pc-begin:2ac3a80:0 17:lsda-pointer:25c324:0
+.eh_frame	117aed8	60	2ac6260	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ac6260:0 17:lsda-pointer:25c784:0
+.eh_frame	117af14	60	2ac62f0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ac62f0:0 17:lsda-pointer:25c7a8:0
+.eh_frame	117b16c	60	2ac6c80	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ac6c80:0 17:lsda-pointer:25c91c:0
+.eh_frame	118e678	60	2c821c0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2c821c0:0 17:lsda-pointer:270a38:0
+.eh_frame	118e81c	48	2c826a0	foundation	rust-core	4:cie-pointer:103d604:960 8:pc-begin:2c826a0:0 17:lsda-pointer:270b38:0
+.eh_frame	118e8dc	60	2c82910	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2c82910:0 17:lsda-pointer:270b88:0
+.eh_frame	118ecb8	60	2c83740	node-runtime	-	4:cie-pointer:103d604:36 8:pc-begin:2c83740:0 17:lsda-pointer:270d58:0
+.eh_frame	118f07c	60	2c84ac0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2c84ac0:0 17:lsda-pointer:270f98:0
+.eh_frame	118f0b8	60	2c84b50	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2c84b50:0 17:lsda-pointer:270fbc:0
 .eh_frame	118fa7c	108	2c881e0	foundation	rust-core	4:cie-pointer:103d604:340 8:pc-begin:2c881e0:0 17:lsda-pointer:2714a8:0
 .eh_frame	1190208	72	2c8af30	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:2c8af30:0 17:lsda-pointer:2718e0:0
 .eh_frame	11903a4	84	2c8b4f0	node-runtime	rust-core	4:cie-pointer:103d604:484 8:pc-begin:2c8b4f0:0 17:lsda-pointer:271958:0
 .eh_frame	11904c0	72	2c8bbd0	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:2c8bbd0:0 17:lsda-pointer:2719e4:0
+.eh_frame	1192768	76	2c94910	node-runtime	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2c94910:0 17:lsda-pointer:272890:0
+.eh_frame	11929ac	48	2c95d40	foundation	rust-core	4:cie-pointer:103d604:848 8:pc-begin:2c95d40:0 17:lsda-pointer:272a50:0
+.eh_frame	1193054	92	2c98b20	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:2c98b20:0 17:lsda-pointer:272ec8:0
+.eh_frame	1193bf8	60	2c9d1f0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2c9d1f0:0 17:lsda-pointer:2735b0:0
 .eh_frame	11943f8	72	2c9f2c0	foundation	-	4:cie-pointer:103d604:180 8:pc-begin:2c9f2c0:0 17:lsda-pointer:27393c:0
 .eh_frame	1194bb8	64	2ca1990	node-runtime	rust-core	4:cie-pointer:103d604:108 8:pc-begin:2ca1990:0 17:lsda-pointer:273d18:0
+.eh_frame	11952f0	60	2ca3ef0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ca3ef0:0 17:lsda-pointer:2740d4:0
+.eh_frame	1195590	60	2ca5680	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ca5680:0 17:lsda-pointer:274310:0
+.eh_frame	1195680	76	2ca5a00	foundation	rust-core	4:cie-pointer:103d604:1068 8:pc-begin:2ca5a00:0 17:lsda-pointer:2743a4:0
+.eh_frame	11956cc	60	2ca5ef0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ca5ef0:0 17:lsda-pointer:2743f8:0
+.eh_frame	119582c	60	2ca66b0	consensus	-	4:cie-pointer:103d604:1008 8:pc-begin:2ca66b0:0 17:lsda-pointer:274504:0
 .eh_frame	1195a2c	84	2ca6e30	foundation	rust-core	4:cie-pointer:103d604:2196 8:pc-begin:2ca6e30:0 17:lsda-pointer:2745b8:0
+.eh_frame	1195d1c	60	2ca8ca0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ca8ca0:0 17:lsda-pointer:2748b0:0
+.eh_frame	1195d58	60	2ca8d30	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ca8d30:0 17:lsda-pointer:2748d4:0
+.eh_frame	1195f20	88	2ca98e0	node-runtime	rust-core	4:cie-pointer:103d604:144 8:pc-begin:2ca98e0:0 17:lsda-pointer:274a00:0
+.eh_frame	1195fc0	60	2ca9d00	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2ca9d00:0 17:lsda-pointer:274a44:0
 .eh_frame	119d07c	84	2d4ca40	foundation	-	4:cie-pointer:103d604:252 8:pc-begin:2d4ca40:0 17:lsda-pointer:27bb0c:0
 .eh_frame	119d640	84	2d4fc80	abci	-	4:cie-pointer:103d604:36 8:pc-begin:2d4fc80:0 17:lsda-pointer:27bd50:0
 .eh_frame	119d694	84	2d50040	abci	-	4:cie-pointer:103d604:1212 8:pc-begin:2d50040:0 17:lsda-pointer:27bd78:0
@@ -499,15 +639,36 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	11a0ad4	76	2d98c00	foundation	-	4:cie-pointer:103d604:4260 8:pc-begin:2d98c00:0 17:lsda-pointer:27f8dc:0
 .eh_frame	11a0b20	76	2d99320	foundation	-	4:cie-pointer:103d604:3500 8:pc-begin:2d99320:0 17:lsda-pointer:27f944:0
 .eh_frame	11a0b6c	76	2d99a30	foundation	-	4:cie-pointer:103d604:4564 8:pc-begin:2d99a30:0 17:lsda-pointer:27f9ac:0
+.eh_frame	11a3a5c	60	2daff70	foundation	-	4:cie-pointer:103d604:156 8:pc-begin:2daff70:0 17:lsda-pointer:2813d0:0
+.eh_frame	11a4814	84	2dba5e0	foundation	-	4:cie-pointer:103d604:96 8:pc-begin:2dba5e0:0 17:lsda-pointer:281b48:0
+.eh_frame	11a5134	84	2dc2a60	foundation	-	4:cie-pointer:103d604:420 8:pc-begin:2dc2a60:0 17:lsda-pointer:282020:0
+.eh_frame	11a5188	84	2dc31b0	foundation	-	4:cie-pointer:103d604:420 8:pc-begin:2dc31b0:0 17:lsda-pointer:28206c:0
+.eh_frame	11a6cb4	108	2dd7600	storage	-	4:cie-pointer:103d604:768 8:pc-begin:2dd7600:0 17:lsda-pointer:282f58:0
+.eh_frame	11a6d60	60	2dd7a90	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2dd7a90:0 17:lsda-pointer:282fd8:0
+.eh_frame	11a6f08	108	2dd80f0	storage	-	4:cie-pointer:103d604:660 8:pc-begin:2dd80f0:0 17:lsda-pointer:283098:0
+.eh_frame	11a708c	60	2dd8990	node-runtime	-	4:cie-pointer:103d604:1248 8:pc-begin:2dd8990:0 17:lsda-pointer:28316c:0
+.eh_frame	11a7874	84	2ddb3a0	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:2ddb3a0:0 17:lsda-pointer:2834e0:0
+.eh_frame	11a80e0	60	2dddbb0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2dddbb0:0 17:lsda-pointer:283770:0
+.eh_frame	11a811c	60	2dddc40	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:2dddc40:0 17:lsda-pointer:283794:0
+.eh_frame	11a845c	60	2dde4b0	node-runtime	-	4:cie-pointer:103d604:1248 8:pc-begin:2dde4b0:0 17:lsda-pointer:283894:0
+.eh_frame	11a8498	60	2dde540	node-runtime	-	4:cie-pointer:103d604:1248 8:pc-begin:2dde540:0 17:lsda-pointer:2838b8:0
 .eh_frame	11a9178	108	2de1890	foundation	-	4:cie-pointer:103d604:112 8:pc-begin:2de1890:0 17:lsda-pointer:283d50:0
 .eh_frame	11aa890	76	2de6780	foundation	-	4:cie-pointer:103d604:976 8:pc-begin:2de6780:0 17:lsda-pointer:28441c:0
+.eh_frame	11aab8c	76	2de7030	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2de7030:0 17:lsda-pointer:2844f8:0
 .eh_frame	11aaf9c	72	2de7c30	foundation	rust-core	4:cie-pointer:103d604:2424 8:pc-begin:2de7c30:0 17:lsda-pointer:284634:0
 .eh_frame	11acae0	108	2ded9f0	foundation	-	4:cie-pointer:103d604:1344 8:pc-begin:2ded9f0:0 17:lsda-pointer:284e78:0
+.eh_frame	11adf10	52	2df1660	info-api	rust-core	4:cie-pointer:103d604:540 8:pc-begin:2df1660:0 17:lsda-pointer:2854ac:0
+.eh_frame	11af8c0	92	2df8f70	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:2df8f70:0 17:lsda-pointer:28626c:0
 .eh_frame	11b0df8	64	2dff5c0	node-runtime	rust-core	4:cie-pointer:103d604:108 8:pc-begin:2dff5c0:0 17:lsda-pointer:286ce4:0
 .eh_frame	11b1740	84	2e02d90	foundation	rust-core	4:cie-pointer:103d604:2196 8:pc-begin:2e02d90:0 17:lsda-pointer:28726c:0
+.eh_frame	11b1848	48	2e04380	exchange	-	4:cie-pointer:103d604:112 8:pc-begin:2e04380:0 17:lsda-pointer:2873f8:0
 .eh_frame	11bbb20	80	2edb8d0	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2edb8d0:0 17:lsda-pointer:28f3fc:0
+.eh_frame	11bc290	84	2ee54f0	info-api	-	4:cie-pointer:103d604:268 8:pc-begin:2ee54f0:0 17:lsda-pointer:28f6b4:0
 .eh_frame	11c77ec	108	3007980	foundation	rust-core	4:cie-pointer:103d604:448 8:pc-begin:3007980:0 17:lsda-pointer:29804c:0
 .eh_frame	11e46f8	84	34ff620	foundation	rust-alloc	4:cie-pointer:103d604:1572 8:pc-begin:34ff620:0 17:lsda-pointer:2b329c:0
+.eh_frame	11e6cb4	84	355f380	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:355f380:0 17:lsda-pointer:2b523c:0
+.eh_frame	11e7148	84	3566f30	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:3566f30:0 17:lsda-pointer:2b55f8:0
+.eh_frame	11e7538	84	356d9c0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:356d9c0:0 17:lsda-pointer:2b5938:0
 .eh_frame	11e9758	52	35c2d50	abci	-	4:cie-pointer:103d604:1636 8:pc-begin:35c2d50:0 17:lsda-pointer:2b7494:0
 .eh_frame	11e978c	52	35c2e50	abci	-	4:cie-pointer:103d604:1636 8:pc-begin:35c2e50:0 17:lsda-pointer:2b74a8:0
 .eh_frame	11e97c0	52	35c2f50	abci	-	4:cie-pointer:103d604:1740 8:pc-begin:35c2f50:0 17:lsda-pointer:2b74bc:0
@@ -516,9 +677,17 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	11ec9a4	48	364c940	abci	-	4:cie-pointer:103d604:2700 8:pc-begin:364c940:0 17:lsda-pointer:2b9694:0
 .eh_frame	11f0518	72	36ce420	foundation	rust-core	4:cie-pointer:103d604:156 8:pc-begin:36ce420:0 17:lsda-pointer:2bb2f0:0
 .eh_frame	11f0560	72	36ce500	foundation	rust-core	4:cie-pointer:103d604:156 8:pc-begin:36ce500:0 17:lsda-pointer:2bb318:0
+.eh_frame	11f2974	76	36d6d40	foundation	vendored-crates	4:cie-pointer:103d604:36 8:pc-begin:36d6d40:0 17:lsda-pointer:2bbd5c:0
 .eh_frame	11ff3c4	84	370a290	foundation	rust-alloc	4:cie-pointer:103d604:1092 8:pc-begin:370a290:0 17:lsda-pointer:2c05d0:0
 .eh_frame	12131fc	48	37b95c0	abci	-	4:cie-pointer:103d604:324 8:pc-begin:37b95c0:0 17:lsda-pointer:2ca838:0
+.eh_frame	12149b4	84	38774d0	orderbook	-	4:cie-pointer:103d604:108 8:pc-begin:38774d0:0 17:lsda-pointer:2cb214:0
+.eh_frame	1214a08	84	3877640	orderbook	-	4:cie-pointer:103d604:108 8:pc-begin:3877640:0 17:lsda-pointer:2cb230:0
+.eh_frame	121e52c	68	38c6590	abci	-	4:cie-pointer:103d604:1144 8:pc-begin:38c6590:0 17:lsda-pointer:2d0484:0
+.eh_frame	122261c	84	38f5730	storage	rust-core	4:cie-pointer:103d604:96 8:pc-begin:38f5730:0 17:lsda-pointer:2d2518:0
+.eh_frame	1222d90	104	38f92a0	foundation	rust-core	4:cie-pointer:103d604:244 8:pc-begin:38f92a0:0 17:lsda-pointer:2d28a0:0
+.eh_frame	1223cf0	80	38ff720	foundation	rust-core	4:cie-pointer:103d604:76 8:pc-begin:38ff720:0 17:lsda-pointer:2d2fc0:0
 .eh_frame	12259a4	48	39178d0	abci	-	4:cie-pointer:103d604:324 8:pc-begin:39178d0:0 17:lsda-pointer:2d3a78:0
+.eh_frame	1226cc0	80	392be20	foundation	rust-alloc	4:cie-pointer:103d604:156 8:pc-begin:392be20:0 17:lsda-pointer:2d4e00:0
 .eh_frame	123f0ac	84	3b836c0	abci	-	4:cie-pointer:103d604:1296 8:pc-begin:3b836c0:0 17:lsda-pointer:2f4ba0:0
 .eh_frame	123f1fc	48	3b84210	abci	-	4:cie-pointer:103d604:324 8:pc-begin:3b84210:0 17:lsda-pointer:2f4c28:0
 .eh_frame	123f280	48	3b84a10	abci	-	4:cie-pointer:103d604:324 8:pc-begin:3b84a10:0 17:lsda-pointer:2f4c50:0
@@ -657,6 +826,8 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	1247368	84	3c6c8c0	abci	-	4:cie-pointer:103d604:1548 8:pc-begin:3c6c8c0:0 17:lsda-pointer:2f9cc4:0
 .eh_frame	12473bc	84	3c6cc80	abci	-	4:cie-pointer:103d604:1296 8:pc-begin:3c6cc80:0 17:lsda-pointer:2f9cec:0
 .eh_frame	1250bf4	108	3cf1010	foundation	rust-core	4:cie-pointer:103d604:448 8:pc-begin:3cf1010:0 17:lsda-pointer:300d1c:0
+.eh_frame	1255ea0	76	3d03a40	foundation	vendored-crates	4:cie-pointer:103d604:36 8:pc-begin:3d03a40:0 17:lsda-pointer:3026bc:0
+.eh_frame	125930c	108	3d14c80	abci	rust-core	4:cie-pointer:103d604:340 8:pc-begin:3d14c80:0 17:lsda-pointer:303d64:0
 .eh_frame	1259b4c	52	3d1dc20	abci	-	4:cie-pointer:103d604:2748 8:pc-begin:3d1dc20:0 17:lsda-pointer:304250:0
 .eh_frame	1259f14	48	3d25c40	abci	-	4:cie-pointer:103d604:2700 8:pc-begin:3d25c40:0 17:lsda-pointer:3044f4:0
 .eh_frame	1259fe8	48	3d26730	abci	-	4:cie-pointer:103d604:372 8:pc-begin:3d26730:0 17:lsda-pointer:30453c:0
@@ -665,6 +836,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	125a5dc	52	3d3a040	abci	-	4:cie-pointer:103d604:2748 8:pc-begin:3d3a040:0 17:lsda-pointer:3048dc:0
 .eh_frame	125ba14	72	3d541d0	foundation	rust-core	4:cie-pointer:103d604:156 8:pc-begin:3d541d0:0 17:lsda-pointer:30546c:0
 .eh_frame	125ba5c	72	3d542b0	foundation	rust-core	4:cie-pointer:103d604:156 8:pc-begin:3d542b0:0 17:lsda-pointer:305494:0
+.eh_frame	125d24c	76	3d5c180	foundation	rust-core	4:cie-pointer:103d604:120 8:pc-begin:3d5c180:0 17:lsda-pointer:305e4c:0
 .eh_frame	125ef24	84	3d66e80	abci	-	4:cie-pointer:103d604:388 8:pc-begin:3d66e80:0 17:lsda-pointer:306a64:0
 .eh_frame	125ef78	84	3d67010	abci	-	4:cie-pointer:103d604:2572 8:pc-begin:3d67010:0 17:lsda-pointer:306a7c:0
 .eh_frame	125efcc	84	3d671b0	abci	-	4:cie-pointer:103d604:304 8:pc-begin:3d671b0:0 17:lsda-pointer:306a94:0
@@ -709,7 +881,17 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	125fcec	84	3d6b280	abci	-	4:cie-pointer:103d604:472 8:pc-begin:3d6b280:0 17:lsda-pointer:306e6c:0
 .eh_frame	125fd40	84	3d6b420	abci	-	4:cie-pointer:103d604:2824 8:pc-begin:3d6b420:0 17:lsda-pointer:306e84:0
 .eh_frame	125fd94	84	3d6b5c0	abci	-	4:cie-pointer:103d604:556 8:pc-begin:3d6b5c0:0 17:lsda-pointer:306e9c:0
+.eh_frame	12667c4	64	3d8d210	foundation	-	4:cie-pointer:103d604:140 8:pc-begin:3d8d210:0 17:lsda-pointer:30999c:0
+.eh_frame	1268e10	84	3d9f0a0	assets	rust-alloc	4:cie-pointer:103d604:200 8:pc-begin:3d9f0a0:0 17:lsda-pointer:30aadc:0
+.eh_frame	126ae00	76	3dae790	foundation	rust-alloc	4:cie-pointer:103d604:636 8:pc-begin:3dae790:0 17:lsda-pointer:30c070:0
+.eh_frame	126b5cc	72	3db2f90	foundation	rust-alloc	4:cie-pointer:103d604:448 8:pc-begin:3db2f90:0 17:lsda-pointer:30c564:0
+.eh_frame	126bfb4	84	3db9910	consensus	rust-alloc	4:cie-pointer:103d604:268 8:pc-begin:3db9910:0 17:lsda-pointer:30cb48:0
+.eh_frame	126ceb0	72	3dc3200	foundation	rust-alloc	4:cie-pointer:103d604:448 8:pc-begin:3dc3200:0 17:lsda-pointer:30d518:0
+.eh_frame	126d850	72	3dc9540	foundation	rust-alloc	4:cie-pointer:103d604:448 8:pc-begin:3dc9540:0 17:lsda-pointer:30da84:0
+.eh_frame	126e474	72	3dd0fd0	foundation	rust-alloc	4:cie-pointer:103d604:448 8:pc-begin:3dd0fd0:0 17:lsda-pointer:30e1ac:0
+.eh_frame	126eae8	84	3dd4ec0	info-api	-	4:cie-pointer:103d604:268 8:pc-begin:3dd4ec0:0 17:lsda-pointer:30e574:0
 .eh_frame	1274aac	108	3f22170	foundation	rust-core	4:cie-pointer:103d604:448 8:pc-begin:3f22170:0 17:lsda-pointer:312518:0
+.eh_frame	127a2f0	76	3f349c0	foundation	vendored-crates	4:cie-pointer:103d604:36 8:pc-begin:3f349c0:0 17:lsda-pointer:314160:0
 .eh_frame	1293bf0	80	41aed60	abci	-	4:cie-pointer:103d604:340 8:pc-begin:41aed60:0 17:lsda-pointer:3310a0:0
 .eh_frame	1293c40	84	41aeea0	abci	-	4:cie-pointer:103d604:504 8:pc-begin:41aeea0:0 17:lsda-pointer:3310c0:0
 .eh_frame	1293c94	84	41af100	abci	-	4:cie-pointer:103d604:420 8:pc-begin:41af100:0 17:lsda-pointer:3310f8:0
@@ -793,6 +975,7 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	12aa874	84	452a5c0	foundation	-	4:cie-pointer:103d604:252 8:pc-begin:452a5c0:0 17:lsda-pointer:33e5a4:0
 .eh_frame	12aaa64	72	452c1b0	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:452c1b0:0 17:lsda-pointer:33e7bc:0
 .eh_frame	12aaaac	72	452c260	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:452c260:0 17:lsda-pointer:33e7dc:0
+.eh_frame	12abab0	84	4530ce0	storage	rust-core	4:cie-pointer:103d604:36 8:pc-begin:4530ce0:0 17:lsda-pointer:33edc4:0
 .eh_frame	12b2f6c	68	4592030	foundation	rust-core	4:cie-pointer:103d604:96 8:pc-begin:4592030:0 17:lsda-pointer:34214c:0
 .eh_frame	12b3080	48	459c120	abci	-	4:cie-pointer:103d604:324 8:pc-begin:459c120:0 17:lsda-pointer:3421f8:0
 .eh_frame	12b30b0	48	459c4a0	abci	-	4:cie-pointer:103d604:324 8:pc-begin:459c4a0:0 17:lsda-pointer:342208:0
@@ -840,7 +1023,13 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	12c33e8	48	472ea70	abci	-	4:cie-pointer:103d604:324 8:pc-begin:472ea70:0 17:lsda-pointer:34bd68:0
 .eh_frame	12c3418	52	472ec60	abci	-	4:cie-pointer:103d604:2800 8:pc-begin:472ec60:0 17:lsda-pointer:34bd78:0
 .eh_frame	12d02d0	108	4854da0	foundation	rust-core	4:cie-pointer:103d604:340 8:pc-begin:4854da0:0 17:lsda-pointer:354f74:0
+.eh_frame	12ea600	84	4c2f3f0	abci	rust-core	4:cie-pointer:103d604:204 8:pc-begin:4c2f3f0:0 17:lsda-pointer:36d5dc:0
 .eh_frame	12ec108	84	4c46de0	foundation	rust-alloc	4:cie-pointer:103d604:2916 8:pc-begin:4c46de0:0 17:lsda-pointer:36fa98:0
+.eh_frame	12ee378	84	4caf6d0	foundation	rust-alloc	4:cie-pointer:103d604:120 8:pc-begin:4caf6d0:0 17:lsda-pointer:371cc0:0
+.eh_frame	12ef530	84	4cccd80	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:4cccd80:0 17:lsda-pointer:372ab4:0
+.eh_frame	12ef874	84	4cd28c0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:4cd28c0:0 17:lsda-pointer:372d58:0
+.eh_frame	12f0e6c	84	4cf8ae0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:4cf8ae0:0 17:lsda-pointer:373e74:0
+.eh_frame	12f1d30	84	4d12930	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:4d12930:0 17:lsda-pointer:374b40:0
 .eh_frame	12f4898	84	4d9dbc0	abci	-	4:cie-pointer:103d604:960 8:pc-begin:4d9dbc0:0 17:lsda-pointer:376278:0
 .eh_frame	12f48ec	84	4d9df80	abci	-	4:cie-pointer:103d604:1296 8:pc-begin:4d9df80:0 17:lsda-pointer:3762a0:0
 .eh_frame	12f4940	84	4d9e340	abci	-	4:cie-pointer:103d604:1044 8:pc-begin:4d9e340:0 17:lsda-pointer:3762c8:0
@@ -866,6 +1055,9 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	12f4fd0	84	4da2e60	abci	-	4:cie-pointer:103d604:288 8:pc-begin:4da2e60:0 17:lsda-pointer:3765e8:0
 .eh_frame	12f5024	84	4da3220	abci	-	4:cie-pointer:103d604:792 8:pc-begin:4da3220:0 17:lsda-pointer:376610:0
 .eh_frame	12f5078	84	4da35e0	abci	-	4:cie-pointer:103d604:1968 8:pc-begin:4da35e0:0 17:lsda-pointer:376638:0
+.eh_frame	12f825c	56	4dbf950	consensus	-	4:cie-pointer:103d604:204 8:pc-begin:4dbf950:0 17:lsda-pointer:37821c:0
+.eh_frame	12f906c	84	4dc9640	foundation	-	4:cie-pointer:103d604:96 8:pc-begin:4dc9640:0 17:lsda-pointer:378960:0
+.eh_frame	12fa6d4	84	4ddd570	foundation	-	4:cie-pointer:103d604:140 8:pc-begin:4ddd570:0 17:lsda-pointer:379518:0
 .eh_frame	12fe074	108	4df1840	foundation	-	4:cie-pointer:103d604:1344 8:pc-begin:4df1840:0 17:lsda-pointer:37a9b4:0
 .eh_frame	12ff830	60	4df7d90	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:4df7d90:0 17:lsda-pointer:37b350:0
 .eh_frame	1300c48	84	4e1a740	abci	-	4:cie-pointer:103d604:36 8:pc-begin:4e1a740:0 17:lsda-pointer:37bdbc:0
@@ -903,13 +1095,32 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	1302f00	84	4e3d0e0	foundation	-	4:cie-pointer:103d604:252 8:pc-begin:4e3d0e0:0 17:lsda-pointer:37d110:0
 .eh_frame	1302f54	84	4e3d2c0	foundation	-	4:cie-pointer:103d604:252 8:pc-begin:4e3d2c0:0 17:lsda-pointer:37d128:0
 .eh_frame	1302fa8	84	4e3d4a0	foundation	-	4:cie-pointer:103d604:252 8:pc-begin:4e3d4a0:0 17:lsda-pointer:37d140:0
+.eh_frame	130db34	92	4f33110	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:4f33110:0 17:lsda-pointer:3844a0:0
 .eh_frame	130dea8	60	4f33ea0	foundation	rust-core	4:cie-pointer:103d604:36 8:pc-begin:4f33ea0:0 17:lsda-pointer:384630:0
+.eh_frame	130e564	60	4f354e0	consensus	-	4:cie-pointer:103d604:1248 8:pc-begin:4f354e0:0 17:lsda-pointer:38489c:0
+.eh_frame	1322668	68	5155310	foundation	rust-alloc	4:cie-pointer:103d604:156 8:pc-begin:5155310:0 17:lsda-pointer:390048:0
+.eh_frame	132556c	68	5167090	foundation	rust-alloc	4:cie-pointer:103d604:156 8:pc-begin:5167090:0 17:lsda-pointer:391900:0
+.eh_frame	1325968	68	5168770	foundation	rust-alloc	4:cie-pointer:103d604:384 8:pc-begin:5168770:0 17:lsda-pointer:391ae8:0
 .eh_frame	1325b44	68	51692b0	foundation	rust-alloc	4:cie-pointer:103d604:140 8:pc-begin:51692b0:0 17:lsda-pointer:391bd4:0
+.eh_frame	1326094	68	516b2c0	foundation	rust-alloc	4:cie-pointer:103d604:200 8:pc-begin:516b2c0:0 17:lsda-pointer:391ea0:0
 .eh_frame	132a624	84	51b5da0	node-runtime	rust-core	4:cie-pointer:103d604:484 8:pc-begin:51b5da0:0 17:lsda-pointer:393e1c:0
+.eh_frame	132c6b8	84	51c0000	storage	rust-core	4:cie-pointer:103d604:96 8:pc-begin:51c0000:0 17:lsda-pointer:394a8c:0
+.eh_frame	132dae8	80	51c8e40	foundation	rust-core	4:cie-pointer:103d604:76 8:pc-begin:51c8e40:0 17:lsda-pointer:395354:0
+.eh_frame	132e598	84	51d94e0	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:51d94e0:0 17:lsda-pointer:395ad0:0
+.eh_frame	13355d8	80	5241290	foundation	rust-alloc	4:cie-pointer:103d604:156 8:pc-begin:5241290:0 17:lsda-pointer:39b25c:0
 .eh_frame	134490c	84	5330270	abci	-	4:cie-pointer:103d604:624 8:pc-begin:5330270:0 17:lsda-pointer:3a3628:0
 .eh_frame	1344960	84	53306b0	abci	-	4:cie-pointer:103d604:708 8:pc-begin:53306b0:0 17:lsda-pointer:3a3654:0
 .eh_frame	13449b4	84	5330b20	abci	-	4:cie-pointer:103d604:792 8:pc-begin:5330b20:0 17:lsda-pointer:3a3680:0
 .eh_frame	1344a08	84	5330f90	abci	-	4:cie-pointer:103d604:792 8:pc-begin:5330f90:0 17:lsda-pointer:3a36ac:0
+.eh_frame	1344c4c	68	5345700	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5345700:0 17:lsda-pointer:3a3a0c:0
+.eh_frame	1344c90	68	53458a0	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:53458a0:0 17:lsda-pointer:3a3a28:0
+.eh_frame	1344d60	68	5345da0	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5345da0:0 17:lsda-pointer:3a3a6c:0
+.eh_frame	13450dc	68	53471d0	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:53471d0:0 17:lsda-pointer:3a3ba8:0
+.eh_frame	13451e4	68	5347960	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5347960:0 17:lsda-pointer:3a3c18:0
+.eh_frame	13452d8	68	5347fe0	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5347fe0:0 17:lsda-pointer:3a3c70:0
+.eh_frame	1345560	68	5348fa0	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5348fa0:0 17:lsda-pointer:3a3d58:0
+.eh_frame	13455e8	68	53492e0	consensus	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:53492e0:0 17:lsda-pointer:3a3d90:0
+.eh_frame	1345700	68	53499d0	bridge	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:53499d0:0 17:lsda-pointer:3a3dfc:0
 .eh_frame	134b72c	76	53d9160	foundation	rust-core	4:cie-pointer:103d604:568 8:pc-begin:53d9160:0 17:lsda-pointer:3a6bbc:0
 .eh_frame	1361990	72	5626b50	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:5626b50:0 17:lsda-pointer:3b7fdc:0
 .eh_frame	1361b24	84	5627440	node-runtime	rust-core	4:cie-pointer:103d604:484 8:pc-begin:5627440:0 17:lsda-pointer:3b80ac:0
@@ -919,22 +1130,74 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	1376338	84	57b9c00	abci	-	4:cie-pointer:103d604:540 8:pc-begin:57b9c00:0 17:lsda-pointer:3cd58c:0
 .eh_frame	137638c	84	57b9ea0	abci	-	4:cie-pointer:103d604:372 8:pc-begin:57b9ea0:0 17:lsda-pointer:3cd5ac:0
 .eh_frame	13763e0	84	57ba140	abci	-	4:cie-pointer:103d604:288 8:pc-begin:57ba140:0 17:lsda-pointer:3cd5cc:0
+.eh_frame	1378b98	84	57dcb00	storage	rust-core	4:cie-pointer:103d604:36 8:pc-begin:57dcb00:0 17:lsda-pointer:3cecec:0
+.eh_frame	137a558	92	57e1d60	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:57e1d60:0 17:lsda-pointer:3cf668:0
+.eh_frame	137b294	52	57e71b0	consensus	-	4:cie-pointer:103d604:36 8:pc-begin:57e71b0:0 17:lsda-pointer:3cfbf0:0
+.eh_frame	137ede4	84	5823db0	consensus	-	4:cie-pointer:103d604:204 8:pc-begin:5823db0:0 17:lsda-pointer:3d10dc:0
+.eh_frame	1385bdc	84	58c27a0	orderbook	-	4:cie-pointer:103d604:108 8:pc-begin:58c27a0:0 17:lsda-pointer:3d514c:0
+.eh_frame	1385c30	84	58c2910	orderbook	-	4:cie-pointer:103d604:108 8:pc-begin:58c2910:0 17:lsda-pointer:3d5168:0
+.eh_frame	138e2d8	104	594ea90	consensus	-	4:cie-pointer:103d604:144 8:pc-begin:594ea90:0 17:lsda-pointer:3d9ad8:0
+.eh_frame	138eb74	60	59504c0	consensus	rust-alloc	4:cie-pointer:103d604:372 8:pc-begin:59504c0:0 17:lsda-pointer:3d9d1c:0
+.eh_frame	1390ff8	84	5960010	consensus	-	4:cie-pointer:103d604:96 8:pc-begin:5960010:0 17:lsda-pointer:3daf80:0
+.eh_frame	139104c	84	5960390	consensus	-	4:cie-pointer:103d604:288 8:pc-begin:5960390:0 17:lsda-pointer:3dafb8:0
+.eh_frame	13a2910	60	5a3c2b0	node-runtime	-	4:cie-pointer:103d604:36 8:pc-begin:5a3c2b0:0 17:lsda-pointer:3e491c:0
 .eh_frame	13a2ebc	60	5a3d8e0	node-runtime	rust-core	4:cie-pointer:103d604:4420 8:pc-begin:5a3d8e0:0 17:lsda-pointer:3e4bb0:0
+.eh_frame	13a3d64	84	5a41550	consensus	-	4:cie-pointer:103d604:36 8:pc-begin:5a41550:0 17:lsda-pointer:3e520c:0
 .eh_frame	13a3e30	72	5a417e0	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:5a417e0:0 17:lsda-pointer:3e525c:0
 .eh_frame	13a4054	84	5a41e20	node-runtime	rust-core	4:cie-pointer:103d604:484 8:pc-begin:5a41e20:0 17:lsda-pointer:3e5340:0
 .eh_frame	13a425c	72	5a42740	foundation	rust-core	4:cie-pointer:103d604:1036 8:pc-begin:5a42740:0 17:lsda-pointer:3e5408:0
+.eh_frame	13a47d4	60	5a43ad0	consensus	-	4:cie-pointer:103d604:36 8:pc-begin:5a43ad0:0 17:lsda-pointer:3e55cc:0
+.eh_frame	13a4ed0	104	5a44eb0	consensus	-	4:cie-pointer:103d604:144 8:pc-begin:5a44eb0:0 17:lsda-pointer:3e585c:0
+.eh_frame	13a6924	92	5a4c3b0	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:5a4c3b0:0 17:lsda-pointer:3e6674:0
+.eh_frame	13a8760	72	5a55a90	foundation	rust-core	4:cie-pointer:103d604:896 8:pc-begin:5a55a90:0 17:lsda-pointer:3e76b4:0
 .eh_frame	13a8c78	84	5a57e10	foundation	rust-core	4:cie-pointer:103d604:2196 8:pc-begin:5a57e10:0 17:lsda-pointer:3e7a20:0
 .eh_frame	13aad7c	60	5a8c110	node-runtime	rust-alloc	4:cie-pointer:103d604:5868 8:pc-begin:5a8c110:0 17:lsda-pointer:3eafc4:0
 .eh_frame	13ae7ec	84	5ab9e60	abci	-	4:cie-pointer:103d604:204 8:pc-begin:5ab9e60:0 17:lsda-pointer:3eee38:0
 .eh_frame	13ae894	84	5aba2a0	abci	-	4:cie-pointer:103d604:120 8:pc-begin:5aba2a0:0 17:lsda-pointer:3eee70:0
 .eh_frame	13ae8e8	84	5aba4c0	abci	-	4:cie-pointer:103d604:288 8:pc-begin:5aba4c0:0 17:lsda-pointer:3eee8c:0
 .eh_frame	13ae990	84	5aba900	abci	-	4:cie-pointer:103d604:204 8:pc-begin:5aba900:0 17:lsda-pointer:3eeec4:0
+.eh_frame	13b2fbc	64	5b0a170	storage	-	4:cie-pointer:103d604:740 8:pc-begin:5b0a170:0 17:lsda-pointer:3f1708:0
+.eh_frame	13b312c	64	5b0a760	storage	-	4:cie-pointer:103d604:740 8:pc-begin:5b0a760:0 17:lsda-pointer:3f17e4:0
+.eh_frame	13b3b68	84	5b0d3b0	storage	rust-core	4:cie-pointer:103d604:456 8:pc-begin:5b0d3b0:0 17:lsda-pointer:3f1ba8:0
+.eh_frame	13b5978	104	5b15ac0	consensus	-	4:cie-pointer:103d604:144 8:pc-begin:5b15ac0:0 17:lsda-pointer:3f24b8:0
+.eh_frame	13b7af8	92	5b1e320	foundation	rust-core	4:cie-pointer:103d604:104 8:pc-begin:5b1e320:0 17:lsda-pointer:3f3070:0
+.eh_frame	13b9d7c	80	5b28ff0	foundation	rust-core	4:cie-pointer:103d604:140 8:pc-begin:5b28ff0:0 17:lsda-pointer:3f413c:0
+.eh_frame	13b9fa8	48	5b2b460	consensus	-	4:cie-pointer:103d604:328 8:pc-begin:5b2b460:0 17:lsda-pointer:3f4284:0
+.eh_frame	13bba2c	84	5b40650	assets	rust-alloc	4:cie-pointer:103d604:200 8:pc-begin:5b40650:0 17:lsda-pointer:3f5274:0
+.eh_frame	13bd3fc	84	5b4e8d0	consensus	rust-alloc	4:cie-pointer:103d604:116 8:pc-begin:5b4e8d0:0 17:lsda-pointer:3f65ac:0
+.eh_frame	13c01d0	68	5b772f0	foundation	rust-alloc	4:cie-pointer:103d604:200 8:pc-begin:5b772f0:0 17:lsda-pointer:3f805c:0
+.eh_frame	13c1f90	84	5b874a0	consensus	rust-alloc	4:cie-pointer:103d604:268 8:pc-begin:5b874a0:0 17:lsda-pointer:3f9074:0
+.eh_frame	13c2734	84	5b8b830	consensus	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5b8b830:0 17:lsda-pointer:3f9414:0
+.eh_frame	13c2788	84	5b8bb50	orderbook	rust-alloc	4:cie-pointer:103d604:508 8:pc-begin:5b8bb50:0 17:lsda-pointer:3f9458:0
+.eh_frame	13c2c00	84	5b8df90	consensus	rust-alloc	4:cie-pointer:103d604:204 8:pc-begin:5b8df90:0 17:lsda-pointer:3f9708:0
+.eh_frame	13c32cc	76	5b91c20	foundation	rust-alloc	4:cie-pointer:103d604:636 8:pc-begin:5b91c20:0 17:lsda-pointer:3f9ad8:0
+.eh_frame	13c34ac	84	5b92c40	foundation	rust-alloc	4:cie-pointer:103d604:300 8:pc-begin:5b92c40:0 17:lsda-pointer:3f9c04:0
+.eh_frame	13c3884	76	5b94eb0	foundation	rust-alloc	4:cie-pointer:103d604:180 8:pc-begin:5b94eb0:0 17:lsda-pointer:3f9e1c:0
+.eh_frame	13c4528	84	5b9cab0	consensus	-	4:cie-pointer:103d604:392 8:pc-begin:5b9cab0:0 17:lsda-pointer:3fa4e8:0
+.eh_frame	13c49d8	84	5b9f4a0	orderbook	rust-alloc	4:cie-pointer:103d604:508 8:pc-begin:5b9f4a0:0 17:lsda-pointer:3fa7c4:0
+.eh_frame	13c5570	84	5ba6080	foundation	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5ba6080:0 17:lsda-pointer:3fae8c:0
 .gcc_except_table	179c04	25	154f2a0	foundation	-	
+.gcc_except_table	17ecfc	28	15ae6e0	foundation	rust-alloc	
 .gcc_except_table	1a72b4	273	18802e0	foundation	rust-core	
+.gcc_except_table	1bf4ec	85	1c539b0	storage	-	
+.gcc_except_table	1bf544	85	1c53d70	storage	-	
+.gcc_except_table	1bf600	25	1c546d0	storage	rust-core	
+.gcc_except_table	1bfb68	25	1c58ed0	foundation	rust-core	
+.gcc_except_table	1c04d4	29	1c5e2e0	foundation	rust-core	
 .gcc_except_table	1c21a8	60	1c8f020	foundation	rust-alloc	
+.gcc_except_table	1c2328	81	1c93e40	foundation	rust-alloc	
+.gcc_except_table	1c24fc	81	1c98c40	foundation	rust-alloc	
+.gcc_except_table	1c3690	85	1cdba00	foundation	rust-alloc	
+.gcc_except_table	1c37d0	81	1cde9f0	foundation	rust-alloc	
+.gcc_except_table	1c3ea0	89	1cee690	foundation	rust-alloc	
+.gcc_except_table	1c44d8	85	1cfc450	foundation	rust-alloc	
 .gcc_except_table	1c48d8	49	1d04bc0	foundation	rust-alloc	
 .gcc_except_table	1c4aac	97	1d090e0	foundation	rust-alloc	
+.gcc_except_table	1c4ea4	101	1d128e0	foundation	rust-alloc	
 .gcc_except_table	1c54a8	49	1d1e010	foundation	rust-alloc	
+.gcc_except_table	1c5574	93	1d1fe70	foundation	rust-alloc	
+.gcc_except_table	1c5c50	109	1d2e500	foundation	rust-alloc	
+.gcc_except_table	1c6390	85	1d3caf0	foundation	rust-alloc	
 .gcc_except_table	1c8730	273	1d990c0	foundation	rust-core	
 .gcc_except_table	208d38	44	229ed10	abci	-	
 .gcc_except_table	208d64	44	229f180	abci	-	
@@ -944,6 +1207,13 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	208e20	27	22a02e0	abci	-	
 .gcc_except_table	208e3c	27	22a0500	abci	-	
 .gcc_except_table	208e58	27	22a0720	abci	-	
+.gcc_except_table	20c204	57	22ef4c0	info-api	-	
+.gcc_except_table	20c240	57	22ef790	info-api	-	
+.gcc_except_table	20c60c	45	22f9a90	storage	-	
+.gcc_except_table	20c700	45	22fa360	storage	-	
+.gcc_except_table	20cbd4	25	22fd4f0	storage	rust-core	
+.gcc_except_table	20e7ec	29	2312e20	foundation	rust-core	
+.gcc_except_table	20ebc4	33	2315b70	foundation	rust-core	
 .gcc_except_table	2110f8	61	2344d70	foundation	rust-alloc	
 .gcc_except_table	211310	61	2347330	foundation	rust-alloc	
 .gcc_except_table	211914	37	234e000	foundation	rust-alloc	
@@ -951,33 +1221,80 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	211dd4	97	2352840	foundation	rust-alloc	
 .gcc_except_table	211ee8	37	2353f10	foundation	rust-alloc	
 .gcc_except_table	2122c4	37	2358550	foundation	rust-alloc	
+.gcc_except_table	2123c4	41	2359320	foundation	rust-alloc	
 .gcc_except_table	21245c	37	2359970	foundation	rust-alloc	
 .gcc_except_table	212508	81	235a510	foundation	rust-alloc	
+.gcc_except_table	21280c	37	235d330	foundation	rust-alloc	
+.gcc_except_table	21297c	65	235f3a0	orderbook	rust-alloc	
 .gcc_except_table	212ce8	97	2362530	foundation	rust-alloc	
 .gcc_except_table	212e00	81	2363bf0	foundation	rust-alloc	
 .gcc_except_table	212e94	61	2364270	foundation	rust-alloc	
+.gcc_except_table	212f00	37	23650a0	foundation	rust-alloc	
 .gcc_except_table	212f28	61	2365570	foundation	rust-alloc	
 .gcc_except_table	212f98	14	2366070	foundation	rust-alloc	
 .gcc_except_table	213160	61	2368630	foundation	rust-alloc	
+.gcc_except_table	213494	61	236bf60	foundation	rust-alloc	
 .gcc_except_table	2134d4	65	236c270	foundation	rust-alloc	
 .gcc_except_table	213594	37	236cd20	foundation	rust-alloc	
 .gcc_except_table	213638	37	236d970	foundation	rust-alloc	
 .gcc_except_table	213968	37	23718d0	foundation	rust-alloc	
+.gcc_except_table	213b3c	65	2373c50	orderbook	rust-alloc	
+.gcc_except_table	213b90	41	23740b0	foundation	rust-alloc	
 .gcc_except_table	213bfc	93	2374730	foundation	rust-alloc	
+.gcc_except_table	213d2c	57	2375bf0	foundation	rust-alloc	
 .gcc_except_table	213d90	41	23762f0	foundation	rust-alloc	
 .gcc_except_table	213e60	37	2377220	foundation	rust-alloc	
 .gcc_except_table	214380	41	237cd20	foundation	rust-alloc	
+.gcc_except_table	2144c8	57	237e140	foundation	rust-alloc	
+.gcc_except_table	21464c	41	237fcd0	foundation	rust-alloc	
 .gcc_except_table	2148dc	37	2382830	foundation	rust-alloc	
+.gcc_except_table	215408	25	2399e30	orderbook	-	
+.gcc_except_table	215424	25	2399fa0	orderbook	-	
+.gcc_except_table	215a28	26	23a1720	foundation	rust-alloc	
+.gcc_except_table	215ac8	45	23a1f10	foundation	rust-alloc	
+.gcc_except_table	215b68	26	23a26f0	foundation	rust-alloc	
+.gcc_except_table	216034	45	23a6010	foundation	rust-alloc	
+.gcc_except_table	21613c	26	23a6b40	foundation	rust-alloc	
+.gcc_except_table	21696c	26	23ac770	foundation	rust-alloc	
+.gcc_except_table	216a30	26	23ad0f0	foundation	rust-alloc	
+.gcc_except_table	216e20	26	23afcc0	foundation	rust-alloc	
 .gcc_except_table	216ef8	26	23b0640	foundation	rust-alloc	
+.gcc_except_table	217604	53	23b5a10	foundation	rust-alloc	
+.gcc_except_table	2179d8	45	23b8640	foundation	rust-alloc	
 .gcc_except_table	217c20	26	23ba050	foundation	rust-alloc	
+.gcc_except_table	21880c	89	23dc4e0	info-api	-	
+.gcc_except_table	218868	89	23dcd80	info-api	-	
+.gcc_except_table	21a0b4	85	2428410	storage	-	
+.gcc_except_table	21a118	85	2428930	storage	-	
+.gcc_except_table	21a290	25	242a5b0	storage	rust-core	
+.gcc_except_table	21adc4	37	2435970	storage	rust-core	
+.gcc_except_table	21afd8	65	2437be0	foundation	rust-core	
+.gcc_except_table	21b104	29	24389b0	foundation	rust-core	
+.gcc_except_table	21b410	32	243b020	foundation	rust-core	
 .gcc_except_table	21b8b8	20	2449d10	foundation	rust-alloc	
+.gcc_except_table	21d52c	21	246d940	foundation	rust-alloc	
 .gcc_except_table	21e448	32	2485400	abci	-	
 .gcc_except_table	21e488	32	2485930	abci	-	
 .gcc_except_table	21e4a8	32	2485bd0	abci	-	
 .gcc_except_table	21e4c8	27	2485ec0	abci	-	
+.gcc_except_table	2200fc	85	24a9b70	storage	-	
+.gcc_except_table	2201b4	85	24aa210	storage	-	
+.gcc_except_table	220338	25	24ab0b0	storage	rust-core	
+.gcc_except_table	220ab8	45	24af750	storage	rust-core	
 .gcc_except_table	2214dc	29	24b4e20	foundation	-	
+.gcc_except_table	221684	29	24b66c0	foundation	rust-core	
+.gcc_except_table	221700	37	24b7700	consensus	-	
+.gcc_except_table	22d710	85	26a7c50	storage	-	
+.gcc_except_table	22d774	85	26a8140	storage	-	
+.gcc_except_table	22d9bc	25	26a9f30	storage	rust-core	
+.gcc_except_table	22e00c	33	26afee0	foundation	rust-core	
+.gcc_except_table	233a24	85	2774b90	storage	-	
+.gcc_except_table	233aa4	85	2775200	storage	-	
 .gcc_except_table	233b5c	37	27757f0	foundation	rust-core	
 .gcc_except_table	233b84	37	27758d0	foundation	rust-core	
+.gcc_except_table	233c68	25	2776a70	storage	rust-core	
+.gcc_except_table	23481c	33	277faf0	foundation	rust-core	
+.gcc_except_table	234d94	29	2783ba0	foundation	rust-core	
 .gcc_except_table	242e3c	37	292f7f0	foundation	rust-core	
 .gcc_except_table	248b94	149	29b09f0	foundation	-	
 .gcc_except_table	248cc4	149	29b1d20	foundation	-	
@@ -1038,20 +1355,62 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	24b788	149	29dcc70	foundation	-	
 .gcc_except_table	24b8b8	149	29ddf70	foundation	-	
 .gcc_except_table	2553ec	33	2a81f90	abci	-	
+.gcc_except_table	255fbc	33	2a93270	consensus	-	
+.gcc_except_table	256148	29	2a93ba0	foundation	rust-core	
+.gcc_except_table	256198	33	2a93d90	consensus	-	
+.gcc_except_table	25636c	33	2a949b0	node-runtime	-	
+.gcc_except_table	256454	69	2a94e10	foundation	rust-core	
+.gcc_except_table	2567b0	33	2a96b10	consensus	-	
+.gcc_except_table	2567d4	33	2a96ba0	consensus	-	
+.gcc_except_table	256b18	73	2a98740	foundation	rust-core	
 .gcc_except_table	25753c	12	2a9dba0	foundation	rust-core	
 .gcc_except_table	2576c8	14	2a9e540	node-runtime	rust-core	
 .gcc_except_table	2577bc	12	2a9ed50	foundation	rust-core	
+.gcc_except_table	25798c	33	2a9fba0	foundation	rust-core	
 .gcc_except_table	257a58	273	2a9ff60	foundation	rust-core	
+.gcc_except_table	258ccc	113	2aa96b0	consensus	-	
+.gcc_except_table	2593fc	81	2aac510	consensus	-	
+.gcc_except_table	259c0c	41	2aafb80	foundation	rust-core	
+.gcc_except_table	25a34c	33	2ab37b0	foundation	rust-core	
+.gcc_except_table	25aed4	33	2ab9630	consensus	-	
+.gcc_except_table	25aef8	33	2ab96c0	consensus	-	
 .gcc_except_table	25b480	29	2abbcc0	foundation	-	
 .gcc_except_table	25b804	65	2abdc20	node-runtime	rust-core	
+.gcc_except_table	25bc4c	33	2ac0360	consensus	-	
+.gcc_except_table	25bc9c	77	2ac0500	foundation	rust-core	
+.gcc_except_table	25bf00	33	2ac1e10	consensus	-	
+.gcc_except_table	25bf74	81	2ac2050	foundation	rust-core	
+.gcc_except_table	25bfc8	33	2ac2350	consensus	-	
+.gcc_except_table	25c100	33	2ac2bf0	consensus	-	
 .gcc_except_table	25c324	273	2ac3a80	foundation	rust-core	
+.gcc_except_table	25c784	33	2ac6260	consensus	-	
+.gcc_except_table	25c7a8	33	2ac62f0	consensus	-	
+.gcc_except_table	25c91c	33	2ac6c80	consensus	-	
+.gcc_except_table	270a38	33	2c821c0	consensus	-	
+.gcc_except_table	270b38	29	2c826a0	foundation	rust-core	
+.gcc_except_table	270b88	33	2c82910	consensus	-	
+.gcc_except_table	270d58	57	2c83740	node-runtime	-	
+.gcc_except_table	270f98	33	2c84ac0	consensus	-	
+.gcc_except_table	270fbc	33	2c84b50	consensus	-	
 .gcc_except_table	2714a8	273	2c881e0	foundation	rust-core	
 .gcc_except_table	2718e0	12	2c8af30	foundation	rust-core	
 .gcc_except_table	271958	14	2c8b4f0	node-runtime	rust-core	
 .gcc_except_table	2719e4	12	2c8bbd0	foundation	rust-core	
+.gcc_except_table	272890	33	2c94910	node-runtime	rust-core	
+.gcc_except_table	272a50	41	2c95d40	foundation	rust-core	
+.gcc_except_table	272ec8	33	2c98b20	foundation	rust-core	
+.gcc_except_table	2735b0	33	2c9d1f0	consensus	-	
 .gcc_except_table	27393c	29	2c9f2c0	foundation	-	
 .gcc_except_table	273d18	65	2ca1990	node-runtime	rust-core	
+.gcc_except_table	2740d4	33	2ca3ef0	consensus	-	
+.gcc_except_table	274310	33	2ca5680	consensus	-	
+.gcc_except_table	2743a4	81	2ca5a00	foundation	rust-core	
+.gcc_except_table	2743f8	33	2ca5ef0	consensus	-	
+.gcc_except_table	274504	33	2ca66b0	consensus	-	
 .gcc_except_table	2745b8	273	2ca6e30	foundation	rust-core	
+.gcc_except_table	2748b0	33	2ca8ca0	consensus	-	
+.gcc_except_table	2748d4	33	2ca8d30	consensus	-	
+.gcc_except_table	274a44	33	2ca9d00	consensus	-	
 .gcc_except_table	27bb0c	21	2d4ca40	foundation	-	
 .gcc_except_table	27bd50	37	2d4fc80	abci	-	
 .gcc_except_table	27bd78	37	2d50040	abci	-	
@@ -1152,15 +1511,36 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	27f8dc	101	2d98c00	foundation	-	
 .gcc_except_table	27f944	101	2d99320	foundation	-	
 .gcc_except_table	27f9ac	101	2d99a30	foundation	-	
+.gcc_except_table	2813d0	49	2daff70	foundation	-	
+.gcc_except_table	281b48	55	2dba5e0	foundation	-	
+.gcc_except_table	282020	73	2dc2a60	foundation	-	
+.gcc_except_table	28206c	73	2dc31b0	foundation	-	
+.gcc_except_table	282f58	85	2dd7600	storage	-	
+.gcc_except_table	282fd8	33	2dd7a90	consensus	-	
+.gcc_except_table	283098	85	2dd80f0	storage	-	
+.gcc_except_table	28316c	33	2dd8990	node-runtime	-	
+.gcc_except_table	2834e0	25	2ddb3a0	storage	rust-core	
+.gcc_except_table	283770	33	2dddbb0	consensus	-	
+.gcc_except_table	283794	33	2dddc40	consensus	-	
+.gcc_except_table	283894	33	2dde4b0	node-runtime	-	
+.gcc_except_table	2838b8	33	2dde540	node-runtime	-	
 .gcc_except_table	283d50	20	2de1890	foundation	-	
 .gcc_except_table	28441c	23	2de6780	foundation	-	
+.gcc_except_table	2844f8	12	2de7030	foundation	rust-core	
 .gcc_except_table	284634	17	2de7c30	foundation	rust-core	
 .gcc_except_table	284e78	21	2ded9f0	foundation	-	
+.gcc_except_table	2854ac	17	2df1660	info-api	rust-core	
+.gcc_except_table	28626c	33	2df8f70	foundation	rust-core	
 .gcc_except_table	286ce4	65	2dff5c0	node-runtime	rust-core	
 .gcc_except_table	28726c	273	2e02d90	foundation	rust-core	
+.gcc_except_table	2873f8	29	2e04380	exchange	-	
 .gcc_except_table	28f3fc	15	2edb8d0	foundation	rust-core	
+.gcc_except_table	28f6b4	22	2ee54f0	info-api	-	
 .gcc_except_table	29804c	273	3007980	foundation	rust-core	
 .gcc_except_table	2b329c	81	34ff620	foundation	rust-alloc	
+.gcc_except_table	2b523c	85	355f380	foundation	rust-alloc	
+.gcc_except_table	2b55f8	85	3566f30	foundation	rust-alloc	
+.gcc_except_table	2b5938	89	356d9c0	foundation	rust-alloc	
 .gcc_except_table	2b7494	18	35c2d50	abci	-	
 .gcc_except_table	2b74a8	18	35c2e50	abci	-	
 .gcc_except_table	2b74bc	18	35c2f50	abci	-	
@@ -1169,9 +1549,17 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	2b9694	28	364c940	abci	-	
 .gcc_except_table	2bb2f0	37	36ce420	foundation	rust-core	
 .gcc_except_table	2bb318	37	36ce500	foundation	rust-core	
+.gcc_except_table	2bbd5c	13	36d6d40	foundation	vendored-crates	
 .gcc_except_table	2c05d0	26	370a290	foundation	rust-alloc	
 .gcc_except_table	2ca838	16	37b95c0	abci	-	
+.gcc_except_table	2cb214	25	38774d0	orderbook	-	
+.gcc_except_table	2cb230	25	3877640	orderbook	-	
+.gcc_except_table	2d0484	41	38c6590	abci	-	
+.gcc_except_table	2d2518	37	38f5730	storage	rust-core	
+.gcc_except_table	2d28a0	53	38f92a0	foundation	rust-core	
+.gcc_except_table	2d2fc0	32	38ff720	foundation	rust-core	
 .gcc_except_table	2d3a78	16	39178d0	abci	-	
+.gcc_except_table	2d4e00	21	392be20	foundation	rust-alloc	
 .gcc_except_table	2f4ba0	37	3b836c0	abci	-	
 .gcc_except_table	2f4c28	16	3b84210	abci	-	
 .gcc_except_table	2f4c50	16	3b84a10	abci	-	
@@ -1310,6 +1698,8 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	2f9cc4	37	3c6c8c0	abci	-	
 .gcc_except_table	2f9cec	37	3c6cc80	abci	-	
 .gcc_except_table	300d1c	273	3cf1010	foundation	rust-core	
+.gcc_except_table	3026bc	13	3d03a40	foundation	vendored-crates	
+.gcc_except_table	303d64	273	3d14c80	abci	rust-core	
 .gcc_except_table	304250	39	3d1dc20	abci	-	
 .gcc_except_table	3044f4	28	3d25c40	abci	-	
 .gcc_except_table	30453c	16	3d26730	abci	-	
@@ -1362,7 +1752,17 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	306e6c	21	3d6b280	abci	-	
 .gcc_except_table	306e84	21	3d6b420	abci	-	
 .gcc_except_table	306e9c	21	3d6b5c0	abci	-	
+.gcc_except_table	30999c	37	3d8d210	foundation	-	
+.gcc_except_table	30aadc	113	3d9f0a0	assets	rust-alloc	
+.gcc_except_table	30c070	57	3dae790	foundation	rust-alloc	
+.gcc_except_table	30c564	33	3db2f90	foundation	rust-alloc	
+.gcc_except_table	30cb48	22	3db9910	consensus	rust-alloc	
+.gcc_except_table	30d518	33	3dc3200	foundation	rust-alloc	
+.gcc_except_table	30da84	33	3dc9540	foundation	rust-alloc	
+.gcc_except_table	30e1ac	33	3dd0fd0	foundation	rust-alloc	
+.gcc_except_table	30e574	22	3dd4ec0	info-api	-	
 .gcc_except_table	312518	273	3f22170	foundation	rust-core	
+.gcc_except_table	314160	13	3f349c0	foundation	vendored-crates	
 .gcc_except_table	3310a0	31	41aed60	abci	-	
 .gcc_except_table	3310c0	53	41aeea0	abci	-	
 .gcc_except_table	3310f8	42	41af100	abci	-	
@@ -1446,6 +1846,7 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	33e5a4	21	452a5c0	foundation	-	
 .gcc_except_table	33e7bc	29	452c1b0	foundation	rust-core	
 .gcc_except_table	33e7dc	29	452c260	foundation	rust-core	
+.gcc_except_table	33edc4	45	4530ce0	storage	rust-core	
 .gcc_except_table	34214c	33	4592030	foundation	rust-core	
 .gcc_except_table	3421f8	16	459c120	abci	-	
 .gcc_except_table	342208	16	459c4a0	abci	-	
@@ -1493,7 +1894,13 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	34bd68	16	472ea70	abci	-	
 .gcc_except_table	34bd78	50	472ec60	abci	-	
 .gcc_except_table	354f74	273	4854da0	foundation	rust-core	
+.gcc_except_table	36d5dc	14	4c2f3f0	abci	rust-core	
 .gcc_except_table	36fa98	60	4c46de0	foundation	rust-alloc	
+.gcc_except_table	371cc0	109	4caf6d0	foundation	rust-alloc	
+.gcc_except_table	372ab4	85	4cccd80	foundation	rust-alloc	
+.gcc_except_table	372d58	85	4cd28c0	foundation	rust-alloc	
+.gcc_except_table	373e74	89	4cf8ae0	foundation	rust-alloc	
+.gcc_except_table	374b40	85	4d12930	foundation	rust-alloc	
 .gcc_except_table	376278	37	4d9dbc0	abci	-	
 .gcc_except_table	3762a0	37	4d9df80	abci	-	
 .gcc_except_table	3762c8	37	4d9e340	abci	-	
@@ -1519,6 +1926,9 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	3765e8	37	4da2e60	abci	-	
 .gcc_except_table	376610	37	4da3220	abci	-	
 .gcc_except_table	376638	37	4da35e0	abci	-	
+.gcc_except_table	37821c	26	4dbf950	consensus	-	
+.gcc_except_table	378960	55	4dc9640	foundation	-	
+.gcc_except_table	379518	37	4ddd570	foundation	-	
 .gcc_except_table	37a9b4	21	4df1840	foundation	-	
 .gcc_except_table	37b350	45	4df7d90	foundation	rust-core	
 .gcc_except_table	37bdbc	27	4e1a740	abci	-	
@@ -1556,13 +1966,32 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	37d110	21	4e3d0e0	foundation	-	
 .gcc_except_table	37d128	21	4e3d2c0	foundation	-	
 .gcc_except_table	37d140	21	4e3d4a0	foundation	-	
+.gcc_except_table	3844a0	33	4f33110	foundation	rust-core	
 .gcc_except_table	384630	45	4f33ea0	foundation	rust-core	
+.gcc_except_table	38489c	33	4f354e0	consensus	-	
+.gcc_except_table	390048	45	5155310	foundation	rust-alloc	
+.gcc_except_table	391900	45	5167090	foundation	rust-alloc	
+.gcc_except_table	391ae8	45	5168770	foundation	rust-alloc	
 .gcc_except_table	391bd4	45	51692b0	foundation	rust-alloc	
+.gcc_except_table	391ea0	45	516b2c0	foundation	rust-alloc	
 .gcc_except_table	393e1c	14	51b5da0	node-runtime	rust-core	
+.gcc_except_table	394a8c	37	51c0000	storage	rust-core	
+.gcc_except_table	395354	32	51c8e40	foundation	rust-core	
+.gcc_except_table	395ad0	33	51d94e0	foundation	rust-alloc	
+.gcc_except_table	39b25c	21	5241290	foundation	rust-alloc	
 .gcc_except_table	3a3628	44	5330270	abci	-	
 .gcc_except_table	3a3654	44	53306b0	abci	-	
 .gcc_except_table	3a3680	44	5330b20	abci	-	
 .gcc_except_table	3a36ac	44	5330f90	abci	-	
+.gcc_except_table	3a3a0c	26	5345700	bridge	rust-alloc	
+.gcc_except_table	3a3a28	26	53458a0	bridge	rust-alloc	
+.gcc_except_table	3a3a6c	26	5345da0	bridge	rust-alloc	
+.gcc_except_table	3a3ba8	26	53471d0	bridge	rust-alloc	
+.gcc_except_table	3a3c18	26	5347960	bridge	rust-alloc	
+.gcc_except_table	3a3c70	26	5347fe0	bridge	rust-alloc	
+.gcc_except_table	3a3d58	26	5348fa0	bridge	rust-alloc	
+.gcc_except_table	3a3d90	26	53492e0	consensus	rust-alloc	
+.gcc_except_table	3a3dfc	26	53499d0	bridge	rust-alloc	
 .gcc_except_table	3a6bbc	37	53d9160	foundation	rust-core	
 .gcc_except_table	3b7fdc	12	5626b50	foundation	rust-core	
 .gcc_except_table	3b80ac	14	5627440	node-runtime	rust-core	
@@ -1572,13 +2001,49 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	3cd58c	32	57b9c00	abci	-	
 .gcc_except_table	3cd5ac	32	57b9ea0	abci	-	
 .gcc_except_table	3cd5cc	32	57ba140	abci	-	
+.gcc_except_table	3cecec	45	57dcb00	storage	rust-core	
+.gcc_except_table	3cf668	33	57e1d60	foundation	rust-core	
+.gcc_except_table	3cfbf0	37	57e71b0	consensus	-	
+.gcc_except_table	3d10dc	21	5823db0	consensus	-	
+.gcc_except_table	3d514c	25	58c27a0	orderbook	-	
+.gcc_except_table	3d5168	25	58c2910	orderbook	-	
+.gcc_except_table	3d9ad8	29	594ea90	consensus	-	
+.gcc_except_table	3d9d1c	12	59504c0	consensus	rust-alloc	
+.gcc_except_table	3daf80	53	5960010	consensus	-	
+.gcc_except_table	3dafb8	49	5960390	consensus	-	
+.gcc_except_table	3e491c	57	5a3c2b0	node-runtime	-	
 .gcc_except_table	3e4bb0	49	5a3d8e0	node-runtime	rust-core	
+.gcc_except_table	3e520c	18	5a41550	consensus	-	
 .gcc_except_table	3e525c	12	5a417e0	foundation	rust-core	
 .gcc_except_table	3e5340	14	5a41e20	node-runtime	rust-core	
 .gcc_except_table	3e5408	12	5a42740	foundation	rust-core	
+.gcc_except_table	3e55cc	13	5a43ad0	consensus	-	
+.gcc_except_table	3e585c	29	5a44eb0	consensus	-	
+.gcc_except_table	3e6674	33	5a4c3b0	foundation	rust-core	
+.gcc_except_table	3e76b4	77	5a55a90	foundation	rust-core	
 .gcc_except_table	3e7a20	273	5a57e10	foundation	rust-core	
 .gcc_except_table	3eafc4	12	5a8c110	node-runtime	rust-alloc	
 .gcc_except_table	3eee38	27	5ab9e60	abci	-	
 .gcc_except_table	3eee70	27	5aba2a0	abci	-	
 .gcc_except_table	3eee8c	27	5aba4c0	abci	-	
 .gcc_except_table	3eeec4	27	5aba900	abci	-	
+.gcc_except_table	3f1708	45	5b0a170	storage	-	
+.gcc_except_table	3f17e4	45	5b0a760	storage	-	
+.gcc_except_table	3f1ba8	25	5b0d3b0	storage	rust-core	
+.gcc_except_table	3f24b8	29	5b15ac0	consensus	-	
+.gcc_except_table	3f3070	33	5b1e320	foundation	rust-core	
+.gcc_except_table	3f413c	33	5b28ff0	foundation	rust-core	
+.gcc_except_table	3f4284	29	5b2b460	consensus	-	
+.gcc_except_table	3f5274	109	5b40650	assets	rust-alloc	
+.gcc_except_table	3f65ac	25	5b4e8d0	consensus	rust-alloc	
+.gcc_except_table	3f805c	26	5b772f0	foundation	rust-alloc	
+.gcc_except_table	3f9074	22	5b874a0	consensus	rust-alloc	
+.gcc_except_table	3f9414	65	5b8b830	consensus	rust-alloc	
+.gcc_except_table	3f9458	65	5b8bb50	orderbook	rust-alloc	
+.gcc_except_table	3f9708	61	5b8df90	consensus	rust-alloc	
+.gcc_except_table	3f9ad8	57	5b91c20	foundation	rust-alloc	
+.gcc_except_table	3f9c04	77	5b92c40	foundation	rust-alloc	
+.gcc_except_table	3f9e1c	77	5b94eb0	foundation	rust-alloc	
+.gcc_except_table	3fa4e8	57	5b9cab0	consensus	-	
+.gcc_except_table	3fa7c4	65	5b9f4a0	orderbook	rust-alloc	
+.gcc_except_table	3fae8c	61	5ba6080	foundation	rust-alloc	

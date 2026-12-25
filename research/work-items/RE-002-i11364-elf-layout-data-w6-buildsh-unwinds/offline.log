@@ -18,3 +18,8 @@ Checks:
 --- Wave 2 (2026-12-25, hl115-pr-2 Ubuntu 24.04 Python 3.12.3 -O -B, rustc 1.95.0) ---
 Cumulative: .eh_frame=930 (64,460 B) + .gcc_except_table=653 (36,759 B) + .eh_frame_hdr=930 (7,440 B) = 108,659 B (1,370 win, 0 overlaps).
 Checks: double-import determinism PASS, register.py --check PASS, hdr.py --check PASS, byte_window_overlaps.py 0 overlaps.
+
+--- Wave 3 (2026-12-25, hl115-pr-2 Ubuntu 24.04 Python 3.12.3 -O -B, rustc 1.95.0) ---
+Pure-rustc build.sh turbo sweep (deduped against live origin/main).
+Cumulative: .eh_frame=1,177 (83,236 B) + .gcc_except_table=871 (46,962 B) + .eh_frame_hdr=1,177 (9,416 B) = 139,614 B (2,039 win, 0 overlaps).
+Checks: register.py --check PASS, hdr.py --check PASS, byte_window_overlaps.py 0 overlaps.
