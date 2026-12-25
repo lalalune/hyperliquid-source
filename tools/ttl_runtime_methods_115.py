@@ -14,7 +14,8 @@ in research/work-items/RE-001-ttl-runtime-methods-115/:
   on the timestamp-stripped value, and a changed value gets its
   original timestamp re-appended.
 * TtlCompactionFilterFactory 0x6202ba0 CreateCompactionFilter:
-  wraps the factory's own filter in a TtlCompactionFilter.
+  always returns a new TtlCompactionFilter; it wraps the filter made
+  by the factory's own wrapped factory (this+0x30) when there is one.
 * The Configurable slots: PrepareOptions resolves a null clock via
   0x5fcf430, ValidateOptions errors on null wrapped/clock fields,
   IsInstanceOf matches the legacy names "Merge By TTL" (merge
@@ -109,16 +110,37 @@ def append_timestamp(value, now_seconds):
     return value + struct.pack("<I", now_seconds & 0xFFFFFFFF)
 
 
+def _is_null_qword(value):
+    # Clock, filter, operator and factory pointers are tested as
+    # whole qwords (cmpq $0x0 / test reg,reg), so an exact int
+    # wrapping to zero is the same null as None.
+    return value is None or (type(value) is int
+                             and value & 0xFFFFFFFFFFFFFFFF == 0)
+
+
+def _i32(value):
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value & 0x80000000 else value
+
+
 def is_expired(value, ttl, clock):
     """The expiry helper 0x6203400: (uint32)(last 4 bytes) + ttl < now.
 
-    A non-positive ttl never expires.  The 4-byte load zero-extends
+    ttl is a signed dword (movslq %esi,%rbx at 0x6203408); a
+    non-positive one never expires (test %ebx,%ebx; jle at 0x620341f)
+    and never reads the clock.  A failed GetCurrentTime also reports
+    not expired (test %r12b,%r12b; jne at 0x62034b1).  The 4-byte load zero-extends
     and the add is 64-bit (mov -0x4(%rdx,%rax,1),%eax; add %rbx,%rax),
     so the sum does NOT wrap at 32 bits.
     """
+    ttl = _i32(ttl)
     if ttl <= 0:
         return False
-    return (read_timestamp(value) + ttl) < clock.get_current_time()
+    try:
+        now = clock.get_current_time()
+    except ClockFailure:
+        return False
+    return (read_timestamp(value) + ttl) < now
 
 
 class MergeResult:
@@ -211,16 +233,16 @@ class TtlMergeOperator:
 
     def prepare_options(self, config_options):
         """Slot 5: resolve a null clock via 0x5fcf430, then base PrepareOptions."""
-        if self.clock is None:
+        if _is_null_qword(self.clock):
             self.clock = config_options.resolve_clock()
         return True
 
     def validate_options(self):
         """Slot 6: error on a null wrapped operator or clock, else base ValidateOptions."""
-        if self.wrapped is None:
+        if _is_null_qword(self.wrapped):
             return (False,
                     "UserMergeOperator required by TtlMergeOperator")
-        if self.clock is None:
+        if _is_null_qword(self.clock):
             return (False, "SystemClock required by TtlMergeOperator")
         return (True, None)
 
@@ -340,13 +362,13 @@ class TtlCompactionFilter:
 
     def prepare_options(self, config_options):
         """Slot 5: resolve a null clock via 0x5fcf430, then base PrepareOptions."""
-        if self.clock is None:
+        if _is_null_qword(self.clock):
             self.clock = config_options.resolve_clock()
         return True
 
     def validate_options(self):
         """Slot 6: error on a null clock, else base ValidateOptions."""
-        if self.clock is None:
+        if _is_null_qword(self.clock):
             return (False, "SystemClock required by TtlCompactionFilter")
         return (True, None)
 
@@ -358,7 +380,7 @@ class TtlCompactionFilter:
         """
         if is_expired(existing_value, self.ttl, self.clock):
             return (REMOVE, None, False)
-        if self.wrapped is None:
+        if _is_null_qword(self.wrapped):
             return (KEEP, None, False)
         decision = self.wrapped.filter(
             level, key, strip_timestamp(existing_value))
@@ -379,7 +401,7 @@ class TtlCompactionFilter:
         """
         if is_expired(existing_value, self.ttl, self.clock):
             return (REMOVE, None, False)
-        if self.wrapped is None:
+        if _is_null_qword(self.wrapped):
             return (KEEP, None, False)
         decision = self.wrapped.filter(
             level, key, strip_timestamp(existing_value))
@@ -398,7 +420,7 @@ class TtlCompactionFilter:
             # expiry first, then the wrapped-null check.
             if is_expired(existing_value, self.ttl, self.clock):
                 return (REMOVE, None, False)
-            if self.wrapped is None:
+            if _is_null_qword(self.wrapped):
                 return (KEEP, None, False)
             decision = self.wrapped.filter(
                 level, key, strip_timestamp(existing_value))
@@ -409,10 +431,11 @@ class TtlCompactionFilter:
             return (CHANGE_VALUE,
                     changed_value + existing_value[-TS_LEN:], True)
         if value_type == K_MERGE_OPERAND:
-            # Slot 20 (FilterMergeOperand) is the base default here,
-            # which returns False -> kKeep.
-            if self.wrapped is not None and self.wrapped.filter_merge_operand(
-                    level, key, existing_value):
+            # 0x5d2e4ca loads slot 20 (+0xa0) from this filter's own
+            # vtable, not from the wrapped filter: this class holds
+            # the base default 0x5d2ca30 there (0x64d96d0), which the
+            # 0x5d2e4d6 compare short-circuits to 0 -> kKeep.
+            if self.filter_merge_operand():
                 return (REMOVE, None, False)
             return (KEEP, None, False)
         return (KEEP, None, False)
@@ -497,22 +520,28 @@ class TtlCompactionFilterFactory:
 
     def prepare_options(self, config_options):
         """Slot 5: resolve a null clock via 0x5fcf430, then base PrepareOptions."""
-        if self.clock is None:
+        if _is_null_qword(self.clock):
             self.clock = config_options.resolve_clock()
         return True
 
     def validate_options(self):
         """Slot 6: error on a null clock, else base ValidateOptions."""
-        if self.clock is None:
+        if _is_null_qword(self.clock):
             return (False,
                     "SystemClock required by TtlCompactionFilterFactory")
         return (True, None)
 
     def create_compaction_filter(self, context):
-        """0x6202ba0.  Returns a TtlCompactionFilter wrapping the
-        factory's own filter, or None when the context has no filter
-        factory (context+0x30 null)."""
-        if context is None or context.get("filter_factory") is None:
-            return None
-        wrapped = self._wrapped.create_compaction_filter(context)
+        """0x6202ba0.  Always returns a new TtlCompactionFilter.
+
+        rdi is the hidden return slot, so rsi is this: the pointer
+        tested at 0x6202bb4/0x6202bc8 is the factory's own wrapped
+        factory at this+0x30.  When it is null only the inner
+        CreateCompactionFilter call is skipped; 0x6202be1 still
+        allocates the filter, with a null wrapped filter.  The
+        context is passed through in rdx and never read.
+        """
+        wrapped = None
+        if not _is_null_qword(self._wrapped):
+            wrapped = self._wrapped.create_compaction_filter(context)
         return TtlCompactionFilter(wrapped, self.ttl, self.clock)
