@@ -13,6 +13,7 @@ use node115_consensus::{
     VoteSigningPayload,
     admission::vote::{SignedVote, VoteAdmissionError},
     certificate_caller::{Block, Parent, TimeoutRow, Timestamp, serialize_variant_zero},
+    event_loop::Outgoing,
     nested_certificate::{
         history::Rounds,
         sigmap::{SigMap, SigRow, Signature},
@@ -191,6 +192,8 @@ struct Harness {
     checked: RefCell<String>,
     /// Hash and content name of each block and transaction of the current event.
     bodies: BTreeMap<[u8; 32], String>,
+    /// In the last trace the proposer comes from the node's own histories. Else it is round modulo 4.
+    histories: Option<ValidatorHistory>,
 }
 
 impl SignaturePrimitives for Harness {
@@ -217,14 +220,17 @@ impl AdmissionPrimitives for Harness {
     }
 }
 impl ProposerProvider for Harness {
-    fn proposer_for_round(&self, round: u64) -> Option<Address> {
-        Some(key((round % 4) as usize))
+    fn proposer_for_round(&self, _: u64) -> Option<Address> {
+        panic!("a question without the round of the histories");
+    }
+    fn proposer_from_histories(&self, round: u64, history_round: u64) -> Option<Address> {
+        self.proposer(round, history_round)
     }
 }
 impl BlockProposerProvider for Harness {
     type Error = ();
-    fn proposer_for_block(&self, round: u64, _: u64) -> Result<Address, ()> {
-        Ok(key((round % 4) as usize))
+    fn proposer_for_block(&self, round: u64, history_round: u64) -> Result<Address, ()> {
+        self.proposer(round, history_round).ok_or(())
     }
 }
 
@@ -252,6 +258,14 @@ impl Harness {
             blocks: BTreeMap::new(),
             checked: RefCell::default(),
             bodies: BTreeMap::new(),
+            histories: None,
+        }
+    }
+
+    fn proposer(&self, round: u64, history_round: u64) -> Option<Address> {
+        match &self.histories {
+            Some(histories) => histories.proposer(&[], round, history_round).ok(),
+            None => Some(key((round % 4) as usize)),
         }
     }
 
@@ -495,7 +509,8 @@ impl Harness {
         format!("{head} {}:{} {just}", time.1, time.2)
     }
 
-    /// The columns `error` to `messages`. `before` is the machine before the event.
+    /// The columns `error` to `messages`, and the messages that the event loop drops (`filtered`).
+    /// `before` is the machine before the event.
     fn show_report(
         &self,
         report: &EventReport<()>,
@@ -503,7 +518,8 @@ impl Harness {
         after: &ConsensusMachine,
         primary_timer: bool,
         sync: bool,
-    ) -> [String; 6] {
+        filtered: bool,
+    ) -> ([String; 6], String) {
         let mut requests = Vec::new();
         let mut request = |reason: u32, hash: &[u8; 32]| {
             requests.push(format!("{reason}:{}", self.names[hash]));
@@ -590,6 +606,9 @@ impl Harness {
 
         // Messages precede the round advance of the same event.
         let high_qc = self.show_qc(after.votes.highest_certificate().unwrap());
+        let sent = |message: Outgoing<'_>| {
+            !filtered || message.is_sent(&after.validators.stakes, &key(self.me))
+        };
         let outbound = after
             .rounds
             .outbound
@@ -610,30 +629,40 @@ impl Harness {
                 assert_eq!(data.block_round, *block_round);
                 let name = &self.names[block_hash];
                 let (parent, set) = (data.certificate_round, data.validator_set_round);
-                format!(
-                    "vote {block_round}/{parent}/{set}/{name} to {}",
-                    index(recipient)
-                )
+                let to = index(recipient);
+                let text = format!("vote {block_round}/{parent}/{set}/{name} to {to}");
+                (text, sent(Outgoing::Vote(set)))
             }
             OutboundMessageKind::LocalTimeout => {
-                format!("timeout {} {high_qc}", before.rounds.round)
+                let text = format!("timeout {} {high_qc}", before.rounds.round);
+                let qc = after.votes.highest_certificate().unwrap();
+                (text, sent(Outgoing::HighQc(qc)))
             }
             OutboundMessageKind::LastTimeoutCertificate => {
-                let tc = before.rounds.last_tc.clone().unwrap();
-                format!("tc {}", self.show_tc(&tc.into()))
+                let tc = before.rounds.last_tc.clone().unwrap().into();
+                let text = format!("tc {}", self.show_tc(&tc));
+                (text, sent(Outgoing::HighQc(&tc.high_qc)))
             }
             OutboundMessageKind::BlockRequest {
                 until_hash,
                 after_round,
-            } => format!("request {} after {after_round}", self.names[until_hash]),
-            OutboundMessageKind::CommittedBlock(hash) => format!("committed {}", self.names[hash]),
+            } => {
+                let text = format!("request {} after {after_round}", self.names[until_hash]);
+                (text, sent(Outgoing::Unchecked))
+            }
+            OutboundMessageKind::CommittedBlock(hash) => {
+                let text = format!("committed {}", self.names[hash]);
+                (text, sent(Outgoing::Unchecked))
+            }
         });
-        let messages = join(
-            messages.chain(report.block.iter().map(|block| self.show_block(block))),
-            "; ",
-        );
+        let own = report
+            .block
+            .iter()
+            .map(|own| (self.show_block(own), sent(Outgoing::Block(&own.block))));
+        let (messages, dropped): (Vec<_>, Vec<_>) = messages.chain(own).partition(|row| row.1);
+        let text = |rows: Vec<(String, bool)>| join(rows.into_iter().map(|row| row.0), "; ");
         let checked = self.checked.take();
-        [
+        let columns = [
             // The event's own error, then the one the vote dropped.
             join(
                 tag(&report.outcome)
@@ -654,8 +683,9 @@ impl Harness {
             join(requests, ","),
             join(conflicts, ","),
             join(timers, ","),
-            messages,
-        ]
+            text(messages),
+        ];
+        (columns, text(dropped))
     }
 
     /// The columns the second trace adds. `sent` are the bodies passed on to the block and
@@ -992,7 +1022,7 @@ fn target_validator_history_trace_matches() {
 
 #[test]
 fn target_four_node_run_matches() {
-    assert_eq!(replay(NETWORK_TRACE), 2990);
+    assert_eq!(replay(NETWORK_TRACE), 6436);
 }
 
 /// The message, as its sender's `messages` column shows it, that arrives as this event at node `me`.
@@ -1052,9 +1082,11 @@ fn replay(trace_file: &str) -> usize {
     let (sync, histories) = match header.len() {
         24 => (false, false),
         30 => (true, false),
-        width => (true, width == 36),
+        width => (true, width >= 36),
     };
-    assert!(histories || header.len() < 36);
+    // What a tick of the vote timer shows if it does nothing. The other columns keep their values.
+    let reactions = |name: &str| header[3..9].contains(&name) || matches!(name, "sent" | "dropped");
+    let mut last: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     let context = Context {
         pair: PAIR,
         quorum_fraction_bits: 0.6_f64.to_bits(),
@@ -1083,6 +1115,7 @@ fn replay(trace_file: &str) -> usize {
         let event = harness.event(row[2]);
         let before = machine.clone();
         machine.rounds.outbound.clear();
+        harness.histories = node.map(|_| machine.validators.clone());
         let env = EventContext {
             context: &context,
             primitives: &*harness,
@@ -1093,7 +1126,8 @@ fn replay(trace_file: &str) -> usize {
         let clock = packed_from_unix_nanos(nanos(row[1]));
         let primary = matches!(event, ConsensusEvent::PrimaryTimer);
         let report = machine.handle_event(clock, event, &env);
-        let mut shown = harness.show_report(&report, &before, machine, primary, sync);
+        let (mut shown, dropped) =
+            harness.show_report(&report, &before, machine, primary, sync, node.is_some());
         let mut added = harness.show_sync(&report, machine).into_iter();
         if sync {
             shown[2] = added.next().unwrap();
@@ -1111,8 +1145,19 @@ fn replay(trace_file: &str) -> usize {
                     .then(|| show_validators(machine))
                     .into_iter()
                     .flatten(),
-            );
-        for ((name, want), got) in header[3..].iter().zip(&row[3..]).zip(shown) {
+            )
+            .chain(node.map(|_| dropped));
+        let want: Vec<String> = if row[3] == "=" {
+            let names = header[3..].iter().zip(last[trace].iter());
+            names
+                .map(|(name, old)| if reactions(name) { "-" } else { old }.to_string())
+                .collect()
+        } else {
+            row[3..].iter().map(|cell| cell.to_string()).collect()
+        };
+        assert_eq!(want.len(), header.len() - 3);
+        last.insert(trace, want.clone());
+        for ((name, want), got) in header[3..].iter().zip(&want).zip(shown) {
             // The target names a forged row's signer; a failed recovery cannot.
             let want = if *name == "checked" {
                 hide_forged(want)

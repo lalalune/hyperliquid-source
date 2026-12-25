@@ -351,9 +351,12 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        # 66h without REX.W is push r16 (2-byte slot); REX.W wins over 66h.
+        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
+                  size=2 if opsize16 and not w else 8)
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
+                  size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -563,11 +566,17 @@ class Machine:
             elif op == 'jmpind':
                 nxt = self.get(ins.rm, 8)
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                value = self.regs[ins.reg]  # push rsp/sp stores pre-decrement value
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                self.regs[4] += size
+                if size == 2:
+                    # pop r16 preserves upper bits (for pop sp, of incremented rsp)
+                    self.regs[ins.reg] = (self.regs[ins.reg] & (MASK ^ 0xffff)) | value
+                else:
+                    self.regs[ins.reg] = value
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
                 if key not in self.stubs:

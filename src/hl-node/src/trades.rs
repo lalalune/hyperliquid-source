@@ -305,7 +305,7 @@ impl Trading {
 
     /// The reverse of `load`.
     pub(crate) fn store(&mut self, venue: &mut Venue) -> Result<(), String> {
-        let Venue { ex, live } = venue;
+        let Venue { ex, live, .. } = venue;
         if let Some(tiers) = &mut self.fee_tiers {
             for credit in live.credits.drain(..) {
                 tiers.add_volume(credit.user, credit.day, credit.side, credit.taker_side, credit.amount);
@@ -381,6 +381,8 @@ impl PlacementState for Live {
 pub(crate) struct Venue {
     pub ex: Exchange,
     pub live: Live,
+    /// Of the main DEX, for `setGlobal`.
+    pub prices: exchange::set_global::GlobalPrices,
 }
 
 impl Deref for Venue {

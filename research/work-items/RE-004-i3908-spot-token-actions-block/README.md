@@ -33,7 +33,7 @@ New here, from the loop at `0x2c55120` of `freezeUser`:
 ## hl-node
 
 - `spot_token_actions.rs` reads the six actions and lends the ledgers of a block to `DeployGate`.
-- `SpotMarketInputs::frozen` has the freeze sets. The checkpoint has them in its last section, and only if
+- `SpotMarketInputs::frozen` has the freeze sets. The checkpoint has them in a section of their own, and only if
   there are any, so older checkpoints are read as before.
 - A genesis changes the price at `+0x108` of the token's USDC books. That is the last price of a live book.
 - `spot_send.rs` gives the dispatcher the real freeze sets and the switch, and `0x2bfd360`'s own checks follow.
@@ -59,8 +59,8 @@ New here, from the loop at `0x2c55120` of `freezeUser`:
 - `hl-node` does not record the tokens each user was ever credited with (exchange `+0x610`, `0x3c003c0`)
   or the ledger event of a genesis balance.
 - The cancels of `disableQuoteToken`: that packet.
-- `spotDeploy` arms `registerHyperliquidity`, `requestEvmContract`, `setTokenAnnotation` and
-  `setDeployerLabel` are not read in blocks. `hl-node` places no spot orders, so a frozen user's order is
+- The `spotDeploy` arm `registerHyperliquidity` is not read in blocks; for `requestEvmContract`, `setTokenAnnotation`
+  and `setDeployerLabel` see [RE-004-i3908-spot-token-records](../RE-004-i3908-spot-token-records/). `hl-node` places no spot orders, so a frozen user's order is
   refused as before, for that reason.
 - `hl-node` does not store which token is which side of an outcome. A send that names one refuses the block.
 - `usdSend`, `usdClassTransfer` and vault transfers still pass the dispatcher without freeze sets or switch.

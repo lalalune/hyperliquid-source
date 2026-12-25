@@ -243,8 +243,9 @@ class Machine(base.Machine):
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'push':
+                value = regs[ins.reg]  # PUSH RSP stores RSP as it was before the decrement
                 regs[4] -= 8
-                self.store(regs[4], regs[ins.reg], 8)
+                self.store(regs[4], value, 8)
             elif op == 'pop':
                 regs[ins.reg] = self.load(regs[4], 8)
                 regs[4] += 8

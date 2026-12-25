@@ -60,7 +60,7 @@ const TAG_AMOUNT: u16 = 0x154;
 
 #[derive(Debug, Default)]
 pub struct Vaults {
-    rows: BTreeMap<Address, Vault>,
+    pub(crate) rows: BTreeMap<Address, Vault>,
     /// Time of the last `vaultTransfer` of anyone, at +0x42a0.
     last_transfer: Option<Moment>,
 }
@@ -140,7 +140,7 @@ impl VaultBook<'_> {
             client_id: None,
         };
         let request = PlacementRequest { index: 0, user: self.vault, order: &order, builder: None, bid: 0 };
-        let Venue { ex, live } = &mut *self.venue;
+        let Venue { ex, live, .. } = &mut *self.venue;
         let next_id = ex.next_order_id;
         if let Err(error) = perp_ledger::execute(ex, live, &request, inputs)? {
             // Without a tag, state is missing.
@@ -495,6 +495,10 @@ impl Vaults {
         out
     }
 
+    pub(crate) fn insert_row(&mut self, vault: Vault) {
+        self.rows.insert(vault.address, vault);
+    }
+
     pub(crate) fn insert(&mut self, address: Address, leader: Address, name: &str, closed: bool) {
         let row = Vault { address, leader, name: name.into(), closed, allow_deposits: true, ..Default::default() };
         self.rows.insert(address, row);
@@ -557,6 +561,7 @@ mod tests {
         let mut venue = Venue {
             ex: Exchange::new(),
             live: Live::default(),
+            prices: Default::default(),
         };
         venue
             .ex

@@ -77,7 +77,7 @@ fn startup_version(config: &GossipConfigInner, dir: &Path) -> io::Result<(u64, b
     }
 }
 
-fn signed_version(chain: node_runtime::Chain, dir: &Path) -> io::Result<Option<u64>> {
+pub(crate) fn signed_version(chain: node_runtime::Chain, dir: &Path) -> io::Result<Option<u64>> {
     // Engine execution is always bound to the reconstruction target.
     signed_version_at(chain, dir, 115)
 }
@@ -100,7 +100,11 @@ fn signed_version_at(
         index,
         &node115_consensus::verification_primitives().curve,
     )
-    .map_err(io::Error::other)?;
+    .map_err(|error| match error {
+        // The text of 0x50d9c50, which the startup check prints as it is.
+        NodeError::Config(text) => io::Error::other(text),
+        error => io::Error::other(error),
+    })?;
     Ok(Some(doc.metadata.hv))
 }
 

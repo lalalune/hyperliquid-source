@@ -216,7 +216,7 @@ def read(data, va, n):
     if va + n > 1 << 64:
         raise ValueError('read wraps the address space')
     for s in sections(data):
-        if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
+        if s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
             if off + n > s['offset'] + s['size']:
                 break

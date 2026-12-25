@@ -430,6 +430,8 @@ class Cpu:
                     else:
                         self.of = 0
                 self.put(rm, w, r)
+            elif rm[0] == 'r':
+                self.put(rm, w, v)  # a masked count of 0 keeps flags but still zero-extends r32
         elif op == 'unary':
             name, rm, w = a
             v, mask = self.get(rm, w), (1 << w) - 1

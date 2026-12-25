@@ -305,6 +305,8 @@ def file_offset(secs, va, size):
     offsets = set()
     nobits = False
     for sec in secs.values():
+        if not (sec.get('flags', 2) & 2):
+            continue
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
             if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.

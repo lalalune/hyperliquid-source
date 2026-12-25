@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-btree-act-rows"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 # Offsets of `cmpq $0x87, 0x8(%rsp)` in insert_recursing: the Option<SplitResult> niche is one past the value's
 # None tag 0x86 in its first word. The 4-byte immediate starts five bytes after the offset.
@@ -89,7 +90,7 @@ class BTreeActRows(unittest.TestCase):
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])))
 
     def test_the_shard_is_current(self):
-        rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        rows = {w["id"]: w for w in as_registered(load_registry(ROOT)["windows"], PACKET.name)}
         for row in register.windows(ROOT):
             self.assertEqual(rows[row["id"]], row)
 

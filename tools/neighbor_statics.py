@@ -252,7 +252,7 @@ def require(condition, message):
 
 def read(data, va, n):
     for s in sections(data):
-        if (s['type'] != 8 and s['address'] <= va
+        if (s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va
                 and va + n <= s['address'] + s['size']):
             return data[s['offset'] + va - s['address']:
                         s['offset'] + va - s['address'] + n]

@@ -2,11 +2,14 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-010-i3912-action-reply-converters"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 SPEC = importlib.util.spec_from_file_location("reply_converters", HERE / "check.py")
 c = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(c)
@@ -16,7 +19,7 @@ class ReplyConverters(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.e = c.image(ROOT / c.prior.TARGET_REL, node=True)
-        cls.reg = {w["start"]: w for w in c.load_registry(ROOT)["windows"] if w["target"] == "node115"}
+        cls.reg = {w["start"]: w for w in as_registered(c.load_registry(ROOT)["windows"], HERE.name) if w["target"] == "node115"}
         cls.rust = json.loads((HERE / "rust.json").read_bytes())
         cls.report = c.analyze(cls.rust, cls.e, cls.reg)
 

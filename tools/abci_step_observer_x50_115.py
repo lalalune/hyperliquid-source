@@ -291,6 +291,9 @@ def writes_r15(raw):
             hits.append(i)
         if rex & 0x4 and op in (0x8b, 0x8d, 0x33, 0x03, 0x2b) and (modrm >> 3) & 7 == 7:
             hits.append(i)
+        if rex & 0x4 and op == 0x0f and modrm in (0xb6, 0xb7) and i + 3 < len(raw) \
+                and (raw[i + 3] >> 3) & 7 == 7:     # movzx: opcode is 0f b6/b7, ModRM follows
+            hits.append(i)
         if rex & 0x1 and op == 0x5f:
             hits.append(i)
     return hits

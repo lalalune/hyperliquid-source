@@ -62,7 +62,7 @@ LIMITS=('Pointer formatter 0x15eadd0 only: the two loads that dereference the '
 def read(data,va,n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
-    matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
+    matches=[s for s in sections(data) if s['type']!=8 and (s['flags'] & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
     s=matches[0];o=s['offset']+va-s['address']

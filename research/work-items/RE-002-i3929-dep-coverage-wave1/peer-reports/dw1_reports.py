@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "research/work-items/RE-002-node115-rmp-serde-any-inner-census/reader-overlap"))
 from byte_progress import compare
 from elf_index import sections
+from packet_files import as_registered
 from rmp_reader_evidence import ReaderEvidence, TARGET, digest
 
 DECODER = "RE-010-alt-action-deserializers/comparison.json"
@@ -32,7 +33,7 @@ class DW1Reports(ReaderEvidence):
 
     def owner(self, key):
         i, row = self.mine[key]
-        live = self.active[key]
+        live, = as_registered([self.active[key]], Path(self.base).name)
         start, end = key
         n = end - start
         target = self.read(".text", start, n)
