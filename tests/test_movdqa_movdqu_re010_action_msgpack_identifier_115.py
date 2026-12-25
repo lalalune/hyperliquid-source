@@ -102,8 +102,11 @@ class MovdqaMovdquTest(unittest.TestCase):
             for hexcode, op in cases.items():
                 ins = mod.decode(FakeImage(bytes.fromhex(hexcode)), 0x1000)
                 self.assertEqual((ins.op, ins.size), (op, 4))
+            # f2 refusal pinned per module, including f2 beside the
+            # 66h/f3 mandatory prefix (explicit repne guard, both copies).
             for hexcode in ('0f6fc8', '0f7fc8', '66f30f6fc8', 'f3660f7fc8',
-                            'f20f6fc8', 'f20f7fc8'):
+                            'f20f6fc8', 'f20f7fc8', '66f20f6fc8', 'f2660f7fc8',
+                            'f3f20f6fc8', 'f2f30f7fc8'):
                 with self.subTest(mod=mod.__name__, code=hexcode):
                     with self.assertRaises(mod.Fault):
                         mod.decode(FakeImage(bytes.fromhex(hexcode)), 0x1000)

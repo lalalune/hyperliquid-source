@@ -345,8 +345,8 @@ def decode(img, va):
         elif op2 in (0x6f, 0x7f) and (opsz == 16) != rep and not repne:
             reg, rm = modrm()
             # 66h is MOVDQA (memory operand must be 16-byte aligned), f3 is
-            # MOVDQU (unaligned); bare 0f 6f/7f is the MMX MOVQ form and
-            # both mandatory prefixes together stay refused.
+            # MOVDQU (unaligned); bare 0f 6f/7f is the MMX MOVQ form, both
+            # mandatory prefixes together and any f2 stay refused.
             if op2 == 0x6f:
                 ins.op, ins.a, ins.b = ('xload_a' if opsz == 16 else 'xload'), reg, rm
             else:
