@@ -1,0 +1,208 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "change-or-create-keyed-row",
+   "start": 57283376,
+   "end": 57285659,
+   "symbol": "_ZN2up6change6change",
+   "source_offset": 0,
+   "source_body_sha256": "f6e571d0539948a5491ae999738da3d42303701156ab190a7166fd804f249e22",
+   "target_body_sha256": "ab78ca7680da5b655a1c31cb296e4cd8f16702220552b4cee1e1da496b4caddd",
+   "raw_equal_bytes": 2204,
+   "relocation_bytes": 84,
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find",
+     "target": "0x3cc6ac0",
+     "check": "NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map::entry for an L1Map row layout [stand-in types] (0x3cc6ac0))"
+    },
+    {
+     "offset": 1063,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up3row8problems",
+     "target": "0x369f950",
+     "check": "NOT PROVEN: compiled callee has [823] bytes, destination 1470 (unregistered)"
+    },
+    {
+     "offset": 1095,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1160,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1630,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1971,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 1992,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up3row8problems",
+     "target": "0x369f950",
+     "check": "NOT PROVEN: compiled callee has [823] bytes, destination 1470 (unregistered)"
+    },
+    {
+     "offset": 2018,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 2104,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map5entry24VacantEntry$LT$K$C$V$GT$12insert_entry",
+     "target": "0x3f1a150",
+     "check": "NOT PROVEN: compiled callee has [142] bytes, destination 164 (<p06entry::l1_map::VacantEntry<u64, [u64; 22: usize]>>::insert_entry (0x3f1a150))"
+    },
+    {
+     "offset": 2117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map5entry26OccupiedEntry$LT$K$C$V$GT$8into_mut",
+     "target": "0x3f1a680",
+     "check": "compiled callee equals the 98-byte destination outside its operands"
+    },
+    {
+     "offset": 2127,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "target": "0x3da4ab0",
+     "check": "compiled callee equals the 66-byte destination outside its operands"
+    },
+    {
+     "offset": 2158,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:4f7574206f6620626f756e647320616363657373",
+     "target": "0x7c624d",
+     "check": "the node has the same constant b'Out of bounds access' there"
+    },
+    {
+     "offset": 2165,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:base/src/l1_map/entry.rs:60:13",
+     "target": "0x647dc70",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 2176,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "target": "0x1680bd0",
+     "check": "compiled callee equals the 52-byte destination outside its operands"
+    },
+    {
+     "offset": 2183,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:4f7574206f6620626f756e647320616363657373",
+     "target": "0x7c624d",
+     "check": "the node has the same constant b'Out of bounds access' there"
+    },
+    {
+     "offset": 2190,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:base/src/l1_map/entry.rs:64:17",
+     "target": "0x647dc88",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 2201,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "target": "0x1680bd0",
+     "check": "compiled callee equals the 52-byte destination outside its operands"
+    },
+    {
+     "offset": 2237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 2245,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 2271,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr65drop_in_place$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$",
+     "target": "0x36de8c0",
+     "check": "compiled callee equals the 124-byte destination outside its operands"
+    },
+    {
+     "offset": 2279,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}
