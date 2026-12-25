@@ -380,6 +380,15 @@ def decode(img, va):
         elif op2 == 0x11 and not rep and opsz is None:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'xstore', rm, reg
+        elif op2 in (0x6f, 0x7f) and (opsz == 16) != rep:
+            reg, rm = modrm()
+            # 66h is MOVDQA (memory operand must be 16-byte aligned), f3 is
+            # MOVDQU (unaligned); bare 0f 6f/7f is the MMX MOVQ form and
+            # both mandatory prefixes together stay refused.
+            if op2 == 0x6f:
+                ins.op, ins.a, ins.b = ('xload_a' if opsz == 16 else 'xload'), reg, rm
+            else:
+                ins.op, ins.a, ins.b = ('xstore_a' if opsz == 16 else 'xstore'), rm, reg
         elif 0xc8 <= op2 <= 0xcf:
             ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
@@ -660,7 +669,20 @@ class Machine:
         elif op == 'xload':
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op == 'xstore':
-            self.store(self.addr(ins.a, nxt), self.x[ins.b])
+            if ins.a[0] == 'r':
+                self.x[ins.a[1]] = self.x[ins.b]
+            else:
+                self.store(self.addr(ins.a, nxt), self.x[ins.b])
+        elif op in ('xload_a', 'xstore_a'):
+            rm = ins.b if op == 'xload_a' else ins.a
+            if rm[0] == 'm' and self.addr(rm, nxt) % 16:
+                raise Fault(f'unaligned movdqa at {ins.va:#x}')
+            if op == 'xload_a':
+                self.x[ins.a] = self.load(self.addr(rm, nxt), 16) if rm[0] == 'm' else self.x[rm[1]]
+            elif rm[0] == 'r':
+                self.x[rm[1]] = self.x[ins.b]
+            else:
+                self.store(self.addr(rm, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Fault(f'ud2 reached at {ins.va:#x}')
         else:
