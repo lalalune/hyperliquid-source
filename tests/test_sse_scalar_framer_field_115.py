@@ -26,6 +26,7 @@ def machine(code, xmm0=0x112233445566778899aabbccddeeff00, rax=BASE):
     m.xmm[0] = xmm0
     m.regions = [(BASE, BASE + 0x100, bytearray(SENTINEL + bytes(0xf0)))]
     m.words = {}
+    m.writes = set()
     m.stubs = {}
     m.zf = m.sf = m.cf = m.pf = m.of = False
     form = hdr.decode(code + bytes(16), 0x1000)
