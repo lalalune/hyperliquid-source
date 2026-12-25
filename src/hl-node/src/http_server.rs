@@ -513,13 +513,22 @@ fn find_header_end(buf: &[u8]) -> Option<usize> {
     buf.windows(4).position(|w| w == b"\r\n\r\n")
 }
 
+/// The path component of an origin-form request target, without its query.
+fn route_path(target: &str) -> &str {
+    target.split('?').next().unwrap_or(target)
+}
+
 fn dispatch_request(
     request: &Request,
     peer_ip: IpAddr,
     state: &ServerState,
 ) -> Result<Response, Rejection> {
     let Request { method, path, content_type, body } = request;
-    let (method, path) = (method.as_str(), path.as_str());
+    // The request target is origin-form: routing matches its path
+    // component, as the axum router of #115 does, so a query string
+    // (a health probe's `?ready=1`, an RPC client's `?key=...`) does
+    // not turn `/health`, `/info` or `/evm` into a 404.
+    let (method, path) = (method.as_str(), route_path(path));
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
@@ -2277,6 +2286,17 @@ mod spot_meta_tests {
         let _a = tracker.try_acquire().expect("reacquire 1");
         let _b = tracker.try_acquire().expect("reacquire 2");
         assert!(tracker.try_acquire().is_none());
+    }
+
+    #[test]
+    fn route_path_strips_the_query_string() {
+        assert_eq!(route_path("/health?ready=1"), "/health");
+        assert_eq!(route_path("/info?x=1"), INFO_HTTP_PATH);
+        assert_eq!(route_path("/evm?key=abc"), "/evm");
+        assert_eq!(route_path("/?key=abc"), "/");
+        assert_eq!(route_path("/shutdown?now=1"), "/shutdown");
+        assert_eq!(route_path("/health"), "/health");
+        assert_eq!(route_path("/nope?x=1"), "/nope");
     }
 
     #[test]
