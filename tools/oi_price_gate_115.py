@@ -509,9 +509,9 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC and rep:
+        if two == 0xBC:
             reg, rm = modrm()
-            return finish("tzcnt", ("r", reg), rm, width)
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -1057,6 +1057,13 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
+        elif op == "bsf":
+            # BSF defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, mirroring BSR in these tools.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
