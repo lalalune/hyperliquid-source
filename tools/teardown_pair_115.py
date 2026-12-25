@@ -75,10 +75,15 @@ def release_storage(obj):
     object mapping itself is never mutated: the leaf writes nothing.
     """
     _exact_dict(obj)
-    _require_fields(obj, (0x00, 0x10))
+    _require_fields(obj, (0x00,))
     begin = _qword("begin", obj[0x00])
     if begin == 0:
+        # The leaf returns at once on a zero begin: the
+        # capacity end at +0x10 is never read on this arm, so
+        # its presence is not required either (a malformed
+        # capacity value there is already unread).
         return None
+    _require_fields(obj, (0x10,))
     return (begin, (_qword("capacity_end", obj[0x10]) - begin) & MASK64)
 
 
@@ -100,6 +105,22 @@ def clear_container(obj):
     return obj
 
 
+def _sequence_snapshot(deletes, cleared):
+    return (len(deletes),
+            dict(cleared) if type(cleared) is dict else None)
+
+
+def _sequence_rollback(deletes, cleared, snapshot):
+    # A refused sequence must leave no partial teardown
+    # behind: the deletes recorded so far and the cleared
+    # object's stores are rolled back, matching the
+    # side-effect-free refusal clear_container already gives.
+    del deletes[snapshot[0]:]
+    if snapshot[1] is not None:
+        cleared.clear()
+        cleared.update(snapshot[1])
+
+
 def cleanup_sequence(first, middle, third, deletes):
     """Apply the 0x5f7f280 cleanup order: release the first object,
     clear the middle object, then release the third object, in that
@@ -109,13 +130,18 @@ def cleanup_sequence(first, middle, third, deletes):
     function; the function's wider behavior is not claimed.
     """
     _exact_deletes(deletes)
-    result = release_storage(first)
-    if result is not None:
-        deletes.append(result)
-    clear_container(middle)
-    result = release_storage(third)
-    if result is not None:
-        deletes.append(result)
+    snapshot = _sequence_snapshot(deletes, middle)
+    try:
+        result = release_storage(first)
+        if result is not None:
+            deletes.append(result)
+        clear_container(middle)
+        result = release_storage(third)
+        if result is not None:
+            deletes.append(result)
+    except ValueError:
+        _sequence_rollback(deletes, middle, snapshot)
+        raise
 
 
 def landing_sequence(shared, cleared, slot8_zero, deletes):
@@ -136,11 +162,16 @@ def landing_sequence(shared, cleared, slot8_zero, deletes):
     # the first leaf runs, like the exact deletes check above.
     if type(slot8_zero) is not bool:
         raise ValueError("slot8_zero must be an exact bool")
-    result = release_storage(shared)
-    if result is not None:
-        deletes.append(result)
-    if slot8_zero:
-        clear_container(cleared)
+    snapshot = _sequence_snapshot(deletes, cleared)
+    try:
         result = release_storage(shared)
         if result is not None:
             deletes.append(result)
+        if slot8_zero:
+            clear_container(cleared)
+            result = release_storage(shared)
+            if result is not None:
+                deletes.append(result)
+    except ValueError:
+        _sequence_rollback(deletes, cleared, snapshot)
+        raise
