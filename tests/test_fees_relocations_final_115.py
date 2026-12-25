@@ -81,7 +81,10 @@ class FeesRelocations(unittest.TestCase):
             row = chain.pinned(rows[r["id"]], lambda w: w["source"]["path"] == REL + "/placed.bin", same)
             self.assertEqual((row["start"], row["end"], row["source"]["body_sha256"]), (r["start"], r["end"], r["source_body_sha256"]))
             self.assertEqual(chain.compare(row)["raw_equal"], r["raw_equal"])
-            self.assertEqual(bool(row.get("relocations")), bool(r["relocations"]))
+            stored = rows[r["id"]]  # as written: the chain hands a newer row's relocations down to a row without any
+            while stored["source"]["path"] != REL + "/placed.bin":
+                stored = stored["prior_candidate"]
+            self.assertEqual(bool(stored.get("relocations")), bool(r["relocations"]))
             self.assertEqual(row["prior_candidate"]["source"], old[r["id"]]["source"])
 
 

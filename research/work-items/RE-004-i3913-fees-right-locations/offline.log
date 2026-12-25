@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-004-i3913-fees-right-locations/census.py --check
+35 windows equal #115 outside 1074 relocation fields; 468 compiled constants are what #115 has there, 21 have no check
+controls: 60684 changed code bytes refused, 261 changed constants refused
+120 fields reach a first-party Location with the path, line and column of #115; 360 moved Locations refused
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-right-locations/vtables.py --check
++68 &Vec<f64>: 0x3d81880 equals the compiled _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h47b9b2eedd9eb042E, 205 bytes
++120 f64: 0x1688450 is registered as _RNvXs6_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_5Debug3fmt
++157 Discount: 0x3713980 equals the compiled _ZN58_$LT$fp_debug_w1..Discount$u20$as$u20$core..fmt..Debug$GT$3fmt17h2a1096169dccbfaaE, 293 bytes
++201 &f64: 0x46dc810 equals the compiled _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h587adb7b067bc816E, 127 bytes
+3 compiled methods equal #115 outside their relocation fields; 553 changed bytes refused
+exit 0
