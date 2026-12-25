@@ -30,7 +30,8 @@ time, for 34 tables. This packet uses their method on the harness builds of ever
 | wave 2 (new tables) | 292 | 16,900 | 179 |
 | wave 3 (new tables) | 50 | 56,724 | 251 |
 | wave 4 (new tables) | 384 | 27,712 | 729 |
-| total | 1,215 | 121,368 | |
+| merge-race fix (dropped) | −41 | −2,884 | |
+| total | 1,174 | 118,484 | |
 
 Wave 1 read the objects of 23 harness crates in plan order and two packet recipes
 (`RE-002-node115-l1map-result-drop-glue/match.py --build` and `RE-005-i3912-spot-deploy-readers/build.sh`). Wave 2
@@ -48,6 +49,10 @@ left out.
 Wave 4 adds the builds of `work/w5_recipes.sh` (each packet's own `build.sh` recipe) and the two remaining
 harness sweeps, 729 builds in all. 222 found tables meet another shard's window, 88 meet another table of this
 packet and 10 have a case outside every matched window. All three groups are left out.
+
+Wave 4 and PR #19847 (`b07754268d`, #11363 data objects from packet recipes) merged in the same window and
+registered 41 of the same tables. `register.py --drop-taken` removed them from this packet; every other committed
+record keeps its order. The log of that run is at the end of [offline.log](offline.log).
 
 ## Method
 

@@ -34,3 +34,29 @@ $ python3 -m unittest tests.test_elf_layout_data_w5_jump_tables
 Ran 2 tests in 5.154s
 
 OK
+# 2026-12-25T06:39:09Z base a699144d80b, Linux x86-64, python 3.12.3
+# merge race: PR #19847 (b07754268d, #11363 data objects) and wave 4 landed the same tables; drop ours
+$ W5_EXTRACT=<snapshot 4> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --drop-taken  # run 1
+dropped 41 committed tables now covered by another shard
+1174 tables (0 new), 118484 B; left out: {'meets a data window of another shard': 263, 'case target outside every matched .text window': 10}
+749c21af64b96446218f6b37e64f73afcb6a4b56dd83f3067ba89052a8edbf19  research/data-windows/elf-layout-data-w5-jump-tables.json
+f42a9317d5c991aeb27bf5197f1ebdcd0f858c8002d5f8a319c1444c7b38b745  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+3c013ac33946789bf84fe24ca8edbc84a6200f01fff6c94a5a409ddfb9908200  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+783dfd7be52009133641ab00b2c92eecaf3dfdadd5cec9bbdf24ab9bef89c73e  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+$ W5_EXTRACT=<snapshot 4> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --drop-taken  # run 2, from the same committed state
+dropped 41 committed tables now covered by another shard
+1174 tables (0 new), 118484 B; left out: {'meets a data window of another shard': 263, 'case target outside every matched .text window': 10}
+749c21af64b96446218f6b37e64f73afcb6a4b56dd83f3067ba89052a8edbf19  research/data-windows/elf-layout-data-w5-jump-tables.json
+f42a9317d5c991aeb27bf5197f1ebdcd0f858c8002d5f8a319c1444c7b38b745  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+3c013ac33946789bf84fe24ca8edbc84a6200f01fff6c94a5a409ddfb9908200  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+783dfd7be52009133641ab00b2c92eecaf3dfdadd5cec9bbdf24ab9bef89c73e  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --check
+1174 committed tables (118484 B) verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --self-test
+corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w5_jump_tables
+Ran 2 tests in 5.219s
+
+OK
