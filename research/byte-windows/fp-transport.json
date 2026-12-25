@@ -2921,7 +2921,7 @@
     },
     {
       "id": "node115-fp-chunk-write-5ab5be0",
-      "label": "TCP write body poll (0x5ab5be0) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
+      "label": "TCP write body poll (0x5ab5be0) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]",
       "component": "transport",
       "target": "node115",
       "start": 95116256,
@@ -2934,7 +2934,7 @@
         "length": 4348,
         "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
       },
-      "source_kind": "first-party clean-room rebuild (relocations placed) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
+      "source_kind": "first-party clean-room rebuild (relocations placed)",
       "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
       "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
       "relocations": null,
@@ -3262,7 +3262,7 @@
     },
     {
       "id": "node115-fp-greeting-write-2b7a290",
-      "label": "TCP timed write poll with inlined body (0x2b7a290) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
+      "label": "TCP timed write poll with inlined body (0x2b7a290) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]",
       "component": "transport",
       "target": "node115",
       "start": 45589136,
@@ -3275,7 +3275,7 @@
         "length": 4755,
         "body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb"
       },
-      "source_kind": "first-party clean-room rebuild (relocations placed) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
+      "source_kind": "first-party clean-room rebuild (relocations placed)",
       "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 118 relocation fields placed (2 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (47 rows)",
       "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
       "relocations": null,
@@ -7564,7 +7564,7 @@
       "target": "node115",
       "start": 47112768,
       "end": 47113282,
-      "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -7573,7 +7573,7 @@
         "length": 514,
         "body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -7636,7 +7636,7 @@
       "target": "node115",
       "start": 47113296,
       "end": 47113810,
-      "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -7645,7 +7645,7 @@
         "length": 514,
         "body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -7708,7 +7708,7 @@
       "target": "node115",
       "start": 47113824,
       "end": 47114338,
-      "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -7717,7 +7717,7 @@
         "length": 514,
         "body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -7780,7 +7780,7 @@
       "target": "node115",
       "start": 47114352,
       "end": 47114866,
-      "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -7789,7 +7789,7 @@
         "length": 514,
         "body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -7852,7 +7852,7 @@
       "target": "node115",
       "start": 47114880,
       "end": 47115394,
-      "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -7861,7 +7861,7 @@
         "length": 514,
         "body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -7924,7 +7924,7 @@
       "target": "node115",
       "start": 47115408,
       "end": 47115922,
-      "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -7933,7 +7933,7 @@
         "length": 514,
         "body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -7996,7 +7996,7 @@
       "target": "node115",
       "start": 47115936,
       "end": 47116450,
-      "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -8005,7 +8005,7 @@
         "length": 514,
         "body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -import-instr-limit=500]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -8068,7 +8068,7 @@
       "target": "node115",
       "start": 47116464,
       "end": 47116981,
-      "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -8077,7 +8077,7 @@
         "length": 517,
         "body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -8140,7 +8140,7 @@
       "target": "node115",
       "start": 47116992,
       "end": 47117509,
-      "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -8149,7 +8149,7 @@
         "length": 517,
         "body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -8212,7 +8212,7 @@
       "target": "node115",
       "start": 47117520,
       "end": 47118037,
-      "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -8221,7 +8221,7 @@
         "length": 517,
         "body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
@@ -8284,7 +8284,7 @@
       "target": "node115",
       "start": 47118048,
       "end": 47118565,
-      "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e",
       "source": {
         "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
@@ -8293,7 +8293,7 @@
         "length": 517,
         "body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs rewritten; flags -inline-threshold=800]",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
       "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {

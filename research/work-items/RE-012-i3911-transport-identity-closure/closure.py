@@ -63,7 +63,11 @@ PANICS = re.compile(r'(assert!|panic!|unreachable!|unwrap\(|split_at\(|copy_with
 AUDIT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
 # Compiled contents of operands that the audit has none for. LAID_OUT compiled matched functions at the file, line and column that #115
 # records; its rules content and group start from a compiled Location that agrees in all three.
-CONTENTS = ITEMS / 'RE-012-i3911-transport-operand-contents/contents.tsv'
+CONTENTS = ITEMS / 'RE-006-node115-transport-4of4-dec24-operand-content/records.json'
+# Operands of which a compiled object of the same function names the same thing: field -> proof (code, data, import, jemalloc).
+BINDINGS = ITEMS / 'RE-012-i3911-transport-compiled-operands/bindings.tsv'
+PROOFS = {'code': 'read, the compiled function has equal code', 'data': 'read, the compiled content is equal',
+          'import': 'read, the compiled name is the import', 'jemalloc': 'read, the allocator entry point of that name'}
 LAID_OUT = ('RE-006-i3911-transport-dec24-own-window-placement',)
 KNOWN = ('equal', 'only a path or line difference')
 # Data packets that must have been compiled again from start to end: the number of compiled sections in the log and in the records.
@@ -120,11 +124,12 @@ class World:
         with lzma.open(AUDIT, 'rt') as f:
             self.audit = {(int(r['window'], 16), int(r['field'])): r['class'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
                           if r['component'] == COMPONENT}
-        self.audited = {a for a, _ in self.audit}
-        for r in table(CONTENTS) if CONTENTS.is_file() else ():
-            key = int(r['window'], 16), int(r['field'])
-            if self.audit.get(key) not in (*KNOWN, 'differs'):
-                self.audit[key] = {'location': 'only a path or line difference', 'none': 'not recorded in the evidence'}.get(r['class'], r['class'])
+        for w in json.loads(CONTENTS.read_text())['windows']:
+            for x in w['fields']:
+                key = int(w['start'], 16), x['offset']
+                if self.audit.get(key) not in (*KNOWN, 'differs'):
+                    self.audit[key] = x['class']
+        self.bindings = {(int(r['function'], 16), int(r['field'])): (r['dest'], r['proof']) for r in table(BINDINGS) if r['proof'] in PROOFS}
         self.logs = {p: (ITEMS / p / 'offline.log').read_text() for p in REBUILT}
         self.sections = {p: sum(len(r['harness']) for r in json.loads((ITEMS / p / 'records.json').read_text())) for p in REBUILT}
         self.laid_out = {x['value'] - x['addend'] for p in LAID_OUT for r in json.loads((ITEMS / p / 'records.json').read_text())['records']
@@ -401,8 +406,8 @@ def measure(world, support):
                 own[start].append(off)
             if kind in DATA or kind == '.bss':
                 content[to][world.audit.get((start, off), 'window not in the audit')] += 1
-                if world.audit.get((start, off)) in ('differs', 'unproved'):
-                    bad[5]['operand whose compiled content differs or names something not compared'].append('%s+%d' % (name, off))
+                if world.audit.get((start, off)) == 'differs':
+                    bad[5]['operand to an object whose function is a stand-in in the build'].append('%s+%d' % (name, off))
                 elif world.audit.get((start, off)) not in KNOWN:
                     bad[5]['operand without recorded compiled content'].append('%s+%d' % (name, off))
         for off in compiled.keys() - operands.keys():
@@ -438,6 +443,8 @@ def measure(world, support):
                 how[k] = 'read, the compiled name is placed there elsewhere'
             elif world.audit.get(k) == 'equal':
                 how[k] = 'read, the compiled content is equal'
+            elif k in world.bindings and world.bindings[k][0] == (hex(to) if isinstance(to, int) else to):
+                how[k] = PROOFS[world.bindings[k][1]]
             else:
                 how[k] = 'read, nothing else'
     basis = collections.Counter(how.values())
