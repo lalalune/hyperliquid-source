@@ -1,0 +1,33 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash build.sh $TMPDIR/tkb   (cargo output tail; dependencies already built in that directory)
+    Finished `release` profile [optimized] target(s) in 0.38s
+$ python3 census.py --write $TMPDIR/tkb
+0x269ee40: Deserialize for Time (newtype of chrono 0.4.38 NaiveDateTime, FromStr inlined) from a serde_json 1.0.152 StrRead object key (0x269ee40)
+  build: _ZN5probe1_69_$LT$impl$u20$serde_core..de..Deserialize$u20$f at 0x4b290, 455 bytes
+  compare: 424 / 455 raw-equal, 0 differences outside 32 relocation bytes
+    +57 kind 9 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$ser -> 0x5c56b60: GOT to a complete #115 function, 619 bytes
+    +292 kind 2 anon.1f4445b571f0cfa350f6b7255557456c.30.llvm.7113 -> 0x6405668: data: start of the static [chrono::format::Item; 18] of NaiveDateTime::from_str, same records and texts
+    +299 kind 2 anon.1f4445b571f0cfa350f6b7255557456c.30.llvm.7113 -> 0x6405818: data: end of the static [chrono::format::Item; 18] of NaiveDateTime::from_str, same records and texts
+    +314 kind 4 _ZN6chrono6format5parse14parse_internal17h6ec799ee -> 0x1620be0: call to a complete #115 function, 2888 bytes
+    +357 kind 9 _ZN6chrono6format6parsed6Parsed29to_naive_datetime -> 0x1627e60: GOT to a complete #115 function, 1639 bytes
+    +430 kind 4 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serd -> 0x2e321a0: call to a complete #115 function, 303 bytes
+    +445 kind 2 anon.13a4f25d7f81e289dac323750134330f.16.llvm.9883 -> 0x6437760: data: panic Location line 570 column 9 in both builds (file path not compared)
+    +451 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const -> 0x1681da0: GOT to a complete #115 function, 25 bytes
+$ python3 census.py --build $TMPDIR/tkb
+0x269ee40: Deserialize for Time (newtype of chrono 0.4.38 NaiveDateTime, FromStr inlined) from a serde_json 1.0.152 StrRead object key (0x269ee40)
+  build: _ZN5probe1_69_$LT$impl$u20$serde_core..de..Deserialize$u20$f at 0x4b290, 455 bytes
+  compare: 424 / 455 raw-equal, 0 differences outside 32 relocation bytes
+$ python3 census.py --recorded
+recorded: 0x269ee40..0x269f007 455 bytes, 424 raw-equal, 0 differences outside 32 relocation bytes (8 fields)
+  negative controls: 423 single-bit flips outside relocations rejected, 8 differing fields each needed
+
+Negative control: the same harness with the probe crate in one codegen unit (only change).
+$ cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml --target-dir $TMPDIR/tkn --config profile.release.package.probe.codegen-units=1
+    Finished `release` profile [optimized] target(s) in 4m 56s
+$ nm -S -C $TMPDIR/tkn/release/probe | grep Deserialize.for.probe::Time
+0000000000047010 00000000000001c4 t probe::_::<impl serde_core::de::Deserialize for probe::Time>::deserialize
+$ python3 census.py --build $TMPDIR/tkn
+FAILED: 0x269ee40: source extent 452 bytes
