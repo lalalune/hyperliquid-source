@@ -135,6 +135,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3908-token-rows-2379dc0",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: state rows of the tokens of a deployer (0x2379dc0)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 37199296,
+   "end": 37200311,
+   "target_body_sha256": "101be422b7fd07005c551fe1fe84efe6e50ab4910efeb0e2a01117d6d92d5a78",
+   "evidence": "research/work-items/RE-004-node115-deployed-token-rows/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-deployed-token-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1015,
+    "body_sha256": "16cee35150005200cb3213d567007fecb65956b18f16a6abd0d8d21b54eab63a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-deployed-token-rows/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

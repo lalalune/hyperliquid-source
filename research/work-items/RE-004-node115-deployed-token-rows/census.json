@@ -1,0 +1,222 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": "rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Awarnings",
+ "records": [
+  {
+   "role": "token_rows",
+   "start": 37199296,
+   "end": 37200311,
+   "frame": {
+    "start": 37199296,
+    "end": 37200311,
+    "fde": 17820792,
+    "cie": 17028612,
+    "lsda": 2179196
+   },
+   "codegen_units": 16,
+   "extra_flags": [],
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h3e81b74ce9f272ebE",
+   "source_offset": 0,
+   "source_body_sha256": "16cee35150005200cb3213d567007fecb65956b18f16a6abd0d8d21b54eab63a",
+   "target_body_sha256": "101be422b7fd07005c551fe1fe84efe6e50ab4910efeb0e2a01117d6d92d5a78",
+   "lsda_bytes": 52,
+   "relocations": [
+    {
+     "offset": 236,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he97dae003c6f71b6E",
+     "target_destination": 44636400,
+     "check": "callee 941/4201 bytes, different"
+    },
+    {
+     "offset": 281,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "target_destination": 105772296,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 300,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 334,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "target_destination": 105772296,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 634,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he97dae003c6f71b6E",
+     "target_destination": 44636400,
+     "check": "callee 941/4201 bytes, different"
+    },
+    {
+     "offset": 679,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "target_destination": 105772296,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 725,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3dd689536abeba76E",
+     "target_destination": 36823120,
+     "check": "callee 142/142 bytes, equal outside fields"
+    },
+    {
+     "offset": 759,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "target_destination": 105772296,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 895,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.462da805d133c30a4e58e0354dd814a2.1.llvm.4062867063980572698",
+     "target_destination": 105343192,
+     "check": "panic location, not compared"
+    },
+    {
+     "offset": 901,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target_destination": 105773104,
+     "check": "GOT slot, RELATIVE 0x1680c10"
+    },
+    {
+     "offset": 908,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.462da805d133c30a4e58e0354dd814a2.1.llvm.4062867063980572698",
+     "target_destination": 105343192,
+     "check": "panic location, not compared"
+    },
+    {
+     "offset": 914,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target_destination": 105773104,
+     "check": "GOT slot, RELATIVE 0x1680c10"
+    },
+    {
+     "offset": 932,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 950,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr31drop_in_place$LT$probe..Row$GT$17hc3ab0273f3d762ddE.llvm.4657926518206674355",
+     "target_destination": 36770816,
+     "check": "callee 120/189 bytes, different"
+    },
+    {
+     "offset": 958,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$alloc..vec..Vec$LT$probe..Row$GT$$GT$17he7374e0864a8ed78E",
+     "target_destination": 36787200,
+     "check": "callee 101/101 bytes, equal outside fields"
+    },
+    {
+     "offset": 966,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 982,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr31drop_in_place$LT$probe..Row$GT$17hc3ab0273f3d762ddE.llvm.4657926518206674355",
+     "target_destination": 36770816,
+     "check": "callee 120/189 bytes, different"
+    },
+    {
+     "offset": 990,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 1003,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$alloc..vec..Vec$LT$probe..Row$GT$$GT$17he7374e0864a8ed78E",
+     "target_destination": 36787200,
+     "check": "callee 101/101 bytes, equal outside fields"
+    },
+    {
+     "offset": 1011,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    }
+   ],
+   "comparison": {
+    "bytes": 1015,
+    "raw_equal_bytes": 937,
+    "relocation_bytes": 80,
+    "non_relocation_bytes": 935,
+    "equal_non_relocation_bytes": 935,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "callee.rs": "4bf985148675c440bb85a4d4e246555b960260b3b83e715cb488a58474aff4ea",
+  "jem.rs": "0e99593173b367ae28db9be5b494e24e3d91f010ae9163ae338b722e2ea9c915",
+  "main.rs": "3fc39bb0651e4b21608470792a995e03f2f37524b6a0537194f4138685273904",
+  "token_rows.rs": "a34d02981c29e15db655125426fd262c1114f4c204dc5ddee1f04e7401a1c410"
+ }
+}
