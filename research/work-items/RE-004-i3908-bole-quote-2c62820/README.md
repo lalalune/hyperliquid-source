@@ -5,10 +5,13 @@ FDE 0x2c62820..0x2c64862 (8,258 B). Owner: l1-shared, own-location rule (Locatio
 l1/src/bole/user_state.rs:239:44, passed to the track_caller GOT callee 0x64e7830). Callers: the two-leg
 Wei settle 0x2c619b0 (RE-004-node115-wei-two-leg-settle, 2 calls) and 0x2c64870 (2 calls).
 
-**Status: partial.** No window is registered. The rebuild in harness/ is 7,988 B against 8,258 B; 920 of
-the node's 1,667 instructions align after normalising registers and stack offsets (offline.log, run of
-2026-12-24; the first version of this packet was 8,263 B with 913 aligned). It is a working model of the
-function's logic, constants, layouts and call order, not a match.
+**Status: partial.** No window is registered. The rebuild in harness/ is 8,007 B against 8,258 B. Of the
+node's 1,667 instructions, 1,423 are matched order-independently (multiset overlap after normalising
+registers and stack offsets) and 794 align in sequence (difflib). offline.log has every run; the earlier
+states were 8,263 B with 913 aligned (first version) and 7,988 B with 920 aligned and 1,414 matched (registry
+lookups as base methods). The sequence alignment is fragile: the float to u64 change below brings the code
+closer to the node (one conversion, as at 0x2c6396d..0x2c639c1) and raises the multiset count, but shifts
+the alignment. It is a working model of the function's logic, constants, layouts and call order, not a match.
 
 ## Observed (from the node 115 disassembly)
 
@@ -62,6 +65,12 @@ harness/l1/src/bole/user_state.rs; callees are opaque stand-ins (black_box bodie
    at entry; the rebuild folds it to an and.
 4. Frame 0x9c8 in the node against 0x608 rebuilt: the node keeps more copies of the attempt state
    (memcpy calls of 0xa7, 0xdf and 0xff bytes).
+
+## Float to u64 conversion (observed, 2026-12-24)
+
+The node converts the scaled amount once (0x2c6397d cvttsd2si): a non-finite product becomes 0.0, a product
+outside [0, u64::MAX] is clamped with maxsd/minsd, and an in-range product is used as is. The harness now
+selects the value first and converts once (to_u64 in user_state.rs); before, it clamped unconditionally.
 
 ## Cold call sites (inference, 2026-12-24)
 

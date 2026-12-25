@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-vote-tracker-clone-subtree-520fa90",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 86047376,
+   "end": 86050366,
+   "label": "alloc (rustc-1.95.0-sysroot) BTreeMap::clone::clone_subtree, key ValidatorL1VoteAction (176 B, clone inlined), value ActionTracker (128 B): validator L1 vote tracker map of the exchange state [probe names] (0x520fa90)",
+   "target_body_sha256": "38e15be788055a86b44facc4f6d1e38dd3f97cdba9972c0a351902fc91e64692",
+   "source": {
+    "path": "research/work-items/RE-002-node115-vote-tracker-clone-subtree/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2990,
+    "body_sha256": "e30eaf2370ae9f203c5a08c250300302574a8f0b6fe83d3cfdef27ae03fd93ee"
+   },
+   "source_kind": "Rust 1.95.0 rebuild of a committed harness",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-node115-vote-tracker-clone-subtree/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-vote-tracker-clone-subtree/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

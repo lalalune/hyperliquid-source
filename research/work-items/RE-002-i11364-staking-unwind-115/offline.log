@@ -471,3 +471,45 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 697 rows; 418 mutated-record controls rejected; {"-:no-compiled-binding": 3, "-:not-a-compared-complete-fde-window": 24, "bulk:equal": 373, "bulk:padding": 4, "bulk-open:not-built": 33, "this-packet:equal": 209, "this-packet:padding": 20, "variants:equal": 31}
+
+=== tenth pass 2026-12-25T00:00Z: inventory 709 rows (f78ed84fe1). Fresh ledger work/staking-unwind/ledger.pickle (earlier ledgers were scratch and deleted). builds.json: 18 packets added. Worktree: git worktree add --detach $TMPDIR/uwt HEAD, builds.json copied in.
+$ python3 -u research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/uwt RE-001-node115-agent-rmp-sequences RE-005-node115-serialization-keyed-map-visitors RE-005-node115-serialization-unit-partitions RE-008-i3928-staking-snapshot-step-115 RE-008-staking-json-newtype-readers RE-007-i3916-clearinghouse-pretty RE-002-i11389-p18-staking-link RE-002-node115-state-sequence-writers RE-008-node115-staking-link-enum-pretty RE-002-node115-json-state-records
+{"name": "capture:RE-001-node115-agent-rmp-sequences", "functions": 13932, "bound": 1016, "new_windows": 3254, "new_equal": 3206, "seconds": 42, "note": "exit 0; 224 objects"}
+{"name": "capture:RE-005-node115-serialization-keyed-map-visitors", "functions": 28340, "bound": 22592, "new_windows": 48064, "new_equal": 48042, "seconds": 168, "note": "exit 0; 8 objects"}
+{"name": "capture:RE-005-node115-serialization-unit-partitions", "functions": 26065, "bound": 20277, "new_windows": 2176, "new_equal": 2178, "seconds": 154, "note": "exit 0; 6 objects"}
+{"name": "capture:RE-008-i3928-staking-snapshot-step-115", "functions": 1209, "bound": 384, "new_windows": 282, "new_equal": 280, "seconds": 6, "note": "exit 0; 158 objects"}
+{"name": "capture:RE-008-staking-json-newtype-readers", "functions": 29137, "bound": 9675, "new_windows": 4660, "new_equal": 4661, "seconds": 105, "note": "exit 0; 432 objects"}
+{"name": "capture:RE-007-i3916-clearinghouse-pretty", "functions": 60038, "bound": 11080, "new_windows": 757, "new_equal": 754, "seconds": 56, "note": "exit 0; 1238 objects"}
+{"name": "capture:RE-002-i11389-p18-staking-link", "functions": 27415, "bound": 1265, "new_windows": 111, "new_equal": 111, "seconds": 17, "note": "exit 0; 273 objects"}
+{"name": "capture:RE-002-node115-state-sequence-writers", "functions": 4905, "bound": 2956, "new_windows": 3016, "new_equal": 3025, "seconds": 106, "note": "exit 0; exit 0; 208 objects"}
+{"name": "capture:RE-008-node115-staking-link-enum-pretty", "functions": 29482, "bound": 5545, "new_windows": 156, "new_equal": 158, "seconds": 60, "note": "exit 1:   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default; 598 objects"}
+{"name": "capture:RE-002-node115-json-state-records", "functions": 39816, "bound": 15798, "new_windows": 34, "new_equal": 34, "seconds": 87, "note": "exit 0; 1488 objects"}
+$ python3 -u research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/uwt RE-008-node115-staking-take-votes-identity RE-011-i3917-bridge-remove-staking-votes RE-008-i3928-staking-retire-signer-115 RE-008-node115-staking-signer-gate-identity RE-008-node115-staking-eligibility-identity RE-008-node115-staking-lock-and-debit-identity RE-008-i3928-retired-compact RE-017-node115-voted-stake-sum
+{"name": "capture:RE-008-node115-staking-take-votes-identity", "functions": 4343, "bound": 3579, "new_windows": 42, "new_equal": 40, "seconds": 20, "note": "exit 0; 256 objects"}
+{"name": "capture:RE-011-i3917-bridge-remove-staking-votes", "functions": 1074, "bound": 870, "new_windows": 1, "new_equal": 0, "seconds": 22, "note": "exit 0; 418 objects"}
+{"name": "capture:RE-008-i3928-staking-retire-signer-115", "functions": 883, "bound": 293, "new_windows": 23, "new_equal": 23, "seconds": 7, "note": "exit 0; 99 objects"}
+{"name": "capture:RE-008-node115-staking-signer-gate-identity", "functions": 4731, "bound": 3417, "new_windows": 57, "new_equal": 56, "seconds": 18, "note": "exit 0; 192 objects"}
+{"name": "capture:RE-008-node115-staking-eligibility-identity", "functions": 5567, "bound": 3498, "new_windows": 68, "new_equal": 67, "seconds": 19, "note": "exit 0; 200 objects"}
+{"name": "capture:RE-008-node115-staking-lock-and-debit-identity", "functions": 6015, "bound": 4300, "new_windows": 51, "new_equal": 48, "seconds": 25, "note": "exit 0; 300 objects"}
+{"name": "capture:RE-008-i3928-retired-compact", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-017-node115-voted-stake-sum", "functions": 470, "bound": 412, "new_windows": 13, "new_equal": 13, "seconds": 21, "note": "exit 0; 43 objects"}
+$ (cd $TMPDIR/uwt && make index && make fde-index) && sha256sum $TMPDIR/uwt/work/index/node-115-fde.tsv
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447  work/index/node-115-fde.tsv
+$ python3 -u research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/uwt RE-008-i3928-retired-compact
+{"name": "capture:RE-008-i3928-retired-compact (retry)", "functions": 6629, "bound": 314, "new_windows": 119, "new_equal": 118, "seconds": 16, "note": "exit 0; 131 objects"}
+
+$ git checkout -- results.tsv summary.json   (ninth-pass rows as the earlier-binding source)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 3,
+ "-:not-a-compared-complete-fde-window": 10,
+ "bulk:equal": 381,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 32,
+ "this-packet:equal": 223,
+ "this-packet:padding": 25,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 709 rows; 446 mutated-record controls rejected; {"-:no-compiled-binding": 3, "-:not-a-compared-complete-fde-window": 10, "bulk:equal": 381, "bulk:padding": 4, "bulk-open:not-built": 32, "this-packet:equal": 223, "this-packet:padding": 25, "variants:equal": 31}

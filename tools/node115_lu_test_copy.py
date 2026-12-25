@@ -40,7 +40,12 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         raise ValueError("tag must be an exact str of [A-Za-z0-9_-]")
     base = Path(tempfile.mkdtemp(prefix=f"node115-lu-{tag}-"))
     try:
-        (base / verifier_rel).parent.mkdir()
+        # The verifier may sit at the top of the tree (parent is
+        # the fresh base itself) or nested deeper than one level:
+        # a bare mkdir crashed with FileExistsError /
+        # FileNotFoundError on those spellings, both of which
+        # _relative_path accepts, and copied nothing.
+        (base / verifier_rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / verifier_rel, base / verifier_rel)
         packet = root / packet_rel
         shutil.copytree(packet, base / packet_rel)

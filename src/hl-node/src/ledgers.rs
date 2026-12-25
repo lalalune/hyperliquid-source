@@ -142,6 +142,7 @@ pub(crate) struct Ledgers {
     pub quote_tokens: Option<QuoteTokenState>,
     /// The last height of the chain, and the votes on it.
     pub freeze: Freeze,
+    pub deployment: Option<crate::perp_deploy::Deployment>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -462,6 +463,7 @@ impl Ledgers {
             multi_sig: MultiSigUsers::default(),
             quote_tokens: None,
             freeze: Freeze::default(),
+            deployment: None,
         }
     }
 
@@ -601,6 +603,7 @@ impl Ledgers {
                 keys
             },
             self.freeze.encode(),
+            crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -811,6 +814,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.freeze = Freeze::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.deployment = crate::perp_deploy::Deployment::decode(input, chain, &out.perps, &out.spot)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

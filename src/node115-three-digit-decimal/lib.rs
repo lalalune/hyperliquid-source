@@ -636,6 +636,15 @@ pub enum LiteralInput<'a> {
     },
 }
 
+fn string_prefix(input: &[u8], cursor: &mut usize) -> Result<(usize, bool), u8> {
+    let first = *input.get(*cursor).ok_or(0u8)?;
+    let length = header_integer(input, cursor, HeaderPrefix::Seven)? as usize;
+    if length > input.len() - *cursor {
+        return Err(2);
+    }
+    Ok((length, first & 128 != 0))
+}
+
 /// Follow 0x177bb00 through the two unencoded string reads. Errors
 /// carry the byte stored at output +0 with tag 8 at +64. This projects
 /// the scan offset before the rewind at 0x177bd51 and descriptor construction.
@@ -651,12 +660,8 @@ pub fn literal_input<'a>(
     }
     let mut name = None;
     loop {
-        let first = *input.get(*cursor).ok_or(0u8)?;
-        let length = header_integer(input, cursor, Seven)? as usize;
-        if length > input.len() - *cursor {
-            return Err(2);
-        }
-        if first & 128 != 0 {
+        let (length, encoded) = string_prefix(input, cursor)?;
+        if encoded {
             return Ok(LiteralInput::Encoded { name, length });
         }
         let bytes = &input[*cursor..*cursor + length];
@@ -665,5 +670,318 @@ pub fn literal_input<'a>(
             return Ok(LiteralInput::Raw { name, value: bytes });
         }
         name = Some(bytes);
+    }
+}
+
+/// Logical #115 mutable byte buffer and cursor. Addresses are opaque words.
+/// For a shared owner, references models the count at owner + 32.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LiteralBuffer {
+    pub data: u64,
+    pub length: u64,
+    pub capacity: u64,
+    pub owner: u64,
+    pub references: u64,
+    pub cursor: u64,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct RawSplit {
+    /// Frozen descriptor in target word order.
+    pub descriptor: [u64; 4],
+    /// Initial contents of a newly allocated 40-byte control block.
+    pub promotion: Option<[u64; 5]>,
+}
+
+impl LiteralBuffer {
+    /// Normal raw arm of 0x177b440 through 0x177b625. Supply a fresh
+    /// aligned control address for an inline owner. None excludes invalid
+    /// inputs and failure edges without simulating their partial writes.
+    pub fn split_raw(&mut self, prefix: u64, payload: u64, control: u64) -> Option<RawSplit> {
+        let skip = self.cursor.checked_add(prefix)?;
+        let cut = skip.checked_add(payload)?;
+        if cut > self.length || self.length > self.capacity {
+            return None;
+        }
+        let promotion = if self.owner & 1 != 0 {
+            if control == 0 || control & 7 != 0 {
+                return None;
+            }
+            let offset = self.owner >> 5;
+            let block = [
+                self.capacity.checked_add(offset)?,
+                self.data.wrapping_sub(offset),
+                self.length.checked_add(offset)?,
+                (self.owner >> 2) & 7,
+                2,
+            ];
+            self.owner = control;
+            self.references = 2;
+            Some(block)
+        } else {
+            if self.owner == 0 || !(1..i64::MAX as u64).contains(&self.references) {
+                return None;
+            }
+            self.references += 1;
+            None
+        };
+        let descriptor = [0x6404170, self.data.wrapping_add(skip), payload, self.owner];
+        self.data = self.data.wrapping_add(cut);
+        self.length -= cut;
+        self.capacity -= cut;
+        self.cursor = 0;
+        Some(RawSplit {
+            descriptor,
+            promotion,
+        })
+    }
+}
+
+impl LiteralBuffer {
+    /// Project the two materializations leading to 0x177bde5. Input spans
+    /// the entire current buffer, including any bytes before the cursor.
+    /// Only commit on a complete raw pair. For scan errors or other routes
+    /// use literal_input directly to inspect the intermediate scan state.
+    pub fn raw_pair(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        control: u64,
+    ) -> Option<[RawSplit; 2]> {
+        if input.len() as u64 != self.length {
+            return None;
+        }
+        let mut scan = usize::try_from(self.cursor).ok()?;
+        let LiteralInput::Raw { name, value } =
+            literal_input(input, &mut scan, incremental).ok()?
+        else {
+            return None;
+        };
+        // A zero name index occupies one byte for either prefix width.
+        // Slice positions retain the actual lengths of nonminimal encodings.
+        let mut buffer = *self;
+        buffer.cursor += 1;
+        let name_start = name.as_ptr() as usize - input.as_ptr() as usize;
+        let name_end = name_start + name.len();
+        let value_start = scan - value.len();
+        let first = buffer.split_raw(
+            name_start as u64 - buffer.cursor,
+            name.len() as u64,
+            control,
+        )?;
+        let second =
+            buffer.split_raw((value_start - name_end) as u64, value.len() as u64, control)?;
+        *self = buffer;
+        Some([first, second])
+    }
+}
+
+/// Meaningful fields selected at 0x177b6c0. Dynamic addresses identify
+/// the source of the tail call to 0x177e900, before any ownership changes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum HeaderLookup {
+    Authority,
+    Method(u8),
+    Path(&'static [u8]),
+    Scheme(&'static [u8]),
+    Status(u16),
+    Ordinary { id: u8, value: &'static [u8] },
+    Dynamic(u64),
+}
+
+/// Four words starting at the literal reader's context + 16.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct HeaderRing {
+    pub capacity: u64,
+    pub base: u64,
+    pub head: u64,
+    pub length: u64,
+}
+
+impl HeaderRing {
+    /// One-based index. Zero is a separate literal route in the caller.
+    /// Ring arithmetic models the machine words without dereferencing them.
+    pub fn lookup(self, index: u64) -> Result<HeaderLookup, u8> {
+        use HeaderLookup::*;
+        const STATUS: [u16; 7] = [200, 204, 206, 304, 400, 404, 500];
+        const IDS: [u8; 47] = [
+            1, 2, 3, 4, 0, 8, 13, 14, 16, 17, 21, 22, 23, 24, 25, 26, 29, 30, 32, 33, 34, 35,
+            37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 54, 55, 57, 58, 64, 65, 66, 69,
+            70, 73, 74, 76,
+        ];
+        Ok(match index {
+            0 => return Err(5),
+            1 => Authority,
+            2 | 3 => Method((index - 1) as u8),
+            4 => Path(b"/"),
+            5 => Path(b"/index.html"),
+            6 => Scheme(b"http"),
+            7 => Scheme(b"https"),
+            8..=14 => Status(STATUS[(index - 8) as usize]),
+            15..=61 => Ordinary {
+                id: IDS[(index - 15) as usize],
+                value: if index == 16 { b"gzip, deflate" } else { b"" },
+            },
+            _ => {
+                let relative = index - 62;
+                if relative >= self.length {
+                    return Err(5);
+                }
+                let mut slot = self.head.wrapping_add(relative);
+                if slot >= self.capacity {
+                    slot -= self.capacity;
+                }
+                Dynamic(self.base.wrapping_add(slot.wrapping_mul(72)))
+            }
+        })
+    }
+}
+
+/// Indexed-name path of 0x177bb00. Error denotes output tag 8.
+/// Dynamic and encoded cases stop before cloning or decoding respectively.
+#[derive(Debug, Eq, PartialEq)]
+pub enum IndexedValue {
+    Error(u8),
+    CloneAt(u64),
+    Encoded {
+        header: HeaderLookup,
+        length: usize,
+    },
+    Dispatch {
+        header: HeaderLookup,
+        selector: u8,
+        value: RawSplit,
+    },
+}
+
+impl LiteralBuffer {
+    /// Project up to the call at 0x177bd0b. A scan error retains its
+    /// consumed prefix. None excludes zero index, inconsistent buffer
+    /// inputs and unsupported split failures without committing changes.
+    pub fn indexed_value(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+    ) -> Option<IndexedValue> {
+        use HeaderLookup::*;
+        use IndexedValue::*;
+        if input.len() as u64 != self.length || self.cursor > self.length {
+            return None;
+        }
+        let mut scan = self.cursor as usize;
+        let prefix = if incremental { HeaderPrefix::Six } else { HeaderPrefix::Four };
+        let mut read = || {
+            let index = header_integer(input, &mut scan, prefix)?;
+            if index == 0 {
+                return Ok(None);
+            }
+            let header = ring.lookup(index)?;
+            let selector = match header {
+                Dynamic(address) => return Ok(Some(CloneAt(address))),
+                Ordinary { .. } => 0,
+                Authority => 1,
+                Method(_) => 2,
+                Scheme(_) => 3,
+                Path(_) => 4,
+                Status(_) => 6,
+            };
+            let saved = scan;
+            let (length, encoded) = string_prefix(input, &mut scan)?;
+            if encoded {
+                return Ok(Some(Encoded { header, length }));
+            }
+            let mut buffer = *self;
+            buffer.cursor = saved as u64;
+            let Some(value) = buffer.split_raw((scan - saved) as u64, length as u64, control) else {
+                return Ok(None);
+            };
+            *self = buffer;
+            Ok(Some(Dispatch { header, selector, value }))
+        };
+        let result = read().unwrap_or_else(|code| Some(Error(code)));
+        if matches!(result, Some(Error(_) | CloneAt(_) | Encoded { .. })) {
+            self.cursor = scan as u64;
+        }
+        result
+    }
+}
+
+impl LiteralBuffer {
+    // Stage the split so callers can decline other dispatch arms. Both
+    // ordinary exits release the frozen input at 0x17981f6. The live tail
+    // keeps the owner alive, including when the remaining length is zero.
+    fn indexed_copy_input<'a>(
+        mut self,
+        input: &'a [u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+    ) -> Option<(Self, HeaderLookup, &'a [u8])> {
+        let IndexedValue::Dispatch { header, value, .. } =
+            self.indexed_value(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        let end = input.len() - self.length as usize;
+        let start = end - value.descriptor[2] as usize;
+        self.references -= 1;
+        Some((self, header, &input[start..end]))
+    }
+
+    /// Static ordinary indexed names at 0x1797e41, normal returns only.
+    /// On success bytes 9..32 of the name are unspecified scratch, modeled
+    /// by retaining those output bytes. The allocation token represents a
+    /// successful nonempty copy. Other routes leave both arguments intact.
+    pub fn write_indexed_ordinary<'a>(
+        &mut self,
+        input: &'a [u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+        allocation: core::num::NonZeroU64,
+        out: &mut [u8; 65],
+    ) -> Option<OrdinaryResult<'a>> {
+        let (tail, HeaderLookup::Ordinary { id, .. }, value) =
+            self.indexed_copy_input(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        let mut name = [0; 32];
+        name[8] = id;
+        name[9..].copy_from_slice(&out[9..32]);
+        *self = tail;
+        Some(write_ordinary_header(Some(&name), value, allocation, out))
+    }
+}
+
+impl LiteralBuffer {
+    /// Replace a static indexed status at 0x1798020. A malformed value
+    /// consumes its split and writes error 8, unlike literal :status (7).
+    /// None excludes other routes and leaves the buffer and output intact.
+    pub fn write_indexed_status(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+        out: &mut [u8; 65],
+    ) -> Option<Result<u16, u8>> {
+        let (tail, HeaderLookup::Status(_), value) =
+            self.indexed_copy_input(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        *self = tail;
+        let status = parse_three_digit_ascii(value) as u16;
+        if status == 0 {
+            out[0] = 8;
+            out[64] = 8;
+            Some(Err(8))
+        } else {
+            SevenByteHeader::Status(status).write_fields(out);
+            Some(Ok(status))
+        }
     }
 }

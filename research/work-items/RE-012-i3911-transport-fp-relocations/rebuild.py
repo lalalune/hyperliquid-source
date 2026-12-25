@@ -333,6 +333,7 @@ class ElfOracle:
         self.got = self.secs[".got"]
         self.ro_bytes = self.blob[self.ro["offset"] : self.ro["offset"] + self.ro["size"]]
         self.by_id = {w["id"]: w for w in registry["windows"]}
+        self.by_start = {w["start"]: w for w in registry["windows"]}
 
         dynsym, dynstr = self.secs[".dynsym"], self.secs[".dynstr"]
         self.rel_dyn: dict[int, int] = {}
@@ -445,11 +446,20 @@ class ElfOracle:
             raise ValueError(f"Expected unique 8-cell JT block for {start:#x}..{end:#x}, got {[hex(h) for h in hits]}")
         return hits[0], hits[0] + 16
 
+    def _window_start(self, wid: str) -> int:
+        if wid in self.by_id:
+            return self.by_id[wid]["start"]
+        tail = wid.rsplit("-", 1)[-1]
+        addr = int(tail, 16)
+        if addr in self.by_start:
+            return addr
+        raise KeyError(wid)
+
     def resolve_rule(self, rule: tuple, start: int, end: int) -> tuple[int, str]:
         kind = rule[0]
         if kind == "matched_id":
             wid = rule[1]
-            return self.by_id[wid]["start"], f"matched_fde:{wid}"
+            return self._window_start(wid), f"matched_fde:{wid}"
         if kind == "plt":
             sym = rule[1]
             return self.plt_by_sym[sym], f"plt:{sym}"
@@ -458,7 +468,7 @@ class ElfOracle:
             return self.glob_dat[sym], f"glob_dat:{sym}"
         if kind == "rel_slot_for_id":
             wid = rule[1]
-            tva = self.by_id[wid]["start"]
+            tva = self._window_start(wid)
             slots = self.got_by_target.get(tva, [])
             if len(slots) != 1:
                 raise ValueError(f"Expected unique GOT slot for {wid} ({tva:#x}), got {[hex(s) for s in slots]}")

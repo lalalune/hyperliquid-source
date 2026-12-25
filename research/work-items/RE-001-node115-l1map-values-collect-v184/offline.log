@@ -22,3 +22,9 @@ control default inlining, 16 units: 1412 B
 control threshold 100, 4 units: 974 B, non-relocation diffs 0
 control threshold 100, 1 unit: values_collect calls no from_iter (inlined)
 functions 2, bytes 1948, raw-equal 1878, non-relocation diffs 0
+
+2026-12-24 rebind after src/node115-base/src/l1_map.rs gained pop_first/clear (commit 50a1188113):
+$ python3 -B research/work-items/RE-001-node115-l1map-values-collect-v184/verify.py --build
+rebuild equals rebuilt.hex (2 functions)
+0x5b89cf0 ok raw-equal 942/974
+0x23659e0 ok raw-equal 936/974

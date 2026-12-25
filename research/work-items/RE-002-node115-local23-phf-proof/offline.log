@@ -1,0 +1,46 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sources 554ebfbc320b7929303d873d7818a3fd0e0f358fd58e6001d6b589e1c8183d40
+Map.get 154/154 EXCHANGE 0xe8 slot 79 same-index miss EXCHANGE307 ELF EXCHANGE occurrences 0
+table 0x6441210 slot 0x6441950 -> 0x2997120
+table 0x6441f00 slot 0x6442640 -> 0x2997120
+table 0x6485ef8 slot 0x6486638 -> 0x4333570
+table 0x6486c60 slot 0x64873a0 -> 0x4333570
+table 0x649eea0 slot 0x649f5e0 -> 0x50b5f00
+FDE 0xd73f64 text 0x2997120+190 cdb41ebd08527587d9efa7c1f695391a73995950af007b5246a42a887589cf29
++00 80bfa90100000e cmp byte ptr [rdi + 0x1a9], 0xe
++07 0f829d000000 jb 0x29971ca
++0d 488b8f18010000 mov rcx, qword ptr [rdi + 0x118]
++14 0fb611 movzx edx, byte ptr [rcx]
++17 b037 mov al, 0x37
++19 80fa52 cmp dl, 0x52
++1c 0f8d87000000 jge 0x29971c9
++22 4881f28f000000 xor rdx, 0x8f
++29 89d6 mov esi, edx
++2b c1ee04 shr esi, 4
++2e 83e20f and edx, 0xf
++31 41b81d000000 mov r8d, 0x1d
++37 4929f0 sub r8, rsi
++3a 488d4201 lea rax, [rdx + 1]
++3e 4839d6 cmp rsi, rdx
++41 480f42d6 cmovb rdx, rsi
++45 490f43c0 cmovae rax, r8
++49 4839d0 cmp rax, rdx
++4c 7662 jbe 0x29971d0
++b0 50 push rax
++b1 488d3d78c6aa03 lea rdi, [rip + 0x3aac678]
++b8 ff156a86b403 call qword ptr [rip + 0x3b4866a]
+raw differences [] lea 0x29971d1 -> 0x6443850 -> 0x43094e stack.rs:100:51 call 0x29971d8 -> 0x64df848
+FDE 0xe9cc60 text 0x4333570+190 5e951ba9cc56e98aceb8d9221b04e12b7493c6e1cc55fc0de9136093605fd115
+raw differences [180, 181, 182, 183, 186, 187, 188, 189] lea 0x4333621 -> 0x6486ab0 -> 0x43094e stack.rs:100:51 call 0x4333628 -> 0x64df848
+FDE 0xf4f058 text 0x50b5f00+190 446fb1be3a7a215038af8bf843dcabae06d4f208e5da719f3e9f0d5038362400
+raw differences [180, 181, 182, 183, 186, 187, 188, 189] lea 0x50b5fb1 -> 0x64a0e38 -> 0x43094e stack.rs:100:51 call 0x50b5fb8 -> 0x64df848
+FDE 0xcc3320 text 0x1681e40+25 8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b
+0x1681e40 55 push rbp
+0x1681e41 4889e5 mov rbp, rsp
+0x1681e44 4889fa mov rdx, rdi
+0x1681e47 488d3d32cddefe lea rdi, [rip - 0x12132ce]
+0x1681e4e be43000000 mov esi, 0x43
+0x1681e53 ff155fd8e504 call qword ptr [rip + 0x4e5d85f]
+attempt to subtract with overflow 0x64df6b8 -> 0x1680e80
+signed bound 0x52 admitted 210/256 cold 0/210
+corrupt +0x1b bound 0x71 admitted 241/256 cold 0x70 rejected

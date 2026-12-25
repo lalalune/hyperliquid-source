@@ -81,7 +81,7 @@ impl<T> HttpsConnector<T> {
 }
 
 impl HttpsConnector<HttpConnector> {
-    /// Enforce the `#115` `HttpsConnector::call` scheme gate (`0x294f520`) and
+    /// Enforce the `#115` `HttpsConnector::call` scheme gate (`0x294f1a0`) and
     /// delegate socket address selection to `hyper-fork::HttpConnector`.
     pub fn plan_route(
         &self,
@@ -100,6 +100,8 @@ impl HttpsConnector<HttpConnector> {
             return Ok(ConnectionRoute::PlainHttp { plan });
         }
 
+        // #115 calls authority::host at 0x294f1e4, then trims brackets at
+        // 0x294f2a2. Uri::parse has already separated those parts here.
         let host = dst.host().ok_or(Error::MissingHost)?.to_string();
         let plan = self.http.connect_plan(dst.as_str(), dns_addrs);
         Ok(ConnectionRoute::Tls { host, plan })
@@ -154,6 +156,32 @@ mod tests {
                 );
             }
             ConnectionRoute::PlainHttp { .. } => panic!("expected TLS route"),
+        }
+    }
+
+    #[test]
+    fn tls_host_excludes_userinfo_but_override_uses_original_uri() {
+        let mut https = HttpsConnector::new();
+        https.https_only(true);
+        let raw = "https://demo@Example.test:8443/a@b";
+        https.http_mut().set_url_to_socket_addr(Some(BTreeMap::from([
+            (raw.to_string(), v4(9443)),
+        ])));
+        let uri = Uri::parse(raw).unwrap();
+        let ConnectionRoute::Tls { host, plan } = https.plan_route(&uri, vec![v4(443)]).unwrap()
+        else {
+            panic!("expected TLS route");
+        };
+        assert_eq!(host, "Example.test");
+        assert_eq!(plan.addrs, vec![v4(9443)]);
+    }
+
+    #[test]
+    fn tls_host_removes_ipv6_brackets_after_userinfo() {
+        for raw in ["https://demo@[2001:db8::1]:443/", "https://[2001:db8::1]/"] {
+            let uri = Uri::parse(raw).unwrap();
+            let route = HttpsConnector::new().plan_route(&uri, vec![]).unwrap();
+            assert!(matches!(route, ConnectionRoute::Tls { host, .. } if host == "2001:db8::1"));
         }
     }
 

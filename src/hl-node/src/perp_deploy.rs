@@ -1,0 +1,989 @@
+//! Signed DEX deployment in the #115 block action path.
+//!
+//! Only registered, newly created HIP-3 markets are represented here. Their
+//! books and position sets start empty. This engine does not accept trades
+//! on them. A fresh halt therefore has no settlement records to process.
+//! See RE-007-i3920-node-deployment for the scope and observed action order.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::time::Duration;
+
+use action_dispatch::checks::{AdmissionKey, Selection, TradingState};
+use action_dispatch::gossip_bid::Slot;
+use action_dispatch::schedule_cancel::Volumes;
+use action_dispatch::selection::{DispatchError, HandlerContext};
+use action_wire::Address;
+use action_wire::user::nested::{NestedAction, perp::*};
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
+use dex_registry::disabled_state_codec::DisabledState;
+use dex_registry::registry::{
+    self, AssetRegistration, AssetRegistrationRoute, CreationInputs, CreationNames, DexRegistry,
+    NewPair, Pdi, PerpDexSlot, RegisterAssetVariant, RegistrationAssetStep, RegistrationContext,
+    RegistrationError, RegistrationFee, RegistryError,
+    admission::{self, Admission, RegistrationFailure},
+    asset::{AssetMetadata, AssetRecord},
+    oracle::{AppendError, Clearinghouse},
+    tables::{IndexedMetadata, MarginTables},
+};
+use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3StarState, Hip3State, WireMode};
+use dex_registry::sub_deployers::{Hip3DeployAction, SubDeployerChange};
+use exchange::clock::ExchangeTime;
+use exchange::halt::{TAG_COIN_TOO_LONG, TAG_RECENT_SETTLEMENT, TAG_UNKNOWN_COIN, TAG_UNKNOWN_DEX};
+use exchange::stake_requirement::{
+    Chain, Hip3DexStakeEntry, Hip3StakeStateTag, SpotQuoteTokenStakeEntry, StakeCheckOutcome,
+    StakeRequirement, TAG_OK, UserStakeSnapshot, check_stake_requirement, pre_deploy_refusal,
+};
+use global_constants::ChainName;
+use node115_staking::delegation::DelegationState;
+use node115_staking::withdrawal_queue::WithdrawalQueueState;
+
+use crate::delegation;
+use crate::l1_validators::L1Validators;
+use crate::perp_ledger::{PerpLedger, exchange_time};
+use crate::quote_tokens::QuoteTokenState;
+use crate::register_asset_fee::{RegistrationCharge, pay_registration_fee};
+use crate::spot_deployment::{self, SpotMarketInputs};
+use crate::spot_token_deployment::{self, SpotTokenInputs};
+use crate::sub_accounts::{SubAccounts, moment};
+
+mod checkpoint;
+
+/// Exchange inputs not carried by the signed action or the existing ledgers.
+/// An absent configuration never grants an action. Inside a supplied snapshot
+/// the missing account class uses the static record at 0x64fd9b0.
+#[derive(Clone, Debug)]
+pub struct DeployInputs {
+    pub limits: Hip3Limits,
+    pub auction: Option<Auction>,
+    pub require_isolated: bool,
+    pub class_4_open: bool,
+    pub other_classes_open: bool,
+    /// User row +0x3c, independent of the deployment class at +0x3d.
+    pub classes: BTreeMap<Address, u8>,
+    pub deployment_classes: BTreeMap<Address, Option<bool>>,
+    pub aqav2_roles: BTreeSet<Address>,
+    pub active_outcome_deployers: BTreeSet<Address>,
+    /// Additional name sets searched by the creation constructor.
+    pub names_68: BTreeSet<String>,
+    pub names_38: BTreeSet<String>,
+}
+
+/// The registration context at +0x3a40 and its time and price fields.
+#[derive(Clone, Copy, Debug)]
+pub struct Auction {
+    pub context: RegistrationContext,
+    pub bucket_millis: u64,
+    pub bucket_id: u64,
+    pub start_price: u64,
+    pub floor: u64,
+}
+
+type House = Clearinghouse<IndexedMetadata<()>>;
+
+/// State paired with a registered PerpDex. The halted keys are global IDs.
+#[derive(Debug)]
+pub struct Market {
+    pub collateral: u64,
+    pub house: House,
+    pub halted: BTreeSet<u64>,
+}
+
+/// The Main slot is only an index of names used by Star admission. Its
+/// authoritative markets live in PerpLedger. No second copy is persisted.
+#[derive(Debug)]
+pub struct Deployment {
+    pub inputs: DeployInputs,
+    pub spot_market: Option<SpotMarketInputs>,
+    pub spot_tokens: Option<SpotTokenInputs>,
+    registry: DexRegistry<Market>,
+}
+
+impl Deployment {
+    pub fn new(inputs: DeployInputs, spot_market: Option<SpotMarketInputs>) -> Self {
+        let mut registry = DexRegistry::new();
+        let main = DexMetadata::Main {
+            asset_to_recent_oi: Vec::new(),
+            override_max_oi_per_second: Vec::new(),
+            reset_recent_oi_bucket_guard: Default::default(),
+            assets_at_open_interest_cap: Default::default(),
+        };
+        let house = Clearinghouse {
+            metadata: IndexedMetadata {
+                assets: AssetMetadata {
+                    pdi: Pdi::MAIN,
+                    records: Vec::new(),
+                },
+                tables: MarginTables::Flat(Default::default()),
+            },
+            oracle: Vec::new(),
+            tracked: None,
+            overrides: None,
+        };
+        registry
+            .register_main(
+                main,
+                Market {
+                    collateral: 0,
+                    house,
+                    halted: BTreeSet::new(),
+                },
+            )
+            .expect("empty registry");
+        Self {
+            inputs,
+            spot_market,
+            spot_tokens: None,
+            registry,
+        }
+    }
+
+    pub fn dex(&self, name: &str) -> Option<&PerpDexSlot<Market>> {
+        let pdi = self.registry.pdi_by_name(name)?;
+        if pdi.is_main() {
+            return None;
+        }
+        self.registry.get(pdi).ok()
+    }
+
+    pub fn hip3_dexes(&self) -> impl Iterator<Item = &PerpDexSlot<Market>> {
+        self.registry.iter().skip(1)
+    }
+}
+
+/// Block inputs shared by both deploy selectors. Balances, delegation,
+/// pending withdrawals, account volumes and validators are read at the action.
+pub(crate) struct Block<'a> {
+    /// Account checked by the dispatch wrapper, after aliases and leaders.
+    pub effective_user: Address,
+    pub staking_links: &'a BTreeMap<Address, node115_staking::link_staking_state::Link>,
+    pub chain: ChainName,
+    pub now: ExchangeTime,
+    pub perps: &'a PerpLedger,
+    pub sub_accounts: &'a SubAccounts,
+    pub volumes: &'a Volumes,
+    pub withdrawals: &'a WithdrawalQueueState,
+    pub delegations: &'a DelegationState,
+    pub validators: &'a L1Validators,
+}
+
+fn index_main(main: &mut House, perps: &PerpLedger) {
+    main.metadata.assets.records = perps
+        .markets
+        .iter()
+        .map(|m| AssetRecord {
+            name: m.name.as_bytes().to_vec(),
+            decimals: m.sz_decimals,
+            key: m.margin_table,
+            flag: 0,
+        })
+        .collect();
+}
+
+fn network(chain: ChainName) -> Chain {
+    match chain {
+        ChainName::Local => Chain::Local,
+        ChainName::Sandbox => Chain::Sandbox,
+        ChainName::Testnet => Chain::Testnet,
+        ChainName::Mainnet => Chain::Mainnet,
+    }
+}
+
+impl Block<'_> {
+    fn linked(&self, user: &Address) -> bool {
+        self.staking_links
+            .get(user)
+            .is_some_and(|link| link.tag != 0)
+    }
+
+    fn values(&self, user: Address) -> impl Iterator<Item = u64> + '_ {
+        std::iter::once(user)
+            .chain(
+                self.sub_accounts
+                    .of(&user)
+                    .iter()
+                    .map(|child| child.address),
+            )
+            .map(|account| self.volumes.aggregate(account).scaled)
+    }
+
+    fn stake(
+        &self,
+        inputs: &DeployInputs,
+        registry: &DexRegistry<Market>,
+        user: Address,
+        additional: Option<StakeRequirement>,
+        quotes: &[SpotQuoteTokenStakeEntry<ExchangeTime>],
+    ) -> u16 {
+        let liquid = self
+            .withdrawals
+            .user_balances
+            .get(&user)
+            .copied()
+            .unwrap_or(0);
+        let delegated = delegation::delegated(self.delegations, &user);
+        let pending = self
+            .withdrawals
+            .pending_by_user
+            .get(&user)
+            .map_or(0, |r| r.pending_wei);
+        let active_stake = liquid
+            .checked_add(delegated)
+            .map(|v| v.saturating_sub(pending));
+        let perp_dexs = registry
+            .iter()
+            .filter_map(|row| {
+                let DexMetadata::Hip3 { schema, state, .. } = &row.metadata else {
+                    return None;
+                };
+                let state_tag = match state.disabled_state {
+                    DisabledState::Na => Hip3StakeStateTag::Active0,
+                    DisabledState::UserDisabled => Hip3StakeStateTag::DisabledPendingCooldown,
+                    DisabledState::ValidatorDisabled => Hip3StakeStateTag::Active2,
+                    DisabledState::M => Hip3StakeStateTag::Disabled,
+                };
+                Some(Hip3DexStakeEntry {
+                    is_hip3: true,
+                    deployer: schema.deployer,
+                    state_tag,
+                    // +0x45c is deployment time, even after a disable.
+                    disabled_at_secs: (state.disabled_state == DisabledState::UserDisabled)
+                        .then(|| state.deploy_time.into()),
+                })
+            })
+            .collect();
+        let snapshot = UserStakeSnapshot {
+            user,
+            now_secs: self.now,
+            active_stake,
+            perp_dexs,
+            spot_quote_tokens: quotes.to_vec(),
+            account_disallowed_for_deploy: self.linked(&user),
+            account_and_sub_account_values: self.values(user).collect(),
+            in_special_user_set: inputs.aqav2_roles.contains(&user),
+            is_active_outcome_deployer: inputs.active_outcome_deployers.contains(&user),
+        };
+        match check_stake_requirement(network(self.chain), &snapshot, additional) {
+            StakeCheckOutcome::Ok { tag, .. } | StakeCheckOutcome::Rejected { tag, .. } => tag,
+        }
+    }
+}
+
+impl DeployInputs {
+    fn class(&self, user: Address) -> (u8, bool, bool) {
+        let class = self
+            .classes
+            .get(&user)
+            .copied()
+            .unwrap_or(registry::DEPLOY_ACCOUNT_FALLBACK_RECORD_BYTE);
+        (class, self.class_4_open, self.other_classes_open)
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum Request {
+    Register {
+        dex: String,
+        max_gas: Option<u64>,
+        record: AssetRecord,
+        price: String,
+        schema: Option<Schema>,
+    },
+    Halt {
+        coin: String,
+        halted: bool,
+    },
+    Disable(String),
+    Delegate(String, Vec<SubDeployerChange>),
+    OpenInterestCaps(BTreeMap<String, Option<u64>>),
+}
+
+#[derive(Debug)]
+pub(crate) struct Schema {
+    full_name: String,
+    collateral: u64,
+    updater: Option<Address>,
+    star: bool,
+}
+
+impl From<DexSchema<'_>> for Schema {
+    fn from(s: DexSchema<'_>) -> Self {
+        Self {
+            full_name: s.full_name.into(),
+            collateral: s.collateral_token,
+            updater: s.oracle_updater,
+            star: s.is_star,
+        }
+    }
+}
+
+impl Request {
+    pub(crate) fn decode(bytes: &[u8]) -> Option<Self> {
+        let NestedAction::PerpDeploy(action) = NestedAction::decode(bytes)? else {
+            return None;
+        };
+        Some(match action {
+            PerpDeploy::RegisterAsset(r) => {
+                let a = r.asset_request;
+                Self::Register {
+                    dex: r.dex.into(),
+                    max_gas: r.max_gas,
+                    schema: r.schema.map(Into::into),
+                    price: a.oracle_px.into(),
+                    record: AssetRecord {
+                        name: a.coin.as_bytes().to_vec(),
+                        key: a.margin_table_id,
+                        decimals: a.sz_decimals,
+                        flag: RegisterAssetVariant::RegisterAsset
+                            .record_flag(u8::from(a.only_isolated)),
+                    },
+                }
+            }
+            PerpDeploy::RegisterAsset2(r) => {
+                let a = r.asset_request;
+                let mode = match a.margin_mode {
+                    MarginMode::Normal => 0,
+                    MarginMode::NoCross => 1,
+                    MarginMode::StrictIsolated => 2,
+                };
+                Self::Register {
+                    dex: r.dex.into(),
+                    max_gas: r.max_gas,
+                    schema: r.schema.map(Into::into),
+                    price: a.oracle_px.into(),
+                    record: AssetRecord {
+                        name: a.coin.as_bytes().to_vec(),
+                        key: a.margin_table_id,
+                        decimals: a.sz_decimals,
+                        flag: RegisterAssetVariant::RegisterAsset2.record_flag(mode),
+                    },
+                }
+            }
+            PerpDeploy::HaltTrading(r) => Self::Halt {
+                coin: r.coin.into(),
+                halted: r.is_halted,
+            },
+            PerpDeploy::DisableDex(name) => Self::Disable(name.into()),
+            PerpDeploy::SetOpenInterestCaps(entries) => {
+                // The target's two walks see the keys of a map in byte
+                // order. Until the outer deserializer's duplicate handling
+                // is established, decline an ambiguous wire list.
+                let mut caps = BTreeMap::new();
+                for (coin, value) in entries {
+                    if caps.insert(coin.to_owned(), value).is_some() {
+                        return None;
+                    }
+                }
+                Self::OpenInterestCaps(caps)
+            }
+            PerpDeploy::SetSubDeployers(d) => {
+                let mut changes = Vec::with_capacity(d.sub_deployers.len());
+                for change in d.sub_deployers {
+                    // The two wire enums follow the inner and outer jump tables.
+                    let tag = match change.variant {
+                        Permission::Hip3Star(p) => p as u8,
+                        Permission::Dex(p) => 8 + p as u8,
+                    };
+                    changes.push(SubDeployerChange {
+                        action: Hip3DeployAction::from_tag(tag)?,
+                        user: change.user,
+                        allowed: change.allowed,
+                    });
+                }
+                Self::Delegate(d.dex.into(), changes)
+            }
+            _ => return None,
+        })
+    }
+}
+
+// Only observed handler statuses become action rejections. An inconsistent
+// internal PDI or a missing input refuses the block and restores its ledgers.
+#[derive(Debug)]
+enum Failure {
+    Tag(u16),
+    Refuse(String),
+}
+
+impl From<RegistryError> for Failure {
+    fn from(error: RegistryError) -> Self {
+        use RegistryError::*;
+        Self::Tag(match error {
+            DexNameTooLong => 0x158,
+            UnknownCollateral => 0xfa,
+            RegistrationModeDenied => 0x91,
+            NonzeroCollateralDenied => 0x101,
+            TooManyPerpDexes
+            | DeployerAlreadyRegistered
+            | UnsupportedCollateral
+            | InvalidDexName(_)
+            | InvalidDexFullNameLength
+            | DuplicateDexName(_)
+            | RegistryLengthMismatch
+            | NoReserveDeploymentsRemaining
+            | ReserveUnavailableForMain => 0xf0,
+            DexRegistrationMismatch => TAG_UNKNOWN_DEX,
+            RegistrationValueTooLarge => 0x154,
+            RegistrationContextAbsent => 0x190,
+            RegistrationClassDenied => 0x180,
+            RegistrationOwnerMismatch | UnauthorizedDeployer => 0xf4,
+            DexDisabled(_) => 0x178,
+            RegistrationPriceClosed => 0x18c,
+            RegistrationChargeUnaffordable => 0x18f,
+            other => return Self::Refuse(format!("DEX registry: {other:?}")),
+        })
+    }
+}
+
+impl From<RegistrationError<AppendError<RegistrationFailure>>> for Failure {
+    fn from(error: RegistrationError<AppendError<RegistrationFailure>>) -> Self {
+        use RegistrationError::*;
+        match error {
+            Registry(e) => e.into(),
+            StalePdi => Self::Tag(0x194),
+            Asset(AppendError::Rejected(RegistrationFailure::Admission(e))) => e
+                .tag()
+                .map(Self::Tag)
+                .unwrap_or_else(|| Self::Refuse(format!("DEX admission: {e:?}"))),
+            Asset(AppendError::Rejected(RegistrationFailure::Metadata(e))) => {
+                Self::Tag(e.tag(|tag| *tag))
+            }
+            Asset(other) => Self::Refuse(format!("DEX oracle: {other:?}")),
+        }
+    }
+}
+
+// The asset step operates on the clearinghouse inside the market, leaving
+// collateral and the set of halted assets in the same PDI slot.
+struct Step<A>(A);
+
+impl<A: RegistrationAssetStep<House>> RegistrationAssetStep<Market> for Step<A> {
+    type Error = A::Error;
+
+    fn check(&mut self, selected: &Market, main: &Market) -> Result<[u64; 2], Self::Error> {
+        self.0.check(&selected.house, &main.house)
+    }
+
+    fn apply(&mut self, selected: &mut Market, checked: [u64; 2]) -> Result<[u64; 2], Self::Error> {
+        self.0.apply(&mut selected.house, checked)
+    }
+}
+
+fn decimal(text: &str) -> Option<[u8; 16]> {
+    // 0x43099f0 already tries the exact and binary64 parsers in order.
+    let value = HandlerContext::decimal(text).ok()?;
+    let flags = u128::from(value.negative) << 31 | u128::from(value.scale) << 16;
+    Some((flags | (value.mantissa >> 64) << 32 | value.mantissa << 64).to_le_bytes())
+}
+
+fn stamp(time: ExchangeTime) -> [u8; 12] {
+    let mut bytes = [0; 12];
+    for (out, word) in bytes.chunks_exact_mut(4).zip(time.words()) {
+        out.copy_from_slice(&word.to_le_bytes());
+    }
+    bytes
+}
+
+impl Deployment {
+    fn coin(&self, coin: &str, block: &Block<'_>) -> Result<(Pdi, usize), u16> {
+        if coin.len() > 100 {
+            return Err(TAG_COIN_TOO_LONG);
+        }
+        let prefix = registry::dex_name_from_symbol(coin);
+        let pdi = self.registry.pdi_by_name(prefix).ok_or(TAG_UNKNOWN_DEX)?;
+        let index = if pdi.is_main() {
+            block.perps.markets.iter().position(|m| m.name == coin)
+        } else {
+            self.registry
+                .get(pdi)
+                .expect("index from registry")
+                .clearinghouse
+                .house
+                .metadata
+                .assets
+                .records
+                .iter()
+                .position(|r| r.name == coin.as_bytes())
+        };
+        Ok((pdi, index.ok_or(TAG_UNKNOWN_COIN)?))
+    }
+
+    // 0x2c66fe0 calls 0x2c66560 on each map key before the class
+    // check. A missing coin fails even if the caller lacks permission.
+    fn cap_pdi(&self, caps: &BTreeMap<String, Option<u64>>, block: &Block<'_>) -> Result<Pdi, u16> {
+        if caps.len() > 10_000 {
+            return Err(0x158);
+        }
+        let mut selected = None;
+        for coin in caps.keys() {
+            let (pdi, _) = self.coin(coin, block)?;
+            if selected.is_some_and(|prior| prior != pdi) {
+                return Err(0xf8);
+            }
+            selected = Some(pdi);
+        }
+        selected.ok_or(0xf8)
+    }
+
+    // 0x2947ff0 emits a single Explicit key for these arms. The stored row
+    // takes precedence over the proposed schema, even on a duplicate. A
+    // newly assigned account class survives a later adapter rejection.
+    fn admit(&mut self, block: &Block<'_>, action: &Request) -> Result<(), u16> {
+        let user = block.effective_user;
+        let existing = |name: &str| {
+            if name.len() > 100 {
+                return Err(TAG_COIN_TOO_LONG);
+            }
+            self.registry.pdi_by_name(name).ok_or(TAG_UNKNOWN_DEX)
+        };
+        let flag = |pdi| {
+            matches!(
+                &self
+                    .registry
+                    .get(pdi)
+                    .expect("index from registry")
+                    .metadata,
+                DexMetadata::Hip3 { ss: Some(_), .. }
+            )
+        };
+        let star = match action {
+            Request::Register { dex, schema, .. } => match existing(dex) {
+                Err(TAG_UNKNOWN_DEX) => schema.as_ref().ok_or(TAG_UNKNOWN_DEX)?.star,
+                other => flag(other?),
+            },
+            Request::Halt { coin, .. } => flag(self.coin(coin, block)?.0),
+            Request::OpenInterestCaps(caps) => flag(self.cap_pdi(caps, block)?),
+            Request::Disable(name) | Request::Delegate(name, _) => flag(existing(name)?),
+        };
+        let mut trading = TradingState::default();
+        std::mem::swap(&mut trading.users, &mut self.inputs.deployment_classes);
+        let checked = trading.check(user, Selection::from([AdmissionKey::Explicit(star)]), false);
+        self.inputs.deployment_classes = trading.users;
+        checked
+    }
+
+    pub(crate) fn register_token(
+        &mut self,
+        action: spot_token_deployment::Request,
+        signer: Address,
+        block: &Block<'_>,
+        spot: &mut SpotClearinghouse,
+        ids: &mut crate::spot_send::TokenIds,
+    ) -> Result<Result<(), u16>, String> {
+        spot_token_deployment::apply(
+            action,
+            signer,
+            block,
+            spot,
+            self.spot_market.as_mut(),
+            self.spot_tokens.as_mut(),
+            ids,
+            self.inputs.class(signer),
+        )
+    }
+
+    pub(crate) fn apply_spot(
+        &mut self,
+        action: spot_deployment::Request,
+        signer: Address,
+        block: &Block<'_>,
+        spot: &mut SpotClearinghouse,
+        quotes: Option<&mut QuoteTokenState>,
+        books: (&mut node115_orderbook::Books<u32>, bool),
+    ) -> Result<Result<(), u16>, String> {
+        // Both further checks run over an empty selection for spotDeploy.
+        spot_deployment::apply(
+            action,
+            signer,
+            block.chain,
+            block.now,
+            spot,
+            block.validators,
+            self.spot_market.as_mut(),
+            quotes,
+            books,
+            self.inputs.class(signer),
+            |additional, tokens| {
+                Ok(block.stake(&self.inputs, &self.registry, signer, additional, tokens))
+            },
+        )
+    }
+
+    pub(crate) fn apply(
+        &mut self,
+        request: Request,
+        signer: Address,
+        block: &Block<'_>,
+        spot: &mut SpotClearinghouse,
+        quotes: Option<&QuoteTokenState>,
+    ) -> Result<Result<(), u16>, String> {
+        if let Err(tag) = self.admit(block, &request) {
+            return Ok(Err(tag));
+        }
+        let (class, flag8, flag9) = self.inputs.class(signer);
+        if !registry::deploy_account_gate_allows(class, flag8.into(), flag9.into()) {
+            return Ok(Err(registry::DEPLOY_ACCOUNT_GATE_STATUS));
+        }
+        let result = match request {
+            Request::Register {
+                ref dex,
+                max_gas,
+                ref record,
+                ref price,
+                ref schema,
+            } => self.register(
+                signer,
+                block,
+                spot,
+                quotes,
+                dex,
+                max_gas,
+                record,
+                price,
+                schema.as_ref(),
+            ),
+            Request::Halt { coin, halted } => self.halt(signer, block, spot, quotes, &coin, halted),
+            Request::Disable(name) => self.disable(signer, &name),
+            Request::OpenInterestCaps(caps) => self.set_caps(signer, block, &caps),
+            Request::Delegate(name, changes) => self
+                .registry
+                .set_sub_deployers(&signer, &name, &changes)
+                .map_err(|e| Failure::Tag(e.tag())),
+        };
+        match result {
+            Ok(()) => Ok(Ok(())),
+            Err(Failure::Tag(tag)) => Ok(Err(tag)),
+            Err(Failure::Refuse(reason)) => Err(reason),
+        }
+    }
+
+    // 0x2c59480 runs on the schema owner, even when the payer is a delegate.
+    fn require_stake(
+        &self,
+        owner: Address,
+        additional: Option<StakeRequirement>,
+        block: &Block<'_>,
+        spot: &SpotClearinghouse,
+        quotes: Option<&QuoteTokenState>,
+    ) -> Result<(), Failure> {
+        if owner == [0; 20] {
+            return Ok(());
+        }
+        if additional.is_some()
+            && let Some(StakeCheckOutcome::Rejected { tag, .. }) =
+                pre_deploy_refusal(block.linked(&owner), block.values(owner))
+        {
+            return Err(Failure::Tag(tag));
+        }
+        let market = self
+            .spot_market
+            .as_ref()
+            .ok_or_else(|| Failure::Refuse("unknown deployment spot pairs".into()))?;
+        let quotes = quotes.ok_or_else(|| Failure::Refuse("unknown quote token status".into()))?;
+        let entries = market
+            .stake_entries(owner, block.chain, spot, block.validators, quotes)
+            .map_err(Failure::Refuse)?;
+        let tag = block.stake(&self.inputs, &self.registry, owner, additional, &entries);
+        if tag != TAG_OK {
+            return Err(Failure::Tag(tag));
+        }
+        Ok(())
+    }
+
+    fn charge(
+        &self,
+        registration: &AssetRegistration,
+        max_gas: Option<u64>,
+        now: ExchangeTime,
+        spot: &SpotClearinghouse,
+    ) -> Result<Option<RegistrationCharge>, Failure> {
+        let present = u64::from(max_gas.is_some());
+        let amount = max_gas.unwrap_or_default();
+        let tag = self.inputs.auction.map_or(2, |a| a.context.tag);
+        registration.check_helper_prefix(present, amount, tag)?;
+        let AssetRegistrationRoute::Existing(pdi) = registration.route else {
+            return Ok(None);
+        };
+        let slot = self.registry.get(pdi)?;
+        let count = slot.asset_entries.len() as u64;
+        let fee =
+            registration.existing_registration_fee(&slot.metadata, count, present, amount, tag)?;
+        let RegistrationFee::Charge { reserve, .. } = fee else {
+            return Ok(None);
+        };
+        let auction = self
+            .inputs
+            .auction
+            .ok_or(RegistryError::RegistrationContextAbsent)?;
+        let token = auction.context.token as usize;
+        let price = if let Some((fixed, _)) = fee.fixed_charge(auction.context)? {
+            fixed
+        } else {
+            // 0x3be5790 is also the quote used by the gossip slot auction.
+            let slot = Slot {
+                bucket_millis: auction.bucket_millis,
+                bucket_id: auction.bucket_id,
+                start_price: auction.start_price,
+                floor: auction.floor,
+                token,
+                ..Slot::default()
+            };
+            slot.quote(moment(now.unix_millis()))
+                .map_err(|error| match error {
+                    DispatchError::Rejected(tag) => Failure::Tag(tag),
+                    other => Failure::Refuse(format!("DEX auction: {other:?}")),
+                })?
+        };
+        if !reserve && max_gas.is_some_and(|limit| price > limit) {
+            return Err(Failure::Tag(0x18e));
+        }
+        let balance = spot
+            .user_states
+            .get(&registration.caller)
+            .and_then(|row| row.get(&token));
+        if !registry::registration_charge_affordable(balance.map(|b| (b.total, b.hold)), price) {
+            return Err(RegistryError::RegistrationChargeUnaffordable.into());
+        }
+        Ok(Some(RegistrationCharge {
+            price,
+            token,
+            reserve,
+        }))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn register(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        spot: &mut SpotClearinghouse,
+        quotes: Option<&QuoteTokenState>,
+        name: &str,
+        max_gas: Option<u64>,
+        record: &AssetRecord,
+        price: &str,
+        schema: Option<&Schema>,
+    ) -> Result<(), Failure> {
+        let word = if schema.is_some() { 0 } else { 1 << 63 };
+        let registration = self
+            .registry
+            .route_asset_registration(name, word, &signer)?;
+        let charge = self.charge(&registration, max_gas, block.now, spot)?;
+        let (class, flag8, flag9) = self.inputs.class(signer);
+        self.registry
+            .check_creation_deployer(&registration, flag8.into(), flag9.into(), |_| class)?;
+        let additional = schema.map(|_| StakeRequirement::Hip3PerpDex);
+        self.require_stake(registration.deployer, additional, block, spot, quotes)?;
+
+        let kind = network(block.chain) as u8;
+        let limits = self.inputs.limits;
+        let count = self.registry.len();
+        let supported: Vec<_> = if schema.is_some() {
+            let quotes =
+                quotes.ok_or_else(|| Failure::Refuse("unknown quote token status".into()))?;
+            quotes
+                .status
+                .iter()
+                .filter_map(|(&id, &status)| (status == 0).then_some(id as u64))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let names_68: Vec<_> = self.inputs.names_68.iter().map(String::as_str).collect();
+        let names_38: Vec<_> = self.inputs.names_38.iter().map(String::as_str).collect();
+        let creation = schema.map(|s| CreationInputs {
+            perp_count: count,
+            full_name: &s.full_name,
+            collateral: s.collateral,
+            asset_count: spot.tokens.len() as u64,
+            flag_4d: u8::from(s.star),
+            exchange_b9a: kind,
+            supported_collateral: &supported,
+        });
+
+        // The optional Star lookup reads the current Main record order.
+        let star = match registration.route {
+            AssetRegistrationRoute::PrepareNew => schema.is_some_and(|s| s.star),
+            AssetRegistrationRoute::Existing(pdi) => self
+                .registry
+                .get(pdi)?
+                .clearinghouse
+                .house
+                .overrides
+                .is_some(),
+        };
+        if star {
+            let main = &mut self.registry.get_mut(Pdi::MAIN)?.clearinghouse.house;
+            index_main(main, block.perps);
+        }
+        let construct = |pdi, collateral, _: &dex_registry::schema::Hip3Schema| {
+            let input = creation.expect("route requires a schema");
+            let house = Clearinghouse::for_creation(input);
+            let state = Hip3State {
+                last_settlement_time: exchange_time(0).expect("epoch").into(),
+                deploy_time: block.now.into(),
+                n_reserve_deployments_used: 0,
+                disabled_state: DisabledState::Na,
+                m: false,
+            };
+            let ss = star.then(|| {
+                let mut data = Vec::new();
+                Hip3StarState::default().encode_msgpack(WireMode::Map, &mut data);
+                data
+            });
+            (
+                pdi,
+                NewPair {
+                    clearinghouse: Market {
+                        collateral,
+                        house,
+                        halted: BTreeSet::new(),
+                    },
+                    limits,
+                    state,
+                    ss,
+                    backstop_liquidator_state: None,
+                    df: None,
+                },
+            )
+        };
+        let asset = admission::AssetRequest {
+            rules: Admission {
+                prefix: name,
+                kind,
+                require_flag: self.inputs.require_isolated,
+            },
+            record,
+            value: price,
+            stamp: stamp(block.now),
+        };
+        let mut step = Step(asset.indexed_step::<()>(decimal, |_| None));
+        let pdi = self.registry.register_after_stake(
+            &registration,
+            name,
+            || {
+                (
+                    creation.expect("route requires a schema"),
+                    CreationNames {
+                        rows_68: &names_68,
+                        rows_38: &names_38,
+                    },
+                    schema.and_then(|s| s.updater),
+                )
+            },
+            construct,
+            &mut step,
+        )?;
+
+        // 0x2c47148 is after both pushes. A transfer rejection is an action
+        // result, so unlike a refused block it preserves the committed pair.
+        if let Some(charge) = charge {
+            let context = self
+                .inputs
+                .auction
+                .as_mut()
+                .map(|auction| &mut auction.context);
+            pay_registration_fee(spot, signer, charge, context).map_err(Failure::Tag)?;
+            registry::note_reserve_deployment(
+                &mut self.registry.get_mut(pdi)?.metadata,
+                charge.reserve,
+            );
+        }
+        Ok(())
+    }
+
+    fn disable(&mut self, signer: Address, name: &str) -> Result<(), Failure> {
+        if name.len() > 100 {
+            return Err(Failure::Tag(TAG_COIN_TOO_LONG));
+        }
+        let pdi = self
+            .registry
+            .pdi_by_name(name)
+            .ok_or(Failure::Tag(TAG_UNKNOWN_DEX))?;
+        self.registry
+            .authorize_hip3_action(pdi, Hip3DeployAction::DisableDex, &signer)?;
+        let row = self.registry.get(pdi)?;
+        if row
+            .asset_entries
+            .iter()
+            .any(|entry| !row.clearinghouse.halted.contains(&entry.word_110))
+        {
+            return Err(Failure::Tag(0xf0));
+        }
+        self.registry
+            .set_disabled_state(pdi, &signer, DisabledState::UserDisabled, false)?;
+        Ok(())
+    }
+
+    fn set_caps(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        caps: &BTreeMap<String, Option<u64>>,
+    ) -> Result<(), Failure> {
+        let pdi = self.cap_pdi(caps, block).map_err(Failure::Tag)?;
+        self.registry
+            .authorize_hip3_action(pdi, Hip3DeployAction::SetOpenInterestCaps, &signer)?;
+        // 0x2c490a3 resolves every entry before the map write at
+        // 0x2c4912b. A rejected later cap cannot commit a valid prefix.
+        let resolved = self
+            .registry
+            .resolve_open_interest_caps(
+                caps.iter().map(|(coin, value)| (coin.as_str(), *value)),
+                |market| &market.house.metadata.assets,
+                |market, asset| {
+                    // These newly created HIP-3 markets have no positions.
+                    // 0x4485968 returns zero for a missing OI row, provided
+                    // the signed multiplier at oracle lane 1 +0 is nonnegative.
+                    let mark = market.house.oracle.get((asset % 10_000) as usize)?[1].values[0];
+                    i64::try_from(mark).ok().map(|_| 0)
+                },
+            )
+            .map_err(|error| match error.tag() {
+                Some(tag) => Failure::Tag(tag),
+                None => Failure::Refuse(format!("DEX open interest: {error:?}")),
+            })?;
+        let entries: Vec<_> = resolved.into_iter().collect();
+        self.registry.apply_open_interest_caps(&entries)?;
+        Ok(())
+    }
+
+    fn halt(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        spot: &SpotClearinghouse,
+        quotes: Option<&QuoteTokenState>,
+        coin: &str,
+        halted: bool,
+    ) -> Result<(), Failure> {
+        let (pdi, index) = self.coin(coin, block).map_err(Failure::Tag)?;
+        let owner = self
+            .registry
+            .authorize_hip3_action(pdi, Hip3DeployAction::HaltTrading, &signer)?
+            .deployer;
+        let id = self.registry.get(pdi)?.asset_entries[index].word_110;
+        if !halted {
+            self.require_stake(owner, None, block, spot, quotes)?;
+        }
+        let row = self.registry.get_mut(pdi)?;
+        let DexMetadata::Hip3 { state, .. } = &mut row.metadata else {
+            return Err(Failure::Tag(0xf4));
+        };
+        if halted {
+            let seconds = match block.chain {
+                ChainName::Sandbox | ChainName::Testnet => 300,
+                ChainName::Local | ChainName::Mainnet => 3600,
+            };
+            let last = ExchangeTime::from(state.last_settlement_time);
+            if block.now < last.deadline(Duration::from_secs(seconds)) {
+                return Err(Failure::Tag(TAG_RECENT_SETTLEMENT));
+            }
+            if row.clearinghouse.halted.insert(id) {
+                state.last_settlement_time = block.now.into();
+            }
+        } else {
+            row.clearinghouse.halted.remove(&id);
+        }
+        Ok(())
+    }
+}
