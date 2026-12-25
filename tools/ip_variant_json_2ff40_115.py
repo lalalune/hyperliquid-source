@@ -66,7 +66,12 @@ def _exact_bytes(value, name):
     """Exact bytes/bytearray only: bytes() alone would spell a
     chunk from an int (five NULs for 5), a list of ints, or a
     subclass lying about its contents."""
-    if type(value) not in (bytes, bytearray):
+    # Identity, not membership: tuple membership compares by
+    # equality, so an int/list subclass whose metaclass answers
+    # True to __eq__ passed as exact bytes and bytes() spelled
+    # the chunk from it (five NULs for an int 5, the listed ints
+    # for a list) -- the spellings above, not a byte buffer.
+    if type(value) is not bytes and type(value) is not bytearray:
         raise ValueError("%s must be exact bytes" % name)
     return bytes(value)
 
@@ -214,7 +219,11 @@ def write_ip_variant(value, ctx, payload_writer):
     # byte lands: a non-callable writer otherwise crashes raw
     # after {"Ip": is already in the buffer, and a dict/str ctx
     # or a fake buffer spells the pinned layout unchecked.
-    if type(ctx) not in (list, tuple) or len(ctx) == 0:
+    # Identity here too: a dict subclass with a lying metaclass
+    # passed the membership check and spelled ctx[0] through its
+    # own __getitem__, though ctx is an exact list/tuple only.
+    if (type(ctx) is not list and type(ctx) is not tuple) \
+            or len(ctx) == 0:
         raise ValueError("ctx must be an exact list/tuple holding the buffer")
     buf = ctx[0]
     if type(buf) is not Buffer:

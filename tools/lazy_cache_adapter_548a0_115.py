@@ -69,7 +69,12 @@ def _bytes_like(value, name):
     # Exact shapes only: a bytes/bytearray subclass, or a strided /
     # multi-dimensional memoryview compacted by bytes(), would spell
     # key/record bytes other than the contiguous buffer X points at.
-    if type(value) in (bytes, bytearray):
+    # Identity, not membership: tuple membership compares by
+    # equality, so an int/list subclass whose metaclass answers
+    # True to __eq__ passed as exact bytes and bytes() spelled
+    # the key/record from it (32 NULs for an int 32, the listed
+    # ints for a list) instead of refusing a non-buffer.
+    if type(value) is bytes or type(value) is bytearray:
         return bytes(value)
     if type(value) is memoryview:
         if value.ndim != 1 or not value.c_contiguous:
