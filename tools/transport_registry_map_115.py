@@ -618,9 +618,10 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), width if two == 0xB1 else 1)
-        if two == 0xAD:
+        if two in (0xA5, 0xAD):
             reg, rm = modrm()
-            return finish("shrd", rm, ("r", reg), width)
+            return finish("shld" if two == 0xA5 else "shrd",
+                          rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
