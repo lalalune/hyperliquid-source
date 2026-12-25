@@ -71,7 +71,7 @@ macro_rules! market { ($($m:ident)*) => { $( pub mod $m {
 #[cfg(order)]
 market!(m0 m1);
 
-/// Near miss (README, "Open"): 2,682 bytes against 2,619. The type parameters only move inlining to the node's form.
+/// The perpetual oracle record. Two fields go through type parameters: that only decides what the compiler inlines first.
 #[cfg(oracle)]
 pub mod oracle {
     use super::*;
@@ -91,13 +91,48 @@ pub mod oracle {
     #[derive(Clone, Copy)] pub struct Ema { num: f64, denom: f64, decay: f64, last: Option<Time>, n: usize }
     #[derive(Clone)] pub struct PxEma(pub Ema);
     #[derive(Clone)] pub struct Tracker { e: Map<Perp, Ema>, g: Guard }
-    #[derive(Clone)] pub struct Oracle<P = Perp, T = Px, E = PxEma, S = Spot, R = Reference, M = Tracker> {
-        pxs: Vec<KindMap<KindPx>>, guard: Guard, reference: R, mid: M, mark: Map<P, E>,
-        spot: Map<P, S>, a: Map<P, T>, b: Map<P, T>, guards: Map<Key, Guard>,
+    #[derive(Clone)] pub struct Oracle<M = Tracker, G = Map<Key, Guard>> {
+        pxs: Vec<KindMap<KindPx>>, guard: Guard, reference: Reference, mid: M, mark: Map<Perp, PxEma>,
+        spot: Map<Perp, Spot>, a: Map<Perp, Px>, b: Map<Perp, Px>, guards: G,
     }
     #[inline(never)] pub fn two(b: &Oracle) -> Box<(Oracle, Oracle)> { Box::new((b.clone(), b.clone())) }
 }
 
+/// A 0x90-byte row with a text. Field meanings are unknown; several declaration orders give the same body.
+#[cfg(row)]
+mod row {
+    #[derive(Clone, Copy)] pub struct Two(u64, u64);
+    #[derive(Clone, Copy)] pub struct Three(u64, u64, u64);
+    #[derive(Clone, Copy)] pub enum Flag { A, B }
+    #[derive(Clone)] pub struct Row {
+        text: String, p: [u64; 2], e: Two, f: Two, a: Option<f64>, b: Option<f64>, c: f64, flag: Flag, d: Three,
+    }
+}
+/// Three running averages, as the 96-byte rows of RE-007-node115-context-row-clone.
+#[cfg(triple)]
+mod triple {
+    #[derive(Clone)] pub struct Unit;
+    #[derive(Clone)] pub struct Average<T> { num: f64, denom: f64, last: super::Time, unit: std::marker::PhantomData<T> }
+    pub type Row = [Average<Unit>; 3];
+}
+/// Replacing the broadcaster policy of the mempool: two ordered sets, a word and a flag.
+#[cfg(policy)]
+mod policy {
+    use std::collections::BTreeSet;
+    #[derive(Clone, PartialEq)] pub struct Policy<A, B> { a: BTreeSet<A>, b: BTreeSet<B>, n: u64, flag: bool }
+    pub struct Source<A, B> { before: [u64; 10], policy: Policy<A, B> }
+    #[inline(never)]
+    pub fn replace<A: Copy + Ord, B: Copy + Ord>(to: &mut Policy<A, B>, from: &Source<A, B>) -> bool {
+        if *to == from.policy { return false; }
+        *to = from.policy.clone();
+        true
+    }
+    /// A second user of the set of `B`: it keeps `IntoIter::dying_next` out of line, so the drop is inlined up to that call.
+    #[inline(never)]
+    pub fn drain<T: Copy + Ord>(s: BTreeSet<T>, f: fn(T)) { for x in s { f(x) } }
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct K0(pub [u8; 20]);
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct K1(pub [u8; 20]);
+}
 #[cfg(block)]
 pub mod block {
     use super::*;
@@ -116,6 +151,10 @@ pub mod block {
 macro_rules! keep { ($($t:ty)*) => { $( black_box(<$t as Clone>::clone as fn(&$t) -> $t); )* } }
 
 fn main() {
+    #[cfg(row)] keep!(Vec<row::Row>);
+    #[cfg(triple)] keep!(Vec<triple::Row>);
+    #[cfg(policy)] black_box(policy::replace::<policy::K0, policy::K1> as fn(&mut _, &_) -> bool);
+    #[cfg(policy)] black_box(policy::drain::<policy::K1> as fn(_, _));
     #[cfg(fee)] keep!(Vec<fee::UserState> Map<User, fee::UserState> Vec<(User, fee::UserState)>);
     #[cfg(order)] keep!(m0::Pair m1::Pair m0::Untriggered Map<Oid, m0::Untriggered> m1::Untriggered Map<Oid, m1::Untriggered>);
     #[cfg(oracle)] black_box(oracle::two as fn(&oracle::Oracle) -> _);
