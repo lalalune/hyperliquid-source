@@ -372,6 +372,8 @@ def decode(read, va):
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD7:
+        return finish("xlat", w=1)
     if byte in (0xF6, 0xF7):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
@@ -413,6 +415,15 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0x5A:
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvtss2sd", ("x", reg), rm, 4)
+            if repne:
+                return finish("cvtsd2ss", ("x", reg), rm, 8)
+            if opsize:
+                return finish("cvtpd2ps", ("x", reg), rm, 16)
+            return finish("cvtps2pd", ("x", reg), rm, 8)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1067,6 +1078,9 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "xlat":
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
@@ -1233,6 +1247,33 @@ class Machine:
                     except OverflowError:
                         result_bits = 0xFF800000 if result < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
+        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
+            # Precision conversions: scalar forms change only the low
+            # lane and preserve the rest of the destination; cvtpd2ps
+            # zeroes bits 127:64. NaN payloads are carried across and
+            # signalling NaNs quieted, per Intel SDM.
+            def widen(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return ((bits >> 31) << 63) | (0x7FF << 52) | ((bits & ((1 << 23) - 1)) << 29) | (1 << 51)
+                return to_bits(struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0])
+            def narrow(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", to_float(bits)))[0]
+                except OverflowError:
+                    return 0xFF800000 if bits >> 63 else 0x7F800000
+            if op == "cvtss2sd":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.set_low(row.a[1], widen(src))
+            elif op == "cvtsd2ss":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | narrow(self.low(row.b))
+            elif op == "cvtpd2ps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
+            else:
+                src = self.low(row.b)
+                self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
