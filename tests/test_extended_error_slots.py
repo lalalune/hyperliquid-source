@@ -171,7 +171,7 @@ class RequireExactTests(unittest.TestCase):
         self.assertEqual(mod.hx((1 << 64) - 1), '0xffffffffffffffff')
         real_sections = mod.sections
         mod.sections = lambda data: [{'name': '.text', 'address': 0,
-                                      'size': 16, 'offset': 0, 'flags': 4}]
+                                      'size': 16, 'offset': 0, 'flags': 6}]
         try:
             self.assertEqual(mod.read(bytes(range(16)), 2, 3),
                              bytes([2, 3, 4]))

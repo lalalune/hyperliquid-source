@@ -115,7 +115,7 @@ class TargetEvidence(unittest.TestCase):
                     vote.file_offset(self.image.sections, address, size)
 
     def test_ambiguous_section_mapping_rejected(self):
-        item = {'type': 1, 'address': 100, 'size': 8, 'offset': 0, 'flags': 4}
+        item = {'type': 1, 'address': 100, 'size': 8, 'offset': 0, 'flags': 6}
         with self.assertRaisesRegex(ValueError, 'uniquely'):
             vote.file_offset([item, dict(item)], 100, 1, True)
 
@@ -410,7 +410,7 @@ class DeletedFieldControls(unittest.TestCase):
     def _image(self):
         img = vote.Image.__new__(vote.Image)
         img.data = b"12345678"
-        img.sections = [{"name": ".text", "type": 1, "flags": 4,
+        img.sections = [{"name": ".text", "type": 1, "flags": 6,
                          "address": 0x1000, "size": 8, "offset": 0}]
         img.relocs = {0x2000: (8, 0x3000, 0)}
         return img

@@ -143,6 +143,10 @@ class PushPop(unittest.TestCase):
 
     def test_pop_rsp_discards_increment(self):
         for mod in MODULES:
+            # The sentinel doubles as a stack address here, so it has to lie
+            # inside scratch memory.
+            old_sentinel = mod.RETURN_SENTINEL
+            mod.RETURN_SENTINEL = 0x60000000
             # Stack slot holds RETURN_SENTINEL; pop rsp makes rsp the
             # sentinel, then ret reads the sentinel we plant there and
             # must land exactly on the (patched) stack top.
@@ -164,7 +168,8 @@ class PushPop(unittest.TestCase):
                 machine.run(ENTRY)
             finally:
                 mod.STACK_TOP = old_top
-            self.assertEqual(machine.regs[4], mod.RETURN_SENTINEL + 8)
+                mod.RETURN_SENTINEL = old_sentinel
+            self.assertEqual(machine.regs[4], 0x60000000 + 8)
 
     def test_push_pop_r16_two_byte_slot_preserves_upper(self):
         for mod in MODULES:

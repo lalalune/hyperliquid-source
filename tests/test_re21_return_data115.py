@@ -39,15 +39,15 @@ class ExtractionTests(unittest.TestCase):
             re21.legacy_check(b'corrupt legacy artifact', self.data)
 
     def test_file_backed_ranges_exclude_nobits_and_crossing(self):
-        sec = [{'name':'text','type':1,'flags':4,'address':0x100,'offset':0,'size':4},
-               {'name':'bss','type':8,'flags':4,'address':0x200,'offset':4,'size':4}]
+        sec = [{'name':'text','type':1,'flags':6,'address':0x100,'offset':0,'size':4},
+               {'name':'bss','type':8,'flags':6,'address':0x200,'offset':4,'size':4}]
         self.assertEqual(re21.read_va(b'abcd',sec,0x101,2,True),b'bc')
         for start, length in [(0x103,2),(0x200,1),(0x300,1),(0x100,0),(-1,1)]:
             with self.subTest(start=start, length=length), self.assertRaises(ValueError):
                 re21.read_va(b'abcd',sec,start,length,True)
 
     def test_ambiguous_or_nonexecutable_mapping_fails(self):
-        a={'name':'a','type':1,'flags':4,'address':0x100,'offset':0,'size':4}
+        a={'name':'a','type':1,'flags':6,'address':0x100,'offset':0,'size':4}
         b=dict(a, name='b')
         with self.assertRaises(ValueError):
             re21.read_va(b'abcd',[a,b],0x101,1,True)
@@ -55,7 +55,7 @@ class ExtractionTests(unittest.TestCase):
             re21.read_va(b'abcd',[dict(a,flags=2)],0x101,1,True)
 
     def test_out_of_file_mapping_fails(self):
-        sec=[{'name':'bad','type':1,'flags':4,'address':0x100,'offset':100,'size':4}]
+        sec=[{'name':'bad','type':1,'flags':6,'address':0x100,'offset':100,'size':4}]
         with self.assertRaises(ValueError):
             re21.read_va(b'xx',sec,0x100,1,True)
 
@@ -83,14 +83,14 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(re21.checked_bytes(self.data,self.sec,addr,expected),expected)
         altered=bytearray(expected)
         altered[-1] ^= 1
-        one=[{'name':'text','type':1,'flags':4,'address':addr,'offset':0,'size':len(altered)}]
+        one=[{'name':'text','type':1,'flags':6,'address':addr,'offset':0,'size':len(altered)}]
         with self.assertRaises(ValueError):
             re21.checked_bytes(altered,one,addr,expected)
 
     def test_relative_branch_corruption_is_detected(self):
         site=0x100
         target=0x108
-        sec=[{'name':'text','type':1,'flags':4,'address':site,'offset':0,'size':9}]
+        sec=[{'name':'text','type':1,'flags':6,'address':site,'offset':0,'size':9}]
         image=bytes.fromhex('0f8202000000909090')
         self.assertEqual(re21.branch(image,sec,site,target)[1],target)
         with self.assertRaises(ValueError):
@@ -102,7 +102,7 @@ class ExtractionTests(unittest.TestCase):
 
     def test_rip_relative_corruption_is_detected(self):
         site=0x100
-        sec=[{'name':'text','type':1,'flags':4,'address':site,'offset':0,'size':6}]
+        sec=[{'name':'text','type':1,'flags':6,'address':site,'offset':0,'size':6}]
         raw=bytes.fromhex('ff150a000000')
         self.assertEqual(re21.rip_target(raw,sec,site,0x110,b'\xff\x15')[1],0x110)
         with self.assertRaises(ValueError):
@@ -170,7 +170,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertTrue(all(row['target_va']=='0x6404008' for row in rows))
         base,end=0x161bd06,0x161c649
         raw=bytearray(re21.read_va(self.data,self.sec,base,end-base,True))
-        sec=[{'name':'text','type':1,'flags':4,'address':base,'offset':0,'size':len(raw)}]
+        sec=[{'name':'text','type':1,'flags':6,'address':base,'offset':0,'size':len(raw)}]
         self.assertEqual(len(re21.shared_table_xrefs(raw,sec)),5)
         raw[0x161bf36+3-base]^=1
         with self.assertRaises(ValueError):
@@ -204,7 +204,7 @@ class ExtractionTests(unittest.TestCase):
                 self.assertEqual(rows[label]['target_va'],target)
         discriminator=bytes.fromhex('83f801')
         self.assertEqual(re21.checked_bytes(self.data,self.sec,0x2999370,discriminator),discriminator)
-        one=[{'name':'text','type':1,'flags':4,'address':0x2999370,'offset':0,'size':3}]
+        one=[{'name':'text','type':1,'flags':6,'address':0x2999370,'offset':0,'size':3}]
         with self.assertRaises(ValueError):
             re21.checked_bytes(bytes.fromhex('83f802'),one,0x2999370,discriminator)
 
@@ -229,7 +229,7 @@ class ExtractionTests(unittest.TestCase):
             self.assertEqual(re21.checked_bytes(self.data,self.sec,site,raw),raw)
             bad=bytearray(raw)
             bad[-1]^=1
-            sec=[{'name':'text','type':1,'flags':4,'address':site,'offset':0,'size':len(bad)}]
+            sec=[{'name':'text','type':1,'flags':6,'address':site,'offset':0,'size':len(bad)}]
             with self.subTest(site=site), self.assertRaises(ValueError):
                 re21.checked_bytes(bad,sec,site,raw)
 
@@ -269,7 +269,7 @@ class ExtractionTests(unittest.TestCase):
     def test_memory_lineage_corrupt_displacement_fails(self):
         begin,end=0x2997410,0x29991de
         raw=bytearray(re21.read_va(self.data,self.sec,begin,end-begin,True))
-        sec=[{'name':'text','type':1,'flags':4,'address':begin,'offset':0,'size':len(raw)}]
+        sec=[{'name':'text','type':1,'flags':6,'address':begin,'offset':0,'size':len(raw)}]
         self.assertEqual(len(re21.field_rows(raw,sec)),18)
         for site in (0x2997d0f,0x299919e):
             altered=raw.copy()
@@ -301,7 +301,7 @@ class ExtractionTests(unittest.TestCase):
     def test_word_lane_opcode_and_displacement_corruption(self):
         begin,end=0x2997410,0x2997679
         raw=bytearray(re21.read_va(self.data,self.sec,begin,end-begin,True))
-        sec=[{'name':'text','type':1,'flags':4,'address':begin,'offset':0,'size':len(raw)}]
+        sec=[{'name':'text','type':1,'flags':6,'address':begin,'offset':0,'size':len(raw)}]
         self.assertEqual(len(re21.lane_rows(raw,sec)),64)
         for site in (0x29974a9,0x29974a8,0x299766e):
             changed=raw.copy()
