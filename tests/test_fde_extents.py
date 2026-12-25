@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 import struct
 import sys
@@ -287,6 +288,30 @@ class GenerateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overwrite the binary'):
                 generate(binary, Path(directory) / 'node')
             self.assertEqual(binary.read_bytes(), data)
+
+    def test_hardlinked_output_refuses_instead_of_truncating(self):
+        # resolve() cannot see a hardlink: out.tsv linked to the
+        # binary is a different path to the same inode, and the
+        # 'w' open truncated the captured binary. Two outputs
+        # hardlinked to each other clobbered one another the
+        # same way, last writer winning.
+        with tempfile.TemporaryDirectory() as directory:
+            binary, data = self.write_binary(directory)
+            os.link(binary, Path(directory) / 'out.tsv')
+            with self.assertRaisesRegex(ValueError,
+                                        'overwrite the binary'):
+                generate(binary, Path(directory) / 'out')
+            self.assertEqual(binary.read_bytes(), data)
+        with tempfile.TemporaryDirectory() as directory:
+            binary, data = self.write_binary(directory)
+            tsv = Path(directory) / 'out.tsv'
+            tsv.write_text('seed\n')
+            os.link(tsv, Path(directory) / 'out.json')
+            with self.assertRaisesRegex(ValueError,
+                                        'same file'):
+                generate(binary, Path(directory) / 'out')
+            self.assertEqual(binary.read_bytes(), data)
+            self.assertEqual(tsv.read_text(), 'seed\n')
 
     def test_bool_artifact_size_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
