@@ -231,6 +231,27 @@ impl PerpDexClearinghouse {
         })
     }
 
+    /// The row that a lookup of #115 makes for a user without a position.
+    pub(crate) fn make_position(&mut self, user: Address, asset: PerpAsset) -> Result<(), OrderError> {
+        let empty = FundingAccount::default();
+        let account = self.funding.accounts.get(&user).unwrap_or(&empty);
+        if account.positions.contains_key(&asset.0) {
+            return Ok(());
+        }
+        let new = self.trade_position(account, user, asset)?;
+        let position = FundedPosition {
+            margin_mode: u8::from(new.is_isolated),
+            isolated_balance: 0,
+            size: 0,
+            funding_accumulators: [0; 3],
+        };
+        self.funding.accounts.entry(user).or_default().positions.insert(asset.0, position);
+        self.funding.touched.insert(user);
+        let terms = PositionTerms { leverage: new.leverage, table_id: new.margin_table_id };
+        self.margin.terms.insert((user, asset), terms);
+        Ok(())
+    }
+
     fn commit_fill_side(&mut self, asset: PerpAsset, write: AccountWrite) {
         let user = write.user;
         let account = self.funding.accounts.entry(user).or_default();
@@ -292,6 +313,26 @@ impl Exchange {
             .fill_fee_counters;
         let fees = self.perp_fill_fees(fill, accounts, mode, counters)?;
         self.commit_perp_positions(fill, fees)
+    }
+
+    /// `0x4472010` for the only side with an account, without a fee.
+    pub(crate) fn settle_perp_position(
+        &mut self,
+        fill: &PerpFill,
+        side: usize,
+    ) -> Result<AppliedPerpFill, OrderError> {
+        let asset = fill.asset;
+        let pdi = Pdi(asset.pdi().0 as usize);
+        let slot = self.dex_registry.get_mut(pdi).map_err(|_| InvalidLayout)?;
+        let main = matches!(slot.metadata, DexMetadata::Main { .. });
+        let house = &mut slot.clearinghouse;
+        let total = house.funding.absolute_sizes.get(&asset.0).copied().unwrap_or(0);
+        let recent = main.then(|| house.order_caps.recent_oi.get(&asset).copied().unwrap_or(0));
+        let mut reports = Vec::new();
+        let write = house.plan_fill_side(fill, side, None, total, recent, &mut reports)?;
+        house.commit_fill_side(asset, write);
+        let fees = PerpFillFees { counters: house.fill_fee_counters, ..Default::default() };
+        Ok(AppliedPerpFill { fees, reports })
     }
 
     pub(crate) fn commit_perp_positions(

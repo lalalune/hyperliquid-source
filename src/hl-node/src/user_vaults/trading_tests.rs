@@ -5,7 +5,8 @@
 //! operations go through the blocks' own entry points, and the ledger is stored
 //! and read between them. Generators:
 //! `research/work-items/RE-010-i3925-vaults-trading-whole-calls` and, for three
-//! markets and isolated positions, `RE-010-i3925-vaults-isolated-whole-calls`.
+//! markets and isolated positions, `RE-010-i3925-vaults-isolated-whole-calls`, and
+//! for linked orders `RE-010-i3925-vaults-linked-whole-calls`.
 
 use super::*;
 use crate::perp_ledger::PerpMarket;
@@ -17,10 +18,12 @@ use clearinghouse::spot_clearinghouse::SpotBalance;
 use exchange::perp_trade_limits::TradeTier;
 use node115_base::bucket_guard::BucketGuard;
 use node115_orderbook::Books;
+use node115_orderbook::relations::{OrderRelations, link_peers};
 use std::fmt::Write;
 
 pub(crate) const VECTORS: &str = include_str!("../../tests/data/vault_trading_115.tsv");
 pub(crate) const ISOLATED: &str = include_str!("../../tests/data/vault_isolated_115.tsv");
+pub(crate) const LINKED: &str = include_str!("../../tests/data/vault_linked_115.tsv");
 /// Price and size decimals. Lines about one market do not name it.
 pub(crate) const ONE_MARKET: &[(u64, u8)] = &[(50_000, 2)];
 pub(crate) const THREE_MARKETS: &[(u64, u8)] = &[(50_000, 2), (2_000, 1), (30_000, 0)];
@@ -32,6 +35,10 @@ pub(crate) struct World {
     pub spot: SpotClearinghouse,
     pub now: u64,
     pub made: Vec<Address>,
+    /// The lines of the trigger orders. The ledger keeps these without their links.
+    pub stored: BTreeMap<u64, String>,
+    /// Print links and counts of open orders.
+    links: bool,
 }
 
 pub(crate) fn number<T: std::str::FromStr>(text: &str) -> T
@@ -69,6 +76,8 @@ impl World {
             spot: SpotClearinghouse::default(),
             now: 0,
             made: Vec::new(),
+            stored: BTreeMap::new(),
+            links: false,
         };
         let pairs = |text: &str| -> Vec<(Address, String)> {
             let split = text.split(' ').map(|pair| pair.split_once(':').unwrap());
@@ -106,18 +115,54 @@ impl World {
             is_buy: fields[3] == "0",
             price: Quantity::from_atoms(number::<u64>(fields[4]) * 10u64.pow(2 + decimals)).unwrap(),
             size: Quantity::from_atoms(number::<u64>(fields[5]) * 10u64.pow(8 - decimals)).unwrap(),
-            reduce_only: false,
+            reduce_only: fields[0] == "exit",
             order_type: OrderType::Limit(TimeInForce::Gtc),
             cloid: None,
         }
     }
 
     fn act(&mut self, user: Address, request: &Request) -> Result<Option<Address>, u16> {
+        self.try_act(user, request).unwrap()
+    }
+
+    /// The outer error refuses the block.
+    fn try_act(&mut self, user: Address, request: &Request) -> Result<Result<Option<Address>, u16>, String> {
         let (vaults, spot, now) = (&mut self.vaults, &mut self.spot, self.now);
         let run = |venue: &mut Venue, perps: &PerpLedger, _: &mut Books<u32>| {
             vaults.run(venue, perps, spot, &mut Vec::new(), ChainName::Local, user, now, request)
         };
-        self.perps.with_exchange(&mut self.books, run).unwrap()
+        self.perps.with_exchange(&mut self.books, run)
+    }
+
+    fn link_children(&mut self, user: Address, asset: u32, parent: u64, children: &[u64]) {
+        let book = self.books.get_mut(&asset).unwrap();
+        for &child in children {
+            if let Some(child) = book.find_order_mut(&user, child) {
+                child.parent_oid = Some(parent);
+            }
+        }
+        book.find_order_mut(&user, parent).unwrap().child_oids.extend(children);
+    }
+
+    /// Link the first two or three orders of a user that have no links yet.
+    fn group(&mut self, user: Address, asset: u32, kind: &str) -> bool {
+        let Some(book) = self.books.get_mut(&asset) else { return false };
+        let alone = |o: &&OrderRecord| o.parent_oid.is_none() && o.peer_oid.is_none() && o.child_oids.is_empty();
+        let mut free: Vec<_> = book.open_orders_for_user(&user).into_iter().filter(alone).map(|o| o.oid).take(3).collect();
+        match (free.len(), kind) {
+            (0 | 1, _) => return false,
+            (_, "peers") => {
+                link_peers(book, &user, free[0], free[1]);
+                return true;
+            }
+            (_, "last") => free.reverse(),
+            _ => {}
+        }
+        if let ("bracket", &[_, a, b]) = (kind, &free[..]) {
+            link_peers(book, &user, a, b);
+        }
+        self.link_children(user, asset, free[0], &free[1..]);
+        true
     }
 
     /// The reply, if the operation has one.
@@ -138,7 +183,7 @@ impl World {
                 self.spot.user_states.entry(self.who(fields[1])).or_default().insert(0, balance);
                 return None;
             }
-            "order" => {
+            "order" | "exit" => {
                 let batch = perp_ledger::batch(&[self.order(fields)], Grouping::Na, false).unwrap();
                 let (user, now) = (self.who(fields[1]), self.now);
                 let place = |venue: &mut Venue, perps: &PerpLedger, _: &mut Books<u32>| {
@@ -146,6 +191,28 @@ impl World {
                 };
                 let reply = self.perps.with_exchange(&mut self.books, place).unwrap().unwrap().remove(0);
                 return Some(if reply.is_ok() { "ok" } else { "refused" }.into());
+            }
+            "trigger" => {
+                let user = self.who(fields[1]);
+                let id = self.perps.next_order_id;
+                self.perps.next_order_id += 1;
+                *self.perps.open_orders_mut().entry(user).or_default() += 1;
+                self.stored.insert(id, format!("stored\t{id}\t{}", fields[1..=6].join("\t")));
+                return Some("ok".into());
+            }
+            "group" => {
+                let linked = self.group(self.who(fields[1]), number(fields[2]), fields[3]);
+                return Some(if linked { "linked" } else { "none" }.into());
+            }
+            "peers" => {
+                let (user, book) = (self.who(fields[1]), self.books.get_mut(&number(fields[2])).unwrap());
+                link_peers(book, &user, number(fields[3]), number(fields[4]));
+                return Some("linked".into());
+            }
+            "children" => {
+                let children: Vec<_> = fields[4].split(',').map(number).collect();
+                self.link_children(self.who(fields[1]), number(fields[2]), number(fields[3]), &children);
+                return Some("linked".into());
             }
             "create" => {
                 let request = Request::Create {
@@ -245,6 +312,20 @@ impl World {
                 out.push(format!("order\t{}\t{name}\t{market}{side}\t{price}\t{size}", order.oid));
             }
         }
+        if self.links {
+            let opened = self.perps.open_orders().iter().filter(|(_, count)| **count != 0);
+            out.extend(opened.map(|(user, count)| format!("open\t{}\t{count}", self.name(user))));
+            out.extend(self.stored.values().cloned());
+            for order in (0..self.perps.markets.len() as u32).filter_map(|asset| self.books.get(&asset)).flat_map(|b| b.open_orders()) {
+                let id = |id: Option<u64>| id.map_or("-".into(), |id| id.to_string());
+                let children: Vec<_> = order.child_oids.iter().map(u64::to_string).collect();
+                let children = if children.is_empty() { "-".into() } else { children.join(",") };
+                let (parent, peer) = (id(order.parent_oid), id(order.peer_oid));
+                if [&parent, &peer, &children].iter().any(|text| *text != "-") {
+                    out.push(format!("link\t{}\t{parent}\t{peer}\t{children}", order.oid));
+                }
+            }
+        }
         for (key, row) in &self.vaults.rows {
             let flags = [row.closed, row.allow_deposits, row.always_close_on_withdraw, row.borrow_lend_enabled];
             let flags: String = flags.iter().map(|&flag| format!("{:02x}", u8::from(flag))).collect();
@@ -292,6 +373,13 @@ pub(crate) fn replay_with(
         let (header, start) = steps.next().unwrap().split_once('\n').unwrap();
         let fields: Vec<_> = std::iter::once("scenario").chain(header.split('\t')).collect();
         let mut world = World::open(&fields, markets);
+        world.links = vectors.contains("\n+open\t");
+        // Links between trigger orders are not kept.
+        let compared = |lines: &str| -> Vec<String> {
+            let mut lines: Vec<_> = sorted(lines).into_iter().map(str::to_owned).collect();
+            lines.retain(|line| !header.starts_with("stored") || !line[1..].starts_with("link\t"));
+            lines
+        };
         let mut before = world.lines();
         assert_eq!(sorted(&before.join("\n")), sorted(start), "{header}");
         scenarios += 1;
@@ -317,7 +405,7 @@ pub(crate) fn replay_with(
             }
             before = after;
             operations += 1;
-            if sorted(&printed) != sorted(expected.trim_end()) {
+            if compared(&printed) != compared(expected.trim_end()) {
                 differs.push(format!("{header}\n> {operation}\n#115:\n{expected}\nhere:\n{printed}"));
                 break;
             }
@@ -326,20 +414,50 @@ pub(crate) fn replay_with(
     ([scenarios, operations], differs)
 }
 
+/// `LINKED` without the sequence that `hl-node` refuses. It has its own test.
+fn linked() -> String {
+    let (before, rest) = LINKED.split_once("scenario\tstored_child\t").unwrap();
+    [before, &rest[rest.find("scenario\t").unwrap()..]].concat()
+}
+
 #[test]
 fn vaults_that_trade_match_the_handlers_of_node_115() {
-    for (vectors, markets, expected) in [(VECTORS, ONE_MARKET, [44, 1280]), (ISOLATED, THREE_MARKETS, [49, 1893])] {
+    for (vectors, markets, expected) in
+        [(VECTORS, ONE_MARKET, [44, 1280]), (ISOLATED, THREE_MARKETS, [49, 1893]), (&linked(), THREE_MARKETS, [54, 3244])]
+    {
         let (counts, differs) = replay(vectors, markets);
         assert!(differs.is_empty(), "{} scenarios differ\n{}", differs.len(), differs.join("\n\n"));
         assert_eq!(counts, expected);
     }
 }
 
+/// #115 cancels the trigger orders below a cancelled order. The ledger keeps them
+/// without their links, so the block is refused. Before that nothing is cancelled.
+#[test]
+fn a_withdrawal_that_cancels_the_parent_of_a_trigger_order_refuses_the_block() {
+    let named = |text: &str| text.starts_with("stored_child\t");
+    let refused = std::cell::Cell::new(0);
+    replay_with(LINKED, THREE_MARKETS, named, |world, fields| {
+        if fields[..] != ["transfer", "a1", "v0", "0", "0"] {
+            return world.run(fields);
+        }
+        let request = Request::Transfer { vault: world.who("v0"), is_deposit: false, usd: 0 };
+        let error = world.try_act(world.who("a1"), &request).unwrap_err();
+        assert_eq!(error, "cancelling an order of a vault with these links is not implemented");
+        refused.set(refused.get() + 1);
+        None
+    });
+    assert_eq!(refused.get(), 1);
+}
+
 /// One changed digit of any kind of line is a difference.
 #[test]
 fn a_changed_digit_of_the_vectors_is_reported() {
     let kinds = ["reply\t1a2", "+cash", "+position", "+reserve", "+order", "+vault", "+entry", "+sums", "+mode"];
-    for (vectors, markets, kinds) in [(VECTORS, ONE_MARKET, &kinds[..8]), (ISOLATED, THREE_MARKETS, &kinds[..])] {
+    let links = ["-link", "+link", "+open", "-order"];
+    for (vectors, markets, kinds) in
+        [(VECTORS, ONE_MARKET, &kinds[..8]), (ISOLATED, THREE_MARKETS, &kinds[..]), (&linked(), THREE_MARKETS, &links[..])]
+    {
         for kind in kinds {
             let line = vectors.rfind(&format!("\n{kind}")).unwrap() + 1;
             let end = line + vectors[line..].find('\n').unwrap();

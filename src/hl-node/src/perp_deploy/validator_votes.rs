@@ -16,24 +16,24 @@ impl Market {
 }
 
 impl Deployment {
-    /// `D`
+    /// `D`. A market of the main DEX is left to the caller, which gets its index.
     pub(crate) fn halt_by_vote(
         &mut self,
         coin: &str,
         perps: &PerpLedger,
         now: ExchangeTime,
-    ) -> Result<Result<(), u16>, String> {
+    ) -> Result<Result<Option<u32>, u16>, String> {
         let (pdi, index) = match self.find_coin(coin, perps) {
             Ok(found) => found,
             Err(tag) => return Ok(Err(tag)),
         };
         if pdi.is_main() {
-            return Err(format!("a vote halts {coin}, and halts of the main DEX are not implemented"));
+            return Ok(Ok(Some(index as u32)));
         }
         let slot = self.registry.get_mut(pdi).map_err(|e| format!("{e:?}"))?;
         let id = slot.asset_entries[index].word_110;
         Market::halt(slot, id, now);
-        Ok(Ok(()))
+        Ok(Ok(None))
     }
 
     /// `P`. Nothing resumes when the DEX is enabled again.

@@ -1,0 +1,9 @@
+$ python3 -B research/work-items/RE-012-i3911-transport-execution-census/verify.py
+transport                  248 functions 150540 B; never executed: 183, 87817 B
+OK: 248 functions, 9958 of 33668 instructions executed by 22 verifiers; 6 verifiers not counted
+exit 0
+$ python3 -B research/work-items/RE-012-i3911-transport-execution-census/verify.py --trace research/work-items/RE-012-i3911-rate-charge-replay/verify.py
+static: 3 charge callers and 5 Stream::new callers key on IPv4 octets OK
+charge rows=78 instructions=191/205 controls_killed=11/11 vectors_sha256=cec24093557d5b5854d5a8be6b32a3f01d90a41d0ce5f8b3660c062cf55a0556
+OK: research/work-items/RE-012-i3911-rate-charge-replay/verify.py executes the 2 recorded functions as recorded
+exit 0

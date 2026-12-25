@@ -1,0 +1,55 @@
+$ python3 research/work-items/RE-006-i3915-orderbook-unwind-data/register.py --check
+287 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 57
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 176,
+   "windows": 103,
+   "windows_if_registered": 103,
+   "bytes": 13464,
+   "filled_link_field_bytes": 1852,
+   "compiled_bytes": 11612,
+   "owners": {
+    "orderbook/-": 176
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": true,
+   "records": 111,
+   "windows": 60,
+   "windows_if_registered": 60,
+   "bytes": 8004,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 8004,
+   "owners": {
+    "orderbook/-": 111
+   },
+   "tables_found_once_in_the_section": 18
+  }
+ }
+}
+
+$ python3 research/work-items/RE-006-i3915-orderbook-unwind-data/register.py --self-test
+control: function start one byte later: rejected
+control: another CIE: rejected
+control: table four bytes later: rejected
+control: compiled record without filled fields: rejected
+control: last call-frame byte flipped: rejected
+$ python3 research/work-items/RE-006-i3915-orderbook-unwind-data/hdr.py --check
+176 committed entries verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-006-i3915-orderbook-unwind-data/hdr.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
