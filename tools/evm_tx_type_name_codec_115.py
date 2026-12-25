@@ -455,7 +455,10 @@ class Machine:
                 a = self.get(ins.rm, size)
                 n = ins.imm & 0x1f
                 r = (a << n) & m
-                self.setflags(r, size, bool(n and (a >> (8 * size - n)) & 1))
+                if n:
+                    cf = bool(n <= 8 * size and (a >> (8 * size - n)) & 1)
+                    of = bool(((r >> (8 * size - 1)) & 1) ^ cf) if n == 1 else False
+                    self.setflags(r, size, cf, of)
                 self.put(ins.rm, r, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
