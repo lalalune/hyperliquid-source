@@ -12,3 +12,21 @@ control rejected: pointer missing (0x644ac38: pointers differ from .rela.dyn)
 control rejected: unregistered function (0x64965c8: names an unregistered function)
 control rejected: basis missing (one basis per pointer)
 control rejected: parts (parts)
+
+$ python3 -B research/work-items/RE-012-node115-transport-named-data/verify.py --rebuild   # run on 2026-12-25, main 5256f0deee
+frame-poll: 24 equal items named by 2 windows
+timed: 17 equal items named by 1 windows
+body: 17 equal items named by 1 windows
+ip-semaphore: 10 equal items named by 2 windows
+lz4-timing: 4 equal items named by 1 windows
+lz4-poll: 10 equal items named by 1 windows
+traffic-poll: 8 equal items named by 1 windows
+tcp-reports: 6 equal items named by 1 windows
+getters: 6 equal items named by 1 windows
+sampler: 8 equal items named by 1 windows
+evm-decode: 10 equal items named by 1 windows
+greeting-decode: 4 equal items named by 1 windows
+rate-charge: 4 equal items named by 1 windows
+18 recorded sections rebuilt equal
+17 data windows, 527 bytes, equal #115: .data 6 (256 bytes), .data.rel.ro 7 (200 bytes), .rodata 4 (71 bytes)
+17 pointers equal .rela.dyn: 11 name what the compiled pointer names, 6 are read from #115 and name a registered function
