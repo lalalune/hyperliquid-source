@@ -563,7 +563,7 @@ def file_offset(data, secs, va, size=1, executable=False):
         raise ValueError('address range outside u64 address space')
     candidates = []
     for sec in secs:
-        if sec['type'] == 8 or (executable and not sec['flags'] & 4):
+        if sec['type'] == 8 or not (sec.get('flags', 2) & 2) or (executable and not sec['flags'] & 4):
             continue
         if sec['address'] <= va and va + size <= sec['address'] + sec['size']:
             offset = sec['offset'] + va - sec['address']
