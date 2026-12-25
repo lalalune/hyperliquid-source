@@ -227,6 +227,13 @@ all four are now `rust-core`, so the three Option<Cloid> vtables registered here
 names through an LLVM relative lookup table (`movsxd` + `add`) where the node body 0x25eacf0 reads an 8-byte pointer
 table; that trial build is not part of this packet (no log), and 0x642da20 / 0x64a1bd8 stay open.
 
+## Expected Slab (run 20, 2026-12-24)
+
+After the run-20 ownership inventory refresh the data inventory lists two more referrers, and `vtables.py --write` pairs
+two `Expected` vtables of `struct Slab`, 0x64255d0 and 0x64265b0 (slot 0x2420900, an orderbook window), with the crate's
+rebuilt one (32 bytes, slot body equal outside rip-relative displacements, loaded text `struct Slab`). Now 213 equal,
+206 registered (orderbook 136); see [offline.log](offline.log). No crate change.
+
 ## Limits
 
 The method bodies are compared here only to tie each relocation to its target; they are counted under the code windows

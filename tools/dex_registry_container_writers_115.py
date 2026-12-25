@@ -526,15 +526,15 @@ class Machine:
                 cnt = self.get(ins.b, 1) & (63 if size == 8 else 31)
                 a = self.get(ins.a, size)
                 if mn == 'rol':
-                    cnt %= bits
-                    r = ((a << cnt) | (a >> (bits - cnt))) & mask(size) if cnt else a
+                    rot = cnt % bits
+                    r = ((a << rot) | (a >> (bits - rot))) & mask(size) if rot else a
                     if cnt:
                         self.cf = bool(r & 1)
                         self.of = bool(((r >> (bits - 1)) & 1) ^ (r & 1)) if cnt == 1 else None
                 elif cnt:
                     if mn == 'shl':
                         r = (a << cnt) & mask(size)
-                        cf = bool((a >> (bits - cnt)) & 1)
+                        cf = bool((a >> (bits - cnt)) & 1) if cnt <= bits else False
                         of = bool(((r >> (bits - 1)) & 1) ^ cf) if cnt == 1 else None
                     else:
                         r = a >> cnt

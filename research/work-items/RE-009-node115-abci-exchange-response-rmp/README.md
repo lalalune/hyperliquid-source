@@ -50,6 +50,11 @@ Unknowns / not matched
   createSubAccount (0x4e0dc50 / 0x4e0ef70, owned 0x4e0f970 / 0x4e0fa80) where our build merges them; (2) #115 calls
   the shared bool field writer 0x4e0f0d0 with the key as an argument (9 call sites in 6 functions), ours
   specialises it with the key folded. The company structs Flags/Flags2/Flags3 in driver.rs did not change (2).
+- diagnostic.log (diag.py, diagnostic only, RUSTC_BOOTSTRAP=1, never part of the recipe): with -Zmerge-functions=disabled
+  cause (1) disappears (6 changed lines each, all from cause (2)). So #115 did not merge these two identical writers
+  although they sit in the same unit and are called from the same function (the owned pair 0x4e0f970 / 0x4e0fa80 is
+  likewise byte-identical). Whether #115 was built without MergeFunctions or the two writers differ in
+  IR is not established. H160 in a module of its own did not separate them.
 - Which variant makes Inner 40 bytes is not established (Delayed, the vectors and the statuses need only 32).
 
 Toolchain
@@ -65,7 +70,8 @@ Reproduce
     python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/verify.py              (replay records)
     python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/verify.py --build      (cargo rebuild, must equal bodies.bin)
     python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/verify.py --controls   (module control)
+    python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/diag.py              (diagnostic, Inner writers)
     python3 -m unittest tests/test_abci_exchange_response_rmp_115.py
 
-HL_UR_DEPS sets the cargo target directory (default work/user-result-deps). offline.log and control.log hold
+HL_UR_DEPS sets the cargo target directory (default work/user-result-deps). offline.log, control.log and diagnostic.log hold
 the commands and outputs behind every number above.

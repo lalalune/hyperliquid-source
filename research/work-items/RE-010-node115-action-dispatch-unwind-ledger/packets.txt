@@ -110,3 +110,11 @@ RE-010-node115-i3924-step2-a
 RE-010-node115-net-child-vault-groups census.py
 RE-010-node115-dispatch-delay-selector check.py
 RE-001-node115-foundation-p07-decimal-pct build.sh
+RE-027-i3924-central-cancel-collector --build +save-temps
+RE-028-i3924-direct-batch-collector --build +save-temps
+RE-001-node115-l1map-values-collect-v184 --build
+RE-010-node115-deposit-credit-apply --rebuild
+RE-001-i3924-kind-lists-l1map-extend ../RE-010-node115-action-dispatch-unwind-ledger/fixed-work.sh research/work-items/RE-001-i3924-kind-lists-l1map-extend/verify.py work/hlm-target/RE-001-i3924-kind-lists-l1map-extend --rebuild
+RE-010-node115-i3924-send-asset-prepare ../RE-010-node115-action-dispatch-unwind-ledger/fixed-work.sh research/work-items/RE-010-node115-i3924-send-asset-prepare/verify.py work/action-dispatch115/send-asset-prepare
+RE-010-node115-i3924-venue-deactivate ../RE-010-node115-action-dispatch-unwind-ledger/fixed-work.sh research/work-items/RE-010-node115-i3924-venue-deactivate/verify.py work/action-dispatch115/venue-deactivate
+RE-002-node115-alloc-p04-bs58-decode-with ../RE-010-node115-action-dispatch-unwind-ledger/fixed-work.sh research/work-items/RE-002-node115-alloc-p04-bs58-decode-with/rebuild.py work/action-dispatch-unwind/bs58-build --build work/action-dispatch-unwind/bs58-build
