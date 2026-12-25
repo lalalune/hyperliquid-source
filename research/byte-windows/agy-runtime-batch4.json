@@ -10,22 +10,42 @@
       "label": "Profiled RwLock read looking up validator IPv4 address (0x4fc1c60)",
       "target_body_sha256": "356bb89d7b03152a0c5facd7b946c830a31316e08a735c3764f3776eaa4defae",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch4/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 363787,
         "length": 1736,
-        "body_sha256": "e66c2386d91de1ac99b4f68d225aa7a7429af1837719efb349088a1ce7642ada"
+        "body_sha256": "356bb89d7b03152a0c5facd7b946c830a31316e08a735c3764f3776eaa4defae"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 46 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch4-4fc1c60",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 83631200,
+        "end": 83632936,
+        "label": "Profiled RwLock read looking up validator IPv4 address (0x4fc1c60)",
+        "target_body_sha256": "356bb89d7b03152a0c5facd7b946c830a31316e08a735c3764f3776eaa4defae",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch4/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1736,
+          "body_sha256": "e66c2386d91de1ac99b4f68d225aa7a7429af1837719efb349088a1ce7642ada"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 46 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Counted profiled RwLock read checking engine flag on rayon ThreadPool (0x4fc2f30)",
       "target_body_sha256": "6fb26148728fbd9320ed640ed0fcc10490c33cb54abcc54a31b21c61b55e9a81",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch4/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1736,
+        "offset": 367108,
         "length": 1373,
-        "body_sha256": "5464ed5e1fb3388c00142eac1f745563afbb79411123505dce0efc66cf341ade"
+        "body_sha256": "6fb26148728fbd9320ed640ed0fcc10490c33cb54abcc54a31b21c61b55e9a81"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 36 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch4-4fc2f30",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 83636016,
+        "end": 83637389,
+        "label": "Counted profiled RwLock read checking engine flag on rayon ThreadPool (0x4fc2f30)",
+        "target_body_sha256": "6fb26148728fbd9320ed640ed0fcc10490c33cb54abcc54a31b21c61b55e9a81",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch4/bodies.bin",
+          "encoding": "binary",
+          "offset": 1736,
+          "length": 1373,
+          "body_sha256": "5464ed5e1fb3388c00142eac1f745563afbb79411123505dce0efc66cf341ade"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 36 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "label": "Counted profiled RwLock read fetching conditional 0x80-byte snapshot on rayon ThreadPool (0x4fc3490)",
       "target_body_sha256": "8ea06b31e836d23cf66e49f266aafb39dc960857b223b06d7ed88f9470a2837d",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch4/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3109,
+        "offset": 368481,
         "length": 2347,
-        "body_sha256": "a028e53a35d26d80e67669de0c6c82ad95f57fe6c2db24ce0f488904feee2184"
+        "body_sha256": "8ea06b31e836d23cf66e49f266aafb39dc960857b223b06d7ed88f9470a2837d"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 47 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
-        "pointer": [
-          "models",
-          2,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch4-4fc3490",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 83637392,
+        "end": 83639739,
+        "label": "Counted profiled RwLock read fetching conditional 0x80-byte snapshot on rayon ThreadPool (0x4fc3490)",
+        "target_body_sha256": "8ea06b31e836d23cf66e49f266aafb39dc960857b223b06d7ed88f9470a2837d",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch4/bodies.bin",
+          "encoding": "binary",
+          "offset": 3109,
+          "length": 2347,
+          "body_sha256": "a028e53a35d26d80e67669de0c6c82ad95f57fe6c2db24ce0f488904feee2184"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 47 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch4/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
       }
     }
   ]

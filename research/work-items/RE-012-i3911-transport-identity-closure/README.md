@@ -2,7 +2,7 @@
 
 - Component: `transport`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read as data, never run.
-- This packet changes the body of three registry rows and the label of 20, named below. It changes no owner and no gate.
+- This packet changes the body of three registry rows and the label of 3, named below. It changes no owner and no gate.
 
 ## Question
 
@@ -13,7 +13,7 @@ writer closures left it on 2026-12-25, when the owner moves landed; [transport-f
 which counts from the registry, now has the same 238. **This list is provisional**: a check of the ownership rule across
 transport, bridge, fees and action-wire is under way, and functions may still move in or out.
 
-## Result: points 2 and 5 are not met
+## Result: point 5 is not met
 
 [closure.py](closure.py) measures all points from #115, the registry, the unwind ledgers and the content audit. Two independent reviews refused earlier
 versions of this packet; the measurement got stricter each time.
@@ -21,7 +21,7 @@ versions of this packet; the measurement got stricter each time.
 | Point | Result | Measured |
 | --- | --- | --- |
 | 1. Extents | met for the provisional list | 238 of 238 have one registered window with the extent of their unwind entry; no overlap |
-| 2. Raw-equal | **not met** | 238 of 238 registered bodies equal #115 in every byte, but 14 of them come from no build that fits #115: 13 need an edited library source, one an added compiler pass |
+| 2. Raw-equal | met | 238 of 238 registered bodies equal #115 in every byte, and each code comes from a build with unmodified sources; 3 of these builds need an LLVM flag. 19 were first registered from other builds, see below |
 | 3. Relocation operands | met | 4,435 recorded fields, each on an operand of #115 that can hold it. All 4,343 operands that leave their function have one. 117 thread-local immediates: 85 have a recorded field, for 32 a compiled body holds the load that the linker rewrites to these bytes |
 | 4. Code destinations | met | 616 functions, all registered with their full extent, and 8 named imports |
 | 5. Data destinations | **not met** | 473 addresses, 472 in a registered data window whose bytes equal #115. Open: 32 panic Locations that only a probe compiled, and 44 operands to 7 statics whose function is a stand-in in the build |
@@ -33,23 +33,29 @@ panic Location. [measure.json](measure.json) lists every open object by address.
 
 ## Point 2: builds that are not ordinary
 
-[builds.tsv](builds.tsv) names 20 functions, each with a quote from its packet. The same words are in `label` and `source_kind` of the row.
+[builds.tsv](builds.tsv) names 3 functions, each with a quote from its packet. The same words are in `label` and `source_kind` of the row.
 
 | Functions | What the build needs | Without it |
 | --- | --- | --- |
-| 0x2cee240 to 0x2ceeea0 (7), 0x2cef0b0 to 0x2cef6e0 (4) | **one edited expression in Tokio 1.53.1**, `sync/mpsc/block.rs` | right length, one failure path stands before the other two instead of after them |
-| 0x26a71c0 and its copy 0x5a2ff40 | **edited serde_core 1.0.229**: `#[inline(always)]` on `serialize_entry` | not recorded |
-| 0x2ce1590 | **an added pass**: `-Cno-prepopulate-passes -Cpasses=function(sroa,memcpyopt),default<O3>` | right length, 34 bytes differ |
-| 0x5a5ba50 | `-force-import-all -inline-threshold=225` | 128 bytes instead of 123 |
-| 0x4785a10 | `-inline-threshold=205 -inlinehint-threshold=205` | 1,163 bytes instead of 1,021 |
-| 0x47855c0 | `-disable-nounwind-inference` | right length, one address is computed earlier |
 | 0x2ceda40, 0x2cedc50, 0x2cedf60 | `-inline-threshold=275` | Tokio's send is not inlined |
 
-The first 14 are open: nobody shows that the node was built from such sources. For the eleven channel constructors
-[channel-constructors](../RE-006-node115-transport-4of4-dec24-channel-constructors/README.md) removed the two LLVM options that the version before named; the edit stays.
-0x2b7a290 and 0x5ab5be0 were open because their registered bodies were compiled with lz4_flex 0.14.0, a release that #115 contradicts.
-[lz4-release](../RE-006-node115-transport-4of4-dec24-lz4-release/README.md) gets the same code from the unmodified 0.11.6, so they count now.
-The other 6 use unmodified sources with a flag and count as matched; a build with plain rustc would be better evidence. No plain attempt was made for this packet.
+These 3 use unmodified sources with a flag and count as matched; a build with plain rustc would be better evidence. No plain attempt was made for this packet.
+
+**The 16 that were open.** The review refused bodies from an edited library, an added pass, or a library release that #115 contradicts. Other packets have since
+compiled all 16 again from unmodified sources with plain rustc; their checks are in [offline.log](offline.log):
+
+| Functions | What the older build needed | What replaces it |
+| --- | --- | --- |
+| 0x2cee240 to 0x2ceeea0, 0x2cef0b0 to 0x2cef6e0 (11) | an edit of Tokio's `Block::new` and two flags | a boxed value of size zero in the same unit: [channel-constructors](../RE-006-node115-transport-4of4-dec24-channel-constructors/README.md) |
+| 0x2b7a290, 0x5ab5be0 | lz4_flex 0.14.0 | 0.11.6, compressor in a shared crate: [lz4-release](../RE-006-node115-transport-4of4-dec24-lz4-release/README.md) |
+| 0x26a71c0, 0x5a2ff40 | an edit of serde_core | a second user of the string writer: [peer-ip-serializer](../RE-006-node115-transport-4of4-dec24-peer-ip-serializer/README.md) |
+| 0x2ce1590 | an added pass | the enums in a module of their own: [greeting-decoder](../RE-006-node115-transport-4of4-dec24-greeting-decoder/README.md) |
+
+Three more bodies needed a flag and do not any more: 0x4785a10 ([plain-builds](../RE-012-i3911-transport-plain-builds/README.md)), 0x5a5ba50 ([forward-capture](../RE-006-node115-transport-4of4-dec24-forward-capture/README.md)) and
+0x47855c0 ([codec-sampler](../RE-006-node115-transport-4of4-dec24-codec-sampler/README.md)).
+
+The new builds prove the code outside the relocation fields. Where a row still cites the older build, its label names the packet with the new one. The
+second users, the zero-sized box and the numbers of codegen units are assumptions of the harnesses about the node.
 
 ## Point 5: what is open
 
@@ -68,7 +74,9 @@ The other 6 use unmodified sources with a flag and count as matched; a build wit
   from #115. The 32 are all in `net_utils/src` and `base/src`.
 - **Operands without content.** None is left. The [content audit](../RE-001-node115-operand-content-audit/README.md) and
   [operand-content](../RE-006-node115-transport-4of4-dec24-operand-content/README.md) have the compiled content of all 1,277 data operands: 931 equal, 302 with only
-  another path, line or column in a Location (that is what the table above is about), 44 to a stand-in.
+  another path, line or column in a Location (that is what the table above is about), 44 to a stand-in. The audit itself lists only 14 as different: it
+  counts the 30 operands to 0x64f01c0 as equal, because a packet of its own compiled that cell. The builds of these functions have another initializer behind
+  the cell, just as with the other 14, so they stay open here (`BORROWED` in closure.py).
 - **Stand-ins.** The 44 name 7 statics that hold a pointer to a function, and the build has another function there. [statics.tsv](statics.tsv) names the function of
   #115 behind each. All are matched by packets of their own, but no build has the transport function and the real static together.
 
@@ -76,7 +84,7 @@ The other 6 use unmodified sources with a flag and count as matched; a build wit
   | --- | --- | ---: |
   | 0x64f01c0 | 0x1568de0, matched by [build-mode-initializer](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md) | 30, in 28 functions |
   | 0x64fdc70 | 0x47834c0 | 8 |
-  | 0x64f0190 | 0x15689d0, equal outside its fields | 2 |
+  | 0x64f0190 | 0x15689d0 | 2 |
   | 0x64f06c0 | 0x17785f0 | 1 |
   | 0x64965c8 | 0x4772530 | 1 |
   | 0x64fdc60, 0x64fdcb0 | 0x4780990, 0x47833c0, equal outside their fields | 1 each |
@@ -137,7 +145,7 @@ first-party Location, net_utils/src/rw_lock.rs:110, comes from inlined lock code
 [ownership rules](../RE-001-node115-ownership-rules/rules.md) decide by a type (R1) before a line (R5a), so it belongs to abci. No table of that packet has a row
 for `SlowAbciThreadPool`; that the type is one of abci is an inference from its name and callers. If transport were right, 239 would be counted.
 
-**Callees and data of others.** 182 of the 616 functions reached are equal only outside their own relocation fields. They belong to other
+**Callees and data of others.** 139 of the 616 functions reached are equal only outside their own relocation fields. They belong to other
 components or to library code. Data windows are checked for their bytes; where their pointers lead is up to their own packets.
 [transport-named-data](../RE-012-node115-transport-named-data/README.md) reads 6 of its 17 pointers from #115, and its six lz4_flex Locations fit
 releases 0.11.4 to 0.11.7.

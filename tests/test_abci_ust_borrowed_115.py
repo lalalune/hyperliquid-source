@@ -53,7 +53,10 @@ class BorrowedUst115(unittest.TestCase):
             self.assertEqual(row["callers"]["direct"], start)
             self.assertEqual(w["component"], "abci")
             self.assertNotIn("dependency", w)
-            self.assertEqual(w["relocations"]["pointer"], ["records", n, "relocations"])
+            orig = w
+            while orig.get("relocations") is None and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", n, "relocations"])
             unit = self.units["base" if n else "key"]
             obj = bytes.fromhex(unit["code"])
             target = bytes.fromhex(row["target"])
@@ -61,11 +64,11 @@ class BorrowedUst115(unittest.TestCase):
             self.assertEqual(fields, unit["relocations"])
             self.assertEqual(len(fields), 32 if n else 33)
             self.assertEqual(w["end"], start + len(target))
-            self.assertEqual(w["source"]["offset"], 1311 if n else 0)
-            self.assertEqual(w["source"]["length"], 1306 if n else 1311)
-            i = w["source"]["offset"]
-            self.assertEqual(obj, self.blob[i:i+w["source"]["length"]])
-            self.assertEqual(sha(obj), w["source"]["body_sha256"])
+            self.assertEqual(orig["source"]["offset"], 1311 if n else 0)
+            self.assertEqual(orig["source"]["length"], 1306 if n else 1311)
+            i = orig["source"]["offset"]
+            self.assertEqual(obj, self.blob[i:i+orig["source"]["length"]])
+            self.assertEqual(sha(obj), orig["source"]["body_sha256"])
             self.assertEqual(sha(target), w["target_body_sha256"])
             self.assertEqual(compare(obj, target, fields), row["comparison"])
             self.assertEqual(row["comparison"]["equal_non_relocation_bytes"], 1178 if n else 1179)

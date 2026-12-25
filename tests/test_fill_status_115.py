@@ -38,7 +38,7 @@ class FillStatusTest(unittest.TestCase):
                              ("node115-fp-i3908-p02v-%x" % r["start"], r["start"], r["end"], "assets"))
             self.assertNotIn("comparison_mode", w)
             self.assertNotIn("unmatched", w["label"])
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertEqual(w.get("prior_candidate", w)["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(w["target_body_sha256"], r["target_sha256"])
 
 

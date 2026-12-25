@@ -32,7 +32,7 @@ class DepositCore(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"]) for w in withdrawn], [("0x44ae810", "0x44af2e1")])
         lead = json.loads((ROOT / "research/byte-windows/vaults-lead.json").read_text())
         match = [w for w in lead["windows"] if w["start"] == 0x44AE810]
-        self.assertEqual([(w["end"], w["evidence"]) for w in match],
+        self.assertEqual([(w["end"], (w.get("prior_candidate") or w)["evidence"]) for w in match],
                          [(0x44AF2E1, "research/work-items/RE-001-i3925-vaults-deposit-core-match/census.json")])
 
     def test_log_records_the_withdraw_control(self):

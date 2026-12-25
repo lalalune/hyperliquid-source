@@ -83,7 +83,7 @@ class TestAgyRuntimeBatch3Node115(unittest.TestCase):
         bodies = (ITEM / "bodies.bin").read_bytes()
         rec = json.loads((ITEM / "records.json").read_text())
         for idx, wid in enumerate(sorted(ids)):
-            w = by_id[wid]
+            w = by_id[wid].get("prior_candidate") or by_id[wid]
             start = w["start"]
             end = w["end"]
             src_off = w["source"]["offset"]

@@ -21,7 +21,7 @@ class P11NewtypeRmpShims(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w.get('prior_candidate', w)['source']['path'].startswith(rel)]
         records = json.loads((HERE / 'comparison.json').read_text())['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:

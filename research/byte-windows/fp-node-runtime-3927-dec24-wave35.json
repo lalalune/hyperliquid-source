@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w35-5a70660",
-   "label": "alert on validator to signer changes every 10,000 blocks (typed stand-ins) (0x5a70660)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94832224,
-   "end": 94833682,
-   "target_body_sha256": "30b3d45cbdedd96aac2f2fe0ad850b10f3a01aa15efd72758c34dab3b85c624b",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave35/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1458,
-    "body_sha256": "83b53b21f3bb0497facef1d5781cb287839eb523fa36f9fbfe1ef675cbade324"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave35/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave35/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w35-5a70660",
+      "label": "alert on validator to signer changes every 10,000 blocks (typed stand-ins) (0x5a70660)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94832224,
+      "end": 94833682,
+      "target_body_sha256": "30b3d45cbdedd96aac2f2fe0ad850b10f3a01aa15efd72758c34dab3b85c624b",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 581470,
+        "length": 1458,
+        "body_sha256": "30b3d45cbdedd96aac2f2fe0ad850b10f3a01aa15efd72758c34dab3b85c624b"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w35-5a70660",
+        "label": "alert on validator to signer changes every 10,000 blocks (typed stand-ins) (0x5a70660)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94832224,
+        "end": 94833682,
+        "target_body_sha256": "30b3d45cbdedd96aac2f2fe0ad850b10f3a01aa15efd72758c34dab3b85c624b",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave35/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1458,
+          "body_sha256": "83b53b21f3bb0497facef1d5781cb287839eb523fa36f9fbfe1ef675cbade324"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave35/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave35/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

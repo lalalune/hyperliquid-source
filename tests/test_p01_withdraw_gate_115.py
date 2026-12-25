@@ -27,7 +27,7 @@ class WithdrawGate(unittest.TestCase):
     def test_registered_windows_are_the_packet_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/vaults-p01.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        mine = [w for w in shard["windows"] if (w.get("prior_candidate") or w)["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
         self.assertEqual(len(mine), 1)

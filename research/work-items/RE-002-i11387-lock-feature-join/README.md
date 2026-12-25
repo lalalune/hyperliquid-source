@@ -45,30 +45,22 @@ needs `^0.9.2`. The table is not changed for it here.
 
 | Verdict | Packages |
 | --- | ---: |
-| `agrees`: the one release #115 can have | 51 |
-| `compatible`: in the range that #115 allows | 20 |
-| `must_change`: linked, another release is proven | 14 |
+| `agrees`: the one release #115 can have | 57 |
+| `compatible`: in the range that #115 allows | 22 |
+| `must_change`: linked, another release is proven | 6 |
 | `unknown`: linked, no evidence names a release | 15 |
-| `agrees_host`, build time only | 5 |
-| `must_change_host`, build time only | 11 |
+| `agrees_host`, build time only | 6 |
+| `must_change_host`, build time only | 10 |
 | `unknown_host`, build time only | 37 |
 | `cannot_matter`, not built for Linux x86-64 | 2 |
 
 | Must change (linked) | Lock | #115 |
 | --- | --- | --- |
 | alloy-consensus | 2.1.1 | 2.3.0 |
-| alloy-eip2930 | 0.2.4 | 0.2.3 |
-| alloy-eip7702 | 0.6.4 | 0.6.3 |
 | alloy-eips | 2.1.1 | 2.3.0..2.4.2 |
 | alloy-primitives | 1.7.3 | 1.6.1 |
-| alloy-rlp | 0.3.17 | 0.3.15 or 0.3.16 |
-| alloy-trie | 0.9.9 | 0.9.5..0.9.8 |
 | const-hex | 1.20.0 | 1.14.0 or 1.14.1 |
-| either | 1.19.0 | 1.17.0 |
-| nybbles | 0.4.9 | 0.4.8 |
-| ruint | 1.21.1 | 1.20.0 |
 | serde_json | 1.0.152 | 1.0.151 |
-| thiserror | 2.0.21 | 2.0.9 |
 | twox-hash | 2.1.5 | 2.1.3 |
 
 const-hex is refused by Location evidence, the others by `TypeId`.
@@ -81,7 +73,7 @@ package of the lock is built for Linux x86-64, and none of the 16 `unknown_host`
 
 Unknown (linked): cpufeatures 0.3.1 (#115 has 0.2.x), libz-sys, lz4-sys, rustc-hash 2.1.1, snap, strum, zerocopy, zstd-sys. Some come from first-party code, which this method cannot see.
 
-Of the 21 conflicts that `check_lock.py` reports (after aligning `openssl`, `openssl-sys`, `bitflags`, `futures-task`, `getrandom`, `libc`, `log`, `memchr`, `mio`, `pin-project-lite`, `pin-utils`, and `socket2` in `src/hl-node/Cargo.lock`), 11 are must-change entries (`alloy-consensus`, `alloy-eip2930`, `alloy-eip7702`, `alloy-eips`, `alloy-primitives`, `alloy-rlp`, `alloy-trie`, `const-hex`, `nybbles`, `ruint`, `serde_json`). The remaining 10 are multi-version crates that the lock holds once (`block-buffer-0.9.0`, `hashbrown-0.15.2`, `hashbrown-0.16.1`, `indexmap`, `secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `sha2-0.9.9`, `socket2-0.4.10`, `socket2-0.5.7`).
+Of the 15 conflicts that `check_lock.py` reports (after aligning 21 `#115` packages in `src/hl-node/Cargo.lock`), 5 are must-change entries (`alloy-consensus`, `alloy-eips`, `alloy-primitives`, `const-hex`, `serde_json`, all pinned directly in sibling `src/` crates). The remaining 10 are multi-version crates that the lock holds once (`block-buffer-0.9.0`, `hashbrown-0.15.2`, `hashbrown-0.16.1`, `indexmap`, `secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `sha2-0.9.9`, `socket2-0.4.10`, `socket2-0.5.7`).
 
 82 table rows are absent from the lock (down from 95).
 
