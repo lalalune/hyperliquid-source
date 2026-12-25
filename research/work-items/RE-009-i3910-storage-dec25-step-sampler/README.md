@@ -2,8 +2,8 @@
 
 - Target: Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - **Not registered.** [RE-012-i3927-node-runtime-dec25-wave2](../RE-012-i3927-node-runtime-dec25-wave2/) reached main first with the same
-  function, so its window counts and this one adds no coverage. The shard file `fp-storage-3910-dec25-step-sampler.json` is kept but not
-  listed in the registry. This packet is a second, separately written source for the same bytes.
+  function, so its window counts and this one adds no coverage. The shard file `fp-storage-3910-dec25-step-sampler.json` holds the window of
+  [the upload check](../RE-009-i3910-storage-dec25-upload-check/) instead. This packet is a second, separately written source for the same bytes.
 - No gate changes. The captured binary is parsed, never run. The harness is compiled, never run.
 - `0x5b298d0` equals compiled Rust outside the relocation fields, over its complete `.eh_frame` FDE.
   `tools/unwind_compare_115.py` gives `equal`. Tag: node-runtime, first-party (location `node/src/group_and_seq_sampler.rs:169:10`).
@@ -53,3 +53,5 @@ gave the match. The real crate gets its split from its other code, so neither th
 
 `offline.log` is the output of `python3 verify.py --rebuild --self-test`: two offline builds with an empty `CARGO_HOME`, then the controls.
 The lock file has no registry entry.
+
+Registered elsewhere: `0x5b298d0` by `node115-nr-dec25-w2-5b298d0`. Another packet put the same function on main first, so this packet keeps its evidence without a window.

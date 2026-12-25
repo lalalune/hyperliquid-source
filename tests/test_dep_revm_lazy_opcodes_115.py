@@ -2,9 +2,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-lazy-opcodes"
 spec = importlib.util.spec_from_file_location("revm_lazy_opcodes", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -26,6 +29,7 @@ class LazyOpcodeTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (22, 9840, 9181))
         self.assertEqual(len(self.doc["models"]), 13)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        shard["windows"] = as_registered(shard["windows"], PACKET.name)
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_slots_name_the_compiled_handler(self):

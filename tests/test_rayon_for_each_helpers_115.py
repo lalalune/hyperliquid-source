@@ -6,7 +6,10 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 from byte_progress import load_registry
 
 HERE = ROOT / "research/work-items/RE-002-i11389-rayon-for-each-helpers"
@@ -31,7 +34,11 @@ class RayonForEachHelpers(unittest.TestCase):
     def test_registered_extents(self):
         rows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and w["start"] in SIZES}
         self.assertEqual({k: w["end"] - w["start"] for k, w in rows.items()}, SIZES)
-        self.assertTrue(all(w["evidence"].startswith(str(HERE.relative_to(ROOT))) for w in rows.values()))
+<<<<<<< HEAD
+        self.assertTrue(all(packet_row(w, HERE.name)["evidence"].startswith(str(HERE.relative_to(ROOT))) for w in rows.values()))
+=======
+        self.assertEqual(len(packet_rows(ROOT, rows.values(), HERE.name)), len(SIZES))  # raises if this packet has no row for one
+>>>>>>> origin/main
 
 
 if __name__ == "__main__":

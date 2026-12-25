@@ -48,6 +48,10 @@ class VaultsDepositSharesNarrow3Tests(unittest.TestCase):
         self.assertIn("0x41765b3", out)
         log = (PACKET / "offline.log").read_text()
         for line in out.splitlines():
+            if line.startswith("registry windows overlapping"):
+                # The log predates the window that RE-001-node115-vaults-add-deposit registered for this function.
+                self.assertIn(line.split(": ", 1)[1], ("[]", "['node115-node115-vaults-add-deposit-44ad9e0']"))
+                continue
             self.assertIn(line, log)
 
 

@@ -1,0 +1,104 @@
+   Compiling proc-macro2 v1.0.107 ($ROOT/work/tmpvaxp5cb5/probe/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 ($ROOT/work/tmpvaxp5cb5/probe/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 ($ROOT/work/tmpvaxp5cb5/probe/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 ($ROOT/work/tmpvaxp5cb5/probe/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling zmij v1.0.23 ($ROOT/work/tmpvaxp5cb5/probe/vendor/zmij-1.0.23)
+   Compiling find-msvc-tools v0.1.18
+   Compiling num-traits v0.2.19
+   Compiling serde v1.0.229 ($ROOT/work/tmpvaxp5cb5/probe/vendor/serde-1.0.229)
+   Compiling cc v1.14.0
+   Compiling serde_json v1.0.154 ($ROOT/work/tmpvaxp5cb5/probe/vendor/serde_json-1.0.154)
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10 ($ROOT/work/tmpvaxp5cb5/probe/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling memchr v2.8.3 ($ROOT/work/tmpvaxp5cb5/probe/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11 ($ROOT/work/tmpvaxp5cb5/probe/itoa-1.0.11)
+   Compiling serde_derive v1.0.229 ($ROOT/work/tmpvaxp5cb5/probe/vendor/serde_derive-1.0.229)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling chrono v0.4.38 ($ROOT/work/tmpvaxp5cb5/probe/chrono)
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling base v0.0.0 ($ROOT/work/tmpvaxp5cb5/probe/base)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node v0.0.0 ($ROOT/work/tmpvaxp5cb5/probe/node)
+   Compiling hl v0.0.0 ($ROOT/work/tmpvaxp5cb5/probe/hl)
+    Finished `release` profile [optimized] target(s) in 18.20s
+without replayed decisions the function has 906 bytes
+   Compiling proc-macro2 v1.0.107 ($ROOT/work/tmpvyna_g6c/probe/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 ($ROOT/work/tmpvyna_g6c/probe/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 ($ROOT/work/tmpvyna_g6c/probe/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 ($ROOT/work/tmpvyna_g6c/probe/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229 ($ROOT/work/tmpvyna_g6c/probe/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23 ($ROOT/work/tmpvyna_g6c/probe/vendor/zmij-1.0.23)
+   Compiling num-traits v0.2.19
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.14.0
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.154 ($ROOT/work/tmpvyna_g6c/probe/vendor/serde_json-1.0.154)
+   Compiling syn v3.0.10 ($ROOT/work/tmpvyna_g6c/probe/vendor/syn-3.0.10)
+   Compiling memchr v2.8.3 ($ROOT/work/tmpvyna_g6c/probe/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11 ($ROOT/work/tmpvyna_g6c/probe/itoa-1.0.11)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229 ($ROOT/work/tmpvyna_g6c/probe/vendor/serde_derive-1.0.229)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling chrono v0.4.38 ($ROOT/work/tmpvyna_g6c/probe/chrono)
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling base v0.0.0 ($ROOT/work/tmpvyna_g6c/probe/base)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node v0.0.0 ($ROOT/work/tmpvyna_g6c/probe/node)
+   Compiling hl v0.0.0 ($ROOT/work/tmpvyna_g6c/probe/hl)
+    Finished `release` profile [optimized] target(s) in 20.82s
+without replayed decisions the function has 906 bytes
+two builds in new target folders give the saved bodies.bin and census.json
+0x50e8540 outcome line writer: 1161 bytes, raw-equal 1063, outside fields 1049/1049, 28 operands, exception table 40 bytes equal, 1049 bit flips rejected
+  +0x01e -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x069 -> 0x4fcd860 callee 306/316 bytes, different
+  +0x0f3 -> 0x50a3510 callee 552/552 bytes, equal outside fields
+  +0x15c -> 0x64e4d08 GOT slot, RELATIVE 0x2eabb50
+  +0x195 -> 0x50a3510 callee 552/552 bytes, equal outside fields
+  +0x1e8 -> 0x4faed00 callee 281/281 bytes, equal outside fields
+  +0x226 -> 0x59f6ce0 callee 691/691 bytes, equal outside fields
+  +0x245 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x26b -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x277 -> 0x50f0580 external callee, not compared
+  +0x287 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x2a2 -> 0x91b3d0 data operand, not compared
+  +0x2ac -> 0x5b2c010 callee 106/106 bytes, equal outside fields
+  +0x2b8 -> 0x91b3d0 data operand, not compared
+  +0x2c2 -> 0x5b2c010 callee 106/106 bytes, equal outside fields
+  +0x30f -> 0x64e0018 GOT slot, RELATIVE 0x14c38a0
+  +0x32c -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x34e -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x370 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x392 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x3b4 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x3d6 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x3f8 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x41a -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x43c -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x456 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x47d -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x485 -> 0x63f0a50 external callee, not compared

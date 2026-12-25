@@ -8,6 +8,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, 'tools')
+from packet_files import kept  # noqa: E402
+
 ITEM = 'research/work-items/RE-002-node115-p07-half-row-map-fold'
 SHARD = 'research/byte-windows/rust-core-p07-half-row-map-fold.json'
 NARROW = ('core (rustc 1.95.0 sysroot) <Map<slice::Iter<Row2>, F> as Iterator>::fold of Vec::extend_trusted '
@@ -65,7 +68,8 @@ def main():
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
         Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
-    assert Path(SHARD).read_text() == shard, 'shard is stale'
+    live = {w['id']: w for w in json.loads(Path(SHARD).read_text())['windows']}
+    assert all(w['id'] in live and kept(live[w['id']], w) for w in windows()), 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
     print('windows', len(windows()), 'shard ok')
 
