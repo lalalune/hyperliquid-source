@@ -39,8 +39,8 @@ def check_tables(rows, travel, types, ruled):
             bad.append(f'{a}: change is {want}, not {r["change"]}')
         if want in ('claim', 'retag', 'move') and r['strength'] == 'weak':
             bad.append(f'{a}: a weak row changes an owner')
-        if r['rule'] == 'R7' and want not in ('keep', 'undecided'):
-            bad.append(f'{a}: R7 changes an owner')
+        if r['rule'] in ('R5', 'R6', 'R7') and want not in ('keep', 'undecided'):
+            bad.append(f'{a}: {r["rule"]} changes an owner')
         if r['lead'] != '-' and r['strength'] != 'weak':
             bad.append(f'{a}: a decided row has a lead')
         touches = {old.split('/')[0], new.split('/')[0]} & PEER
@@ -132,7 +132,10 @@ def glue_error(md, body, va):
             got, put = i.regs_access()
             for r in got:
                 q = wide.get(i.reg_name(r), i.reg_name(r))
-                if q in GLUE_ARGS and q not in written and not i.mnemonic.startswith(('xor', 'sub', 'sbb', 'pxor', 'push')):
+                zeroing = (i.mnemonic in ('xor', 'sub', 'sbb', 'pxor') and len(i.operands) == 2
+                           and all(o.type == x86.X86_OP_REG for o in i.operands)
+                           and i.operands[0].reg == i.operands[1].reg)
+                if q in GLUE_ARGS and q not in written and not zeroing:
                     return 'reads the argument ' + q
             written |= {wide.get(i.reg_name(r), i.reg_name(r)) for r in put}
         if i.mnemonic == 'call':
