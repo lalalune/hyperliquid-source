@@ -1,0 +1,17 @@
+index relocated, rows relocated [((False, False), 256), ((False, True), 256)]
+reserve 57
+prior writer 57 stopped 455 returned
+
+thread 'main' (53084) panicked at research/work-items/RE-001-i3925-vaults-membership/resizing-writer/probe.rs:55:18:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Traceback (most recent call last):
+  File "research/work-items/RE-001-i3925-vaults-membership/sparse-writer/writer.py", line 98, in <module>
+    actual = subprocess.check_output(['work/vwriter'],input=b''.join(inputs))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['work/vwriter']' returned non-zero exit status 101.

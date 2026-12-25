@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-node-runtime-peer-count-wave35-4fabf60",
+   "label": "unmatched same-extent candidate: count of the peers in a parking_lot RwLock<L1Map<Ipv4Addr, 20-byte value>> that are absent from a BTreeSet<Ipv4Addr> (saturating count), only caller the child peers status log task 0x5a628d0 (0x4fabf60; 237 aligned instructions equal, 322 bytes differ outside relocation fields: loop latch layout)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83541856,
+   "end": 83542799,
+   "target_body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-peer-count-wave35/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 943,
+    "body_sha256": "e45191588e6555e04907d9638dcb92fa0771ef9b94121b32abb54b1ca49d56e6"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-peer-count-wave35/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-peer-count-wave35/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

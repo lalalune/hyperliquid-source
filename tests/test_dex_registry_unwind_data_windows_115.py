@@ -39,9 +39,9 @@ class DexRegistryUnwindDataWindows(unittest.TestCase):
 
     def test_counts(self):
         fdes = [r for r in self.rows if r[0] == ".eh_frame"]
-        self.assertEqual(len(fdes), 84)
-        self.assertEqual(sum(len(r[2]) for r in fdes), 6088)
-        self.assertEqual(len(json.loads((ROOT / SHARD).read_text())["data_windows"]), 75)
+        self.assertEqual(len(fdes), 90)
+        self.assertEqual(sum(len(r[2]) for r in fdes), 6592)
+        self.assertEqual(len(json.loads((ROOT / SHARD).read_text())["data_windows"]), 81)
 
     def test_every_record_is_a_dex_registry_window(self):
         for section, va, blob, start, owner, fields in self.rows:

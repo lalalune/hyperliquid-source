@@ -95,6 +95,13 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     registry_path = (root / registry_rel).resolve()
     _require(not registry_path.is_relative_to(shard_dir),
              'byte shard directory contains the registry index itself')
+    # Writing the index truncates its inode: an index hardlinked
+    # to another file would rewrite that file with the index
+    # payload. (A hardlink to a planned shard is refused with
+    # the shard targets below.)
+    _require(not registry_path.is_file()
+             or registry_path.stat().st_nlink == 1,
+             'byte registry index is hardlinked')
     _require(not os.path.lexists(shard_dir) or shard_dir.is_dir(),
              f'byte shard directory is not a directory: {shard_dir_rel}')
 
@@ -167,6 +174,16 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
             _require(not target.is_symlink()
                      and (not os.path.lexists(target) or target.is_file()),
                      f'planned byte shard target is not a regular file: {filename}')
+            # A hardlinked target passes the symlink check but
+            # write_text truncates the shared inode: a shard
+            # hardlinked to the index (or to another planned
+            # shard, or to any other file) is overwritten by the
+            # index/second shard payload, leaving the index
+            # listing a shard whose contents are not its windows
+            # -- or rewriting a file outside the plan.
+            _require(not os.path.lexists(target)
+                     or target.stat().st_nlink == 1,
+                     f'planned byte shard target is hardlinked: {filename}')
         for entry in sorted(shard_dir.glob('*.json')):
             if entry.name not in written_files and (entry.is_symlink() or entry.is_file()):
                 stale_files.append(entry)

@@ -1,0 +1,588 @@
+{
+  "elf": "864d4ea4ffc1f5355f9f4d1236d1d5e7f61c22a60d392ef4c577cf17a2d21c69",
+  "node": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rows": {
+    "0x36d2c20": [
+      {
+        "body": "4157415641554154534989fe488b5f084c8b7f104d85ff743d4c8d63204c8b2d24310900eb13662e0f1f8400000000004983c43049ffcf741d498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda498b064885c0741c48c1e004488d34404889df31d25b415c415d415e415fff25ce3009005b415c415d415e415fc3",
+        "entry": "0x8d210",
+        "proof": {
+          "arguments": [
+            [
+              81,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            81
+          ],
+          "load": 29,
+          "reg": "r13",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x43cd1"
+        ],
+        "slot": "0xd6dc8",
+        "start": "0x43c80"
+      },
+      {
+        "body": "4157415641554154534989fe488b5f084c8b7f104d85ff743d4c8d63204c8b2d5cc8e002eb13662e0f1f8400000000004983c43049ffcf741d498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda498b064885c0741c48c1e004488d34404889df31d25b415c415d415e415fff2506c8e0025b415c415d415e415fc3",
+        "entry": "0x635de30",
+        "proof": {
+          "arguments": [
+            [
+              81,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            81
+          ],
+          "load": 29,
+          "reg": "r13",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x36d2c71"
+        ],
+        "slot": "0x64df4a0",
+        "start": "0x36d2c20"
+      }
+    ],
+    "0x38eeba0": [
+      {
+        "body": "4157415641554154534989fe488b5f084c8b7f104d85ff743d4c8d63204c8b2dc42d0900eb13662e0f1f8400000000004983c43049ffcf741d498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda498b064885c0741c48c1e004488d34404889df31d25b415c415d415e415fff256e2d09005b415c415d415e415fc3",
+        "entry": "0x8d210",
+        "proof": {
+          "arguments": [
+            [
+              81,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            81
+          ],
+          "load": 29,
+          "reg": "r13",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x44031"
+        ],
+        "slot": "0xd6dc8",
+        "start": "0x43fe0"
+      },
+      {
+        "body": "4157415641554154534989fe488b5f084c8b7f104d85ff743d4c8d63204c8b2ddc08bf02eb13662e0f1f8400000000004983c43049ffcf741d498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda498b064885c0741c48c1e004488d34404889df31d25b415c415d415e415fff258608bf025b415c415d415e415fc3",
+        "entry": "0x635de30",
+        "proof": {
+          "arguments": [
+            [
+              81,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            81
+          ],
+          "load": 29,
+          "reg": "r13",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x38eebf1"
+        ],
+        "slot": "0x64df4a0",
+        "start": "0x38eeba0"
+      }
+    ],
+    "bridge": [
+      {
+        "body": "554157415641554154534881ecc80000004889fb4c8bbc24100100004c8ba424080100004c8bb4240001000048897424104c898424c000000048d1ee4c39c6736948c74424200000000048c74424280800000048c7442430000000004c896424384c897c2440488dbc2488000000488d4c24204c89ce4c89f2e842060000488b84249800000048894424300f108424880000000f29442420488d7424204889dfe84b030000e9f201000084d274224889cd4989f54c894c240831ffe86085ffff488b004885c07416480510010000eb144885c90f8468ffffff48d1e9eb25ff15043709004c89ee488b00488b80080200004889e948d1e94839c1480f46c84c8b4c240848898c24b800000048897424184929f60f82980100004869c6980000004c01c8488d4c241048894c2420488d4c241848894c2428488d9424b8000000488954243048894424384c897424404c896424484c897c245048894c245848895424604c894c246848897424704c896424784c89bc2480000000488dbc2488000000488d742420e885f1ffff4c8bb42488000000488bb42490000000488bbc24a0000000488b8424a8000000488b9424b00000004885f67421488b8c24980000004885ff0f84c500000048897e18488977204801d1e9b800000048893b48894308488953104d85f60f84af0000004c8b3d24320900eb23662e0f1f840000000000be280000004c89f731d241ffd74d89e64d85e40f84830000004d8b66184d85e4740949c7442420000000004d8b6e104d85ed743c498b6e084883c520eb0b66904883c53049ffcd7427488b45f84885c074ee488b7d0048c1e004488d344031d241ffd7ebdb66662e0f1f840000000000498b064885c07488498b7e0848c1e004488d344031d241ffd7e972ffffff4889f04c89334889430848894b104889d84881c4c80000005b415c415d415e415f5dc3488d3d6bd7fcff488d1539c70800be13000000ff1586310900",
+        "entry": "0x8d210",
+        "proof": {
+          "arguments": [
+            [
+              522,
+              "40",
+              [
+                "mov esi, 0x28",
+                "mov rdi, r14",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              608,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [rbp - 8]",
+                "test rax, rax",
+                "je 0x240",
+                "mov rdi, qword ptr [rbp]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              646,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r14]",
+                "test rax, rax",
+                "je 0x200",
+                "mov rdi, qword ptr [r14 + 8]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            522,
+            608,
+            646
+          ],
+          "load": 493,
+          "reg": "r15",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x43bba",
+          "0x43c10",
+          "0x43c36"
+        ],
+        "slot": "0xd6dc8",
+        "start": "0x439b0"
+      },
+      {
+        "body": "554157415641554154534881ecc80000004889fb4c8bbc24100100004c8ba424080100004c8bb4240001000048897424104c898424c000000048d1ee4c39c6736948c74424200000000048c74424280800000048c7442430000000004c896424384c897c2440488dbc2488000000488d4c24204c89ce4c89f2e8d250a5ff488b84249800000048894424300f108424880000000f29442420488d7424204889dfe8ab3f70ffe9f201000084d274224889cd4989f54c894c240831ffe8f0e3cf01488b004885c07416480510010000eb144885c90f8468ffffff48d1e9eb25ff15bc5a62024c89ee488b00488b80080200004889e948d1e94839c1480f46c84c8b4c240848898c24b800000048897424184929f60f82980100004869c6980000004c01c8488d4c241048894c2420488d4c241848894c2428488d9424b8000000488954243048894424384c897424404c896424484c897c245048894c245848895424604c894c246848897424704c896424784c89bc2480000000488dbc2488000000488d742420e8551bcdff4c8bb42488000000488bb42490000000488bbc24a0000000488b8424a8000000488b9424b00000004885f67421488b8c24980000004885ff0f84c500000048897e18488977204801d1e9b800000048893b48894308488953104d85f60f84af0000004c8b3ddcff6102eb23662e0f1f840000000000be280000004c89f731d241ffd74d89e64d85e40f84830000004d8b66184d85e4740949c7442420000000004d8b6e104d85ed743c498b6e084883c520eb0b66904883c53049ffcd7427488b45f84885c074ee488b7d0048c1e004488d344031d241ffd7ebdb66662e0f1f840000000000498b064885c07488498b7e0848c1e004488d344031d241ffd7e972ffffff4889f04c89334889430848894b104889d84881c4c80000005b415c415d415e415f5dc3488d3d87208efc488d15a1fa5a02be13000000ff151e016202",
+        "entry": "0x635de30",
+        "proof": {
+          "arguments": [
+            [
+              522,
+              "40",
+              [
+                "mov esi, 0x28",
+                "mov rdi, r14",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              608,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [rbp - 8]",
+                "test rax, rax",
+                "je 0x240",
+                "mov rdi, qword ptr [rbp]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              646,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r14]",
+                "test rax, rax",
+                "je 0x200",
+                "mov rdi, qword ptr [r14 + 8]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            522,
+            608,
+            646
+          ],
+          "load": 493,
+          "reg": "r15",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x3ebf4da",
+          "0x3ebf530",
+          "0x3ebf556"
+        ],
+        "slot": "0x64df4a0",
+        "start": "0x3ebf2d0"
+      }
+    ],
+    "extend": [
+      {
+        "body": "554157415641554154534881ec880000004989fd0f10060f29442420488b461048894424304c8b6424204c8b7c24284c8924244c897c240831ffe82173ffff488b004885c07408480510010000eb06ff15d32409004c8d5424104c8d5c2430488b00488b880802000031c04983ffff0f94c04839c8480f47c84883ec08488d7c24584531f641b8010000004c89fe31d24d89e1415241534157e8a2ecffff4883c420488b4c2450488b44246048894c2468488d4c2468662e0f1f8400000000004883e8017221488b114885d27419488d4a184c03721073e8488d3d31b70800ff15fb2109000f0b498b4500498b75104829f04939c60f87030200000f104424500f290424488b5c246048895c2410488b3c244885ff0f8434010000488b442408488944244048ffcbeb15660f1f44000048ffcb4c89f74d85f60f84100100004c8b77184d85f6741849c7462000000000eb1766666666662e0f1f84000000000048c744244000000000488b2f0f1047080f29442470be2800000031d2ff15d61f09004889e848f7d80f80b500000048896c24200f28442470488d4424280f1100488b44242848894424484c8b642430498b45004d89ef4d8b6d104c29e84939c477624d85e474294a8d3c6d000000004c01ef48c1e70449037f084c89e048c1e004488d1440488b742448ff15401f09004d01e54d896f104885ed4d89fd0f842dffffff48c1e504488d346d000000004801ee488b7c244831d2ff15391f0900e90cffffffb90800000041b8300000004c89ff4c89ee4c89e2e873e5ffff4d8b6f10eb844d85f64c8b2d0b1f090075364881c4880000005b415c415d415e415f5dc36666666666662e0f1f840000000000be280000004c89f731d241ffd54989de4885db74ca498b5e184885db740848c74320000000004d8b7e104d85ff74414d8b66084983c420eb100f1f80000000004983c43049ffcf7427498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda662e0f1f840000000000498b064885c07488498b7e0848c1e004488d344031d241ffd5e972ffffffb90800000041b8300000004c89ef4c89f2e89ce4ffffe9e2fdffff4989c74c893424488b442440488944240848895c2410488d7c2420e837fcffff4889e7e8dfeeffffeb0d4989c7488d7c2450e8d0eeffff4c89ffe868880800ff15321f0900",
+        "entry": "0x8d210",
+        "proof": {
+          "arguments": [
+            [
+              634,
+              "40",
+              [
+                "mov esi, 0x28",
+                "mov rdi, r14",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              721,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x2b0",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              758,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r14]",
+                "test rax, rax",
+                "je 0x270",
+                "mov rdi, qword ptr [r14 + 8]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            634,
+            721,
+            758
+          ],
+          "load": 582,
+          "reg": "r13",
+          "roots": [
+            0,
+            793,
+            835,
+            856
+          ]
+        },
+        "sites": [
+          "0x44eea",
+          "0x44f41",
+          "0x44f66"
+        ],
+        "slot": "0xd6dc8",
+        "start": "0x44c70"
+      },
+      {
+        "body": "554157415641554154534881ec880000004989fd0f10060f29442420488b461048894424304c8b6424204c8b7c24284c8924244c897c240831ffe85119e201488b004885c07408480510010000eb06ff152b9074024c8d5424304c8d5c2410488b00488b880802000031c04983ffff0f94c04839c8480f47c84883ec08488d7c24584531f641b8010000004c89fe31d24d89e1415341524157e8423412004883c420488b4c2450488b44246048894c2468488d4c2468662e0f1f8400000000004883e8017221488b114885d27419488d4a184c03721073e8488d3d71e86d02ff154b3674020f0b498b4500498b75104829f04939c60f87030200000f104424500f290424488b5c246048895c2410488b3c244885ff0f8434010000488b442408488944244048ffcbeb15660f1f44000048ffcb4c89f74d85f60f84100100004c8b77184d85f6741849c7462000000000eb1766666666662e0f1f84000000000048c744244000000000488b2f0f1047080f29442470be2800000031d2ff152e3574024889e848f7d80f80b500000048896c24200f28442470488d4424280f1100488b44242848894424484c8b642430498b45004d89ef4d8b6d104c29e84939c477624d85e474294a8d3c6d000000004c01ef48c1e70449037f084c89e048c1e004488d1440488b742448ff15283574024d01e54d896f104885ed4d89fd0f842dffffff48c1e504488d346d000000004801ee488b7c244831d2ff1591347402e90cffffffb90800000041b8300000004c89ff4c89ee4c89e2e8e31862004d8b6f10eb844d85f64c8b2d6334740275364881c4880000005b415c415d415e415f5dc36666666666662e0f1f840000000000be280000004c89f731d241ffd54989de4885db74ca498b5e184885db740848c74320000000004d8b7e104d85ff74414d8b66084983c420eb100f1f80000000004983c43049ffcf7427498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda662e0f1f840000000000498b064885c07488498b7e0848c1e004488d344031d241ffd5e972ffffffb90800000041b8300000004c89ef4c89f2e80c186200e9e2fdffff4989c74c893424488b442440488944240848895c2410488d7c2420e8379dfeff4889e7e88f607f00eb0d4989c7488d7c2450e880607f004c89ffe808496502ff1572337402",
+        "entry": "0x635de30",
+        "proof": {
+          "arguments": [
+            [
+              634,
+              "40",
+              [
+                "mov esi, 0x28",
+                "mov rdi, r14",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              721,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x2b0",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              758,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r14]",
+                "test rax, rax",
+                "je 0x270",
+                "mov rdi, qword ptr [r14 + 8]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            634,
+            721,
+            758
+          ],
+          "load": 582,
+          "reg": "r13",
+          "roots": [
+            0,
+            793,
+            835,
+            856
+          ]
+        },
+        "sites": [
+          "0x3d9c06a",
+          "0x3d9c0c1",
+          "0x3d9c0e6"
+        ],
+        "slot": "0x64df4a0",
+        "start": "0x3d9bdf0"
+      }
+    ],
+    "list": [
+      {
+        "body": "55415741564155415453504c8b374d85f60f84db0000004c8b7f104c8b25162f090048893c24eb250f1f840000000000be280000004c89f731d241ffd44d89ee4d85ed488b3c240f84a50000004d8b6e184c892f4d85ed741749c7452000000000eb15666666662e0f1f84000000000048c747080000000049ffcf4c897f10498b6e104885ed7448498b5e084883c320eb1766666666662e0f1f8400000000004883c33048ffcd7427488b43f84885c074ee488b3b48c1e004488d344031d241ffd4ebdc6666662e0f1f840000000000498b064885c00f8454ffffff498b7e0848c1e004488d344031d241ffd4e93effffff4883c4085b415c415d415e415f5dc3",
+        "entry": "0x8d210",
+        "proof": {
+          "arguments": [
+            [
+              58,
+              "40",
+              [
+                "mov esi, 0x28",
+                "mov rdi, r14",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              191,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [rbx - 8]",
+                "test rax, rax",
+                "je 0xa0",
+                "mov rdi, qword ptr [rbx]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              234,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r14]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r14 + 8]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            58,
+            191,
+            234
+          ],
+          "load": 27,
+          "reg": "r12",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x43eca",
+          "0x43f4f",
+          "0x43f7a"
+        ],
+        "slot": "0xd6dc8",
+        "start": "0x43e90"
+      },
+      {
+        "body": "55415741564155415453504c8b374d85f60f84db0000004c8b7f104c8b25bed2f40148893c24eb250f1f840000000000be280000004c89f731d241ffd44d89ee4d85ed488b3c240f84a50000004d8b6e184c892f4d85ed741749c7452000000000eb15666666662e0f1f84000000000048c747080000000049ffcf4c897f10498b6e104885ed7448498b5e084883c320eb1766666666662e0f1f8400000000004883c33048ffcd7427488b43f84885c074ee488b3b48c1e004488d344031d241ffd4ebdc6666662e0f1f840000000000498b064885c00f8454ffffff498b7e0848c1e004488d344031d241ffd4e93effffff4883c4085b415c415d415e415f5dc3",
+        "entry": "0x635de30",
+        "proof": {
+          "arguments": [
+            [
+              58,
+              "40",
+              [
+                "mov esi, 0x28",
+                "mov rdi, r14",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              191,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [rbx - 8]",
+                "test rax, rax",
+                "je 0xa0",
+                "mov rdi, qword ptr [rbx]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ],
+            [
+              234,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r14]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r14 + 8]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            58,
+            191,
+            234
+          ],
+          "load": 27,
+          "reg": "r12",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x45921fa",
+          "0x459227f",
+          "0x45922aa"
+        ],
+        "slot": "0x64df4a0",
+        "start": "0x45921c0"
+      }
+    ],
+    "vec": [
+      {
+        "body": "4157415641554154534989fe488b5f084c8b7f104d85ff743d4c8d63204c8b2dc4210900eb13662e0f1f8400000000004983c43049ffcf741d498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda498b064885c0741c48c1e004488d34404889df31d25b415c415d415e415fff256e2109005b415c415d415e415fc3",
+        "entry": "0x8d210",
+        "proof": {
+          "arguments": [
+            [
+              81,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            81
+          ],
+          "load": 29,
+          "reg": "r13",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x44c31"
+        ],
+        "slot": "0xd6dc8",
+        "start": "0x44be0"
+      },
+      {
+        "body": "4157415641554154534989fe488b5f084c8b7f104d85ff743d4c8d63204c8b2d1c967502eb13662e0f1f8400000000004983c43049ffcf741d498b4424f84885c074ed498b3c2448c1e004488d344031d241ffd5ebda498b064885c0741c48c1e004488d34404889df31d25b415c415d415e415fff25c69575025b415c415d415e415fc3",
+        "entry": "0x635de30",
+        "proof": {
+          "arguments": [
+            [
+              81,
+              "48*capacity",
+              [
+                "mov rax, qword ptr [r12 - 8]",
+                "test rax, rax",
+                "je 0x30",
+                "mov rdi, qword ptr [r12]",
+                "shl rax, 4",
+                "lea rsi, [rax + rax*2]",
+                "xor edx, edx"
+              ]
+            ]
+          ],
+          "calls": [
+            81
+          ],
+          "load": 29,
+          "reg": "r13",
+          "roots": [
+            0
+          ]
+        },
+        "sites": [
+          "0x3d85eb1"
+        ],
+        "slot": "0x64df4a0",
+        "start": "0x3d85e60"
+      }
+    ]
+  }
+}
