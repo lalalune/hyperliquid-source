@@ -45,7 +45,7 @@ class MarginTableCompare(unittest.TestCase):
 
     def test_registered_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/fp-risk.json').read_text())
-        mine = [w for w in shard['windows'] if w['source']['path'].startswith(packet.REL + '/')]
+        mine = [w.get('prior_candidate', w) for w in shard['windows'] if w.get('prior_candidate', w)['source']['path'].startswith(packet.REL + '/')]
         self.assertEqual(mine, [packet.window(r) for r in self.stored['records']])
 
 

@@ -1,32 +1,51 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3921-spot-event-convert-2f14860",
-   "label": "spot event conversion fn(&Event) -> Record (coin/kind clones, token or USDC, 32-byte hash, liquidation group from user / Option<f64> / Liquidated Cross|Isolated prefix; layout model) (0x2f14860)",
-   "component": "assets",
-   "target": "node115",
-   "start": 49367136,
-   "end": 49368264,
-   "target_body_sha256": "f8763060ca56a00497b0908ee55af33abe689ef67a30a78b0ae19efa1c187160",
-   "source": {
-    "path": "research/work-items/RE-012-i3921-spot-event-convert-2f14860/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1128,
-    "body_sha256": "b090bf4275abb0d3d1a295d87445195fd7a0fb3c3948257523294f6a3944d62a"
-   },
-   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "evidence": "research/work-items/RE-012-i3921-spot-event-convert-2f14860/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3921-spot-event-convert-2f14860/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3921-spot-event-convert-2f14860",
+      "label": "spot event conversion fn(&Event) -> Record (coin/kind clones, token or USDC, 32-byte hash, liquidation group from user / Option<f64> / Liquidated Cross|Isolated prefix; layout model) (0x2f14860)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49367136,
+      "end": 49368264,
+      "target_body_sha256": "f8763060ca56a00497b0908ee55af33abe689ef67a30a78b0ae19efa1c187160",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 385456,
+        "length": 1128,
+        "body_sha256": "f8763060ca56a00497b0908ee55af33abe689ef67a30a78b0ae19efa1c187160"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3921-spot-event-convert-2f14860",
+        "label": "spot event conversion fn(&Event) -> Record (coin/kind clones, token or USDC, 32-byte hash, liquidation group from user / Option<f64> / Liquidated Cross|Isolated prefix; layout model) (0x2f14860)",
+        "component": "assets",
+        "target": "node115",
+        "start": 49367136,
+        "end": 49368264,
+        "target_body_sha256": "f8763060ca56a00497b0908ee55af33abe689ef67a30a78b0ae19efa1c187160",
+        "source": {
+          "path": "research/work-items/RE-012-i3921-spot-event-convert-2f14860/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1128,
+          "body_sha256": "b090bf4275abb0d3d1a295d87445195fd7a0fb3c3948257523294f6a3944d62a"
+        },
+        "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-012-i3921-spot-event-convert-2f14860/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3921-spot-event-convert-2f14860/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

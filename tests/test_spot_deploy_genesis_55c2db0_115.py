@@ -35,7 +35,7 @@ class SpotDeployGenesisTest(unittest.TestCase):
                          ("node115-fp-orderbook-p03-spot-deploy-genesis-55c2db0", 0x55C2DB0, 0x55C3676, "assets"))
         self.assertNotIn("comparison_mode", w)
         self.assertNotIn("unmatched", w["label"])
-        self.assertEqual(w["source"]["body_sha256"], record["source_body_sha256"])
+        self.assertEqual(w.get("prior_candidate", w)["source"]["body_sha256"], record["source_body_sha256"])
         self.assertEqual(w["target_body_sha256"], record["target_sha256"])
 
 
