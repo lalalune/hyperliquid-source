@@ -10,58 +10,24 @@
       "end": 47391896,
       "target_body_sha256": "b69cf59c8c54501f4f4738dce4e13a9213e206a9b7e5ed5eb85952de4c110f6c",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave3/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 455630,
         "length": 1608,
-        "body_sha256": "2da0ba1b4be66bc5d18dbdffd9cae2bb4abe7fc3e5b2b4c234a4da3223d17138"
+        "body_sha256": "b69cf59c8c54501f4f4738dce4e13a9213e206a9b7e5ed5eb85952de4c110f6c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-      "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-i3906-dec24-w3-2d324a0",
-      "component": "orderbook",
-      "target": "node115",
-      "label": "TWAP market sweep, user looked up in place (0x2d324a0)",
-      "start": 47391904,
-      "end": 47393512,
-      "target_body_sha256": "ecc251f56fcb736f8c7cef4efb7b5cb5098fe8592f297a4e064f41e67ad9f641",
-      "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
-        "encoding": "binary",
-        "offset": 147719,
-        "length": 1608,
-        "body_sha256": "6667c45240ca777b42afb0c5da9fa41d1ab057637f14c211cc1876fe597649ed"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          79,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-i3906-dec24-w3-2d324a0",
+        "id": "node115-i3906-dec24-w3-2d31e50",
         "component": "orderbook",
         "target": "node115",
-        "label": "TWAP market sweep, user looked up in place (0x2d324a0)",
-        "start": 47391904,
-        "end": 47393512,
-        "target_body_sha256": "ecc251f56fcb736f8c7cef4efb7b5cb5098fe8592f297a4e064f41e67ad9f641",
+        "label": "TWAP market sweep, user looked up in place (0x2d31e50)",
+        "start": 47390288,
+        "end": 47391896,
+        "target_body_sha256": "b69cf59c8c54501f4f4738dce4e13a9213e206a9b7e5ed5eb85952de4c110f6c",
         "source": {
           "path": "research/work-items/RE-001-i3906-foundation-dec24-wave3/bodies.bin",
           "encoding": "binary",
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json",
           "pointer": [
             "records",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w3-2d324a0",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "TWAP market sweep, user looked up in place (0x2d324a0)",
+      "start": 47391904,
+      "end": 47393512,
+      "target_body_sha256": "ecc251f56fcb736f8c7cef4efb7b5cb5098fe8592f297a4e064f41e67ad9f641",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 457238,
+        "length": 1608,
+        "body_sha256": "ecc251f56fcb736f8c7cef4efb7b5cb5098fe8592f297a4e064f41e67ad9f641"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w3-2d324a0",
+        "component": "orderbook",
+        "target": "node115",
+        "label": "TWAP market sweep, user looked up in place (0x2d324a0)",
+        "start": 47391904,
+        "end": 47393512,
+        "target_body_sha256": "ecc251f56fcb736f8c7cef4efb7b5cb5098fe8592f297a4e064f41e67ad9f641",
+        "source": {
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 147719,
+          "length": 1608,
+          "body_sha256": "6667c45240ca777b42afb0c5da9fa41d1ab057637f14c211cc1876fe597649ed"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            79,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3906-dec24-w3-2d324a0",
+          "component": "orderbook",
+          "target": "node115",
+          "label": "TWAP market sweep, user looked up in place (0x2d324a0)",
+          "start": 47391904,
+          "end": 47393512,
+          "target_body_sha256": "ecc251f56fcb736f8c7cef4efb7b5cb5098fe8592f297a4e064f41e67ad9f641",
+          "source": {
+            "path": "research/work-items/RE-001-i3906-foundation-dec24-wave3/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1608,
+            "body_sha256": "2da0ba1b4be66bc5d18dbdffd9cae2bb4abe7fc3e5b2b4c234a4da3223d17138"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+          "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

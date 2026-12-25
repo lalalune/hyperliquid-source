@@ -10,22 +10,42 @@
       "end": 25337344,
       "target_body_sha256": "5fcf15aeece841e6176b41b3ccc7bc47705700cd7fbadbdf03f9ede8fef73f3b",
       "source": {
-        "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 18967,
         "length": 224,
-        "body_sha256": "efc9c9c9c024970162bf14f27544483bdaddbc19ce00e5a30ffb28759de7de6e"
+        "body_sha256": "5fcf15aeece841e6176b41b3ccc7bc47705700cd7fbadbdf03f9ede8fef73f3b"
       },
-      "source_kind": "independent rustc 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-orderbook-trigger-field-visitor-1829d20",
+        "label": "serde-derived __FieldVisitor::visit_bytes for order Trigger fields m|isMarket, p|triggerPx, t|tpsl (rmp_serde Error) (0x1829d20)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25337120,
+        "end": 25337344,
+        "target_body_sha256": "5fcf15aeece841e6176b41b3ccc7bc47705700cd7fbadbdf03f9ede8fef73f3b",
+        "source": {
+          "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 224,
+          "body_sha256": "efc9c9c9c024970162bf14f27544483bdaddbc19ce00e5a30ffb28759de7de6e"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1817,22 +1837,42 @@
       "end": 47366175,
       "target_body_sha256": "98e12be465ef95d56a0fd7d21dc0f5465be3e978e59933a9f1ab9b852e0d5331",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 6448,
+        "offset": 442297,
         "length": 431,
-        "body_sha256": "f75867235ab49e654b7d86d490ef83d34b7704866f868b737d169bc16df1c337"
+        "body_sha256": "98e12be465ef95d56a0fd7d21dc0f5465be3e978e59933a9f1ab9b852e0d5331"
       },
-      "source_kind": "independent rustc 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-orderbook-state-ser-2d2be70",
+        "label": "Serialize for record {next_slice_time, user, twap_id}, rmp-serde to_vec writer (0x2d2be70)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47365744,
+        "end": 47366175,
+        "target_body_sha256": "98e12be465ef95d56a0fd7d21dc0f5465be3e978e59933a9f1ab9b852e0d5331",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 6448,
+          "length": 431,
+          "body_sha256": "f75867235ab49e654b7d86d490ef83d34b7704866f868b737d169bc16df1c337"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1844,22 +1884,42 @@
       "end": 47367765,
       "target_body_sha256": "476d6ee6ef7a73db269e440ff99226da371cd95bf0bec495ad3eb50a1544a0d2",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 6879,
+        "offset": 442728,
         "length": 773,
-        "body_sha256": "cd0d27c94cfcdca33dddae9f9dedb2bfe45eb0a6cd2c6b5e7edd589ec7beb042"
+        "body_sha256": "476d6ee6ef7a73db269e440ff99226da371cd95bf0bec495ad3eb50a1544a0d2"
       },
-      "source_kind": "independent rustc 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-orderbook-state-ser-2d2c350",
+        "label": "Serialize for record {next_slice_time, user, twap_id}, rmp-serde Vec writer (0x2d2c350)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47366992,
+        "end": 47367765,
+        "target_body_sha256": "476d6ee6ef7a73db269e440ff99226da371cd95bf0bec495ad3eb50a1544a0d2",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 6879,
+          "length": 773,
+          "body_sha256": "cd0d27c94cfcdca33dddae9f9dedb2bfe45eb0a6cd2c6b5e7edd589ec7beb042"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1871,22 +1931,42 @@
       "end": 50002896,
       "target_body_sha256": "817194e6a7332234b26eca696294c475300ee2fa64f482108fb1df4955fd8e32",
       "source": {
-        "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 481476,
         "length": 224,
-        "body_sha256": "efc9c9c9c024970162bf14f27544483bdaddbc19ce00e5a30ffb28759de7de6e"
+        "body_sha256": "817194e6a7332234b26eca696294c475300ee2fa64f482108fb1df4955fd8e32"
       },
-      "source_kind": "independent rustc 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-orderbook-trigger-field-visitor-2fafaf0",
+        "label": "serde-derived __FieldVisitor::visit_bytes for order Trigger fields m|isMarket, p|triggerPx, t|tpsl (rmp_serde Error) (0x2fafaf0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50002672,
+        "end": 50002896,
+        "target_body_sha256": "817194e6a7332234b26eca696294c475300ee2fa64f482108fb1df4955fd8e32",
+        "source": {
+          "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 224,
+          "body_sha256": "efc9c9c9c024970162bf14f27544483bdaddbc19ce00e5a30ffb28759de7de6e"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2136,22 +2216,42 @@
       "end": 75510496,
       "target_body_sha256": "eda66590f4eababf6b44b91c3ab17eca35caa6c3b77e3b6bb90736d3eb3a731d",
       "source": {
-        "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 783615,
         "length": 224,
-        "body_sha256": "efc9c9c9c024970162bf14f27544483bdaddbc19ce00e5a30ffb28759de7de6e"
+        "body_sha256": "eda66590f4eababf6b44b91c3ab17eca35caa6c3b77e3b6bb90736d3eb3a731d"
       },
-      "source_kind": "independent rustc 1.95.0 rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-orderbook-trigger-field-visitor-4803200",
+        "label": "serde-derived __FieldVisitor::visit_bytes for order Trigger fields m|isMarket, p|triggerPx, t|tpsl (rmp_serde Error) (0x4803200)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75510272,
+        "end": 75510496,
+        "target_body_sha256": "eda66590f4eababf6b44b91c3ab17eca35caa6c3b77e3b6bb90736d3eb3a731d",
+        "source": {
+          "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 224,
+          "body_sha256": "efc9c9c9c024970162bf14f27544483bdaddbc19ce00e5a30ffb28759de7de6e"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-trigger-guard-field-visitors/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {

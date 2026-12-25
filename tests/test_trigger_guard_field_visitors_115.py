@@ -20,7 +20,14 @@ class TriggerGuardFieldVisitors115(unittest.TestCase):
     def test_windows_are_registered_once(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/exchange-p01.json").read_text())["windows"]
-        mine = [w for w in shard if w["evidence"].startswith(str(PACKET.relative_to(ROOT)) + "/")]
+        prefix = str(PACKET.relative_to(ROOT)) + "/"
+        def _has_ev(w):
+            while isinstance(w, dict):
+                if str(w.get("evidence", "")).startswith(prefix):
+                    return True
+                w = w.get("prior_candidate")
+            return False
+        mine = [w for w in shard if _has_ev(w)]
         self.assertEqual(sorted((w["start"], w["end"]) for w in mine), sorted((r["start"], r["end"]) for r in records))
 
 
