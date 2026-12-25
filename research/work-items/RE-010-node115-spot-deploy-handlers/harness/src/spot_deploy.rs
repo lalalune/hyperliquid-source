@@ -8,7 +8,7 @@ fn bounded<T: Length>(text: &T, limit: usize) -> R<&T> { if text.length() > limi
 /// Whether accounts of the signer's kind may deploy at present.
 fn kind_is_open<const P: usize>(state: &State<P>, user: &User) -> bool {
     let row = user_state(state, user);
-    if row.kind != Kind::K4 { state.allow_portfolio != 0 || matches!(row.kind, Kind::K0 | Kind::K1 | Kind::K2) } else { state.policy == Policy::P1 }
+    (row.kind == Kind::K4 && state.policy == Policy::P1) || (row.kind != Kind::K4 && (state.allow_portfolio || matches!(row.kind, Kind::K0 | Kind::K1 | Kind::K2)))
 }
 fn check_signer<const P: usize, T>(state: &mut State<P>, user: &User, action: &Action, _t: T) -> R<()> {
     fat!(T);
