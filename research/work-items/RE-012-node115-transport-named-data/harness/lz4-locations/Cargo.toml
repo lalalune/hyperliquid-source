@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "lz4-locations"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+lz4_flex = { version = "=0.11.6", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[[bin]]
+name = "lz4-locations"
+path = "main.rs"
+
+[patch.crates-io]
+lz4_flex = { path = "@WI@/RE-006-node115-transport-4of4-dec24-data-wave2/harness/vendor/lz4_flex-0.11.6" }

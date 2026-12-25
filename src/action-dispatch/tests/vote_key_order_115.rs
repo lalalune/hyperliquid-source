@@ -9,7 +9,7 @@ use action_dispatch::{
     action_wire::Address,
     l1_vote::{
         InstanceKey, OutcomeArgsKey, OutcomeKey, PricedInstanceKey, SettlementKey, SubDeployerKey, TemplateKey,
-        VoteKey, VoteText,
+        TemplateRole, VoteKey, VoteText,
     },
 };
 use std::cmp::Ordering;
@@ -66,6 +66,16 @@ fn args(f: &[&str]) -> OutcomeArgsKey {
     }
 }
 
+/// The interpreted votes hold templates that differ in the id only.
+fn template(id: &str) -> TemplateKey {
+    TemplateKey {
+        id: text(id),
+        role: TemplateRole::Question,
+        name_and_description: (vec![], vec![]),
+        keyword_to_hint: vec![],
+    }
+}
+
 /// verify.py's vote spec. Fields that the binary compares through a function that is not interpreted are left
 /// empty (as the interpreted votes hold them: empty set, empty map, no templates).
 fn key(spec: &str) -> VoteKey {
@@ -112,9 +122,9 @@ fn key(spec: &str) -> VoteKey {
             "O4" => OutcomeKey::ChangeOutcomeDescription { outcome: number(f[1]), description: text(f[2]) },
             "O5" => OutcomeKey::RegisterAndAssociateNamedOutcome { question: number(f[1]), args: args(&f[2..7]) },
             "O6" => OutcomeKey::ChangeQuestionDescription { question: number(f[1]), description: text(f[2]) },
-            "O7" => OutcomeKey::RegisterTemplate(TemplateKey(text(f[1]))),
+            "O7" => OutcomeKey::RegisterTemplate(template(f[1])),
             "O8" => OutcomeKey::RegisterTemplateGroup {
-                question_template: TemplateKey(text(f[1])),
+                question_template: template(f[1]),
                 named_outcome_templates: vec![],
             },
             "O9" => OutcomeKey::RegisterStandaloneOutcomeFromTemplate(PricedInstanceKey {

@@ -335,7 +335,8 @@ def movw_status_constants(image, body):
     lo, hi = body_extent(image, START[body])
     data, out = image.data, []
     for insn in sweep(image, lo, hi):
-        if insn.wide16 and insn.key in (0xc7, 0xb9, 0xba) and insn.size >= 4:
+        # REX.W overrides the 0x66 prefix: 66 48 b9 loads an imm64, not a 16-bit word.
+        if insn.wide16 and not insn.rex & 8 and insn.key in (0xc7, 0xb9, 0xba) and insn.size >= 4:
             out.append((insn.va, struct.unpack_from("<H", data, insn.off + insn.size - 2)[0]))
     return out
 

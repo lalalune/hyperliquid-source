@@ -147,8 +147,13 @@ class LineSerializerTargets(unittest.TestCase):
         active = [w for w in registry["windows"] if w["target"] == "node115" and w["start"] in self.rows]
         self.assertEqual(len(active), 10)
         self.assertEqual(set(self.rows), {w["start"] for w in active})
-        for w in active:
-            a = w["start"]
+        for live_w in active:
+            a = live_w["start"]
+            w = live_w
+            while w["evidence"] != evidence and "prior_candidate" in w:
+                w = w["prior_candidate"]
+            self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
+                             (w["start"], w["end"], w["target_body_sha256"]))
             group, index, fields = w["relocations"]["pointer"]
             self.assertEqual(w["evidence"], evidence)
             self.assertEqual(w["relocations"]["path"], evidence)

@@ -11287,22 +11287,50 @@
       "target_body_sha256": "ce25716d1a7e8bd34d1a5960c1283d48a7ea3961fbaa07a74db740aceeedc3fb",
       "label": "core drop_in_place of round-to-set map Result (0x2dee470, inferred types)",
       "source": {
-        "path": "research/work-items/RE-008-staking-round-map-result/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 147347,
         "length": 300,
-        "body_sha256": "efb2d6c3d1cb82bb067b9583e9e16d25f644e93dceffdb775e66731d814de8d0"
+        "body_sha256": "6c969cb1e9316628fd7d4e4f543725aae9884096013077df729a51488b3559d5"
       },
-      "evidence": "research/work-items/RE-008-staking-round-map-result/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "source_kind": "rustc 1.95.0 sysroot with independent staking model",
       "boundary_basis": "Complete #115 FDE, four round map cleanup callers, two ThinLTO builds, CIE, CFI and LSDA",
       "relocations": {
-        "path": "research/work-items/RE-008-staking-round-map-result/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          49,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-staking-round-map-result-2dee470",
+        "target": "node115",
+        "component": "staking",
+        "dependency": "rust-core",
+        "start": 48161904,
+        "end": 48162204,
+        "target_body_sha256": "ce25716d1a7e8bd34d1a5960c1283d48a7ea3961fbaa07a74db740aceeedc3fb",
+        "label": "core drop_in_place of round-to-set map Result (0x2dee470, inferred types)",
+        "source": {
+          "path": "research/work-items/RE-008-staking-round-map-result/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 300,
+          "body_sha256": "efb2d6c3d1cb82bb067b9583e9e16d25f644e93dceffdb775e66731d814de8d0"
+        },
+        "evidence": "research/work-items/RE-008-staking-round-map-result/census.json",
+        "source_kind": "rustc 1.95.0 sysroot with independent staking model",
+        "boundary_basis": "Complete #115 FDE, four round map cleanup callers, two ThinLTO builds, CIE, CFI and LSDA",
+        "relocations": {
+          "path": "research/work-items/RE-008-staking-round-map-result/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

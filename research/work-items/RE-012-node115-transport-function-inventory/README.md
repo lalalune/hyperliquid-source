@@ -1,5 +1,9 @@
 # RE-012: transport function inventory for node 115 (issue 3911)
 
+> Superseded on 2026-12-25 for the function total: `research/progress.json` now takes it from
+> [RE-012-i3911-transport-binary-inventory](../RE-012-i3911-transport-binary-inventory/README.md), which decides the list
+> from the binary. The owner reviews below stay valid. Do not write the total of this packet to progress.json again.
+
 - Component: `transport`. The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The binary is not read or run by this packet;

@@ -35,6 +35,12 @@ class ExactCopyArchive(unittest.TestCase):
         bad["records"][0]["relocations"].pop()
         with self.assertRaisesRegex(ValueError, "comparison"):
             packet.check(node, blob, bad)
+        # Records 18 to 20 once had the relocation rows of a record for another body, whose call was already linked.
+        bad = copy.deepcopy(doc)
+        row, = [r for r in bad["records"] if r["id"] == "node115-xcopy-43bdc90"]
+        row["relocations"][0]["filled_in_source"] = True
+        with self.assertRaisesRegex(ValueError, "43bdc90: empty field marked filled_in_source"):
+            packet.check(node, blob, bad)
 
     def test_moved_record_or_body_is_reported(self):
         body = b"\x90" * 4
@@ -42,10 +48,12 @@ class ExactCopyArchive(unittest.TestCase):
         row = dict(start=16, end=20, relocations=dict(path=path, pointer=["records", 1, "relocations"]),
                    source=dict(path="b", encoding="binary", offset=0, body_sha256=packet.sha(body)))
         registry = dict(windows=[dict(id="w", prior_candidate=dict(prior_candidate=row))])
-        good = [dict(start=0, end=4), dict(start=16, end=20)]
+        good = [dict(start=s, end=s + 4, source_body_sha256=packet.sha(body)) for s in (0, 16)]
+        other = [good[0], dict(good[1], source_body_sha256=packet.sha(b"\x91" * 4))]
         self.assertEqual(packet.stale(registry, lambda _: good, lambda _: body), [])
         self.assertEqual(packet.stale(registry, lambda _: good[::-1], lambda _: body), ["w"])
         self.assertEqual(packet.stale(registry, lambda _: good[:1], lambda _: body), ["w"])
+        self.assertEqual(packet.stale(registry, lambda _: other, lambda _: body), ["w"])
         self.assertEqual(packet.stale(registry, lambda _: good, lambda _: b"\x91" * 4), ["w"])
 
 

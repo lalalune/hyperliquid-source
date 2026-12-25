@@ -69,7 +69,8 @@ FORK_SPECS = {
         "upstream_spdx": "MIT OR Apache-2.0",
         "source_reconstructed": True,
         "local_crate_path": "src/reth-rpc-eth-types",
-        "rr02_state": "reconstructed_fdes_open",
+        # 0x171f7e0 and 0x2a1fd20 are matched by packet harnesses, not by building the local crate.
+        "rr02_state": "fdes_matched_by_harness",
     },
     "reth-rpc-server-types": {
         "upstream_crate": "reth-rpc-server-types",
@@ -332,6 +333,8 @@ def assert_invariants(doc: dict, repo_root: pathlib.Path | None = None) -> None:
             raise ValueError(f"unmatched FDE byte sum mismatch for {f['fork']}")
         if f["location_fdes_bytes_matched"] + f["location_fdes_bytes_unmatched"] != f["location_fdes_bytes_total"]:
             raise ValueError(f"matched + unmatched bytes != total for {f['fork']}")
+        if (f["rr02_state"] == "reconstructed_fdes_open") != (f["unmatched_location_fdes_count"] > 0):
+            raise ValueError(f"rr02_state {f['rr02_state']} contradicts the open FDE count of {f['fork']}")
         if f["source_reconstructed"]:
             lc = f.get("local_crate")
             if not lc or lc.get("license") not in PERMISSIVE_LICENSES or lc.get("external_lock_sources"):
@@ -412,6 +415,11 @@ def run_negative_controls(doc: dict, repo_root: pathlib.Path) -> list[str]:
     d9["forks"][1]["unmatched_location_fdes"] = d9["forks"][1]["unmatched_location_fdes"][1:]
     expect_fail("dropped_unmatched_fde", lambda: assert_invariants(d9))
 
+    # 10. A fork state that no longer agrees with its open FDE count
+    d10 = copy.deepcopy(doc)
+    d10["forks"][1]["rr02_state"] = "reconstructed_and_verified"
+    expect_fail("stale_fork_state", lambda: assert_invariants(d10))
+
     return sorted(caught)
 
 
@@ -444,7 +452,7 @@ def main() -> int:
     )
     if args.self_test:
         caught = run_negative_controls(live, ROOT)
-        print(f"Negative controls rejected ({len(caught)}/9): {', '.join(caught)}")
+        print(f"Negative controls rejected ({len(caught)}/10): {', '.join(caught)}")
     return 0
 
 

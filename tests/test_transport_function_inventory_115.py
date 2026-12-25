@@ -51,7 +51,8 @@ class TransportFunctionInventory(unittest.TestCase):
 
     def test_progress_denominator_is_this_inventory(self):
         row = json.loads((ROOT / 'research/progress.json').read_text())['components']['transport']
-        total = len(rows('inventory.tsv'))
+        # superseded: the total comes from the list that is decided from the binary
+        total = json.loads((ROOT / 'research/work-items/RE-012-i3911-transport-binary-inventory/summary.json').read_text())['total_function_windows']
         self.assertEqual(row['total_function_windows'], total)
         self.assertLessEqual(row['raw_equal_bodies'] + row['normalized_only_bodies'], total)
         self.assertFalse(row['gates']['identity'])
