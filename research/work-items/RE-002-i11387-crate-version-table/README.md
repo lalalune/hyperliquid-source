@@ -23,8 +23,8 @@
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
 | Exact across all published releases | **85** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **30** | — |
-| Range — open code diff | **16** | — |
+| Range — proven indistinguishable on Linux x86-64 | **36** | — |
+| Range — open code diff | **10** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -91,6 +91,16 @@ All 10 are now exhaustively verified across every published crates.io release:
 - **Binary witness #23 — `parking_lot_core` (`0.9.4..0.9.12`) -> `proven_indistinguishable_on_linux_x86_64`**: `DeadlockedThread` and `parking_lot_core::parking_lot::deadlock` are absent from `#115` (`deadlock_detection` OFF, neutralizing `0.9.11->0.9.12`); `0.9.4->0.9.5` `timespec` literal vs `mem::zeroed()` compiles byte-identically under `rustc 1.95.0 -O`; all other diffs are non-Linux (`unix.rs`/Windows/SGX/Wasm), tests, docs, or unused re-export.
 - **Binary witness #24 — `sha2` (`0.10.0..0.10.9`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole `K64X2` SHA-512 table (`0x4575e0`) in `#115` `.rodata` is referenced only by `sha2-0.9.9` (`0x5c637b5`, `0x5c63250`/`0x5c63eb0`), while `z_vendor/sha2/src/sha512`, `soft_compact`, and SHA-256/SHA-512 OID DER bytes are absent from `#115`, leaving zero x86-64 SHA-256 code diff across `0.10.0..0.10.9`.
 
+### Additional refinements (v2.5)
+
+- **Binary witness #25 — `alloy-trie` narrowed to `0.9.5..0.9.8` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `HashBuilder::update` grows `Vec<RlpNode>` with `align=1, size=0x22` (34 B) at `0x142489a` and initializes `RlpNode::default()` via 1-byte `movb $0` at stride `0x22` (`0x14239f0`, `0x1423a30`), matching `0.9.5+` `RlpNode { len: u8, buf: [MaybeUninit<u8>; 33] }` and excluding `0.9.3`/`0.9.4` (`ArrayVec<u8, 33>`, 36 B align 4). Across `0.9.5..0.9.8`, `alloy-trie/src/account.rs`, `account_extension`, `alloy-trie/src/proof/verify.rs`, `ProofVerificationError`, and `ValueMismatch` are all absent from `#115`.
+- **Binary witness #26 — `lru` narrowed to `0.16.2..0.16.4` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `lru::LruCache::put` (`0x24a6165 -> 0x6431418` `lru/src/lib.rs:404:54`) calls `0x2502130` at `0x24a614e`, whose overflow panic at `0x250225b` references `0x6431990` (`z_vendor/hashbrown-0.16.1/src/raw/mod.rs:91:9`), excluding `0.16.1` (`hashbrown ^0.15.2`) and `0.17.0..0.18.2` (`hashbrown ^0.17.0`). `0.16.2->0.16.3` is a Miri Stacked Borrows cast provenance fix with identical x86-64 codegen, and `0.16.3->0.16.4` adds `*_with_key` wrappers whose delegation inlines identically.
+- **Binary witnesses #27–#30 -> `proven_indistinguishable_on_linux_x86_64`**:
+  - `arc-swap` (`1.7.0..1.9.4`): `Pointer not aligned enough for RefCnt::TAG`, `arc-swap/src/weak.rs`, and `arc-swap/src/strategy/rw_lock.rs` are absent from `#115`; for `TAG=0` (`Arc`/`Option<Arc>`), `Debt::encode`/`check_tag` fold away and `Relaxed`/`Acquire`/`Release -> SeqCst` loads/CAS emit identical x86-64 `mov`/`lock cmpxchg`.
+  - `socket2` (`0.6.3..0.6.7`): `socket2/src/sys/unix.rs` and `socket2/src/sockaddr.rs` (`AF_UNIX` pathname helpers) are absent from `#115`; remaining Linux x86-64 diffs are purely additive (`AF_IUCV`, `min_ttl_v4`, `min_hopcount_v6`, `as_mut_ptr`, `Send` for `MsgHdr`/`MsgHdrMut`), codegen-identical (`MsgHdr::with_addr`), or non-Linux `cfg`s.
+  - `alloy-eips` (`2.3.0..2.4.2`): `eip2718`/`eip7685` diffs are doc-only, `kzg` (`c_kzg`) is absent, and `eip7594`/`sidecar.rs`/`eip7910`/`eip8282` (`BEACON_ROOTS`, `BUILDER_DEPOSIT_CONTRACT`, and both 20-byte EIP-8282 contract addresses) are all absent from `#115`.
+  - `const-oid` (`0.9.0..0.9.6`): all 4 descriptors (`0x6407680..0x64076c8`) live solely in the 2 functions at `0x167b8a0..0x167bb80` (715 B, byte-identical across all 7 releases under `rustc 1.95.0 -O`), while `const-oid/src/{db,encoder,parser,error}.rs` and `"malformed OID"`/`"arc too big"`/`"trailing base128"` are absent from `#115`.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -103,9 +113,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 24 binary witnesses directly on `#115`, runs 35 fail-closed corruption controls (including 10 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 30 binary witnesses directly on `#115`, runs 39 fail-closed corruption controls (including 12 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- 16 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
+- 10 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
 - `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.

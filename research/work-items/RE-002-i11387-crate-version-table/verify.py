@@ -60,20 +60,20 @@ ITOA_DEC_DIGITS_LUT = ''.join(f'{i:02d}' for i in range(100)).encode('ascii')
 # Explicit, audited explanation for remaining range rows.
 RANGE_EXPLANATIONS = {
     'alloy-consensus': ('open_code_diff', '2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)'),
-    'alloy-eips': ('open_code_diff', '2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet'),
+    'alloy-eips': ('proven_indistinguishable_on_linux_x86_64', '2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ only in docs (eip2718/eip7685), cfg(feature="kzg") (c_kzg absent), additive EIP-8070 sidecar encoding (eip7594/sidecar.rs absent), and EIP-7910/8282 (BEACON_ROOTS, BUILDER_DEPOSIT_CONTRACT, eip7910, eip8282, and both 20-byte EIP-8282 contract addresses all absent from #115)'),
     'alloy-evm': ('open_code_diff', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; differ only in BlockEnvironment trait bound and reserve() helper'),
     'alloy-primitives': ('open_code_diff', '1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.6.1..1.8.1 fit all 3 Locations; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
     'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
     'alloy-rpc-types-eth': ('open_code_diff', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff'),
     'alloy-sol-types': ('open_code_diff', '1.6.0 vs 1.6.1 add Error::InvalidEventSignatureHash (not present in #115 .rodata)'),
-    'alloy-trie': ('open_code_diff', '0.9.3..0.9.8 fit all 54 Locations and alloy-consensus ^0.9.2; differ in mask/proof/account helpers'),
+    'alloy-trie': ('proven_indistinguishable_on_linux_x86_64', '0.9.3/0.9.4 excluded by #115 HashBuilder::update Vec<RlpNode> grow_amortized at 0x142489a (align=1, size=0x22=34B) and 0x14239f0/0x1423a30 (1-byte movb $0 at stride 0x22, matching 0.9.5+ RlpNode{len:u8,buf:[MaybeUninit<u8>;33]} vs 0.9.3/0.9.4 ArrayVec<u8,33> 36B align 4); 0.9.5..0.9.8 differ only in cfg(feature="account-ext"), TrieAccount::new, and src/proof/verify.rs (alloy-trie/src/account.rs, account_extension, alloy-trie/src/proof/verify.rs, ProofVerificationError, and ValueMismatch are all absent from #115)'),
     'anyhow': ('open_code_diff', '1.0.80..1.0.86 and 1.0.101 fit all 3 Locations; standalone rustc 1.95.0 probe matches identical 16/79 bodies across all 8'),
-    'arc-swap': ('open_code_diff', '1.7.0..1.9.4 fit all 9 Locations; differ in debt/strategy internals'),
+    'arc-swap': ('proven_indistinguishable_on_linux_x86_64', '1.7.0..1.9.4 fit all 9 Locations; Pointer not aligned enough for RefCnt::TAG, arc-swap/src/weak.rs, and arc-swap/src/strategy/rw_lock.rs are absent from #115 (weak/rwlock-strategy OFF); for Arc/Option<Arc> (TAG=0), Debt::encode and check_tag fold out at compile time and Relaxed/Acquire/Release->SeqCst atomic loads/CAS emit identical x86-64 mov/lock cmpxchg'),
     'arrayvec': ('open_code_diff', '0.7.4 and 0.7.6..0.7.9 fit the single Location'),
     'axum-extra': ('open_code_diff', '0.4.0-rc.1..0.8.0 fit the single Location and axum 0.6.x'),
     'bzip2-sys': ('proven_indistinguishable_on_linux_x86_64', '0.1.3..0.1.7 bundle bzip2 1.0.6 and are excluded by #115 bzip2 1.0.8 native match; 0.1.8+1.0.8..0.1.12+1.0.8 bundle identical bzip2 1.0.8 C sources and differ only in build.rs and cfg(not(windows))'),
     'const-hex': ('proven_indistinguishable_on_linux_x86_64', 'RE-002-i11387-const-hex-release-ambiguity proves 1.14.0 and 1.14.1 produce identical Linux x86-64 code/data'),
-    'const-oid': ('open_code_diff', '0.9.0..0.9.6 fit all 4 Locations; standalone rustc 1.95.0 probe matches identical 2 functions (715 B) across all 7'),
+    'const-oid': ('proven_indistinguishable_on_linux_x86_64', '0.9.0..0.9.6 fit all 4 Locations; all 4 #115 descriptors (0x6407680..0x64076c8) belong solely to the 2 functions at 0x167b8a0..0x167bb80 (715 B, byte-identical across all 7 releases under rustc 1.95.0 -O), while const-oid/src/{db,encoder,parser,error}.rs and malformed OID/arc too big/trailing base128 strings are absent from #115'),
     'crossbeam-epoch': ('proven_indistinguishable_on_linux_x86_64', '0.9.19 vs 0.9.20 differ only in fmt::Pointer for Owned/Shared (src/atomic.rs), which compiles byte-identically under rustc 1.95.0 -C opt-level=3 for all Sized T (#115 links only crossbeam-deque 0.8.5, zero DST Pointable impls)'),
     'curve25519-dalek-ng': ('proven_indistinguishable_on_linux_x86_64', '3.0.2..4.1.1 have identical u64_backend Rust code (evidenced in #115); diffs are docs, nightly cfg_attr, avx2/ifma unused backends, and Cargo.toml rand_core/subtle-ng bumps'),
     'ethers-core': ('open_code_diff', '2.0.1-alpha.1..2.0.14 fit the single Location and ethabi 18.0.0'),
@@ -90,7 +90,7 @@ RANGE_EXPLANATIONS = {
     'jsonrpsee-types': ('proven_indistinguishable_on_linux_x86_64', '0.25.0..0.26.2 have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<\'_>/ParamsSequence<\'_>); coupled to jsonrpsee-core'),
     'k256': ('proven_indistinguishable_on_linux_x86_64', '0.13.3 vs 0.13.4 differ only in src/schnorr* (adding sign_raw/verify_raw); #115 contains no k256 schnorr paths or BIP0340 symbols'),
     'keccak-asm': ('proven_indistinguishable_on_linux_x86_64', '0.1.5..0.1.8 have zero non-comment Rust source diff; RE-002-node115-keccak-version-compare also shows sha3-asm assembly is identical across 0.1.8/0.1.9'),
-    'lru': ('open_code_diff', '0.16.1..0.18.2 fit the single Location'),
+    'lru': ('proven_indistinguishable_on_linux_x86_64', '0.16.1 (hashbrown ^0.15.2) and 0.17.0..0.18.2 (hashbrown ^0.17.0) excluded by #115 lru put at 0x24a614e calling 0x2502130 -> 0x6431990 (z_vendor/hashbrown-0.16.1/src/raw/mod.rs:91:9); 0.16.2->0.16.3 is a Miri Stacked Borrows cast provenance fix with identical x86-64 codegen, and 0.16.3->0.16.4 only adds *_with_key wrappers whose delegation inlines identically'),
     'lz4_flex': ('proven_indistinguishable_on_linux_x86_64', '0.11.6 vs 0.11.7 differ only by 1 line in unsafe src/block/decompress.rs, which is not compiled under #115 evidenced safe-decode feature (src/block/decompress_safe.rs)'),
     'memchr': ('proven_indistinguishable_on_linux_x86_64', '2.7.3..2.8.2 fit all 9 Locations and reproduce the exact same 6 #115 FDEs; memmem/packedpair have 0 hits in #115, arch::all::memchr is cfg(not(target_feature = "sse2")) on x86_64, and vector.rs diff is big-endian NEON only'),
     'mio': ('proven_indistinguishable_on_linux_x86_64', '1.2.0 excluded by #115 epoll_wait i32::MAX timeout clamp at 0x5ceedd0..0x5ceedfc (added in 1.2.1); 1.2.1..1.2.6 differ on Linux x86-64 only in docs, foreign-OS cfgs, and UDS (mio/tokio UDS paths and UnixListener/UnixDatagram absent from #115)'),
@@ -109,7 +109,7 @@ RANGE_EXPLANATIONS = {
     'serde_path_to_error': ('proven_indistinguishable_on_linux_x86_64', '0.1.12..0.1.15 excluded by #115 Path::fmt (0x5c5f3e0) + Segment::fmt (0x5c5f130) added in 0.1.16; 0.1.16..0.1.19 differ only in #![doc(html_root_url)] and #![allow(clippy::...)]'),
     'sha2': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.10.0..0.10.9 by k256 ^0.10; sole K64X2 SHA-512 table (0x4575e0) belongs to sha2-0.9.9 (0x5c63250/0x5c63eb0), while z_vendor/sha2/src/sha512, soft_compact, and SHA-256/SHA-512 OID DER bytes are absent from #115, leaving zero x86-64 SHA-256 code diff across 0.10.0..0.10.9'),
     'smallvec': ('proven_indistinguishable_on_linux_x86_64', '1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!("index exceeds length")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated'),
-    'socket2': ('open_code_diff', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7'),
+    'socket2': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7; socket2/src/sys/unix.rs and socket2/src/sockaddr.rs (AF_UNIX pathname helpers) are absent from #115, and all remaining Linux x86-64 diffs are purely additive (AF_IUCV, min_ttl_v4, min_hopcount_v6, as_mut_ptr, Send for MsgHdr/MsgHdrMut), codegen-identical (MsgHdr::with_addr), or non-Linux cfgs'),
     'tokio': ('proven_indistinguishable_on_linux_x86_64', '1.53.0 vs 1.53.1 differ only in cfg(tokio_unstable) src/runtime/time_alt/* (absent in #115) and Windows src/signal/windows/sys.rs'),
     'want': ('proven_indistinguishable_on_linux_x86_64', '0.3.0 excluded by raw-equal 274 B want::Giver::poll_want at 0x5d0df80 (no log::trace! calls/strings); 0.3.1 vs 0.3.2 differ only by adding #[inline] pub fn unwant(&mut self), uncalled by hyper 0.14.29'),
     'zmij': ('proven_indistinguishable_on_linux_x86_64', '1.0.22 vs 1.0.23 differ only in #![doc(html_root_url)] and not(miri) cfg'),
@@ -673,6 +673,100 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'Only sha2-0.9.9 links SHA-512 K64X2; sha2 0.10.x links SHA-256 only without oid/force-soft-compact, leaving zero x86-64 code diff across 0.10.0..0.10.9',
     }
 
+    # 25. alloy-trie 0.9.5..0.9.8: HashBuilder::update Vec<RlpNode> grows with align=1, size=0x22 (34B) at 0x142489a
+    #     and initializes RlpNode::default() via 1-byte movb $0 at stride 0x22 (0x14239f0, 0x1423a30),
+    #     matching 0.9.5+ RlpNode{len:u8, buf:[MaybeUninit<u8>;33]} and excluding 0.9.3/0.9.4 ArrayVec<u8,33> (36B, align 4).
+    need(node.read(0x142489A, 11).hex() == 'b90100000041b822000000', 'alloy-trie RlpNode(align=1,size=34) grow_amortized mismatch at 0x142489a')
+    need(node.read(0x14239F0, 10).hex() == 'c6060048ffc74883c622', 'alloy-trie RlpNode default stride-0x22 loop mismatch at 0x14239f0')
+    need(node.read(0x1423A30, 15).hex() == 'c60100c6412200c6414400c6416600', 'alloy-trie RlpNode unrolled 4x stride-0x22 zeroing mismatch at 0x1423a30')
+    for lit in (b'alloy-trie/src/account.rs', b'account_extension', b'alloy-trie/src/proof/verify.rs', b'ProofVerificationError', b'ValueMismatch'):
+        need(lit not in node.data, f'unexpected alloy-trie account/proof-verify literal in #115: {lit!r}')
+    exclusions['alloy-trie'] = {
+        v: 'binary_witness:0x142489a,0x14239f0:RlpNode_0.9.5+_size34_align1'
+        for v in ('0.9.3', '0.9.4')
+    }
+    witnesses['alloy-trie'] = {
+        'grow_amortized_va': '0x142489a',
+        'default_loop_va': '0x14239f0',
+        'unrolled_default_va': '0x1423a30',
+        'meaning': 'Vec<RlpNode> uses align=1, size=0x22 (34B) and 1-byte movb $0 len init introduced in 0.9.5 (excluding 0.9.3/0.9.4 36B align-4 ArrayVec); account-ext and proof/verify.rs are absent, making 0.9.5..0.9.8 indistinguishable on Linux x86-64',
+    }
+
+    # 26. lru 0.16.2..0.16.4: #115 lru::LruCache::put (0x24a6165 -> 0x6431418 lru/src/lib.rs:404:54) calls 0x2502130 at 0x24a614e,
+    #     whose overflow panic at 0x250225b references 0x6431990 (z_vendor/hashbrown-0.16.1/src/raw/mod.rs:91:9).
+    #     Excludes 0.16.1 (hashbrown ^0.15.2) and 0.17.0..0.18.2 (hashbrown ^0.17.0).
+    need(node.read(0x24A614E, 5).hex() == 'e8ddbf0500', 'lru map.insert call 0x2502130 mismatch at 0x24a614e')
+    need(node.read(0x24A6165, 7).hex() == '488d3dacb2f803', 'lru Location 0x6431418 lea mismatch at 0x24a6165')
+    need(node.read(0x250225B, 7).hex() == '488d3d2ef7f203', 'hashbrown-0.16.1 Location 0x6431990 lea mismatch at 0x250225b')
+    rels = node.relocations()
+    for dva, expected_suffix in (
+        (0x6431418, b'z_vendor/lru/src/lib.rs'),
+        (0x6431990, b'z_vendor/hashbrown-0.16.1/src/raw/mod.rs'),
+    ):
+        _, _, pva = rels[dva]
+        _, plen, _, _ = struct.unpack('<QQII', node.read(dva, 24))
+        need(node.read(pva, plen).endswith(expected_suffix), f'unexpected Location path at {hex(dva)}')
+    exclusions['lru'] = {
+        v: 'binary_witness:0x24a614e->0x2502130->0x6431990:hashbrown-0.16.1_requires_lru_0.16.2..0.16.4'
+        for v in ('0.16.1', '0.17.0', '0.18.0', '0.18.1', '0.18.2')
+    }
+    witnesses['lru'] = {
+        'lru_put_call_va': '0x24a614e',
+        'hashbrown_insert_va': '0x2502130',
+        'lru_location_va': '0x6431418',
+        'hashbrown_location_va': '0x6431990',
+        'meaning': 'lru::LruCache::put calls hashbrown-0.16.1 directly, excluding 0.16.1 (^0.15.2) and 0.17.0..0.18.2 (^0.17.0); 0.16.2..0.16.4 are codegen-identical on Linux x86-64',
+    }
+
+    # 27. arc-swap 1.7.0..1.9.4: weak and rwlock-strategy features absent from #115; for TAG=0 (Arc/Option<Arc>),
+    #     Debt::encode/check_tag fold out and Relaxed/Acquire/Release->SeqCst atomic loads/CAS are identical on x86-64.
+    for lit in (b'Pointer not aligned enough for RefCnt::TAG', b'arc-swap/src/weak.rs', b'arc-swap/src/strategy/rw_lock.rs'):
+        need(lit not in node.data, f'unexpected arc-swap weak/rwlock literal in #115: {lit!r}')
+    witnesses['arc-swap'] = {
+        'absent_literals': ['Pointer not aligned enough for RefCnt::TAG', 'arc-swap/src/weak.rs', 'arc-swap/src/strategy/rw_lock.rs'],
+        'meaning': 'weak and rwlock-strategy are absent; for TAG=0 (Arc/Option<Arc>), all 1.7.0..1.9.4 debt/strategy changes fold to identical x86-64 mov/lock cmpxchg',
+    }
+
+    # 28. socket2 0.6.3..0.6.7: AF_UNIX pathname helpers (src/sys/unix.rs, src/sockaddr.rs) absent from #115;
+    #     all other Linux x86-64 diffs are purely additive or codegen-identical.
+    for lit in (b'socket2/src/sys/unix.rs', b'socket2/src/sockaddr.rs'):
+        need(lit not in node.data, f'unexpected socket2 unix/sockaddr literal in #115: {lit!r}')
+    witnesses['socket2'] = {
+        'absent_literals': ['socket2/src/sys/unix.rs', 'socket2/src/sockaddr.rs'],
+        'meaning': 'AF_UNIX pathname helpers are absent from #115; remaining Linux x86-64 diffs across 0.6.3..0.6.7 are purely additive (AF_IUCV/min_ttl/as_mut_ptr/Send) or codegen-identical (MsgHdr::with_addr)',
+    }
+
+    # 29. alloy-eips 2.3.0..2.4.2: kzg, eip7594/sidecar.rs, eip7910, and eip8282 are all absent from #115.
+    for lit in (
+        b'BEACON_ROOTS', b'BUILDER_DEPOSIT_CONTRACT', b'eip7910', b'eip8282', b'eip7594', b'sidecar.rs', b'c_kzg',
+        bytes.fromhex('0000bff46984e3725691fa540a8c7589300d8282'),
+        bytes.fromhex('000064d678505ad48f8ccb093bc65613800e8282'),
+    ):
+        need(lit not in node.data, f'unexpected alloy-eips kzg/7594/7910/8282 literal in #115: {lit!r}')
+    witnesses['alloy-eips'] = {
+        'absent_modules_and_features': ['kzg (c_kzg)', 'eip7594/sidecar.rs', 'eip7910', 'eip8282'],
+        'meaning': 'eip2718/eip7685 diffs are doc-only, kzg is absent, and eip7594/eip7910/eip8282 modules are unlinked in #115, making 2.3.0..2.4.2 indistinguishable on Linux x86-64',
+    }
+
+    # 30. const-oid 0.9.0..0.9.6: all 4 Locations live solely in the 2 functions at 0x167b8a0..0x167bb80 (715 B),
+    #     already proven byte-identical across 0.9.0..0.9.6; db/encoder/parser/error modules are absent from #115.
+    for dva, expected_suffix in (
+        (0x6407680, b'z_vendor/const-oid/src/arcs.rs'),
+        (0x6407698, b'z_vendor/const-oid/src/lib.rs'),
+        (0x64076B0, b'z_vendor/const-oid/src/arcs.rs'),
+        (0x64076C8, b'z_vendor/const-oid/src/arcs.rs'),
+    ):
+        _, _, pva = rels[dva]
+        _, plen, _, _ = struct.unpack('<QQII', node.read(dva, 24))
+        need(node.read(pva, plen).endswith(expected_suffix), f'unexpected const-oid Location path at {hex(dva)}')
+    for lit in (b'const-oid/src/db.rs', b'const-oid/src/encoder.rs', b'const-oid/src/parser.rs', b'const-oid/src/error.rs', b'malformed OID', b'arc too big', b'trailing base128'):
+        need(lit not in node.data, f'unexpected const-oid db/encoder/parser/error literal in #115: {lit!r}')
+    witnesses['const-oid'] = {
+        'descriptor_vas': ['0x6407680', '0x6407698', '0x64076b0', '0x64076c8'],
+        'absent_modules': ['db.rs', 'encoder.rs', 'parser.rs', 'error.rs'],
+        'meaning': 'All 4 descriptors belong solely to the 2 functions at 0x167b8a0..0x167bb80 (715 B, byte-identical across 0.9.0..0.9.6); db/encoder/parser/error modules are absent from #115',
+    }
+
     return exclusions, witnesses
 
 
@@ -1021,6 +1115,8 @@ def controls(t):
         ('serde_path_to_error 0.1.15 kept despite 0.1.16+ Segment::fmt witness', lambda d: row(d, 'serde_path_to_error').update(versions=['0.1.15', '0.1.16', '0.1.17', '0.1.18', '0.1.19'], status='range')),
         ('httparse 1.9.5 kept despite 1.9.4 avx2->sse42 witness', lambda d: row(d, 'httparse').update(versions=['1.9.4', '1.9.5'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('mio 1.2.0 kept despite 1.2.1+ epoll_wait clamp witness', lambda d: row(d, 'mio').update(versions=['1.2.0', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.2.6'], status='range')),
+        ('alloy-trie 0.9.4 kept despite 0.9.5+ RlpNode 34B align-1 witness', lambda d: row(d, 'alloy-trie').update(versions=['0.9.4', '0.9.5', '0.9.6', '0.9.7', '0.9.8'], status='range')),
+        ('lru 0.16.1 kept despite hashbrown-0.16.1 call-graph witness', lambda d: row(d, 'lru').update(versions=['0.16.1', '0.16.2', '0.16.3', '0.16.4'], status='range')),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -1077,6 +1173,8 @@ def controls(t):
         ('serde_path_to_error 0x5c5f130 flipped byte in Segment::fmt', 0x5C5F130, node.read(0x5C5F130, 1)[0] ^ 0xFF),
         ('httparse 0x2e5725e flipped byte in avx2->sse42 tail-call', 0x2E5725E, node.read(0x2E5725E, 1)[0] ^ 0xFF),
         ('mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp', 0x5CEEDD0, node.read(0x5CEEDD0, 1)[0] ^ 0xFF),
+        ('alloy-trie 0x14248a1 flipped RlpNode size 0x22 -> 0x24', 0x14248A1, 0x24),
+        ('lru 0x24a614e flipped call to hashbrown-0.16.1', 0x24A614E, node.read(0x24A614E, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))
