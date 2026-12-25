@@ -520,9 +520,13 @@ class Machine:
                 self.flags(r, size, a != 0, a == 1 << (8 * size - 1))
                 self.put(ins.a, r, size)
             elif mn == 'mul':
-                r = self.regs[0] * self.get(ins.a, 8)
-                self.regs[0], self.regs[2] = r & MASK, r >> 64
-                self.cf = self.of = bool(r >> 64)
+                # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
+                # bits preserved), plain f7 is EDX:EAX (upper halves zeroed),
+                # REX.W f7 is RDX:RAX.  put() applies exactly those rules.
+                r = (self.regs[0] & mask(size)) * self.get(ins.a, size)
+                self.put(('r', 0), r, size)
+                self.put(('r', 2), r >> (8 * size), size)
+                self.cf = self.of = bool(r >> (8 * size))
                 self.zf = self.sf = None
             elif mn in ('inc', 'dec'):
                 a = self.get(ins.a, size)
