@@ -123,6 +123,8 @@ class Image:
         return None, None
 
     def read(self, va, size):
+        if type(va) is not int or type(size) is not int or va < 0 or size < 0:
+            fail('read requires exact int va >= 0 and exact int size >= 0')
         name, off = self.section_of(va)
         if name is None:
             fail(f"read outside file-backed sections at {va:#x}")
