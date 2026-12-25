@@ -453,10 +453,7 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                # 64-bit mode masks the shift count to 6 bits,
-                # not 5: shl al, 32 shifts by 32 (result 0),
-                # it is not a count-0 no-op.
-                count = ins.imm & 63
+                count = ins.imm & 31
                 a = self.get(ins.rm, 1)
                 r = (a << count) & 0xff
                 if count:

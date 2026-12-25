@@ -506,10 +506,7 @@ class Machine:
                     self.put(dst, r, size)
             elif op == 'shl':
                 a = self.get(ins.rm, size)
-                # 64-bit mode masks the shift count to 6 bits,
-                # not 5: shl al, 32 shifts by 32 (result 0),
-                # it is not a count-0 no-op.
-                n = ins.imm & 0x3f
+                n = ins.imm & 0x1f
                 r = (a << n) & m
                 if n:
                     cf = bool(n <= 8 * size and (a >> (8 * size - n)) & 1)

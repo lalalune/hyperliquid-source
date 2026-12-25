@@ -85,15 +85,16 @@ class ShlCountTests(unittest.TestCase):
         m.run(0x1000)
         return m
 
-    def test_count_32_and_63_shift_byte_to_zero(self):
-        # 64-bit mode masks the count to 6 bits: 32/63 are real
-        # counts, not the count-0 no-op a 5-bit mask would give.
+    def test_byte_count_is_masked_to_5_bits(self):
+        # Only a 64-bit operand has a 6-bit count: shl al, 32 changes nothing.
         for mod in (disabled, limits):
-            for count in (32, 63):
-                m = self.run_shl(mod, count)
-                self.assertEqual(m.regs[0], 0x1122334455667700)
-                self.assertTrue(m.zf)
-                self.assertFalse(m.cf)
+            m = self.run_shl(mod, 32)
+            self.assertEqual(m.regs[0], 0x11223344556677FF)
+            self.assertTrue(m.zf and m.cf)
+            m = self.run_shl(mod, 33, al=0x81)
+            self.assertEqual(m.regs[0], 0x1122334455667702)
+            self.assertTrue(m.cf)
+            self.assertFalse(m.zf)
 
     def test_count_controls(self):
         for mod in (disabled, limits):
