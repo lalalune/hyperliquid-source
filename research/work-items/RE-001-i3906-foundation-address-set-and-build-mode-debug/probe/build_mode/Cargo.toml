@@ -1,0 +1,13 @@
+[package]
+name = "build_mode"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[features]
+default = []
+control_rename_release = []
+
+[dependencies]
+crate_enum = { path = "../crate_enum" }

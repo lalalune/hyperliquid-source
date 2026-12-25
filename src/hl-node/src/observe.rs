@@ -1,6 +1,6 @@
 //! INFERRED #115 RE-012-peer-ingress, entire module. No byte identity claim.
-//! The connector and wire readers come from #115. The explicit opt-in, fixed
-//! root list, observation budget and JSON output are local integration policy.
+//! The connector and wire readers come from #115. Explicit opt-in, root
+//! restrictions, observation budget and JSON output are local integration policy.
 //! An accepted greeting authenticates neither the chain nor its validator set.
 
 mod bootstrap;
@@ -17,7 +17,7 @@ use net_utils::{
 };
 use node_runtime::{
     Chain, NodeError,
-    gossip_config::{GossipConfigInner, GossipStartup},
+    gossip_config::{GossipConfigInner, GossipConfigReloader, GossipStartup},
     gossip_rpc::wire::{ReplayPayload, replay_parent_projection},
     node_port::NodePort,
     peer_sync::{CandidateFailure, NvReceiver, NvStreamCandidates, NvWireMessage},
@@ -146,9 +146,9 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     };
     // #115 0x5645b5b..0x5645b65 supplies the two built-in Testnet roots.
     // Startup checks the override's chain, unlike subsequent file reloads.
-    let mut config = match GossipStartup::resolve(Path::new("."), chain, None) {
-        Ok(GossipStartup::Override(file)) => file.current().clone(),
-        Ok(GossipStartup::Fixed(config)) if chain == Chain::Testnet => config,
+    let (mut config, tracker) = match GossipStartup::resolve(Path::new("."), chain, None) {
+        Ok(GossipStartup::Override(file)) => (file.current().clone(), Some(file)),
+        Ok(GossipStartup::Fixed(config)) if chain == Chain::Testnet => (config, None),
         Ok(GossipStartup::Fixed(_)) => {
             eprintln!("--{option} requires explicit roots in override_gossip_config.json");
             return ExitCode::from(4);
@@ -158,17 +158,18 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
             return ExitCode::from(4);
         }
     };
-    if config.root_ips().any(|ip| {
-        ip.is_unspecified()
-            || ip.is_multicast()
-            || ip.is_broadcast()
-            || (chain == Chain::Local && !ip.is_loopback())
-    }) {
-        eprintln!("invalid gossip root: expected unicast IPv4 (loopback only for Local)");
+    if let Err(error) = check_roots(&config, chain, chain == Chain::Local) {
+        eprintln!("{error}");
         return ExitCode::from(4);
     }
     // A peer reply never enables discovery or changes the root set.
     let discover = cmd.flags.contains("discover-gossip");
+    // A loopback checkpoint can omit the signed release required for
+    // public use. A Peers response must not promote it to public sync.
+    if discover && (sync || verify.is_some()) && config.root_ips().all(|ip| ip.is_loopback()) {
+        eprintln!("--discover-gossip requires a public root for checkpoint streams");
+        return ExitCode::from(2);
+    }
     if discover
         && (!matches!(mode, Mode::Stream(_))
             || !matches!(chain, Chain::Local | Chain::Mainnet | Chain::Testnet)
@@ -295,6 +296,7 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     }
     match observe(
         &config,
+        tracker,
         mode,
         bind,
         checkpoint,
@@ -494,8 +496,50 @@ fn latest(ip: Ipv4Addr, s: GossipStatus) -> io::Result<serde_json::Value> {
     }))
 }
 
+// INFERRED #115 RE-012-peer-ingress. Unlike startup, the file decoder on
+// the reload edge accepts empty roots and chain changes. Reject either
+// before dialing, and keep a loopback-only checkpoint on loopback.
+fn check_roots(config: &GossipConfigInner, chain: Chain, loopback_only: bool) -> io::Result<()> {
+    if config.chain != chain {
+        return Err(io::Error::other(
+            "gossip override changed the requested chain",
+        ));
+    }
+    if config.root_ips().len() == 0 {
+        return Err(io::Error::other("no gossip roots"));
+    }
+    if config.root_ips().any(|ip| {
+        ip.is_unspecified()
+            || ip.is_multicast()
+            || ip.is_broadcast()
+            || (loopback_only && !ip.is_loopback())
+    }) {
+        return Err(io::Error::other(if loopback_only {
+            "invalid gossip root: expected loopback IPv4"
+        } else {
+            "invalid gossip root: expected unicast IPv4"
+        }));
+    }
+    Ok(())
+}
+
+fn follow_snapshot(
+    initial: &GossipConfigInner,
+    replacement: &GossipConfigInner,
+) -> io::Result<GossipConfigInner> {
+    check_roots(
+        replacement,
+        initial.chain,
+        initial.root_ips().all(|ip| ip.is_loopback()),
+    )?;
+    let mut snapshot = replacement.clone();
+    snapshot.try_new_peers &= initial.try_new_peers;
+    Ok(snapshot)
+}
+
 fn observe(
-    config: &GossipConfigInner,
+    initial: &GossipConfigInner,
+    mut tracker: Option<GossipConfigReloader>,
     mode: Mode,
     bind: Option<Ipv4Addr>,
     mut checkpoint: Option<Source>,
@@ -504,16 +548,16 @@ fn observe(
 ) -> io::Result<()> {
     let emit = |out: &mut dyn Write, mut row: serde_json::Value, ip: Ipv4Addr| {
         row["peer"] = json!(ip);
-        row["requested_chain"] = json!(config.chain.as_str());
+        row["requested_chain"] = json!(initial.chain.as_str());
         row["verified"] = json!(false);
         writeln!(out, "{row}")
     };
     let Mode::Stream(limit) = mode else {
         loop {
-            let head = config.root_ips().find_map(|ip| match status(ip) {
+            let head = initial.root_ips().find_map(|ip| match status(ip) {
                 Ok(s) => {
                     if let Some(record) = release {
-                        if let Err(e) = record.check(config.chain, s.hardfork.version) {
+                        if let Err(e) = record.check(initial.chain, s.hardfork.version) {
                             eprintln!("{ip} signed release mismatch: {e}");
                             return None;
                         }
@@ -545,7 +589,20 @@ fn observe(
             thread::sleep(Duration::from_secs(30));
         }
     };
-    let mut candidates = NvStreamCandidates::new(config);
+    // #115 0x5a84ae9 polls on entry to each search. The greeting retry
+    // edge at 0x5a86a77 stays inside that search. Preserve the command's
+    // opt-in and referral budget across all searches.
+    let mut next_search = |config: &mut GossipConfigInner| -> io::Result<_> {
+        if limit.is_none()
+            && let Some(file) = tracker.as_mut()
+            && file.poll_override_at(node115_base::time::utc_now())
+        {
+            *config = follow_snapshot(initial, file.current())?;
+        }
+        Ok(NvStreamCandidates::new(config))
+    };
+    let mut config = initial.clone();
+    let mut candidates = next_search(&mut config)?;
     let mut discovery = discovery::Search::default();
     let mut budget = config.root_ips().len();
     let mut remaining = limit.map(NonZeroU64::get);
@@ -566,7 +623,7 @@ fn observe(
                     if skip.get() {
                         Ok(Vec::new())
                     } else {
-                        discovery.from_root(config, ip, bind)
+                        discovery.from_root(&config, ip, bind)
                     }
                 },
             )
@@ -622,5 +679,46 @@ fn observe(
         }
         drop((socket, callbacks));
         thread::sleep(NvReceiver::RECONNECT_DELAY);
+        candidates = next_search(&mut config)?;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn override_keeps_chain_root_scope_and_command_discovery_limit() {
+        let mut initial =
+            GossipConfigInner::default_for_chain(Chain::Testnet, vec![Ipv4Addr::LOCALHOST])
+                .unwrap();
+        let mut update = initial.clone();
+        update.split_client_blocks = true;
+        for consent in [false, true] {
+            initial.try_new_peers = consent;
+            for enabled in [false, true] {
+                update.try_new_peers = enabled;
+                let active = follow_snapshot(&initial, &update).unwrap();
+                assert_eq!(active.try_new_peers, consent && enabled);
+                assert!(active.split_client_blocks);
+            }
+        }
+        update.chain = Chain::Mainnet;
+        assert!(follow_snapshot(&initial, &update).is_err());
+        update.chain = initial.chain;
+        update.root_node_ips.clear();
+        assert!(follow_snapshot(&initial, &update).is_err());
+        let external =
+            GossipConfigInner::default_for_chain(initial.chain, vec![Ipv4Addr::new(192, 0, 2, 1)])
+                .unwrap();
+        assert!(follow_snapshot(&initial, &external).is_err());
+        for ip in [
+            Ipv4Addr::UNSPECIFIED,
+            Ipv4Addr::BROADCAST,
+            Ipv4Addr::new(224, 0, 0, 1),
+        ] {
+            let invalid = GossipConfigInner::default_for_chain(initial.chain, vec![ip]).unwrap();
+            assert!(follow_snapshot(&external, &invalid).is_err());
+        }
     }
 }

@@ -258,6 +258,11 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
                 require(reg["evidence_sha256"].get(path) == sha256_bytes((REPO_ROOT / path).read_bytes()) == digest,
                         "Wrong typed caller evidence")
             win = win["prior_candidate"]
+        while "relocations-wave" in win.get("evidence", "") and win.get("evidence") != f"{PACKET_REL}/comparison.json" and "prior_candidate" in win:
+            prior = win["prior_candidate"]
+            require(all(prior[k] == win[k] for k in ("id", "target", "component", "start", "end",
+                                                     "target_body_sha256")), "Wave 1 candidate identity")
+            win = prior
         raw_src = bytearray(read_source_bytes(win, length))
         for ro, _rt, _ra, _tva in resolved_slots:
             raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"

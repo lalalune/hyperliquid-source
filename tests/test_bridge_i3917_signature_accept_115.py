@@ -38,7 +38,13 @@ class SignatureAccept(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())
         ids = dict((w["id"], w) for w in shard["windows"])
         for row in rows:
-            self.assertEqual(ids[row["id"]], row)
+            live = ids[row["id"]]
+            orig = live
+            while orig != row and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig, row)
+            self.assertEqual((live["start"], live["end"], live["target_body_sha256"]),
+                             (row["start"], row["end"], row["target_body_sha256"]))
 
 
 if __name__ == "__main__":

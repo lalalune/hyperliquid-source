@@ -20,3 +20,9 @@
 - `python3 -O -B hdr.py --check` (1,177 entries)
 - `python3 -O -B hdr.py --self-test` (7/7 corruptions rejected)
 - `python3 -O -B -m unittest tests.test_elf_layout_data_w6_buildsh_unwinds`
+
+## Wave 5 expansion
+
+Added **+760 net-new FDEs (+34,532 B)**, **+246 net-new LSDAs (+16,289 B)**, and **+760 `.eh_frame_hdr` entries (+6,080 B)** (**+56,901 B net-new raw-equal**) harvested from cached native/Rust archives (`librocksdb.a`, `libsnappy.a`, `libjemalloc_pic.a`, sysroot `.rlib`s), standalone `.rs` probes, and the top 120 previously unswept `Cargo.toml` / `build.sh` packets.
+
+Cumulative totals: **2,730 FDEs (135,816 B, 1,664 windows)** + **1,141 LSDAs (65,048 B, 1,119 windows)** + **2,730 `.eh_frame_hdr` entries (21,840 B, 1,700 windows)** = **222,704 B across 4,483 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` overlaps).

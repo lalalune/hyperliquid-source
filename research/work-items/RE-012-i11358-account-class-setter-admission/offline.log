@@ -1,0 +1,65 @@
+# RE-012-i11358-account-class-setter-admission offline log
+date: 2026-12-25 (UTC); base origin/main e8eb0250c1, rebased onto e5338508fc; host Linux x86-64; no target execution, no network
+tools: Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+## python3 -B research/work-items/RE-012-i11358-account-class-setter-admission/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde 0x2c767d0..0x2c774c0 (3312 bytes)
+cases 1193, all equal to the model
+  result 0x15: 150
+  result 0x17f: 450
+  result 0x181: 321
+  result 0x1a2: 104
+  result transition: 168
+distinct hook traces 10
+instructions reached 314
+vector rows 130
+control detected: mode bound before the deployer checks (cmp bpl,2 -> 3) (byte 0x02 at 0x2c76913 -> 0x03)
+control detected: allowed class mask 0x1a -> 0x1b (byte 0x1a at 0x2c76d30 -> 0x1b)
+control detected: agent target class 3 -> 4 (byte 0x03 at 0x2c76d3c -> 0x04)
+control detected: user mode mask 0xfd -> 0xfc (byte 0xfd at 0x2c76d80 -> 0xfc)
+control detected: vault reply 0x15 -> 0x16 (byte 0x15 at 0x2c76924 -> 0x16)
+control detected: outcome success word 0x1a2 -> 0x1a3 (byte 0xa2 at 0x2c76ccc -> 0xa3)
+vectors sha256 81721a8085561f6e0e2701e261fa09a82a71c4937b26f3a0ee2ac3b8aa082e21
+
+## cargo +1.95.0 test --no-fail-fast --offline --locked --manifest-path src/hl-node/Cargo.toml (CARGO_PROFILE_TEST_DEBUG=0)
+test binaries 154, passed 1150, failed 0, ignored 0
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... ok
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... ok
+test block_actions::tests::abstraction_transitions_and_unknown_deployers_refuse_the_block ... ok
+test block_actions::tests::abstraction_actions_read_the_token_deployers ... ok
+test block_actions::tests::abstraction_actions_end_where_node_115_changes_nothing ... ok
+test block_actions::tests::the_abstraction_actions_reach_the_class_setter ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test the_class_setter_callers_write_no_class ... ok
+
+## source-fault controls (each restored afterwards)
+control 1: allowed class mask 0x1a -> 0x1b in admit
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... ok
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... FAILED
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 458 filtered out; finished in 0.02s
+control 2: deployer checks from mode 3 instead of 2
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... FAILED
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... FAILED
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 458 filtered out; finished in 0.02s
+
+## after rebase onto origin/main e5338508fc: same full suite
+test binaries 159, passed 1182, failed 2, ignored 0
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... ok
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... ok
+test block_actions::tests::abstraction_transitions_and_unknown_deployers_refuse_the_block ... ok
+test block_actions::tests::abstraction_actions_read_the_token_deployers ... ok
+test block_actions::tests::abstraction_actions_end_where_node_115_changes_nothing ... ok
+test block_actions::tests::the_abstraction_actions_reach_the_class_setter ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test the_class_setter_callers_write_no_class ... ok
+the 2 failures, both in tests/verify_gossip.rs, are AddrInUse: every test there binds ip(17):4001 and the default harness runs them in parallel:
+test signed_named_checkpoint_queries_status_before_asking_for_a_stream ... FAILED
+test post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins ... FAILED
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test verify_gossip -- --test-threads=1
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
