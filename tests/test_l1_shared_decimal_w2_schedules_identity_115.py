@@ -104,7 +104,12 @@ class DecimalW2SchedulesIdentity115Test(unittest.TestCase):
     def test_registrations_are_pinned_complete_and_nonoverlapping(self) -> None:
         registry = byte_progress.load_registry(ROOT)
         evidence = f"{BASE}/records.json"
-        rows = [w for w in registry["windows"] if w.get("evidence") == evidence]
+        def _walk_prior(w, ev):
+            cur = w
+            while cur.get("evidence") != ev and isinstance(cur.get("prior_candidate"), dict):
+                cur = cur["prior_candidate"]
+            return cur
+        rows = [_walk_prior(w, evidence) for w in registry["windows"] if _walk_prior(w, evidence).get("evidence") == evidence]
         self.assertEqual([w["id"] for w in rows], IDS)
         pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
         for name in ("body.bin", "records.json"):
