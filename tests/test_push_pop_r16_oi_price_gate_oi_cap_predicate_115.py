@@ -12,14 +12,10 @@ Real x86-64 encodings, run through each tool's own decoder/interpreter:
 """
 import pathlib
 import sys
-import types
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-for _name in ("elf_index", "fde_extents"):
-    sys.modules.setdefault(_name, types.ModuleType(_name))
-
 import oi_cap_predicate_115  # noqa: E402
 import oi_price_gate_115  # noqa: E402
 
@@ -34,6 +30,7 @@ def decode(module, code):
 
 def machine(module):
     m = module.Machine(object())
+    m.memory.reset()
     m.regs[RSP] = module.STACK_TOP - 0x100
     return m
 
