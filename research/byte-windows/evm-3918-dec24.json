@@ -487,6 +487,34 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-evm-journal-sstore-4326080",
+      "label": "Store one storage word through the EVM journal (0x4326080)",
+      "component": "evm",
+      "target": "node115",
+      "start": 70410368,
+      "end": 70411094,
+      "target_body_sha256": "5e55ff72980bc72547802c8f49880e455f36e1ed90f6553610d43032ada8b0e7",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-journal-sstore/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 726,
+        "body_sha256": "adc3d1f7bd5f7f310394016b840304e8dbc61f3ee45251bbd63d0f154c96fb2f"
+      },
+      "source_kind": "independent std-only model of the revm journal storage write",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-journal-sstore/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-journal-sstore/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
     }
   ]
 }
