@@ -227,18 +227,31 @@ def validate_progress(components, progress, root):
     graph = {c['id']: c['depends_on'] for c in components}
     visiting = set()
     visited = set()
-    def visit(node):
-        if node in visiting:
-            raise ValueError('Dependency cycle')
-        if node in visited:
-            return
-        visiting.add(node)
-        for dep in graph[node]:
-            visit(dep)
-        visiting.remove(node)
-        visited.add(node)
-    for node in graph:
-        visit(node)
+    # Explicit stack, not recursion: a dependency chain a few
+    # hundred components deep used to raise RecursionError
+    # instead of the cycle verdict (or a clean pass). Each frame
+    # holds the node and its remaining dependency iterator, so
+    # visiting/visited transitions match the recursive walk.
+    for start in graph:
+        if start in visited:
+            continue
+        visiting.add(start)
+        stack = [(start, iter(graph[start]))]
+        while stack:
+            node, deps = stack[-1]
+            descended = False
+            for dep in deps:
+                if dep in visiting:
+                    raise ValueError('Dependency cycle')
+                if dep not in visited:
+                    visiting.add(dep)
+                    stack.append((dep, iter(graph[dep])))
+                    descended = True
+                    break
+            if not descended:
+                visiting.remove(node)
+                visited.add(node)
+                stack.pop()
 
 
 def authenticated_binary(root, relative):

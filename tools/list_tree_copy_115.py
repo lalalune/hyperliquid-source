@@ -89,13 +89,28 @@ def _exact_keys(entry, allowed, what):
 
 def _destroy(copies, head, deletes):
     """Post-order teardown of a copy chain: child, node, sibling."""
-    node = _exact(head, "copy address") & MASK64
-    while node != 0:
+    # Explicit stack, not recursion on the child link: this
+    # cleanup runs inside copy_list's failure path, already deep
+    # in the recursive copy, so a child chain a few hundred deep
+    # raised RecursionError here and masked the CopyFailed the
+    # caller was owed. Frames are ("walk", address) to enter a
+    # node and ("delete", address) after its child subtree; the
+    # next sibling is entered only after the delete frame.
+    stack = [("walk", _exact(head, "copy address") & MASK64)]
+    while stack:
+        kind, node = stack.pop()
+        if kind == "delete":
+            deletes.append((node, 0x30))
+            continue
+        if node == 0:
+            continue
         entry = _require(copies, node)
-        _destroy(copies, _exact(_require(entry, "child"),
-                                "child address") & MASK64, deletes)
-        deletes.append((node, 0x30))
-        node = _exact(_require(entry, "next"), "next address") & MASK64
+        child = _exact(_require(entry, "child"), "child address") & MASK64
+        next_node = _exact(_require(entry, "next"),
+                           "next address") & MASK64
+        stack.append(("walk", next_node))
+        stack.append(("delete", node))
+        stack.append(("walk", child))
 
 
 def _check_source(nodes, address):
