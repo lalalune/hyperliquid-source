@@ -564,6 +564,17 @@ class Machine:
             return
         if key == 0x90 and not insn.rex & 1:
             return
+        if key == 0x98:  # cbw/cwde/cdqe: sign-extend accumulator from half width
+            src = bits // 2
+            value = self.get(RAX, src)
+            if value is not None and value >> (src - 1):
+                value -= 1 << src
+            self.put(RAX, bits, None if value is None else value & ((1 << bits) - 1))
+            return
+        if key == 0x99:  # cwd/cdq/cqo: sign-fill rdx from the accumulator sign bit
+            value = self.get(RAX, bits)
+            self.put(RDX, bits, None if value is None else (1 << bits) - 1 if value >> (bits - 1) else 0)
+            return
         if 0x50 <= key <= 0x57:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
