@@ -1,0 +1,16 @@
+[package]
+name = "db_routes"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+base = { path = "../../../RE-009-i3910-storage-checkpoint-group/harness/base" }
+base_liner = { path = "../base" }
+db = { path = "../../../RE-009-i3910-storage-checkpoint-group/harness/db" }
+global-constants = { path = "../../../../../src/global-constants" }
+node115-db = { path = "../../../../../src/node115-db" }
