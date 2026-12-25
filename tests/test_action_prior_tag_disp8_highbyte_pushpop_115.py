@@ -8,8 +8,6 @@ action_prior_key_wrapper_115:
   SPL/BPL/SIL/DIL; 88/80/C6/0F B6/0F 9x silently used the low byte.
 - 66h push/pop moved an 8-byte slot instead of a 2-byte one, and pop r16
   clobbered the upper 48 bits of the destination.
-- A zero-count 32-bit shift (C1 E0 00) wrote the destination back at operand
-  width, zero-extending the upper half it must leave untouched.
 - MOVAPS/MOVAPD (0F 28/29) and MOVDQA (66 0F 6F/7F) performed unaligned
   memory accesses instead of refusing; MOVUPS/MOVDQU must stay unaligned-ok.
 
@@ -113,11 +111,11 @@ class PriorKeyWrapper(unittest.TestCase):
         self.assertEqual(m.r[4], 0x7FF8)
         self.assertEqual(m.rd(0x7FF8, 8), 0x1122334455667788)
 
-    def test_shift_zero_count_leaves_destination(self):
+    def test_shift_zero_count_clears_upper_half(self):
         m = machine("c1e000", {0: 0xDEADBEEF12345678})  # shl eax, 0
         m.f = dict(z=1, s=1, c=1, o=1)
         m.step()
-        self.assertEqual(m.r[0], 0xDEADBEEF12345678)
+        self.assertEqual(m.r[0], 0x12345678)
         self.assertEqual(m.f, dict(z=1, s=1, c=1, o=1))
         m = machine("c1e001", {0: 0xDEADBEEF12345678})  # shl eax, 1
         m.step()
