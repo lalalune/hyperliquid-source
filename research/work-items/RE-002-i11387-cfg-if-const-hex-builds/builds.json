@@ -1,0 +1,88 @@
+{
+ "main": {
+  "sha256": "1c0763ebce5f0b3512aa5832476e13e90d704cf5804eec093c81aaa13196f7ff",
+  "functions": 22827,
+  "matching": 11614,
+  "matching_bytes": 6576683,
+  "distinct_bodies": 8020,
+  "lost": [],
+  "gained": []
+ },
+ "cfg-if-1.0.4": {
+  "sha256": "979d16f991f774b0d66bcf7c6208b7f49e9916b8f0671ff268da4669c84f3b15",
+  "functions": 22833,
+  "matching": 11617,
+  "matching_bytes": 6576985,
+  "distinct_bodies": 8021,
+  "lost": [],
+  "gained": [
+   {
+    "body": "a2a145a8831e1ae5",
+    "size": 116,
+    "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "first_in_115": "0x23263e0",
+    "count_in_115": 5
+   }
+  ]
+ },
+ "cfg-if-1.0.4+const-hex-1.14.1": {
+  "sha256": "4854a423f82291b9ca44bb5fa29fa0f66c69b0f362086b5b94aa779542c9d793",
+  "functions": 22818,
+  "matching": 11617,
+  "matching_bytes": 6578466,
+  "distinct_bodies": 8023,
+  "lost": [
+   {
+    "body": "6503fa2b057d3c62",
+    "size": 70,
+    "symbol": "_ZN38node115_alt_trading_action_deserialize5types1_115_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..OidOrCloid$GT$11deserialize",
+    "first_in_115": "0x421acf0",
+    "count_in_115": 1
+   },
+   {
+    "body": "bfd2fb1d70988546",
+    "size": 74,
+    "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+    "first_in_115": "0x2bd6070",
+    "count_in_115": 1
+   }
+  ],
+  "gained": [
+   {
+    "body": "1c6780731412f9de",
+    "size": 654,
+    "symbol": "_RNvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+    "first_in_115": "0x1450c00",
+    "count_in_115": 4
+   },
+   {
+    "body": "4b413b60a09df661",
+    "size": 405,
+    "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+    "first_in_115": "0x159ca40",
+    "count_in_115": 4
+   },
+   {
+    "body": "7b0b0e0ed3ef3eeb",
+    "size": 975,
+    "symbol": "_ZN9const_hex4arch3x8611decode_avx2",
+    "first_in_115": "0x167ac00",
+    "count_in_115": 1
+   },
+   {
+    "body": "a2a145a8831e1ae5",
+    "size": 116,
+    "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "first_in_115": "0x23263e0",
+    "count_in_115": 5
+   },
+   {
+    "body": "a35081eac218385c",
+    "size": 165,
+    "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+    "first_in_115": "0x25a1b50",
+    "count_in_115": 3
+   }
+  ]
+ }
+}

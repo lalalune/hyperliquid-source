@@ -1,5 +1,5 @@
 {
-"graph": ["# Cargo.lock sha256", "87ee331f8b92e03dd90a2afc83f5a44bfb27c79668e739741c3cec34125f2675", "packages", "443"],
+"graph": ["# Cargo.lock sha256", "63230c1539e0f490c5529bfd7d11d5e6198cfe5c880325bf9d0ab9d377ef32ff", "packages", "443"],
 "problems": [],
 "narrowed": {"const-oid": [["0.9.0", "0.9.1"], "der 0.7.x needs ^0.9.2"]},
 "lock_packages": [
@@ -14,7 +14,7 @@
 {"crate": "bzip2-sys", "lock": "0.1.12+1.0.8", "role": "linked", "node": ["0.1.8+1.0.8", "0.1.9+1.0.8", "0.1.10+1.0.8", "0.1.11+1.0.8", "0.1.12+1.0.8"], "verdict": "compatible", "reason": "in the range that #115 allows", "features_missing": [], "features_excess": [], "features_known": false},
 {"crate": "cc", "lock": "1.13.0", "role": "host", "node": ["1.4.2"], "verdict": "must_change_host", "reason": "build-time crate; TypeId constants of #115 depend on its release"},
 {"crate": "cexpr", "lock": "0.6.0", "role": "host", "node": null, "verdict": "unknown_host", "reason": "build-time crate; no TypeId unit names its release in #115"},
-{"crate": "cfg-if", "lock": "1.0.5", "role": "linked", "node": ["1.0.4"], "verdict": "must_change", "reason": "proven by TypeId", "sources": {"1.0.4": []}, "features_missing": [], "features_excess": [], "features_known": true},
+{"crate": "cfg-if", "lock": "1.0.4", "role": "linked", "node": ["1.0.4"], "verdict": "agrees", "reason": "the release of #115", "features_missing": [], "features_excess": [], "features_known": true},
 {"crate": "chrono", "lock": "0.4.38", "role": "linked", "node": ["0.4.38"], "verdict": "agrees", "reason": "the release of #115", "features_missing": ["android-tzdata", "clock", "default", "iana-time-zone", "js-sys", "oldtime", "wasm-bindgen", "wasmbind", "winapi", "windows-targets"], "features_excess": [], "features_known": true},
 {"crate": "clang-sys", "lock": "1.9.1", "role": "host", "node": null, "verdict": "unknown_host", "reason": "build-time crate; no TypeId unit names its release in #115"},
 {"crate": "const-hex", "lock": "1.20.0", "role": "linked", "node": ["1.14.0", "1.14.1"], "verdict": "must_change", "reason": "refused by Location or dependency evidence", "sources": {"1.14.0": [], "1.14.1": []}, "features_missing": ["core-error", "hex"], "features_excess": [], "features_known": false},
@@ -232,5 +232,5 @@
 {"directory": "want", "crate": "want", "versions": ["0.3.1", "0.3.2"], "features": {"state": "no_manifest", "on": [], "off": [], "open": []}, "lock": null, "needed_by": ["hyper"]},
 {"directory": "zmij", "crate": "zmij", "versions": ["1.0.22", "1.0.23"], "features": {"state": "bounded", "on": [], "off": [], "open": ["no-panic"]}, "lock": "1.0.23"}
 ],
-"summary": {"lock": {"agrees": 31, "agrees_host": 5, "compatible": 12, "must_change": 11, "must_change_host": 10, "unknown": 10, "unknown_host": 16}, "node_rows_absent_from_lock": 95, "features": {"bounded": 78, "closed": 6, "no_manifest": 12, "several_ranges": 4, "typeid": 31}}
+"summary": {"lock": {"agrees": 32, "agrees_host": 5, "compatible": 12, "must_change": 10, "must_change_host": 10, "unknown": 10, "unknown_host": 16}, "node_rows_absent_from_lock": 95, "features": {"bounded": 78, "closed": 6, "no_manifest": 12, "several_ranges": 4, "typeid": 31}}
 }
