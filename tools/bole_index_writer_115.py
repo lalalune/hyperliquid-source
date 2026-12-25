@@ -426,6 +426,8 @@ def decode(read, va):
             value = immediate(1) & 0xFF
             if reg & 7 != 2:
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             return finish("psrlq", rm, ("i", value), 16)
         if two == 0x70 and (opsize or repne):
             reg, rm = modrm(True)
