@@ -1,4 +1,4 @@
-# RE-002 #11387: which parents bring the 95 crates of node #115 that the hl-node lock lacks?
+# RE-002 #11387: which parents bring the 82 crates of node #115 that the hl-node lock lacks?
 
 - Component ID: `RE-002` (public dependency lock, issue #11387).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -6,7 +6,7 @@
 - Scope included: the table rows that `RE-002-i11387-lock-feature-join` lists without a parent (`needed_by` empty).
 - Scope excluded: the lock itself, features, crates without a panic Location.
 
-## Result 1: all 95 absent rows must be in the lock
+## Result 1: all 82 absent rows must be in the lock
 
 Each row's `z_vendor` directory is named by a Location that at least one function of #115 loads (`without_function` is empty). So the
 sorting asked for in the previous round has one answer for these rows: none "cannot be linked". `src/hl-node/Cargo.lock`
@@ -14,16 +14,23 @@ lacks them because the code that uses them is not reconstructed or not wired in.
 
 ## Result 2: the rows without a certain parent (`rows.json`)
 
-The first version of this packet had 37 such rows. With the manifests of neighbouring releases and the features of
-`RE-002-i11387-cfg-gate-features`, the join names a parent for nine more, and 28 are left (jsonrpsee-types is needed by jsonrpsee-core since both are fixed to 0.26.0):
+The original 37 rows fell to 28 when the join identified nine more parents.
+Since [the 95-row snapshot](https://github.com/lalalune/hyperliquid-source/commit/81f3103acda8b8997bf44351fd51affd063dd52e),
+13 rows left the absent set. Twelve had known parents. The remaining one,
+`base64-0.20.0`, was previously classified as `first_party_via` and is now
+locked at 0.20.0. It no longer belongs in this table.
+
+Of the 82 absent rows in the [updated join](../RE-002-i11387-lock-feature-join/join.json),
+55 have a parent in the join. Fifteen of those also have first-party code
+among their functions or callers. The other 27 rows retain their prior
+evidence and verdicts below.
 
 | Verdict | Rows | Crates |
 | --- | ---: | --- |
-| parent now in the join | 9 | alloy-consensus, alloy-eips, alloy-sol-types, alloy-trie, icu_collections, icu_normalizer, jsonrpsee-types, keccak-asm, nybbles |
 | `known_crate` | 6 | curve25519-dalek-ng, sha2 0.9.9 (ed25519-consensus); hashbrown 0.16.1 (lru); socket2 0.5.7 (hyper 0.14.29); **revm-inspector** (revm); **secp256k1 0.30** (alloy-consensus) |
 | `private_fork` | 6 | ark-bn254, aurora-engine-modexp, blst, ripemd, secp256k1 0.31 (revm-precompile fork); socket2 0.4.10 (hyper-fork) |
 | `first_party_code` | 7 | alloy-rpc-types-eth, jsonrpsee-core (`evm_rpc`); axum (`evm_rpc`, `info_server`); clap (`node`); log4rs (`base`); lz4_flex (`base`, `net_utils`, `node`); url (`base`, `evm_rpc`, `node`) |
-| `first_party_via` | 2 | **base64 0.20.0** (`evm_rpc`), **lru** (`base`) |
+| `first_party_via` | 1 | **lru** (`base`) |
 | `optional_only` | 2 | bs58, primitive-types |
 | `open` | 5 | alloy-evm, axum-extra, blake3, ethers-core, sysinfo |
 
