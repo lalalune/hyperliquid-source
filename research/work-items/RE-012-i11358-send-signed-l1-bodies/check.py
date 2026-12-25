@@ -52,8 +52,11 @@ def main() -> int:
     for i in COVERED:
         if sorted(r[2] for r in rows if int(r[0]) == i) != ["0", "3"]:
             sys.exit(f"index {i}: named.tsv lacks cases 0 and 3")
-    m = re.search(r"pub const COVERED: \[usize; (\d+)\] = \[([0-9, ]+)\];", SOURCE.read_text())
-    if not m or [int(x) for x in m[2].split(",")] != COVERED or int(m[1]) != len(COVERED):
+    # Later packets (RE-012-i11358-send-signed-l1-bodies-wave2) add indices;
+    # these 18 must stay covered.
+    m = re.search(r"pub const COVERED: \[usize; (\d+)\] = \[([0-9,\s]+)\];", SOURCE.read_text())
+    covered = [int(x) for x in m[2].split(",") if x.strip()] if m else []
+    if not set(COVERED) <= set(covered) or int(m[1]) != len(covered):
         sys.exit("COVERED in l1_action_body.rs differs")
     changed = bytearray(data)
     controls = 0
