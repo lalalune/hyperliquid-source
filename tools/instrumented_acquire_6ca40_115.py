@@ -173,9 +173,13 @@ def acquire(obj, hooks):
     # exact qword, before begin/lock, instead of letting a float,
     # bool or lying list spell the reported total.
     counter = _get(hooks, "counter")
-    if type(counter) is not list or len(counter) != 1:
-        raise ValueError("counter must be an exact one-element list")
-    counter_value = _exact(counter[0], MASK64, "counter")
+
+    def load_counter():
+        if type(counter) is not list or len(counter) != 1:
+            raise ValueError("counter must be an exact one-element list")
+        return _exact(counter[0], MASK64, "counter")
+
+    load_counter()
     record = {
         "flag": tls_flag,
         "zero_byte": 0,
@@ -198,8 +202,10 @@ def acquire(obj, hooks):
             second = _exact(emit("now"), MASK64, "timer result")
             elapsed = (second - first) & MASK64
             if tls_flag:
-                counter_value = (counter_value + elapsed) & MASK64
-                counter[0] = counter_value
+                # 0x606cc50 is add %rbx,0x1b8(%rax): the qword is read
+                # at the add, after the begin/lock/timer calls, so an
+                # update made by one of them is kept.
+                counter[0] = (load_counter() + elapsed) & MASK64
             if observe_allowed:
                 emit("observe", ctx, type_code, elapsed)
             guard_dispose = True
@@ -212,5 +218,5 @@ def acquire(obj, hooks):
         "events": events,
         "record_flag": tls_flag,
         "guard_dispose_on_unwind": guard_dispose,
-        "counter": counter_value,
+        "counter": load_counter(),
     }
