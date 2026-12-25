@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use action_wire::Address;
-use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotClearinghouse};
+use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotClearinghouse, SpotTokenSpec};
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::checks::SpotState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, HandlerArgs, SelectorState};
@@ -234,19 +234,16 @@ pub(crate) fn sub_account_send(
     settle(house, spot, moves, vaults, (native_token, quote, market), (from, unpaid(&from)), to, token, amount)
 }
 
-/// `0x2bfd360`, from `user` to `to`.
-#[allow(clippy::too_many_arguments)]
-fn settle(
-    house: &PerpDexClearinghouse,
-    spot: &mut SpotClearinghouse,
-    moves: &mut Moves,
+/// The checks of `0x2bfd360`, from `user` to `to`.
+fn check(
+    spot: &SpotClearinghouse,
     vaults: &Vaults,
-    (native_token, quote, market): Tokens<'_>,
-    (user, unpaid): (Address, bool),
-    to: Address,
+    (native_token, _, market): Tokens<'_>,
+    signed: bool,
+    (user, to): (Address, Address),
     token: usize,
     amount: u64,
-) -> Result<Result<bool, u16>, String> {
+) -> Result<Result<(), u16>, String> {
     if to == user {
         return Ok(Err(TAG_SEND_TO_SELF));
     }
@@ -255,7 +252,7 @@ fn settle(
         return Ok(Err(TAG_BLOCKED_DESTINATION));
     }
     // `0x2bfd82c`, then `0x421a740`, only for sends that a user signs.
-    if is_outcome(market, token) || usd::exempt(&to) {
+    if signed && (is_outcome(market, token) || usd::exempt(&to)) {
         return Ok(Err(TAG_SPECIAL_DESTINATION));
     }
     // `0x2bfd6fe` and `0x3c49440`. The dispatcher has only asked for the sender of a `spotSend`.
@@ -271,8 +268,54 @@ fn settle(
     if to == NATIVE_SYSTEM || usd::is_token_system(&to) {
         return Ok(Err(TAG_SYSTEM_ADDRESS));
     }
-    if !spot.spot_hold_fits_total(&user, token, amount) {
-        return Ok(Err(TAG_BALANCE));
+    Ok(if spot.spot_hold_fits_total(&user, token, amount) { Ok(()) } else { Err(TAG_BALANCE) })
+}
+
+/// `0x2bfd360` as `0x2c21ec0` calls it: from the system address of a new outcome token to a holder
+/// of the fallback. A holder has a spot account, so there is no fee, and the counter of
+/// `0x2a8a8e0` does not move. RE-010-node115-outcome-registration-ledger.
+pub(crate) fn to_holder(
+    spot: &mut SpotClearinghouse,
+    vaults: &Vaults,
+    tokens: Tokens<'_>,
+    price: Option<u64>,
+    (from, to): (Address, Address),
+    token: usize,
+    amount: u64,
+) -> Result<Result<(), u16>, String> {
+    if let Err(tag) = check(spot, vaults, tokens, false, (from, to), token, amount)? {
+        return Ok(Err(tag));
+    }
+    let row = |t: &SpotTokenSpec| TokenDecimals { sz_decimals: t.sz_decimals, wei_decimals: t.wei_decimals };
+    let decimals: Vec<_> = spot.tokens.iter().map(row).collect();
+    // `0x3bfa910` leaves both entry values as they are if the price is zero, which also stands for none.
+    let price = price.filter(|&price| price != 0);
+    for (user, debit) in [(from, true), (to, false)] {
+        let balance = spot.user_states.entry(user).or_default().entry(token).or_default();
+        if debit {
+            balance.hold += amount;
+        }
+        let entry = |wei| scaled_mul_div(wei, token, price?, &decimals).ok().flatten();
+        balance.apply_delta(token, debit, amount, price.is_some(), entry).map_err(|e| format!("{e:?}"))?;
+    }
+    Ok(Ok(()))
+}
+
+/// `0x2bfd360`, from `user` to `to`.
+#[allow(clippy::too_many_arguments)]
+fn settle(
+    house: &PerpDexClearinghouse,
+    spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
+    vaults: &Vaults,
+    (native_token, quote, market): Tokens<'_>,
+    (user, unpaid): (Address, bool),
+    to: Address,
+    token: usize,
+    amount: u64,
+) -> Result<Result<bool, u16>, String> {
+    if let Err(tag) = check(spot, vaults, (native_token, quote, market), true, (user, to), token, amount)? {
+        return Ok(Err(tag));
     }
     let fee = usd::activation_fee(house, spot, (user, unpaid), to);
     if fee != 0 {

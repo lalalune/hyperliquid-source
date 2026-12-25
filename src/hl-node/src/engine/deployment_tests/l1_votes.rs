@@ -3,13 +3,14 @@
 //! For the outcomes less stake decides.
 use super::*;
 use crate::epochs::EpochTracker;
-use crate::l1_votes::{L1Votes, Outcomes};
+use crate::l1_votes::{Counters, L1Votes, Outcomes};
 use crate::spot_token_deployment::SpotTokenInputs;
 use action_dispatch::l1_vote::VoteKey;
 use action_wire::user::nested::outcome::{
-    EvmRebalance, KeywordHint, OutcomeDescription, OutcomeOperation, OutcomeTemplate, StandaloneOutcome, TemplateGroup, TemplateRole,
-    ValidatorL1Vote as Vote,
+    AssociateNamedOutcome, EvmRebalance, KeywordHint, OutcomeDescription, OutcomeOperation, OutcomeTemplate, Question,
+    StandaloneOutcome, TemplateGroup, TemplateRole, ValidatorL1Vote as Vote,
 };
+use clearinghouse::spot_clearinghouse::SpotBalance;
 use node115_base::bucket_guard::BucketGuard;
 use node115_staking::delegation::ActiveValidatorStake;
 use node115_staking::jailing::JailingTime;
@@ -254,7 +255,7 @@ fn votes_register_templates_and_describe_outcomes() {
 }
 
 #[test]
-fn a_vote_for_new_outcome_tokens_is_counted_but_not_decided() {
+fn a_vote_for_new_outcome_tokens_is_not_decided_without_the_counters() {
     let home = Home::new("l1-outcome-tokens");
     let mut node = engine(&home);
     *node.outcomes_mut() = Some(Outcomes::new(false, [].into(), [].into(), vec![]));
@@ -272,6 +273,54 @@ fn a_vote_for_new_outcome_tokens_is_counted_but_not_decided() {
     let before = node.ledgers.encode();
     assert!(send(&mut node, ms + 1, &[action(ms + 1, &bytes)]).is_err());
     assert_eq!(node.ledgers.encode(), before);
+}
+
+/// RE-010-node115-outcome-registration-ledger: a holder of the fallback gets
+/// as much of each new outcome, and the count of a day ends with it.
+#[test]
+fn votes_make_outcomes_with_their_tokens_and_pairs() {
+    let home = Home::new("l1-new-outcomes");
+    let mut node = engine(&home);
+    node.ledgers.begin_block = BucketGuard::new(1);
+    let counters = Counters { next_outcome: 7, next_question: 3, daily_limit: 4, outcome_limit: 100, question_limit: 100, ..Default::default() };
+    *node.outcomes_mut() = Some(Outcomes::new(false, [].into(), [].into(), vec![]).with_counters(counters));
+    let market = |node: &NodeEngine| node.deployment().unwrap().spot_market.clone().unwrap();
+    let (tokens, pairs) = (node.ledgers.spot.tokens.len(), market(&node).pairs.pairs.len());
+    let args = |name| StandaloneOutcome { quote_token: 0, name_and_description: (name, ""), side_names: ("Yes", "No") };
+    let question = vote(Vote::O(OutcomeOperation::RegisterTokensAndQuestion(Question {
+        quote_token: 0,
+        question_name_and_description: ("q", ""),
+        fallback_name_and_description: ("other", ""),
+        named_outcomes: vec![("one", "")],
+    })));
+    let named = |name| vote(Vote::O(OutcomeOperation::RegisterAndAssociateNamedOutcome(AssociateNamedOutcome { question: 3, args: args(name) })));
+    // The first vote decides, and the others count for nothing.
+    assert_eq!(poll(&mut node, START + 10, &question), [Applied, Applied, Applied]);
+    assert_eq!(node.ledgers.spot.tokens.len(), tokens + 4);
+    let new = market(&node);
+    assert_eq!(new.pairs.pairs.len(), pairs + 4);
+    assert_eq!(new.outcome_links, [(tokens, 7), (tokens + 1, 7), (tokens + 2, 8), (tokens + 3, 8)].into());
+    assert!(new.pairs.books[pairs..].iter().all(|book| book.px == 50_000_000));
+
+    let balance = SpotBalance { total: 30, hold: 5, entry_ntl: 0 };
+    node.ledgers.spot.user_states.entry(OTHER).or_default().insert(tokens, balance);
+    send(&mut node, START + 15, &[]).unwrap();
+    let mut node = home.reopen(node);
+    assert_eq!(poll(&mut node, START + 20, &named("two")), [Applied, Applied, Applied]);
+    let held = |node: &NodeEngine, token| node.ledgers.spot.user_balance(&OTHER, token);
+    assert_eq!(held(&node, tokens + 4), SpotBalance { total: 30, hold: 0, entry_ntl: 15_000 });
+    assert_eq!(held(&node, tokens + 5), SpotBalance::default());
+
+    let standalone = |name| vote(Vote::O(OutcomeOperation::RegisterTokensAndStandaloneOutcome(args(name))));
+    assert_eq!(poll(&mut node, START + 30, &standalone("x")), [Applied, Applied, Applied]);
+    assert_eq!(poll(&mut node, START + 40, &standalone("y")), [Rejected(0x191), Applied, Applied]);
+    assert_eq!(poll(&mut node, START + DAY - 10, &standalone("z")), [Rejected(0x191), Applied, Applied]);
+    let mut node = home.reopen(node);
+    assert_eq!(poll(&mut node, START + DAY, &standalone("a")), [Applied, Applied, Applied]);
+    let counters = node.ledgers.outcomes.as_ref().unwrap().counters().unwrap();
+    assert_eq!((counters.next_outcome, counters.next_question, counters.outcomes_today), (12, 4, 1));
+    assert_eq!(node.ledgers.spot.tokens.len(), tokens + 10);
+    home.reopen(node);
 }
 
 #[test]
