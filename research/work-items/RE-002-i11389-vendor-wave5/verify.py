@@ -134,6 +134,16 @@ NEGATIVE_CONTROLS = [
 ]
 
 
+RELOC_KIND_BY_TYPE = {
+    "R_X86_64_64": 1,
+    "R_X86_64_PC32": 2,
+    "R_X86_64_PLT32": 4,
+    "R_X86_64_GOTPCREL": 9,
+    "R_X86_64_GOTPCRELX": 41,
+    "R_X86_64_REX_GOTPCRELX": 42,
+}
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -227,7 +237,11 @@ def extract_symbol_from_objs(deps_dir: Path, pkg: str, sym_substr: str, want_siz
                     roff = int(parts[0], 16)
                     rtype = parts[2]
                     width = 8 if rtype == "R_X86_64_64" else 4
-                    relocs.append({"offset": roff, "width": width, "type": rtype})
+                    kind = RELOC_KIND_BY_TYPE[rtype]
+                    addend = 0
+                    if len(parts) >= 7 and parts[-2] in ("+", "-"):
+                        addend = int(parts[-1], 16) * (1 if parts[-2] == "+" else -1)
+                    relocs.append({"offset": roff, "width": width, "kind": kind, "addend": addend, "type": rtype})
             relocs.sort(key=lambda x: x["offset"])
             matches.append((mangled, body, relocs))
     if len(matches) != 1:

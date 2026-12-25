@@ -74,6 +74,8 @@ class VendorWave5I11389Tests(unittest.TestCase):
             self.assertTrue(r["relocations"])
             for rel in r["relocations"]:
                 self.assertEqual(rel["width"], 4)
+                self.assertIn(rel["kind"], (2, 4, 9, 41, 42))
+                self.assertIsInstance(rel["addend"], int)
                 self.assertGreaterEqual(rel["offset"], 0)
                 self.assertLessEqual(rel["offset"] + rel["width"], r["source_length"])
 
