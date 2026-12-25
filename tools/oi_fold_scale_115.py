@@ -831,6 +831,7 @@ class Machine:
         return row.next
 
     def multiply(self, destination, width, left, right):
+        right &= MASK[width]  # the immediate arrives already sign-extended
         left = left - (1 << (8 * width)) if left & SIGN[width] else left
         right = right - (1 << (8 * width)) if right & SIGN[width] else right
         product = left * right
