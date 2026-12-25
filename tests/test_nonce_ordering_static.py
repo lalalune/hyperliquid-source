@@ -148,3 +148,45 @@ class NonceOrderingTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before mkdir or any output write, and the
+        # binary bytes stay untouched.
+        import importlib.util
+        import os
+        import sys
+        import tempfile
+        from pathlib import Path
+        root_dir = Path(__file__).resolve().parents[1]
+        sys.path[:0] = [str(root_dir), str(root_dir / 'tools')]
+        spec = importlib.util.spec_from_file_location(
+            'nonce_ordering_static_alias_subject',
+            root_dir / 'tools' / 'nonce_ordering_static.py')
+        subject = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(subject)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+
