@@ -614,6 +614,12 @@ exchange (1) and dex-registry (1); `0x14bceb0` (3,442 B, `AwsName`) gets its fir
 go from constants to risk ([RE-001-node115-constants-window-owners](../RE-001-node115-constants-window-owners/README.md)). constants now has a function list checked by four
 censuses, 58 first-party functions ([RE-015-node115-constants-denominator](../RE-015-node115-constants-denominator/README.md)). The tables here are not regenerated.
 
+2026-12-25 (issue #11362): the 35 other decoders of that packet are tied to their enum types, and 27 windows (15,445 B) move: 10 decoders of ProposalCategory to staking,
+9 of BoleOperation to exchange, 5 of SignatureTrackerName to action-wire, 3 of DexDisabledState to dex-registry. `0x23c1930` above is ProposalCategory, not `GovCategory`,
+so it now moves to staking too. The row of SignatureTrackerName in `type-owners.tsv` (consensus, reviewed) is contradicted: its only holder is
+`VoteGlobalAction` (`l1/src/action/vote_global.rs`), and l1 cannot hold a type of the node crate. See
+[RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md).
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
@@ -639,3 +645,9 @@ the abci visitor placement and the node-runtime expecting placements. The stakin
 6. Define action-dispatch by something the binary shows, or fold it into exchange.
 7. Compare the uncompared proved functions, 4,534,573 bytes, which now have an owner.
 8. Store `owners.tsv.gz` again (`owners.py`, Git LFS), delete `owners-patch.tsv`, and rebuild the tables for a newer registry.
+- l1-shared-lead (issue 3914, 2026-12-25): 18 windows (5,146 B) whose complete set of users belongs to another component move out
+  of l1-shared. To action-wire: eight visitors of the key nonce (used only by the readers of struct variant
+  FinalizeEvmContractInput::Create) and the MultiSigVecData field visitor 0x2fbdc10. To node-runtime: NodeRole 0x1543ce0,
+  0x57c3c90 and 0x1553730. To exchange: 0x24c0ee0 and 0x57f0120. To abci: 0x24c1690, 0x24c3a60, 0x57f14a0 and 0x57f1690. The
+  callers are checked in RE-001-i3914-l1-shared-residual-ownership (eighth pass); check_verdicts in l1_shared_moves.py compares
+  registry, verdict and moved-windows.tsv. Ids, extents and evidence are unchanged; three labels change their component prefix.

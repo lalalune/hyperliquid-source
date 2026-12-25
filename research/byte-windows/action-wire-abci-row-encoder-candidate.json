@@ -1,31 +1,4 @@
 {
  "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-re009-rowenc-3be5030",
-   "label": "ABCI order row wire encoder: [asset u32 BE, px u64 BE, sz u64 BE] concat, flag byte (is_buy | reduce_only<<1 | order-type code<<2 | has_cloid<<6), trigger px BE for Trigger orders, 16-byte cloid when present; unmatched same-extent candidate, partial: one load placement, one branch test and one reserve block order differ (0x3be5030)",
-   "component": "action-wire",
-   "target": "node115",
-   "start": 62804016,
-   "end": 62804792,
-   "source": {
-    "path": "research/work-items/RE-009-node115-abci-row-encoder-candidate/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "body_sha256": "d95bb793387cac1845c822fc14c7789beba9751c1d24e116f5517b4c8a679984"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
-   "evidence": "research/work-items/RE-009-node115-abci-row-encoder-candidate/README.md",
-   "relocations": {
-    "path": "research/work-items/RE-009-node115-abci-row-encoder-candidate/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   },
-   "target_body_sha256": "0dabd0cedd502e95dc86da6790c7d4e48989549e203a0e8afcaee8237353fe38"
-  }
- ]
+ "windows": []
 }

@@ -392,8 +392,57 @@ def test_deep_child_chain_assign_and_teardown():
           and deletes[-1][1] == "0", "deep teardown deepest-first")
 
 
+def test_zero_pointer_qwords_are_null():
+    # test/je at 0x5d4cba0 (teardown), 0x5d4e184 and 0x5d4e1c3
+    # (assign), 0x5d4de3b..0x5d4e0cc (pop) and 0x5d4debc/0x5d4ded8
+    # (rebuilder): a zero qword takes the same arm as None.
+    def run(null):
+        events = []
+        _teardown(null, events, set())
+        check(events == [], "null teardown returns at once")
+        check(_pop([null, null]) is None, "null pool head is empty")
+        lone = Node("L", link=null)
+        pool = [lone, lone]
+        check(_pop(pool) is lone and pool[0] is None,
+              "null link empties the pool")
+        # Splice walk: P.child is X, P.next Q has no child or next.
+        q = Node("Q", child=null, next_=null)
+        p = Node("P", next_=q)
+        p.child = x = Node("X", link=p)
+        pool = [p, x]
+        check(_pop(pool) is x and pool[1] is q, "splice stops at Q")
+        kid = Node("kid", s="k" * 20, next_=null, child=null)
+        old = Node("old", link=null, next_=null, child=kid)
+        kid.link = old
+        dst = Container(root=old, slot18=old, slot20=kid, count=2)
+        assign(dst, Container(
+            root=Node("S", tag=7, s="solo", next_=null, child=null),
+            count=1), events)
+        check(dst.root is kid and dst.slot18 is kid
+              and dst.slot20 is kid and dst.count == 1, "kid reused")
+        shape(kid, "kid", 7, "solo", 0, HEADER, None, None)
+        assign(dst, Container(root=null), events)
+        check(dst.root is None and dst.count == 0, "null source")
+        assign(Container(root=null, slot20=null),
+               Container(root=null), events)
+        return events
+
+    want = run(None)
+    check(want == [("dispose", "kid", 21), ("delete", "old", 0x48),
+                   ("delete", "kid", 0x48)], "null-link events")
+    for null in (0, 1 << 64):
+        check(run(null) == want, "zero qword events match None")
+    # A nonzero integer is still not a node.
+    try:
+        _teardown(8, [], set())
+    except ValueError:
+        return
+    raise AssertionError("nonzero junk pointer accepted")
+
+
 if __name__ == "__main__":
     main()
+    test_zero_pointer_qwords_are_null()
     test_tag_extra_and_count_at_native_width()
     test_refusals_do_not_repr_the_refused_value()
     test_deep_child_chain_assign_and_teardown()

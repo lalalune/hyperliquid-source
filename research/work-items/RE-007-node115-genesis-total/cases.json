@@ -1,0 +1,27 @@
+{
+  "builds": {
+    "main-u3": {
+      "manifest": "harness/Cargo.toml",
+      "units": 3
+    }
+  },
+  "auto_readme": {
+    "title": "Sum of the genesis balances of a token (0x3bf9d10)",
+    "issues": "#3916",
+    "notes": "One function of the risk module, 1,017 bytes. Its caller 0x3bf5120 (still open) handles the spot genesis.\n\nObserved in the bytes: the token is looked up in a map of the state at +0x4f0 (ring rows of 0x60 bytes, tree values of 0x58 bytes). A token without a row gives (1, 0). Otherwise the\nu64 amounts of two maps of the row are added, the one at +0 with 20-byte keys and the one at +0x20 with 8-byte keys; the result is (1, sum), or (0, _) when an addition overflows.\nThe last 0x18 bytes of the row are not read here. Inferred: all names, `Option<u64>` as the result type, and that the keys are user addresses and token numbers.\n\nWhat the match shows about the map: its iterator is built as a value first and moved into the loop afterwards. In the node the ring form and the tree form meet in one block that stores\nall nine words of the iterator. With `iter()` returning the two-variant iterator directly, each form is stored on its own (1,049 bytes, similarity 0.649). With one more adapter on top\n(`iter()` returns `impl Iterator`, a `Map` over the two-variant iterator) rustc no longer inlines `iter()` in MIR, LLVM does it later, and the body is equal. The adapter's closure\nleaves no instruction, so its exact content is not known.\n\nBuild devices: 3 codegen units; `genesis_total` is `#[inline(never)]` and taken by address; `L1Map::keep` takes the address of the ring search, so that the key stays an argument by\nreference; `rows` is a second user of both iterators, which keeps `btree_map::Iter::next` out of line; stand-in types for the state and the row reproduce sizes and offsets only."
+  },
+  "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_13genesis_total6l1_map4findyNtB4_7GenesisEB4_(\\.llvm\\.\\d+)?$": "0x4555b00",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_yENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_13genesis_total(\\.llvm\\.\\d+)?$": "0x37c4430",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryyENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_13genesis_total(\\.llvm\\.\\d+)?$": "0x37c3750"
+  },
+  "cases": [
+    {
+      "address": "0x3bf9d10",
+      "build": "main-u3",
+      "symbol": "^_RNvMCs[0-9A-Za-z]+_13genesis_totalNtB2_4Spot13genesis_total(\\.llvm\\.\\d+)?$",
+      "component": "risk",
+      "label": "<genesis_total::Spot>::genesis_total [probe names]"
+    }
+  ]
+}

@@ -178,7 +178,8 @@ def seek_gate(table, holder28, target_len, levels, words, count,
             raise ValueError("inner_valid must be a bool")
         return ("inner", inner_valid, counters, timer_add)
 
-    if table is None:
+    # 0x5f08d01: cmpq $0x0,0x28(%rbx) tests the table pointer at 64-bit width.
+    if table is None or (type(table) is int and (table & MASK64) == 0):
         return inner()
     if chain_gate(levels) == "inner":
         return inner()

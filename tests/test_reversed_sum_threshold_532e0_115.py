@@ -357,5 +357,29 @@ class TestNullPairFlagUnread(unittest.TestCase):
         self.assertEqual(check(holder), ([el(0, 0x8000)], 0, True))
 
 
+class TestNullPairQword(unittest.TestCase):
+    def test_zero_range_pointer_uses_globals(self):
+        # 0x5d532ea test %r9,%r9; je 0x5d53440: a zero range pointer
+        # takes the globals path and leaves the flag byte alone.
+        for null in (None, 0, 1 << 64):
+            built = Holder(null, flag=1)
+            rewritten = Holder([el(0, 5)], flag=1)
+            rewritten.range_pair = null
+            for holder in (built, rewritten):
+                self.assertEqual(
+                    check(holder, global_pair=[el(0, 0x8000)]),
+                    (None, 1, True))
+                self.assertEqual(holder.flag, 1)
+
+    def test_bool_and_non_null_integers_still_refused(self):
+        for bad in (False, True, 0.0, 1, (1 << 64) + 1):
+            with self.assertRaises(ValueError):
+                Holder(bad, flag=1)
+            holder = Holder(None, flag=1)
+            holder.range_pair = bad
+            with self.assertRaises(ValueError):
+                check(holder, global_pair=[el(0, 0x8000)])
+
+
 if __name__ == "__main__":
     unittest.main()

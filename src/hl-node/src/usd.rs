@@ -139,21 +139,22 @@ pub(crate) fn admitted<'a, R>(
     token_decimals: BTreeMap<usize, u8>,
     then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
-    admitted_naming(accounts, action, (user, user), selector, market_count, token_decimals, then)
+    // No token has a freeze set. `usdSend` looks at the first one.
+    let spot = SpotState { frozen: vec![None; token_decimals.len().max(1)], ..Default::default() };
+    admitted_naming(accounts, action, (user, user), selector, market_count, (token_decimals, spot), then)
 }
 
-/// As [`admitted`], for an action of `user` that names the account `named`.
+/// As [`admitted`], for an action of `user` that names the account `named`. `spot` has a row for each token.
 pub(crate) fn admitted_naming<'a, R>(
     accounts: &mut AccountState,
     action: ActionView<'a>,
     (user, named): (Address, Address),
     selector: &SelectorState,
     market_count: usize,
-    token_decimals: BTreeMap<usize, u8>,
+    (token_decimals, spot): (BTreeMap<usize, u8>, SpotState),
     then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
     // Accounts have no class here, so each one passes the checks of it.
-    let frozen = vec![None; token_decimals.len().max(1)];
     let children = accounts.sub_accounts.children.values().flatten().map(|row| row.address);
     let context = HandlerContext {
         transfer_classes: children.chain([user, named]).map(|account| (account, 0)).collect(),
@@ -163,8 +164,7 @@ pub(crate) fn admitted_naming<'a, R>(
     let state = TradingState {
         users: [(user, None)].into(),
         dexes: vec![DexState { market_count, ..Default::default() }],
-        // No token has a freeze set. `usdSend` looks at the first one.
-        spot: SpotState { frozen, ..Default::default() },
+        spot,
         ..Default::default()
     };
     handled(accounts, state, action, user, selector, &context, |gate, result| match result {

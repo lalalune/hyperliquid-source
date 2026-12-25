@@ -1,0 +1,10 @@
+$ cargo +1.95.0 test --offline --locked -p order
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ verify.py --rebuild
+REBUILD: two equal builds; 0x36ac420 1674/1674 fixed bytes, 22 destinations, CFI and LSDA equal; 0x3be5340 of the same build 948/948 fixed bytes, CFI and LSDA equal
+  control: no payload with an unwinding drop: other size
+  control: priority limit one lower: 1 bytes differ
+  control: another tag for a bad priority: 1 bytes differ
+  control: trigger bits as a range test: other size
+  control: grouping in the unit of the body: other size
+PASS: 0x36ac420, 1762 bytes, 1687 raw equal, 1674/1674 equal outside 22 relocations, destinations, CFI and 5 call-site rows equal; controls 1674 flips, 22 relocation drops, 2 shifts

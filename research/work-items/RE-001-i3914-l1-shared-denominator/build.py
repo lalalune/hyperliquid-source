@@ -26,7 +26,8 @@ def load_owners():
 
 WI = ROOT / "research/work-items"
 STRONG_GRADES = {"own-location", "field-names", "named-string", "value-constants", "sole-caller-in-file",
-                 "same-code-copy", "prior-packet"}
+                 "same-code-copy", "prior-packet", "field-chain", "static-reader"}
+USER_GRADES = {"sole-caller-owned": ("O",), "callers-owned": ("A", "UP"), "private-callee": ("SH",)}
 
 
 def tsv_rows(path):
@@ -50,13 +51,19 @@ def packet_evidence():
 
 
 def sole_callers():
-    """Residual-ownership verdicts whose only evidence is their one referrer (grade sole-caller-owned)."""
+    """Residual-ownership verdicts that rest on who uses the function: start -> (grade, users, how many must be tied).
+
+    sole-caller-owned and callers-owned need every user tied (the last one of a chain, anchor UP). private-callee needs
+    one tied function among the other users of the callee.
+    """
     out = {}
     for r in tsv_rows(WI / "RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv"):
-        if r["owner"] == COMP and r["grade"] == "sole-caller-owned":
-            (anchor,) = r["anchors"].split()
-            assert anchor.startswith("O:"), anchor
-            out[int(r["start_va"], 16)] = int(anchor[2:], 16)
+        if r["owner"] != COMP or r["grade"] not in USER_GRADES:
+            continue
+        (anchor,) = [a for a in r["anchors"].split() if a.split(":")[0] in USER_GRADES[r["grade"]]]
+        kind, _, rest = anchor.partition(":")
+        users = rest.split(":")[-1] if kind in ("UP", "SH") else rest
+        out[int(r["start_va"], 16)] = (r["grade"], [int(x, 16) for x in users.split("+")], any if kind == "SH" else all)
     return out
 
 
@@ -100,11 +107,13 @@ def build():
 
     pending = sole_callers()
     while True:
-        done = {va: caller for va, caller in pending.items() if tied_here(caller)}
+        done = {va: (grade, [u for u in users if tied_here(u)]) for va, (grade, users, enough) in pending.items()
+                if enough(tied_here(u) for u in users)}
         if not done:
             break
-        for va, caller in done.items():
-            evidence[va] = "residual-ownership sole-caller-owned (only referrer %#x)" % caller
+        for va, (grade, tied) in done.items():
+            word = "only referrer" if grade == "sole-caller-owned" else "tied users"
+            evidence[va] = "residual-ownership %s (%s %s)" % (grade, word, "+".join("%#x" % u for u in tied))
             del pending[va]
     starts = set()
     for va, row in owners.items():

@@ -12,6 +12,7 @@ use crate::{
     Address,
 };
 use action_dispatch::accounts::AccountState;
+use action_wire::user::orders::Builder;
 use node115_assets::{OverflowSink, Side, SpotAsset, Sz};
 use std::collections::BTreeMap;
 
@@ -66,6 +67,38 @@ impl Exchange {
             priority_alo,
             sink,
         );
+        self.finish_spot_placement(request, accounts, context.now, result)
+    }
+
+    /// `place_spot_limit` that also keeps `maker_builders`, the builders of
+    /// the resting orders, in step with the book.
+    #[allow(clippy::too_many_arguments)]
+    pub fn place_spot_order(
+        &mut self,
+        request: &PlacementRequest<'_, SpotAsset>,
+        context: &OrderContext,
+        accounts: &mut AccountState,
+        maker_builders: &mut BTreeMap<u64, Builder>,
+        mode: u8,
+        priority_alo: bool,
+        sink: &mut impl OverflowSink,
+    ) -> Result<SpotPlacement, OrderError> {
+        let execution = SpotExecutionContext {
+            accounts: &mut *accounts,
+            mode,
+            maker_builders: &*maker_builders,
+        };
+        let result = self.execute_spot_limit(request, context, execution, priority_alo, sink);
+        if let Ok(execution) = &result {
+            for removal in &execution.removals {
+                maker_builders.remove(&removal.order.oid);
+            }
+            if let (Ok(SpotDisposition::Resting(_)), Some(builder)) =
+                (&execution.disposition, request.builder)
+            {
+                maker_builders.insert(execution.pending.order.oid, builder.clone());
+            }
+        }
         self.finish_spot_placement(request, accounts, context.now, result)
     }
 

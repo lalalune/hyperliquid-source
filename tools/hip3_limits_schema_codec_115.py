@@ -419,8 +419,12 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                r = (self.get(ins.rm, 1) << (ins.imm & 31)) & 0xff
-                self.zf = r == 0
+                count = ins.imm & 31
+                a = self.get(ins.rm, 1)
+                r = (a << count) & 0xff
+                if count:
+                    cf = bool((a >> (8 - count)) & 1) if count <= 8 else False
+                    self.setflags(r, 1, cf)
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)
