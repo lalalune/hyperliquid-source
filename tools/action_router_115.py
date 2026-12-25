@@ -117,13 +117,13 @@ class EmuError(Exception):
 
 
 class Emu:
-    """Interpreter for the router's instruction subset (flags: CF and ZF only)."""
+    """Interpreter for the router's instruction subset (flags: CF, ZF and PF)."""
 
     def __init__(self, image, tag, flag, nows, ptrs):
         self.img = image
         self.mem = {}
         self.r = [0] * 16
-        self.cf = self.zf = False
+        self.cf = self.zf = self.pf = False
         self.trace = []
         self.visited = set()
         self.flag = flag
@@ -224,6 +224,7 @@ class Emu:
         total = (a & mask) + (b & mask)
         self.cf = total > mask
         self.zf = (total & mask) == 0
+        self.pf = bin(total & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
     def cmpflags(self, a, b, size):
         mask = (1 << (8 * size)) - 1
@@ -231,6 +232,7 @@ class Emu:
         b &= mask
         self.cf = a < b
         self.zf = a == b
+        self.pf = bin((a - b) & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
     def alu(self, op, a, b, size):
         # CF/ZF only (the flags this interpreter models).  ADC/SBB
@@ -368,6 +370,7 @@ class Emu:
                     raise EmuError('high-byte register not modelled')
                 self.zf = (self.get(op, 1) & self.get(('r', reg), 1)) == 0
                 self.cf = False
+                self.pf = bin(self.get(op, 1) & self.get(('r', reg), 1)).count("1") % 2 == 0
         elif b in (0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
             imm = self.s32(p)
             p += 4
@@ -422,11 +425,12 @@ class Emu:
                     self.wn(op[1], self.xmm.get(reg, 0), 16)
             else:
                 raise EmuError('0f %02x' % b2)
-        elif b in (0x73, 0x74, 0x75, 0x77, 0xeb):
+        elif b in (0x73, 0x74, 0x75, 0x77, 0x7a, 0x7b, 0xeb):
             d = self.s8(p)
             p += 1
             take = {0x73: not self.cf, 0x74: self.zf, 0x75: not self.zf,
-                    0x77: (not self.cf) and not self.zf, 0xeb: True}[b]
+                    0x77: (not self.cf) and not self.zf,
+                    0x7a: self.pf, 0x7b: not self.pf, 0xeb: True}[b]
             if take:
                 p += d
         elif b == 0xe9:
