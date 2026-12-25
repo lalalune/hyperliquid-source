@@ -42,6 +42,27 @@ LIMITS=('Only the callee\'s own 95 bytes are qualified. The argument is taken to
  'No captured code executed.')
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def read(data,va,n):
     if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes/bytearray data, exact int va and positive exact int n')
@@ -283,7 +304,7 @@ def generate(binary,output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
-        rows=[l for l in native.splitlines() if f'pc={OWNER[0]:016x}..{OWNER[1]:016x}' in l]
+        rows=[l for l in native.splitlines() if _is_fde_row(l, OWNER[0], OWNER[1])]
         if len(rows)!=1:
             raise ValueError('native byte-arm FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
