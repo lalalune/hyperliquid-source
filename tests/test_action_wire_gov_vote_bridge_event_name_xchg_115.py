@@ -118,7 +118,11 @@ class XchgTests(unittest.TestCase):
 
     def test_90_to_97_xchg_rax(self):
         regs = {RAX: 0x1122334455667788, RCX: 0xAABBCCDD11223344}
-        for code in (b"\x90", b"\x66\x90", b"\x48\x90"):  # xchg rAX, rAX
+        # 90h is xchg eax, eax: the 32-bit form zero-extends RAX;
+        # 66 90 (ax) and 48 90 (rax) leave the full register intact.
+        for m in self.both(b"\x90", regs=regs):
+            self.assertEqual((m.regs[RAX], m.regs[RCX]), (0x55667788, regs[RCX]))
+        for code in (b"\x66\x90", b"\x48\x90"):
             for m in self.both(code, regs=regs):
                 self.assertEqual((m.regs[RAX], m.regs[RCX]),
                                  (regs[RAX], regs[RCX]))
