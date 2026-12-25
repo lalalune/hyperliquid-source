@@ -335,11 +335,10 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
-    if 0x90 <= byte <= 0x97:
-        reg = (byte & 7) | ((rex & 1) << 3)
-        if reg == RAX:
-            return finish("nop")
-        return finish("xchg", ("r", RAX), ("r", reg), width)
+    if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
+        return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
@@ -541,14 +540,13 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x14 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("unpcklpd", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
-        if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
-            reg, rm = modrm(True)
-            return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
-                           0x15: "unpckhps"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -570,13 +568,9 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two in (0x2E, 0x2F) and not rep and not repne:
+        if two == 0x2E and opsize:
             reg, rm = modrm(True)
-            if opsize:
-                return finish("ucomisd" if two == 0x2E else "comisd",
-                              ("x", reg), rm, 8)
-            return finish("ucomiss" if two == 0x2E else "comiss",
-                          ("x", reg), rm, 4)
+            return finish("ucomisd", ("x", reg), rm, 8)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -589,9 +583,9 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC:
+        if two == 0xBC and rep:
             reg, rm = modrm()
-            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+            return finish("tzcnt", ("r", reg), rm, width)
         if two == 0x7E and rep:
             reg, rm = modrm(True)
             return finish("movq", ("x", reg), rm, 8)
@@ -632,13 +626,6 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shld", rm, ("r", reg), width, target=value)
-        if two == 0xA5:
-            reg, rm = modrm()
-            return finish("shld", rm, ("r", reg), width)
-        if two == 0xAC:
-            reg, rm = modrm()
-            value = immediate(1) & 0xFF
-            return finish("shrdi", rm, ("r", reg), width, target=value)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
@@ -1109,13 +1096,6 @@ class Machine:
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
             self.put(row.a, width, result)
-        elif op == "bsf":
-            # BSF defines ZF (set iff the source is zero); a zero source
-            # leaves the destination unchanged, mirroring BSR in these tools.
-            source = self.get(row.b, width)
-            self.zf = source == 0
-            if source:
-                self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1135,7 +1115,7 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
-        elif op in ("shld", "shrd", "shrdi"):
+        elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
@@ -1345,24 +1325,10 @@ class Machine:
             else:
                 src = self.low(row.b)
                 self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
-        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
-            # Scalar compares set EFLAGS like an unsigned compare
-            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
-            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
-            # The single forms read only the low 32 bits of each side.
-            if op.endswith("ss"):
-                def f32(bits):
-                    return struct.unpack("<f", struct.pack(
-                        "<I", bits & MASK[4]))[0]
-                left = f32(self.xmm[row.a[1]])
-                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
-                            else self.memory.read(
-                                self.address(row.b), 4))
-            else:
-                left = to_float(self.low(row.a))
-                right = to_float(self.low(row.b))
+        elif op == "ucomisd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = self.af = False
+            self.of = self.sf = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
@@ -1376,26 +1342,6 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
-        elif op in ("andps", "andnps", "orps", "unpckhps"):
-            # Packed-single logical ops and unpckhps, the no-prefix
-            # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
-            # over the full 128 bits, andnps complementing the
-            # destination first; unpckhps interleaves the high two
-            # single-precision lanes of destination and source.
-            right_vec = self.vector(row.b)
-            left_vec = self.xmm[row.a[1]]
-            if op == "andps":
-                self.xmm[row.a[1]] = left_vec & right_vec
-            elif op == "andnps":
-                self.xmm[row.a[1]] = (~left_vec & ((1 << 128) - 1)) & right_vec
-            elif op == "orps":
-                self.xmm[row.a[1]] = left_vec | right_vec
-            else:
-                self.xmm[row.a[1]] = (
-                    ((left_vec >> 64) & MASK[4])
-                    | ((right_vec >> 64) & MASK[4]) << 32
-                    | ((left_vec >> 96) & MASK[4]) << 64
-                    | ((right_vec >> 96) & MASK[4]) << 96)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
@@ -1487,6 +1433,8 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op == "unpcklpd":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
