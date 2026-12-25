@@ -481,10 +481,10 @@ def decode(read, va):
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, width)
+            return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
         if two == 0xC4 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -826,16 +826,6 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op in ("bt", "btr") and row.a[0] == "m" and row.b[0] == "r":
-            # A register index into memory is a signed bit offset from the base
-            # address; it is not masked to the operand width.
-            index = self.get(row.b, width)
-            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
-            self.cf = bool(byte & mask)
-            if op == "btr":
-                self.memory.write(addr, 1, byte & ~mask)
         elif op == "btr":
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
@@ -1073,7 +1063,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
