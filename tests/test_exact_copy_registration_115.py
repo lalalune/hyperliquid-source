@@ -92,6 +92,14 @@ class ExactCopyRegistration115(unittest.TestCase):
                 if r['start'] in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
                     self.assertEqual((w['component'], w.get('dependency')), moves[r['start']], hex(r['start']))
 
+    def test_a_copy_that_changed_group_is_not_free(self):
+        # --fill used to count the windows of the other group as its own, and registered such a copy a second time.
+        shards = {g: json.loads((ROOT / search.SHARDS[g]).read_text())['windows'] for g in GROUPS}
+        for group in GROUPS:
+            free = search.taken_by_others({w['id'] for w in shards[group]})
+            for g, windows in shards.items():
+                self.assertEqual({free(w) for w in windows}, {g == group}, (group, g))
+
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))

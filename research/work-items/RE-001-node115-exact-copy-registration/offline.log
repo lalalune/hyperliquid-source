@@ -130,3 +130,7 @@ Replays in a clone, script of cbac23ee69 -> this one:
 a recorded move of 0x5860570, --place strict: label and owner of the other packet's window overwritten -> unchanged
 RE-002-node115-tokio-alloy-trie-bufmut/linked.bin moved by 16 bytes with its registry rows, --search, --register strict,
   --check strict: AssertionError 0x43bdc90 -> passes, 3 compiled bodies no longer in the tree
+
+A copy that changed group: records of 0x3d839f0 and 0x452c850 from d92c6f0bb1^ put back into differing.json as replaced:
+$ python3 search.py --fill differing        (before: 1752 windows, node115-dcopy-3d839f0 and -452c850 overlap their strict windows)
+1750 windows; tools/byte_window_overlaps.py: none

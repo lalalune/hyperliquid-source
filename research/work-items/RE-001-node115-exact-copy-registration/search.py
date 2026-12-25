@@ -381,10 +381,11 @@ def label(r, group):
             f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. {typed(r)}")
 
 
-def taken_by_others():
-    """free(record): no window of another packet overlaps the record any more."""
+def taken_by_others(own=None):
+    """free(record): no window overlaps the record any more, apart from those in own (default: both shards of this packet)."""
+    own = own_ids() if own is None else own
     taken = [(w['start'], w['end']) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-             and w['id'] not in own_ids() and w.get('comparison_mode') != 'extent-mismatch']
+             and w['id'] not in own and w.get('comparison_mode') != 'extent-mismatch']
     taken.sort()
     starts = [a for a, _ in taken]
 
@@ -427,9 +428,10 @@ def write(group, out, kept):
 
 def refill(group):
     """--fill: fill the operand fields of the registered records; drop records another packet has registered since."""
-    free = taken_by_others()
     doc = json.loads((HERE / f'{group}.json').read_text())
     shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows']}
+    # A copy that changed group has its window in the other shard, so only the windows of this group are its own here.
+    free = taken_by_others(shard)
     kept = refreshed(group)
     rows = [{k: v for k, v in r.items() if k != 'replaced'} for r in doc['records'] if free(r)]
     # The fill changes sources only: a kept record is the live window of its id, or is registered again when its
