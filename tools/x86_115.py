@@ -423,6 +423,28 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF):
+        name = {0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
+                0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
+                0xAE: "scas", 0xAF: "scas"}[byte]
+        if repne and name not in ("cmps", "scas"):
+            raise EvidenceError("repne string opcode at %#x" % va)
+        # target carries the repeat mode: 0 none, 1 rep/repe, 2 repne.
+        repeat = 2 if repne else 1 if rep else 0
+        return finish(name, w=1 if not byte & 1 else width, target=repeat)
+    if byte in (0xA0, 0xA1, 0xA2, 0xA3):
+        # moffs64: the address is a full 64-bit immediate (no 0x67
+        # address-size prefix is decoded anywhere in this module).
+        mem = ("m", None, None, 1, immediate(8) & MASK[8], False)
+        w = 1 if byte in (0xA0, 0xA2) else width
+        if byte in (0xA0, 0xA1):
+            return finish("mov", ("r", RAX), mem, w)
+        return finish("mov", mem, ("r", RAX), w)
+    if byte == 0xD7:
+        return finish("xlat", w=1)
+    if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
+                       0xFC: "cld", 0xFD: "std"}[byte], w=1)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -705,6 +727,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.df = False
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -821,6 +844,7 @@ class Machine:
         self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf"))
 
     def run(self, entry, args, stack=()):
+        self.df = False  # the ABI requires DF clear at entry
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -1141,6 +1165,64 @@ class Machine:
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf"))
             self.put(row.a, width, product)
+        elif op in ("clc", "stc", "cmc"):
+            if op == "cmc":
+                self.require_flags(("cf",))
+                self.cf = not self.cf
+            else:
+                self.cf = op == "stc"
+                self.unsupported_flags.discard("cf")
+        elif op in ("cld", "std"):
+            self.df = op == "std"
+        elif op == "xlat":
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
+        elif op in ("movs", "cmps", "stos", "lods", "scas"):
+            # One element per iteration; DF picks the direction and a
+            # repeat prefix re-checks RCX (and ZF for cmps/scas) between
+            # elements, exactly as the hardware loop does. RCX == 0 up
+            # front touches neither memory nor flags.
+            step = -width if self.df else width
+            done = 0
+            while True:
+                if row.target:
+                    if self.regs[RCX] == 0:
+                        break
+                    self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if op == "movs":
+                    self.memory.write(self.regs[RDI], width,
+                                      self.memory.read(self.regs[RSI], width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "cmps":
+                    self.add_sub(self.memory.read(self.regs[RSI], width),
+                                 self.memory.read(self.regs[RDI], width),
+                                 0, width, True)
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "stos":
+                    self.memory.write(self.regs[RDI], width,
+                                      self.regs[RAX] & MASK[width])
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "lods":
+                    self.put(("r", RAX), width,
+                             self.memory.read(self.regs[RSI], width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                else:  # scas
+                    self.add_sub(self.regs[RAX] & MASK[width],
+                                 self.memory.read(self.regs[RDI], width),
+                                 0, width, True)
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                done += 1
+                if done > STEP_LIMIT:
+                    raise Halt("step limit")
+                if not row.target:
+                    break
+                if op in ("cmps", "scas"):
+                    if row.target == 1 and not self.zf:
+                        break
+                    if row.target == 2 and self.zf:
+                        break
         elif op == "nop":
             pass
         elif op == "bswap":
