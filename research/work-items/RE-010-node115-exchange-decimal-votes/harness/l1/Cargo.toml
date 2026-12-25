@@ -1,0 +1,10 @@
+[package]
+name = "l1"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+errm = { path = "../errm" }
+rust_decimal = { version = "=1.36.0", default-features = false }

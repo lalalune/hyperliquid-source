@@ -1,0 +1,96 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 node #115: decimal texts and token prices of the reserve votes (six functions)",
+  "issues": "#3919, #3908, #3929",
+  "notes": "## What the functions do\n\nThey belong to the borrow-lend reserves: the three copies of the `vote_global` executor (`0x28cd7a0`, `0x538cd30`, `0x5397b50`) call `0x4215700`, `0x4493270`, `0x46c7f50` and `0x46c8670` through GOT slots, and the oracle refresh `0x369a480` calls `0x369f730`.\n\n* `0x42151f0`, `fraction`: a decimal times 10^14 as an integer. A remaining fraction, a negative value or a value of `i64::MAX` or more gives none; the internal error 0xac is built and dropped again.\n* `0x4215700`, `ltv`: zero returns none (clear). Values above 1e14 or below 0.2 return code 4. A second ratio is derived, `(1 + v) / 2` from one half on and `2v / (1 + v)` below, and has to be 0.2 or more as well.\n* `0x4493270`, `rate_curve`: four strings of at most 100 bytes (longer: error 0x158), each read by `0x43099f0` and `0x42151f0`. The result words are in the order of the strings. The fourth must not exceed 1e14 and first <= third <= second must hold, otherwise error 0xf1 with code 0xc.\n* `0x369f730`, `usdc_px`: `px * factor` as a decimal, scaled half to even (`0x421e9d0`, mode 2) with the price decimals of the first pair of the token that is quoted in token 0. Every failure and a zero price give 0.\n* `0x46c8670`, `px_bound`: no text keeps the stored bound (tag 0), zero clears it (tag 1), any other price is scaled like above (tag 2). No USDC pair is error 0xfa; a price that cannot be scaled or becomes zero is error 0xad.\n* `0x46c7f50`, `px_or_one`: the same, except that token 0 itself always gets the raw price 1.\n\nOffsets read from the node: tokens of 0x158 bytes at `+0x20`/`+0x28` of the spot metadata with size decimals at `+0x48`, wei decimals at `+0x49` and the pair list at `+0x58`/`+0x60`; pairs of 0x20 bytes at `+8`/`+0x10` with base and quote token first. Price decimals are wei decimals of the quote token minus size decimals of the base token (checked subtraction, `l1/src/spot_meta.rs:1055:9`). The field names and the names base, max, kink and optimal come from the behaviour model in `src/exchange/src/reserve_vote.rs`.\n\n## What the code shows about the source (inference)\n\n* The getter of a text returns `Result<&T, Error>` after a length test. In the node the address of the string ends up in the unused payload of error 0x158. Two of six getter forms tried do that: a trait check followed by returning the reference (used here), and `then_some(..).ok_or(..)`.\n* `rate_curve` builds the result first and then calls a check on it by reference (`curve.check()?; Ok(curve)`); 37 other spellings of the final test that were compiled give other code or other registers.\n* Error 0xf1 is a constant (`ok_or(CONST)`): the node copies all 112 bytes of it from read-only memory before each test.\n* The price scaling with error 0xad is a function of another codegen unit that was inlined here: the node calls a different copy of the error's drop glue for it (`0x3d57b80`) than for error 0xfa (`0x46ec470`). In the harness it is `qtys::px`; its own compiled body has 297 bytes, like the two free-standing copies `0x274b760` and `0x57c70c0`. The same holds for the float conversion in `0x369f730` (`0x42320d0` next to `0x36dae30`).\n\n## Harness and build devices\n\n* `harness/errm`: a layout stand-in of the shared 112-byte error with 418 variants (from RE-001-node115-foundation-p07-decimal-pct, with a one-byte code in variant 241), the one-byte code enum, and stand-in bodies for `0x43099f0` and `0x421e9d0`. Those two bodies are not modelled; only the calls to them are compared.\n* `harness/l1`: the compared functions. The modules are separate codegen units on purpose (see above). The functions are kept by function pointers in `src/main.rs`."
+ },
+ "bindings": {
+  "^_ZN12rust_decimal7decimal16base2_to_decimal17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c43c60",
+  "^anon\\.[0-9a-f]+\\.30(\\.llvm\\.\\d+)?$": "0x4553c0",
+  "^_ZN4errm8to_units17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421e9d0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_ZN12rust_decimal3ops3mul8mul_impl17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c457a0",
+  "^_ZN12rust_decimal7decimal7Decimal5fract17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c448a0",
+  "^_ZN2l15fixed8fraction17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x42151f0",
+  "^__udivti3(\\.llvm\\.\\d+)?$": "0x63efec0",
+  "^_ZN4errm13parse_decimal17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43099f0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN12rust_decimal3ops3cmp8cmp_impl17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c456c0"
+ },
+ "cases": [
+  {
+   "address": "0x369f730",
+   "build": "main",
+   "symbol": "^_ZN2l14usdc7usdc_px17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "l1::usdc::usdc_px [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x36dae30",
+     "0x42320d0"
+    ]
+   }
+  },
+  {
+   "address": "0x42151f0",
+   "build": "main",
+   "symbol": "^_ZN2l15fixed8fraction17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::fixed::fraction [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x42320d0"
+   }
+  },
+  {
+   "address": "0x4215700",
+   "build": "main",
+   "symbol": "^_ZN2l15fixed3ltv17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::fixed::ltv [probe names]"
+  },
+  {
+   "address": "0x4493270",
+   "build": "main",
+   "symbol": "^_ZN2l15fixed10rate_curve17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::fixed::rate_curve [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810"
+   }
+  },
+  {
+   "address": "0x46c7f50",
+   "build": "main",
+   "symbol": "^_ZN2l18token_px9px_or_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "l1::token_px::px_or_one [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d57b80",
+     "0x46ec470"
+    ]
+   }
+  },
+  {
+   "address": "0x46c8670",
+   "build": "main",
+   "symbol": "^_ZN2l18token_px8px_bound17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "l1::token_px::px_bound [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d57b80",
+     "0x46ec470"
+    ]
+   }
+  }
+ ]
+}
