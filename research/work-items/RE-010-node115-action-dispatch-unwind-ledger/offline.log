@@ -1299,3 +1299,51 @@ status open 1 bytes 1329
 status padding 42 bytes 29703
 registry drift since ledger: added 0 removed 0
 ledger.py: OK
+
+$ make catalogue   (local only, generated files not committed)
+$ python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/collect.py --packets RE-027-i3924-central-cancel-collector RE-028-i3924-direct-batch-collector RE-001-node115-l1map-values-collect-v184 RE-010-node115-deposit-credit-apply RE-001-i3924-kind-lists-l1map-extend RE-010-node115-i3924-send-asset-prepare RE-010-node115-i3924-venue-deactivate RE-002-node115-alloc-p04-bs58-decode-with   (three runs; RE-027/028 gained +save-temps, deposit-credit-apply --rebuild; objs of the first five removed before the third, after make catalogue)
+RE-027-i3924-central-cancel-collector verify exit 1 objects 0
+RE-028-i3924-direct-batch-collector verify exit 1 objects 0
+RE-001-node115-l1map-values-collect-v184 verify exit 0 objects 113
+RE-010-node115-deposit-credit-apply verify exit 0 objects 0
+RE-001-i3924-kind-lists-l1map-extend verify exit 0 objects 26
+RE-010-node115-i3924-send-asset-prepare verify exit 0 objects 980
+RE-010-node115-i3924-venue-deactivate verify exit 0 objects 222
+RE-002-node115-alloc-p04-bs58-decode-with verify exit 0 objects 241
+RE-027-i3924-central-cancel-collector functions 0 bound 0 new_windows 0 new_equal 0
+RE-028-i3924-direct-batch-collector functions 0 bound 0 new_windows 0 new_equal 0
+RE-001-node115-l1map-values-collect-v184 functions 1818 bound 1532 new_windows 16 new_equal 17
+RE-010-node115-deposit-credit-apply functions 0 bound 0 new_windows 0 new_equal 0
+RE-001-i3924-kind-lists-l1map-extend functions 490 bound 353 new_windows 0 new_equal 0
+RE-010-node115-i3924-send-asset-prepare functions 15940 bound 12124 new_windows 1351 new_equal 1312
+RE-010-node115-i3924-venue-deactivate functions 1766 bound 994 new_windows 306 new_equal 304
+RE-002-node115-alloc-p04-bs58-decode-with functions 3934 bound 3000 new_windows 68 new_equal 59
+exported 583 action-dispatch windows
+RE-027-i3924-central-cancel-collector verify exit 1 objects 28
+RE-028-i3924-direct-batch-collector verify exit 1 objects 27
+RE-010-node115-deposit-credit-apply verify exit 1 objects 276
+RE-027-i3924-central-cancel-collector functions 534 bound 470 new_windows 55 new_equal 55
+RE-028-i3924-direct-batch-collector functions 527 bound 472 new_windows 62 new_equal 66
+RE-010-node115-deposit-credit-apply functions 4630 bound 3504 new_windows 148 new_equal 141
+exported 587 action-dispatch windows
+RE-027-i3924-central-cancel-collector verify exit 1 objects 28
+RE-028-i3924-direct-batch-collector verify exit 1 objects 27
+RE-001-node115-l1map-values-collect-v184 verify exit 0 objects 113
+RE-010-node115-deposit-credit-apply verify exit 1 objects 276
+RE-001-i3924-kind-lists-l1map-extend verify exit 0 objects 26
+RE-027-i3924-central-cancel-collector functions 534 bound 470 new_windows 0 new_equal 0
+RE-028-i3924-direct-batch-collector functions 527 bound 472 new_windows 0 new_equal 0
+RE-001-node115-l1map-values-collect-v184 functions 1818 bound 1534 new_windows 2 new_equal 0
+RE-010-node115-deposit-credit-apply functions 4630 bound 3505 new_windows 1 new_equal 0
+RE-001-i3924-kind-lists-l1map-extend functions 490 bound 354 new_windows 2 new_equal 2
+exported 592 action-dispatch windows
+$ python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py   (check, after ledger.py --refresh)
+windows 792 bytes 745081
+status equal 744 bytes 708504
+status open 2 bytes 1805
+status padding 46 bytes 34772
+open no-record 2 bytes 1805
+registry drift since ledger: added 0 removed 0
+ledger.py: OK
+$ python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/padding.py
+padding windows 46 bytes 34772 node-padded 0 compiled-padded 46

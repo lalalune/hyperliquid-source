@@ -54,11 +54,14 @@ impl<'de, const N: usize> Deserialize<'de> for AlloyFixedBytes<N> {
 #[inline(never)]
 pub fn d32(b: &[u8]) -> Option<AlloyFixedBytes<32>> { rmp_serde::from_slice(b).ok() }
 #[inline(never)]
+pub fn d20(b: &[u8]) -> Option<AlloyFixedBytes<20>> { rmp_serde::from_slice(b).ok() }
+#[inline(never)]
 pub fn d256(b: &[u8]) -> Option<AlloyFixedBytes<256>> { rmp_serde::from_slice(b).ok() }
 fn main() {
     std::hint::black_box(std::ptr::drop_in_place::<std::io::Error> as unsafe fn(*mut std::io::Error));
     std::hint::black_box(alt_fixedbytes_seq::byte as fn(&[u8]) -> Result<u8, rmp_serde::decode::Error>);
     let v: Vec<u8> = std::hint::black_box(vec![1, 2, 3]);
     std::hint::black_box(d32(&v).map(|x| x.0[0]));
+    std::hint::black_box(d20(&v).map(|x| x.0[0]));
     std::hint::black_box(d256(&v).map(|x| x.0[0]));
 }
