@@ -5,3 +5,4 @@ pub mod caller_inputs;
 pub mod collector;
 pub mod selection;
 pub mod storage;
+pub mod producer;

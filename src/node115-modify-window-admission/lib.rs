@@ -3,6 +3,7 @@
 
 pub mod admission;
 pub mod amount;
+pub mod row_balance;
 pub mod spot;
 pub mod spot_account;
 pub mod transfer;

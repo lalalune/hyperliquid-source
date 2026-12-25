@@ -955,3 +955,26 @@ impl UnitDiagnostic {
         }
     }
 }
+
+impl UnexpectedNumberKind {
+    /// Format an integer callback payload without allocating. A float (including
+    /// negative zero) needs the separate floating-point diagnostic formatter.
+    pub fn integer_type_message(&self, bits: u64) -> Option<impl core::fmt::Display> {
+        let signed = match self {
+            Self::Signed => true,
+            Self::Unsigned => false,
+            Self::Float => return None,
+        };
+        Some(core::fmt::from_fn(move |out| {
+            if signed {
+                write!(
+                    out,
+                    "invalid type: integer `{}`, expected unit",
+                    bits as i64
+                )
+            } else {
+                write!(out, "invalid type: integer `{bits}`, expected unit")
+            }
+        }))
+    }
+}

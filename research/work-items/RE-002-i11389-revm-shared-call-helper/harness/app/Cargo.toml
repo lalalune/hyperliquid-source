@@ -1,0 +1,38 @@
+[package]
+name = "opcode_app"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+cb-tab0 = ["opcode_cb/tab0"]
+cb-tab1 = ["opcode_cb/tab1"]
+cb-commit0 = ["opcode_cb/commit0"]
+cb-commit1 = ["opcode_cb/commit1"]
+cb-plain0 = ["opcode_cb/plain0"]
+cb-plain1 = ["opcode_cb/plain1"]
+cb-inspect0 = ["opcode_cb/inspect0"]
+cb-inspect1 = ["opcode_cb/inspect1"]
+cd-tab0 = ["opcode_cd/tab0"]
+cd-commit0 = ["opcode_cd/commit0"]
+cd-plain0 = ["opcode_cd/plain0"]
+cd-inspect0 = ["opcode_cd/inspect0"]
+ce-tab0 = ["opcode_ce/tab0"]
+ce-commit0 = ["opcode_ce/commit0"]
+ce-plain0 = ["opcode_ce/plain0"]
+ce-inspect0 = ["opcode_ce/inspect0"]
+ca-tab0 = ["opcode_ca/tab0"]
+ca-tab1 = ["opcode_ca/tab1"]
+ca-commit0 = ["opcode_ca/commit0"]
+ca-commit1 = ["opcode_ca/commit1"]
+ca-plain0 = ["opcode_ca/plain0"]
+ca-plain1 = ["opcode_ca/plain1"]
+ca-inspect0 = ["opcode_ca/inspect0"]
+ca-inspect1 = ["opcode_ca/inspect1"]
+
+[dependencies]
+opcode_cb = { path = "../cb" }
+opcode_cd = { path = "../cd" }
+opcode_ce = { path = "../ce" }
+opcode_ca = { path = "../ca" }
+opcode_hosts = { path = "../hosts" }
+tikv-jemallocator = "=0.6.0"
