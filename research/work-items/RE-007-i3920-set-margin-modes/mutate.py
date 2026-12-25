@@ -22,7 +22,7 @@ GROUP = """            if *selected.get_or_insert(pdi) != pdi {
 AUTH = """        self.authorize_hip3_action(pdi, Hip3DeployAction::SetMarginModes, caller)
             .map_err(E::Registry)?;
 """
-RULES = """        for &(index, mode) in &found {
+RULES = """        for (&index, &(_, mode)) in found.iter().zip(modes) {
             if mode == 0 && hip3_no_cross {
                 return Err(E::CrossNotSupported);
             }
@@ -32,7 +32,7 @@ RULES = """        for &(index, mode) in &found {
         }
 """
 RECORDS = "        let records = &mut assets(&mut self.slots[pdi.0].clearinghouse).records;\n"
-WRITE = """        for (index, mode) in found {
+WRITE = """        for (index, &(_, mode)) in found.into_iter().zip(modes) {
             records[index].flag = mode;
         }
 """
@@ -40,7 +40,7 @@ MUTANTS = [
     ('coin bound 99', BOUND, BOUND.replace('> 100', '> 99')),
     ('coin bound 101', BOUND, BOUND.replace('> 100', '> 101')),
     ('two DEXes accepted', GROUP, '            selected.get_or_insert(pdi);\n'),
-    ('empty list accepted', 'selected.ok_or(E::NotOneDex)?', 'selected.unwrap_or(Pdi(1))'),
+    ('empty list accepted', 'Ok((selected.ok_or(E::NotOneDex)?, found))', 'Ok((selected.unwrap_or(Pdi(1)), found))'),
     ('permission of another action', AUTH, AUTH.replace('SetMarginModes', 'SetMarginTableIds')),
     ('no authorization', AUTH, ''),
     ('authorization after the rules', AUTH + RECORDS + RULES,
@@ -51,12 +51,12 @@ MUTANTS = [
     ('normal to normal refused', RULES, RULES.replace('mode != 0 && records', 'records')),
     ('strict isolated is fixed too', RULES, RULES.replace('flag == 0', 'flag != 1')),
     ('first refusal by rule, not by entry', RULES,
-     """        if hip3_no_cross && found.iter().any(|&(_, mode)| mode == 0) {
+     """        if hip3_no_cross && modes.iter().any(|&(_, mode)| mode == 0) {
             return Err(E::CrossNotSupported);
         }
 """ + RULES),
     ('valid prefix written', RULES + WRITE, RULES[:-10] + "            records[index].flag = mode;\n        }\n"),
-    ('only the first entry written', WRITE, WRITE.replace('in found', 'in found.into_iter().take(1)')),
+    ('only the first entry written', WRITE, WRITE.replace('.zip(modes)', '.zip(modes).take(1)')),
 ]
 
 

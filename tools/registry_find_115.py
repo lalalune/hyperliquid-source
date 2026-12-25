@@ -219,6 +219,10 @@ MSG_CANNOT_CONFIGURE_NULL = "Cannot configure null object "
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
@@ -599,7 +603,7 @@ class Value:
         """0x60b9d70: deep-copy the 0x50 bytes (the name string
         via 0x60b7cd0, the 16 bytes at +0x38, the +0x48 control
         with its use-count incremented)."""
-        shared = self.shared
+        shared = None if _is_null_qword(self.shared) else self.shared
         if shared is not None:
             shared.acquire()
         return Value(self.code, self.has_value, self.name,
@@ -609,7 +613,7 @@ class Value:
     def destroy(self):
         """0x5e33fb0: release the +0x48 control and free the
         name string's heap buffer."""
-        if self.shared is not None:
+        if not _is_null_qword(self.shared):
             self.shared.release()
             self.shared = None
         self.name = None
@@ -852,7 +856,7 @@ def matcher(node, value, name, prefix, value_out,
     the element's name-string pointer (None = no match);
     ``value_out`` is a one-element list holding the output
     string. Returns the out Status."""
-    if prefix is None:
+    if _is_null_qword(prefix):
         return Status.ok()
     if node.state == 4:
         return Status.ok()
@@ -927,7 +931,7 @@ def _matcher_kind_0x15(node, value, name, value_out):
     current = node.obj.name_object
     if node.flags & 0xE00:
         nxt = _exact_attr(current, "link")
-        if nxt is None:
+        if _is_null_qword(nxt):
             return Status.ok()
         current = nxt
     _resolve_into(node, value, value_out, current)
@@ -964,7 +968,7 @@ def _matcher_kind_0x16(node, value, name, value_out,
     value_out[0] = ""
     if node.flags & 0xE00:
         nxt = _exact_attr(current, "link")
-        if nxt is None:
+        if _is_null_qword(nxt):
             # Chain exhausted: default name, or "" when the
             # 0xb1 flag is clear and +0x04 is set.
             if not _flag_b1(node) and value.has_value:
@@ -1077,7 +1081,7 @@ def find_entry(value, delegate, name, out_string, options_map,
         out_string[0] = ""
         options_map.clear()
         return Status.ok(), out_string[0]
-    if delegate is None:
+    if _is_null_qword(delegate):
         status, result = find_norm(name, "", options_map,
                                    default_name)
         out_string[0] = result
@@ -1133,7 +1137,7 @@ def fallback(a, b, c_has_0x18):
     """0x609e2d0: the fallback Find variant. ``b`` is the
     delegate object (or None); ``c_has_0x18`` is whether
     c+0x18 is non-zero. Returns the out Status."""
-    if b is not None:
+    if not _is_null_qword(b):
         return delegate_impl(b)
     if not c_has_0x18:
         return Status.ok()
@@ -1150,7 +1154,7 @@ def delegate_impl(obj):
     """0x6097110: call the object's vtable slot 0x48, which
     fills the out Status. ``obj`` is a Delegate carrying a
     ``slot_0x48`` callable, or None."""
-    slot = _exact_attr(obj, "slot_0x48") if obj is not None else None
-    if slot is None:
+    slot = _exact_attr(obj, "slot_0x48") if not _is_null_qword(obj) else None
+    if _is_null_qword(slot):
         return Status.ok()
     return slot()

@@ -246,5 +246,26 @@ class OkExactTests(_ut.TestCase):
         ns["fail"]("checked failure")
         self.assertEqual(ns["FAILURES"], ["checked failure"])
 
+
+class TestRawCallScanBoundary(unittest.TestCase):
+    def test_call_ending_exactly_at_window_end_counts(self):
+        # raw_call_scan documents the window as [lo, hi): a 5-byte
+        # E8/E9 starting at hi-5 is wholly inside it and must be
+        # counted, exactly like the sibling census scans that guard
+        # with i + 5 <= len(text).
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("tls_verifier",
+                                                      VERIFIER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lo, hi, target = 0x10000, 0x10020, 0x20000
+        data = bytearray(hi - 0x1000)
+        for site, opcode in ((hi - 10, 0xE9), (hi - 5, 0xE8)):
+            off = site - 0x1000
+            data[off] = opcode
+            struct.pack_into("<i", data, off + 1, target - (site + 5))
+        self.assertEqual(mod.raw_call_scan(bytes(data), lo, hi, target),
+                         (1, 1))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

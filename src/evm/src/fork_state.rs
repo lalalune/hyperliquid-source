@@ -264,7 +264,7 @@ impl EvmStateAdapter {
             self.accounts.insert(
                 spec.address,
                 EvmAccountRecord {
-                    nonce: 1,
+                    nonce: 0,
                     balance: 0,
                     code_hash,
                 },

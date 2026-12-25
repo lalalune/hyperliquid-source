@@ -717,6 +717,7 @@ fn replay_all_161_emulated_node115_consensus_vectors() {
                         OutboundMessageKind::LocalTimeout => "0x8000000000000002",
                         OutboundMessageKind::LastTimeoutCertificate => "0x8000000000000003",
                         OutboundMessageKind::CommittedBlock(_) => "0x8000000000000000",
+                        OutboundMessageKind::BlockRequest { .. } => "0x8000000000000007",
                     })
                     .collect();
                 assert!(

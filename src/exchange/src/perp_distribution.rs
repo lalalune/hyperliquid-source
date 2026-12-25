@@ -4,7 +4,7 @@ use crate::{
     funding_settlement::FundingLedger, orchestrator::Exchange, perp_fill_margin::PerpFill,
     perp_fill_positions::AppliedPerpFill, trading::OrderError, Address,
 };
-use action_dispatch::accounts::AccountState;
+use action_dispatch::{accounts::AccountState, vault::FeeRoutes};
 use dex_registry::{registry::Pdi, schema::DexMetadata};
 use node115_assets::{Ntl, OverflowSink, PerpAsset};
 use node115_fees::{scale_fill_fee_component, FeeDistributionRecord, SecondarySplitRow};
@@ -16,6 +16,49 @@ pub struct PerpDistribution {
     pub payments: Vec<(Address, i64)>,
     /// Fee tracker +0x178 after conversion of the original combined amount.
     pub fee_value: i64,
+}
+
+/// Who 0x4479590 pays, by the DEX word at +0x378.
+pub enum PerpFeeRecipients<'a> {
+    Main(&'a FeeRoutes),
+    /// The fee recipient of a named DEX, or its deployer.
+    Named(Address),
+}
+
+/// 0x4479590 for the two signed lanes. `price` is DEX +0x4e0 and `fee_value` tracker +0x178.
+pub fn distribute_perp_fee(
+    recipients: PerpFeeRecipients<'_>,
+    [first, second]: [i64; 2],
+    price: f64,
+    fee_value: i64,
+) -> Result<PerpDistribution, OrderError> {
+    let total = first.saturating_add(second);
+    let mut payments = Vec::new();
+    match recipients {
+        PerpFeeRecipients::Main(routes) => {
+            routes.distribute(total, |user, amount| payments.push((user, amount)));
+        }
+        PerpFeeRecipients::Named(user) => {
+            let remaining = if first >= 0 && second >= 0 {
+                payments.push((user, first));
+                second
+            } else {
+                total
+            };
+            payments.push(([0xfe; 20], remaining));
+        }
+    }
+    const LIMIT: i64 = 0x147ae147ae147ae;
+    let converted = vaults::finite_clamp_i64(total as f64 * price);
+    // 0x44799a4 branches to a non-returning call before clamping MIN.
+    if converted == i64::MIN {
+        return Err(InvalidLayout);
+    }
+    let fee_value = fee_value.saturating_add(converted.clamp(-LIMIT, LIMIT));
+    Ok(PerpDistribution {
+        payments,
+        fee_value,
+    })
 }
 
 impl PerpDistribution {
@@ -108,47 +151,24 @@ impl Exchange {
         &self,
         asset: PerpAsset,
         accounts: &AccountState,
-        [first, second]: [i64; 2],
+        lanes: [i64; 2],
     ) -> Result<PerpDistribution, OrderError> {
         let slot = self
             .dex_registry
             .get(Pdi(asset.pdi().0 as usize))
             .map_err(|_| InvalidLayout)?;
-        let total = first.saturating_add(second);
         let tracker = &accounts.vaults;
-        let mut payments = Vec::new();
-        let price = match &slot.metadata {
+        let (recipients, price) = match &slot.metadata {
             DexMetadata::Main { .. } => {
                 let routes = tracker.fee_routes.as_ref().ok_or(InvalidLayout)?;
-                routes.distribute(total, |user, amount| payments.push((user, amount)));
-                tracker.price
+                (PerpFeeRecipients::Main(routes), tracker.price)
             }
-            DexMetadata::Hip3 { schema, .. } => {
-                let remaining = if first >= 0 && second >= 0 {
-                    let user = schema.fee_recipient.unwrap_or(schema.deployer);
-                    payments.push((user, first));
-                    second
-                } else {
-                    total
-                };
-                payments.push(([0xfe; 20], remaining));
-                slot.clearinghouse.hip3_fee_price
-            }
-        }
-        .ok_or(InvalidLayout)?;
-        const LIMIT: i64 = 0x147ae147ae147ae;
-        let converted = vaults::finite_clamp_i64(total as f64 * price);
-        // 0x44799a4 branches to a non-returning call before clamping MIN.
-        if converted == i64::MIN {
-            return Err(InvalidLayout);
-        }
-        let fee_value = tracker
-            .fee_value
-            .saturating_add(converted.clamp(-LIMIT, LIMIT));
-        Ok(PerpDistribution {
-            payments,
-            fee_value,
-        })
+            DexMetadata::Hip3 { schema, .. } => (
+                PerpFeeRecipients::Named(schema.fee_recipient.unwrap_or(schema.deployer)),
+                slot.clearinghouse.hip3_fee_price,
+            ),
+        };
+        distribute_perp_fee(recipients, lanes, price.ok_or(InvalidLayout)?, tracker.fee_value)
     }
 
     /// 0x23ed1bb through return from 0x44859a0. The main DEX's aggregate

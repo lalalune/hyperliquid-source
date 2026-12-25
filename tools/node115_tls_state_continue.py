@@ -127,7 +127,7 @@ def raw_call_scan(data, lo, hi, target):
     base_off = va_to_off(lo)
     buf = data[base_off:va_to_off(hi)]
     e8 = e9 = 0
-    for i in range(len(buf) - 5):
+    for i in range(len(buf) - 4):
         op = buf[i]
         if op not in (0xE8, 0xE9):
             continue

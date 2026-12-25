@@ -11,7 +11,7 @@ use dex_registry::{
     disabled_state_codec::DisabledState,
     registry::{
         asset::{AssetMetadata, AssetRecord},
-        DexRegistry, MarginModeError, Pdi, RegistryError,
+        CoinListError, DexRegistry, MarginModeError, Pdi, RegistryError,
     },
     schema::{DexMetadata, Hip3Limits, Hip3Schema, Hip3State, WireMode},
     sub_deployers::{Hip3DeployAction, SubDeployers},
@@ -87,16 +87,13 @@ fn hip3(users: &BTreeMap<&str, Address>, name: &str, state: &str, grants: &str) 
     }
 }
 
-fn status(error: &MarginModeError) -> &'static str {
+fn status(error: &MarginModeError) -> String {
     use MarginModeError::*;
     match error {
-        TooManyEntries | CoinTooLong => "0x158",
-        UnknownDex => "0x156",
-        UnknownCoin(_) => "0x68",
-        NotOneDex => "0xf8",
-        CrossNotSupported | NormalModeFixed => "0xf0",
-        Registry(RegistryError::DexDisabled(_)) => "0x178",
-        Registry(RegistryError::UnauthorizedDeployer) => "0xf4",
+        Coins(error) => format!("{:#x}", error.tag()),
+        CrossNotSupported | NormalModeFixed => "0xf0".into(),
+        Registry(RegistryError::DexDisabled(_)) => "0x178".into(),
+        Registry(RegistryError::UnauthorizedDeployer) => "0xf4".into(),
         Registry(other) => panic!("{other:?}"),
     }
 }
@@ -212,6 +209,6 @@ fn set_margin_modes_matches_node115_dispatcher() {
 fn entry_bound_comes_first() {
     let mut registry = DexRegistry::<AssetMetadata>::new();
     let mut run = |n| registry.set_margin_modes(&[0; 20], &vec![("qqq:X", 1); n], false, |a| a);
-    assert_eq!(run(10_001), Err(MarginModeError::TooManyEntries));
-    assert_eq!(run(10_000), Err(MarginModeError::UnknownDex));
+    assert_eq!(run(10_001), Err(MarginModeError::Coins(CoinListError::TooManyEntries)));
+    assert_eq!(run(10_000), Err(MarginModeError::Coins(CoinListError::UnknownDex)));
 }

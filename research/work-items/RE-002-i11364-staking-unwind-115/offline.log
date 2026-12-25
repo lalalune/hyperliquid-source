@@ -513,3 +513,51 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 709 rows; 446 mutated-record controls rejected; {"-:no-compiled-binding": 3, "-:not-a-compared-complete-fde-window": 10, "bulk:equal": 381, "bulk:padding": 4, "bulk-open:not-built": 32, "this-packet:equal": 223, "this-packet:padding": 25, "variants:equal": 31}
+
+=== eleventh pass 2026-12-25T01:00Z to 05:00Z: fresh ledger, builds.json: 20 packets added, RE-008-staking-json-state corrected. Worktree work/uwt: git worktree add --detach, builds.json and capture/*.sh copied into it, artifacts/node/115/hl-node hard linked.
+$ python3 -u CAPTURE/capture.py work/uwt PACKET...   (CAPTURE = research/work-items/RE-002-i11364-staking-unwind-115/capture; one line per packet, failures included)
+{"name": "capture:RE-008-node115-staking-identity-batch-1", "functions": 396, "bound": 134, "new_windows": 585, "new_equal": 443, "seconds": 13, "note": "exit 0; 108 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-2", "functions": 420, "bound": 166, "new_windows": 38, "new_equal": 37, "seconds": 18, "note": "exit 0; 52 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-3", "functions": 195, "bound": 40, "new_windows": 5, "new_equal": 2, "seconds": 6, "note": "exit 0; 78 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-4", "functions": 289, "bound": 153, "new_windows": 31, "new_equal": 29, "seconds": 8, "note": "exit 0; 85 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-5", "functions": 1859, "bound": 492, "new_windows": 320, "new_equal": 451, "seconds": 13, "note": "exit 0; 240 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-6", "functions": 3791, "bound": 3274, "new_windows": 1596, "new_equal": 1593, "seconds": 50, "note": "exit 0; 231 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-7", "functions": 7714, "bound": 6246, "new_windows": 224, "new_equal": 224, "seconds": 102, "note": "exit 0; 406 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-9", "functions": 351, "bound": 125, "new_windows": 1, "new_equal": 1, "seconds": 13, "note": "exit 0; 49 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-10", "functions": 10580, "bound": 8706, "new_windows": 157, "new_equal": 164, "seconds": 156, "note": "exit 0; 620 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-11", "functions": 8523, "bound": 6901, "new_windows": 29, "new_equal": 29, "seconds": 122, "note": "exit 0; 480 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-13", "functions": 7932, "bound": 5425, "new_windows": 178, "new_equal": 137, "seconds": 94, "note": "exit 0; 496 objects"}
+{"name": "capture:RE-008-node115-consensus-bincode-decode-and-staking-byte-matches", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-node115-consensus-staking-logic-byte-matches", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-node115-register-active-validator", "functions": 17, "bound": 5, "new_windows": 35, "new_equal": 35, "seconds": 8, "note": "exit 0; 1 objects"}
+{"name": "capture:RE-008-i3928-staking-delegate-rewards-115", "functions": 763, "bound": 264, "new_windows": 194, "new_equal": 231, "seconds": 15, "note": "exit 0; 56 objects"}
+{"name": "capture:RE-008-staking-json-state", "functions": 4232, "bound": 3112, "new_windows": 1938, "new_equal": 1920, "seconds": 80, "note": "exit 0; 254 objects"}
+{"name": "capture:RE-001-node115-first-party-serialize-census", "functions": 19541, "bound": 5235, "new_windows": 892, "new_equal": 884, "seconds": 187, "note": "exit 0; 412 objects"}
+{"name": "capture:RE-001-node115-first-party-serialize-wave5-census", "functions": 17599, "bound": 6277, "new_windows": 285, "new_equal": 286, "seconds": 128, "note": "exit 0; 498 objects"}
+{"name": "capture:RE-008-staking-byte-sequences", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 101:   No such file or directory (os error 2); 0 objects"}
+$ (cd work/uwt && make index && make fde-index)   (the two consensus packets read work/index/node-115-fde.tsv)
+{"name": "capture:RE-008-node115-consensus-bincode-decode-and-staking-byte-matches (retry)", "functions": 278, "bound": 126, "new_windows": 16, "new_equal": 16, "seconds": 10, "note": "exit 0; 80 objects"}
+{"name": "capture:RE-008-node115-consensus-staking-logic-byte-matches (retry)", "functions": 29, "bound": 15, "new_windows": 18, "new_equal": 17, "seconds": 8, "note": "exit 0; 3 objects"}
+$ python3 -u CAPTURE/capture.py work/uwt RE-008-staking-byte-sequences   (after moving its output to work/su-bs, where the vendored paths resolve)
+{"name": "capture:RE-008-staking-byte-sequences (retry)", "functions": 32513, "bound": 16185, "new_windows": 43615, "new_equal": 43605, "seconds": 103, "note": "exit 0; 340 objects"}
+$ git rebase origin/main (6f79356643); same command for the delegate-rewards packet, whose window is registered now
+{"name": "capture:RE-008-i3928-staking-delegate-rewards-115 (retry)", "functions": 763, "bound": 267, "new_windows": 1, "new_equal": 1, "seconds": 8, "note": "exit 0; 56 objects"}
+$ the two map-reader packets with their own lock files (libc 0.2.192 not cached)
+{"name": "capture:RE-008-node115-cstaking-map-readers", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1:   attempting to make an HTTP request, but --offline was specified; 0 objects"}
+{"name": "capture:RE-008-node115-cstaking-map-readers-first", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1:   attempting to make an HTTP request, but --offline was specified; 0 objects"}
+$ the two map-reader packets through capture/libc_191.sh
+{"name": "capture:RE-008-node115-cstaking-map-readers (retry)", "functions": 27081, "bound": 13881, "new_windows": 1399, "new_equal": 1395, "seconds": 51, "note": "exit 1: REJECT ^_RINvXs0_NvXNvNtCs[0-9A-Za-z]+_15cstaking_decode5typessD_1__NtBb_8CStakingNtNtCs[0-9A-Za-z]+_10serde_core2de11De; 654 objects"}
+{"name": "capture:RE-008-node115-cstaking-map-readers-first (retry)", "functions": 27207, "bound": 13993, "new_windows": 249, "new_equal": 249, "seconds": 58, "note": "exit 1: REJECT ^_RINvXs0_NvXNvNtCs[0-9A-Za-z]+_15cstaking_decode5typessF_1__NtBb_8CStakingNtNtCs[0-9A-Za-z]+_10serde_core2de11De; 654 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:not-a-compared-complete-fde-window": 4,
+ "bulk:equal": 381,
+ "bulk:padding": 4,
+ "this-packet:equal": 262,
+ "this-packet:padding": 27,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 709 rows; 524 mutated-record controls rejected; {"-:not-a-compared-complete-fde-window": 4, "bulk:equal": 381, "bulk:padding": 4, "this-packet:equal": 262, "this-packet:padding": 27, "variants:equal": 31}
