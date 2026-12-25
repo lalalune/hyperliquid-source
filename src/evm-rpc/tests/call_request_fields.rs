@@ -16,15 +16,16 @@ fn call(method: &str, params: &str) -> String {
 
 #[test]
 fn malformed_typed_call_fields_are_invalid_params() {
-    // hl-node evm_call.rs parse_sim_params types from/to as addresses,
-    // gas as a hex u64 and value/fee caps as hex U256 strings, rejects a
-    // legacy gasPrice combined with dynamic-fee caps and a priority cap
-    // above the fee cap. Ignoring them simulated a different request:
-    // each of these returned "0x" / a 21_000 estimate.
+    // Target readers: from/to are the 20-byte fixed-bytes address value
+    // (reader 0x298e150 also takes the byte-array form), gas/value/fee
+    // caps are quantities for the #115 Quantity reader (decimal text and
+    // JSON unsigned integers included, not only strict 0x strings).
+    // A legacy gasPrice combined with dynamic-fee caps and a priority cap
+    // above the fee cap are rejected. Ignoring them simulated a different
+    // request: each of these returned "0x" / a 21_000 estimate.
     let to = format!("0x{}", "22".repeat(20));
     for params in [
         format!(r#"{{"to":"{to}","value":"0xzz"}}"#),
-        format!(r#"{{"to":"{to}","value":1000}}"#),
         format!(r#"{{"from":"0x1234","to":"{to}"}}"#),
         r#"{"to":"0xzz"}"#.to_string(),
         format!(r#"{{"to":"{to}","gas":"0x10000000000000000"}}"#),
@@ -53,6 +54,14 @@ fn valid_typed_call_fields_still_work() {
             r#"{{"from":"{from}","to":"{to}","gas":"0x5208","value":"0x0","maxFeePerGas":"0x2","maxPriorityFeePerGas":"0x1"}}"#
         ),
         format!(r#"{{"to":"{to}","gasPrice":"0x1","value":null}}"#),
+        // Quantity-reader forms: decimal text and a JSON unsigned integer.
+        format!(r#"{{"to":"{to}","gas":"21000","value":"1000"}}"#),
+        format!(r#"{{"to":"{to}","value":1000}}"#),
+        // Fixed-bytes reader form: 20-byte array address.
+        format!(
+            r#"{{"from":[{}],"to":"{to}"}}"#,
+            vec!["17"; 20].join(",")
+        ),
         format!(r#"{{"from":null,"to":"{to}"}}"#),
     ] {
         let response = call("eth_estimateGas", &params);
