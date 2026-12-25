@@ -1,0 +1,18 @@
+target: artifacts/node/115/hl-node (105896032 B) sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+windows: 7 (3008 B) bodies_sha256=dc8429e81a4b1cb983fbf26abb79404ba6cd3640c430cddb3f1ad3a34d3c7947
+fields: 136/140 non-cell equal (+4 cell), baseline=121 on 7 windows (+15 fixed over 96d33eee31)
+class_totals: {"cell": 4, "code": 52, "data": 37, "location": 14, "other": 4, "symbol": 33}
+  0x1692ca0..0x1692fe9 (841 B) node115-i3910-ref-fix-checkpoint-shard-1692ca0: 33/36 non-cell (+3 cell) baseline=26 raw_eq=807/841 classes={"cell": 3, "code": 15, "data": 6, "location": 5, "other": 3, "symbol": 7}
+  0x1696b10..0x1696b90 (128 B) node115-i3910-ref-fix-write-marker-1696b10: 6/6 non-cell (+0 cell) baseline=3 raw_eq=128/128 classes={"code": 2, "location": 1, "symbol": 3}
+  0x1696b90..0x1696d23 (403 B) node115-i3910-ref-fix-marker-path-1696b90: 18/18 non-cell (+0 cell) baseline=18 raw_eq=399/403 classes={"code": 6, "data": 6, "location": 1, "symbol": 5}
+  0x1696db0..0x1696dfe (78 B) node115-i3910-ref-fix-shard-display-1696db0: 6/6 non-cell (+0 cell) baseline=6 raw_eq=78/78 classes={"code": 3, "data": 3}
+  0x422ebf0..0x422ecb5 (197 B) node115-i3910-ref-fix-json-from-str-err-422ebf0: 11/12 non-cell (+0 cell) baseline=8 raw_eq=195/197 classes={"code": 5, "data": 1, "other": 1, "symbol": 5}
+  0x44699c0..0x4469bd8 (536 B) node115-i3910-ref-fix-check-home-evm-44699c0: 25/25 non-cell (+0 cell) baseline=24 raw_eq=524/536 classes={"code": 8, "data": 8, "location": 3, "symbol": 6}
+  0x5a007c0..0x5a00af9 (825 B) node115-i3910-ref-fix-check-home-core-5a007c0: 37/37 non-cell (+1 cell) baseline=36 raw_eq=813/825 classes={"cell": 1, "code": 13, "data": 13, "location": 4, "symbol": 7}
+rust_unit_tests: home_probe 1/1 PASS, hub_probe 1/1 PASS, json_err_probe 1/1 PASS
+mutation_controls: 4/4 REJECTED (body_byte_flip, location_line_tamper, bundle_string_tamper, json_string_tamper)
+source_negative_controls:
+  neg_touch_loc -> 0x1696b10+0x24 downgraded to position
+  neg_bundle_msg -> 0x5a007c0+0x2bf downgraded to other
+  neg_savep_msg -> 0x422ebf0+0x33 downgraded to other

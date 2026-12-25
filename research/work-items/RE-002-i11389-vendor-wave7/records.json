@@ -1,0 +1,650 @@
+{
+  "work_item": "RE-002-i11389-vendor-wave7",
+  "issue": "#11389",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies_file": "bodies.bin",
+  "bodies_sha256": "f38443cd5402e62a4d9010a5b3d66d8a3fc017a93e6c56e0818e3fd3782e4ffc",
+  "total_bytes": 4236,
+  "total_raw_equal_bytes": 3895,
+  "total_relocations": 89,
+  "deterministic_double_build": true,
+  "empty_cargo_home_verified": true,
+  "rust_unit_tests_passed": 2,
+  "byte_flip_controls_rejected": 4,
+  "negative_controls": [
+    {
+      "name": "row112_swap_zero_check_order_29f8bc0",
+      "target_id": "node115-i11389-w7-rayon-helper-row112-29f8bc0",
+      "rejected": true,
+      "min_non_reloc_diffs": 6
+    },
+    {
+      "name": "row112_stride_0x70_to_0x78_29fb660",
+      "target_id": "node115-i11389-w7-rayon-helper-row112-29fb660",
+      "rejected": true,
+      "min_non_reloc_diffs": 5
+    },
+    {
+      "name": "dropb_nounwind_drop_35c8800",
+      "target_id": "node115-i11389-w7-rayon-core-join-dropb-35c8800",
+      "rejected": true,
+      "min_non_reloc_diffs": 111
+    },
+    {
+      "name": "drop40_size_40_to_32_35c8ce0",
+      "target_id": "node115-i11389-w7-rayon-core-join-drop40-35c8ce0",
+      "rejected": true,
+      "min_non_reloc_diffs": 3
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-i11389-w7-rayon-helper-row112-29f8bc0",
+      "start": 44010432,
+      "end": 44011315,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<0x70-byte Row112>, MapConsumer<FilterMapConsumer<ListVecConsumer>>> (0x29f8bc0, 883 B)",
+      "logical_symbol": "rayon::iter::plumbing::bridge_producer_consumer::helper<IterProducer<Row112>, MapConsumer<FilterMapConsumer<ListVecConsumer>>>",
+      "source_offset": 0,
+      "source_length": 883,
+      "source_body_sha256": "28ad9de7ccb563628181b2a380578c1a37e2e9c544bba52baceda1e23d171b23",
+      "target_body_sha256": "3b9c526fbdca92e31aa3bfc4614b72cff66658a0be1dfd5bea5c2c4d50d51e7a",
+      "raw_equal_bytes": 821,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 575,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 652,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 771,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 789,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 808,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 832,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 871,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 879,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w7-rayon-helper-row112-29fb660",
+      "start": 44021344,
+      "end": 44022227,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<0x70-byte Row112>, MapConsumer<FilterMapConsumer<ListVecConsumer>>> twin (0x29fb660, 883 B)",
+      "logical_symbol": "rayon::iter::plumbing::bridge_producer_consumer::helper<IterProducer<Row112>, MapConsumer<FilterMapConsumer<ListVecConsumer>>>",
+      "source_offset": 883,
+      "source_length": 883,
+      "source_body_sha256": "28ad9de7ccb563628181b2a380578c1a37e2e9c544bba52baceda1e23d171b23",
+      "target_body_sha256": "060d7b565af0f46ae782bf5948dcab2b5b2c11d637b3cf427986a2b5e008bd02",
+      "raw_equal_bytes": 822,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 575,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 652,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 771,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 789,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 808,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 832,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 871,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 879,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w7-rayon-core-join-dropb-35c8800",
+      "start": 56395776,
+      "end": 56397018,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "rayon-core 1.12.1 + crossbeam-deque 0.8.5 join_context closure for CollectResult<Vec<Option<DropErr112>>> (0x35c8800, 1,242 B)",
+      "logical_symbol": "rayon_core::join::join_context<bridge_producer_consumer::helper<IterProducer<u64>, MapConsumer<CollectConsumer<DropB>>>::{{closure}}>",
+      "source_offset": 1766,
+      "source_length": 1242,
+      "source_body_sha256": "4af5deb48426cba6c66ffbba90bb8bf2ea4a8b15d3af12c0468c7a82cfbe8a21",
+      "target_body_sha256": "0b77597df028573dc40b6ded22f58b5c4abc35be0c06dede1189c04e31d80243",
+      "raw_equal_bytes": 1138,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 461,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 554,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 910,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 993,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1005,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1023,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1063,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1072,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1078,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1087,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1093,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1119,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "kind": 23,
+          "addend": 0
+        },
+        {
+          "offset": 1140,
+          "width": 4,
+          "kind": 23,
+          "addend": 8
+        },
+        {
+          "offset": 1161,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i11389-w7-rayon-core-join-drop40-35c8ce0",
+      "start": 56397024,
+      "end": 56398252,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "rayon-core 1.12.1 + crossbeam-deque 0.8.5 join_context closure for CollectResult<Drop40> (0x35c8ce0, 1,228 B)",
+      "logical_symbol": "rayon_core::join::join_context<bridge_producer_consumer::helper<IterProducer<u64>, MapConsumer<CollectConsumer<Drop40>>>::{{closure}}>",
+      "source_offset": 3008,
+      "source_length": 1228,
+      "source_body_sha256": "fefd877ae3bacda60e481f1e43c760debf78913001fdc94c51fb4733d7b6a652",
+      "target_body_sha256": "8f2f2c15026f494c0db94a09f6512de13a75d846c511f7de4e15ef9fa3a266d2",
+      "raw_equal_bytes": 1114,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 691,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 867,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 940,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 952,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 959,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 970,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 986,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 998,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1004,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1013,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1019,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1028,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1034,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1050,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1060,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1073,
+          "width": 4,
+          "kind": 23,
+          "addend": 0
+        },
+        {
+          "offset": 1081,
+          "width": 4,
+          "kind": 23,
+          "addend": 8
+        },
+        {
+          "offset": 1097,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1138,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1146,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1213,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1224,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

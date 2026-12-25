@@ -1,0 +1,25 @@
+[package]
+name = "route-tree"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+node115-base = { path = "../../../../src/node115-base" }
+route-db = { path = "db" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+# The node drops have the code of #115 with two units.
+[profile.release.package.route-tree]
+codegen-units = 2
