@@ -64,10 +64,9 @@ field in `content.json`; text lengths come from the instructions and are in `tex
 | text | in the source of a packet that it names | 15 |
 | text | library or serde derive message | 40 |
 | text | name in the packet's record | 7 |
-| text | name in the source | 243 |
-| text | not in the packet | 29 |
+| text | name in the source | 252 |
 | text | part of a merged text | 83 |
-| text | text in the source | 374 |
+| text | text in the source | 394 |
 | visitor | name in the source | 9 |
 
 - "object" is a constant that starts with a text, such as a serde `Expected` message or a field list. "visitor" is a vtable whose first
