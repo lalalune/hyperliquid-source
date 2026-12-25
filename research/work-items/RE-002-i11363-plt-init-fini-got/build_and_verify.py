@@ -25,7 +25,7 @@ from pathlib import Path
 
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PKT_REL = "research/work-items/RE-002-i11363-plt-init-fini-got"
-SHARD_REL = "research/data-windows/elf-plt-init-fini-got.json"
+SHARD_REL = PKT_REL + "/candidate.json"  # not registered, see README.md
 BIN_NAME = "plt_init_fini_got.bin"
 
 # Node #115 ELF64 section base virtual addresses (from section header table)

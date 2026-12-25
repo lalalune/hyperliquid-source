@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-002-i11363-plt-init-fini-got"
-SHARD = ROOT / "research/data-windows/elf-plt-init-fini-got.json"
+SHARD = PKT / "candidate.json"
 NODE = ROOT / "artifacts/node/115/hl-node"
 
 
@@ -24,7 +24,7 @@ class TestPltInitFiniGot115(unittest.TestCase):
     def test_forward_rebuild_and_controls_readonly(self) -> None:
         if not NODE.is_file():
             self.skipTest("Node #115 binary not present")
-        tracked = sorted(p for p in PKT.iterdir() if p.is_file()) + [SHARD]
+        tracked = sorted(p for p in PKT.iterdir() if p.is_file())
         before = {p: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in tracked}
         r = subprocess.run(
             [sys.executable, "-O", "-B", str(PKT / "build_and_verify.py"), "--repo", str(ROOT), "--check"],
@@ -39,9 +39,9 @@ class TestPltInitFiniGot115(unittest.TestCase):
         after = {p: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in tracked}
         self.assertEqual(before, after, "--check mutated checked-in files")
 
-    def test_shard_registered_and_no_self_overlaps(self) -> None:
+    def test_candidates_unregistered_and_no_self_overlaps(self) -> None:
         dw = json.loads((ROOT / "research/data-windows.json").read_text())
-        self.assertIn("research/data-windows/elf-plt-init-fini-got.json", dw["shards"])
+        self.assertNotIn("research/data-windows/elf-plt-init-fini-got.json", dw["shards"])
         sh = json.loads(SHARD.read_text())
         wins = sh["data_windows"]
         self.assertEqual(len(wins), 311)

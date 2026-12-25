@@ -8,8 +8,7 @@ Static analysis only. No gate request.
 
 Independent MIT Rust serializer ([emit.rs](emit.rs), `#![forbid(unsafe_code)]`, compiled with
 `rustc +1.95.0`) + forward verifier ([build_and_verify.py](build_and_verify.py)) reproducing
-**20,840 raw-equal bytes** across **311 disjoint data windows** (0 masks, 0 patches) in
-`research/data-windows/elf-plt-init-fini-got.json`:
+**20,840 raw-equal bytes** across **311 disjoint ranges** (0 masks, 0 patches), listed in [candidate.json](candidate.json):
 
 | Section | Reconstructed bytes | Section coverage | Forward basis |
 |---|---:|---:|---|
@@ -19,6 +18,15 @@ Independent MIT Rust serializer ([emit.rs](emit.rs), `#![forbid(unsafe_code)]`, 
 | `.rela.dyn` | 4,056 B | +169 entries | `.fini_array` (1) + `.init_array` (168) `R_X86_64_RELATIVE` records forward-ordered from registered `.text` byte-windows (`ARGV_INIT_ARRAY` `.init_array.00099` first, then 167 unprioritized constructors in strictly increasing `.text` VA order) |
 | `.got` | 10,968 B | 18.08% (1,371 slots) | Explicit-addend RELA disk slots backed strictly by already-registered `.rela.dyn` windows in `source_shards.json` |
 | **Total** | **20,840 B** | **311 windows** | `plt_init_fini_got.bin` SHA-256 `4908b4895cb65bfa9ba36e0efbd526dda572c7a5dfb5eea3c335f6a5aa84800c` |
+
+## Not registered as data windows
+
+None of the 311 ranges adds coverage; `tools/byte_progress.py` refuses each kind:
+
+- `.fini_array`, `.init_array` and `.got` (309 ranges, 12,320 B): every byte belongs to a dynamic
+  relocation slot, so the file holds only zero placeholders and nothing comparable remains.
+- `.plt` (4,464 B): executable, so it is no data window, and byte windows cover `.text` only.
+- `.rela.dyn` (4,056 B): already registered as `node115-init-fini-relative-prefix`.
 
 ## Anti-circularity and live toolchain verification
 
