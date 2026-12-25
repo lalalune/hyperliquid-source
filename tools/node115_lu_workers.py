@@ -111,6 +111,62 @@ PRIOR_RANGES = [
 
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
 
+# One stored exhibit row, exactly as GNU objdump spells it: a single
+# leading space, the address, a tab, whole lower-case hex bytes, the
+# padding spaces, a tab, and a lower-case mnemonic.  A byte-continuation
+# row carries bytes only and ends in one space.  The packet exhibits are
+# bare rows (objdump_body strips the header), so no header, label or
+# blank line is a valid row here.
+_INSN_LINE_RE = re.compile(
+    r"^ ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
+    r"([a-z][a-z0-9]*)(?: +(.*\S))?$")
+_CONT_LINE_RE = re.compile(
+    r"^ ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) $")
+
+
+def strict_lines(lines):
+    """Instruction rows of a stored objdump exhibit, refusing the rest.
+
+    Counting with STRICT_RE alone silently dropped every line that did
+    not match (a garbage row appended to an exhibit left the strict
+    count unchanged) and counted rows it should not have: an odd-nibble
+    byte column, or a punctuation "mnemonic", both matched.  Here every
+    line must be an exact instruction or byte-continuation row, the
+    rows must tile address by address with no gap, repeat or reorder,
+    and anything else raises ValueError.  Continuation rows are
+    validated and tiled but not returned, so len() of the result is the
+    strict mnemonic count.
+    """
+    if type(lines) not in (list, tuple):
+        raise ValueError("objdump exhibit rows must be a list or tuple")
+    out = []
+    expected = None
+    for line in lines:
+        if type(line) is not str:
+            raise ValueError("objdump exhibit row is not text: %r" % (line,))
+        match = _INSN_LINE_RE.match(line)
+        continuation = match is None
+        if continuation:
+            match = _CONT_LINE_RE.match(line)
+        if match is None:
+            raise ValueError("malformed objdump exhibit line: %r" % line)
+        addr = int(match.group(1), 16)
+        width = len(match.group(2).split(" "))
+        if expected is not None and addr != expected:
+            raise ValueError(
+                "objdump exhibit rows do not tile: %r" % line)
+        expected = addr + width
+        if not continuation:
+            out.append(line)
+    if not out:
+        raise ValueError("objdump exhibit has no instruction rows")
+    return out
+
+
+def strict_count(lines):
+    """Strict mnemonic count, refusing malformed exhibit lines."""
+    return len(strict_lines(lines))
+
 
 def load_binary():
     with open(BIN_PATH, "rb") as f:
@@ -155,6 +211,12 @@ def have_gnu_objdump():
 
 def exhibit_bytes(lines, start):
     """Bytes shown by stored objdump rows, which must run on from start."""
+    if type(start) is not int:
+        raise ValueError("exhibit start must be an exact int")
+    # Refuse malformed rows (including a fake mnemonic column, which
+    # the address/byte tiling below never looked at) instead of
+    # silently dropping or counting them.
+    strict_lines(lines)
     shown = b""
     for line in lines:
         addr, row = line.split("\t")[:2]
@@ -276,10 +338,16 @@ def run_checks(data):
             failures.append("objdump rows %s: %s" % (name, exc))
         if gnu_objdump and shipped != objdump_body(start, end):
             failures.append("objdump mismatch: %s" % name)
-        got_strict = sum(1 for ln in shipped if STRICT_RE.match(ln))
-        if got_strict != strict:
-            failures.append("strict count %s: %d != %d"
-                            % (name, got_strict, strict))
+        try:
+            got_strict = strict_count(shipped)
+        except ValueError as exc:
+            message = "objdump rows %s: %s" % (name, exc)
+            if message not in failures:
+                failures.append(message)
+        else:
+            if got_strict != strict:
+                failures.append("strict count %s: %d != %d"
+                                % (name, got_strict, strict))
     for va, hexstr in KEY_BYTES:
         if va_bytes(data, va, len(bytes.fromhex(hexstr))).hex() != hexstr:
             failures.append("key bytes mismatch at %#x" % va)
