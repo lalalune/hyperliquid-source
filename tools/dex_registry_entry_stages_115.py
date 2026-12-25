@@ -275,6 +275,14 @@ def decode(image, va):
         if rm != ('r', reg):
             raise Reject('unsupported xorps form at 0x%x' % va)
         kw.update(mn='xorps', size=16, a=('x', reg))
+    elif two and op == 0x0fe0:
+        # PAVGB xmm, xmm/m128 is 66 0F E0 /r; the unprefixed MMX form and
+        # F3-prefixed forms are not modelled and fail closed.
+        if not p66 or rep:
+            raise Reject('unsupported pavgb form at 0x%x' % va)
+        reg, rm, _ = modrm()
+        kw.update(mn='pavgb', size=16, a=('x', reg),
+                  b=('x', rm[1]) if rm[0] == 'r' else rm)
     elif two and 0x0fc8 <= op <= 0x0fcf:
         kw.update(mn='bswap', a=('r', (op - 0x0fc8) | (rb << 3)))
     elif two and op == 0x0fbc and rep:
@@ -515,6 +523,14 @@ class Machine:
                 self.put(ins.a, self.get(ins.b, 16), 16)
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
+            elif mn == 'pavgb':
+                # Unsigned byte average with rounding: (a + b + 1) >> 1 per
+                # byte lane; EFLAGS are untouched and an m128 source may be
+                # unaligned.
+                a, b = self.xmm[ins.a[1]], self.get(ins.b, 16)
+                self.xmm[ins.a[1]] = sum(
+                    ((((a >> (8 * k)) & 0xff) + ((b >> (8 * k)) & 0xff) + 1) >> 1) << (8 * k)
+                    for k in range(16))
             elif mn == 'push':
                 val = self.regs[ins.a[1]]
                 self.regs[4] = (self.regs[4] - size) & MASK
