@@ -432,6 +432,15 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0x51:
+            reg, rm = modrm(True)
+            if repne:
+                return finish("sqrtsd", ("x", reg), rm, 8)
+            if rep:
+                return finish("sqrtss", ("x", reg), rm, 4)
+            if opsize:
+                return finish("sqrtpd", ("x", reg), rm, 16)
+            return finish("sqrtps", ("x", reg), rm, 16)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -577,6 +586,13 @@ def decode(read, va):
         if 0x80 <= two <= 0x8F:
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
+        if two == 0xC7:
+            # CMPXCHG8B (0F C7 /1 m64), CMPXCHG16B with REX.W; the
+            # 66 form is refused rather than guessed at.
+            reg, rm = modrm()
+            if reg & 7 != 1 or rm[0] != "m" or opsize:
+                raise EvidenceError("unsupported cmpxchg8b form at %#x" % va)
+            return finish("cmpxchg8b", rm, w=16 if wide else 8)
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
@@ -955,6 +971,27 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "cmpxchg8b":
+            addr = self.address(row.a)
+            if width == 16:
+                current = self.memory.read(addr, 16)
+                wanted = self.regs[RDX] << 64 | self.regs[RAX]
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 16, self.regs[RCX] << 64 | self.regs[RBX])
+                else:
+                    self.regs[RDX] = current >> 64
+                    self.regs[RAX] = current & MASK[8]
+            else:
+                current = self.memory.read(addr, 8)
+                wanted = (self.regs[RDX] & MASK[4]) << 32 | (self.regs[RAX] & MASK[4])
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 8,
+                                      (self.regs[RCX] & MASK[4]) << 32 | (self.regs[RBX] & MASK[4]))
+                else:
+                    self.regs[RDX] = current >> 32
+                    self.regs[RAX] = current & MASK[4]
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
@@ -991,10 +1028,12 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
+            # BSR defines ZF (set iff the source is zero); a zero
+            # source leaves the destination unchanged.
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width
@@ -1100,7 +1139,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
@@ -1154,6 +1193,36 @@ class Machine:
                     except OverflowError:
                         result_bits = 0xFF800000 if result < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
+        elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
+            # Square roots: scalar forms change only the low lane and
+            # preserve the rest of the destination; packed forms work
+            # lane by lane. A negative operand gives the indefinite
+            # QNaN and a signalling NaN is quieted, per Intel SDM.
+            def sqrt_lane(bits, size):
+                if size == 8:
+                    value = to_float(bits)
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        return bits | (1 << 51)
+                    if value < 0:
+                        return 0xFFF8000000000000
+                    return to_bits(math.sqrt(value))
+                value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                if value < 0:
+                    return 0xFFC00000
+                return struct.unpack("<I", struct.pack("<f", math.sqrt(value)))[0]
+            if op == "sqrtsd":
+                self.set_low(row.a[1], sqrt_lane(self.low(row.b), 8))
+            elif op == "sqrtss":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | sqrt_lane(src, 4)
+            elif op == "sqrtpd":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sqrt_lane(src & MASK[8], 8) | sqrt_lane(src >> 64, 8) << 64
+            else:
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
