@@ -7,6 +7,7 @@ byte without a relocation mask, every byte outside it with one.
 """
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -98,3 +99,17 @@ class ReplacedRows:
                 return old
             self.compare(old)
         raise AssertionError(row["id"] + ": the pinned row is neither registered nor kept as a prior candidate")
+
+
+def unfilled(row):
+    """The row as it was before relocation packets filled its fields from node #115, or the row itself.
+
+    A `-relocations-final` or `-relocations-waveN` packet changes nothing but the relocation fields of the registered body and keeps
+    the row it replaced, over the same window, target body and owner. The packet's own test recomputes the filled body.
+    """
+    while re.search(r"-relocations-(final|wave\d+)/comparison\.json$", row.get("evidence", "")) and "prior_candidate" in row:
+        prior = row["prior_candidate"]
+        for key in SAME:
+            require(prior.get(key) == row.get(key), f"{row['id']}: replaced row has another {key}")
+        row = prior
+    return row

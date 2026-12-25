@@ -3,9 +3,12 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 HERE = ROOT/'research/work-items/RE-005-i3912-cancel-by-cloid-writer'
 spec = importlib.util.spec_from_file_location('cloid_binding', HERE/'check.py')
 proof = importlib.util.module_from_spec(spec)
@@ -25,7 +28,7 @@ class CancellationBinding(unittest.TestCase):
         self.assertEqual(r['observed']['raw_equal_bytes'], 499)
         self.assertEqual((r['start'], r['end']), (0x46c9950, 0x46c9b65))
         shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
-        w, = [x for x in shard['windows'] if x['target'] == 'node115' and x['start'] == r['start']]
+        w, = [unfilled(x) for x in shard['windows'] if x['target'] == 'node115' and x['start'] == r['start']]
         self.assertEqual(w['end'], r['end'])
         self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
         self.assertIn('CancelByCloidAction', w['label'])

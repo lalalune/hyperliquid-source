@@ -11,6 +11,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-005-i3912-tagged-arm-abstraction"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -84,7 +86,7 @@ class TestActionWireI3912TaggedArmAbstraction115(unittest.TestCase):
                 hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
             )
             for r in doc["records"]:
-                w = by_id[r["id"]]
+                w = unfilled(by_id[r["id"]])
                 self.assertEqual(w["component"], "action-wire")
                 self.assertNotIn("dependency", w)
                 self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
