@@ -549,6 +549,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
                            0x15: "unpckhps"}[two], ("x", reg), rm, 16)
+        if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1354,6 +1357,43 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
+        elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
+            # SSE2 high-unpack and pack forms (66 0F 68/69/6A/6D
+            # and 66 0F 63/6B/67), the counterparts of the handled
+            # punpcklbw/punpckldq/punpcklqdq: unpack interleaves
+            # the high lanes of destination and source; pack
+            # saturates each signed lane of destination (low half)
+            # and source (high half) to the narrower width,
+            # signed for packsswb/packssdw, unsigned for packuswb.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op in ("punpckhbw", "punpckhwd", "punpckhdq"):
+                size = {"punpckhbw": 1, "punpckhwd": 2, "punpckhdq": 4}[op]
+                count = 8 // size
+                lanes = []
+                for index in range(count):
+                    shift = 64 + 8 * size * index
+                    lanes.append((left_vec >> shift) & MASK[size])
+                    lanes.append((right_vec >> shift) & MASK[size])
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * size * index)
+                    for index, lane in enumerate(lanes))
+            elif op == "punpckhqdq":
+                self.xmm[row.a[1]] = (left_vec >> 64) | (right_vec >> 64) << 64
+            else:
+                src_size, dst_size = (4, 2) if op == "packssdw" else (2, 1)
+                low = -(1 << (8 * dst_size - 1)) if op != "packuswb" else 0
+                high = (1 << (8 * dst_size - 1)) - 1 if op != "packuswb" else 255
+                lanes = []
+                for value in (left_vec, right_vec):
+                    for index in range(16 // src_size):
+                        lane = (value >> (8 * src_size * index)) & MASK[src_size]
+                        if lane & SIGN[src_size]:
+                            lane -= 1 << (8 * src_size)
+                        lanes.append(min(high, max(low, lane)) & MASK[dst_size])
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * dst_size * index)
+                    for index, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
