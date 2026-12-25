@@ -81,7 +81,7 @@ class BridgeStateTest(unittest.TestCase):
 
     def test_movsxd_operand_size(self):
         for code in ('6663c3c3', '63c3c3'):  # the shared decoder refuses it without REX.W
-            with self.assertRaises(B.Reject):
+            with self.assertRaises(S.Reject):
                 run_bridge(bytes.fromhex(code), regs={3: 0x80008001})
         m = run_bridge(bytes.fromhex('4863c3c3'),  # movsxd rax, ebx
                        regs={3: 0x80000001})
