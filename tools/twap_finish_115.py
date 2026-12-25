@@ -215,7 +215,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 6: "shl", 7: "sar"}  # /6 is SAL, an alias of SHL
 
 
 def decode(read, va):
@@ -300,9 +300,9 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -334,6 +334,19 @@ def decode(read, va):
         if byte & 2:
             return finish("mov", ("r", reg), rm, w)
         return finish("mov", rm, ("r", reg), w)
+    if byte in (0x86, 0x87):
+        reg, rm = modrm()
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if 0x91 <= byte <= 0x97:
+        return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
+    if byte == 0x99:
+        return finish("cwd", w=2 if opsize else width)
+    if byte == 0xA9:
+        value = immediate(2 if width == 2 else 4)
+        return finish("test", ("r", RAX), ("i", value), width)
+    if byte == 0x68:
+        value = immediate(4)
+        return finish("pushi", ("i", value), w=8)
     if byte == 0x8D:
         reg, rm = modrm()
         if rm[0] == "r":
@@ -356,6 +369,9 @@ def decode(read, va):
         reg = (byte & 7) | ((rex & 1) << 3)
         value = immediate(8 if wide else 2 if opsize else 4)
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
+    if byte == 0x6A:
+        value = immediate(1)
+        return finish("pushi", ("i", value), w=8)
     if byte == 0x69:
         reg, rm = modrm()
         value = immediate(2 if width == 2 else 4)
@@ -364,11 +380,11 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD2, 0xD3):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
@@ -382,6 +398,9 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC2:
+        value = immediate(2) & 0xFFFF
+        return finish("reti", target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -405,8 +424,8 @@ def decode(read, va):
         if kind == 0:
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 5, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -416,6 +435,10 @@ def decode(read, va):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
+        if byte == 0xFF and kind == 4:
+            return finish("jmpi", rm, w=8)
+        if byte == 0xFF and kind == 6:
+            return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte == 0x0F:
         two = window[pos]
@@ -493,6 +516,11 @@ def decode(read, va):
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two in (0xBE, 0xBF):
+            reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
 
@@ -741,9 +769,18 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, self.regs[row.a[1]] & MASK[2])
+            else:
+                self.push(self.regs[row.a[1]])
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            if width == 2:
+                value = self.memory.read(self.regs[RSP], 2)
+                self.regs[RSP] += 2
+                self.regs[row.a[1]] = (self.regs[row.a[1]] & ~MASK[2]) | value
+            else:
+                self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
@@ -782,6 +819,12 @@ class Machine:
             self.cf = self.of = not (-(1 << (bits - 1)) <= product < (1 << (bits - 1)))
         elif op == "jmp":
             return row.target
+        elif op == "jmpi":
+            return self.get(row.a, 8)
+        elif op == "pushm":
+            self.push(self.get(row.a, 8))
+        elif op == "pushi":
+            self.push(row.a[1] & MASK[8])
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -793,8 +836,22 @@ class Machine:
             self.stub(hook)
         elif op == "ret":
             return self.pop()
+        elif op == "reti":
+            target = self.pop()
+            self.regs[RSP] += row.target
+            return target
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op == "movsx":
+            value = self.get(row.b, row.cc)
+            if value & SIGN[row.cc]:
+                value -= 1 << (8 * row.cc)
+            self.put(row.a, width, value)
+        elif op == "cwd":
+            if width == 2:
+                self.regs[RDX] = (self.regs[RDX] & ~MASK[2]) | (MASK[2] if self.regs[RAX] & SIGN[2] else 0)
+            else:
+                self.put(("r", RDX), width, MASK[width] if self.regs[RAX] & SIGN[width] else 0)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
@@ -829,32 +886,64 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
-        elif op in ("shl", "shr", "sar"):
+        elif op in ("rol", "ror", "rcl", "rcr", "shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
-            value = self.get(row.a, width)
-            if op == "shl":
-                result = value << count
-            elif op == "shr":
-                result = value >> count
-            else:
-                result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 bits = 8 * width
-                self.set_logic(result, width)
-                if op == "shl":
-                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
-                elif count <= bits:
-                    self.cf = bool(value >> (count - 1) & 1)
-                else:
-                    self.cf = op == "sar" and bool(value & SIGN[width])
-                if count == 1:
-                    if op == "shl":
-                        self.of = bool(result & SIGN[width]) != self.cf
-                    elif op == "shr":
-                        self.of = bool(value & SIGN[width])
+                value = self.get(row.a, width)
+                if op in ("rol", "ror"):
+                    rotate = count % bits
+                    if op == "rol":
+                        result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+                        self.cf = bool(result & 1)
                     else:
-                        self.of = False
-            self.put(row.a, width, result)
+                        result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+                        self.cf = bool(result & SIGN[width])
+                    if count == 1:
+                        if op == "rol":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    self.put(row.a, width, result)
+                elif op in ("rcl", "rcr"):
+                    rotate = count % (bits + 1)
+                    wide = value | (int(self.cf) << bits)
+                    if op == "rcl":
+                        result_wide = (wide << rotate | wide >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1) if rotate else wide
+                    else:
+                        result_wide = (wide >> rotate | wide << (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1) if rotate else wide
+                    result = result_wide & MASK[width]
+                    self.cf = bool(result_wide >> bits & 1)
+                    if count == 1:
+                        if op == "rcl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    self.put(row.a, width, result)
+                else:
+                    if op == "shl":
+                        result = value << count
+                    elif op == "shr":
+                        result = value >> count
+                    else:
+                        result = (value - (1 << bits) if value & SIGN[width] else value) >> count
+                    self.set_logic(result, width)
+                    if op == "shl":
+                        self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                    elif count <= bits:
+                        self.cf = bool(value >> (count - 1) & 1)
+                    else:
+                        self.cf = op == "sar" and bool(value & SIGN[width])
+                    if count == 1:
+                        if op == "shl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        elif op == "shr":
+                            self.of = bool(value & SIGN[width])
+                        else:
+                            self.of = False
+                    self.put(row.a, width, result)
+            # A masked count of zero writes nothing and leaves flags
+            # untouched; it must not truncate a 32-bit destination.
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -898,6 +987,32 @@ class Machine:
                 raise Halt("division overflow at %#x" % row.va)
             if width == 1:
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
+        elif op == "idiv":
+            bits = 8 * width
+            divisor = self.get(row.a, width)
+            if divisor & SIGN[width]:
+                divisor -= 1 << bits
+            if divisor == 0:
+                raise Halt("division by zero at %#x" % row.va)
+            if width == 1:
+                dividend = self.regs[RAX] & MASK[2]
+                if dividend & SIGN[2]:
+                    dividend -= 1 << 16
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << bits | (self.regs[RAX] & MASK[width])
+                if dividend & (1 << (2 * bits - 1)):
+                    dividend -= 1 << (2 * bits)
+            quotient = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                quotient = -quotient
+            remainder = dividend - quotient * divisor
+            if not -(1 << (bits - 1)) <= quotient < (1 << (bits - 1)):
+                raise Halt("division overflow at %#x" % row.va)
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((remainder & MASK[1]) << 8) | (quotient & MASK[1])
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
