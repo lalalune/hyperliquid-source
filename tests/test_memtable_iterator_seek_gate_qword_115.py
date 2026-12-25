@@ -63,4 +63,8 @@ TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 if __name__ == "__main__":
     for fn in TESTS:
         fn()
+    # 0x5f08d01: cmpq $0x0,0x28(%rbx) treats zero table qword (0, 1<<64) as null.
+    for _np in (0, 1 << 64):
+        _r = seek_gate(_np, 0, 16, None, None, 0, 0, 0, 0, 0, 0, True)
+        assert _r == ('inner', True, {}, None), f'null table {_np:#x} failed: {_r}'
     print("all %d qword tests passed" % len(TESTS))
