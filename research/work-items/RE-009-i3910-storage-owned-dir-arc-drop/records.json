@@ -37,6 +37,7 @@
       {
         "offset": 14,
         "kind": 2,
+        "width": 4,
         "addend": 20,
         "role": "build_mode_state",
         "symbol": "_RNvCs_4base10BUILD_MODE",
@@ -47,6 +48,7 @@
       {
         "offset": 39,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "_rjem_sdallocx",
         "symbol": "_rjem_sdallocx",
@@ -57,6 +59,7 @@
       {
         "offset": 52,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "singleton_drop",
         "symbol": "_RNvXs_Cs_4baseNtB4_9SingletonNtNtNtCs_4core3ops4drop4Drop4drop",
@@ -67,6 +70,7 @@
       {
         "offset": 81,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "_rjem_sdallocx",
         "symbol": "_rjem_sdallocx",
@@ -77,6 +81,7 @@
       {
         "offset": 98,
         "kind": 2,
+        "width": 4,
         "addend": -4,
         "role": "build_mode_cell",
         "symbol": "_RNvCs_4base10BUILD_MODE",
@@ -87,6 +92,7 @@
       {
         "offset": 117,
         "kind": 2,
+        "width": 4,
         "addend": 20,
         "role": "build_mode_state",
         "symbol": "_RNvCs_4base10BUILD_MODE",
@@ -97,6 +103,7 @@
       {
         "offset": 124,
         "kind": 2,
+        "width": 4,
         "addend": -4,
         "role": "lazylock_vtable",
         "symbol": "anon.a12812a7a63f6a448221052bfd78bbbc.0",
@@ -107,6 +114,7 @@
       {
         "offset": 131,
         "kind": 2,
+        "width": 4,
         "addend": -4,
         "role": "lazylock_loc",
         "symbol": "anon.a12812a7a63f6a448221052bfd78bbbc.2",
@@ -117,6 +125,7 @@
       {
         "offset": 147,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "once_call",
         "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
@@ -127,6 +136,7 @@
       {
         "offset": 176,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "_rjem_sdallocx",
         "symbol": "_rjem_sdallocx",
@@ -137,6 +147,7 @@
       {
         "offset": 188,
         "kind": 4,
+        "width": 4,
         "addend": -4,
         "role": "drop_singleton",
         "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeNtCs_4base9SingletonECs_2db",
@@ -147,6 +158,7 @@
       {
         "offset": 196,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "panic_in_cleanup",
         "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
@@ -157,6 +169,7 @@
       {
         "offset": 219,
         "kind": 9,
+        "width": 4,
         "addend": -4,
         "role": "_rjem_sdallocx",
         "symbol": "_rjem_sdallocx",
@@ -167,12 +180,48 @@
       {
         "offset": 227,
         "kind": 4,
+        "width": 4,
         "addend": -4,
         "role": "unwind_resume",
         "symbol": "_Unwind_Resume",
         "placed": true,
         "placed_target": "0x63f0a50",
         "resolution": ".plt stub for _Unwind_Resume"
+      }
+    ],
+    "surviving_relocations": [
+      {
+        "offset": 14,
+        "kind": 2,
+        "width": 4,
+        "addend": 20,
+        "role": "build_mode_state",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01d8",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 98,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "role": "build_mode_cell",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01c0",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 117,
+        "kind": 2,
+        "width": 4,
+        "addend": 20,
+        "role": "build_mode_state",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01d8",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
       }
     ]
   },

@@ -263,8 +263,18 @@ class Allocator:
         return self.arena_allocate(size)
 
     def post_direct(self):
-        """Stub for the post-direct callee 0x5f07200(this)."""
+        """Post-direct callee 0x5f07200(this): snapshot refresh."""
+        # 0x5f07204..0x5f07227: +0x958 <- +0x930, +0x960 <- +0x940,
+        # +0x968 <- +0x918, read after the carve / slow callee.
+        snap_remaining = _exact(_slot(self, "cur_remaining"),
+                                "cur remaining")
+        snap_940 = _exact(_slot(self, "member_940"), "member +0x940")
+        snap_counter = _exact(_slot(self, "member_counter"),
+                              "member counter")
         self._calls().append(("post_direct",))
+        self.snap_remaining = snap_remaining
+        self.snap_940 = snap_940
+        self.snap_counter = snap_counter
 
     def allocate(self, size, cpuid=0):
         """Allocate(size) following the window's routes.
