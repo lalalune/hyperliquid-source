@@ -104,6 +104,13 @@ is none. `owner_rule` and `owner_evidence` in each record say which applied.
    0x14bcbe0 and 0x467f590 read `Chain` (constants), 0x3d4f010 reads `BoleOperation` (exchange), 0x28dca60 and
    0x46aefe0 read `SignatureTrackerName` (action-wire). A `--register` run on 2026-12-25 had put the two `Chain`
    decoders back to the owner of their source window, because the records did not hold the reviewed owner.
+0. `recorded-move`: the last row for the copy in `moved-windows.tsv` of
+   [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md), used only when the rules below give another owner.
+   Every rerun of `--register` used to place each copy again without reading that table, so reviewed moves disappeared. On
+   2026-12-25, 13 windows had their old owner back: 0x4210800, 0x43cb780, 0x43cc970, 0x43cc2d0, 0x44fa5c0, 0x44fc880, 0x5b691e0,
+   0x26a4e10, 0x50dd6e0, 0x50df110, 0x2abfc90, 0x2ca3ab0 and 0x154f790 (its move had no row; it has one now). The record of
+   0x277eab0 also held the old owner, so the next rerun would have moved it. `--place` restored all 14. `--check` requires the
+   recorded owner, except where `reviewed` or `own-name` applies. No body, extent or byte credit changes.
 1. `own-type`, `own-location`, `crate-location`: a proved row of
    [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
    type string or panic Locations.

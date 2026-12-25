@@ -482,7 +482,10 @@ class Machine:
                 count = ins.imm & 63
                 a = self.get(ins.rm, 8)
                 r = (a << count) & MASK
-                self.zf, self.cf, self.of = r == 0, bool(count and (a >> (64 - count)) & 1), None
+                if count:
+                    cf = bool((a >> (64 - count)) & 1)
+                    of = (bool(r >> 63) != cf) if count == 1 else None
+                    self.zf, self.cf, self.of = r == 0, cf, of
                 self.put(ins.rm, r, 8)
             elif op == 'shl':
                 count = ins.imm & 31

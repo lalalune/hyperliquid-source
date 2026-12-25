@@ -1,0 +1,10 @@
+$ CARGO_HOME=<empty 1> check.py --rebuild work/kl1
+0x2c32960 function, compiled 38 B, target 2269 B: DIFFERS 0x24e5f90 _RNvMCsaKOPD5Bs892_10kept_usersNtB2_5State7pending
+0x4716880 function, compiled 487 B, target 205 B: DIFFERS 0x24e5f90 _RINvMs4_NtCsaHQy6lJocWc_8indexmap3mapINtB6_8IndexMapNtCsg7jP1rJAHi9_4user7AddressyE3getBO_ECsaKOPD5Bs892_10kept_users
+0x43bc600 function, compiled 38 B, target 100 B: DIFFERS 0x24e5f90 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTNtCsg7jP1rJAHi9_4user7AddressuEE8grow_oneBP_
+0x24e5f90 543 B raw-equal 512 relocated 36 fields 9 all destinations resolved
+$ CARGO_HOME=<empty 2> check.py --rebuild work/kl2
+0x2c32960 function, compiled 38 B, target 2269 B: DIFFERS 0x24e5f90 _RNvMCsaKOPD5Bs892_10kept_usersNtB2_5State7pending
+0x4716880 function, compiled 487 B, target 205 B: DIFFERS 0x24e5f90 _RINvMs4_NtCsaHQy6lJocWc_8indexmap3mapINtB6_8IndexMapNtCsg7jP1rJAHi9_4user7AddressyE3getBO_ECsaKOPD5Bs892_10kept_users
+0x43bc600 function, compiled 38 B, target 100 B: DIFFERS 0x24e5f90 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTNtCsg7jP1rJAHi9_4user7AddressuEE8grow_oneBP_
+0x24e5f90 543 B raw-equal 512 relocated 36 fields 9 all destinations resolved

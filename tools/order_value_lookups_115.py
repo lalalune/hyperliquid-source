@@ -172,6 +172,38 @@ class Machine(cpu.Machine):
                 self.flags[3] = False
         return res
 
+    def two_byte(self, insn, key, bits, rexr, here):
+        if not (isinstance(key, tuple) and len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad)):
+            return super().two_byte(insn, key, bits, rexr, here)
+        # shld/shrd: the shared evaluator leaves CF/OF unknown, so a following
+        # jb/jae/adc/sbb (or jo/jno/jl/jge after count 1) saw no flag. CF is
+        # the last bit shifted out of the destination and OF (count 1 only)
+        # is its sign change; a masked count of 0 touches nothing. The pair
+        # form also covers a 16-bit count past the operand width.
+        two, data = key[1], self.image.data
+        operand = self.operand(insn)
+        reg = ((data[insn.modrm] >> 3) & 7) | rexr
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
+        value, fill = self.read(operand, bits), self.get(reg, bits)
+        if value is None or fill is None or count is None:
+            fail(f"double shift of an unknown value at {here:#x}")
+        count &= 63 if bits == 64 else 31
+        if not count:
+            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            return
+        mask = (1 << bits) - 1
+        if two in (0xa4, 0xa5):
+            pair = (value << bits) | fill
+            res = (pair << count >> bits) & mask
+            carry = bool(pair >> (2 * bits - count) & 1)
+        else:
+            pair = (fill << bits) | value
+            res = (pair >> count) & mask
+            carry = bool(pair >> (count - 1) & 1)
+        self.write(operand, bits, res)
+        of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+
     def sse(self, insn, op):
         data = self.image.data
         modrm = data[insn.modrm]

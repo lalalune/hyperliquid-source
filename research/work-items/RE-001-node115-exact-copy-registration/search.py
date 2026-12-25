@@ -25,7 +25,7 @@ import struct
 import sys
 
 from equiv import DEPTH, HERE, ROOT, SHA, Compare, Image
-from owners import NAMED as OWN_NAMED, REVIEWED, Owners  # noqa: E402
+from owners import NAMED as OWN_NAMED, REVIEWED, Owners, recorded_moves  # noqa: E402
 from byte_progress import compare, load_registry
 
 REL = HERE.relative_to(ROOT).as_posix()
@@ -356,6 +356,8 @@ def typed(r):
 
 def label(r, group):
     own = '' if r['owner_rule'] in ('inherited', 'dependency') else f". Owner from this copy's own {r['owner_rule']}"
+    if r['owner_rule'] == 'recorded-move':
+        own = '. Owner from the reviewed move in RE-001-node115-function-owners'
     origin = '' if r['origin'] == r['twin'] else f", compiled body from {r['origin']}"
     if group == 'strict':
         return (f"exact copy of {r['twin']} ({r['twin_start']:#x}){origin}; every callee and data referent is "
@@ -482,7 +484,7 @@ def register(group):
     print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
 
 
-def place(group, rules=('enum-names', 'owner-audit', 'own-name')):
+def place(group, rules=('enum-names', 'owner-audit', 'own-name', 'recorded-move')):
     """Place the registered copies again after a change to owners.py; matches and byte counts stay as they are.
 
     Only records that one of rules places, or placed before, change. The others keep the owner of the last
@@ -585,7 +587,7 @@ def check(group):
     cmp = Compare(im)
     doc = json.loads((HERE / f'{group}.json').read_text())
     kept = refreshed(group)
-    controls = 0
+    controls, moves = 0, recorded_moves()
     first = sorted(s for s in FROZEN if s in {r['start'] for r in doc['records']})
     assert [r['start'] for r in doc['records'][:len(first)]] == first, 'the FROZEN records lead, by address'
     for r in doc['records']:
@@ -625,6 +627,9 @@ def check(group):
             else:
                 twin = next(w for w in load_registry(ROOT)['windows'] if w['id'] == r['twin'])
                 assert twin.get('dependency') == name, at
+        if s in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
+            assert (r['component'], r.get('dependency')) == moves[s], at
+        assert r['owner_rule'] != 'recorded-move' or s in moves, at
         if r['owner_rule'] == 'callers':
             for f, _ in (e for e in r['owner_evidence'] if isinstance(e, list)):
                 assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at

@@ -1,0 +1,17 @@
+Linux x86-64 read-only Testnet status, public root addresses replaced by labels
+Fri Dec 25 01:18:18 UTC 2026
+work/observe/hl-node-sync-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=bf2fb7536257fe0fa2c9d5047a954759c57fe627, not stripped
+d1304cdfdc81c5ed8011ac7167aaf4e38b07cc6b37ddf68eeb3ab5945cdf0584  work/observe/hl-node-sync-linux-amd64
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010602445,"latest_height":827003485,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+exit=0
+Same binary with --observe-gossip watch
+2026-12-25T01:18:58.224199550Z read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+2026-12-25T04:43:54.917555837Z testnet-a status: Gossip error: TcpClient read Resource temporarily unavailable (os error 11)
+2026-12-25T04:44:05.143331384Z testnet-b status: Gossip error: TcpClient read Resource temporarily unavailable (os error 11)
+linux-watch-initial 79 status replies, strictly increasing heights and rounds, first and last
+2026-12-25T00:37:39.666976629Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010562555,"latest_height":826965655,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T01:18:37.249674762Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010602614,"latest_height":827003645,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+linux-watch 626 status replies, strictly increasing heights and rounds, first and last
+2026-12-25T01:18:58.706072800Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010602991,"latest_height":827004011,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T06:36:45.720544554Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010908845,"latest_height":827290881,"peer":"testnet-a","requested_chain":"Testnet","verified":false}

@@ -1,5 +1,5 @@
 //! Offline reconstruction of the two EVM restore modes at 0x44681e0.
-use super::publish::{self, Staging};
+use super::publish::{self, OutputTag, Staging};
 use super::{CheckpointCandidate, CheckpointMode, DbHome, LT_HASHES_FILENAME};
 use crate::owned_db_home::OwnedDbDir;
 use crate::rocks_db::RocksDbShard;
@@ -168,6 +168,40 @@ impl DbHome {
         self.restore_using(selected, mode, copy_tree, sleep, |_, path, data| {
             staging.write_bytes_to_file(data, path, &mut publish)
         })
+    }
+
+    /// Run the restore with the #115 runner 0x1535fd0 for every command.
+    /// Each `cp -al` from 0x15028f0 uses output tag 2 (stored at 0x1502a75),
+    /// so its output goes to `{base}/tmp/shell_rs_out/{name}` and is removed
+    /// only when the copy succeeds, and `build_mode` is forced before the
+    /// spawn. Each `mv` from 0x1502da0 uses tag 0 (stored at 0x1502e81) and
+    /// discards output. Names come from `staging` in call order: one per
+    /// copy, then two per staged write (the staged file and the move's
+    /// output path). A failed copy keeps its output file and stops the
+    /// sequence with the runner's error text.
+    pub fn run_evm_checkpoint_restore<N: FnMut() -> String>(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        staging: &mut Staging<N>,
+        sleep: impl FnMut(Duration),
+    ) -> Result<RestoreWrites, RestoreFailure> {
+        let staging = std::cell::RefCell::new(staging);
+        self.restore_using(
+            selected,
+            mode,
+            |command| {
+                staging
+                    .borrow_mut()
+                    .run_tagged(command, OutputTag::CaptureForcingBuildMode)
+            },
+            sleep,
+            |_, path, data| {
+                staging
+                    .borrow_mut()
+                    .write_bytes_to_file(data, path, &mut publish::run_discarding)
+            },
+        )
     }
 
     /// Replay the #115 temporary write and move stages for a configured home.

@@ -11,10 +11,10 @@
 
 ## Result
 
-2,233 FDEs in 1,687 windows, 177,112 bytes; 69,912 bytes belong to first-party functions.
-1,754 of the functions have an exception table.
+2,297 FDEs in 1,746 windows, 181,784 bytes; 73,132 bytes belong to first-party functions.
+1,799 of the functions have an exception table.
 
-**24,880 of these bytes are computed link fields, not compiled content**; 152,232 are compiled. The windows have
+**25,572 of these bytes are computed link fields, not compiled content**; 156,212 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -144,6 +144,31 @@
 | `RE-002-node115-vendored-p16-indexmap-retain/harness` (168) | 6 | 460 |
 | `RE-001-node115-l1map-rmp-visitors-evm/harness` (169) | 3 | 252 |
 | `RE-002-node115-render-children-fold/harness` (170) | 4 | 352 |
+| `RE-002-i3920-p01-half-row-fold-plain` (171) | 2 | 168 |
+| `RE-001-node115-foundation-tracker-load-paths/harness` (172) | 1 | 84 |
+| `RE-004-i3908-p02l-journal-writer/harness` (174) | 5 | 364 |
+| `RE-005-node115-wave20-serde-core-census/harness` (175) | 5 | 356 |
+| `RE-001-node115-foundation-remove-dir-if-dir` (177) | 1 | 52 |
+| `RE-001-node115-lu-boxed-spawn/probe` (178) | 4 | 256 |
+| `RE-006-i3915-orderbook-vecdeque-btree-wave6` (180) | 4 | 272 |
+| `RE-001-i3906-foundation-core-logic-wave2/harness` (181) | 5 | 224 |
+| `RE-001-node115-foundation-boxed-file-reader/probe` (182) | 2 | 136 |
+| `RE-009-node115-orderbook-user-order-filter/probe` (183) | 4 | 336 |
+| `RE-009-node115-abci-checkpoint-fields/probe` (184) | 4 | 304 |
+| `RE-001-i3917-bridge-request-dispatcher/probe` (185) | 1 | 84 |
+| `RE-004-node115-address-ntl-totals/harness` (186) | 3 | 232 |
+| `RE-010-i3924-action-dispatch-perp-dex-limits-wave3` (187) | 1 | 108 |
+| `RE-001-i3925-p01-deposit-shares-narrow2/harness` (188) | 3 | 244 |
+| `RE-001-bridge-vote-finish-53758a0/harness` (189) | 2 | 144 |
+| `RE-011-i3922-permit-wait/harness` (190) | 1 | 84 |
+| `RE-002-node115-l1map-row208-collect` (191) | 3 | 252 |
+| `RE-010-node115-nonce-admit-wrapper-identity/probe` (192) | 1 | 76 |
+| `RE-001-node115-l1map-json-readers/harness` (194) | 2 | 156 |
+| `RE-001-i3917-bridge2-rmp-state-serialize/harness` (195) | 2 | 144 |
+| `RE-004-fees-referrer-stage/harness` (196) | 2 | 156 |
+| `RE-010-i3919-approve-agent/probe` (197) | 2 | 168 |
+| `RE-004-i3908-p02n-history-window/harness` (198) | 2 | 168 |
+| `RE-001-i3925-vaults-deposit-core-narrow/harness` (199) | 2 | 104 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 

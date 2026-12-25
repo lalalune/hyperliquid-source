@@ -1,14 +1,14 @@
-$ git rev-parse HEAD  (working tree: this commit plus the packet)
-0b5f178f3a7ba3b4f90f0099476e81cb0bdd766a
-$ python3 -B inventory.py --write
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+f64066e84624aa14be005a9265030022b48b8ba1
+$ python3 -B inventory.py
 {
  "by_rule": {
   "A registered": {
-   "functions": 2407,
-   "bytes": 1117103,
-   "compared": 2399,
+   "functions": 2405,
+   "bytes": 1117704,
+   "compared": 2404,
    "raw_equal": 533,
-   "compared_bytes": 1107855
+   "compared_bytes": 1116671
   },
   "B lead-decision": {
    "functions": 1,
@@ -46,29 +46,28 @@ $ python3 -B inventory.py --write
    "compared_bytes": 0
   },
   "open only-abci-callers": {
-   "functions": 4,
-   "bytes": 15662,
+   "functions": 3,
+   "bytes": 14367,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 2412,
-  "bytes": 1145809,
-  "compared": 2399,
+  "functions": 2410,
+  "bytes": 1146410,
+  "compared": 2404,
   "raw_equal": 533,
-  "normalized_only": 1866,
-  "compared_bytes": 1107855
+  "normalized_only": 1871,
+  "compared_bytes": 1116671
  }
 }
-[rc 0]
 $ python3 -B verify.py
 {
- "rows": 2430,
+ "rows": 2427,
  "counted": {
-  "functions": 2412,
-  "bytes": 1145809
+  "functions": 2410,
+  "bytes": 1146410
  },
  "failures": [],
  "failure_count": 0,
@@ -78,22 +77,21 @@ $ python3 -B verify.py
   "shift_C_start_rejected": true
  }
 }
-[rc 0]
 $ python3 -B checks.py
 inventory v2 rows 2639 by (basis, registered, set here)
   192 149715 ('owner', 'elsewhere', 'absent')
-  131 174862 ('owner', 'none', 'A')
+  132 176157 ('owner', 'none', 'A')
   3 20602 ('owner', 'none', 'B')
   136 202278 ('owner', 'none', 'absent')
-  3 13537 ('owner', 'none', 'open')
+  2 12242 ('owner', 'none', 'open')
   1984 694178 ('owner+registry', 'abci', 'A')
   72 20201 ('owner+registry', 'abci', 'absent')
-  102 97096 ('registry', 'abci', 'A')
-  16 10779 ('registry', 'abci', 'absent')
+  99 96402 ('registry', 'abci', 'A')
+  19 11473 ('registry', 'abci', 'absent')
 counted here but not in inventory v2 192 159071 {'A': 190, 'C': 1, 'B': 1}
-A windows whose owners.tsv owner is not abci 292 248063
+A windows whose owners.tsv owner is not abci 289 247369
   98 21181 ('unknown', '')
-  92 114422 ('lead', 'crate:rmp_serde')
+  90 114244 ('lead', 'crate:rmp_serde')
   24 8922 ('proved', 'sysroot:core')
   18 20431 ('lead', 'sysroot:std')
   17 50941 ('lead', 'component:action-wire')
@@ -106,5 +104,4 @@ A windows whose owners.tsv owner is not abci 292 248063
   2 650 ('lead', 'component:staking')
   1 281 ('proved', 'crate:alloy_eip2930')
   1 4668 ('lead', 'component:info-api')
-  1 516 ('lead', 'component:evm')
-[rc 0]
+  1 967 ('lead', 'component:bridge')

@@ -16,6 +16,7 @@ import struct
 from equiv import ROOT
 
 TABLE = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
+MOVES = ROOT / 'research/work-items/RE-001-node115-function-owners/moved-windows.tsv'
 OWN = ('own-type', 'own-location', 'crate-location')
 AUDIT = ROOT / 'research/work-items/RE-009-i3910-storage-owner-audit/audit.tsv'
 # The derived Debug of a fieldless enum is the same 44 bytes for every enum; only its two name tables differ.
@@ -37,6 +38,13 @@ ENUMS = {
 SYSROOT = {'sysroot:core': 'rust-core', 'sysroot:alloc': 'rust-alloc', 'sysroot:std': 'rust-std'}
 # Containers, codecs and small shared types. Their callers say who uses the code, not whose it is.
 SHARED = ('foundation', 'serialization', 'l1-shared', 'constants')
+
+
+def recorded_moves():
+    """start -> (component, dependency or None) of the last reviewed owner move recorded for a copy of this packet."""
+    with MOVES.open() as f:
+        return {int(r['start_va'], 16): (r['new_component'], r['new_dependency'] or None)
+                for r in csv.DictReader(f, delimiter='\t') if r['window_id'].startswith(('node115-xcopy-', 'node115-dcopy-'))}
 
 
 # start: (component, key literals the copy loads, its caller chain up to a registered serializer)
@@ -96,6 +104,7 @@ class Owners:
             self.audit = {int(r['start'], 16): r for r in csv.DictReader(f, delimiter='\t')
                           if r['state'] == 'registered' and r['owner']}
         self.registered = {w['start']: w for w in windows}
+        self.moves = recorded_moves()
         self.slots, self.callers = defaultdict(list), defaultdict(set)
         wanted = set(starts)
         relro = next(s for s in im.sec if s['name'] == '.data.rel.ro')
@@ -188,7 +197,14 @@ class Owners:
         return None
 
     def place(self, r):
-        """(component, dependency or None, rule, evidence) for record r."""
+        """(component, dependency or None, rule, evidence) for record r. A recorded move wins over the rules below it."""
+        found = self.placed_by_rule(r)
+        move = self.moves.get(r['start'])
+        if move is None or found[2] in ('own-name', 'reviewed') or found[:2] == move:
+            return found
+        return *move, 'recorded-move', f'{MOVES.relative_to(ROOT)}; without it: {found[0]}/{found[1] or "-"} by {found[2]}'
+
+    def placed_by_rule(self, r):
         s, inherited = r['start'], r['component']
         if s in NAMED:
             component, dependency, kind, name = NAMED[s]

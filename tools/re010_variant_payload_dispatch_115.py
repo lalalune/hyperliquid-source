@@ -376,7 +376,7 @@ def decode(img, va):
             ins.op, ins.a, ins.b = 'j', op2 & 15, sx(imm(4), 32)
         elif op2 in (0xb6, 0xb7):
             reg, rm = modrm()
-            ins.op, ins.a, ins.b = 'movzx', ('r', reg), rm
+            ins.op, ins.a, ins.b = 'movzx', ('r', reg), (rm, width)
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
@@ -624,7 +624,8 @@ class Machine:
         elif op == 'movsxd':
             self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
         elif op == 'movzx':
-            self.put(ins.a, 32, self.get(ins.b, w, nxt), nxt)
+            src, dw = ins.b
+            self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
             self.r[4] -= 8
             self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))

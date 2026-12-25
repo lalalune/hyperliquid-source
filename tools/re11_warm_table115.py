@@ -414,9 +414,11 @@ class Machine:
 
     def flags_add(self, a, b, size):
         res = a + b
-        self.cf, self.of = res >> size != 0, None
+        self.cf = res >> size != 0
         res &= (1 << size) - 1
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_adc(self, a, b, size):
@@ -832,6 +834,8 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x3a:  # cmp r8, r/m8 (defines OF for jno)
             self.flags_sub(self.reg(f["reg"], 8, f), self.get(f["rm"], 8, f, va), 8)

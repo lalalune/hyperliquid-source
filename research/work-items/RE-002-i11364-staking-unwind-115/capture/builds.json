@@ -844,5 +844,60 @@
    "research/work-items/RE-002-i11364-staking-unwind-115/capture/libc_191.sh",
    "RE-008-node115-cstaking-map-readers-first"
   ]
+ ],
+ "RE-008-node115-staking-reward-distribution-identity": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-reward-distribution-identity/verify.py"
+  ]
+ ],
+ "RE-008-i3928-staking-newest-epoch-115": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-i3928-staking-newest-epoch-115/verify.py"
+  ]
+ ],
+ "RE-008-node115-staking-history-row-identity": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-history-row-identity/verify.py"
+  ]
+ ],
+ "RE-008-node115-staking-address-set-writers": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-address-set-writers/verify.py"
+  ]
+ ],
+ "RE-008-node115-token-delegate-record": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-token-delegate-record/verify.py"
+  ]
+ ],
+ "RE-008-node115-withdrawal-queue-split-off": [
+  [
+   "env",
+   "HLM_TARGET={out}/hlm",
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-withdrawal-queue-split-off/verify.py",
+   "--rebuild"
+  ]
+ ],
+ "RE-008-node115-staking-state-json-copy": [
+  [
+   "env",
+   "HLM_TARGET={out}/hlm",
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-state-json-copy/verify.py",
+   "--rebuild"
+  ]
  ]
 }

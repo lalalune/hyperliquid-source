@@ -377,7 +377,22 @@ def main():
                   boundary_basis='Complete #115 .text FDE, incoming calls, decoded CFG and full Rust STT_FUNC',
                   evidence=path, relocations=dict(path=path, pointer=['records', 0, 'relocations']))
     shard = dict(schema_version=1, windows=[window])
-    for f, content in [(HERE / 'body.bin', data), (HERE / 'records.json', records), (SHARD, shard)]:
+    # A later packet may replace the registered row and keep this one in
+    # prior_candidate. Then check the kept row and never overwrite the newer one.
+    live = json.loads(SHARD.read_bytes())['windows'] if SHARD.exists() else []
+    if any('prior_candidate' in w for w in live):
+        for k, w in enumerate(live):
+            while w['evidence'] != path and 'prior_candidate' in w:
+                old = w['prior_candidate']
+                require(all(w[f] == old[f] for f in ('id', 'target', 'start', 'end', 'target_body_sha256')),
+                        'replaced row has another extent')
+                w = old
+            live[k] = w
+        require(live == [window], f'changed evidence: {SHARD.name}')
+        outputs = []
+    else:
+        outputs = [(SHARD, shard)]
+    for f, content in [(HERE / 'body.bin', data), (HERE / 'records.json', records), *outputs]:
         if isinstance(content, dict):
             content = (json.dumps(content, indent=2, sort_keys=True)+'\n').encode()
         if options.write:
