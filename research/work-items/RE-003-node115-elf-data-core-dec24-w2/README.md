@@ -11,10 +11,10 @@
 
 ## Result
 
-2,125 FDEs in 1,599 windows, 168,296 bytes; 65,884 bytes belong to first-party functions.
-1,671 of the functions have an exception table.
+2,109 FDEs in 1,584 windows, 167,236 bytes; 65,652 bytes belong to first-party functions.
+1,668 of the functions have an exception table.
 
-**23,684 of these bytes are computed link fields, not compiled content**; 144,612 are compiled. The windows have
+**23,544 of these bytes are computed link fields, not compiled content**; 143,692 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -75,7 +75,6 @@
 | `RE-008-node115-staking-identity-batch-25/probe.rs 16` (88) | 6 | 284 |
 | `RE-002-node115-rust-core-enum-drops/probe/main.rs 16` (89) | 8 | 612 |
 | `RE-008-i3928-l1map-option-vec-row-115/probe.rs 16` (90) | 10 | 580 |
-| `RE-002-i3929-sysroot-sort-vdq-census/harness/sort_key.rs 16` (91) | 11 | 748 |
 | `RE-001-node115-foundation-seqmap-debug-direct/probe.rs 16` (92) | 8 | 456 |
 | `RE-009-node115-abci-round-outcome-map/probe/rounds.rs 16` (93) | 7 | 616 |
 | `RE-002-node115-core-debug-partials/probe/main.rs 16` (95) | 1 | 68 |
@@ -120,7 +119,6 @@
 | `RE-008-node115-l1map-from-iter-batch-26/probe.rs 16` (137) | 2 | 108 |
 | `RE-008-node115-block-msg-drop-2df91e0/source/main.rs 1` (138) | 1 | 152 |
 | `RE-010-node115-l1map-dedup-row104/probe.rs 16` (140) | 4 | 192 |
-| `RE-004-node115-stake-delta/probe.rs 16` (142) | 2 | 172 |
 | `RE-004-node115-i3908-pair-a/side.rs 16` (144) | 2 | 128 |
 | `RE-004-i3908-perp-quantity-fmt/probe.rs 16` (145) | 3 | 168 |
 | `RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs 16` (146) | 3 | 168 |
@@ -131,7 +129,6 @@
 | `RE-002-node115-rust-core-l1map-struct-drops/probe/main.rs 16` (151) | 1 | 108 |
 | `RE-001-ring-clones-38dd950/optional.rs 16` (152) | 2 | 152 |
 | `RE-001-i3906-erased-rows/probe.rs 16` (153) | 2 | 120 |
-| `RE-001-node115-chain-hints/probe.rs 16` (154) | 3 | 140 |
 | `RE-001-node115-result-debug-lists/i17res.rs 16` (155) | 2 | 136 |
 | `RE-008-node115-agy-consensus-b2/source/config_clone/main.rs 16` (156) | 1 | 84 |
 | `RE-008-i3926-action-wire-try-collect-l1map/probe.rs 16` (157) | 1 | 64 |
