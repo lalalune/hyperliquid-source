@@ -58,6 +58,18 @@ def main():
     class EvilInt(int):
         pass
 
+    # Each array slot is a qword pointer (0x5d58f38) tested for zero
+    # at 0x5d58f3b: 0 and 2**64 are the skipped null element. Nothing
+    # else that is not an element map is.
+    for null in (0, 1 << 64, -(1 << 64)):
+        check(nested_array_teardown(holder(
+            elements=[null, {"string_alloc": False}, null])) == [
+                ("free_element", 0x20), ("free_buffer", 24),
+                ("free_inner", 0x18)], "null qword element skipped")
+    for bad in (False, 0.0, EvilInt(0), 1, (1 << 64) + 1):
+        raises(lambda bad=bad: nested_array_teardown(holder(elements=[bad])),
+               "non-null or inexact element spelling refused")
+
     raises(lambda: nested_array_teardown(holder(buffer_bytes=EvilInt(24))),
            "int subclass buffer_bytes refused")
     raises(lambda: nested_array_teardown(holder(buffer_bytes=True)),

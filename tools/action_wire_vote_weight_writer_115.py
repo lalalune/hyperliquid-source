@@ -502,7 +502,10 @@ class Machine:
             elif op == 'setcc':
                 self.put(ins.rm, 1 if self.cc(ins.imm) else 0, 1)
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
+                top = 1 << (8 * size - 1)
+                self.of = a == (top - 1 if op == 'inc' else top)
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
                 self.put(ins.rm, r, size)

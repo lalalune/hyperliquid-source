@@ -110,5 +110,17 @@ class StrSubclassKeyTests(unittest.TestCase):
         self.assertIsNone(calls[0]["target"])
 
 
+
+
+    def test_zero_qword_result_pointer_treated_as_null(self):
+        # 0x5f77222/0x5f77226: null result qword (0 or 1 << 64) returns 0 with flag=1.
+        for null_ptr in (0, 1 << 64):
+            elt = {"flag": 0, "p78": 0, "p08": 0}
+            res = mod.lazy_materialize_predicate({}, elt, lambda o, e: (0, null_ptr))
+            self.assertEqual(res, 0)
+            self.assertEqual(elt["flag"], 1)
+            self.assertNotIn("f80", elt)
+
+
 if __name__ == "__main__":
     unittest.main()
