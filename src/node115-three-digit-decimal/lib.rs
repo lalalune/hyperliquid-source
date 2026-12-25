@@ -667,3 +667,64 @@ pub fn literal_input<'a>(
         name = Some(bytes);
     }
 }
+
+/// Logical #115 mutable byte buffer and cursor. Addresses are opaque words.
+/// For a shared owner, references models the count at owner + 32.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LiteralBuffer {
+    pub data: u64,
+    pub length: u64,
+    pub capacity: u64,
+    pub owner: u64,
+    pub references: u64,
+    pub cursor: u64,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct RawSplit {
+    /// Frozen descriptor in target word order.
+    pub descriptor: [u64; 4],
+    /// Initial contents of a newly allocated 40-byte control block.
+    pub promotion: Option<[u64; 5]>,
+}
+
+impl LiteralBuffer {
+    /// Normal raw arm of 0x177b440 through 0x177b625. Supply a fresh
+    /// aligned control address for an inline owner. None excludes invalid
+    /// inputs and failure edges without simulating their partial writes.
+    pub fn split_raw(&mut self, prefix: u64, payload: u64, control: u64) -> Option<RawSplit> {
+        let skip = self.cursor.checked_add(prefix)?;
+        let cut = skip.checked_add(payload)?;
+        if cut > self.length || self.length > self.capacity {
+            return None;
+        }
+        let promotion = if self.owner & 1 != 0 {
+            if control == 0 || control & 7 != 0 {
+                return None;
+            }
+            let offset = self.owner >> 5;
+            let block = [
+                self.capacity.checked_add(offset)?,
+                self.data.wrapping_sub(offset),
+                self.length.checked_add(offset)?,
+                (self.owner >> 2) & 7,
+                2,
+            ];
+            self.owner = control;
+            self.references = 2;
+            Some(block)
+        } else {
+            if self.owner == 0 || !(1..i64::MAX as u64).contains(&self.references) {
+                return None;
+            }
+            self.references += 1;
+            None
+        };
+        let descriptor = [0x6404170, self.data.wrapping_add(skip), payload, self.owner];
+        self.data = self.data.wrapping_add(cut);
+        self.length -= cut;
+        self.capacity -= cut;
+        self.cursor = 0;
+        Some(RawSplit { descriptor, promotion })
+    }
+}

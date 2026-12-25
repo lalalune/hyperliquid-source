@@ -1,0 +1,31 @@
+$ CARGO_HOME=$(mktemp -d) RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-001-i11390-p03-ipref-set-debug-entries/harness/Cargo.toml --target-dir FIRST_BUILD
+    Finished `release` profile [optimized] target(s) in 2.72s
+$ python3 -B research/work-items/RE-001-i11390-p03-ipref-set-debug-entries/packet.py --packet research/work-items/RE-001-i11390-p03-ipref-set-debug-entries --write FIRST_BUILD/release/deps
+0x50edbc0 587 raw 526 split 0 {'function equal': 3, 'data equal': 7, 'got function equal': 6}
+windows 1 bytes 587 raw-equal 526
+$ sh research/work-items/RE-001-i11390-p03-ipref-set-debug-entries/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 3.06s
+verified 1 windows 587 bytes 526 raw-equal; 523 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.10s
+752 _ZN4core3fmt8builders8DebugSet7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=5, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.35s
+752 _ZN4core3fmt8builders8DebugSet7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.79s
+815 _ZN4core3fmt8builders8DebugSet7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 4.14s
+
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.60s
+
+$ (control) harness with the set key Box<Ipv4Addr> instead of &Ipv4Addr (sed on a scratch copy: BTreeSet<&static Ipv4Addr> -> BTreeSet<Box<Ipv4Addr>>, contains/range take &Ipv4Addr), default codegen-units 4, then packet.py --verify on its objects
+    Finished `release` profile [optimized] target(s) in 5.00s
+585 _ZN4core3fmt8builders8DebugSet7entries
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('rebuild differs', '0x50edbc0')

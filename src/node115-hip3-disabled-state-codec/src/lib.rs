@@ -791,6 +791,46 @@ pub fn read_positioned_number(
     Err(NumberError::at(input, *cursor + usize::from(peek), code))
 }
 
+/// Discriminants in the unexpected-value callback, distinct from parser tags.
+#[derive(Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum UnexpectedNumberKind {
+    Unsigned = 1,
+    Signed = 2,
+    Float = 3,
+}
+
+/// Logical callback result. Line zero requests position repair.
+#[derive(Debug, PartialEq, Eq)]
+pub struct NumberDiagnostic<E> {
+    pub error: E,
+    pub line: usize,
+    pub column: usize,
+}
+
+/// Continue from NumberStart through the invalid-type callback. The callback
+/// receives the unchanged payload bits, including signed zero. Syntax and
+/// range failures bypass it and keep their original positions.
+pub fn diagnose_unit_number<E>(
+    input: &str,
+    cursor: &mut usize,
+    negative: bool,
+    invalid_type: impl FnOnce(UnexpectedNumberKind, u64) -> NumberDiagnostic<E>,
+) -> Result<NumberDiagnostic<E>, NumberError> {
+    use UnexpectedNumberKind as Kind;
+    let (kind, bits) = match read_positioned_number(input, cursor, negative)? {
+        UnitNumber::Unsigned(n) => (Kind::Unsigned, n),
+        UnitNumber::Signed(n) => (Kind::Signed, n as u64),
+        UnitNumber::Float(bits) => (Kind::Float, bits),
+        _ => unreachable!("numeric continuation returned an unfinished value"),
+    };
+    let mut result = invalid_type(kind, bits);
+    if result.line == 0 {
+        (result.line, result.column) = json_position(&input.as_bytes()[..*cursor]);
+    }
+    Ok(result)
+}
+
 fn read_scaled_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
     let bytes = input.as_bytes();
     match read_unit_number(input, cursor, negative) {
