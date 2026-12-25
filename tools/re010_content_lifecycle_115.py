@@ -701,9 +701,10 @@ class World:
             v = self.get(ins.a, w, nxt)
             self.put(ins.a, w, int.from_bytes(v.to_bytes(w // 8, 'little'), 'big'), nxt)
         elif op == 'mul':
-            p = self.r[0] * self.get(ins.a, 64, nxt)
-            self.r[0], self.r[2] = p & MASK64, p >> 64
-            self.flags['c'] = self.flags['o'] = int(self.r[2] != 0)
+            p = (self.r[0] & ((1 << w) - 1)) * self.get(ins.a, w, nxt)
+            self.put(('r', 0), w, p, nxt)
+            self.put(('r', 2), w, p >> w, nxt)
+            self.flags['c'] = self.flags['o'] = int(p >> w != 0)
             self.flags['z'] = self.flags['s'] = 0
         elif op == 'setcc':
             self.put(ins.a, 8, int(self.cond(ins.cc)), nxt)
