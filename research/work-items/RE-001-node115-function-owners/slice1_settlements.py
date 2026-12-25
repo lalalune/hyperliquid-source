@@ -23,7 +23,7 @@ import decode  # noqa: E402
 import owners  # noqa: E402
 from features import Features  # noqa: E402
 
-DEFAULT_COMMIT = "c40be66039"
+DEFAULT_COMMIT = "164fdce5c1c50000a070fc70fd031997570ce0ba"
 DERIVE_RE = re.compile(
     rb"(?:tuple struct|unit struct|newtype struct|struct variant|tuple variant|newtype variant|unit variant|struct|enum) "
 )
@@ -124,6 +124,11 @@ SETTLEMENTS = {
     "UnvalidatedTemplateInstance": ("component:action-wire", "holder-chain", "decoders_held_by", "OutcomeDeployAction,OutcomeDeployOperation,UniqueKeyState,ValidatorL1VoteTracker", "decoders held exclusively by OutcomeDeployAction/OutcomeDeployOperation (action-wire) and UniqueKeyState/ValidatorL1VoteTracker"),
     "UnvalidatedTemplateRole": ("component:action-wire", "holder-chain", "decoders_held_by", "RegisterTemplateArgs", "decoders held exclusively by RegisterTemplateArgs (action-wire)"),
     "ValueState": ("component:foundation", "holder-chain", "decoders_held_by", "UniqueKeyState", "decoders held exclusively by UniqueKeyState (foundation); 3/3 expecting windows foundation"),
+
+    # --- 3 newly split types in type-rulings.tsv ---
+    "GrowthMode": ("component:assets", "type-ruling", "expecting_comp", "dex-registry", "type-rulings.tsv: writers stand in the same runs as MarginMode (assets); expecting windows registered under dex-registry (holder Hip3DeployerFee)"),
+    "Share": ("component:exchange", "type-ruling", "expecting_comp", "vaults", "type-rulings.tsv: held by ReserveLegState (exchange) and lending UserState; expecting windows registered under vaults"),
+    "UniqueKeyState": ("component:l1-shared", "type-ruling", "expecting_comp", "foundation", "type-rulings.tsv: held solely by RawSignatureTracker (l1/src/raw_signature_tracker.rs); expecting/decoder windows under foundation"),
 
     # --- 3 stale reviewed types in e78dd1f76b type-owners.tsv updated on live HEAD ---
     "EvmContract": ("component:assets", "reviewed-live", "live_unanimous", "assets", "11/11 live windows assets (SpotMeta evm_extra_wei_decimals field)"),
@@ -388,7 +393,7 @@ def build(commit):
                 via = hit[1] if hit else "call-graph-only"
                 dstr = hit[4] if hit else ""
                 old_basis = old_types[typ_raw]["basis"]
-                status = "ready-proved" if old_basis in ("file", "path", "reviewed", "payload") else "ready-after-type-settlement"
+                status = "ready-proved" if old_basis in ("file", "path", "reviewed", "payload", "holder") else "ready-after-type-settlement"
                 dep_rows.append((
                     f"{a:#x}", f"{a + sz:#x}", sz, w["id"], w["component"], tag,
                     st[1], st[0], status, load_va, via, dstr,
@@ -444,7 +449,7 @@ def build(commit):
     log_lines = [
         f"target_sha256: {decode.SHA}",
         f"registry_commit: {commit}",
-        f"type_settlements: {len(type_rows)} (all 79 unsettled types + 3 stale reviewed types)",
+        f"type_settlements: {len(type_rows)} (all {len(unsettled_old)} unsettled types + {len(type_rows) - len(unsettled_old)} settled/reviewed audits)",
         f"type_settlement_bases: {dict(sorted(collections.Counter(r[4] for r in type_rows).items()))}",
         f"dep_conflicts_total: {len(dep_rows)} ({sum(r[2] for r in dep_rows)} B)",
         f"dep_conflicts_with_direct_derive_load: {sum(1 for r in dep_rows if r[9])}",
