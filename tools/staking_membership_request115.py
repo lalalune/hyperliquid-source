@@ -987,6 +987,14 @@ class Machine:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 self.set_logic(result, width)
+                # CF is the last bit shifted out; OF is defined for a count of 1.
+                if op == "shl":
+                    self.cf = bool(value << count >> 8 * width & 1)
+                else:
+                    source = value - (1 << (8 * width)) if op == "sar" and value & SIGN[width] else value
+                    self.cf = bool(source >> (count - 1) & 1)
+                if count == 1:
+                    self.of = bool((value ^ result) & SIGN[width])
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
