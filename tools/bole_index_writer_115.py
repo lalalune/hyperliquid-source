@@ -548,7 +548,7 @@ def decode(read, va):
             return finish("movq", ("x", reg), rm, 8)
         if two == 0x2C and last == 0xF2:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, 8)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and last == 0xF2:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
@@ -1224,10 +1224,11 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            if value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
-                self.put(row.a, 8, 1 << 63)
+            bound = float(1 << (8 * row.width - 1))
+            if value != value or not -bound <= value < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, 8, int(value))
+                self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
