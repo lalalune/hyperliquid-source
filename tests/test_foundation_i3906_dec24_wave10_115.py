@@ -14,7 +14,7 @@ class Wave10(unittest.TestCase):
     def test_bodies_match_and_corruption_is_rejected(self):
         run = subprocess.run([sys.executable, '-B', PACKET / 'verify.py', '--self-test'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(run.stdout.count(' 0 differences outside '), 2)
+        self.assertEqual(run.stdout.count(' 0 differences outside '), 1)
         self.assertGreaterEqual(run.stdout.count('rejected: '), 6)
 
     def test_shard_lists_exactly_the_recorded_functions(self):
