@@ -599,7 +599,7 @@ MUTATIONS = (
     ("exec-cmov-inverted", "exec", "value if self.condition(row.cc) else self.get(row.a, width)", "value if not self.condition(row.cc) else self.get(row.a, width)"),
     ("exec-stack-balance", "exec", "if self.regs[RSP] != top + 8:", "if self.regs[RSP] != top + 16:"),
     ("exec-stack-top-edge", "exec", "if self.stack_base <= addr and addr + count <= STACK_TOP:", "if self.stack_base <= addr and addr + count < STACK_TOP:"),
-    ("exec-pop-order", "exec", "value = self.memory.read(self.regs[RSP], 8)\n        self.regs[RSP] += 8", "value = self.memory.read(self.regs[RSP], 8)\n        self.regs[RSP] += 16"),
+    ("exec-pop-order", "exec", "value = self.memory.read(self.regs[RSP], width)\n        self.regs[RSP] += width", "value = self.memory.read(self.regs[RSP], width)\n        self.regs[RSP] += 2 * width"),
     ("exec-xchg-first-only", "exec", "self.put(row.a, width, second)\n            self.put(row.b, width, first)", "self.put(row.a, width, second)"),
     ("decode-sib-scale", "decode", "scale = 1 << (sib >> 6)", "scale = 1 << (sib >> 5)"),
     ("decode-sib-index-rex", "decode", "index = ((sib >> 3) & 7) | ((rex & 2) << 2)", "index = ((sib >> 3) & 7) | ((rex & 2) << 1)"),
