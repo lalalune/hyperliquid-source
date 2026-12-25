@@ -420,7 +420,7 @@ class RMachine(core.Machine):
                 raise core.Done("handle_error", where)
         for reg in core.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.set_reg(core.RAX, result)
 
     def shift(self, kind, value, count, bits):
@@ -430,7 +430,7 @@ class RMachine(core.Machine):
                 step = count % bits if kind == 0 else (bits - count % bits)
                 mask = (1 << bits) - 1
                 value = ((value << step) | (value >> (bits - step))) & mask
-            self.flags = [None, None, None, None]
+            self.flags = [None, None, None, None, None]
             return value
         return super().shift(kind, value, count, bits)
 
@@ -462,7 +462,7 @@ class RMachine(core.Machine):
                 carry = bool(pair >> (count - 1) & 1)
             self.write(operand, bits, res)
             of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
-            self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+            self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count("1") % 2 == 0]  # shld/shrd PF: even parity of low byte
             return
         if len(key) == 2 and 0xc8 <= key[1] <= 0xcf:
             reg = (key[1] & 7) | ((insn.rex & 1) << 3)
