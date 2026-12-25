@@ -242,9 +242,9 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize else 8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if width == 2 else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize else 8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if width == 2 else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -282,10 +282,12 @@ def decode(read, va):
     if 0x91 <= byte <= 0x97:
         return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
     if byte == 0x99:
-        return finish("cwd", w=2 if opsize else width)
+        return finish("cwd", w=width)
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
+    if byte in (0x68, 0x6A) and width == 2:
+        raise EvidenceError("16-bit push at %#x" % va)
     if byte == 0x68:
         value = immediate(4)
         return finish("pushi", ("i", value), w=8)
@@ -925,8 +927,8 @@ class Machine:
                         else:
                             self.of = False
                     self.put(row.a, width, result)
-            # A masked count of zero writes nothing and leaves flags
-            # untouched; it must not truncate a 32-bit destination.
+            else:  # flags stay; a 32-bit register's upper half clears
+                self.put(row.a, width, value)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)

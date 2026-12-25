@@ -62,12 +62,12 @@ class BothEvaluators(unittest.TestCase):
                 m, row, _ = run(module, [0xD1, 0xF0], {RAX: 0x40000000})
                 self.assertEqual((row.op, m.regs[RAX]), ("shl", 0x80000000))  # sal
 
-    def test_shift_count_zero_no_write(self):
+    def test_shift_count_zero_clears_upper_half(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):
                 m, _, _ = run(module, [0xC1, 0xE0, 0x00],
                               {RAX: 0xDEADBEEF00000001}, {"cf": True, "zf": True})
-                self.assertEqual(m.regs[RAX], 0xDEADBEEF00000001)
+                self.assertEqual(m.regs[RAX], 1)
                 self.assertTrue(m.cf and m.zf)
 
     def test_idiv_and_movsx(self):
