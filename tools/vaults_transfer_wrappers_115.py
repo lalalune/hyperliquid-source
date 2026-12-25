@@ -431,9 +431,9 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
+        if two in (0xA3, 0xB3):
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
@@ -861,8 +861,6 @@ class Machine:
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -876,8 +874,17 @@ class Machine:
             count = self.get(row.b, 1) & (bits - 1)
             value = self.get(row.a, width)
             self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+        elif op == "btr":
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value & ~(1 << bit))
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            # BT copies the selected bit to CF without modifying the
+            # destination; the index is an immediate (0f ba /4) or a
+            # register (0f a3).
+            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
