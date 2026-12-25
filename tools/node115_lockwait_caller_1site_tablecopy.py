@@ -96,20 +96,29 @@ def parse_eh_frame(node):
         if length == 0:
             break
         if length == 0xFFFFFFFF:
-            break
-        rec = base + pos
-        cie_id = struct.unpack_from("<I", node, rec + 4)[0]
+            if pos + 12 > size:
+                raise ValueError("truncated 64-bit .eh_frame record length")
+            length = struct.unpack_from("<Q", node, base + pos + 4)[0]
+            hdr = 12
+        else:
+            hdr = 4
+        if length < 4 or pos + hdr + length > size:
+            raise ValueError("truncated .eh_frame record")
+        rec = base + pos + hdr
+        cie_id = struct.unpack_from("<I", node, rec)[0]
         if cie_id != 0:
-            # FDE: CIE pointer is rec+4; initial_location follows it,
-            # then range is a fixed 4-byte field (not ULEB).
-            init = struct.unpack_from("<i", node, rec + 8)[0]
-            rng = struct.unpack_from("<I", node, rec + 12)[0]
-            # initial_location is PC-relative: address = (rec - base) +
-            # eh_frame VA + 8 + init. eh_frame VA is section address.
+            # FDE: CIE pointer is at rec; initial_location follows it at rec+4,
+            # then range is a fixed 4-byte field at rec+8 (not ULEB).
+            if length < 12:
+                raise ValueError("truncated .eh_frame FDE record")
+            init = struct.unpack_from("<i", node, rec + 4)[0]
+            rng = struct.unpack_from("<I", node, rec + 8)[0]
+            # initial_location is PC-relative: address = (pos + hdr + 4) +
+            # eh_frame VA + init. eh_frame VA is section address.
             eh_va = sec[3]
-            start = eh_va + (pos + 8) + init
+            start = eh_va + (pos + hdr + 4) + init
             fdes.append((start, start + rng))
-        pos += 4 + length
+        pos += hdr + length
     fdes.sort()
     return fdes
 
