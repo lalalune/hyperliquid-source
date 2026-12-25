@@ -296,6 +296,16 @@ def main():
         except ValueError:
             check("site-ctrl-atomic-refusal", dst_atom, {})
 
+    # 0x60708c3 / 0x6070971 / 0x5d52078 pass C strings (%s), which stop at NUL.
+    check("ticker-line-nul", ticker_line("tick\x00ignored", 9),
+          "tick COUNT : 9\n")
+    h_nul = histogram_data(1.0, 2.0, 3.0, 0.0, 0.0, 4.0, 5, 6, 0.0)
+    check("hist-line-nul-under-cap",
+          histogram_line("h\x00" + "x" * 250, h_nul),
+          histogram_line("h", h_nul))
+    check("emit-nul", stats_emit("abc\x00tail", file="f.cc\x00extra"),
+          "[f.cc:774] STATISTICS:\n abc")
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 
