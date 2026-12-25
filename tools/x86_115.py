@@ -565,7 +565,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -1056,6 +1056,15 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            bits = 8 * width
+            count = bits - source.bit_length() if source else bits
+            self.cf = source == 0
+            self.zf = count == 0
+            self.unsupported_flags.difference_update(("cf", "zf"))
+            self.unsupported_flags.update(("of", "sf", "pf"))
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             if width not in (4, 8):
                 raise Halt("unmodeled double-shift width")
