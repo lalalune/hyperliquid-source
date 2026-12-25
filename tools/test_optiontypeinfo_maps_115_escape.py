@@ -15,6 +15,7 @@ def check(name, offset, value, expected):
 
 # db_log_dir at dboptions offset 0x78, wal_dir at 0x98.
 check("db_log_dir", 0x78, r"C:\logs", r"C\:\\logs")
+check("db_log_dir", 0x78, rb"C:\logs", r"C\:\\logs")
 check("db_log_dir", 0x78, "/var/log/db#1", r"/var/log/db\#1")
 check("wal_dir", 0x98, "/var/log\nnext", r"/var/log\nnext")
 check("wal_dir", 0x98, "/var/log\rnext", r"/var/log\rnext")
