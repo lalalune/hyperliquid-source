@@ -17,6 +17,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tomllib
 
 from match import HERE, ROOT, Matcher, Node, unwind
 
@@ -26,6 +27,8 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 # Every checkout therefore builds through this one path, a link to the repository.
 FIXED = Path('/tmp/node115-elf-data-core')
 PACKAGE = re.compile(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"(?:\nsource = "([^"]+)")?')
+# Two crates that jemalloc's build needs, one release older than some lock files name; no other version is replaced.
+STAND_INS = {('cc', '1.15.0'): ('cc', '1.14.0'), ('libc', '0.2.192'): ('libc', '0.2.191')}
 FLAGS = '-C save-temps --cap-lints allow -C linker=/usr/bin/true'
 
 
@@ -55,7 +58,9 @@ def digest(blob):
 
 def harnesses():
     """(crate or .rs file, build) per line; a build is UNITS[@FEATURE,...]: '-' keeps the units of the profile, and the
-    feature no-default turns the default features off. PACKAGE=N in that list sets the units of one package."""
+    feature no-default turns the default features off. PACKAGE=N in that list sets the units of one package. case:NAME is the
+    build of that name in the cases.json of the work item, or of another one (case:ITEM/NAME), with the settings that its
+    verify.py uses."""
     return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text().splitlines()[1:]]
 
 
@@ -71,13 +76,16 @@ def fixed():
 
 
 def vendored():
-    """(name, version) -> directory, relative to the repository, of every crate vendored below src/."""
+    """(name, version) -> directory, relative to the repository, of every vendored crate: below src/, else in a work item."""
     out = {}
-    for path in sorted(ROOT.glob('src/*/vendor/*/Cargo.toml')):
+    places = 'src/*/vendor/*', 'research/work-items/*/vendor/*', 'research/work-items/*/*/vendor/*'
+    for path in (p for place in places for p in sorted(ROOT.glob(f'{place}/Cargo.toml'))):
         head = re.search(r'\[package\](.*?)(?=\n\[|\Z)', path.read_text(), re.S)
         pair = [re.search(rf'^{key}\s*=\s*"([^"]+)"', head[1], re.M) for key in ('name', 'version')] if head else [None]
         if all(pair):
             out.setdefault((pair[0][1], pair[1][1]), path.parent.relative_to(ROOT))
+    for wanted, used in STAND_INS.items():
+        out.setdefault(wanted, out[used])
     return out
 
 
@@ -93,6 +101,7 @@ def mirror(crate, index):
     The tree links to the repository except for the work item, which is copied. The committed files stay as they are. The new
     lock file must name no registry and only versions that the committed one names.
     """
+    unwind.require('..' not in Path(crate).parts, f'{crate}: not a plain path')  # it would lead out of the copied work item
     tree = WORK / 'mirror' / str(index)
     shutil.rmtree(tree, ignore_errors=True)
     items, item = tree / 'research' / 'work-items', Path(crate).parts[2]
@@ -119,7 +128,8 @@ def mirror(crate, index):
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
     new = PACKAGE.findall((tree / crate / 'Cargo.lock').read_text())
     unwind.require(not any(source for _, _, source in new), f'{crate}: the new lock file names a source')
-    unwind.require({p[:2] for p in new} <= {p[:2] for p in old}, f'{crate}: other versions than in the committed lock file')
+    allowed = {p[:2] for p in old} | {STAND_INS[p[:2]] for p in old if p[:2] in STAND_INS}
+    unwind.require({p[:2] for p in new} <= allowed, f'{crate}: other versions than in the committed lock file')
     return str((tree / crate).relative_to(ROOT))
 
 
@@ -133,6 +143,8 @@ def build(crate, units, slot):
     (base / 'home').mkdir(parents=True)
     env = dict(os.environ, CARGO_HOME=str(base / 'home'), CARGO_TARGET_DIR=str(base / 't'), CARGO_INCREMENTAL='0',
                CARGO_BUILD_JOBS=os.environ.get('JOBS', '3'), RUSTFLAGS=FLAGS)
+    if units.startswith('case:'):
+        return build_case(crate, units[5:], base, env)
     units, _, features = units.partition('@')
     if units != '-':
         env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = units
@@ -143,6 +155,32 @@ def build(crate, units, slot):
         options += ['--config', f'profile.release.package.{name}.codegen-units={int(count)}']
     run = subprocess.run(['nice', 'cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
                           '--manifest-path', str(fixed() / crate / 'Cargo.toml'), *options], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
+    unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
+    return collected(base)
+
+
+def build_case(crate, name, base, env):
+    """Objects of the final crate of a build that cases.json describes; only that crate keeps its objects."""
+    owner, _, name = name.rpartition('/')
+    item = Path('research/work-items') / (owner or Path(crate).parts[Path(crate).parts.index('work-items') + 1])
+    doc = json.loads((ROOT / item / 'cases.json').read_text())
+    case = (doc.get('builds') or {'main': doc.get('build', {})})[name]
+    unwind.require(not set(case) - {'manifest', 'package', 'target', 'cargo', 'units', 'all_units', 'flags', 'rustflags'},
+                   f'{crate}: unknown build setting')
+    place = os.path.normpath(item / Path(case.get('manifest', 'harness/Cargo.toml')).parent)
+    unwind.require(crate.endswith(place), f'{crate}: another manifest')
+    manifest = tomllib.loads((ROOT / crate / 'Cargo.toml').read_text())
+    package = case.get('package') or manifest['package']['name']
+    env = {key: value for key, value in env.items() if key != 'RUSTFLAGS'}
+    if case.get('rustflags'):
+        env['RUSTFLAGS'] = case['rustflags']
+    if case.get('all_units'):
+        env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = str(case['all_units'])
+    own = [f'-Ccodegen-units={case["units"]}'] if case.get('units') else []
+    run = subprocess.run(['nice', 'cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--manifest-path',
+                          str(fixed() / crate / 'Cargo.toml'), '-p', package, *case.get('cargo', []), '--', '-Csave-temps',
+                          '-Csymbol-mangling-version=v0', '-Clinker=/usr/bin/true', '--cap-lints=allow', *own, *case.get('flags', [])],
+                         cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
     return collected(base)
 

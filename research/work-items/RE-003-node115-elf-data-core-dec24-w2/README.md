@@ -11,10 +11,10 @@
 
 ## Result
 
-2,297 FDEs in 1,746 windows, 181,784 bytes; 73,132 bytes belong to first-party functions.
-1,799 of the functions have an exception table.
+2,325 FDEs in 1,768 windows, 184,244 bytes; 79,528 bytes belong to first-party functions.
+1,827 of the functions have an exception table.
 
-**25,572 of these bytes are computed link fields, not compiled content**; 156,212 are compiled. The windows have
+**25,908 of these bytes are computed link fields, not compiled content**; 158,336 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -169,6 +169,16 @@
 | `RE-010-i3919-approve-agent/probe` (197) | 2 | 168 |
 | `RE-004-i3908-p02n-history-window/harness` (198) | 2 | 168 |
 | `RE-001-i3925-vaults-deposit-core-narrow/harness` (199) | 2 | 104 |
+| `RE-008-node115-cstaking-map-readers-first/harness case:main` (202) | 10 | 920 |
+| `RE-002-node115-reserve-reader/harness case:two` (203) | 3 | 252 |
+| `RE-002-node115-p07-mempool-address-txs/harness case:RE-002-node115-p07-consthex-collectors/u9` (207) | 2 | 168 |
+| `RE-008-node115-cstaking-map-readers/harness case:main` (209) | 6 | 516 |
+| `RE-007-node115-clearinghouse-json-second/harness case:main` (215) | 1 | 88 |
+| `RE-007-node115-clearinghouse-json-first/harness case:main` (222) | 1 | 88 |
+| `RE-007-node115-spot-clearinghouse-json-first/harness case:main` (225) | 1 | 88 |
+| `RE-010-node115-outcome-tracker-json-first/harness case:main` (228) | 1 | 88 |
+| `RE-008-node115-withdrawal-queue-split-off/harness case:main` (275) | 1 | 84 |
+| `RE-002-node115-timeout-verify-folders/harness case:main-u7` (283) | 2 | 168 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
