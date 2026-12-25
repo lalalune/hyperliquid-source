@@ -12,7 +12,8 @@ vector then runs a sequence on that row:
 
 and records the result, the set at row +0x4c8, the time of the last settlement at
 +0x450 and the disabled byte at +0x468 after each step. The stake check 0x2c59480 of
-`live` is a stub that is always satisfied.
+`live` is a stub that is always satisfied. `halt`, `live` and `disable` also run through
+the two other copies of the dispatcher, 0x55aca20 and 0x55b2720.
 
     python3 -B research/work-items/RE-007-i3920-new-asset-halted/verify.py [--write]
 """
@@ -77,8 +78,11 @@ class Harness(base.Exchange):
         return ' ;; '.join(out)
 
 
-def derive(patches=None, safe=False):
+def derive(patches=None, safe=False, entry=base.DISPATCH):
     h, out = Harness(patches), []
+    h.entry, h.gap = entry, base.COPIES.get(entry, 0)
+    for check in (0x55cfa30, 0x55cf5d0):        # the stake check 0x2c59480 of the two copies
+        h.stub(check, lambda vm: vm.memory.write(vm.regs[X.RDI], 2, 0x1a2))
     for label, steps in VECTORS:
         try:
             result = h.sequence(steps)
@@ -114,6 +118,11 @@ def main():
         print('control %-64s %2d/%d sequences change (%s)' % (what, len(changed), len(rows), ', '.join(changed[:4])))
         if not changed:
             failures.append('control %s not detected' % what)
+    for entry in base.COPIES:
+        same = derive(safe=True, entry=entry)[0] == rows
+        print('dispatcher copy %#x: %s' % (entry, 'the same %d sequences' % len(rows) if same else 'DIFFERENT'))
+        if not same:
+            failures.append('copy %#x differs' % entry)
     text = render(rows)
     if args.write:
         ORACLE.write_text(text)

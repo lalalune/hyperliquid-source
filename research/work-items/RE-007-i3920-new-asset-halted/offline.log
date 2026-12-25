@@ -17,7 +17,11 @@ unknown          0x68 ~ 0 1 2 3 | 1970/1/0.000000000 | 0 ;; 0x68 ~ 0 1 2 3 | 197
 control the asset step does not insert (call 0x3709480 at 0x446c0b7)     10/10 sequences change (disable-new, halt-new, live-one, halt-again)
 control membership test of a halt, je -> jne (0x2bee816)                  5/10 sequences change (halt-new, live-one, halt-again, halt-again-live)
 control disableDex writes 2 (0x2c4b080)                                   6/10 sequences change (disable-new, halt-new, live-one, halt-again)
+dispatcher copy 0x55aca20: the same 10 sequences
+dispatcher copy 0x55b2720: the same 10 sequences
 oracle.tsv sha256 38d19d2231377d38a77755d661e52b9bcb966da893cfa60a5d4a696b7fa61bba
+OK: oracle.tsv re-derived from #115 bytes
+
 $ cargo +1.95.0 test -j3 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib deployment_tests
 running 46 tests
 test engine::deployment_tests::a_market_of_a_created_dex_cannot_be_voted_to_its_cap ... ok

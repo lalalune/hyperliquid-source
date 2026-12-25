@@ -43,6 +43,8 @@ Now it is the only one.
   disabled byte after each step.
 - [`offline.log`](offline.log): the output of `verify.py` and of the node tests.
 - Code controls: 3 patches, each changes sequences.
+- The two other copies of the dispatcher, `0x55aca20` and `0x55b2720`, give the
+  same sequences for `haltTrading` and `disableDex`.
 - The node test `a_new_asset_is_halted_until_the_deployer_resumes_it` sends the 47
   steps through signed blocks, compares the state after each one, and loads the
   checkpoint from disk after each one. The older tests of the node expected the
