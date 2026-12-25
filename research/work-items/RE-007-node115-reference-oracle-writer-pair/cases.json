@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack writers of the reference-oracle record (0x25d63c0, 0x25d5e70)",
+  "issues": "#3916, #3929",
+  "notes": "Two copies of one derived writer. 0x25d63c0 (853 bytes) writes through a borrowed buffer, 0x25d5e70 (1,345 bytes) into an owned `Vec<u8>`. Their only callers are the oracle writers 0x2d18e80 and 0x2d18590, after the key `ror`.\n\nObserved in the node code:\n\n- Keys in this order: `ktm` (offset 0x00, rows of 72 bytes), `utl` (0x20, rows of 32 bytes), `roc` (0x40), `pxdg` (0x78, rows of 48 bytes). `pxdg` is left out when its length word at 0x90 is zero (the same word in both arms); the header is 3 or 4 entries accordingly.\n- The three maps are a `BTreeMap` or a `VecDeque`; the tree arm is tested first through the niche 2^63 in the first word. `ktm` and `utl` go to `collect_seq` with an iterator built in place, `roc` to a writer of its own (0x2752810 and 0x2751fa0).\n- The byte at 0x0b (borrowed) or 0x1b (owned) of the serializer selects names or arrays. In 0x25d63c0 it is not read again before the first key: the compiler knew that `write_map_len` leaves it alone, so both were in one codegen unit.\n\nDifference from the registered copies 0x366fbf0 and 0x50bba10 (RE-001-p15-reference-oracle-writers), whose types this harness reuses: the map iterator is a struct around the enum, over `vec_deque::Iter` (from RE-002-node115-trading-state-encoders), and the record shares its unit with `rmp::encode`.\n\nInferred: all type names, the element types of the maps, and `#[inline(never)]` on the two writers.\n\nBuild devices: 3 codegen units; the function `glue` in the module of the record, which calls the byte writers of rmp so that rustc merges that module with `rmp::encode`; two extra users of the byte and string writers in `main`. They are no claim about the node's source."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x25e7540",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x25e7c10",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB[0-9A-Za-z]+_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_7replies6l1_map4IterAyj2_Ayj7_EEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x22613f0",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB[0-9A-Za-z]+_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_7replies6l1_map4IterAhj14_NtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x225e5e0",
+  "^_RINvXNtCs[0-9A-Za-z]+_7replies3rorNtB[0-9A-Za-z]+_22ReferenceOracleConfigsNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x2751fa0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_5alloc3vecINtB[0-9A-Za-z]+_3VechE17extend_from_sliceCs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x2317660",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB[0-9A-Za-z]+_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_7replies6l1_map4IterAyj2_NtB[0-9A-Za-z]+_11ErrDurGuardEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x22096a0",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB[0-9A-Za-z]+_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtB[0-9A-Za-z]+_5alloc6GlobalECs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x25e7670",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x25e8750",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7replies(\\.llvm\\.\\d+)?$": "0x25e7940",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB[0-9A-Za-z]+_10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_7replies6l1_map4IterAyj2_Ayj7_EEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x2239600",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB[0-9A-Za-z]+_10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_7replies6l1_map4IterAhj14_NtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x225b820",
+  "^_RINvXNtCs[0-9A-Za-z]+_7replies3rorNtB[0-9A-Za-z]+_22ReferenceOracleConfigsNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x2752810",
+  "^_RINvXs3_NtCs[0-9A-Za-z]+_7replies6l1_mapINtB[0-9A-Za-z]+_5L1MapAyj2_NtB[0-9A-Za-z]+_11ErrDurGuardENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x2a80bc0"
+ },
+ "cases": [
+  {
+   "address": "0x25d5e70",
+   "build": "main",
+   "symbol": "^_RINvXs_NtCs[0-9A-Za-z]+_7replies3rorNtB[0-9A-Za-z]+_3RorNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<replies::ror::Ror as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> [probe names]",
+   "dependency": null
+  },
+  {
+   "address": "0x25d63c0",
+   "build": "main",
+   "symbol": "^_RINvXs_NtCs[0-9A-Za-z]+_7replies3rorNtB[0-9A-Za-z]+_3RorNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<replies::ror::Ror as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>> [probe names]",
+   "dependency": null
+  }
+ ]
+}
