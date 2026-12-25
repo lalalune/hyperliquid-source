@@ -32,16 +32,20 @@ addend is the function (rule of [RE-010 action-dispatch inventory](../RE-010-nod
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 4,600 | 4,691,449 | 4,599: 999 raw-equal, 3,598 equal outside relocations, 2 differ |
+| A registered | 4,640 | 4,745,362 | 4,615: 999 raw-equal, 3,613 equal outside relocations, 3 differ |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 6 | 21,838 | 0 |
-| C private callee | 10 | 9,852 | 0 |
-| **Counted** | **4,616** | **4,723,139** | **4,599** |
-| library, only action-wire callers | 9 | 19,374 | not counted |
+| M owner-inventory | 4 | 12,570 | 0 |
+| C private callee | 1 | 851 | 0 |
+| **Counted** | **4,645** | **4,758,783** | **4,615** |
+| library, only action-wire callers | 4 | 14,598 | not counted |
 | open, location minority | 3 | 135,006 | not counted |
 | open, sysroot Locations only | 1 | 6,219 | not counted |
 
-`total_function_windows` for action-wire is 4,616 (999 raw-equal, 3,598 equal only outside relocations, 2 differing:
+`total_function_windows` for action-wire is 4,645, rerun on main 0b5f178f3a (2026-12-25): 54 A rows join (10 C, 5 library and 2 M rows of the
+previous count, and 37 new ones) and 14 leave. The 14 are unit-enum decoders that RE-001-node115-unit-enum-type-ties and
+RE-015-node115-chain-awsname-decoders gave to the owner of the enum. One C row is left, `0x36c5720` (851 B), and the lists of M and C rows below describe the previous count.
+
+Previous count: 4,616 (999 raw-equal, 3,598 equal only outside relocations, 2 differing:
 `0x46d4190` and `0x3be5030`, 17 not compared). `research/progress.json` stores these inventory values (999 and 3,598); an earlier sync used the rule of 450df4700d (catalogue windows without
 a dependency tag: raw-equal, and relocation-qualified but not raw-equal).
 
