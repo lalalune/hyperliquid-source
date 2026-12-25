@@ -1,4 +1,5 @@
-//! Parameters of the `/evm` methods that read an account, a block or a transaction.
+//! Parameters of the `/evm` methods that read an account, a block or a transaction, and the parts
+//! that `call_params` shares with them.
 //!
 //! #115 reads an array one element at a time and leaves what follows the last one it needs. Every
 //! refusal has the text of its decoder as `data`. The texts are those of `alloy`'s readers, compared
@@ -6,10 +7,11 @@
 
 use std::fmt;
 
+use evm::U256;
 use evm_rpc::handlers::storage_slot_text::decode_storage_slot_text;
 use evm_rpc::{NumberSelector, parse_number_text};
 use serde::Deserialize;
-use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
+use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Unexpected, Visitor};
 use serde_json::Value;
 
 use super::rpc_params::RpcError;
@@ -18,7 +20,8 @@ pub(super) type Address = [u8; 20];
 pub(super) type Hash = [u8; 32];
 
 /// `N` bytes as hexadecimal text, `0x` being optional, or as an array of numbers.
-struct Bytes<const N: usize>([u8; N]);
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Bytes<const N: usize>(pub(super) [u8; N]);
 
 /// The decoder of `N` bytes. The length is checked before the digits.
 fn hex_bytes<const N: usize>(text: &str) -> Result<[u8; N], String> {
@@ -67,8 +70,78 @@ impl<'de, const N: usize> Deserialize<'de> for Bytes<N> {
     }
 }
 
+/// Any number of bytes as hexadecimal text, `0x` being optional, or as an array of numbers.
+pub(super) struct Data(pub(super) Vec<u8>);
+
+impl<'de> Deserialize<'de> for Data {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct V;
+        impl<'de> Visitor<'de> for V {
+            type Value = Data;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a variable number of bytes represented as a hex string, an array of u8, or raw bytes")
+            }
+            fn visit_str<E: Error>(self, text: &str) -> Result<Self::Value, E> {
+                evm_rpc::decode_raw_tx_hex(text.as_bytes())
+                    .map(Data)
+                    .map_err(|_| E::invalid_value(Unexpected::Str(text), &"a valid hex string"))
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                let mut bytes = Vec::new();
+                while let Some(byte) = seq.next_element()? {
+                    bytes.push(byte);
+                }
+                Ok(Data(bytes))
+            }
+        }
+        deserializer.deserialize_any(V)
+    }
+}
+
+/// An unsigned number of `BYTES` bytes: a JSON integer, or text with an optional base prefix.
+pub(super) struct Quantity<const BYTES: usize>(pub(super) U256);
+
+impl Quantity<8> {
+    pub(super) fn get(&self) -> u64 {
+        self.0.to_u64().expect("8 bytes were read")
+    }
+}
+
+impl<'de, const BYTES: usize> Deserialize<'de> for Quantity<BYTES> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct V<const BYTES: usize>;
+        impl<const BYTES: usize> V<BYTES> {
+            fn fit(word: U256) -> Option<Quantity<BYTES>> {
+                word.to_be_bytes()[..32 - BYTES].iter().all(|&byte| byte == 0).then_some(Quantity(word))
+            }
+        }
+        impl<const BYTES: usize> Visitor<'_> for V<BYTES> {
+            type Value = Quantity<BYTES>;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                write!(f, "a {BYTES} byte hex string")
+            }
+            fn visit_u64<E: Error>(self, value: u64) -> Result<Self::Value, E> {
+                Self::fit(U256::from_u64(value)).ok_or_else(|| E::invalid_value(Unexpected::Unsigned(value), &self))
+            }
+            fn visit_str<E: Error>(self, text: &str) -> Result<Self::Value, E> {
+                // The storage-slot reader takes 64 bare digits as hex first; a quantity has no
+                // such form. A leading zero digit keeps the value and avoids that length.
+                let padded = match (text.len(), text.get(..2)) {
+                    (64, Some(radix @ ("0b" | "0B"))) => format!("{radix}0{}", &text[2..]),
+                    (64, Some("0x" | "0X" | "0o" | "0O")) => text.to_string(),
+                    (64, _) => format!("0{text}"),
+                    _ => text.to_string(),
+                };
+                let word = decode_storage_slot_text(&padded).ok().map(U256::from_be_bytes);
+                word.and_then(Self::fit).ok_or_else(|| E::invalid_value(Unexpected::Str(text), &self))
+            }
+        }
+        deserializer.deserialize_any(V)
+    }
+}
+
 /// A block number or tag.
-struct BlockNumber(NumberSelector);
+pub(super) struct BlockNumber(pub(super) NumberSelector);
 
 fn block_number(text: &str) -> Result<NumberSelector, &'static str> {
     use evm_rpc::BlockNumberParseError as E;
@@ -200,10 +273,10 @@ fn refused(error: impl ToString) -> RpcError {
 }
 
 /// The elements of an array of parameters. A value that is not read is not checked.
-struct Positional<'a>(&'a str);
+pub(super) struct Positional<'a>(&'a str);
 
 impl<'a> Positional<'a> {
-    fn read<T: Deserialize<'a>>(&mut self) -> Result<Option<T>, RpcError> {
+    pub(super) fn read<T: Deserialize<'a>>(&mut self) -> Result<Option<T>, RpcError> {
         let text = match self.0.as_bytes().first() {
             None | Some(b']') => return Ok(None),
             Some(b'[' | b',') => &self.0[1..],
@@ -217,13 +290,13 @@ impl<'a> Positional<'a> {
         Ok(value)
     }
 
-    fn next<T: Deserialize<'a>>(&mut self) -> Result<T, RpcError> {
+    pub(super) fn next<T: Deserialize<'a>>(&mut self) -> Result<T, RpcError> {
         self.read()?.ok_or(RpcError::MissingParams)
     }
 }
 
 /// Reads the parameters with `named` from an object and with `positional` from anything else.
-fn read<'a, T: Deserialize<'a>, R>(
+pub(super) fn read<'a, T: Deserialize<'a>, R>(
     raw: Option<&'a [u8]>,
     named: fn(T) -> R,
     positional: fn(Positional<'a>) -> Result<R, RpcError>,

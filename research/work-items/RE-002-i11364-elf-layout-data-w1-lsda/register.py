@@ -12,6 +12,8 @@ For every table row:
   3. each type entry (offset:type-entry:slot:compiled) is reset to its compiled value and
      computed again as D - P, D the DW.ref slot recorded for it, P its place in the node;
   4. the result must equal the input bytes and the node's bytes at that address.
+A Rust table is taken with the zero bytes that rustc puts after it, up to a multiple of four
+(RE-002-i11364-section-link, rule 1); a table whose zero bytes the node does not have is left out.
 Tables overlapping a data window of another shard are left out. The kept tables are copied, as
 extracted, into this packet's lsda.bin and records.tsv, so later batches of the input packets do
 not move these windows. Adjacent tables with one owner (component and dependency of the current
@@ -19,6 +21,7 @@ not move these windows. Adjacent tables with one owner (component and dependency
 
   register.py              import from the input packets: lsda.bin, records.tsv, summary.json,
                            research/data-windows/elf-layout-data-w1.json and its pins
+  register.py --extend     the same files again from the committed records, with those zero bytes
   register.py --check      verify every committed table against the node again; fail on any difference
   register.py --self-test  corruption controls (flipped byte, moved slot, moved table, gone window)
 """
@@ -26,6 +29,7 @@ import argparse
 from collections import Counter
 import hashlib
 import importlib.util
+from itertools import accumulate
 import json
 from pathlib import Path
 import sys
@@ -84,6 +88,15 @@ def read_committed():
     return out
 
 
+def with_end(row, layout):
+    """The row with the zero bytes after a Rust table."""
+    node = layout.target.fdes.get(row[3])
+    slot = layout.target.cies[node['cie']]['personality_slot'] if node else None
+    if not slot or unwind.plain(layout.target.slots[slot]) != 'rust_eh_personality':
+        return row
+    return row[:2] + (R.rust_table(row[2]),) + row[3:]
+
+
 def verify(row, layout, windows):
     """The current owner of a table row, or the reason it is left out."""
     packet, va, blob, start, parsed = row
@@ -115,8 +128,9 @@ def other_data_windows():
     for shard in index.get('shards', []):
         if shard != SHARD:
             rows += json.loads((ROOT / shard).read_text()).get('data_windows', [])
-    return sorted((w['address'], w['address'] + w['size']) for w in rows
+    rows = sorted((w['address'], w['address'] + w['size']) for w in rows
                   if w.get('target') == 'node115' and w.get('section') == SECTION)
+    return [a for a, _ in rows], list(accumulate((b for _, b in rows), max))
 
 
 def build(layout, windows, rows, taken):
@@ -127,7 +141,7 @@ def build(layout, windows, rows, taken):
         if va in seen:
             left_out['table already taken from another input'] += 1
             continue
-        if any(s < va + size and va < e for s, e in taken):
+        if R.overlaps(taken, va, va + size):
             left_out['overlaps a data window of another shard'] += 1
             continue
         owner = verify(row, layout, windows)
@@ -190,6 +204,7 @@ def index_doc():
 
 def self_test(layout, windows, rows):
     """Each corruption must turn a reproducing table into a rejected one."""
+    ended = next(r for r in (with_end(row, layout) for row in rows) if len(r[2]) > len(layout.target.frame(r[3])['lsda']) and not isinstance(verify(r, layout, windows), str))
     with_entry = next(r for r in rows if r[4] and not isinstance(verify(r, layout, windows), str))
     plain = next(r for r in rows if not isinstance(verify(r, layout, windows), str))
     flipped = bytearray(plain[2]); flipped[len(flipped) // 2] ^= 1
@@ -198,6 +213,7 @@ def self_test(layout, windows, rows):
     fn = plain[3]
     cases = {
         'flipped byte': (plain[:2] + (bytes(flipped),) + plain[3:], windows),
+        'zero byte after a table changed': (ended[:2] + (ended[2][:-1] + b'\x01',) + ended[3:], windows),
         'type entry bound to another DW.ref slot': (with_entry[:4] + (moved_slot,), windows),
         'table placed 4 bytes later': (plain[:1] + (plain[1] + 4,) + plain[2:], windows),
         'function .text window gone': (plain, {k: v for k, v in windows.items() if k != fn}),
@@ -208,12 +224,13 @@ def self_test(layout, windows, rows):
         unwind.require(isinstance(result, str), f'self-test: {name} was accepted')
         print(f'rejected: {name}: {result}')
     unwind.require(not isinstance(verify(plain, layout, windows), str), 'self-test: control row rejected')
-    print('self-test passed: 5 corruptions rejected, uncorrupted control accepted')
+    print('self-test passed: 6 corruptions rejected, uncorrupted control accepted')
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--extend', action='store_true')
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
     layout, windows = R.Layout(unwind.load_target()), R.text_windows()
@@ -234,7 +251,8 @@ def main():
         unwind.require(json.loads(index_doc()) == doc, 'research/data-windows.json shard list or pins differ')
         print(f'{len(rows)} committed tables verified against the node; files, shard and pins reproduce')
         return
-    files, shard = build(layout, windows, read_inputs(), other_data_windows())
+    rows = read_committed() if args.extend else read_inputs()
+    files, shard = build(layout, windows, [with_end(row, layout) for row in rows], other_data_windows())
     for name, blob in files.items():
         (HERE / name).write_bytes(blob)
     (ROOT / SHARD).write_text(shard)
