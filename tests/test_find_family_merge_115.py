@@ -901,6 +901,32 @@ def test_stod_parser():
     assert stod_parse("2.3e-308") == 2.3e-308
 
 
+def test_stod_matches_c_strtod():
+    import ctypes
+    import math
+    import random
+    import struct
+    strtod = ctypes.CDLL(None, use_errno=True).strtod
+    strtod.restype, strtod.argtypes = ctypes.c_double, [ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+    rng = random.Random(115)
+    texts = ["inf", "-INFINITY", "infinit", "nan", "-nan", "+NaN", "nan(1)", "0x", "0x1.8p3", "0x.p1", "0x1p-1074",
+             "0x1p-1075", "0x1p1024", "-0", "-0x0", "1_0", "+-1", "1e", "1e+", ".", "-.5", "0e-400", "1e-320", "\v 7"]
+    texts += ["".join(rng.choice("0123456789.eE+-xpPaf in") for _ in range(rng.randrange(1, 9))) for _ in range(20000)]
+    for text in texts:
+        end, raw = ctypes.c_char_p(), ctypes.create_string_buffer(text.encode())
+        ctypes.set_errno(0)
+        want = strtod(ctypes.cast(raw, ctypes.c_char_p), ctypes.byref(end))
+        used = ctypes.cast(end, ctypes.c_void_p).value - ctypes.addressof(raw)
+        error = InvalidArgument if not used else OutOfRange if ctypes.get_errno() == 34 else None
+        if error:
+            assert _raises(error, stod_parse, text).message == "stod", text
+        elif math.isnan(want):
+            got = stod_parse(text)
+            assert math.isnan(got) and math.copysign(1, got) == math.copysign(1, want), text
+        else:
+            assert struct.pack("<d", stod_parse(text)) == struct.pack("<d", want), text
+
+
 def test_embedded_nul_truncates_parsers():
     assert stoull_parse("12\x00junk") == 12
     # 0x61d148d reads the stored length, unlike the numeric conversions.

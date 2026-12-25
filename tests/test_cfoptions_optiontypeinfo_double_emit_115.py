@@ -3,9 +3,7 @@
 Kind 10 serializes through the C "%f" conversion (0x60ba600 dispatch,
 modelled in serializer_115; the options dump prints these same ratio
 fields with %f). Both map models emitted Python str/repr spellings
-instead, and optiontypeinfo's parse accepted float() spellings
-('nan', 'inf', '1_0', overflow-to-inf) that are not finite option
-doubles.
+instead. Parsing is the stod at 0x61d1e30, which has no finite check.
 """
 
 import math
@@ -53,10 +51,13 @@ def test_cfoptions_double_nan_sign_and_refusals():
                 {"memtable_prefix_bloom_size_ratio": bad})
 
 
-def test_optiontypeinfo_double_parse_requires_finite_decimal():
+def test_optiontypeinfo_double_parse_is_stod():
     assert opt._parse_scalar(10, "1.5") == 1.5
     assert opt._parse_scalar(10, "-2e3") == -2000.0
-    for raw in ("nan", "inf", "-inf", "1e999", "1_0", " 1.5", "", 1.5, None):
+    assert math.isnan(opt._parse_scalar(10, "nan"))
+    assert opt._parse_scalar(10, "-inf") == -math.inf
+    assert opt._parse_scalar(10, " 1.5x") == 1.5
+    for raw in ("1e999", "", "x", 1.5, None):
         with pytest.raises(ValueError, match="bad type 10"):
             opt._parse_scalar(10, raw)
     assert math.isfinite(opt._parse_scalar(10, ".25"))
