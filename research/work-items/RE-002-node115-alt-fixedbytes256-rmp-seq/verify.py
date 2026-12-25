@@ -22,17 +22,33 @@ from fde_extents import eh_frame_records  # noqa: E402
 CRATE = HERE / "harness"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SEQ = "&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>"
-F = dict(key="alt_fixedbytes256_rmp_visit_seq",
-         symbol="<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<256> as serde_core::de::Visitor>::visit_seq::<" + SEQ + ">",
-         start=0x3D44200, end=0x3D44582, caller=0x319C00B, caller_fde=(0x319BE40, 0x319C66A))
-LEN_ERROR = "<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<256> as serde_core::de::Visitor>::visit_seq::<" + SEQ + ">::{closure#0}"
-BIND = {
-    LEN_ERROR: ("call", 0x3D470D0),
-    "core::ptr::drop_in_place::<std::io::error::Error>": ("call", 0x3D57FC0),
-    "rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <u8 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>": ("got", 0x14BAE70),
-    "_rjem_sdallocx": ("got", 0x635DE30),
-    "memcpy": ("gotsym", "memcpy"),
-}
+def visitor(n):
+    return ("<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<%d>"
+            " as serde_core::de::Visitor>::visit_seq::<%s>" % (n, SEQ))
+
+
+FUNCS = [
+    dict(key="alt_fixedbytes256_rmp_visit_seq", n=256, symbol=visitor(256), start=0x3D44200, end=0x3D44582,
+         caller=0x319C00B, caller_fde=(0x319BE40, 0x319C66A), len_error=0x3D470D0, bound="4981fc00010000"),
+    dict(key="alt_fixedbytes20_rmp_visit_seq", n=20, symbol=visitor(20), start=0x3D45D80, end=0x3D46096,
+         caller=0x316A646, caller_fde=(0x316A490, 0x316AC97), len_error=0x3D46D90, bound="4983fc14"),
+]
+F = FUNCS[0]
+BIND = dict([
+    ("core::ptr::drop_in_place::<std::io::error::Error>", ("call", 0x3D57FC0)),
+    ("rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <u8 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>", ("got", 0x14BAE70)),
+    ("_rjem_sdallocx", ("got", 0x635DE30)),
+    ("memcpy", ("gotsym", "memcpy")),
+])
+
+
+def binding(f, name):
+    """How a source symbol of function f must resolve in node 115."""
+    if name == f["symbol"] + "::{closure#0}":
+        return ("call", f["len_error"])
+    check(name in BIND, "unbound source symbol " + name)
+    return BIND[name]
+
 
 def check(ok, why):
     if not ok:
@@ -91,7 +107,7 @@ def build():
         cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"]
         print("clean", *cmd, flush=True)
         subprocess.run(cmd, check=True, env=env, cwd=CRATE, stderr=subprocess.DEVNULL)
-        found, defs = [], {}
+        found, defs = dict(), dict()
         for obj in sorted(Path(tmp, "release/deps").glob("alt_fixedbytes_seq-*.rcgu.o")):
             data = obj.read_bytes()
             if data[:4] != b"\x7fELF":
@@ -114,18 +130,23 @@ def build():
                             inner.append((o - d["st_value"], ty, text[base:base + 64]))
                     defs[d.name.split(".llvm.")[0]] = (blob, inner)
             for s, name in zip(funcs, demangle([s.name for s in funcs])):
-                if name == F["symbol"]:
-                    body, edges, _, _ = extract(elf, s)
-                    found.append((body, [e[:4] for e in edges], {e[0]: e[4] for e in edges if e[4]}))
-        check(len(found) == 1, "function objects: %d" % len(found))
-        for off, typ, add, name in found[0][1]:
-            if name.startswith("anon."):
-                check(name in defs, "undefined data " + name)
-                found[0][2][off] = defs[name]
-        if os.environ.get("DUMP"):
-            for e in found[0][1]:
-                print("edge", e)
-        return found[0]
+                for f in FUNCS:
+                    if name == f["symbol"]:
+                        body, edges, _, _ = extract(elf, s)
+                        found.setdefault(f["key"], []).append((body, [e[:4] for e in edges], dict((e[0], e[4]) for e in edges if e[4])))
+        out = dict()
+        for f in FUNCS:
+            got = found.get(f["key"], [])
+            check(len(got) == 1, "function objects of %s: %d" % (f["key"], len(got)))
+            for off, typ, add, name in got[0][1]:
+                if name.startswith("anon."):
+                    check(name in defs, "undefined data " + name)
+                    got[0][2][off] = defs[name]
+            if os.environ.get("DUMP"):
+                for e in got[0][1]:
+                    print("edge", f["key"], e)
+            out[f["key"]] = got[0]
+        return out
 
 
 class Target:
@@ -181,8 +202,7 @@ class Target:
             check(live[8:] == blob[8:] and live[:8] == blob[:8] == bytes(8), "descriptor bytes")
             check(self.read(add, n) == inner[0][2][:n], "descriptor string")
             return "data %x: %s (len %d, rest %s)" % (dst, inner[0][2][:n].decode(), n, blob[8:].hex())
-        check(name in BIND, "unbound source symbol %s" % name)
-        how, want = BIND[name]
+        how, want = binding(f, name)
         if how == "call":
             check(kind == 4 and dst == want and dst in self.fdes, "call at +%d" % off)
             return "direct call to FDE %x..%x" % (dst, self.fdes[dst])
@@ -214,7 +234,7 @@ def controls(f, body, edges, data, captured, target):
     masked = {e[0] + k for e in edges for k in range(4)}
     last = max(i for i in range(len(body)) if i not in masked)
     call = next(i for i, e in enumerate(edges) if e[3] == "core::ptr::drop_in_place::<std::io::error::Error>")
-    got = next(i for i, e in enumerate(edges) if e[3] == "memcpy")
+    got = next(i for i, e in enumerate(edges) if e[1] == 9)
     jt = next(e[0] for e in edges if e[3].startswith("data:"))
     an = next(e[0] for e in edges if e[3].startswith("anon."))
     blob, inner, nm = data[jt]
@@ -223,8 +243,9 @@ def controls(f, body, edges, data, captured, target):
     ablob, ainner = data[an]
     bad_an = dict(data)
     bad_an[an] = (ablob[:8] + bytes([ablob[8] ^ 1]) + ablob[9:], ainner)
-    bound = bytes.fromhex("4981fc00010000")
-    check(captured.count(bound) == 1, "one 256-element bound in the target")
+    bound = bytes.fromhex(f["bound"])
+    check(captured.count(bound) == 1, "one N-element loop bound in the target")
+    wider = bound[:3] + bytes([bound[3] + 1]) + bound[4:]
     cases = [("opcode +0", flip(body, 0), edges, data, captured),
              ("target +100", body, edges, data, flip(captured, 100)),
              ("target end", body, edges, data, flip(captured, last)),
@@ -234,14 +255,14 @@ def controls(f, body, edges, data, captured, target):
              ("other GOT symbol", body, edges[:got] + [edges[got][:3] + ("other_symbol",)] + edges[got + 1:], data, captured),
              ("jump table entry", body, edges, bad_jt, captured),
              ("descriptor length", body, edges, bad_an, captured),
-             ("257-element bound", body, edges, data, captured.replace(bound, bytes.fromhex("4981fc01010000")))]
+             ("N+1 loop bound", body, edges, data, captured.replace(bound, wider))]
     for label, b, e, d, c in cases:
         try:
             compare(f, b, e, d, c, target)
         except ValueError as exc:
-            print("rejected", label, "-", exc)
+            print("rejected", f["key"], label, "-", exc)
         else:
-            raise ValueError("control accepted: " + label)
+            raise ValueError("control accepted: %s %s" % (f["key"], label))
 
 
 def dump_ref(off, ref):
@@ -273,30 +294,36 @@ def main():
     target = Target(data)
     first = build()
     second = build()
-    check(first[0] == second[0] and first[1] == second[1], "two clean builds differ")
-    body, edges, refs = first
-    captured = target.function(F)
-    diffs, facts = compare(F, body, edges, refs, captured, target)
-    controls(F, body, edges, refs, captured, target)
-    print(F["key"], "object", body.hex())
-    print(F["key"], "target", captured.hex())
-    n = len(body)
-    relocs = [{"offset": o, "width": 4, "kind": t, "addend": a, "start": F["start"], "end": F["end"],
-               "source_offset": 0, "source_body_sha256": sha(body)} for o, t, a, _ in edges]
-    record = dict(key=F["key"], component="foundation", dependency="vendored-crates", start=F["start"], end=F["end"],
-                  symbol=F["symbol"], source_sha256=sha(body), target_body_sha256=sha(captured),
-                  raw_equal=n - len(diffs), non_relocation_equal=n - 4 * len(edges), differing_offsets=diffs,
-                  caller=F["caller"], caller_fde=list(F["caller_fde"]), relocations=relocs,
-                  bindings=[dict(offset=e[0], source=e[3], target=facts[e[0]]) for e in edges],
-                  data_refs=[dump_ref(o, refs[o]) for o in sorted(refs)])
-    text = json.dumps(dict(target_sha256=SHA, functions=[record]), indent=2) + "\n"
+    check(all(first[k][0] == second[k][0] and first[k][1] == second[k][1] for k in first), "two clean builds differ")
+    records, bodies, lines = [], b"", []
+    for f in FUNCS:
+        body, edges, refs = first[f["key"]]
+        captured = target.function(f)
+        diffs, facts = compare(f, body, edges, refs, captured, target)
+        controls(f, body, edges, refs, captured, target)
+        print(f["key"], "object", body.hex())
+        print(f["key"], "target", captured.hex())
+        n = len(body)
+        relocs = [dict(offset=o, width=4, kind=t, addend=a, start=f["start"], end=f["end"],
+                       source_offset=len(bodies), source_body_sha256=sha(body)) for o, t, a, _ in edges]
+        records.append(dict(key=f["key"], component="foundation", dependency="vendored-crates", start=f["start"],
+                            end=f["end"], symbol=f["symbol"], source_offset=len(bodies), source_sha256=sha(body),
+                            target_body_sha256=sha(captured), raw_equal=n - len(diffs),
+                            non_relocation_equal=n - 4 * len(edges), differing_offsets=diffs, caller=f["caller"],
+                            caller_fde=list(f["caller_fde"]), relocations=relocs,
+                            bindings=[dict(offset=e[0], source=e[3], target=facts[e[0]]) for e in edges],
+                            data_refs=[dump_ref(o, refs[o]) for o in sorted(refs)]))
+        bodies += body
+        lines.append("%s: %d/%d raw equal; %d/%d outside %d relocation fields" % (
+            f["key"], n - len(diffs), n, n - 4 * len(edges), n - 4 * len(edges), len(edges)))
+    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2) + "\n"
     print(text, end="")
-    for name, content in [("body.bin", body), ("records.json", text.encode())]:
+    for name, content in [("bodies.bin", bodies), ("records.json", text.encode())]:
         if "--write" in sys.argv:
             (HERE / name).write_bytes(content)
         check((HERE / name).read_bytes() == content, "stale " + name)
-    print("%s: %d/%d raw equal; %d/%d outside %d relocation fields" % (
-        F["key"], record["raw_equal"], n, record["non_relocation_equal"], n - 4 * len(edges), len(edges)))
+    for line in lines:
+        print(line)
 
 
 if __name__ == "__main__":

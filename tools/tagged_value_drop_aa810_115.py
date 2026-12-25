@@ -224,7 +224,19 @@ def drop(value, heap, emit=None):
         child = heap(a)
         if type(child) is not Value:
             raise ValueError("heap must resolve to the exact Value")
-        record(("self", a))
+        try:
+            record(("self", a))
+        except CleanupPanic:
+            raise
+        except Exception:
+            # The ("self", a) effect is the recursive drop call
+            # itself: a raise out of it is the box arm's recursion
+            # raising, so the landing pad frees the 32-byte box
+            # before the unwind resumes, exactly as for a raise
+            # out of the child's own effects below. Recording it
+            # outside the cleanup left the box allocated.
+            cleanup(("dealloc", a, VALUE_SIZE))
+            raise
         # A malformed child record refuses here, before the
         # recursive drop: it is not a raising drop, so the
         # landing-pad cleanup deallocation does not run.

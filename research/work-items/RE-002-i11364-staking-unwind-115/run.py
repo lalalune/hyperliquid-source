@@ -3,6 +3,8 @@
   run.py --plan             list the harness crates and single-file probes of the packets behind those windows
   run.py --build            compile them into a private ledger (work/staking-unwind/ledger.pickle)
   run.py --report           write results.tsv and summary.json for the staking inventory
+                            (a row an earlier pass bound here keeps its committed binding when the current,
+                            uncommitted ledger has none or only a worse one; --check re-verifies it against the node record)
   run.py --check            recompute the report from the committed results and inputs (no compiler)
 
 The ledger, binding rule and record comparison are those of RE-002-node115-unwind-comparison/compare.py
@@ -129,6 +131,12 @@ def report():
     reg = registry()
     rows, total = [], Counter()
     copies = copy_sources()
+    old_path = HERE / 'results.tsv'
+    old = {int(r['start'], 16): r for r in tsv(old_path)} if old_path.exists() else {}
+    old_summary = json.loads((HERE / 'summary.json').read_text()) if (HERE / 'summary.json').exists() else {}
+
+    def earlier_equal(s):
+        return old.get(s, {}).get('source') == 'this-packet' and old[s]['result'] == 'equal'
 
     def direct(s):
         if s in bulk:
@@ -145,8 +153,10 @@ def report():
             source, result = 'bulk', '+'.join(sorted(bulk[s]))
         elif s in variants:
             source, result = 'variants', '+'.join(sorted(variants[s]))
-        elif s in ledger.rows:
+        elif s in ledger.rows and not (compare.verdict(ledger.rows[s]) != 'equal' and earlier_equal(s)):
             source, result = 'this-packet', compare.verdict(ledger.rows[s])
+        elif old.get(s, {}).get('source') == 'this-packet':
+            source, result = 'this-packet-earlier', old[s]['result']
         elif s in copies and direct(copies[s])[1] == 'equal' and \
                 compare.digest(target.frame(s)) == compare.digest(target.frame(copies[s])):
             source, result = f'copy-of-{copies[s]:x}:' + direct(copies[s])[0], 'equal'
@@ -157,7 +167,9 @@ def report():
         else:
             source, result = '-', 'no-compiled-binding'
         harness = symbol = compiled = ''
-        if source == 'this-packet':
+        if source == 'this-packet-earlier':
+            source, compiled, harness, symbol = 'this-packet', old[s]['compiled_record'], old[s]['harness'], old[s]['symbol']
+        elif source == 'this-packet':
             compiled, best = next((k, v) for k, v in ledger.rows[s].items() if v[0] == result)
             harness, symbol = ledger.harnesses[best[1]]['name'], best[2]
         node = compare.digest(target.frame(s)) if s in target.fdes else ""
@@ -171,7 +183,9 @@ def report():
     summary = dict(target_sha256=compare.unwind.SHA256, inventory_rows=len(rows),
                    by_source_result={f'{a}:{b}': n for (a, b), n in sorted(total.items())},
                    unwind_equal=sum(n for (a, b), n in total.items() if b == 'equal'),
-                   harnesses=[dict(name=h['name'], bound=h['bound'], new_windows=h['new_windows'], note=h['note'])
+                   harnesses=[h for h in old_summary.get('harnesses', [])
+                              if h['name'] not in {n['name'] for n in ledger.harnesses}] +
+                             [dict(name=h['name'], bound=h['bound'], new_windows=h['new_windows'], note=h['note'])
                               for h in ledger.harnesses])
     (HERE / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
     print(json.dumps(summary['by_source_result'], indent=1))

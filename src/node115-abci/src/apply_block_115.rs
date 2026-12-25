@@ -189,8 +189,8 @@ impl HistoryMapRepr {
     }
 
     /// Publish across ring and tree representations. A ring starts with
-    /// empty leaf counts. For trees supply the counts as in publish_tree_row.
-    /// Decline small trees needing demotion and bulk loads above 77 leaves
+    /// empty leaf counts, as does a root leaf or empty tree. For deeper
+    /// trees supply counts as in publish_tree_row. Decline loads above 77 leaves
     /// without changing either input.
     pub fn publish_history_row(
         &mut self,
@@ -199,7 +199,28 @@ impl HistoryMapRepr {
         leaves: &mut Vec<u8>,
     ) -> Option<(Option<Digest>, Option<u64>)> {
         match self {
-            Self::BTree { entries, .. } if entries.len() < 32 => return None,
+            Self::BTree {
+                has_root,
+                height,
+                entries,
+            } if entries.len() < 32 => {
+                // Both writers collect before search, even on a hit.
+                // A root leaf has no external occupancy vector.
+                match *height {
+                    0 if entries.len() <= 11
+                        && (*has_root || entries.is_empty())
+                        && leaves.is_empty() => {}
+                    1 => {
+                        self.tree_position(key, leaves)?;
+                    }
+                    _ => return None,
+                }
+                let Self::BTree { entries, .. } = self else {
+                    unreachable!()
+                };
+                *self = Self::packed(std::mem::take(entries).into_iter().collect());
+                leaves.clear();
+            }
             Self::BTree { .. } => return self.publish_tree_row(key, digest, leaves),
             Self::VecDeque { .. } if !leaves.is_empty() => return None,
             Self::VecDeque { .. } => {}

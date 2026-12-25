@@ -274,6 +274,103 @@ pub fn timed_lock(
     stats.peak = stats.peak.max(queued);
 }
 
+/// Apply a complete mutex_max_spin value after key dispatch (#115 0x634aec7).
+/// The slice ends at the option boundary. Failed conversions and values
+/// below -1 leave the current budget untouched.
+pub fn set_spin_limit(limit: &mut i64, value: &[u8]) -> bool {
+    let mut digits = value;
+    while matches!(digits.first(), Some(9..=13 | 32)) {
+        digits = &digits[1..];
+    }
+    let negative = digits.first() == Some(&b'-');
+    if negative || digits.first() == Some(&b'+') {
+        digits = &digits[1..];
+    }
+    let base = match digits {
+        [b'0', b'x' | b'X', ..] => {
+            digits = &digits[2..];
+            16
+        }
+        [b'0', ..] => 8,
+        _ => 10,
+    };
+    if digits.is_empty() {
+        return false;
+    }
+    let mut magnitude = 0u64;
+    for &byte in digits {
+        let Some(digit) = char::from(byte).to_digit(base) else {
+            return false;
+        };
+        // 0x63be84f and 0x63be878 compare the wrapped sum to its predecessor.
+        let next = magnitude
+            .wrapping_mul(u64::from(base))
+            .wrapping_add(digit.into());
+        if next < magnitude {
+            return false;
+        }
+        magnitude = next;
+    }
+    let signed = if negative {
+        magnitude.wrapping_neg()
+    } else {
+        magnitude
+    } as i64;
+    if signed < -1 {
+        return false;
+    }
+    *limit = signed;
+    true
+}
+
+/// CPU word consumed by spin_lock, from #115 0x634f2c4..0x634f30c.
+/// Supply the initial scratch image explicitly. The affinity status is
+/// discarded even on failure, so do not assume a zero mask on that path.
+#[must_use]
+pub fn spin_cpu_count(
+    mask: &mut [u8; 128],
+    affinity: impl FnOnce(i32, &mut [u8; 128]) -> i32,
+    count: impl FnOnce(&[u8; 128]) -> i32,
+) -> u32 {
+    let _ = affinity(0, mask);
+    match count(mask) {
+        -1 => 1,
+        cpus => cpus as u32,
+    }
+}
+
+/// Inputs read by the spin prefix at #115 0x63bf680. Pause samples the
+/// busy byte after a pause. Try returns a pthread status. Limit reads the
+/// signed spin limit afresh after each unsuccessful or skipped attempt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpinStep {
+    Pause,
+    Try,
+    Limit,
+}
+
+/// Returns true on acquisition, false when the caller must run timed_lock.
+/// A persistent -1 limit requires eventual success for this to terminate.
+#[must_use]
+pub fn spin_lock(cpus: u32, stats: &mut SlowStats, mut step: impl FnMut(SpinStep) -> i64) -> bool {
+    use SpinStep::*;
+    if cpus == 1 {
+        return false;
+    }
+    let mut index = 0i64;
+    loop {
+        if step(Pause) as u8 == 0 && step(Try) as i32 == 0 {
+            stats.retries_won = stats.retries_won.wrapping_add(1);
+            return true;
+        }
+        let limit = step(Limit);
+        if limit != -1 && limit <= index {
+            return false;
+        }
+        index = index.wrapping_add(1);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{

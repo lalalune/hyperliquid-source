@@ -2,6 +2,8 @@
 //! Does not implement order placement, rollback, account lookup or persistence.
 
 pub mod admission;
+pub mod amount;
+pub mod spot;
 pub mod transfer;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

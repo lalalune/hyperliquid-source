@@ -108,6 +108,9 @@ use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
 
 #[cfg(test)]
+mod deployment_tests;
+
+#[cfg(test)]
 mod user_role_tests;
 pub(crate) mod read_precompiles;
 mod referrer_states;
@@ -1593,9 +1596,20 @@ impl NodeEngine {
         self.ledgers.quote_tokens.as_ref()
     }
 
+    /// Install the deployment snapshot. Absence keeps actions requiring
+    /// this state unsupported and preserves the earlier checkpoint encoding.
+    pub fn set_deployment(&mut self, deployment: Option<crate::perp_deploy::Deployment>) {
+        self.ledgers.deployment = deployment;
+        self.refresh_state_root();
+    }
+
+    pub fn deployment(&self) -> Option<&crate::perp_deploy::Deployment> {
+        self.ledgers.deployment.as_ref()
+    }
+
     /// `0x3c497c0` on the known quote tokens, with the wei decimals of the registered token.
-    /// hl-node keeps no spot pairs or deployer fee shares, so the caller gives the pairs listed
-    /// for the token, its deployer trading fee share and the quote token of every pair.
+    /// The direct helper takes the token's pairs and fee share from the caller.
+    /// Signed actions use the deployment snapshot.
     pub fn enable_quote_token(
         &mut self,
         token: usize,

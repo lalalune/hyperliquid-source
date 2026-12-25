@@ -102,3 +102,63 @@ fn magnitude_error_lookahead() {
         assert_eq!((e.code, e.line, e.column, cursor), (code, line, col, end));
     }
 }
+
+#[test]
+fn numeric_error_position_and_consumption() {
+    use node115_hip3_disabled_state_codec::read_positioned_number;
+    for (suffix, code, line, column, used) in [
+        ("1.", 5, 2, 4, 2),
+        ("1.\n!", 13, 3, 0, 2),
+        ("1e\n!", 13, 3, 0, 3),
+        ("1e+.\n", 13, 2, 6, 4),
+        ("1.é", 13, 2, 5, 2),
+        ("1eé", 13, 2, 5, 3),
+        ("1e309\n", 14, 2, 7, 5),
+        ("01", 13, 2, 4, 1),
+        (".\n", 13, 2, 3, 1),
+    ] {
+        let s = format!("a\n -{suffix}");
+        let mut n = 4;
+        let err = read_positioned_number(&s, &mut n, true).unwrap_err();
+        assert_eq!(
+            (err.code, err.line, err.column, n),
+            (code, line, column, 4 + used)
+        );
+    }
+}
+
+#[test]
+fn number_callback_preserves_payload_and_repairs_only_line_zero() {
+    use node115_hip3_disabled_state_codec::{
+        diagnose_unit_number, NumberDiagnostic, UnexpectedNumberKind::*,
+    };
+    for (s, kind, bits) in [
+        ("-0", Float, (-0.0_f64).to_bits()),
+        ("-1", Signed, u64::MAX),
+        ("18446744073709551615", Unsigned, u64::MAX),
+    ] {
+        let mut n = 1 + usize::from(s.starts_with('-'));
+        let got = diagnose_unit_number(&format!("\n{s}\n"), &mut n, s.starts_with('-'), |k, b| {
+            assert_eq!((k, b), (kind, bits));
+            NumberDiagnostic {
+                error: String::from("unit"),
+                line: 0,
+                column: 98,
+            }
+        })
+        .unwrap();
+        assert_eq!(
+            (got.error.as_str(), got.line, got.column, n),
+            ("unit", 2, s.len(), s.len() + 1)
+        );
+    }
+    let got = diagnose_unit_number("1", &mut 0, false, |_, _| NumberDiagnostic {
+        error: (),
+        line: 7,
+        column: 0,
+    })
+    .unwrap();
+    assert_eq!((got.line, got.column), (7, 0));
+    let err = diagnose_unit_number::<()>("1.\n", &mut 0, false, |_, _| panic!()).unwrap_err();
+    assert_eq!((err.code, err.line, err.column), (13, 2, 0));
+}
