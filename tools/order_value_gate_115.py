@@ -900,6 +900,41 @@ class Machine:
             else:
                 self.write(operand, width, result)
             return
+        if two in (0xb0, 0xb1):
+            # CMPXCHG r/m, reg: compare the accumulator with r/m at the
+            # operand width (0xb0 is the byte form); equal stores reg
+            # into r/m, unequal loads r/m into the accumulator. Flags
+            # are those of CMP accumulator, r/m. When equality is not
+            # decidable on this interval both destinations go unknown.
+            width = 8 if two == 0xb0 else bits
+            reg = ((data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            dest = self.read(operand, width, insn.rex)
+            src = self.get(reg, width, insn.rex)
+            acc = self.get(RAX, width, insn.rex)
+            address = self.address(operand) if operand[0] == "m" else None
+            self.compare(acc, dest, width)
+            if operand == ("r", RAX) or (acc is not None and dest is not None and
+                    (acc.a, acc.c, acc.k) == (dest.a, dest.c, dest.k)):
+                equal = True
+            elif acc is not None and dest is not None and not acc.a and not dest.a:
+                equal = acc.v == dest.v
+            else:
+                equal = None
+            if equal:
+                if operand[0] == "m":
+                    self.store(address, width // 8, src)
+                else:
+                    self.write(operand, width, src)
+            elif equal is False:
+                self.put(RAX, width, dest)
+            else:
+                if operand[0] == "m":
+                    self.store(address, width // 8, None)
+                else:
+                    self.write(operand, width, None)
+                self.put(RAX, width, None)
+            return
         if two == 0xaf:
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
             self.put(reg, bits, self.multiply(self.get(reg, bits), self.read(self.operand(insn), bits), bits))
