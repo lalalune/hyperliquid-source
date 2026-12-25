@@ -455,6 +455,9 @@ def decode(read, va):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("bt", rm, ("i", value), width)
+        if two == 0xA3:
+            reg, rm = modrm()
+            return finish("bt", rm, ("r", reg), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -830,7 +833,15 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            if row.b[0] == "r" and row.a[0] == "m":
+                # BT m, reg: the register is a signed bit offset into
+                # memory, not masked to the operand width.
+                index = self.regs[row.b[1]]
+                index -= (index >> 63) << 64
+                self.cf = bool(self.memory.read(self.address(row.a) + (index >> 3), 1) >> (index & 7) & 1)
+            else:
+                index = self.regs[row.b[1]] if row.b[0] == "r" else row.b[1]
+                self.cf = bool(self.get(row.a, width) >> (index & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
