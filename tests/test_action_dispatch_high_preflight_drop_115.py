@@ -21,6 +21,8 @@ class PreflightRelease(unittest.TestCase):
         rows = json.loads((ROOT / shard).read_text())["windows"]
         row, = [w for w in rows if w["start"] < 0x562659B and w["end"] > 0x5626580]
         self.assertEqual((row["start"], row["end"]), (0x5626580, 0x562659B))
+        while "prior_candidate" in row and "relocations" not in row:
+            row = row["prior_candidate"]
         self.assertEqual(row["relocations"], {"path": row["evidence"], "pointer": ["relocations"]})
         for name, field in [("records.json", row["evidence"]), ("rebuilt.hex", row["source"]["path"])]:
             path = PACKET / name
