@@ -1,0 +1,27 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w14-",
+ "data": {
+  "_ZN4base8crit_msg5STATE": "0x64efeb8",
+  "_ZN4base8crit_msg6COUNTS": "0x64efe48",
+  "_ZN4base1u10BUILD_MODE": "0x64f01c0",
+  "_ZN4base1u6PAUSED": "0x64ffe51",
+  "_ZN9constants8SETTINGS": "0x64f06c0"
+ },
+ "thread_local": {
+  "BACKGROUND": -1592
+ },
+ "cases": [
+  {
+   "name": "emit",
+   "symbol": "base8crit_msg4emit17h",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base/src/crit_msg.rs: report a critical message, subject to the caller's options",
+   "starts": [
+    "0x150b310"
+   ]
+  }
+ ]
+}
