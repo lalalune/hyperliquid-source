@@ -1,0 +1,120 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "target": "node115_book_links_relink",
+   "cargo": [
+    "--bin",
+    "node115_book_links_relink"
+   ]
+  },
+  "book": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "target": "node115_book_links_relink",
+   "cargo": [
+    "--bin",
+    "node115_book_links_relink"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Order links of the book: take over the links of an earlier order, and add child orders (0x23e6740 to 0x58f926e)",
+  "issues": "#3915 #3929",
+  "notes": "## What the functions do\n\nObserved in the code of node #115 (names are inferred):\n\n| Function | Bytes | Effect |\n|---|---:|---|\n| 0x23e6740 (spot), 0x23e6ce0 (perp) | 1,434 | Arguments: book, user (20 bytes by pointer), id, terms (0xb8 bytes by pointer, owned). Read the links at terms +0x10 to +0x47. Walk the child ids and keep those for which the lookup 0x23dd990 / 0x23dd660 finds an order of the user; the list is compacted in place. If the parent word at +0x10 is 1, call 0x23df180 / 0x23dfa20 (add child orders) with the parent id and a new list that holds the id of the order. If the peer word at +0x20 is 1 and the order at +0x28 exists for the user, call 0x23d2e50 / 0x23d2790 (make two orders peers). Then call the add function with the order itself and the kept child ids, and free the list at terms +0x58. |\n| 0x58f87f0 (perp), 0x58f8d30 (spot) | 1,342 | The same function in the second copy of the book. Callees 0x58ec190 / 0x58ebea0, 0x58edb20 / 0x58ee320 and 0x58e48e0 / 0x58e4300. |\n| 0x58edb20 (perp), 0x58ee320 (spot) | 2,033 | Take a list of ids by value. Append each id to the child list of an order unless it is there already, then store 1 and the id of that order at terms +0x10 / +0x18 of each child. The third copy of this function is 0x23dfa20 (perp) / 0x23df180 (spot) (RE-006-node115-book-links-exchange-copy). |\n\nThe kind of market comes from the callers, since both functions of a pair have the same bytes. 0x2c26ca0 (third copy) and 0x555d440 (second copy)\nresolve the asset with 0x46aac00, which stores 1 beside the index when the number belongs to a spot pair, and test that word (+0x4c, +0x51). The\npath for any other value looks up the book through 0x2c68a80 / 0x55e9f00, which divides the asset by 10,000 to find the perp dex, and later calls\n0x23e6ce0 (+0xce2) / 0x58f87f0 (+0xc99). The path for the value 1 takes the book from 0x22e7590 / 0x5af06d0, which index one list with the pair number, and\ncalls 0x23e6740 (+0x150f) / 0x58f8d30 (+0x14c8). The kinds of the callees 0x58ec190, 0x58edb20, 0x58e48e0 (perp) and 0x58ebea0, 0x58ee320, 0x58e4300\n(spot) follow from that. An earlier version of this packet had the second copy the other way round, after the labels \"kind inferred\" of 0x58e48e0 and 0x58e4300 in\nRE-006-node115-orderbook-p03-lifecycle.\n\nThe four rows of the second copy replace the unequal rows of RE-006-node115-orderbook-p03-link-adopt-58edb20. That packet had the add function\nat the right length with ten bytes different, and the other one 13 bytes too short.\n\n## Layout the code shows\n\n- Id map at book +0: entries at +8, length at +0x10, 24-byte entries (hash, id, slab index).\n- Slab at book +0x80: entries at +0x88, length at +0x90, 0x110-byte slots, first word 2 = empty, terms at +0x20, user at +0xf8.\n- Users at book +0xe8: sorted ring or tree. Ring rows have 0x70 bytes, the state 0x58, with the waiting orders at +0x20.\n- Terms: parent word and id at +0x10, peer word and id at +0x20, child ids at +0x30, an optional list of 32-byte rows at +0x58.\n- The lookup returns a pointer and a byte: 0 or 1 = where the order was found, 2 = no such order.\n\n## What decided the match\n\n- The closure of `retain` asks a function that returns the terms alone (`find::terms`, a `map` over the lookup). `Vec::retain` marks the\n  first removal as unlikely. If the closure tests the lookup directly, that hint survives and LLVM moves the second loop of\n  `retain` to the end of the function. Through the `map`, the branch comes from the closure and carries no weight, as in the node.\n- In the landing pad the node calls the drop function of the optional list (0x243a3f0) with a pointer, while the normal path has the same code\n  inline. LLVM does this when the address of that drop function is taken in the same codegen unit (`links::glue`): the pointer argument cannot be\n  turned into values, and the call then costs 45, which is the limit for a cold call.\n- The parent link has a third variant whose arm calls an empty function marked `#[cold]`. Without it everything is equal except that the\n  stack slots of the parent word and the peer word are swapped, in all four functions. The slots are ordered by spill weight, two weights differ\n  in the last bit only, and any small change of a branch weight before the walk turns the order round. The arm changes the weight of the parent\n  test from 1:1 to 2001:2000. This is a device, not a finding: 0x23e7280 and 0x58f9270 read the parent word as a two-valued tag\n  (RE-006-node115-book-modify-target). What gives the node a slightly different weight before the walk is not known.\n- Second copy: `IndexMap::get_index_of` must stay a function beside `get`, with the id passed by value. This needs further users of the id map\n  (`more_ids`). The two frees in the landing pads of the add function stay apart at 5 units only.\n\n## Build devices, not recovered source\n\n- One source, two builds: 16 codegen units for the third copy (8 to 16 give the same code), 5 units for the second copy.\n- `#[inline(always)]` on the two lookups, `#[inline(never)]` on the compared functions.\n- `Spot` holds a word, so that the two kinds of book differ in size. Otherwise LLVM merges the twins.\n- `links::glue`, `more_ids` and the module `extra` are further users of helpers. They are linked, not compared.\n- The crate `order_ids` grows a list of ids itself, so that `RawVec::grow_one` for this element type belongs to another crate and is called\n  through the global offset table, as in the node.\n- `Book`, `BookOrder`, `Terms`, `UserState` and `Waiting` are stand-ins with the offsets above. Fields named `wNN` and all padding are not studied.\n\n## Open\n\nThe callers 0x2c26ca0 (third copy), 0x555d440, 0x555f0d0, 0x5561980 and 0x55650b0 (second copy).\n"
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyjE12get_index_ofyECs[0-9A-Za-z]+_25node115_book_links_relink(\\.llvm\\.\\d+)?$": "0x26f5c10",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^memmove(\\.llvm\\.\\d+)?$": "memmove",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book6LinkedEEB16_(\\.llvm\\.\\d+)?$": "0x243a3f0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapyjNtCs[0-9A-Za-z]+_10rustc_hash13FxBuildHasherE12get_index_ofyECs[0-9A-Za-z]+_25node115_book_links_relink(\\.llvm\\.\\d+)?$": "0x4ef4010",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbcd0"
+ },
+ "cases": [
+  {
+   "address": "0x23e6740",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links6relinkNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, spot, third copy [names inferred] (0x23e6740)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink4find9order_refNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$": "0x23dd990",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links5adoptNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$": "0x23df180",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E7get_mut0EB1i_(\\.llvm\\.\\d+)?$": "0x24c6ea0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E7get_mut0EB1d_(\\.llvm\\.\\d+)?$": "0x24c68e0",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links4pairNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$": "0x23d2e50"
+   }
+  },
+  {
+   "address": "0x23e6ce0",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links6relinkNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, perp, third copy [names inferred] (0x23e6ce0)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink4find9order_refNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$": "0x23dd660",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links5adoptNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$": "0x23dfa20",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book9UserStateNtB1i_4PerpEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E7get_mut0EB1i_(\\.llvm\\.\\d+)?$": "0x24c6ea0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book7WaitingNtB1d_4PerpEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E7get_mut0EB1d_(\\.llvm\\.\\d+)?$": "0x24c68e0",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links4pairNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$": "0x23d2790"
+   }
+  },
+  {
+   "address": "0x58edb20",
+   "build": "book",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links5adoptNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: add child orders to an order and set their parent link, perp, second copy [names inferred] (0x58edb20)",
+   "bindings": {
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book9UserStateNtB1i_4PerpEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E7get_mut0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book7WaitingNtB1d_4PerpEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E7get_mut0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50"
+   }
+  },
+  {
+   "address": "0x58ee320",
+   "build": "book",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links5adoptNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: add child orders to an order and set their parent link, spot, second copy [names inferred] (0x58ee320)",
+   "bindings": {
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E7get_mut0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E7get_mut0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50"
+   }
+  },
+  {
+   "address": "0x58f87f0",
+   "build": "book",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links6relinkNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, perp, second copy [names inferred] (0x58f87f0)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink4find9order_refNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$": "0x58ec190",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links5adoptNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$": "0x58edb20",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book9UserStateNtB1i_4PerpEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E7get_mut0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book7WaitingNtB1d_4PerpEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E7get_mut0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links4pairNtB4_4PerpEB4_(\\.llvm\\.\\d+)?$": "0x58e48e0"
+   }
+  },
+  {
+   "address": "0x58f8d30",
+   "build": "book",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links6relinkNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, spot, second copy [names inferred] (0x58f8d30)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink4find9order_refNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$": "0x58ebea0",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links5adoptNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$": "0x58ee320",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book9UserStateNtB1i_4SpotEEE16binary_search_byNCNvMB1g_INtB1g_5L1MapB17_B1d_E7get_mut0EB1i_(\\.llvm\\.\\d+)?$": "0x57f7bd0",
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtNtCs[0-9A-Za-z]+_25node115_book_links_relink4book7WaitingNtB1d_4SpotEEE16binary_search_byNCNvMB1b_INtB1b_5L1MapyB18_E7get_mut0EB1d_(\\.llvm\\.\\d+)?$": "0x57fbf50",
+    "^_RINvNtCs[0-9A-Za-z]+_25node115_book_links_relink5links4pairNtB4_4SpotEB4_(\\.llvm\\.\\d+)?$": "0x58e4300"
+   }
+  }
+ ]
+}

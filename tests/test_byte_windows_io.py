@@ -1,5 +1,6 @@
 """replace_windows must not partially rewrite the registry on a missing id."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -122,6 +123,23 @@ class ReplaceWindowsTests(unittest.TestCase):
             self.assertEqual(json.loads(shard.read_text())["windows"], [{"id": "a", "v": 9}])
             self.assertEqual(json.loads(index.read_text())["windows"], [{"id": "b", "v": 8}])
 
+    def test_shard_listing_nested_shards_writes_nothing(self):
+        # Only the index lists shards: the reader refuses a
+        # nested list, so rewriting such a shard preserved it
+        # while the windows it names stayed outside the
+        # replacement.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._registry(root)
+            shard.write_text(json.dumps(
+                {"windows": [{"id": "a", "v": 1}],
+                 "shards": ["research/nested.json"]}) + "\n",
+                encoding="utf-8")
+            before = (shard.read_bytes(), index.read_bytes())
+            with self.assertRaisesRegex(ValueError, "nested shards"):
+                replace_windows(root, {"a": {"id": "a", "v": 9}})
+            self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
+
 
 class RegistryContractTests(unittest.TestCase):
     """The writer refuses every registry the reader would refuse, whole.
@@ -191,6 +209,21 @@ class RegistryContractTests(unittest.TestCase):
             shard.unlink()
             shard.symlink_to(outside)
             self._refused(root, [outside, index])
+
+    def test_hardlinked_duplicate_shard_is_refused(self):
+        # A hardlinked second name for the shard resolves to a
+        # different path on the same inode, so the resolved-path
+        # check listed one shard twice and its windows would
+        # materialize twice. Identity is (device, inode).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._write(
+                root,
+                {"shards": ["research/shard.json",
+                            "research/hard.json"],
+                 "windows": []})
+            os.link(shard, root / "research" / "hard.json")
+            self._refused(root, [shard, index])
 
     def test_registry_path_outside_repository_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

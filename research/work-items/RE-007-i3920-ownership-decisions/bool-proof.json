@@ -1,0 +1,184 @@
+{
+  "bindings": [
+    [
+      "0x543c4f0",
+      "0x543c4fb",
+      "literal-prefix",
+      "0x928c00->0x928c00 14 ParseBoolError"
+    ],
+    [
+      "0x543c4f0",
+      "0x543c502",
+      "instruction",
+      "mov edx, 0xe"
+    ],
+    [
+      "0x53d57f0",
+      "0x53d57fb",
+      "literal-prefix",
+      "0x7c83b1->0x7c83b1 14 struct PerpDex"
+    ],
+    [
+      "0x53d57f0",
+      "0x53d5802",
+      "instruction",
+      "mov edx, 0xe"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557cb",
+      "literal-prefix",
+      "0x92adb0->0x92adb0 19 disable-delegations"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557d2",
+      "instruction",
+      "mov edx, 0x13"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557da",
+      "call",
+      "0x4e4ca30"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557e7",
+      "rip",
+      "0x64ab4d8"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557e7",
+      "Location",
+      "node/src/hl_node.rs:139:9"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557ee",
+      "rip",
+      "0x64aae20"
+    ],
+    [
+      "0x5654bf0",
+      "0x56557fa",
+      "instruction",
+      "cmp rsi, 5"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655800",
+      "instruction",
+      "cmp rsi, 4"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655804",
+      "instruction",
+      "jne 0x5655aa4"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655811",
+      "instruction",
+      "cmp dword ptr [rax], 0x65757274"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655826",
+      "instruction",
+      "mov esi, 0x736c6166"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655831",
+      "instruction",
+      "xor eax, 0x65"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655836",
+      "instruction",
+      "jne 0x5655aa4"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655aa4",
+      "literal-prefix",
+      "0x92a732->0x92a732 43 called `Result::unwrap()` on an `Err` value"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655aab",
+      "instruction",
+      "mov esi, 0x2b"
+    ],
+    [
+      "0x5654bf0",
+      "0x5655ab0",
+      "call",
+      "0x64df6a0->0x1680c30"
+    ]
+  ],
+  "compiler": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type",
+    "staticlib",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "--edition=2021",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "-C",
+    "lto=thin",
+    "-C",
+    "codegen-units=1",
+    "boolean.rs"
+  ],
+  "compiler_object_sha256": "dd89d47b7361bfc7fccbf294702aac4160bce46a7a424a93eaaa7b65a6ee33cc",
+  "input_sha256": "44837257425ea9c5c5e2c99b472f5ea253e70619286549bb0dfebaf92f921553",
+  "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "caller": 90524656,
+      "comparison": {
+        "bytes": 25,
+        "equal_non_relocation_bytes": 21,
+        "non_relocation_bytes": 21,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 21,
+        "relocation_bytes": 4,
+        "relocation_qualified": true
+      },
+      "end": 88327433,
+      "literal_va": 9604096,
+      "placed_equal_bytes": 25,
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 2,
+          "literal": "ParseBoolError",
+          "offset": 14,
+          "width": 4
+        }
+      ],
+      "source_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "source_offset": 0,
+      "start": 88327408,
+      "symbol": "_RNvXsa_NtNtCsgEmfK2I1SDS_4core3str5errorNtB5_14ParseBoolErrorNtNtB9_3fmt5Debug3fmt",
+      "target_body_sha256": "e5c4bcfc7d564de761c1f793306f3f4324b6e49f7ca6258540fb20e08c261ca5",
+      "vtable": 105557536
+    }
+  ]
+}

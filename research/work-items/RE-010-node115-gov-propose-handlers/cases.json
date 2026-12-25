@@ -1,0 +1,59 @@
+{
+ "builds": {
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  },
+  "main-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "Governance proposal handler: the three copies that the action dispatchers call",
+  "issues": "#3924 #3929",
+  "notes": "**What the function does.** `fn(out, action: &ProposeAction, user: &[u8; 20], state: &mut State) -> Result<Reply, L1Error>`: the handler of the governance proposal\naction (arm 49). The behaviour was already read in RE-010-node115-gov-propose-entry; this packet adds the compiled bodies. The steps:\n\n1. The mode byte of the state (+0xb9a, in the wider state +0x170a) equal to 3: error 0x91.\n2. If the first word of the state is 1, 0x421dc00 computes a 32-byte identifier from the mode and the words at +0x28 and +8; otherwise it is zero.\n3. The flag at +0x80 says whether the native token (+0x88) exists; without it error 0x10a.\n4. 0x3c47b60 returns a value (0x38 bytes in the model): a vector of 32-byte rows, which is only dropped here, and at +0x28 the number that goes into the proposal.\n5. The title may have at most 100 bytes and the description at most 1,000, otherwise error 0x158. Both are copied.\n6. 0x3c348b0 takes the staking state (+0xd88, in the wider state +0x18f8) and the proposal of 0x80 bytes. Success gives reply 0xb with the identifier.\n\nThe three copies: 0x2484830 (called by 0x2bdbaa0 and 0x2c1f910), 0x59daa80 and 0x59daf10 (wider state).\n\n**Observed**: offsets, sizes, constants, error numbers, call targets, the order of loads and stores. **Inferred**: all names, and which fields the unread bytes hold.\n\n**What the source shape shows.**\n\n- The result is a `Result<Reply, L1Error>` with the error in the free tag 0xf of a reply of fifteen variants, and every step ends in `?`. With an ordinary\n  error variant and `return Reply::Error(e)` the copy of the error after step 4 has another shape.\n- The native token goes through `ok_or(error)?` inside the argument list of the supply call: the error is built before the test and dropped when the token exists.\n- The proposal stores its fields in the order of declaration: time, mode, user, identifier, title, description, kind, supply. rustc's own layout of a struct declared\n  in this order gives the observed offsets.\n- The copies 0x59daa80 and 0x2484830 differ only in the places of two spilled values, which is a tie in the register allocator. Here one source gives the first form\n  at 4 and more units and the second at 2.\n\n**Build devices**: unit counts (4 for 0x2484830, 2 for the other two; at 2 units the first one is not equal), `#[inline(never)]`, a macro that puts the same generic handler into three modules, tests of a type's size in three\nsmall helpers (`fat!`) which vanish after instantiation and keep rustc's MIR inliner from inlining them, a crate `lower` with stand-ins for the callees of other crates, and stand-in types with the observed\noffsets. The bodies of `supply`, `propose` and `event_hash` do not model the node's functions, and the variants 1 to 12 of the error only give its drop glue some size."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_28node115_gov_propose_handlers7propose10event_hash(\\.llvm\\.\\d+)?$": "0x421dc00",
+  "^_ZN5lower6supply17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c47b60",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN5lower7propose17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c348b0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2484830",
+   "build": "main-u4",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_28node115_gov_propose_handlers7propose7central14propose_actionKjada_Kj1ed_EB6_(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "Governance proposal handler (arm 49), direct copy: mode, native token, supply and text length checks, then the proposal creator (0x2484830)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_5lower3err7L1ErrorECs[0-9A-Za-z]+_28node115_gov_propose_handlers(\\.llvm\\.\\d+)?$": "0x2436940"
+   }
+  },
+  {
+   "address": "0x59daa80",
+   "build": "main-u2",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_28node115_gov_propose_handlers7propose5timed14propose_actionKjada_Kj1ed_EB6_(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "Governance proposal handler (arm 49), timed copy: mode, native token, supply and text length checks, then the proposal creator (0x59daa80)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_5lower3err7L1ErrorECs[0-9A-Za-z]+_28node115_gov_propose_handlers(\\.llvm\\.\\d+)?$": "0x5951270"
+   }
+  },
+  {
+   "address": "0x59daf10",
+   "build": "main-u2",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_28node115_gov_propose_handlers7propose9recording14propose_actionKj164a_Kj1ed_EB6_(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "Governance proposal handler (arm 49), recording copy, wider state: mode, native token, supply and text length checks, then the proposal creator (0x59daf10)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_5lower3err7L1ErrorECs[0-9A-Za-z]+_28node115_gov_propose_handlers(\\.llvm\\.\\d+)?$": "0x5951270"
+   }
+  }
+ ]
+}

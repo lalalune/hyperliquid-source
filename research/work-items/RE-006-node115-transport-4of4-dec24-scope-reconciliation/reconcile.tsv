@@ -4,10 +4,10 @@ start	bytes	mapped	counted	registry_owner	reason
 0x1504280	163	-	yes	transport	counted only: registered to the component
 0x1505980	198	-	yes	transport	counted only: registered to the component
 0x1547530	5747	yes	-	foundation	mapped only: registered to another component
-0x1548bb0	909	yes	-	unregistered (crate:chrono, lead)	mapped only: not registered
-0x154c700	1547	yes	-	unregistered (sysroot:std, lead)	mapped only: not registered
-0x154ce40	416	yes	yes	transport	both
-0x154f790	182	-	yes	transport	counted only: registered to the component
+0x1548bb0	909	yes	-	foundation	mapped only: registered to another component
+0x154c700	1547	yes	-	foundation	mapped only: registered to another component
+0x154ce40	416	yes	-	foundation	mapped only: registered to another component
+0x154f790	182	-	-	transport	registered after the count
 0x16e5e20	99	-	yes	transport	counted only: registered to the component
 0x16eee50	239	-	yes	transport	counted only: registered to the component
 0x17409d0	198	-	yes	transport	counted only: registered to the component
@@ -52,17 +52,15 @@ start	bytes	mapped	counted	registry_owner	reason
 0x292d6b0	25	yes	-	action-wire	mapped only: registered to another component
 0x292d930	25	yes	-	orderbook	mapped only: registered to another component
 0x2a8e070	25	yes	yes	transport	both
-0x2a94660	18	-	-	transport	registered after the count
 0x2a94a40	270	yes	yes	transport	both
-0x2a9dcd0	313	-	-	transport	registered after the count
+0x2a9dcd0	313	-	yes	transport	counted only: registered to the component
 0x2aa96b0	850	yes	-	consensus	mapped only: registered to another component
 0x2aac510	698	yes	-	consensus	mapped only: registered to another component
-0x2aaece0	288	-	-	transport	registered after the count
+0x2aaece0	288	-	yes	transport	counted only: registered to the component
 0x2afce10	293	-	yes	transport	counted only: registered to the component
 0x2b40880	253	yes	yes	transport	both
 0x2b415d0	51	yes	yes	transport	both
 0x2b698f0	497	yes	-	transport/vendored-crates	mapped only: registered as library code
-0x2b69d20	4479	-	-	transport	registered after the count
 0x2b780d0	517	yes	yes	transport	both
 0x2b782e0	1534	yes	yes	transport	both
 0x2b788e0	5454	yes	yes	transport	both
@@ -72,7 +70,6 @@ start	bytes	mapped	counted	registry_owner	reason
 0x2b7a290	4755	yes	yes	transport	both
 0x2c7bc50	25	yes	yes	transport	both
 0x2c7ca40	253	yes	yes	transport	both
-0x2c8a330	711	-	-	transport	registered after the count
 0x2caaf60	273	-	yes	transport	counted only: registered to the component
 0x2cc9a70	293	-	yes	transport	counted only: registered to the component
 0x2cd3e80	253	yes	yes	transport	both
@@ -85,10 +82,10 @@ start	bytes	mapped	counted	registry_owner	reason
 0x2ced620	144	-	yes	transport	counted only: registered to the component
 0x2ced6b0	613	yes	yes	transport	both
 0x2ced920	276	yes	yes	transport	both
-0x2ceda40	525	yes	yes	unregistered (component:transport, lead)	both
-0x2cedc50	424	yes	yes	unregistered (component:transport, lead)	both
+0x2ceda40	525	yes	yes	transport	both
+0x2cedc50	424	yes	yes	transport	both
 0x2cede00	339	yes	yes	transport	both
-0x2cedf60	422	yes	yes	unregistered (component:transport, lead)	both
+0x2cedf60	422	yes	yes	transport	both
 0x2cee110	302	yes	yes	transport	both
 0x2cee240	514	-	yes	transport	counted only: registered to the component
 0x2cee450	514	-	yes	transport	counted only: registered to the component
@@ -210,7 +207,7 @@ start	bytes	mapped	counted	registry_owner	reason
 0x542bfd0	702	yes	-	serialization	mapped only: registered to another component
 0x542efe0	482	yes	-	serialization	mapped only: registered to another component
 0x5626340	282	-	yes	transport	counted only: registered to the component
-0x5649680	1899	yes	-	unregistered (component:transport, proved)	mapped only: not registered
+0x5649680	1899	yes	-	abci	mapped only: registered to another component
 0x567bb70	208	-	yes	transport	counted only: registered to the component
 0x567bc40	259	yes	yes	transport	both
 0x57d1010	25	yes	yes	transport	both
@@ -249,6 +246,7 @@ start	bytes	mapped	counted	registry_owner	reason
 0x5861cb0	383	-	yes	transport	counted only: registered to the component
 0x5942610	25	yes	yes	transport	both
 0x5958200	365	-	yes	transport	counted only: registered to the component
+0x59db3a0	852	-	yes	transport	counted only: registered to the component
 0x59db700	653	yes	yes	transport	both
 0x59db990	653	yes	yes	transport	both
 0x59fc2a0	170	yes	yes	transport	both
@@ -262,10 +260,9 @@ start	bytes	mapped	counted	registry_owner	reason
 0x5a2fa70	148	yes	yes	transport	both
 0x5a2ff40	365	-	yes	transport	counted only: registered to the component
 0x5a35410	99	yes	yes	transport	both
-0x5a35480	2760	yes	yes	unregistered (component:transport, proved)	both
+0x5a35480	2760	yes	yes	transport	both
 0x5a4aa40	283	-	yes	transport	counted only: registered to the component
 0x5a5ba50	123	-	yes	transport	counted only: registered to the component
-0x5a6a640	6506	-	-	transport	registered after the count
 0x5a8b000	293	-	yes	transport	counted only: registered to the component
 0x5aa85a0	253	yes	yes	transport	both
 0x5aa92e0	51	yes	yes	transport	both
@@ -286,4 +283,4 @@ start	bytes	mapped	counted	registry_owner	reason
 0x5ab5be0	4348	yes	yes	transport	both
 0x5ab6ce0	267	yes	yes	transport	both
 0x5ab6df0	1221	yes	yes	transport	both
-0x5b270c0	255	-	-	transport	registered after the count
+0x5b270c0	255	-	yes	transport	counted only: registered to the component

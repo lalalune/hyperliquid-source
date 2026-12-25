@@ -21,7 +21,8 @@ Observations (offline.log, records.json)
 
 Inferences
 - Owner: the only caller 0x44770f0 is the exchange funding distribution (src/exchange/src/funding_settlement.rs,
-  RE-010-node115-exchange-funding), so the windows are registered under exchange with dependency rust-alloc. The
+  RE-010-node115-exchange-funding), so the windows are registered under exchange, from_iter 0x3d6fbe0 with dependency rust-alloc and
+  FlatMap::next 0x3d73d00 (a core::iter item) with dependency rust-core. The
   code is standard-library generic code instantiated for the funding types. The function inventory that listed them
   under staking named the nearest windows, not the owner.
 - The source shape is settlements.into_iter().flat_map(|s| s.records).collect::<Vec<Record>>().

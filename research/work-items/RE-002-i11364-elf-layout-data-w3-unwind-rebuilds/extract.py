@@ -23,6 +23,9 @@ in the object, in the row format of RE-002's extract.py. register.py fills the l
   extract.py --plan                  packets and crates by open FDE bytes, as work/unwind-data/w3-plan.tsv
   extract.py --run [--limit S] [--only PACKET...]
                                      build crates in plan order; one JSON per crate in OUT
+  extract.py --variants [--limit S]  the builds that the rematch sweeps list (sweep.tsv: harness and
+                                     codegen units, 'X@N' as in RE-002's extract.py), then every
+                                     crate again with the rematch profile ('X@16')
 
 OUT is work/unwind-data/w3-extract/. The node is parsed, never executed; no harness is linked or run.
 """
@@ -33,6 +36,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
 import struct
 import sys
 import time
@@ -98,13 +102,14 @@ def open_functions(target):
 
 
 def crates(packet):
-    """Harness crates of a packet: folders with a Cargo.toml naming a [package] and a Cargo.lock."""
+    """Harness crates of a packet: folders with a Cargo.lock and a Cargo.toml naming a [package] or a [workspace]."""
     base = ROOT / 'research/work-items' / packet
     found = []
     for manifest in sorted(base.rglob('Cargo.toml')):
         if 'target' in manifest.relative_to(base).parts or 'vendor' in manifest.relative_to(base).parts:
             continue
-        if (manifest.parent / 'Cargo.lock').is_file() and '[package]' in manifest.read_text(errors='replace'):
+        text = manifest.read_text(errors='replace')
+        if (manifest.parent / 'Cargo.lock').is_file() and ('[package]' in text or '[workspace]' in text):
             found.append(manifest.parent)
     return found
 
@@ -207,6 +212,10 @@ def run(target, limit, only):
                 result = compare.build(matcher, ROOT / crate, extract.JOBS)
             except Exception as error:  # a failed build is recorded and tried again next run
                 result = dict(harness=crate, note=f'{type(error).__name__}: {error}'[:160])
+            # The box is shared: keep the comparison's target folder under CAP (TARGET_CAP_GB), at the cost
+            # of building dependencies again.
+            if extract.size_of(compare.WORK / 'target') > extract.CAP:
+                shutil.rmtree(compare.WORK / 'target', ignore_errors=True)
             found |= matcher.rows.keys()
             own = sum(s in matcher.rows for s in wanted)
             wanted = [s for s in wanted if s not in matcher.rows]
@@ -219,10 +228,61 @@ def run(target, limit, only):
             print(json.dumps({k: v for k, v in doc.items() if k != 'records'}), flush=True)
 
 
+def variant_builds():
+    """Harness builds with another profile: the sweep.tsv rows of the rematch packets, then X@16 for every crate."""
+    names = []
+    for sweep in sorted((ROOT / 'research/work-items').glob('*/sweep.tsv')):
+        for line in sweep.read_text().splitlines()[1:]:
+            harness, units = line.split('\t')[:2]
+            crate = ROOT / 'research/work-items' / harness
+            if not ((crate / 'Cargo.toml').is_file() and (crate / 'Cargo.lock').is_file()):
+                continue
+            path = str(crate.relative_to(ROOT))
+            names.append(path if units in ('native', '') else f'{path}@{units}')
+    for line in PLAN.read_text().splitlines()[1:]:
+        names += [f'{c}@16' for c in line.split('\t')[3].split() if c != '-']
+    return list(dict.fromkeys(names))
+
+
+def run_variants(target, limit):
+    began = time.time()
+    todo, _ = plan(target)
+    OUT.mkdir(parents=True, exist_ok=True)
+    found = set()
+    for path in OUT.glob('*.json'):
+        found |= {r['start'] for r in json.loads(path.read_text())['records']}
+    for name in variant_builds():
+        path = OUT / (extract.slug(name) + '.json')
+        if path.exists() or not (todo.keys() - found):
+            continue
+        if time.time() - began > limit or (OUT.parent / 'STOP').exists():
+            return
+        tail = extract.variant(name)[1]
+        folder = OUT.parent / ('w3-target16' if tail == '16' else 'w3-target-variant' if tail else 'w3-target')
+        matcher = Matcher(target, todo, found)
+        t0 = time.time()
+        try:
+            blobs, note = extract.build(name, folder)
+        except Exception as error:  # a failed build is recorded and tried again next run
+            blobs, note = [], f'{type(error).__name__}: {error}'[:160]
+        if (tail and tail != '16') or extract.size_of(folder) > extract.CAP:
+            shutil.rmtree(folder, ignore_errors=True)
+        result = matcher.add_objects(name, blobs, note, time.time() - t0)
+        found |= matcher.rows.keys()
+        doc = dict(result, packet=name.split('/')[2], found=len(matcher.rows), seconds=round(time.time() - t0),
+                   records=[matcher.rows[s] for s in sorted(matcher.rows)])
+        if note and not matcher.rows:
+            print(json.dumps({k: v for k, v in doc.items() if k != 'records'}), '(not kept)', flush=True)
+            continue
+        path.write_text(json.dumps(doc) + '\n')
+        print(json.dumps({k: v for k, v in doc.items() if k != 'records'}), flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--plan', action='store_true')
     ap.add_argument('--run', action='store_true')
+    ap.add_argument('--variants', action='store_true')
     ap.add_argument('--limit', type=float, default=float('inf'))
     ap.add_argument('--only', nargs='+')
     args = ap.parse_args()
@@ -233,6 +293,8 @@ def main():
               f'{sum(r[0] for r in rows)} FDE bytes; {sum(1 for r in rows if r[3])} packets have crates')
     if args.run:
         run(target, args.limit, set(args.only or ()))
+    if args.variants:
+        run_variants(target, args.limit)
 
 
 if __name__ == '__main__':

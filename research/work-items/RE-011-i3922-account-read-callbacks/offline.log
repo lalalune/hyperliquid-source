@@ -1,0 +1,36 @@
+Node #115 static comparisons and harness tests only.
+
+--- verify.py --rebuild ---
+balance 0x2a3e430..0x2a3eb51: 1825 B, 1642 raw equal, 46 fields, 22 bindings, 0 non-relocation diffs
+storage 0x2a39b80..0x2a3a2c0: 1856 B, 1681 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+transaction_count 0x2a47710..0x2a47da3: 1683 B, 1500 raw equal, 46 fields, 22 bindings, 0 non-relocation diffs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+--- cargo test ---
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- variants.py ---
+balance: results returned by value: 1823 B vs 1825, rejected (FDE extent)
+storage: results returned by value: 1856 B vs 1856, rejected (difference outside relocations)
+storage: overlap helper inlined before ThinLTO: 1856 B vs 1856, rejected (difference outside relocations)
+balance: lookup error matched without being bound: 1839 B vs 1825, rejected (FDE extent)
+storage: little-endian slot value: 1804 B vs 1856, rejected (FDE extent)
+balance: corrupt opcode: rejected (difference outside relocations)
+balance: corrupt field: rejected (difference outside relocations)
+balance: corrupt bijection: rejected (bijection)
+balance: corrupt pool: rejected (pool)
+balance: corrupt once.rs: rejected (once.rs)
+balance: corrupt LSDA: rejected (LSDA)
+storage: corrupt opcode: rejected (difference outside relocations)
+storage: corrupt field: rejected (difference outside relocations)
+storage: corrupt bijection: rejected (bijection)
+storage: corrupt pool: rejected (pool)
+storage: corrupt once.rs: rejected (once.rs)
+storage: corrupt LSDA: rejected (LSDA)
+transaction_count: corrupt opcode: rejected (difference outside relocations)
+transaction_count: corrupt field: rejected (difference outside relocations)
+transaction_count: corrupt bijection: rejected (bijection)
+transaction_count: corrupt pool: rejected (pool)
+transaction_count: corrupt once.rs: rejected (once.rs)
+transaction_count: corrupt LSDA: rejected (LSDA)

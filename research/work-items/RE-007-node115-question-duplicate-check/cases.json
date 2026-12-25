@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main-u7": {
+   "manifest": "harness/Cargo.toml",
+   "units": 7
+  }
+ },
+ "auto_readme": {
+  "title": "Duplicate check of a new question (0x3c098e0)",
+  "issues": "#3916",
+  "notes": "`0x3c098e0` (525 bytes) refuses a new outcome question whose name **and** description both equal those of a registered question. Arguments: result slot, registry, new question (observed: `String` at +0x00 and +0x18).\n\nObserved in the node code:\n\n* the pointer and length of both new strings are read first;\n* the ids (`u64` keys, stride 0x78) of the index map at registry+0xd8 are collected into a `BTreeSet<u64>`; the set is walked with `btree_map::Iter::next`, which stays a call;\n* each id is looked up again in the same map (single-entry case compared in place, otherwise hash and `get_index_of`); a missing id is skipped;\n* name lengths, name bytes, description lengths and description bytes are compared in this order; a hit stores tag 0x191 with the static text \"duplicate question\" (18 bytes), otherwise the tag is 0x1a2;\n* the set is freed on both ways and in the landing pad.\n\nInferred: the names of the types and methods, and the meaning of tag 0x1a2 as `Ok`.\n\nThe two strings are bound before the ids are collected, and the reference to the question map is taken between the collection and the walk. Without the second detail the only difference is the place of one `lea`/`mov` pair.\n\nBuild devices (not claims about the node): 7 codegen units (12 and 14 give the same code), the function `exercise` as another user of the `u64` maps so that hashing and lookup stay out of line, and the neighbouring checks of the registry in the same source file (`check_new_named_outcome` for 0x3c09590 is a model that is NOT equal yet and is not registered). `quote_tokens` and `check_zero_balances` are stand-in bodies for callees outside the compared function.\n\n`0x3dc21d0` (391 bytes) is the collection of the keys of such a map into a `Vec<u64>`, which `BTreeSet::from_iter` starts with; it is library code that compiled equal in the same build."
+ },
+ "bindings": {
+  "^_RINvXsd_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB6_8BTreeSetyEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratoryE9from_iterINtNtNtB1h_8adapters6copied6CopiedINtNtNtCs[0-9A-Za-z]+_8indexmap3map4iter4KeysyNtCs[0-9A-Za-z]+_15question_checks8QuestionEEEB3F_(\\.llvm\\.\\d+)?$": "0x451ef20",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryNtNtB7_7set_val9SetValZSTENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_15question_checks(\\.llvm\\.\\d+)?$": "0x37c4aa0",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapyNtCs[0-9A-Za-z]+_15question_checks8QuestionE4hashyEBR_(\\.llvm\\.\\d+)?$": "0x47172c0",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyNtCs[0-9A-Za-z]+_15question_checks8QuestionE12get_index_ofyEB12_(\\.llvm\\.\\d+)?$": "0x3ed2b10",
+  "^bcmp(\\.llvm\\.\\d+)?$": "bcmp",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapyNtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_15question_checks(\\.llvm\\.\\d+)?$": "0x392f8e0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_15question_checks(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x3c098e0",
+   "build": "main-u7",
+   "symbol": "^_RNvMs0_Cs[0-9A-Za-z]+_15question_checksNtB5_8Registry18check_new_question(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<question_checks::Registry>::check_new_question [probe names]"
+  },
+  {
+   "address": "0x3dc21d0",
+   "build": "main-u7",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecyEINtB2_12SpecFromIteryINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtCs[0-9A-Za-z]+_8indexmap3map4iter4KeysyNtCs[0-9A-Za-z]+_15question_checks8QuestionEEE9from_iterB2W_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<u64> as alloc::vec::spec_from_iter::SpecFromIter<u64, core::iter::adapters::copied::Copied<indexmap::map::iter::Keys<u64, question_checks::Question>>>>:: [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

@@ -251,10 +251,16 @@ class DBOptions:
         return options.db_options.copy()
 
     def assign(self, other):
-        """DBOptions::operator= 0x60c3480: copies +0x220 verbatim."""
+        """DBOptions::operator= 0x60c3480: copies +0x220 verbatim.
+
+        The byte copies go +0x218, +0x219, +0x21a (0x60c3929..0x60c394a)
+        and then straight to the +0x220 qword (0x60c3950): +0x21b is not
+        copied, so the destination keeps its own byte."""
         tail = _tail_values(other)
+        kept_21b = self.write_dbid_to_manifest
         self.__dict__.update(other.__dict__)
         self.__dict__.update(tail)
+        self.write_dbid_to_manifest = kept_21b
         return self
 
 

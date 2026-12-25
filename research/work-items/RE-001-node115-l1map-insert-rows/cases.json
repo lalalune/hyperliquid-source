@@ -1,0 +1,149 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-001 #3906: Seven L1Map insert and entry instances and one ring collection",
+  "issues": "#3906, #11390",
+  "notes": "`insert` and `entry` of the hybrid map in base/src/l1_map (sorted ring up to 64 rows, B-tree above, back to a ring below 32 rows), one instance per\nrow type, and the ring-to-vector collection of one of them.\n\nObserved in the node code\n\n| Function | Row stride | Key | Value | `None` of the returned old value | Callers |\n|---|---|---|---|---|---|\n| 0x2dbff30 | 0x30 | 20 bytes | owned buffer {capacity, pointer, length}, freed with alignment 1 | capacity word 1 << 63 | 0x2c76380 (display names) |\n| 0x2eedb70 | 0x20 | 8 bytes | three words | leading word 0 | 0x2f0fee0 |\n| 0x3cd9ee0 | 0xa0 | 32 bytes | 128 bytes with cleanup 0x3d0ea20 / 0x3f3df20 | word 1 << 63 at +0 | 0x3c33520, 0x3c348b0 (staking prune and propose) |\n| 0x3cda570 | 0x58 | `bytes::Bytes` and a word | 48-byte enum; tag 0 owns a `Bytes` at +0x10 | tag 4 | 0x3bca9b0, 0x3ee7120 |\n| 0x3ce1b50 | 0x98 | owned string | 128 bytes with cleanup 0x3d10f50 / 0x3f41380 | word 1 << 63 at +0 | 0x448d7b0, 0x448ec10 |\n| 0x4dd8960 | 0x38 | 20 bytes | 36 bytes at +0x14, so its alignment is at most 4 | byte 2 at +0xc of the value | the four `validator_l1_status` wrappers 0x553a870, 0x554ea60, 0x58c1540, 0x58c1690 |\n| 0x4dc5680 (`entry`) | 0x88 | 20 bytes | 112 bytes; a vector of 0x90-byte rows with a string at +0x20 | - | 0x50fc360, 0x50fd0e0, 0x50fde50, 0x50feba0 |\n\n- 0x5ba49a0 collects the 0x58-byte rows of 0x3cda570 from a ring into a vector; its only caller 0x51559a0 is the second copy of that map's\n  ring-to-tree conversion.\n- Every instance demotes a tree below 0x20 rows before the lookup and promotes a ring of 0x40 rows or more only when the key is absent. All\n  bounds checks report base/src/l1_map/entry.rs:64:17. The instances with an owned value have two of them, one for the row that was found and one\n  for the row just inserted.\n- 0x3cd9ee0 does not return the address of its result in RAX: it is private to its codegen unit and called directly only. The harness has the\n  same when `insert` is reached through two methods of the same map type and its address is never taken. The other instances return the address.\n- 0x3cd9ee0 and 0x3ce1b50 call two copies of the value's cleanup: one of their own unit and one that came with the inlined replacement of an\n  occupied entry's value from another unit.\n\nWhat the build had to look like\n\n- The inlining and the order of the copies follow the partition into codegen units, so each row type is a library crate of its own with its own unit\n  count: 20 for five of them, 16 for 0x4dd8960 (the key is copied in two 8-byte halves only at 10, 14 and 16 units), 6 for 0x2eedb70. 0x4dc5680 is equal\n  at each of the ten counts tried between 4 and 24.\n- `shared/borrow` is the map of RE-001-node115-foundation-l1map-insert-calls with the borrow after a vacant insert as in RE-001-foundation-insert-2dc2a60.\n  Six of the seven map functions come from this one text. 0x2eedb70 was equal only with `shared/closure`, the text of RE-001-node115-alt-l1map-insert. A\n  search over five spellings of the map and eleven unit counts gave these; which text the node has is open.\n\nInferred: all names. The proposal, template and precompile row types are those of the packets RE-001-event-promote-388ce10, RE-008-alt-oracle-hip3-template and\nRE-001-precompile-promote-3881700; they agree here in size, niche, key comparison and cleanup. The other types fix size, alignment and niche only.\n\nThree further instances of the same family (0x4dd4f80, 0x4dda030, 0x4ddab60) were equal in this harness too; RE-001-node115-foundation-l1map-address-inserts\nregistered them first, so they are not repeated here.\n\nBuild devices: one library crate per row type, unit counts per crate, two spellings of the map, two callers for 0x3cd9ee0, stand-in value types."
+ },
+ "bindings": {
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13expect_failed(\\.llvm\\.\\d+)?$": "0x1680bd0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3931ce0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_NtCs[0-9A-Za-z]+_14row_item_entry4V112EEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B11_EE9from_iterCs[0-9A-Za-z]+_25node115_l1map_insert_rows(\\.llvm\\.\\d+)?$": "0x5b99050",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtCs[0-9A-Za-z]+_14row_item_entry4V112ENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_25node115_l1map_insert_rows(\\.llvm\\.\\d+)?$": "0x5255d70",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_NtCs[0-9A-Za-z]+_14row_item_entry4V112EE16binary_search_byNCNvMNtB1f_6l1_mapINtB2d_5L1MapB17_B1d_E5entry0ECs[0-9A-Za-z]+_25node115_l1map_insert_rows(\\.llvm\\.\\d+)?$": "0x57f91d0",
+  "^_RINvXs1o_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB7_8BTreeMapAhj14_NtCs[0-9A-Za-z]+_14row_item_entry4V112EINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratorTB19_B1f_EE9from_iterINtNtNtBb_9vec_deque9into_iter8IntoIterB2R_EECs[0-9A-Za-z]+_25node115_l1map_insert_rows(\\.llvm\\.\\d+)?$": "0x51586d0",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTAhj14_NtCs[0-9A-Za-z]+_14row_item_entry4V112EENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_25node115_l1map_insert_rows(\\.llvm\\.\\d+)?$": "0x585ba80",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN4core3ptr99drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$row_precompile\\.\\.Input\\$C\\$row_precompile\\.\\.Outcome\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b124a0",
+  "^_ZN4core3ptr134drop_in_place\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.into_iter\\.\\.IntoIter\\$LT\\$\\$LP\\$row_precompile\\.\\.Input\\$C\\$row_precompile\\.\\.Outcome\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b160b0"
+ },
+ "cases": [
+  {
+   "address": "0x2dbff30",
+   "build": "main",
+   "symbol": "^_ZN18row_address_string6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::insert, 20-byte key and owned string (layout witness)",
+   "bindings": {
+    "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2381be0",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24432e0",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24c9000",
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23ae9a0",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24bda40",
+    "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x26df210"
+   }
+  },
+  {
+   "address": "0x2eedb70",
+   "build": "main",
+   "symbol": "^_ZN10row_words36l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::insert, 8-byte key and three words (layout witness)",
+   "bindings": {
+    "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2eebe50",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f0a890",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ee0640",
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f08170",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ee0080",
+    "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f0b750"
+   }
+  },
+  {
+   "address": "0x3cd9ee0",
+   "build": "main",
+   "symbol": "^_ZN12row_proposal6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::insert, 32-byte hash to governance proposal, private copy of the staking code",
+   "bindings": {
+    "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3dc0a10",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x455ba20",
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x388c290",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4549360",
+    "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x370c290",
+    "^_ZN94_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x458eed0",
+    "^_ZN4core3ptr43drop_in_place\\$LT\\$row_proposal\\.\\.Proposal\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d0ea20",
+     "0x3f3df20"
+    ]
+   }
+  },
+  {
+   "address": "0x3cda570",
+   "build": "main",
+   "symbol": "^_ZN14row_precompile6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::insert, precompile input (bytes, gas) to precompile result",
+   "bindings": {
+    "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3dae790",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x455c7d0",
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3881700",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x454df90",
+    "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x370e350",
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3938810",
+    "^_ZN4core3ptr86drop_in_place\\$LT\\$\\$u5b\\$\\$LP\\$row_precompile\\.\\.Input\\$C\\$row_precompile\\.\\.Outcome\\$RP\\$\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x452d3a0"
+   }
+  },
+  {
+   "address": "0x3ce1b50",
+   "build": "main",
+   "symbol": "^_ZN12row_template6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::insert, string to outcome template",
+   "bindings": {
+    "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3dd8bb0",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x455c510",
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3894c30",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4546360",
+    "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3709c50",
+    "^_ZN94_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x458e210",
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x393e140",
+    "^_ZN4core3ptr43drop_in_place\\$LT\\$row_template\\.\\.Template\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d10f50",
+     "0x3f41380"
+    ]
+   }
+  },
+  {
+   "address": "0x4dc5680",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_14row_item_entry6l1_mapINtB2_5L1MapAhj14_NtB4_4V112E5entryCs[0-9A-Za-z]+_25node115_l1map_insert_rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::entry, 20-byte key and 112-byte value that owns 144-byte rows (layout witness)"
+  },
+  {
+   "address": "0x4dd8960",
+   "build": "main",
+   "symbol": "^_ZN10row_flag366l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map::insert, 20-byte key and 36-byte value with a flag at +0xc (layout witness)",
+   "bindings": {
+    "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5ba6080",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x51e3660",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57f5be0",
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x515e5f0",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57eb9f0",
+    "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x51f1ec0"
+   }
+  },
+  {
+   "address": "0x5ba49a0",
+   "build": "main",
+   "symbol": "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter over a ring iterator of (precompile input, result) rows of 88 bytes",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_ZN4core3ptr86drop_in_place\\$LT\\$\\$u5b\\$\\$LP\\$row_precompile\\.\\.Input\\$C\\$row_precompile\\.\\.Outcome\\$RP\\$\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57d8de0"
+   }
+  }
+ ]
+}

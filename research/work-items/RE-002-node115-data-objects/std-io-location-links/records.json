@@ -1,0 +1,257 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "std": "20c664087cdc75686db82cb470d79c470bac752333a92774fc4b47ff60232a34",
+  "allocator": "4ce099a84a17a572d82a80b6ff2c1ee1edc424faec31610e9f70f4a1006af36d",
+  "libgcc": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb",
+  "callers": [
+    {
+      "va": 96991792,
+      "relocations": [
+        "Relocation section '.rela.text._RINvNvNtCsjrHSEGnQ3l9_3std2io19default_read_to_end16small_probe_readRNtNtB6_2fs4FileEB6_' at offset 0x1ce9b0 contains 8 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000002f  0000046c00000009 R_X86_64_GOTPCREL      0000000000000000 read - 4\n000000000000006e  0000042e00000009 R_X86_64_GOTPCREL      0000000000000000 memcpy - 4\n000000000000009a  0000046300000009 R_X86_64_GOTPCREL      0000000000000000 __errno_location - 4\n00000000000000a8  0000046c00000009 R_X86_64_GOTPCREL      0000000000000000 read - 4\n00000000000000d3  0000043600000004 R_X86_64_PLT32         0000000000000000 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_.llvm.3643936799275306673 - 4\n00000000000000fb  0000032f00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.83 - 4\n000000000000010b  0000042500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail - 4\n0000000000000131  0000013900000004 R_X86_64_PLT32         0000000000000000 .text.unlikely._RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjrHSEGnQ3l9_3std - 4"
+      ],
+      "trial": "554889e54157415641554154534883ec384889f34989fe0f57c00f2945b00f2945a08b3f488d75a0ba20000000ff15c50a85004883f8ff74574883f8210f83b5000000488b0b4c8b7b104c29f94839c84989c60f87c30000004885c07417488b7b084c01ff488d75a04889c2ff15960585004c89f04901c74c897b1031c04c89f24883c4385b415c415d415e415f5dc348895dd04c8d7dc8ff151a0a85004989c44c8d6da0488b1d4c0a85000f1f4000418b042489c148c1e0204883c80248c745c001000000488945c883f90475404c89ffe8d9840400418b3eba200000004c89eeffd34883f8ff74c6488b5dd04883f8210f824bffffff488d0de9348400ba2000000031ff4889c6ff15d90585004989c6b801000000e962ffffffb90100000041b8010000004889df4c89fe4889c2e8eb2305004c89f04c8b7b10e91dffffff",
+      "outside": [],
+      "fde": [
+        "0x5c7fa30",
+        "0x5c7fb71",
+        "321",
+        ".text",
+        "0xfe1478"
+      ],
+      "target": "554889e54157415641554154534883ec384889f34989fe0f57c00f2945b00f2945a08b3f488d75a0ba20000000ff15ad2886004883f8ff74574883f8210f83b5000000488b0b4c8b7b104c29f94839c84989c60f87c30000004885c07417488b7b084c01ff488d75a04889c2ff1566fa85004c89f04901c74c897b1031c04c89f24883c4385b415c415d415e415f5dc348895dd04c8d7dc8ff15fa0486004989c44c8d6da0488b1d342886000f1f4000418b042489c148c1e0204883c80248c745c001000000488945c883f90475404c89ffe88950ffff418b3eba200000004c89eeffd34883f8ff74c6488b5dd04883f8210f824bffffff488d0de9348400ba2000000031ff4889c6ff1531fa85004989c6b801000000e962ffffffb90100000041b8010000004889df4c89fe4889c2e8ebfcffff4c89f04c8b7b10e91dffffff",
+      "differences": [
+        47,
+        48,
+        49,
+        110,
+        111,
+        154,
+        155,
+        156,
+        168,
+        169,
+        170,
+        211,
+        212,
+        213,
+        214,
+        267,
+        268,
+        306,
+        307,
+        308
+      ],
+      "unmasked": 289
+    },
+    {
+      "va": 97176096,
+      "relocations": [
+        "Relocation section '.rela.text._RNvYINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtCsjrHSEGnQ3l9_3std2io5Write9write_fmtBF_' at offset 0x1dcc48 contains 9 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000024  0000032000000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.54 - 4\n000000000000002e  0000047700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core3fmt5write - 4\n0000000000000044  0000031e00000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.52 - 4\n000000000000004b  0000031f00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.53 - 4\n0000000000000056  0000042000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt - 4\n0000000000000065  0000043600000004 R_X86_64_PLT32         0000000000000000 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_.llvm.3643936799275306673 - 4\n0000000000000082  0000043600000004 R_X86_64_PLT32         0000000000000000 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_.llvm.3643936799275306673 - 4\n000000000000008a  0000042800000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4\n0000000000000090  0000044a00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4"
+      ],
+      "trial": "554889e54156534883ec104889d14889f248897de0488d5de848c745e800000000488d35a04c8200488d7de0ff15ce36820089c1488b45e884c974204885c0752a488d3d190e79fa488d15a9638100bead000000ff15163682000f0b4885c074084889dfe857b5010031c04883c4105b415e5dc34989c648837de80074084889dfe83ab501004c89f7e8a23f7400ff15cc368200",
+      "outside": [],
+      "fde": [
+        "0x5caca20",
+        "0x5cacab4",
+        "148",
+        ".text",
+        "0x13cdad0"
+      ],
+      "target": "554889e54156534883ec104889d14889f248897de0488d5de848c745e800000000488d35e8638100488d7de0ff159e2c830089c1488b45e884c974204885c0752a488d3df5c3c9fa488d15a9638100bead000000ff153e2c83000f0b4885c074084889dfe80781fcff31c04883c4105b415e5dc34989c648837de80074084889dfe8ea80fcff4c89f7e8a23f7400ff150c2a8300",
+      "differences": [
+        36,
+        37,
+        38,
+        46,
+        47,
+        48,
+        68,
+        69,
+        70,
+        86,
+        87,
+        88,
+        101,
+        102,
+        103,
+        104,
+        130,
+        131,
+        132,
+        133,
+        144,
+        145,
+        146
+      ],
+      "unmasked": 112
+    },
+    {
+      "va": 97178320,
+      "relocations": [
+        "Relocation section '.rela.text._RNvYNtNtNtNtCsjrHSEGnQ3l9_3std3sys5stdio4unix6StderrNtNtBa_2io5Write18write_all_vectoredBa_' at offset 0x1dcf18 contains 12 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000077  000004e800000009 R_X86_64_GOTPCREL      0000000000000000 writev - 4\n000000000000007e  0000046300000009 R_X86_64_GOTPCREL      0000000000000000 __errno_location - 4\n0000000000000154  0000043600000004 R_X86_64_PLT32         0000000000000000 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_.llvm.3643936799275306673 - 4\n0000000000000160  0000048e00000002 R_X86_64_PC32          0000000000000000 anon.eb89d4395b0ead844ef0b45b8b54da85.420.llvm.3643936799275306673 - 4\n000000000000017f  000003a700000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.340 - 4\n000000000000018b  0000042500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail - 4\n0000000000000192  000003a500000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.337 - 4\n0000000000000199  000003a600000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.339 - 4\n00000000000001a4  0000042000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt - 4\n00000000000001ab  000003a300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.335 - 4\n00000000000001b2  000003a400000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.336 - 4\n00000000000001bd  0000042000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt - 4"
+      ],
+      "trial": "554889e54157415641554154534883ec184885d20f84510100004889d34989f64889d048c1e004488d48f048c1e90448ffc131ff31d2662e0f1f84000000000049837c160800750f48ffc74883c2104839d075ec4889cf4839fb0f821c0100004829fb0f840201000048c1e7044901fe4c8d7dd04c8b25fd3382004c8b2d9631820066666666662e0f1f8400000000004881fb00040000ba00040000480f42d3bf020000004c89f641ffd44883f8ff747f48c745c800000000488945d04885c00f84970000004889d948c1e104488d51f048c1ea0448ffc231f631ff4989c0904d2b443608721548ffc74883c6104c89c04839f175ea4889d74c89c04839fb727b4829fb746048c1e7044901fe498b4e084829c1727949894e08490106e96effffff66666666662e0f1f84000000000041ffd58b0089c148c1e0204883c80248c745c801000000488945d083f904751d4c89ffe8b8ab0100e933ffffff488d05e4498200eb074885c0753d31c04883c4185b415c415d415e415f5dc3488d0d856281004889de4889daff15b92c8200488d3d200d79fa488d15cb468200be47000000ff15182c8200488d3de00c79fa488d1522628100be4f000000ff15ff2b8200",
+      "outside": [],
+      "fde": [
+        "0x5cad2d0",
+        "0x5cad491",
+        "449",
+        ".text",
+        "0xfe36a0"
+      ],
+      "target": "554889e54157415641554154534883ec184885d20f84510100004889d34989f64889d048c1e004488d48f048c1e90448ffc131ff31d2662e0f1f84000000000049837c160800750f48ffc74883c2104839d075ec4889cf4839fb0f821c0100004829fb0f840201000048c1e7044901fe4c8d7dd04c8b2545dd83004c8b2d762c830066666666662e0f1f8400000000004881fb00040000ba00040000480f42d3bf020000004c89f641ffd44883f8ff747f48c745c800000000488945d04885c00f84970000004889d948c1e104488d51f048c1ea0448ffc231f631ff4989c0904d2b443608721548ffc74883c6104c89c04839f175ea4889d74c89c04839fb727b4829fb746048c1e7044901fe498b4e084829c1727949894e08490106e96effffff66666666662e0f1f84000000000041ffd58b0089c148c1e0204883c80248c745c801000000488945d083f904751d4c89ffe86877fcffe933ffffff488d0574658100eb074885c0753d31c04883c4185b415c415d415e415f5dc3488d0d856281004889de4889daff1511218300488d3de8c5c9fa488d1553628100be47000000ff1540228300488d3da8c5c9fa488d1522628100be4f000000ff1527228300",
+      "differences": [
+        119,
+        120,
+        121,
+        126,
+        127,
+        128,
+        340,
+        341,
+        342,
+        343,
+        352,
+        353,
+        354,
+        395,
+        396,
+        397,
+        402,
+        403,
+        404,
+        409,
+        410,
+        411,
+        420,
+        421,
+        422,
+        427,
+        428,
+        429,
+        445,
+        446,
+        447
+      ],
+      "unmasked": 401
+    },
+    {
+      "va": 97178976,
+      "relocations": [
+        "Relocation section '.rela.text._RNvYNtNtNtNtCsjrHSEGnQ3l9_3std3sys5stdio4unix6StderrNtNtBa_2io5Write9write_fmtBa_' at offset 0x1dd0c8 contains 9 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000024  0000032100000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.57 - 4\n000000000000002e  0000047700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core3fmt5write - 4\n0000000000000044  0000031e00000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.52 - 4\n000000000000004b  0000031f00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.53 - 4\n0000000000000056  0000042000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt - 4\n0000000000000065  0000043600000004 R_X86_64_PLT32         0000000000000000 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_.llvm.3643936799275306673 - 4\n0000000000000082  0000043600000004 R_X86_64_PLT32         0000000000000000 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_.llvm.3643936799275306673 - 4\n000000000000008a  0000042800000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4\n0000000000000090  0000044a00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4"
+      ],
+      "trial": "554889e54156534883ec104889d14889f248897de0488d5de848c745e800000000488d3590418200488d7de0ff158e2b820089c1488b45e884c974204885c0752a488d3dd90279fa488d1569588100bead000000ff15d62a82000f0b4885c074084889dfe817aa010031c04883c4105b415e5dc34989c648837de80074084889dfe8faa901004c89f7e862347400ff158c2b8200",
+      "outside": [],
+      "fde": [
+        "0x5cad560",
+        "0x5cad5f4",
+        "148",
+        ".text",
+        "0x13cdb90"
+      ],
+      "target": "554889e54156534883ec104889d14889f248897de0488d5de848c745e800000000488d3538598100488d7de0ff155e21830089c1488b45e884c974204885c0752a488d3db5b8c9fa488d1569588100bead000000ff15fe2083000f0b4885c074084889dfe8c775fcff31c04883c4105b415e5dc34989c648837de80074084889dfe8aa75fcff4c89f7e862347400ff15cc1e8300",
+      "differences": [
+        36,
+        37,
+        38,
+        46,
+        47,
+        48,
+        68,
+        69,
+        70,
+        86,
+        87,
+        88,
+        101,
+        102,
+        103,
+        104,
+        130,
+        131,
+        132,
+        133,
+        144,
+        145,
+        146
+      ],
+      "unmasked": 112
+    }
+  ],
+  "locations": [
+    {
+      "va": 105655832,
+      "line": 648,
+      "column": 17,
+      "data": "000000000000000049000000000000008802000011000000",
+      "relocations": "Relocation section '.rela.data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.53' at offset 0x1dd8f0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  000004f900000001 R_X86_64_64            0000000000000221 anon.eb89d4395b0ead844ef0b45b8b54da85.47.llvm.3643936799275306673 + 0",
+      "trial": "182e4c06000000000800000000000000cf02430000000000",
+      "record": "182e4c060000000008000000000000000c87430000000000"
+    },
+    {
+      "va": 105656344,
+      "line": 434,
+      "column": 49,
+      "data": "00000000000000004900000000000000b201000031000000",
+      "relocations": "Relocation section '.rela.data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.83' at offset 0x1dda88 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  000004f900000001 R_X86_64_64            0000000000000221 anon.eb89d4395b0ead844ef0b45b8b54da85.47.llvm.3643936799275306673 + 0",
+      "trial": "18304c06000000000800000000000000cf02430000000000",
+      "record": "18304c060000000008000000000000000c87430000000000"
+    },
+    {
+      "va": 105658024,
+      "line": 1626,
+      "column": 13,
+      "data": "000000000000000049000000000000005a0600000d000000",
+      "relocations": "Relocation section '.rela.data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.336' at offset 0x1dde90 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  000004f900000001 R_X86_64_64            0000000000000221 anon.eb89d4395b0ead844ef0b45b8b54da85.47.llvm.3643936799275306673 + 0",
+      "trial": "a8364c06000000000800000000000000cf02430000000000",
+      "record": "a8364c060000000008000000000000000c87430000000000"
+    },
+    {
+      "va": 105658072,
+      "line": 1624,
+      "column": 32,
+      "data": "000000000000000049000000000000005806000020000000",
+      "relocations": "Relocation section '.rela.data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.340' at offset 0x1ddec0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  000004f900000001 R_X86_64_64            0000000000000221 anon.eb89d4395b0ead844ef0b45b8b54da85.47.llvm.3643936799275306673 + 0",
+      "trial": "d8364c06000000000800000000000000cf02430000000000",
+      "record": "d8364c060000000008000000000000000c87430000000000"
+    }
+  ],
+  "symbol": "  1273: 0000000000000221    74 OBJECT  GLOBAL HIDDEN   710 anon.eb89d4395b0ead844ef0b45b8b54da85.47.llvm.3643936799275306673",
+  "pool": "  [710] .rodata.str1.1    PROGBITS        0000000000000000 02fefe 000d4f 01 AMS  0   0  1",
+  "origin": 4424765,
+  "trial_origin": 4390912,
+  "trial_addend": 4391631,
+  "filename": "2f72757374632f353938303736313665316661323534303732346266626163313464373937366437653461333836302f6c6962726172792f7374642f7372632f696f2f6d6f642e727300",
+  "windows": [
+    {
+      "address": 1028448,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 0,
+      "target_body_sha256": "bf4b5e83efdd832c465fdbf98ed728a18e45de7c0f145301a5497772ae13e4e6"
+    },
+    {
+      "address": 1029168,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 24,
+      "target_body_sha256": "f435c191e30401abc0c2a5da00655dd8fa2ea6a72b11c33645ab61bb5a5cc27a"
+    },
+    {
+      "address": 1031088,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 48,
+      "target_body_sha256": "73bb8809103118ec0b3a25f8f010680c98bba5f4d036d299b04b5416ccaf8152"
+    },
+    {
+      "address": 1031136,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 72,
+      "target_body_sha256": "bfbccea34410ce5e26447f4f3da8b15bc073d4d0e85a84802452264443ca763f"
+    }
+  ],
+  "rejected_flips": 8
+}

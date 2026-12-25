@@ -289,6 +289,34 @@ def main():
     n += check("teardown qword marker -1 matches 0xffffffffffffffff and wraps mod 2^64",
                out_q == ["wrapped_owned", "u64_owned"] and freed_q == out_q)
 
+    # claim-61c1e10.objdump.txt 0x61c1e6d (test %rax,%rax) and teardown 0x61c1d9d
+    # (test %rdi,%rdi) treat integer pointer qwords 0 and 1<<64 as NULL.
+    t_null_claim = build_table(8)
+    t_null_claim.entries[0].obj = 0
+    t_null_claim.entries[0].marker = 0
+    t_null_claim.entries[1].obj = 1 << 64
+    t_null_claim.entries[1].marker = 0
+    created_q = []
+
+    def mk_q():
+        tok = f"fresh_{len(created_q)}"
+        created_q.append(tok)
+        return tok
+
+    o0, i0 = claim(t_null_claim, 0, SeedState(1), mk_q)
+    o1, i1 = claim(t_null_claim, 1, SeedState(1), mk_q)
+    n += check("claim treats 0 and 1<<64 entry.obj as NULL and calls create",
+               (o0, i0) == ("fresh_0", 0) and (o1, i1) == ("fresh_1", 1)
+               and t_null_claim.entries[0].marker == -1
+               and t_null_claim.entries[1].marker == -1)
+
+    t_null_td = build_table(8)
+    t_null_td.entries[0].obj = 0
+    t_null_td.entries[1].obj = 1 << 64
+    out_null_td = teardown(t_null_td, None)
+    n += check("teardown skips 0 and 1<<64 pointer qwords without needing free",
+               out_null_td == [] and not t_null_td.alive)
+
     print("all %d tests passed" % n)
     return 0
 

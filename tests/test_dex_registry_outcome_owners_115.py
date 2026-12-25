@@ -14,14 +14,17 @@ class DexRegistryOutcomeOwners115Test(unittest.TestCase):
 
     def test_moves_registered(self):
         rows = json.loads((PKT / "decisions.json").read_text())["rows"]
-        want = {r["id"]: r["owner"] for r in rows if r["decision"] == "move"}
-        self.assertEqual(len(want), 85)
+        want = {r["id"]: (r["start"], r["end"], r["owner"]) for r in rows if r["decision"] == "move"}
+        self.assertEqual(len(want), 86)
         seen = {}
         for fn in (ROOT / "research/byte-windows").glob("*.json"):
             for w in json.loads(fn.read_text()).get("windows", []):
-                if w["id"] in want:
-                    seen[w["id"]] = w["component"]
-                    self.assertNotIn("dex_registry", w["label"])
+                row = w
+                while row:  # a later packet may replace a moved row and keep it as prior_candidate
+                    if row.get("id") in want:
+                        seen[row["id"]] = (w["start"], w["end"], w["component"])
+                        self.assertNotIn("dex_registry", w["label"])
+                    row = row.get("prior_candidate")
         self.assertEqual(seen, want)
 
     def test_verify(self):

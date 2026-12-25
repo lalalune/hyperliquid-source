@@ -1,0 +1,57 @@
+the funding maps of a new DEX (capacity, pointer, length): 0000000000000000,0000000000000008,0000000000000000 0000000000000000,0000000000000008,0000000000000000 0000000000000000,0000000000000008,0000000000000000
+signed
+  perpDexs 200 [null,{"name":"xyz","fullName":"Test market","deployer":"0x5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d","oracleUpdater":"0x0808080808080808080808080808080808080808","feeRecipient":null,"assetToStreamingOiCap":[["xyz:AA","1.0"],["xyz:ZZ","3.5"]],"subDeployers":[["setOracle",["0x0808080808080808080808080808080808080808"]],["setOpenInterestCaps",["0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]},{"name":"abc","fullName":"Test market","deployer":"0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e","oracleUpdater":"0x0808080808080808080808080808080808080808","feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[["setOracle",["0x0808080808080808080808080808080808080808"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"0.000011","oiSzCapPerPerp":"12.0","maxTransferNtl":"0.000013","coinToOiCap":[["xyz:AA","1.0"],["xyz:ZZ","3.5"]]}
+  perpDexLimits 'abc' 200 {"totalOiCap":"0.000011","oiSzCapPerPerp":"12.0","maxTransferNtl":"0.000013","coinToOiCap":[]}
+funding maps
+  perpDexs 200 [null,{"name":"xyz","fullName":"x","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[],"assetToFundingMultiplier":[["xyz:A","0.5"],["xyz:B","2.5"]],"assetToFundingInterestRate":[["xyz:A","0.0001"]],"assetToFundingClamp":[["xyz:B","0.01"]]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[]}
+main only
+  perpDexs 200 [null]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+a new DEX
+  perpDexs 200 [null,{"name":"xyz","fullName":"Test market","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":"0x0808080808080808080808080808080808080808","feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[["setOracle",["0x0808080808080808080808080808080808080808"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[]}
+no oracle updater
+  perpDexs 200 [null,{"name":"abc","fullName":"","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'abc' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[]}
+caps of two of three assets
+  perpDexs 200 [null,{"name":"xyz","fullName":"Test market","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":"0x0808080808080808080808080808080808080808","feeRecipient":null,"assetToStreamingOiCap":[["xyz:AA","1000000.0"],["xyz:CC","1.234567"]],"subDeployers":[["setOracle",["0x0808080808080808080808080808080808080808"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[["xyz:AA","1000000.0"],["xyz:CC","1.234567"]]}
+two DEXes and sub-deployers
+  perpDexs 200 [null,{"name":"xyz","fullName":"Test market","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":"0x0808080808080808080808080808080808080808","feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[["setOracle",["0x0808080808080808080808080808080808080808"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]},{"name":"abc","fullName":"a \"b\"\\","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[["abc:Q","0.000001"]],"subDeployers":[["registerAsset",["0x0909090909090909090909090909090909090909","0x0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"]],["haltTrading",["0x0909090909090909090909090909090909090909"]],[{"hip3Star":"cancel"},["0x0909090909090909090909090909090909090909"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[]}
+  perpDexLimits 'abc' 200 {"totalOiCap":"0.000001","oiSzCapPerPerp":"2.0","maxTransferNtl":"0.000003","coinToOiCap":[["abc:Q","0.000001"]]}
+a fee recipient, and the maps as trees
+  perpDexs 200 [null,{"name":"xyz","fullName":"Test market","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":"0x0808080808080808080808080808080808080808","feeRecipient":"0x0909090909090909090909090909090909090909","assetToStreamingOiCap":[["xyz:AA","5.0"],["xyz:BB","9007199254.7409915924"]],"subDeployers":[["setOracle",["0x0808080808080808080808080808080808080808"]]],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"18446744073709.55078125","oiSzCapPerPerp":"0.0","maxTransferNtl":"0.999999","coinToOiCap":[["xyz:AA","5.0"],["xyz:BB","9007199254.7409915924"]]}
+caps of assets out of name order
+  perpDexs 200 [null,{"name":"xyz","fullName":"x","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[["xyz:AA","3.0"],["xyz:B","2.0"],["xyz:ZZ","1.0"]],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[["xyz:AA","3.0"],["xyz:B","2.0"],["xyz:ZZ","1.0"]]}
+a cap of an unknown asset
+  perpDexs 200 [null,{"name":"xyz","fullName":"x","deployer":"0x0101010101010101010101010101010101010101","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[["","8.0"]],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+  perpDexLimits '' 200 null
+  perpDexLimits 'x' error 0x156
+  perpDexLimits 'xyz' 200 {"totalOiCap":"50000000.0","oiSzCapPerPerp":"100000000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[["","8.0"]]}
+control 0x294b98f=0x75, a created DEX is written as null: rejected
+control 0x297ba6f=0x78, another word as oiSzCapPerPerp: rejected
+control 0x2eeb7f7=0x58, the asset is compared with another word than the index of the DEX: rejected
+control 0x2f14f03=0x98, another map as assetToFundingMultiplier: rejected
+control 0x297b914=0x80, Main has limits: rejected

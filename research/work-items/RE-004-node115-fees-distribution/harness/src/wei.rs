@@ -1,0 +1,78 @@
+//! Token quantity with checked, reported and saturating arithmetic.
+use outside::overflow;
+use std::{
+    ops::{AddAssign, Sub, SubAssign},
+    panic::Location,
+};
+
+/// Token amount in its smallest unit.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Wei(pub u64);
+
+impl AddAssign for Wei {
+    #[inline]
+    fn add_assign(&mut self, other: Self) {
+        let old = self.0;
+        self.0 = match old.checked_add(other.0) {
+            Some(sum) => sum,
+            None => {
+                overflow(0, Location::caller());
+                old.saturating_add(other.0)
+            }
+        };
+    }
+}
+impl Sub for Wei {
+    type Output = Self;
+    #[inline]
+    fn sub(self, other: Self) -> Self {
+        match self.0.checked_sub(other.0) {
+            Some(rest) => Self(rest),
+            None => {
+                overflow(0, Location::caller());
+                Self(0)
+            }
+        }
+    }
+}
+impl SubAssign for Wei {
+    #[inline]
+    fn sub_assign(&mut self, other: Self) {
+        *self = *self - other;
+    }
+}
+
+/// Float to integer; a value that is not finite counts as zero.
+fn to_u64(value: f64) -> u64 {
+    let value = if !value.is_finite() {
+        0.0
+    } else if value > u64::MAX as f64 {
+        u64::MAX as f64
+    } else {
+        value
+    };
+    value as u64
+}
+
+macro_rules! lots {
+    ($x:ident; $($t:tt)*) => { $(let $x = std::hint::black_box($x) ^ lots!(@ $t);)* };
+    (@ $t:tt) => { 1 };
+}
+/// Weight without effect that keeps this module a codegen unit of its own.
+#[inline(never)]
+pub fn weight(x: u64) -> u64 {
+    lots!(x; 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0);
+    x
+}
+
+impl Wei {
+    /// A share of the amount; none if the share is above 1.01.
+    pub fn share(self, share: f64) -> Option<Self> {
+        const LIMIT: f64 = 1.01;
+        if !(0.0..=LIMIT).contains(&share) {
+            return None;
+        }
+        let amount = self.0 as f64 * share;
+        Some(Self(to_u64(amount)))
+    }
+}

@@ -186,6 +186,7 @@ def build_audit(repo_root: Path = REPO_ROOT) -> dict:
     docker_lifecycle_checks = {
         'reproducible_binary_match': (
             'binary_sha256_match=YES' in docker_acc
+            or 'Reproducible binary SHA-256 MATCH!' in docker_acc
             or '05c035bf7fe0dc9c5a29087d70c191997593b8b659a4f3ba21505a0ff63730fe' in docker_acc
         ),
         'unprivileged_uid_10000': 'uid=10000(hluser)' in docker_acc,

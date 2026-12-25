@@ -145,22 +145,49 @@
       "label": "JSON line for a failed rejection greeting (0x50df590)",
       "target_body_sha256": "82a533020f58bb18954b3b151e8e339ffd200d323c9b08813f85e4237461325d",
       "source": {
-        "path": "research/work-items/RE-012-i3911-connection-close-reports/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
         "encoding": "binary",
-        "offset": 1157,
+        "offset": 1256678,
         "length": 1157,
-        "body_sha256": "a0e32c0a296aa9388630cf157db12a606c86c4b0661a580532798ec5b7684102"
+        "body_sha256": "726e827aee44b5847f573cd08265e28c3e3b5d9aaf85e127a9d0ed83d1c34f0c"
       },
       "source_kind": "Rust 1.95.0 ThinLTO object from the tested connection reporters",
       "boundary_basis": "Full #115 .text FDE, argument transfers, clocked calls and typed fields, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "pointer": [
           "records",
-          5,
+          2064,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-re012-connection-report-50df590",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84800912,
+        "end": 84802069,
+        "label": "JSON line for a failed rejection greeting (0x50df590)",
+        "target_body_sha256": "82a533020f58bb18954b3b151e8e339ffd200d323c9b08813f85e4237461325d",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-connection-close-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 1157,
+          "length": 1157,
+          "body_sha256": "a0e32c0a296aa9388630cf157db12a606c86c4b0661a580532798ec5b7684102"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested connection reporters",
+        "boundary_basis": "Full #115 .text FDE, argument transfers, clocked calls and typed fields, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -172,22 +199,49 @@
       "label": "JSON request line with a message (0x50e29a0)",
       "target_body_sha256": "ff506946d4cccdf8766c4adb362d53d0cb19b29c04f051c0dae1491a4ff14534",
       "source": {
-        "path": "research/work-items/RE-012-i3911-connection-close-reports/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
         "encoding": "binary",
-        "offset": 3246,
+        "offset": 1257835,
         "length": 1099,
-        "body_sha256": "728919f6929ca0af6357646913b1b572f96f9da397504dbc9e8b87f1ecd0ae53"
+        "body_sha256": "e732b10061d97838324b58b335f76b8ed02571144ae7ef2f5fbee49829eb894e"
       },
       "source_kind": "Rust 1.95.0 ThinLTO object from the tested connection reporters",
       "boundary_basis": "Full #115 .text FDE, argument transfers, clocked calls and typed fields, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "pointer": [
           "records",
-          6,
+          2065,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-re012-connection-report-50e29a0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84814240,
+        "end": 84815339,
+        "label": "JSON request line with a message (0x50e29a0)",
+        "target_body_sha256": "ff506946d4cccdf8766c4adb362d53d0cb19b29c04f051c0dae1491a4ff14534",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-connection-close-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 3246,
+          "length": 1099,
+          "body_sha256": "728919f6929ca0af6357646913b1b572f96f9da397504dbc9e8b87f1ecd0ae53"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested connection reporters",
+        "boundary_basis": "Full #115 .text FDE, argument transfers, clocked calls and typed fields, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-connection-close-reports/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -111,12 +111,77 @@ def references(node, wanted):
             at = base + m.start()
             k = bisect.bisect_right(starts, at) - 1
             w = wins[k] if k >= 0 and wins[k][0] <= at < wins[k][1] else None
-            refs[dest].append((w and w[3], w and w[4], w and w[2]))
+            refs[dest].append((w and w[3], w and w[4], w and w[2], at))
     data = collections.defaultdict(list)
     for o, t, a in node.rela:
         if a in wanted:
             data[a].append(o)
     return refs, data
+
+
+LOCUS = 0x6473ff8
+LOCUS_SITE = 0x3b83024
+LOCUS_CODE = 'node115-abci-locus-3b82f10'
+LOCUS_DATA = 'node115-abci-locus-6473ff8'
+
+
+def check_locus_sites(live, historical):
+    """Reconcile every site against the independent scan retained in copies.json."""
+    if len(live) != 154 or len(historical) != 154:
+        raise ValueError('locus reference count')
+    changed = []
+    for (component, dep, name, site), old in zip(live, historical, strict=True):
+        if (component, dep) != ('abci', None) or not name or hex(site) != old['site']:
+            raise ValueError('locus site or live owner')
+        if old['window'] is None:
+            if (old['component'], old['dependency']) != (None, None):
+                raise ValueError('locus prior owner')
+            changed.append((site, name))
+        elif (old['component'], old['dependency']) != ('abci', None):
+            raise ValueError('locus historical owner')
+    if changed != [(LOCUS_SITE, LOCUS_CODE)]:
+        raise ValueError('locus visitor successor')
+
+
+def locus_registration(kind, name, pointer, address, length, node):
+    path = 'research/' + kind + '-windows/abci-locus-enum-map.json'
+    index = json.loads((ROOT / ('research/' + kind + '-windows.json')).read_text())
+    if index['shards'].count(path) != 1:
+        raise ValueError('missing locus shard')
+    field = 'windows' if kind == 'byte' else 'data_windows'
+    w, = (r for r in json.loads((ROOT / path).read_text())[field] if r['id'] == name)
+    bounds = (w['start'], w['end'] - w['start']) if kind == 'byte' else (w['address'], w['size'])
+    packet = 'research/work-items/RE-009-node115-abci-locus-enum-map/records.json'
+    raw = (ROOT / packet).read_bytes()
+    if (bounds != (address, length) or (w['target'], w['component'], w.get('dependency')) != ('node115', 'abci', None)
+            or w['target_body_sha256'] != digest(node.read(address, length))
+            or w['evidence'] != packet or index['evidence_sha256'].get(packet) != digest(raw)
+            or w['relocations'] != dict(path=packet, pointer=pointer)):
+        raise ValueError('locus window ' + name)
+    records = json.loads(raw)
+    if records['target_sha256'] != SHA:
+        raise ValueError('locus target digest')
+    return records[pointer[0]][pointer[1]]['relocations']
+
+
+def check_locus_descriptor(node, live, data):
+    copies = json.loads((HERE / 'copies.json').read_text())
+    prev, = (r for r in copies['records'] if r['address'] == hex(LOCUS))
+    check_locus_sites(live, prev['code_references'])
+    code = locus_registration('byte', LOCUS_CODE, ['records', 0, 'relocations'], 0x3b82f10, 534, node)
+    table = locus_registration('data', LOCUS_DATA, ['tables', 2, 'relocations'], LOCUS, 40, node)
+    insn = node.read(LOCUS_SITE, 7)
+    pc32 = dict(offset=LOCUS_SITE + 3 - 0x3b82f10, width=4, kind=2, addend=-4)
+    if (insn[:3] != b'\x48\x8d\x05' or LOCUS_SITE + 7 + struct.unpack_from('<i', insn, 3)[0] != LOCUS
+            or code.count(pc32) != 1):
+        raise ValueError('locus RIP-relative reference')
+    pairs = [(24, 0x14199b0), (32, 0x14196d0)]
+    relas = [dict(offset=o, kind=8, width=8, addend=a) for o, a in pairs]
+    if (data or table != relas or prev['relocations'] != relas
+            or any(node.relative.get(LOCUS + offset) != addr for offset, addr in pairs)):
+        raise ValueError('locus table references')
+    print('0x3b83024', insn.hex(), '-> 0x6473ff8', LOCUS_CODE, '154/154 abci references, already covered by', LOCUS_DATA)
+    return sorted({(r['component'], r['dependency']) for r in prev['code_references']}, key=str)
 
 
 def verify(write=False):
@@ -139,7 +204,11 @@ def verify(write=False):
         layout = sorted(words) == r['model_relocation_offsets'] and all(t == 8 and lo <= a < hi for t, a in words.values())
         if {x['offset']: x['addend'] for x in r['relocations']} != {k: v[1] for k, v in words.items()}:
             raise ValueError('relocations ' + r['address'])
-        owners = sorted({(c, d) for c, d, _ in refs[va]}, key=str)
+        owners = sorted({(c, d) for c, d, _, _ in refs[va]}, key=str)
+        if va == LOCUS:
+            # Reproduce the original selection even on --objects/--register.
+            # The Locus packet already registers this shared descriptor.
+            owners = check_locus_descriptor(node, refs[va], data[va])
         abci = owners == [('abci', None)]
         equal = body == target
         fresh = json.loads(json.dumps(dict(code_references=len(refs[va]), owners=owners, data_references=[hex(o) for o in data[va]],

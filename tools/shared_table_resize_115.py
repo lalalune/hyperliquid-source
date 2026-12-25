@@ -181,6 +181,11 @@ def _count(control, name):
     return value & MASK32
 
 
+def _is_null_qword(value):
+    # 0x5f0a212: test %rbx,%rbx; je 0x5f0a204 skips null entry control qwords.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _control(control):
     if not isinstance(control, Control):
         raise ValueError("control must be a Control")
@@ -231,12 +236,12 @@ def release_table(table, single_threaded):
     for entry in table.entries:
         if type(entry) is not tuple or len(entry) != 2:
             raise ValueError("entry must be a (pointer, control) pair")
-        if entry[1] is not None:
+        if not _is_null_qword(entry[1]):
             _control(entry[1])
             _count(entry[1], "use")
             _count(entry[1], "weak")
     for _ptr, control in reversed(table.entries):
-        if control is None:
+        if _is_null_qword(control):
             continue
         release_entry(control, single_threaded)
 

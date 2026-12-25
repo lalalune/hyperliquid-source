@@ -96,6 +96,17 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     exclude: repo-relative sweep results.tsv paths to leave out (a sweep computing its own prior)."""
     root = Path(root)
+    # exclude names files, not spellings: a sweep excluding its
+    # own results.tsv by a ./, ../, absolute or symlinked spelling
+    # must still be left out, or it imports its own prior as
+    # evidence. Judge every entry by where it resolves, relative
+    # to root when it is not absolute.
+    excluded = set()
+    for entry in exclude:
+        candidate = Path(entry)
+        if not candidate.is_absolute():
+            candidate = root / candidate
+        excluded.add(candidate.resolve())
     merged = {}
 
     def put(va, rec):
@@ -168,7 +179,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 6. Any sweep supplement packets (e.g. RE-002-i11364-unwind-sweep-w1/results.tsv)
     for sweep in sorted((root / "research/work-items").glob("RE-002-i11364-unwind-sweep-*/results.tsv")):
         rel = str(sweep.relative_to(root))
-        if rel in exclude:
+        if sweep.resolve() in excluded:
             continue
         lines = sweep.read_text().splitlines()
         if len(lines) < 2:

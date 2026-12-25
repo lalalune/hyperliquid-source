@@ -1,0 +1,9 @@
+[package]
+name = "hl_i3908_p02n_l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+node115-base = { path = "../../../../../src/node115-base" }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }

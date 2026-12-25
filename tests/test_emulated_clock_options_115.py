@@ -263,3 +263,27 @@ def test_wrapped_callee_required_before_state_stores():
                  opts.get_current_time):
         with pytest.raises(ValueError):
             read()
+
+
+def test_set_option_checks_name_before_parsing_value():
+    # OptionTypeInfo map lookup (0x6505960 / 0x6505920) runs before the
+    # setter calls parse_bool (0x61d1480), so an unknown option raises
+    # KeyError even when the value spelling is invalid.
+    opts = EmulatedClockOptions(FakeClock())
+    with pytest.raises(KeyError):
+        opts.set_option("unknown_option", "not_a_bool")
+    with pytest.raises(KeyError):
+        opts.set_option("supports_direct_io", 123)
+
+
+def test_now_micros_and_now_nanos_return_unsigned_u64():
+    # NowMicros (0x60259e0) and NowNanos (0x60259a0) return uint64_t in %rax.
+    wrapped = FakeClock(micros=(1 << 63) - 10, nanos=(1 << 64) - 500)
+    opts = EmulatedClockOptions(wrapped, mock_sleep=True)
+    opts.sleep_for_microseconds(20)
+    assert opts.now_micros() == (1 << 63) + 10
+    assert opts.now_nanos() == 19_500
+    opts2 = EmulatedClockOptions(FakeClock(), time_elapse_only_sleep=True)
+    opts2.sleep_for_microseconds(-1)
+    assert opts2.now_micros() == (1 << 64) - 1
+    assert opts2.now_nanos() == (1 << 64) - 1000

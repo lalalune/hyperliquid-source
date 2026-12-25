@@ -1,0 +1,21 @@
+[package]
+name = "node115_bridge_agent_struct_hash"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+wire = { path = "wire" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+# Three units: the weight method of Vec, the 49 push wrappers, and the Agent hash with the RawVec instances (2 units match too).
+[profile.release.package.wire]
+codegen-units = 3
+
+[workspace]

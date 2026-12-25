@@ -1,0 +1,45 @@
+OK 0x5828a30 1355 B, 1239 non-relocation bytes equal, 1261 raw-equal, 29 relocations
+    offset=41 destination=0x5c842e0 registered=node115-std-5c842e0
+    offset=47 destination=0x64e7390 got=0x5d34a00 registered=node115-vendor-5d34a00
+    offset=211 destination=0x51eb190 registered=None
+    offset=225 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=290 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=329 destination=0x57c48f0 registered=node115-fp-i3910-storage-prefix-u64-be-57c48f0
+    offset=370 destination=0x64e0990 got=0x1629690 registered=node115-thinlto-1629690
+    offset=403 destination=0x4e3a980 registered=node115-fp-abci-latency-record-4e3a980
+    offset=549 destination=0x5af60d0 registered=node115-evm-archive-rmp-5af60d0
+    offset=623 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=759 destination=0x5af60d0 registered=node115-evm-archive-rmp-5af60d0
+    offset=785 destination=0x57e1970 registered=node115-w20-unattributed-b-57e1970
+    offset=812 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=861 destination=0x64e7398 got=0x5d34a50 registered=node115-vendor-5d34a50
+    offset=880 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=913 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=931 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1016 destination=0x64e6f80 got=0x5d3a910 registered=node115-vendor-5d3a910
+    offset=1131 destination=0x58287c0 registered=node115-storage-archive-forward-58287c0
+    offset=1154 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1162 destination=0x57e3180 registered=node115-storage-archive-row-release-57e3180
+    offset=1196 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=1231 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1288 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1306 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1322 destination=0x64e6f80 got=0x5d3a910 registered=node115-vendor-5d3a910
+    offset=1337 destination=0x57e3180 registered=node115-storage-archive-row-release-57e3180
+    offset=1345 destination=0x63f0a50 registered=None
+    offset=1351 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 1355, "relocations": 29}
+NEGATIVE 0x5828a30 bit 0 at +0x0 rejected: FAIL: 0x5828a30: non-relocation differences at [0]
+NEGATIVE 0x5828a30 bit 3 at +0x1a rejected: FAIL: 0x5828a30: non-relocation differences at [26]
+NEGATIVE 0x5828a30 bit 1 at +0x90 rejected: FAIL: 0x5828a30: non-relocation differences at [144]
+NEGATIVE 0x5828a30 bit 5 at +0x148 rejected: FAIL: 0x5828a30: non-relocation differences at [328]
+NEGATIVE 0x5828a30 bit 7 at +0x233 rejected: FAIL: 0x5828a30: non-relocation differences at [563]
+NEGATIVE 0x5828a30 bit 2 at +0x33c rejected: FAIL: 0x5828a30: non-relocation differences at [828]
+NEGATIVE 0x5828a30 bit 4 at +0x419 rejected: FAIL: 0x5828a30: non-relocation differences at [1049]
+NEGATIVE 0x5828a30 bit 6 at +0x53d rejected: FAIL: 0x5828a30: non-relocation differences at [1341]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x5828a30: non-relocation differences at [41]
+SELF-TEST OK: 8 bit controls, 11 E8/E9 destinations at FDE starts
+NEGATIVE source control (encoder results returned without ?) 0x5828a30 rejected: FAIL: 0x5828a30: compiled 1332 B, FDE 1355 B
+NEGATIVE source control (plain saturating add) 0x5828a30 rejected: FAIL: 0x5828a30: compiled 1340 B, FDE 1355 B
+NEGATIVE source control (row vector from vec![]) 0x5828a30 rejected: FAIL: 0x5828a30: compiled 1365 B, FDE 1355 B
+REBUILD OK: two identical builds, 0 registry crates

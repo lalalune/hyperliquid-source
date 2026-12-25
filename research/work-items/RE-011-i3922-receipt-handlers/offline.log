@@ -1,0 +1,518 @@
+RE-011 #3922. Linux x86-64 hl-node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Boat Linux x86-64, Python 3.12.3, RAYON_NUM_THREADS=2, CARGO_BUILD_JOBS=2. Workspace prefix redacted.
+$ p=research/work-items/RE-011-i3922-receipt-handlers
+$ nice -n 15 python3 -B "$p/check.py" --rebuild --write --target-dir t
+warning: field `0` is never read
+  --> src/lib.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 3.24s
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two independent Rust builds agree including operands, compiler data and unwind records.
+eth_getBlockReceipts 0x2a238e0..0x2a2487f bytes=3999 raw_equal=3744 relocations=64 unmasked_equal=3743 exception_sites=35
+eth_getTransactionReceipt 0x2a26d40..0x2a28300 bytes=5568 raw_equal=5134 relocations=109 unmasked_equal=5132 exception_sites=59
+Unique compiler symbols and target bases 48. Rejected 15 corruption controls.
+0x2a238e0 rejected source control 'Tag::Pending => Some(latest)' (3892 bytes, size mismatch)
+0x2a26d40 rejected source control 'let idx = index.wrapping_add(1) as usize' (5568 bytes, 78 differences outside fields)
+PASS two complete receipt poll comparisons, 9567 bytes.
+
+Local static replay from committed object evidence
+$ python3 -B "$p/check.py"
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+eth_getBlockReceipts 0x2a238e0..0x2a2487f bytes=3999 raw_equal=3744 relocations=64 unmasked_equal=3743 exception_sites=35
+eth_getTransactionReceipt 0x2a26d40..0x2a28300 bytes=5568 raw_equal=5134 relocations=109 unmasked_equal=5132 exception_sites=59
+Unique compiler symbols and target bases 48. Rejected 15 corruption controls.
+0x2a238e0 rejected source control 'Tag::Pending => Some(latest)' (3892 bytes, size mismatch)
+0x2a26d40 rejected source control 'let idx = index.wrapping_add(1) as usize' (5568 bytes, 78 differences outside fields)
+PASS two complete receipt poll comparisons, 9567 bytes.
+
+$ python3 -B "$p/trace.py"
+Detected 0x2a275fb 0xb0 -> 0xa8: none heights=[]
+Detected 0x2a279dd 0x42 -> 0x43: none heights=[]
+Detected 0x2a27a88 0xa8 -> 0xb0: receipt heights=[1]
+Detected 0x2a2412a 0x80 -> 0x98: list heights=[305419896, 305419896, 305419896]
+PASS Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, 30 interpreted polls, 9 FDEs checked, 4 controls.
+
+Negative fixture. Base handlers at bb9af5df7aa73a1126e0c1ca92c15815b25f9170 with modified tests.
+$ sha256sum src/evm-rpc/src/handlers.rs src/evm-rpc/tests/receipt_{logs,block_read}_115.rs
+$ nice -n 15 cargo +1.95.0 test --no-fail-fast --locked --offline --manifest-path src/evm-rpc/Cargo.toml --test receipt_block_read_115 --test receipt_logs_115
+e3471e97797c7adfa40103427054e496742295e09dba01f1f222b31d79dd0dd0  src/evm-rpc/src/handlers.rs
+fff43082246fdab275bb0e5d7d1b15b8eb57d3c75ef293783521612de5d56b3e  src/evm-rpc/tests/receipt_logs_115.rs
+0b2313a440c9ffb5d5291295f56d18c70d3ac2ec8fc265efd42ba7da6e7878f2  src/evm-rpc/tests/receipt_block_read_115.rs
+   Compiling zmij v1.0.23 (<workspace>/negative/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (<workspace>/negative/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (<workspace>/negative/src/node115-token-id)
+   Compiling node115-chain-name-codec v0.1.0 (<workspace>/negative/src/node115-chain-name-codec)
+   Compiling node115-transient-rollback-branches v0.1.0 (<workspace>/negative/src/node115-transient-rollback-branches)
+   Compiling node115-replica-response-json v0.1.0 (<workspace>/negative/src/node115-replica-response-json)
+   Compiling node115-evm-tx-type-names v0.1.0 (<workspace>/negative/src/node115-evm-tx-type-names)
+   Compiling node115-json-string-scanner v0.1.0 (<workspace>/negative/src/node115-json-string-scanner)
+   Compiling node115-sstore-warm v0.1.0 (<workspace>/negative/src/node115-sstore-warm)
+   Compiling node115-child-reserve-fold v0.1.0 (<workspace>/negative/src/node115-child-reserve-fold)
+   Compiling node115-read-precompile-result v0.1.0 (<workspace>/negative/src/node115-read-precompile-result)
+   Compiling node115-evm-precompile-outcome-names v0.1.0 (<workspace>/negative/src/node115-evm-precompile-outcome-names)
+   Compiling node115-spot-mark-codec v0.1.0 (<workspace>/negative/src/node115-spot-mark-codec)
+   Compiling node115-json-error-position v0.1.0 (<workspace>/negative/src/node115-json-error-position)
+   Compiling node115-raw-response-translation v0.1.0 (<workspace>/negative/src/node115-raw-response-translation)
+   Compiling global-constants v0.1.0 (<workspace>/negative/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> <workspace>/negative/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling evm v0.1.0 (<workspace>/negative/src/evm)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-storage-key-builder v0.1.0 (<workspace>/negative/src/node115-storage-key-builder)
+   Compiling node115-block-number-text v0.1.0 (<workspace>/negative/src/node115-block-number-text)
+   Compiling evm-rpc v0.1.0 (<workspace>/negative/src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.97s
+     Running tests/receipt_block_read_115.rs (../production-target/debug/deps/receipt_block_read_115-8ba7efe0cdfd4beb)
+
+running 3 tests
+test the_block_is_read_by_height_alone ... ok
+test position_and_both_rows_must_exist ... FAILED
+test missing_block_replies_the_interpreted_error ... ok
+
+failures:
+
+---- position_and_both_rows_must_exist stdout ----
+
+thread 'position_and_both_rows_must_exist' (1024423) panicked at tests/receipt_block_read_115.rs:120:9:
+assertion `left == right` failed
+  left: "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"type\":\"0x0\",\"status\":\"0x1\",\"cumulativeGasUsed\":\"0x5208\",\"logs\":[],\"logsBloom\":\"0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\",\"transactionHash\":\"0x1010101010101010101010101010101010101010101010101010101010101010\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"blockNumber\":\"0xc\",\"gasUsed\":\"0x5208\",\"effectiveGasPrice\":\"0x9\",\"from\":\"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a\",\"to\":\"0x3333333333333333333333333333333333333333\",\"contractAddress\":null}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":null}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    position_and_both_rows_must_exist
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test receipt_block_read_115`
+     Running tests/receipt_logs_115.rs (../production-target/debug/deps/receipt_logs_115-d5d7e7b5ae336869)
+
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test block_receipts_take_the_block_locator_and_position ... FAILED
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+
+failures:
+
+---- block_receipts_take_the_block_locator_and_position stdout ----
+
+thread 'block_receipts_take_the_block_locator_and_position' (1024428) panicked at tests/receipt_logs_115.rs:435:17:
+assertion `left == right` failed: block-of-three #0
+  left: "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32603,\"message\":\"invalid block height: 57005\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"type\":\"0x0\",\"status\":\"0x1\",\"cumulativeGasUsed\":\"0x5208\",\"logs\":[{\"address\":\"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"topics\":[\"0x7171717171717171717171717171717171717171717171717171717171717171\"],\"data\":\"0xc0de\",\"blockHash\":\"0x0000000000000190000000000000019000000000000001900000000000000190\",\"blockNumber\":\"0x190\",\"blockTimestamp\":\"0x6553f100\",\"transactionHash\":\"0x1010101010101010101010101010101010101010101010101010101010101010\",\"transactionIndex\":\"0x0\",\"logIndex\":\"0x0\",\"removed\":false}],\"logsBloom\":\"0x00000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000404000000004000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000\",\"transactionHash\":\"0x1010101010101010101010101010101010101010101010101010101010101010\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0x0000000000000190000000000000019000000000000001900000000000000190\",\"blockNumber\":\"0x190\",\"gasUsed\":\"0x5208\",\"effectiveGasPrice\":\"0x3b9aca00\",\"from\":\"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a\",\"to\":\"0x3333333333333333333333333333333333333333\",\"contractAddress\":null}}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_receipts_take_the_block_locator_and_position
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test receipt_logs_115`
+error: 2 targets failed:
+    `--test receipt_block_read_115`
+    `--test receipt_logs_115`
+
+Positive fixture. Same tests and base with receipt handler changes.
+$ sha256sum src/evm-rpc/src/handlers.rs src/evm-rpc/tests/receipt_{logs,block_read}_115.rs
+3695d2b6dd33d464b1cfffc6350912e9f256d0e3dfea0d3f54c303e088a9870e  src/evm-rpc/src/handlers.rs
+fff43082246fdab275bb0e5d7d1b15b8eb57d3c75ef293783521612de5d56b3e  src/evm-rpc/tests/receipt_logs_115.rs
+0b2313a440c9ffb5d5291295f56d18c70d3ac2ec8fc265efd42ba7da6e7878f2  src/evm-rpc/tests/receipt_block_read_115.rs
+$ nice -n 15 cargo +1.95.0 test --locked --offline --manifest-path src/evm-rpc/Cargo.toml
+   Compiling zmij v1.0.23 (<workspace>/check/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (<workspace>/check/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (<workspace>/check/src/node115-token-id)
+   Compiling node115-json-error-position v0.1.0 (<workspace>/check/src/node115-json-error-position)
+   Compiling node115-read-precompile-result v0.1.0 (<workspace>/check/src/node115-read-precompile-result)
+   Compiling node115-evm-tx-type-names v0.1.0 (<workspace>/check/src/node115-evm-tx-type-names)
+   Compiling node115-spot-mark-codec v0.1.0 (<workspace>/check/src/node115-spot-mark-codec)
+   Compiling node115-replica-response-json v0.1.0 (<workspace>/check/src/node115-replica-response-json)
+   Compiling node115-child-reserve-fold v0.1.0 (<workspace>/check/src/node115-child-reserve-fold)
+   Compiling node115-transient-rollback-branches v0.1.0 (<workspace>/check/src/node115-transient-rollback-branches)
+   Compiling node115-evm-precompile-outcome-names v0.1.0 (<workspace>/check/src/node115-evm-precompile-outcome-names)
+   Compiling node115-sstore-warm v0.1.0 (<workspace>/check/src/node115-sstore-warm)
+   Compiling node115-chain-name-codec v0.1.0 (<workspace>/check/src/node115-chain-name-codec)
+   Compiling node115-json-string-scanner v0.1.0 (<workspace>/check/src/node115-json-string-scanner)
+   Compiling node115-raw-response-translation v0.1.0 (<workspace>/check/src/node115-raw-response-translation)
+   Compiling global-constants v0.1.0 (<workspace>/check/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> <workspace>/check/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling evm v0.1.0 (<workspace>/check/src/evm)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-storage-key-builder v0.1.0 (<workspace>/check/src/node115-storage-key-builder)
+   Compiling node115-block-number-text v0.1.0 (<workspace>/check/src/node115-block-number-text)
+   Compiling evm-rpc v0.1.0 (<workspace>/check/src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.39s
+     Running unittests src/lib.rs (../production-target/debug/deps/evm_rpc-3e26ee98798dbaad)
+
+running 12 tests
+test fee_history::tests::latest_pending_and_numeric_ranges_are_unchanged ... ok
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test get_block_full_txs_tests::get_block_rejects_non_bool_full_txs_param ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test param_sequence::tests::a_bad_value_ends_the_sequence ... ok
+test handlers::unknown_method_tests::unknown_method_with_object_or_scalar_params_returns_method_not_found ... ok
+test param_sequence::tests::a_missing_bracket_is_reported_and_leaves_the_text ... ok
+test param_sequence::tests::reads_values_in_order_then_reports_the_end ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test fee_history::tests::earliest_resolves_to_the_tip_like_latest ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+test param_sequence::tests::optional_values_may_be_null_or_absent ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/base_fee_params_native.rs (../production-target/debug/deps/base_fee_params_native-1c425df01f3dbf90)
+
+running 3 tests
+test every_chain_uses_the_built_constant_kind ... ok
+test lookup_matches_every_native_vector ... ok
+test near_miss_lookups_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/behavior_emulation_115.rs (../production-target/debug/deps/behavior_emulation_115-14dfca65f88bf2e4)
+
+running 2 tests
+test matches_all_153_emulated_node115_evm_rpc_vectors ... ok
+test all_29_registered_methods_dispatch_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_array_commas.rs (../production-target/debug/deps/block_array_commas-67f21d0d842b5cb9)
+
+running 1 test
+test missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_hash_missing_115.rs (../production-target/debug/deps/block_hash_missing_115-a0b6e0591045a056)
+
+running 3 tests
+test index_is_decoded_before_the_lookup ... ok
+test unknown_hash_is_null_and_known_block_replies ... ok
+test known_hash_without_block_replies_the_interpreted_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_id_text.rs (../production-target/debug/deps/block_id_text-7031a677c561d76e)
+
+running 3 tests
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_missing_115.rs (../production-target/debug/deps/block_number_missing_115-f96da4f7d2416866)
+
+running 5 tests
+test above_head_is_not_null ... ok
+test pending_is_null ... ok
+test named_tags_read_their_height ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test receipts_by_hash ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_siblings_115.rs (../production-target/debug/deps/block_number_siblings_115-6c374fea5f575686)
+
+running 5 tests
+test index_is_decoded_before_the_read ... ok
+test named_number_rejections ... ok
+test named_number_visitors ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_tags_and_pending ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_query.rs (../production-target/debug/deps/block_query-f3b4923ec455771f)
+
+running 3 tests
+test missing_block_bypasses_conversions_and_errors_propagate ... ok
+test canceled_after_first_poll_releases_each_read ... ok
+test ready_keeps_the_projection_inputs_across_suspension ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_read.rs (../production-target/debug/deps/block_read-0084ee58a9efcaae)
+
+running 3 tests
+test cancel_drops_reader ... ok
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+test selector_jump_table_and_resume ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_block_native.rs (../production-target/debug/deps/fee_history_block_native-1bf211397beaf71a)
+
+running 5 tests
+test near_miss_models_are_rejected ... ok
+test block_rewards_match_the_reward_window_vectors ... ok
+test tail_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test body_entries_match_every_native_vector ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/fee_history_future_native.rs (../production-target/debug/deps/fee_history_future_native-66a0ffc169f49e1b)
+
+running 1 test
+test whole_fee_history_values_equal_the_driven_future ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fee_history_handler.rs (../production-target/debug/deps/fee_history_handler-9dd4a32c007b5854)
+
+running 19 tests
+test a_block_missing_from_the_range_rejects_the_request ... ok
+test next_base_fee_overflow_is_not_a_result ... ok
+test next_base_fee_uses_the_parameters_active_at_the_last_block ... ok
+test missing_block_precedes_reward_underflow ... ok
+test per_block_entries_and_next_block_tail_follow_the_native_vectors ... ok
+test percentile_order_is_checked_before_the_range_read ... ok
+test complete_ranges_ignore_neighbouring_blocks ... ok
+test positional_newest_folds_tags_before_pending_adjustment ... ok
+test positional_count_zero_skips_bad_pairs_and_omits_reward ... ok
+test positional_newest_still_rejects_bad_selectors_before_zero_shortcut ... ok
+test positional_newest_folds_hex_prefix_before_explicit_height_lookup ... ok
+test positional_count_rejects_invalid_digits_and_overflow_before_capping ... ok
+test percentile_pairs_gate_weighted_rewards ... ok
+test positional_count_selects_rows_before_reward_encoding ... ok
+test reward_option_present_keeps_one_row_per_block ... ok
+test rewards_follow_the_native_reward_window ... ok
+test rewards_subtract_the_block_base_fee ... ok
+test reward_option_omitted_or_null_skips_the_field ... ok
+test reward_option_null_still_counts_as_seen_before_zero_shortcut ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fee_history_native.rs (../production-target/debug/deps/fee_history_native-7aebb6c08deed79e)
+
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fee_history_result.rs (../production-target/debug/deps/fee_history_result-845ba3d855a48bf0)
+
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test optional_blob_fields_are_independent ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_zero_count.rs (../production-target/debug/deps/fee_history_zero_count-313830181bdf3519)
+
+running 3 tests
+test zero_still_requires_typed_parameters ... ok
+test zero_omits_rewards_even_when_requested ... ok
+test zero_skips_semantic_checks_that_reject_one_block ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_params.rs (../production-target/debug/deps/forward_params-fd84f2d12481e829)
+
+running 8 tests
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test byte_type_errors_consume_only_scalars ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_response.rs (../production-target/debug/deps/forward_response-cb495122daba66cb)
+
+running 2 tests
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test only_admitted_forwards_consume_completions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/get_logs_limits_115.rs (../production-target/debug/deps/get_logs_limits_115-cb5af02a682a6a03)
+
+running 1 test
+test get_logs_matches_the_interpreted_poll ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/get_logs_scan_115.rs (../production-target/debug/deps/get_logs_scan_115-a9ceddef3fec364d)
+
+running 1 test
+test get_logs_results_match_the_interpreted_scan ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/handlers_and_routing.rs (../production-target/debug/deps/handlers_and_routing-8dce9d80ac6882b4)
+
+running 10 tests
+test system_transaction_objects ... ok
+test block_number_archive_routes ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test block_blob_gas_used ... ok
+test receipt_field_order_both_methods ... ok
+test system_archive_presence ... ok
+test receipt_blob_gas_price_follows_inner_receipt ... ok
+test transaction_number_archive_routes ... ok
+test receipt_blob_gas_price ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/hex_u64_strict.rs (../production-target/debug/deps/hex_u64_strict-da6e14ffaf23b0f9)
+
+running 1 test
+test parse_hex_u64_rejects_leading_plus_sign ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (../production-target/debug/deps/integration-06a2777dbba8d945)
+
+running 5 tests
+test all_29_methods_register_and_reject_duplicates ... ok
+test permit_limiter_and_filter_bounds ... ok
+test fee_history_and_store_key_codecs ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/json_string_rfc8259.rs (../production-target/debug/deps/json_string_rfc8259-d240a8b43abc335f)
+
+running 1 test
+test parse_str_enforces_rfc8259_escapes_surrogates_and_linear_utf8 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/log_json_115.rs (../production-target/debug/deps/log_json_115-346632396d2573d9)
+
+running 2 tests
+test get_logs_reply_carries_the_header_timestamp_and_removed_false ... ok
+test log_json_matches_the_interpreted_writer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/permit_refresh.rs (../production-target/debug/deps/permit_refresh-b46a2d6f26f77dff)
+
+running 1 test
+test late_release_targets_the_acquired_pool_even_when_its_limit_returns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_block_read_115.rs (../production-target/debug/deps/receipt_block_read_115-b25a7564fd343922)
+
+running 3 tests
+test missing_block_replies_the_interpreted_error ... ok
+test position_and_both_rows_must_exist ... ok
+test the_block_is_read_by_height_alone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_effective_price_115.rs (../production-target/debug/deps/receipt_effective_price_115-ff2b92dc633c1495)
+
+running 3 tests
+test effective_price_rule_edges ... ok
+test receipt_price_matches_every_interpreted_arm ... ok
+test receipt_replies_carry_the_derived_price ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_logs_115.rs (../production-target/debug/deps/receipt_logs_115-77b12d2f9cf6b8a4)
+
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (../production-target/debug/deps/registration-0a86742ce7e6bf7a)
+
+running 2 tests
+test independent_futures_hold_the_server_until_completion_or_cancellation ... ok
+test all_26_registrations_survive_insertion_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/request_future.rs (../production-target/debug/deps/request_future-382830c91caa7d6b)
+
+running 5 tests
+test unpolled_request_releases_every_capture_once ... ok
+test simulations_do_not_retain_extensions_while_pending ... ok
+test completion_releases_the_handler_state_before_encoding ... ok
+test rejected_parameters_answer_without_a_handler ... ok
+test cancelled_handler_releases_request_state_in_frame_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/request_poll.rs (../production-target/debug/deps/request_poll-b86b7e88ec9c35b0)
+
+running 3 tests
+test first_bad_positional_argument_answers_without_a_handler ... ok
+test positional_arguments_follow_declaration_order ... ok
+test object_arguments_are_read_together ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/system_tx_builder_115.rs (../production-target/debug/deps/system_tx_builder_115-4503d9dd77073f2d)
+
+running 3 tests
+test high_level_hype_and_erc20_constructors_match_node115_vectors ... ok
+test block_query_system_bridges_to_system_tx_builder_client ... ok
+test replays_all_25_native_node115_vectors_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/transaction.rs (../production-target/debug/deps/transaction-1c9e0cc8baa3b828)
+
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test resume_in_place_and_release_after_ready ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm_rpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

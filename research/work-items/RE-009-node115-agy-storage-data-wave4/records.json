@@ -1,0 +1,1308 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "rustc": "1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=on",
+    "-Csymbol-mangling-version=v0",
+    "-Cdebuginfo=0"
+  ],
+  "items": [
+    {
+      "id": "node115-agy-storage-data-w4-44d94f",
+      "address": 4512079,
+      "size": 43,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 0,
+      "sha256": "b7e5e7a1b2a99071cfddab6fa0d85b7bf25a9b1d1efea510a09d4144c833e10d",
+      "referenced_by": "0x57c6530+0x70c",
+      "label": "data named by 0x57c6530+0x70c: format template 'Failed to create RocksDB directory: `{}`.'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-44f3c9",
+      "address": 4518857,
+      "size": 18,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 43,
+      "sha256": "a940cc14b03158b374374098308f2024001ec924327529ddbb07ed342aa9e562",
+      "referenced_by": "0x44681e0+0x39f",
+      "label": "data named by 0x44681e0+0x39f: format template '{}/lt_hashes.json'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-451b80",
+      "address": 4529024,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 61,
+      "sha256": "6d3c88eab31a015dbd0204ee43c1f2b0f17fdf04fd236fc9ce03f64587f53d8f",
+      "referenced_by": "0x1968f20+0x13b2",
+      "label": "data named by 0x1968f20+0x13b2: 16-byte SIMD chunk 'highest_precompi'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-451bf0",
+      "address": 4529136,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 77,
+      "sha256": "1eb9b2d6c7d591d02ddd0ef57daddccb9b6b81feac44e75a315be4ed680ae6c8",
+      "referenced_by": "0x25eaba0+0x2b",
+      "label": "data named by 0x25eaba0+0x2b: rmp_serde::encode::Error Debug variant 'InvalidDataWrite'",
+      "rel_checks": [],
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-452020",
+      "address": 4530208,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 93,
+      "sha256": "4fe1ad154eb40ed661264f172f6a24612714fa90d5e119e89eb011573f4343c9",
+      "referenced_by": "0x38dd130+0x164",
+      "label": "data named by 0x38dd130+0x164: KECCAK_EMPTY high 16 bytes (SIMD comparison constant)",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-4537f0",
+      "address": 4536304,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 109,
+      "sha256": "4721f1e98b505b505525287da5b5324bdc9f2cce4033675480445118e6fccada",
+      "referenced_by": "0x38dd130+0x172",
+      "label": "data named by 0x38dd130+0x172: KECCAK_EMPTY low 16 bytes (SIMD comparison constant)",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-453b10",
+      "address": 4537104,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 125,
+      "sha256": "ecc8bc341e239b5fff6f328433ba8d9d2a9f5b94031b15d1f5f86c1f41eb958d",
+      "referenced_by": "0x1968f20+0x1386",
+      "label": "data named by 0x1968f20+0x1386: 16-byte SIMD chunk 'read_precompile_'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-454600",
+      "address": 4539904,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 141,
+      "sha256": "eb0a4ffe919fe2c73b5d4aff4de4622ec3b2931af9ae8eb7681b61bda054e68f",
+      "referenced_by": "0x1968f20+0x13bf",
+      "label": "data named by 0x1968f20+0x13bf: 16-byte SIMD chunk 'ecompile_address'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-455760",
+      "address": 4544352,
+      "size": 16,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 157,
+      "sha256": "4d15464380bc9a5b1c939700d04a0172809a9b3c445c160f5d34edf085ec9b7b",
+      "referenced_by": "0x1968f20+0x1393",
+      "label": "data named by 0x1968f20+0x1393: 16-byte SIMD chunk 'precompile_calls'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-4585a0",
+      "address": 4556192,
+      "size": 32,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 173,
+      "sha256": "1f22e1c3d29dce0921a51fc348c4d57761f490ad4891a67ab97c0455dfe2c184",
+      "referenced_by": "0x2f92360+0x9c",
+      "label": "data named by 0x2f92360+0x9c: KECCAK_EMPTY 32-byte constant",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-459188",
+      "address": 4559240,
+      "size": 8,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 205,
+      "sha256": "3619a1d05b1fe41a17aeede95dca3b2075c283281e17af896b2116f207ee3495",
+      "referenced_by": "0x1968f20+0x1814",
+      "label": "data named by 0x1968f20+0x1814: serde field name 'receipts'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-4659e5",
+      "address": 4610533,
+      "size": 2,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 213,
+      "sha256": "58466ebdd352f801198118e294e38715f864985fd87977f348bfcd7db62e7c76",
+      "referenced_by": "0x422f320+0xf8",
+      "label": "data named by 0x422f320+0xf8: command literal 'rm'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-47b363",
+      "address": 4698979,
+      "size": 43,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 215,
+      "sha256": "91ab0d12715d1300b246eaf2ada051f676f10c2fbb3ad1a03689df804ec34cc6",
+      "referenced_by": "0x1692ca0+0x239",
+      "label": "data named by 0x1692ca0+0x239: core Result::unwrap panic message",
+      "rel_checks": [],
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-5ca762",
+      "address": 6072162,
+      "size": 5,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 258,
+      "sha256": "496aca80e4d8f29fb8e8cd816c3afb48d3f103970b3a2ee1600c08ca67326dee",
+      "referenced_by": "0x1968f20+0x3ef",
+      "label": "data named by 0x1968f20+0x3ef: serde field name 'block'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-5f2b14",
+      "address": 6236948,
+      "size": 28,
+      "section": ".rodata",
+      "kind": "jump_table",
+      "offset": 263,
+      "sha256": "6ff2196ff7175cfcd10146a215fbe1978770ff087433076f1e54dc57f52dd63e",
+      "referenced_by": "0x26985d0+0xf3",
+      "label": "data named by 0x26985d0+0xf3: 7-entry drop_in_place<DecodeError> jump table in 0x26985d0",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7a03fb",
+      "address": 7996411,
+      "size": 1,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 291,
+      "sha256": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+      "referenced_by": "0x38dd130+0x21f",
+      "label": "data named by 0x38dd130+0x21f: account journal field tag 'b'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7a0590",
+      "address": 7996816,
+      "size": 22,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 292,
+      "sha256": "16d48dde9026a56a2954d61423f4c512fce1c2e0745cbc3673c99f369f540bbf",
+      "referenced_by": "0x4524660+0x38f",
+      "label": "data named by 0x4524660+0x38f: alloc BTreeMap::index panic message 'no entry found for key'",
+      "rel_checks": [],
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7a145c",
+      "address": 8000604,
+      "size": 1,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 314,
+      "sha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+      "referenced_by": "0x38dd130+0x347",
+      "label": "data named by 0x38dd130+0x347: account journal field tag 'c'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7a1462",
+      "address": 8000610,
+      "size": 22,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 315,
+      "sha256": "c7bad0182676ce8b2accc1f3f0083214a0e99cbf4c2731a22a64170055789d8f",
+      "referenced_by": "0x38c51f0+0xf4",
+      "label": "data named by 0x38c51f0+0xf4: ISO-8601 timestamp format '%Y-%m-%dT%H:%M:%S%.3fZ'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7a1618",
+      "address": 8001048,
+      "size": 43,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 337,
+      "sha256": "91ab0d12715d1300b246eaf2ada051f676f10c2fbb3ad1a03689df804ec34cc6",
+      "referenced_by": "0x38b3ad0+0x365",
+      "label": "data named by 0x38b3ad0+0x365: core Result::unwrap panic message",
+      "rel_checks": [],
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7cb39e",
+      "address": 8172446,
+      "size": 6,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 380,
+      "sha256": "4a47de1814b26c3d7f09ac95b6a58de430c933cea2f325cf795b5ac545703563",
+      "referenced_by": "0x38dcca0+0xd3",
+      "label": "data named by 0x38dcca0+0xd3: format template '{:#x}'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7d36d0",
+      "address": 8206032,
+      "size": 12,
+      "section": ".rodata",
+      "kind": "rel_table",
+      "offset": 386,
+      "sha256": "c7e542be041564bd63c936a19f907f79144c5305045956a47eee2075764dd240",
+      "referenced_by": "0x44e5d80+0xe",
+      "label": "data named by 0x44e5d80+0xe: RocksDbShard Debug relative-offset name table (Exchange, Rpc, EvmState)",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-7d3ca8",
+      "address": 8207528,
+      "size": 43,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 398,
+      "sha256": "91ab0d12715d1300b246eaf2ada051f676f10c2fbb3ad1a03689df804ec34cc6",
+      "referenced_by": "0x4524660+0x335",
+      "label": "data named by 0x4524660+0x335: core Result::unwrap panic message",
+      "rel_checks": [],
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-918714",
+      "address": 9537300,
+      "size": 22,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 441,
+      "sha256": "16d48dde9026a56a2954d61423f4c512fce1c2e0745cbc3673c99f369f540bbf",
+      "referenced_by": "0x57c58d0+0x395",
+      "label": "data named by 0x57c58d0+0x395: alloc BTreeMap::index panic message 'no entry found for key'",
+      "rel_checks": [],
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-93c678",
+      "address": 9684600,
+      "size": 12,
+      "section": ".rodata",
+      "kind": "rel_table",
+      "offset": 463,
+      "sha256": "ecba1292b56d8a839603b0f47602c7f9b50f24eb65f90c3442293ca80aa3df3f",
+      "referenced_by": "0x5aa7780+0xe",
+      "label": "data named by 0x5aa7780+0xe: RocksDbShard Debug relative-offset name table (Exchange, Rpc, EvmState)",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-93e2a0",
+      "address": 9691808,
+      "size": 5,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 475,
+      "sha256": "1bc04b5291c26a46d918139138b992d2de976d6851d0893b0476b85bfbdfc6e6",
+      "referenced_by": "0x5b57740+0xb6",
+      "label": "data named by 0x5b57740+0xb6: EvmTxLookup camelCase field name 'index'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-93ed59",
+      "address": 9694553,
+      "size": 22,
+      "section": ".rodata",
+      "kind": "rodata_lit",
+      "offset": 480,
+      "sha256": "c31a34b32d795115aa985b9e8af0f0162980b192d740166b78c05b3c581021c4",
+      "referenced_by": "0x5b57a00+0x56",
+      "label": "data named by 0x5b57a00+0x56: archive table directory name 'evm_block_and_receipts'",
+      "rel_checks": []
+    },
+    {
+      "id": "node115-agy-storage-data-w4-6408c50",
+      "address": 104893520,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "kind": "relro_ptrs",
+      "offset": 502,
+      "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+      "referenced_by": "0x1696b90+0x57",
+      "label": "data named by 0x1696b90+0x57: RocksDbShard 3-entry name pointer table",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x4595c0",
+          "text": "Exchange"
+        },
+        {
+          "offset": 8,
+          "target": "0x47b428",
+          "text": "Rpc"
+        },
+        {
+          "offset": 16,
+          "target": "0x459a58",
+          "text": "EvmState"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 4560320
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 4699176
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 4561496
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-storage-data-w4-641ef90",
+      "address": 104984464,
+      "size": 16,
+      "section": ".data.rel.ro",
+      "kind": "relro_str",
+      "offset": 526,
+      "sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
+      "referenced_by": "0x1968f20+0x1563",
+      "label": "data named by 0x1968f20+0x1563: &str fat pointer 'struct EvmArchiveBlock with 5 elements'",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x5ca7a0",
+          "text": "struct EvmArchiveBlock with 5 elements"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 6072224
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-storage-data-w4-642b4a8",
+      "address": 105034920,
+      "size": 16,
+      "section": ".data.rel.ro",
+      "kind": "relro_str",
+      "offset": 542,
+      "sha256": "59db348b72849a21ac10cd5e81669e1d907367ce09b42f2c6474e47a87b36552",
+      "referenced_by": "0x1fba100+0xce",
+      "label": "data named by 0x1fba100+0xce: &str fat pointer 'struct variant FileSnapshotRequest::L4Snapshots with 4 elements'",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x5e6045",
+          "text": "struct variant FileSnapshotRequest::L4Snapshots with 4 elements"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 6185029
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-storage-data-w4-6445158",
+      "address": 105140568,
+      "size": 16,
+      "section": ".data.rel.ro",
+      "kind": "relro_str",
+      "offset": 558,
+      "sha256": "b2724afe8a8d2bca5aba07c11b4ed126359c526b5fa97a88a9807a633cc17935",
+      "referenced_by": "0x2a191e0+0x60",
+      "label": "data named by 0x2a191e0+0x60: &str fat pointer 'evm_archive_block'",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x602780",
+          "text": "evm_archive_block"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 6301568
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-storage-data-w4-646eaf8",
+      "address": 105310968,
+      "size": 32,
+      "section": ".data.rel.ro",
+      "kind": "relro_vtable",
+      "offset": 574,
+      "sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+      "referenced_by": "0x38b3ad0+0x36c",
+      "label": "data named by 0x38b3ad0+0x36c: anyhow::Error Debug vtable (size=8, align=8)",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x38f5e80"
+        },
+        {
+          "offset": 24,
+          "target": "0x1457040"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 59727488
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21327936
+        }
+      ],
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-646ec98",
+      "address": 105311384,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "kind": "relro_loc",
+      "offset": 606,
+      "sha256": "cb6c78fee9e1ea9d7c90c2cf515e2b780ff4ce4bf1d6aac98206677112ee4357",
+      "referenced_by": "0x3c29210+0x103",
+      "label": "data named by 0x3c29210+0x103: revm-bytecode panic Location (src/bytecode/mod.rs:342:25)",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x4358c8",
+          "text": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode/src/bytecode/mod.rs"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 4413640
+        }
+      ],
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-6479df0",
+      "address": 105356784,
+      "size": 232,
+      "section": ".data.rel.ro",
+      "kind": "relro_dbkind",
+      "offset": 630,
+      "sha256": "c4fcd50d9f0c893c46288b57d8e62b18523145956b249b6ecd6c21718be49065",
+      "referenced_by": "0x3d4c7c0+0xd9",
+      "label": "data named by 0x3d4c7c0+0xd9: DbKind 29-entry two-byte prefix pointer table",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x7bd4ed",
+          "text": "cA"
+        },
+        {
+          "offset": 8,
+          "target": "0x7bd4ef",
+          "text": "lu"
+        },
+        {
+          "offset": 16,
+          "target": "0x7bd4f1",
+          "text": "nf"
+        },
+        {
+          "offset": 24,
+          "target": "0x7bd4f3",
+          "text": "bi"
+        },
+        {
+          "offset": 32,
+          "target": "0x7bd4f5",
+          "text": "Ps"
+        },
+        {
+          "offset": 40,
+          "target": "0x7bd4f7",
+          "text": "uf"
+        },
+        {
+          "offset": 48,
+          "target": "0x7bd4f9",
+          "text": "aT"
+        },
+        {
+          "offset": 56,
+          "target": "0x7bd4fb",
+          "text": "rh"
+        },
+        {
+          "offset": 64,
+          "target": "0x7bd4fd",
+          "text": "et"
+        },
+        {
+          "offset": 72,
+          "target": "0x7bd4ff",
+          "text": "fH"
+        },
+        {
+          "offset": 80,
+          "target": "0x7bd501",
+          "text": "aH"
+        },
+        {
+          "offset": 88,
+          "target": "0x7bd503",
+          "text": "oh"
+        },
+        {
+          "offset": 96,
+          "target": "0x7bd505",
+          "text": "ts"
+        },
+        {
+          "offset": 104,
+          "target": "0x7bd507",
+          "text": "th"
+        },
+        {
+          "offset": 112,
+          "target": "0x7bd509",
+          "text": "up"
+        },
+        {
+          "offset": 120,
+          "target": "0x7bd50b",
+          "text": "ua"
+        },
+        {
+          "offset": 128,
+          "target": "0x7bd50d",
+          "text": "se"
+        },
+        {
+          "offset": 136,
+          "target": "0x7bd50f",
+          "text": "gP"
+        },
+        {
+          "offset": 144,
+          "target": "0x7bd511",
+          "text": "de"
+        },
+        {
+          "offset": 152,
+          "target": "0x7bd513",
+          "text": "dr"
+        },
+        {
+          "offset": 160,
+          "target": "0x7bd515",
+          "text": "vb"
+        },
+        {
+          "offset": 168,
+          "target": "0x7bd517",
+          "text": "Et"
+        },
+        {
+          "offset": 176,
+          "target": "0x7bd519",
+          "text": "En"
+        },
+        {
+          "offset": 184,
+          "target": "0x7bd51b",
+          "text": "Eb"
+        },
+        {
+          "offset": 192,
+          "target": "0x7bd51d",
+          "text": "so"
+        },
+        {
+          "offset": 200,
+          "target": "0x7bd51f",
+          "text": "sq"
+        },
+        {
+          "offset": 208,
+          "target": "0x7bd521",
+          "text": "Ea"
+        },
+        {
+          "offset": 216,
+          "target": "0x7bd523",
+          "text": "Ec"
+        },
+        {
+          "offset": 224,
+          "target": "0x7bd525",
+          "text": "Es"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115437
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115439
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115441
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115443
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115445
+        },
+        {
+          "offset": 40,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115447
+        },
+        {
+          "offset": 48,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115449
+        },
+        {
+          "offset": 56,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115451
+        },
+        {
+          "offset": 64,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115453
+        },
+        {
+          "offset": 72,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115455
+        },
+        {
+          "offset": 80,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115457
+        },
+        {
+          "offset": 88,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115459
+        },
+        {
+          "offset": 96,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115461
+        },
+        {
+          "offset": 104,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115463
+        },
+        {
+          "offset": 112,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115465
+        },
+        {
+          "offset": 120,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115467
+        },
+        {
+          "offset": 128,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115469
+        },
+        {
+          "offset": 136,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115471
+        },
+        {
+          "offset": 144,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115473
+        },
+        {
+          "offset": 152,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115475
+        },
+        {
+          "offset": 160,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115477
+        },
+        {
+          "offset": 168,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115479
+        },
+        {
+          "offset": 176,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115481
+        },
+        {
+          "offset": 184,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115483
+        },
+        {
+          "offset": 192,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115485
+        },
+        {
+          "offset": 200,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115487
+        },
+        {
+          "offset": 208,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115489
+        },
+        {
+          "offset": 216,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115491
+        },
+        {
+          "offset": 224,
+          "width": 8,
+          "kind": 8,
+          "addend": 8115493
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-storage-data-w4-648c7d0",
+      "address": 105433040,
+      "size": 40,
+      "section": ".data.rel.ro",
+      "kind": "relro_fn_table",
+      "offset": 862,
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      "referenced_by": "0x3916360+0xd6",
+      "label": "data named by 0x3916360+0xd6: bytes::Bytes 5-slot Vtable (clone, to_vec, to_mut, is_unique, drop)",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x44e5d50"
+        },
+        {
+          "offset": 8,
+          "target": "0x161be20"
+        },
+        {
+          "offset": 16,
+          "target": "0x161bd80"
+        },
+        {
+          "offset": 24,
+          "target": "0x44e5d70"
+        },
+        {
+          "offset": 32,
+          "target": "0x44e5d40"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 72244560
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182880
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182720
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72244592
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72244544
+        }
+      ],
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-648f300",
+      "address": 105444096,
+      "size": 32,
+      "section": ".data.rel.ro",
+      "kind": "relro_vtable",
+      "offset": 902,
+      "sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+      "referenced_by": "0x4524660+0x33c",
+      "label": "data named by 0x4524660+0x33c: rocksdb::Error Debug vtable (size=24, align=8)",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x4534020"
+        },
+        {
+          "offset": 24,
+          "target": "0x4545340"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 72564768
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72635200
+        }
+      ],
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-agy-storage-data-w4-64b1038",
+      "address": 105582648,
+      "size": 232,
+      "section": ".data.rel.ro",
+      "kind": "relro_dbkind",
+      "offset": 934,
+      "sha256": "c4fcd50d9f0c893c46288b57d8e62b18523145956b249b6ecd6c21718be49065",
+      "referenced_by": "0x57c58d0+0xd9",
+      "label": "data named by 0x57c58d0+0xd9: DbKind 29-entry two-byte prefix pointer table",
+      "rel_checks": [
+        {
+          "offset": 0,
+          "target": "0x936108",
+          "text": "cA"
+        },
+        {
+          "offset": 8,
+          "target": "0x93610a",
+          "text": "lu"
+        },
+        {
+          "offset": 16,
+          "target": "0x93610c",
+          "text": "nf"
+        },
+        {
+          "offset": 24,
+          "target": "0x93610e",
+          "text": "bi"
+        },
+        {
+          "offset": 32,
+          "target": "0x936110",
+          "text": "Ps"
+        },
+        {
+          "offset": 40,
+          "target": "0x936112",
+          "text": "uf"
+        },
+        {
+          "offset": 48,
+          "target": "0x936114",
+          "text": "aT"
+        },
+        {
+          "offset": 56,
+          "target": "0x936116",
+          "text": "rh"
+        },
+        {
+          "offset": 64,
+          "target": "0x936118",
+          "text": "et"
+        },
+        {
+          "offset": 72,
+          "target": "0x93611a",
+          "text": "fH"
+        },
+        {
+          "offset": 80,
+          "target": "0x93611c",
+          "text": "aH"
+        },
+        {
+          "offset": 88,
+          "target": "0x93611e",
+          "text": "oh"
+        },
+        {
+          "offset": 96,
+          "target": "0x936120",
+          "text": "ts"
+        },
+        {
+          "offset": 104,
+          "target": "0x936122",
+          "text": "th"
+        },
+        {
+          "offset": 112,
+          "target": "0x936124",
+          "text": "up"
+        },
+        {
+          "offset": 120,
+          "target": "0x936126",
+          "text": "ua"
+        },
+        {
+          "offset": 128,
+          "target": "0x936128",
+          "text": "se"
+        },
+        {
+          "offset": 136,
+          "target": "0x93612a",
+          "text": "gP"
+        },
+        {
+          "offset": 144,
+          "target": "0x93612c",
+          "text": "de"
+        },
+        {
+          "offset": 152,
+          "target": "0x93612e",
+          "text": "dr"
+        },
+        {
+          "offset": 160,
+          "target": "0x936130",
+          "text": "vb"
+        },
+        {
+          "offset": 168,
+          "target": "0x936132",
+          "text": "Et"
+        },
+        {
+          "offset": 176,
+          "target": "0x936134",
+          "text": "En"
+        },
+        {
+          "offset": 184,
+          "target": "0x936136",
+          "text": "Eb"
+        },
+        {
+          "offset": 192,
+          "target": "0x936138",
+          "text": "so"
+        },
+        {
+          "offset": 200,
+          "target": "0x93613a",
+          "text": "sq"
+        },
+        {
+          "offset": 208,
+          "target": "0x93613c",
+          "text": "Ea"
+        },
+        {
+          "offset": 216,
+          "target": "0x93613e",
+          "text": "Ec"
+        },
+        {
+          "offset": 224,
+          "target": "0x936140",
+          "text": "Es"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658632
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658634
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658636
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658638
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658640
+        },
+        {
+          "offset": 40,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658642
+        },
+        {
+          "offset": 48,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658644
+        },
+        {
+          "offset": 56,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658646
+        },
+        {
+          "offset": 64,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658648
+        },
+        {
+          "offset": 72,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658650
+        },
+        {
+          "offset": 80,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658652
+        },
+        {
+          "offset": 88,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658654
+        },
+        {
+          "offset": 96,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658656
+        },
+        {
+          "offset": 104,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658658
+        },
+        {
+          "offset": 112,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658660
+        },
+        {
+          "offset": 120,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658662
+        },
+        {
+          "offset": 128,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658664
+        },
+        {
+          "offset": 136,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658666
+        },
+        {
+          "offset": 144,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658668
+        },
+        {
+          "offset": 152,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658670
+        },
+        {
+          "offset": 160,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658672
+        },
+        {
+          "offset": 168,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658674
+        },
+        {
+          "offset": 176,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658676
+        },
+        {
+          "offset": 184,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658678
+        },
+        {
+          "offset": 192,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658680
+        },
+        {
+          "offset": 200,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658682
+        },
+        {
+          "offset": 208,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658684
+        },
+        {
+          "offset": 216,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658686
+        },
+        {
+          "offset": 224,
+          "width": 8,
+          "kind": 8,
+          "addend": 9658688
+        }
+      ]
+    }
+  ],
+  "total": {
+    "items": 37,
+    "bytes": 1166
+  }
+}

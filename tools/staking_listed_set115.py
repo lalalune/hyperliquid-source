@@ -404,18 +404,20 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
+        if two in (0xA3, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
+                          rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+                          rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -671,6 +673,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -685,6 +688,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -796,28 +800,36 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
+        elif op in ("bt", "btsr", "btr", "btc"):
+            bit = (row.b[1] if row.b[0] == "i"
+                   else self.get(row.b, width)) & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            if op == "btsr":
+                self.put(row.a, width, value | 1 << bit)
+            elif op == "btr":
+                self.put(row.a, width, value & ~(1 << bit))
+            elif op == "btc":
+                self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("ror", "rol"):
             bits = 8 * width
-            count = row.b[1] % bits
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
+            rotate = count % bits
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = row.b[1] % bits
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
-        elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            if op == "ror":
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & SIGN[width]) if op == "ror" else bool(result & 1)
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf if op == "rol" else bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -892,7 +904,21 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif count <= bits:
+                    self.cf = bool(value >> (count - 1) & 1)
+                else:
+                    self.cf = op == "sar" and bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":

@@ -554,6 +554,36 @@ def test_decimal_fraction_pointer_spellings_refuse():
     print("ok: Decimal/Fraction pointer spellings refused")
 
 
+
+def test_protected_calls_base_exception_unwind():
+    # The landing pad runs on BaseException unwinds too: a
+    # live out pointer is deleted, the guard released, and
+    # the identical exception resumes, on both arms.
+    for slot in ("initial", None):
+        for failure in (KeyboardInterrupt(), SystemExit(3)):
+            source, calls, hooks = harness(slot)
+            out = Record(7, 8, "pre-init")
+
+            def fail(temp, *args, failure=failure):
+                calls.append(("callee", args))
+                out.pointer = "live"
+                raise failure
+
+            acquire, release, _, destroy, delete, _, free = hooks
+            try:
+                run(out, source, acquire, release, fail, destroy,
+                    delete, fail, free)
+            except BaseException as caught:
+                assert caught is failure
+            else:
+                raise AssertionError("base exception was swallowed")
+            args = (slot,) if slot else (
+                REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
+            assert calls == [("acquire", "G"), ("callee", args),
+                             ("delete_array", "live"),
+                             ("release", "G")]
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -569,6 +599,7 @@ def main():
     test_post_fill_pointer_and_delete_order()
     test_report_skips_reload()
     test_protected_calls_unwind()
+    test_protected_calls_base_exception_unwind()
     test_acquire_has_no_cleanup()
     test_exact_shapes_and_callees()
     test_pointer_spellings_refused()

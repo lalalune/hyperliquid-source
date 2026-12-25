@@ -1,0 +1,49 @@
+Control and initial experiment on c59d2f4e1edcbf3739794625ed035b3c77adf897
+artifacts/node/115/hl-node: OK
+doctor-ok
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+test array_block_hash_resolves_like_the_hex_string ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+handler-new 201afcd31e39ffbe63b9d545a6cfc07060443b033025f2ea0530e1f61251cd25
+Resume at manifest verification after refreshing expected input to current pin
+handler-new 201afcd31e39ffbe63b9d545a6cfc07060443b033025f2ea0530e1f61251cd25
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+results 194 0 0 66
+
+After adding filter_hash_requires_the_end_of_the_array_after_the_probe
+artifacts/node/115/hl-node: OK
+probe-ok
+ 26e7286:	e8 15 52 bc ff       	call   22ac4a0
+ 22ac58e:	e8 bd 1b 6e 00       	call   298e150
+9af17fac353146a8ed4fb0a035e27f10be65de6d12cdb79ae7017adeff17f07e  src/evm-rpc/tests/get_logs_block_hash_array.rs
+201afcd31e39ffbe63b9d545a6cfc07060443b033025f2ea0530e1f61251cd25  src/evm-rpc/src/handlers.rs
+7234438996c9f7fcec089fe520f78c4154ce7d96
+running 2 tests
+test array_block_hash_resolves_like_the_hex_string ... ok
+test filter_hash_requires_the_end_of_the_array_after_the_probe ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+results 195 0 0 66
+ 26e7286:	e8 15 52 bc ff       	call   22ac4a0
+ 298e285:	e8 46 62 d0 ff       	call   26944d0
+ 298e2b1:	e8 3a 9a 3e ff       	call   1d77cf0
+ 2694568:	e8 13 cf 75 ff       	call   1df1480
+exit 0
+
+First repository check on c59d2f4e1edcbf3739794625ed035b3c77adf897
+verify_packets: Packet file digest mismatch: tools/gas_auction_price.py
+
+Rechecked identical RPC tree after the record-insertion manifest fix
+40424643cc86952f4562ce63590573c95ee25cf4
+aafa4e898057dfe7574453240ee39dbe54e5db76
+artifacts/node/115/hl-node: OK
+doctor-ok
+results 195 0 0 66
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 17889 evidence-packet manifests and 141106 entries (14 grandfathered rows reference no committed file).
+verify-ok
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/components.json; run make catalogue
+make: *** [Makefile:37: catalogue-check] Error 1

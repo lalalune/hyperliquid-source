@@ -13,7 +13,8 @@ whose functions are used here unchanged with this packet's paths and shards:
   - both must equal the node's bytes; the node's bytes are never copied.
 
 Records whose bytes meet a data window of another shard are left out. Adjacent records of one
-section and owner form one window.
+section and owner form one window. Imports are append-only: committed records keep their order,
+and new records follow them, so earlier windows keep their source offsets.
 
   register.py              import: committed records plus new extracted ones (W3_EXTRACT names
                            another folder of extract.py output); write fde.bin,
@@ -49,9 +50,9 @@ R.REGISTERED = ('.eh_frame', '.gcc_except_table')
 
 
 def dedupe(rows, skipped):
-    """One record per address: two functions naming one exception table keep the first."""
+    """One record per address, in the given order: a later record for a taken address is left out."""
     out, seen = [], set()
-    for row in sorted(rows, key=lambda r: (r[0], r[1])):
+    for row in rows:
         if (row[0], row[1]) in seen:
             skipped['table already given by another function of this packet'] += 1
             continue
@@ -69,7 +70,9 @@ def imported(layout, windows):
     have = {r[3] for r in rows}
     rows = [r for r in rows if not R.overlaps(others, r[1], r[1] + len(r[2]))]
     new, skipped = collect(layout, windows, others)
-    rows += [r for r in new if r[3] not in have]
+    # Append-only: committed records keep their order and their offsets in fde.bin and lsda.bin, so a
+    # new wave adds shard lines without moving the published ones. New records follow, by address.
+    rows += sorted((r for r in new if r[3] not in have), key=lambda r: (r[0], r[1]))
     return dedupe(rows, skipped), skipped
 
 

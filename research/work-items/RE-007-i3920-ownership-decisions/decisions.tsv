@@ -1,0 +1,82 @@
+start	end	size	sha256	group	registered_at_baseline	owner	consumer	basis	role	inbound_sites	outbound_fdes
+0x186ce80	0x186d0e6	614	e2949bcf94f2f55812134240eb3e86d9fb1c3de522048c1f7fd3b77a7dba0189	context	dex-registry	foundation	risk	shared	Nested sequence visitor under the price reader	1	9
+0x18cee20	0x18d0249	5161	ec4071416ec7ac587246f281946f9da8f0eb32905b036a7a5971d65adb05bf1a	disputed	dex-registry	foundation	risk	shared	MedianStreamTracker read for ReferenceOracle.ktm	2	23
+0x19ada30	0x19aed18	4840	e1c2c5d47533da09410d0b5571c251f7fa5aa99ec8794f908fc3e31efc875d71	disputed	dex-registry	foundation	exchange	shared	MedianStreamTracker read for validator risk_free_rate	2	23
+0x1e14ba0	0x1e16bf9	8281	14e3c28f407ec35ed12e8a2a5c435a60a0a1086c1d5be287363609d1e6a5b317	direct	-	dex-registry	JSON reader	field	MainOrHip3 schema, limits and backstop	1	36
+0x2315540	0x2315976	1078	10687f530f89e258f7776b45ebc5bc65693994b38f20ec3d7be72120c5d47589	lead,direct	-	rust-core	orderbook	dependency	Shared collection drop with hashbrown raw storage	38	13
+0x231eb90	0x231ef21	913	064df510ccfaad6d22b467222aaa0e266c640fd5d0674bd6c2374433f1e74afd	lead,direct	-	unknown	parallel collection	open	Reduction with core accumulation and workers	1	8
+0x2346690	0x2346889	505	b3f5d1276b621076400c879edf6db1bf6e8629b8a27eef8ccd883e8ba59e4d1c	direct	-	unknown	TWAP user collection	open	Chain collector leading to the user iterator	1	6
+0x2375e90	0x23762e7	1111	5ed3b5de6cf4a5b131f87e4d78af0d2e969dbf276db33b50de596b3359ef91ac	direct	-	unknown	info-api	open	Category collection under 0x2cf9fd0	1	7
+0x237eb90	0x237f0e9	1369	4929afa9dd8bd3be2477092896a6b21f739f3009f5abbcd7bc9346a335653b24	direct	-	unknown	info-api	open	Category collection under 0x2cfa1e0	1	7
+0x23fd480	0x23fdb51	1745	d17794c3a202a975ac69e274273f66d8651d8ae446130046b821fd249b069adb	direct	-	orderbook	PDI sweep	shared	Enumerate order sweep tree rows	1	9
+0x2419810	0x241a3c0	2992	2281ecee1c3eb5959a62b8521b5bfe26753d602e8231ffcee3c293984f88f480	direct	-	exchange	perpetual fills	shared	Shared perpetual fill application with house lookups	32	22
+0x241a3c0	0x241b097	3287	aa305d0ec336a4d34a3bef4a6bfea1aa66f3b8586828ff308a80050d84414b92	direct	-	exchange	spot fills	shared	Companion fill application calling spot account operations	26	21
+0x2753840	0x2753a6a	554	33ed5b3aede57373484cd7a45d9b02be1cf21948ff201a1c93e603b203a30c6b	lead	-	orderbook	order admission	field	Size, halt, cross check and user cap	3	1
+0x29467e0	0x2947ff0	6160	387ad094bfeb01913eb0641c0fb5adc019abf5794d1480114c163b9e8020d077	lead	-	action-dispatch	signed action	caller	HIP-3 action adapter feeding the deploy dispatcher	2	26
+0x2a88650	0x2a88a1b	971	e6614a78f17c3f0e518beeb5f0dca9a6a594a3d350b346d55bf1ea668f839bc2	direct	-	assets	exchange	shared	Notional and wei calculations with house lookup	1	11
+0x2bee670	0x2bee75b	235	bf325e64edef2ec646622c92b2ce4b7f0b630745b0336a44d2700caa797b302c	disputed	dex-registry	exchange	global action	field	Schedule Exchange.scheduled_freeze_height	1	1
+0x2bee760	0x2beecce	1390	e959b323f2b16943031867d38e42871d30bc6b85cafa648af2514ded3d39febb	direct	-	exchange	global action	shared	House and perp book mutation feeding the fill path	3	17
+0x2beecd0	0x2bef496	1990	76c7934822d7a71587cfeed2ac0e578bef88e9f7b4182f6025d47deebe7fa2c1	direct	-	unknown	global action	open	Common aggregate dispatch from three global handlers	5	15
+0x2bef4a0	0x2bef7a9	777	dfedb028f2b92371bc45c503c79190e9bbd708ebde2ec9dc28f319eac4e83d83	disputed	dex-registry	vaults	exchange	field	Keyed Locus.vlt lookup then Vault::modify	1	7
+0x2bef7b0	0x2befe1b	1643	b9321e51f4312a52cce40d243576e1375116be82d1aa488703487873d84bfdc6	lead	-	action-dispatch	validator L1 vote	caller	Handler calls validator vote tracker	1	8
+0x2befe20	0x2bf00e8	712	6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d	lead	-	unknown	two dispatch callers	open	Shared path below 0x285e110 and 0x2c1df30	2	7
+0x2bf00f0	0x2bf1e87	7575	bb26b1f5745c4d2173d8b09dc8f9a4097263111ffbfdb4828420590f5dc1fcde	lead	-	exchange	global action	caller	Global exchange handler with explicit impl_global Location	2	41
+0x2c343b0	0x2c36328	8056	e931996f2c7ee01de255708000674b5ac6d2a03c85f72ec7eb15c041802a930c	direct	-	action-dispatch	exchange	shared	Submission under three exchange abstraction paths	6	24
+0x2c440c0	0x2c448ff	2111	7ef99a2ff64c60500054cf389f38cb330356f705c54cd5ddbabd8abd8ec60ede	lead	-	risk	HIP-3 dispatch	shared	Pair check with risk margin table search	1	11
+0x2c46270	0x2c472b3	4163	2c45c08b20245b4681803bdc3610d750cf15ec2b9a2e61cb968bc64f005d5ea7	lead	-	exchange	HIP-3 dispatch	caller	Register asset across reserve, creation and slot steps	2	16
+0x2c47660	0x2c4d2e9	23689	60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910	lead	-	exchange	action-dispatch	caller	HIP-3 dispatcher including asset and margin handlers	1	82
+0x2c4efa0	0x2c4fa23	2691	e4f997779452541b93575d5bf3e234d0ffb3e517a7a6752c4a57c53e33976dfc	lead	-	action-dispatch	exchange	caller	Set open interest caps conversion	1	13
+0x2c59480	0x2c5995b	1243	68466cbd4feb35cf831422038870e3adc84cbf79cad1927c5a913031a59aff63	lead	-	unknown	register and stake callers	open	Shared notional threshold helper	8	10
+0x2d193f0	0x2d1a310	3872	6fc0324220e439041a57d70e64893f3da62e7c479aa14a47ae5eab529350831e	lead,direct	-	risk	price update	field	Oracle update hands reference record to price computation	1	16
+0x2d1c6e0	0x2d1ce30	1872	de05abe35eac3b12dca52576042e93390ea45e69b144313eb681ad5910f56bb3	direct	-	vendored-crates	dex-registry	dependency	JSON sequence and map readers	2	18
+0x2d32de0	0x2d3319b	955	e572ac12733e6fe7b47358fac6da3c47f3f227310d56d3b1877a40461b93fe56	direct	-	orderbook	exchange	shared	TWAP take and terminal event	6	10
+0x2d35520	0x2d357c4	676	d342486173f88dcb2811adfbcf1547074ff9b7e3dfaec9050d63a34aace323fd	direct	-	assets	order valuation	shared	Order-value lookup for two containers	4	1
+0x2d357d0	0x2d35a74	676	92ccb6617ba4a82b1d9b954537cdddf7c78ed534fb6e47247a658786d2200566	direct	-	assets	order valuation	shared	Order-value lookup for two containers	4	1
+0x2d35a80	0x2d3685c	3548	8f7f3da3279631a21d1b3d8ad4e725ce0119f4dbf36d116959da6f68ddd87e3d	lead,direct	-	orderbook	dex-registry	shared	TWAP tracker application in lower layout	1	23
+0x2f14cd0	0x2f151ac	1244	c84eab98bf4ec14388d7840caee99d85fe8c756bc900bef6730302c82d521801	direct	-	rust-alloc	dispatch	dependency	B-tree map specialization	1	12
+0x30f0ee0	0x30f2309	5161	4687ef7d8559d7ada94575bf9e0e2b5e0a9e87c41052dd55951d71cfbe9138c5	disputed	dex-registry	foundation	risk	shared	MedianStreamTracker read for ReferenceOracle.ktm	2	23
+0x334d170	0x334e53d	5069	27a2e9f8f29526ecbade7415bcc1885b682beb30db5f2bb521e369aba69ca1ac	disputed	dex-registry	foundation	exchange	shared	MedianStreamTracker read for validator risk_free_rate	2	23
+0x33f9800	0x33f9ac1	705	e62ba1a9c44762f3df24a681217fa1e70c2996657ec00a992fd13b7127a6897e	context	-	vendored-crates	foundation	dependency	MessagePack numeric marker dispatch	0	8
+0x3be5790	0x3be59f9	617	c217f35544cc6b78e0fb52dbdd5df293aba55d854c0037c31470326ca3b451c1	lead	-	unknown	gas price callers	open	Shared gas price decision under several actions	8	3
+0x3c41b70	0x3c41fcf	1119	41aae9ce85fe60b15410cfe1b7f4af2b0f40ed4fe8f5cd96407b5f49103c94ca	lead	-	risk	clearinghouse creation	shared	Margin table seed using clone helper	1	15
+0x3c42880	0x3c43141	2241	5148279c53f8a5fa1b717eb6f5aef4a72ac048f072d4e4c681ef6cfb18621fdf	direct	-	risk	global and HIP-3 handlers	shared	Custom margin insert after table search	7	15
+0x3c48b40	0x3c49212	1746	84d1f30971a26651e016176591a20c9d4964b05280d28204ad04f738e74163b8	direct	-	dex-registry	spot deployment	shared	Token deployment checks including fee share and names	3	14
+0x3ce9710	0x3ce9c75	1381	4f9335274846956d905a7ad333aafa6982efe7b82bf332d2699481ee70b2ccab	lead	-	foundation	dex-registry	shared	Retain nonempty sub-deployer sets, ring and tree	1	6
+0x3d517e0	0x3d51a52	626	c388d76609d2e06536318df3a5a303cc618d894e4dbc18e047462a42d46dfd83	direct	-	vendored-crates	foundation	dependency	Shared encoder with multiple reserve branches	617	5
+0x3f81d30	0x3f8200f	735	28e4170bc11086f27ae9604a0ca890fe7f308237799f80e6bb0e46a894fb7cd4	lead,direct	-	vendored-crates	dex-registry	dependency	JSON sequence and map readers	2	12
+0x40d4800	0x40d59fa	4602	4bd9574b0fb7c9d6be8dd76c0bd33aaea2629037167ed431315fb0b5417282b9	disputed	-	foundation	exchange	shared	MedianStreamTracker read for validator risk_free_rate	2	23
+0x4152580	0x4152834	692	05a217e9511e3c93ed14539d3ca166e45aa5724c6e99dea2282918ce8361d34e	direct	-	vendored-crates	dex-registry	dependency	MessagePack encoder specializations	7	8
+0x417c0b0	0x417c363	691	2ba6cfcb2bd0dfc83cb768726f33f2889847098ca0d8897fe4a9d969543cf442	lead,direct	-	vendored-crates	dex-registry	dependency	MessagePack encoder specializations	1	7
+0x42096d0	0x4209a50	896	d546758555b6191fc176ad813f1090f4324ac4e15d280c2bd26e54f4acecc868	direct	-	risk	exchange and optional registration	field	Update oracle.ror.roc defaults and configuration	4	6
+0x446c200	0x4472001	24065	ef1188179ce0c34ee813bdc8880b31c4f502203717c75570878ff16480346e2d	lead	-	risk	exchange	caller	Clearinghouse auto-deleveraging and prices	3	64
+0x4477d00	0x4478667	2407	0c2b0e3b67ebac65d2343bc4b23507c504e896ce0751853fe5ee4095086b22d4	direct	-	assets	margin handler	shared	Perp metadata operation on a table user	3	19
+0x448cd50	0x448d086	822	a934de54bbc4ca69b49bbc3dfe0fde9bc5bb8c1b37c52e7bf53a35cc5203d47d	disputed	-	dex-registry	HIP-3 dispatch	field	Approval toggle at moh.ss, 20-byte keys	3	5
+0x44d9510	0x44d98c9	953	3367ab38dc4150bb857562e585fbe9b137bae6c2522b45bde316ca29a2b41b90	disputed	-	risk	dex-registry	field	FundingTracker constructor at PerpDex+0x18	1	5
+0x46557e0	0x4655f0a	1834	cbcb435e4c66a9680b78a85ea907cb4a9c21ec98f90e5181e42c62411803c045	lead,direct	-	vendored-crates	dex-registry	dependency	JSON map entry writer for backstop deposits	1	7
+0x469be20	0x469c4f4	1748	4c64b032df84ffbfb0bec23cf1a2d7d8f6eb820c189f64b2e6940a9f2649e939	direct	-	risk	global and HIP-3 handlers	shared	Validate raw margin tiers before insert	7	6
+0x48414c0	0x4841726	614	3d998c41f5dc2fd21a3486e269415dbdd2173ff93224f417a57427cc1c5e70d0	context	dex-registry	foundation	risk	shared	Nested sequence visitor under the price reader	1	9
+0x4b68980	0x4b69c68	4840	8ca5f4f3fea940e3c7f232733c429667823669d13dbfa29baf1a4d58bb424ac2	disputed	dex-registry	foundation	exchange	shared	MedianStreamTracker read for validator risk_free_rate	2	23
+0x4c17d60	0x4c19189	5161	c242fe16525e18195194e2e97f66529a99c129d3abe3bf12f8c02daf394f6389	disputed	dex-registry	foundation	risk	shared	MedianStreamTracker read for ReferenceOracle.ktm	2	23
+0x5297a60	0x5297eed	1165	cc1522764f200f61930dd336cf9dfcdb73f57e6e51b0f7903e7cec4ac3577d6b	lead,direct	-	vendored-crates	dex-registry	dependency	MessagePack encoder specializations	1	12
+0x543c4f0	0x543c509	25	e5c4bcfc7d564de761c1f793306f3f4324b6e49f7ca6258540fb20e08c261ca5	context	dex-registry	rust-core	node-runtime	compiler	ParseBoolError Debug for disable-delegations	0	0
+0x54c9a90	0x54c9b7b	235	b3a22719e4e770246065b8830bce054d416fb5a09a9af6187e81ede0cb0df967	disputed	dex-registry	exchange	global action	field	Schedule Exchange.scheduled_freeze_height	1	1
+0x54c9b80	0x54c9c6b	235	8d7dcc1c8604e2ea9a7cdb7f1879d9e3cf88a9ec2dc9ba3ad0bf14a5e71e44ee	context	bridge	exchange	global action	field	Schedule Exchange.scheduled_freeze_height	1	1
+0x54ca6b0	0x54cae76	1990	67de93a71d2418ce1d8738a6d75c8df474f353b66d25ccf5e36f7265647c2fa8	direct	-	unknown	global action	open	Common aggregate dispatch from three global handlers	5	15
+0x54cae80	0x54cb646	1990	44ec3082cac8a4a6f1e242034dc1ef95bc149b4401d1acc8a11e9c698f666d0e	lead,direct	-	unknown	global action	open	Common aggregate dispatch from three global handlers	5	15
+0x54cb650	0x54cb959	777	9ca9c50883b46b93c4d7a945648cecbea90596e1051ee43159d5832b9fb413b7	disputed	dex-registry	vaults	exchange	field	Keyed Locus.vlt lookup then Vault::modify	1	7
+0x54cb960	0x54cbc69	777	1426b460e2d7e2c2b767e0081b0cdfa653817761505176bc637d6f0a8b03f14f	disputed	dex-registry	vaults	exchange	field	Keyed Locus.vlt lookup then Vault::modify	1	7
+0x55788e0	0x557ac36	9046	65c1a3b5762809f55949cdbabd6aafbfc13d0003fad371581e5883f112778d5a	direct	-	action-dispatch	exchange	shared	Submission under three exchange abstraction paths	6	27
+0x557ac40	0x557cf96	9046	f5a39f782aaf956286b3daba5a2f0f7f07680e6d8b4e96887adfec0d137681df	direct	-	action-dispatch	exchange	shared	Submission under three exchange abstraction paths	6	27
+0x55a5f10	0x55a674f	2111	75f94a553579a4bb71f2db50e648f8f240f43ac7ccc472df4c2152fa647cb4c9	lead	-	risk	HIP-3 dispatch	shared	Pair check with risk margin table search	1	11
+0x55a6750	0x55a6f8f	2111	84541919c27ff59f42c81d3bba612804cc1695853c53a79c79b8c452341796b0	lead	-	risk	HIP-3 dispatch	shared	Pair check with risk margin table search	1	11
+0x55aa140	0x55ab20e	4302	9b22c7394a78bdccf985fce20e651ef3e764c8cef96c1e8beaec475d5501b946	lead	-	exchange	HIP-3 dispatch	caller	Register asset across reserve, creation and slot steps	2	17
+0x55ab210	0x55ac2de	4302	0d35427bdedabb459ed6783a760a8c83ee6b6a28dae98aaff54b6166005f53c5	lead	-	exchange	HIP-3 dispatch	caller	Register asset across reserve, creation and slot steps	2	17
+0x591a800	0x591ad1f	1311	7e26d4400fd715cf9fa088f0537e2dbf967c4587785064156de35d89a2bef226	direct	-	orderbook	PDI sweep	shared	Enumerate sweep users in upper layouts	1	9
+0x591ad20	0x591b23f	1311	f83cf1604e8079f8bec9c0f9b7678502322be062c2b7b01d66e5c4f66696d7b6	direct	-	orderbook	PDI sweep	shared	Enumerate sweep users in upper layouts	1	9
+0x593a7a0	0x593b2e3	2883	07fb3466bba00fbe67d944e71c66ca187a0c8257f32c258f27bb3cf256ddd961	direct	-	exchange	perpetual fills	shared	Shared perpetual fill application with house lookups	32	22
+0x593b2f0	0x593be33	2883	b2e22707b4575448a74a59d360df2e678a28d1c802a4f29dc169f036afbb14ba	direct	-	exchange	perpetual fills	shared	Shared perpetual fill application with house lookups	32	22
+0x593be40	0x593cac6	3206	603302747776ffd865935e37417cacbbe893bcc4ae51b514616a9f8f93c85952	direct	-	exchange	spot fills	shared	Companion fill application calling spot account operations	26	21
+0x593cad0	0x593d756	3206	d78eb3ddb1eb004561ed1684e2617fef7ff623684bea1d67c3cb1043e4fdf8ac	direct	-	exchange	spot fills	shared	Companion fill application calling spot account operations	26	21
+0x5a1e320	0x5a1ee5b	2875	9dd11df1661d1a3b87e9230e90ef71114274e94c6e75d2dc04ae44d6afb2d297	direct	-	orderbook	dex-registry	field	TWAP admission and start for PerpDex+0x188	2	15
+0x5aed270	0x5aed49a	554	d38eef4018840b96c0194de7704311b0f660e5e9da167e68722e9a85c280f841	context	-	orderbook	order admission	field	Size, halt, cross check and user cap	3	1
+0x5aed4a0	0x5aed6ca	554	2f55df595ad60d27b8b04ad4a8e6b20fd5ecb08fe52dfa6f1da09bc5251d878c	context	-	orderbook	order admission	field	Size, halt, cross check and user cap	3	1

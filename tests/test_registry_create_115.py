@@ -615,6 +615,40 @@ try:
 except ValueError:
     check("shard_bits(0x40000001) non-terminating raises ValueError", True, True)
 
+
+# Creator installs then raises a BaseException: the installed
+# object is still disposed and the exception propagates.
+for _failure in (KeyboardInterrupt(), SystemExit(3)):
+    _installed = []
+
+    def _install_then_base_raise(functor, name, slot, err,
+                                 failure=_failure,
+                                 installed=_installed):
+        obj = StatisticsImpl()
+        installed.append(obj)
+        slot.set(obj)
+        raise failure
+
+    _slot = SharedPtrSlot()
+    try:
+        create_by_name(registry_with_creator(_install_then_base_raise),
+                       "BasicStatistics", _slot)
+        check("create base raise propagates", False, True)
+    except BaseException as _caught:
+        check("create base raise propagates", _caught is _failure, True)
+    check("create base raise installed destroyed",
+          _installed[0].destroyed, True)
+    check("create base raise installed size",
+          _installed[0].deleted_size, STATISTICS_IMPL_SIZE)
+    check("create base raise slot empty", _slot.obj, None)
+
+# 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb test 64-bit pointers against 0.
+for _z in (0, 1 << 64):
+    delete_object(_z)
+    _cp_z = CountedPtr(_z, 0x64D2F00)
+    _cp_z.dispose()
+    check(f"CountedPtr.dispose treats {_z:#x} obj as null", _cp_z.disposed, False)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)

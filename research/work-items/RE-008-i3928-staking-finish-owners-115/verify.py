@@ -14,7 +14,7 @@ import numpy as np
 import x86_115 as x
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
-TARGETS = [0x3d73d00, 0x36c8780, 0x3d6fbe0, 0x3c3c260, 0x36c93c0]
+TARGETS = [0x3d73d00, 0x36c8780, 0x3d6fbe0, 0x3c3c260, 0x36c93c0, 0x4224b30]
 SNAPSHOT_STEP = 0x36cab90
 HAS_QUORUM = 0x36c7f70
 MD = Cs(CS_ARCH_X86, CS_MODE_64)

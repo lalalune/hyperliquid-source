@@ -1,0 +1,33 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-004 #3913 #3924: Scheduled cancel request of the shared action core (0x2c2cb40)",
+  "issues": "#3913, #3924",
+  "notes": "`0x2c2cb40` (1,034 bytes) sets, replaces or clears the time at which all orders of a user are cancelled. Its two callers are the direct and the central\nschedule-cancel handlers (0x283c900, 0x2c06530). The same request with the volume fold inlined is already matched twice, for two other state layouts, in\nRE-004-node115-schedule-request (0x5569580, 0x5569c10); the source here starts from that harness.\n\nObserved in the node code\n\n- Arguments: RDI = result, RSI = state, RDX = address, RCX:R8 = optional time in milliseconds.\n- The address is copied and the volume fold 0x2a8ae60 is called with (state, copy). Below 100,000,000 the result is tag 0x11d with the sum divided by 100.0.\n  This test comes first, also when no time is given.\n- Without a time: the ring-or-tree map at state+0x3fa8 is searched (ring 0x24cb7e0, tree inline, 20-byte keys); a stored deadline is cleared, a missing entry\n  is not created, and the result is 0x1a2 (success).\n- With a time: conversion to a calendar time (days from 0xaf93b, 0x1628f50); outside the calendar 0x1567a50 builds the error and the tag is 0x89.\n- The deadline must be later than the clock at state+0x60 plus five seconds, otherwise tag 0x11b. The seconds are passed as a constant (EDX = 5, ECX = 0), where\n  the two inlined relatives convert the constant 5.0. A sum beyond the calendar is replaced by the last representable time (0x4679d0).\n- The entry is created if needed (0x2db4460, 0x2422570). A counter above 9 gives tag 0x11c; otherwise the deadline is stored at entry+8 and the result is 0x1a2.\n\nWhat the source had to say for equal bytes\n\n- The addition of the period sits in a crate of its own (`clock`): the comparison then reads the sum and the maximum through a pointer, as in the node.\n- The volume is read through a small private getter that is not marked for inlining. With both address copies in one function rustc merges them, and the\n  address is copied once more at the entry.\n- The early returns stand in the function itself and both arms end in one shared `Ok(())`.\n\nInferred: all names and the meaning of the counter. Tags other than those listed are unknown; `First` and `Last` only fix the range of the tag. The rows of the\nvolume maps and the state type are layouts with filler fields. The callees are relocations here; the local copies are not claimed to match them.\n\nBuild devices: a second crate, `#[inline(never)]` on the fold, on the spot lookup and on the overflow reporter, and `remove` as a second user of the perp map.\nThe body is equal at 3, 6, 8, 12 and 16 codegen units and differs at 1, 2 and 4."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_13fees_schedule8schedule7volumes(\\.llvm\\.\\d+)?$": "0x2a8ae60",
+  "^_ZN6chrono5naive4date9NaiveDate25from_num_days_from_ce_opt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1628f50",
+  "^_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x162a9a0",
+  "^_ZN6chrono5naive4date9NaiveDate8add_days17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x16290d0",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^anon\\.[0-9a-f]+\\.0(\\.llvm\\.\\d+)?$": "0x4679d0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB4_5L1MapNtNtCs[0-9A-Za-z]+_13fees_schedule8schedule7AddressNtBT_8ScheduleE5entryBV_(\\.llvm\\.\\d+)?$": "0x2db4460",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB5_5EntryNtNtCs[0-9A-Za-z]+_13fees_schedule8schedule7AddressNtBU_8ScheduleE10or_defaultBW_(\\.llvm\\.\\d+)?$": "0x2422570",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTNtNtCs[0-9A-Za-z]+_13fees_schedule8schedule7AddressNtB19_8ScheduleEE16binary_search_byNCNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB2A_5L1MapB17_B1U_E7get_mut0EB1b_(\\.llvm\\.\\d+)?$": "0x24cb7e0",
+  "^_RNvNtCs[0-9A-Za-z]+_13fees_schedule8schedule14invalid_millis(\\.llvm\\.\\d+)?$": "0x1567a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c2cb40",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_13fees_schedule8schedule15schedule_cancel(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "Scheduled cancel request with the volume check through the fold 0x2a8ae60"
+  }
+ ]
+}

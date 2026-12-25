@@ -418,7 +418,8 @@ impl<'db, D: EvmDatabase + ?Sized> Journal<'db, D> {
                     out.push(AccountChange {
                         address: *addr,
                         info: None,
-                        clear_storage: true,
+                        // 0x38c3240 removes the slots of a destroyed account only.
+                        clear_storage: acc.selfdestructed,
                         storage: Vec::new(),
                         new_code: None,
                     });

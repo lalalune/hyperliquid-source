@@ -183,3 +183,14 @@ Ran 2 tests in 15.857s
 OK
 
 Isolated unittest discovery: 4 files attempted; 0 failed.
+
+Rerun 2026-12-25T00:18Z (bridge-lead, checkout f09992a096): records.json drift on main. The box toolchain
+1.95.0 now has rust-src; the std paths it puts into the module change the ThinLTO .llvm.<hash> suffix of the dying_next
+symbols (10413028356173358811 became 16544563455651663064; unchanged by the build path). verify.py now passes
+--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> (remap_std); the suffix is 10413028356173358811 again.
+$ python3 verify.py
+Registry overlaps 1 after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x3f0e670 652/682 raw 650/650 outside RELA
+Rejected 682 flips, 8 omissions, 8 redirects, 8 symbol substitutions, 8 addend changes
+exit 0; body.bin and records.json unchanged

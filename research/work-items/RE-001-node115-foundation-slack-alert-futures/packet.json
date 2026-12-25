@@ -1,0 +1,28 @@
+{
+ "id": "i3906-saf",
+ "shard": "research/byte-windows/foundation-slack-alert-futures.json",
+ "configurations": [
+  {
+   "name": "multi",
+   "units": 16,
+   "features": "multi-thread"
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "drop_in_place\\$LT\\$slack_alert_futures\\.\\.timeout\\$LT\\$",
+   "label": "drop glue of the lu::timeout future around one HTTP request of the Slack alert sender",
+   "component": "foundation"
+  },
+  {
+   "symbol": "drop_in_place\\$LT\\$slack_alert_futures\\.\\.sleep_retry\\$LT\\$",
+   "label": "drop glue of the async sleep_retry future of the Slack alert sender",
+   "component": "foundation"
+  },
+  {
+   "symbol": "drop_in_place\\$LT\\$slack_alert_futures\\.\\.alert\\.\\.",
+   "label": "drop glue of the Slack alert sender future",
+   "component": "foundation"
+  }
+ ]
+}

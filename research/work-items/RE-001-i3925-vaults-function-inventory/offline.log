@@ -1,37 +1,43 @@
 $ python3 research/work-items/RE-001-i3925-vaults-function-inventory/inventory.py
-universe 293 functions; vaults 224 functions 342148 B
-  raw-equal: 185 functions 266991 B
-  relocation-only: 35 functions 59951 B
+universe 307 functions; vaults 235 functions 355038 B
+  raw-equal: 187 functions 268056 B
+  relocation-only: 45 functions 74545 B
   differs: 0 functions 0 B
-  extent-mismatch: 1 functions 2769 B
+  extent-mismatch: 0 functions 0 B
   uncompared: 3 functions 12437 B
-  by rule: {'ledger': 207, 'registered': 12, 'decision': 5}
-elsewhere: {'action-wire': 60, 'dependency': 3, 'sysroot:core': 3, 'orderbook': 2, 'dex-registry': 1}
+  by rule: {'ledger': 207, 'registered': 20, 'decision': 8}
+elsewhere: {'action-wire': 60, 'dependency': 5, 'sysroot:core': 3, 'orderbook': 2, 'exchange': 1, 'dex-registry': 1}
 check ok
 rc=0
 $ python3 research/work-items/RE-001-i3925-vaults-function-inventory/inventory.py --moves
+move 0x2248b10 node115-state-sequence-writers-2248b10 vaults -> dependency
+move 0x2c3c800 node115-i3925-cv-2c3c800 vaults -> exchange
+move 0x413fd30 node115-state-sequence-writers-413fd30 vaults -> dependency
 move 0x4515ea0 node115-dcopy-4515ea0 action-wire -> vaults
-registered windows whose component differs from the decided owner: 1
-universe 293 functions; vaults 224 functions 342148 B
-  raw-equal: 185 functions 266991 B
-  relocation-only: 35 functions 59951 B
+registered windows whose component differs from the decided owner: 4
+universe 307 functions; vaults 235 functions 355038 B
+  raw-equal: 187 functions 268056 B
+  relocation-only: 45 functions 74545 B
   differs: 0 functions 0 B
-  extent-mismatch: 1 functions 2769 B
+  extent-mismatch: 0 functions 0 B
   uncompared: 3 functions 12437 B
-  by rule: {'ledger': 207, 'registered': 12, 'decision': 5}
-elsewhere: {'action-wire': 60, 'dependency': 3, 'sysroot:core': 3, 'orderbook': 2, 'dex-registry': 1}
+  by rule: {'ledger': 207, 'registered': 20, 'decision': 8}
+elsewhere: {'action-wire': 60, 'dependency': 5, 'sysroot:core': 3, 'orderbook': 2, 'exchange': 1, 'dex-registry': 1}
 check ok
 rc=0
 $ python3 research/work-items/RE-001-i3925-vaults-function-inventory/closure.py
-vaults functions 224; distinct outside call targets 763; without an owner in owners.tsv.gz 9
+vaults functions 235; distinct outside call targets 787; without an owner in owners.tsv.gz 12
 0x2630fd0 260 shared callers 166 outside vaults 164
 0x3002060 203 shared callers 2 outside vaults 1
 0x3d50670 2216 shared callers 16 outside vaults 15
 0x3d517e0 626 shared callers 435 outside vaults 434
 0x3ee7590 260 shared callers 161 outside vaults 159
 0x4199450 486 shared callers 39 outside vaults 36
+0x421dc00 1393 shared callers 105 outside vaults 103
 0x4e1c140 260 shared callers 167 outside vaults 165
+0x4e37170 164 shared callers 6 outside vaults 5
 0x4e38270 1115 shared callers 14 outside vaults 13
 0x4e386d0 2193 shared callers 17 outside vaults 16
+0x55a03c0 515 shared callers 4 outside vaults 3
 targets reached only from vaults functions: 0
 rc=0

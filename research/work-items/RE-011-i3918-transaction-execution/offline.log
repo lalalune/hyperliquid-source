@@ -1,0 +1,33 @@
+Rebased on origin/main ef2be59146. Rust 1.95.0, cargo --offline --locked, capstone 5.0.7. The target is never executed.
+
+$ python3 -B verify.py | diff - observations.txt
+(no output, 7 of 7 controls detected, cases.txt equal)
+
+$ cargo test --offline --locked --manifest-path src/evm/Cargo.toml
+253 tests passed, 0 failed
+
+$ cargo test --offline --no-fail-fast --manifest-path src/hl-node/Cargo.toml     # base e3a2847b8f, whose lock file was stale
+134 test targets ok, 0 failed
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_call_and_estimate_gas --test evm_simulation_context
+    --test evm_block_seal --test evm_executor --test checkpoint_kill
+4 targets ok; checkpoint_kill failed: "the writer made too little progress: 0". It kills a writer after 15 to 67 ms and the
+machine was loaded. It passed in the full run above and tests no EVM code.
+
+Cases that are not stored, replayed through a temporary copy of the Rust test (seeds 400 to 3099; 400 to 1799 shortened,
+of which 400 to 699 are stored). (cases, transactions), all without a difference:
+  more0.txt  (900, 1576)
+  more1.txt  (900, 1551)
+  more2.txt  (900, 1572)
+  m0.txt  (350, 620)
+  m1.txt  (350, 598)
+  m2.txt  (350, 620)
+  m3.txt  (350, 615)
+
+Controls of packets that patch files changed here: RE-012-i11361-out-of-gas-kinds 4 of 4 rejected, RE-012-i11361-block-hash-miss 3 of 3,
+RE-012-i11361-precompile-failure-texts 5 of 5, RE-011-i3918-builder-nonce-prune 5 of 5, RE-011-i3918-executor-l1-wiring 4 of 5 (the
+fifth is the one that its README lists as not detected).
+
+$ make verify catalogue-check
+Both fail, with the same messages as unmodified origin/main in the same clone: artifacts/visor/captured/hl-visor is a Git LFS pointer
+there, and catalogue-check stops with "Overlapping target windows would double count bytes".

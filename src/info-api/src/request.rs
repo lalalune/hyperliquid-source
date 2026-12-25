@@ -341,12 +341,20 @@ impl FileSnapshotKind {
         }
     }
 
-    /// Payload fields observed immediately after `l4Snapshots` at `.rodata` `0x5f65cb`.
+    /// Declared payload fields in serializer order. The two selection flags sit
+    /// immediately after `l4Snapshots` at `.rodata` `0x5f65cb`; the variant also
+    /// declares the optional `coin` and the defaulted `includeL4Details` flag,
+    /// which the handler validates (and rejects repeats of) like the flags.
     #[must_use]
     pub const fn payload_fields(self) -> &'static [&'static str] {
         match self {
             Self::ReferrerStates => &[],
-            Self::L4Snapshots => &["includeUsers", "includeTriggerOrders"],
+            Self::L4Snapshots => &[
+                "includeUsers",
+                "includeTriggerOrders",
+                "coin",
+                "includeL4Details",
+            ],
         }
     }
 }
@@ -1001,5 +1009,17 @@ mod tests {
                 "{trailing:?}"
             );
         }
+    }
+
+    #[test]
+    fn l4_snapshots_payload_fields_cover_every_declared_field() {
+        // `coin` (optional) and `includeL4Details` (defaulted) are declared
+        // fields of the variant, not unknown keys: the handler validates
+        // their types and rejects repeats of either.
+        assert_eq!(
+            FileSnapshotKind::L4Snapshots.payload_fields(),
+            ["includeUsers", "includeTriggerOrders", "coin", "includeL4Details"]
+        );
+        assert!(FileSnapshotKind::ReferrerStates.payload_fields().is_empty());
     }
 }

@@ -1,0 +1,15 @@
+$ verify.py --self-test
+PASS 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
+11 damaged records refused
+
+$ block-join (probe.rs check_messages; allocator and RocksDB symbols are stubs, so it stops at line 190, the home argument)
+with the fix
+thread 'main' panicked at probe.rs:190:40:
+called `Option::unwrap()` on a `None` value
+exit 101
+without the fix
+thread 'main' panicked at probe.rs:77:9:
+assertion `left == right` failed
+  left: "Tokio spawn_blocking join: cancelled"
+ right: "Tokio spawn_blocking join: cancelled\n\nCaused by:\n    stopped"
+exit 101

@@ -29,22 +29,45 @@ only the scope and the packet list differ.
    per window in [results.tsv](results.tsv). unwind.py --check needs no compiler: it re-compares records.json with
    the node and requires results.tsv to follow. A one-bit change to a #115 call frame program must be detected.
 
-## Result (main 0cb9ddfdd0, [offline.log](offline.log))
+## Second collection pass (2026-12-24)
+
+The first pass left 213 windows without a candidate. Three more lists were run with the same collect.py, which now
+takes script arguments (the word OUT is a fresh build directory whose ELF objects are kept, then the directory is
+deleted) and --list FILE; hook.py also keeps the objects left in a TemporaryDirectory or mkdtemp directory just
+before it is removed.
+
+- [packets-more.txt](packets-more.txt): 29 lines, build.sh OUT of packets whose readers or writers build with cargo
+  (elf-rmp message and action readers, elf-json struct readers, json field writers, config-median readers, owned tree-map
+  readers, p15 oracle writers, serde-family-b, the 14 state-sequence and 5 state-sequence-b builds of their READMEs).
+- [packets-more2.txt](packets-more2.txt): 53 lines, the Python lines of packets.txt that captured no object, the packets
+  of the bodies that the exact-copy windows copy, and scripts given their compiling flags (--double-build, --verify).
+- [packets-more3.txt](packets-more3.txt): RE-007-alt-serde-visitor-links build.sh (rerun after cargo fetch --locked of its
+  12 harnesses; the registry here lacked rmp 0.8.15) and RE-007-node115-risk-average-samples after its stand-in change.
+- Not built: RE-002-node115-serde-family-b build.sh sets the target linker to true, and with --target equal to the host
+  cargo also uses it for build scripts, so it fails here (rc 101). Python scripts that only compare stored bodies
+  give no object either way.
+
+## Result (main c6e07862d1, [offline.log](offline.log))
 
 | Result | Windows | Code bytes |
 |---|---:|---:|
-| equal | 238 | 276,368 |
-| padding (end-of-object DW_CFA_nop only) | 14 | 12,501 |
-| cfa-and-table | 1 | 360 |
-| no-candidate | 213 | 249,187 |
+| equal | 363 | 454,546 |
+| padding (end-of-object DW_CFA_nop only) | 19 | 15,639 |
+| no-candidate | 84 | 68,231 |
 | total | 466 | 538,416 |
 
-- The cfa-and-table row is 0x447f950 (360 B, Prices::add_samples, RE-007-node115-risk-average-samples): its code
-  matches outside relocation fields but the rebuilt call frame program and exception table differ. Unresolved.
+First pass for comparison: equal 238 (276,368 B), padding 14, cfa-and-table 1, no-candidate 213.
+
+- 0x447f950 (Prices::add_samples, 360 B) was cfa-and-table: the stand-ins for its callees entry and update were
+  inferred nounwind. With stand-ins that may panic (RE-007-node115-risk-average-samples) its exception table equals
+  the node table and only end-of-object padding differs, so it is now a padding row.
 - Padding rows need the same gate decision as in RE-005 (is end-of-object padding equal?), or a rebuild that
   places the function elsewhere in its object.
-- no-candidate rows come mostly from packets whose scripts captured no objects. They need a second script line
-  (for example build.sh of RE-007-alt-serde-visitor-links) or a rebuild of the packet crate.
+- The 84 no-candidate rows come from packets without a compiling script here (consolidation waves, market-id lookups,
+  placement-only relocation waves, scripts that fail in this checkout) and two exact-copy rows.
+- Observation only: no window, data window, gate or denominator changes. A window is equal when some captured function
+  with the same code outside relocation fields has the node record; the object may come from another packet.
 
 Reproduce: python3 -B research/work-items/RE-007-i3916-risk-unwind-records/unwind.py --check (seconds).
-Full rebuild: collect.py OUTDIR (about 2 hours on 16 vCPU), then unwind.py --write OUTDIR/*.
+Full rebuild: collect.py OUTDIR (about 2 hours on 16 vCPU), collect.py OUTDIR2 --list packets-more.txt (and more2,
+more3, about 40 minutes together), then unwind.py --write OUTDIR/* OUTDIR2/* ....

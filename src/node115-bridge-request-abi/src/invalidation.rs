@@ -367,3 +367,45 @@ pub fn unwind_layout(
     }
     release(layouts, 3 * 32);
 }
+
+/// Failed conversion at 0x169c216 in one tag-seven normalization frame.
+/// An array element is a borrowed word. Only a completed array in the
+/// outer frame owns another allocation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Normalizing {
+    Label,
+    Array,
+    Element { index: u64, count: u64 },
+    Scalar { children: u64, count: u64 },
+}
+
+/// Replay one 0x169c28f landing pad on a valid detached frame. The caller
+/// supplies the allocation base of that frame. Report each initialized
+/// descriptor before its descendants, then release by capacity. For nested
+/// failures the enclosing frame separately resumes at Normalizing::Array.
+pub fn unwind_normalization(
+    base: u64,
+    failed: Normalizing,
+    mut visit: impl FnMut(u64),
+    mut release: impl FnMut(u64, u64),
+) {
+    use Normalizing::*;
+    let (initialized, capacity) = match failed {
+        Label => (0, 3),
+        Array => (1, 3),
+        Element { index, count } => (index, count),
+        Scalar { .. } => (2, 3),
+    };
+    for i in 0..initialized {
+        visit(base + 32 * i);
+    }
+    if let Scalar { children, count } = failed {
+        for i in 0..count {
+            visit(children + 32 * i);
+        }
+        if count != 0 {
+            release(children, 32 * count);
+        }
+    }
+    release(base, 32 * capacity);
+}

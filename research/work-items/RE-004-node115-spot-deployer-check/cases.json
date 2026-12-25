@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "main-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "Who may run a spot deploy action: the two copies of the owner check that the exchange handlers call",
+  "issues": "#3908 #3920 #3929",
+  "notes": "**What the function does.** `fn(out, state: &State, user: &[u8; 20], action: &SpotDeployAction) -> Result<(), L1Error>`. The spot deploy handlers\ncall it first: 0x5439240 (recording wrapper 0x5545b30, router 0x55faa80) calls 0x55cee20, 0x5439d70 (timed wrapper 0x550ee90, router 0x55f99b0)\ncalls 0x55cf140. The two bodies differ only in the place of the validator set in the state: +0x4a78 in 0x55cee20, +0x3f08 in 0x55cf140.\n\nThe action is an enum of sixteen variants whose tag lies in the capacity niche of variant 8. By variant number:\n\n1. 0, 1 and 4 name no existing token: success.\n2. 10: some token of the spot metadata (rows of 0x158 bytes, `Vec` at state +0xa8) must have this user as its deployer (`Option<[u8; 20]>` at +0x142).\n   Otherwise error 0xee with the text \"deployer has not deployed a spot token\".\n3. 5 names a pair at +0x48: error 0x154 from 0xccccccccccccccc (`usize::MAX / 20`) up, error 0x66 above 9,999 or past the pairs (rows of 0x20 bytes, `Vec` at\n   state +0x90), both with the number. The check goes on with the first token of the pair.\n4. All others name a token at +8, +0x20, +0x50 or +0x60 of the action; past the token rows it is error 0xfa.\n5. For the token found this way the deployer must equal the user, otherwise error 0xef. If the user is an active validator (0x36c8430) or the zero address,\n   the deployer must be absent instead: a validator can act on tokens that have no deployer, but not on tokens of other people.\n\n**Observed**: offsets, sizes, constants, error numbers, the text, call targets, the panic locations `l1/src/spot_meta.rs:119:33` (`unwrap` of a row lookup) and\n`590:25` (index of a pair). **Inferred**: all type and field names; \"deployer\" follows from the error text and from the handlers.\n\n**What the source shape shows.** The token is put into a one-element vector which a loop consumes, although every action names at most one token. The\nallocation of variant 5 stays a call to `box_new_uninit` because that arm is rare (one of sixteen), while the one of the token arm is inlined. Each test is\na method of its own with `?`; two tests joined with `and_then` give one common error block, the node has two. The row lookup inside the loop of variant 10 keeps its\nrange check, so the lookup came from another codegen unit or crate.\n\n**Replaces** the unequal 759-byte candidates of RE-004-i3908-p02v-assets-near-miss-extents for both addresses. They are kept in the records as `prior_candidate`.\n\n**Build devices**: `#[inline(never)]` on the check and on a second user of the allocation helper (`other_vectors`, without it the constant layout is\npropagated into the helper), a crate `staking` with the validator test, stand-in types with the observed offsets, one generic source for both layouts. The bodies are equal at\n2 to 16 codegen units.\n\n**Open**: 0x2c58950, the third copy (786 bytes, called by 0x2948700), has the same 181 instructions, but two cold blocks at its end (allocation error, `unwrap` in the\nloop of variant 10) are in the other order. It is not registered here."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN7staking7Staking19is_active_validator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36c8430",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5boxed14box_new_uninit(\\.llvm\\.\\d+)?$": "0x543bf40",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x55cee20",
+   "build": "main-u2",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_27node115_spot_deployer_check6deploy3w005checkNtB4_9LongStateEB6_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot deploy owner check, state with the validator set at +0x4a78: the deployer of the named token must be the signer (0x55cee20)"
+  },
+  {
+   "address": "0x55cf140",
+   "build": "main-u2",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_27node115_spot_deployer_check6deploy3w005checkNtB4_10ShortStateEB6_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot deploy owner check, state with the validator set at +0x3f08: the deployer of the named token must be the signer (0x55cf140)"
+  }
+ ]
+}

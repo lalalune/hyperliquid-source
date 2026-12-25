@@ -280,6 +280,34 @@ def main():
         else:
             check(False, "pinned vtable table read-only")
 
+    # 0x6076062 (null map) and 0x6076153 (null name): zero pointer qwords are null
+    for z in (0, 1 << 64):
+        tr = []
+        check(model.fill_ticker_map(z, [(0, "a")], [{0: 1}], 0, trace=tr) is False
+              and tr == [], "null map qword %r returns False without locking" % (z,))
+        out_z = {"old": 1}
+        tr2 = []
+        try:
+            model.fill_ticker_map(out_z, [(0, z)], [{0: 1}], 0, trace=tr2)
+        except model.LogicError as exc:
+            check(str(exc) == model.LOGIC_ERROR_MESSAGE
+                  and out_z == {}
+                  and tr2 == ["lock:+0x38", "unlock:+0x38 (exception path)"],
+                  "null name qword %r clears, locks, raises LogicError, unlocks" % (z,))
+        else:
+            check(False, "null name qword %r must raise LogicError" % (z,))
+    # bool False must not alias a null pointer qword
+    for fn, lbl in (
+        (lambda: model.fill_ticker_map(False, [], [{}], 0), "bool False out refused"),
+        (lambda: model.fill_ticker_map({}, [(0, False)], [{0: 1}], 0), "bool False name refused"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, lbl)
+        else:
+            check(False, lbl)
+
     print("%d checks passed" % CHECKS[0])
 
 

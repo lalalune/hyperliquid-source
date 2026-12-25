@@ -1,0 +1,71 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x4f00c30",
+   "end": "0x4f00f06",
+   "label": "<revm_context::context::Context<revm_context::block::BlockEnv, revm_context::tx::TxEnv, revm_context::cfg [stand-in type arguments]",
+   "symbol": "^_RNvXs2_NtCs[0-9A-Za-z]+_12revm_context7contextINtB5_7ContextNtNtB7_5block8BlockEnvNtNtB7_2tx5TxEnvNtNtB7_3cfg6CfgEnvINtNtCs[0-9A-Za-z]+_23revm_database_interface8empty_db12EmptyDBTypedNtCs[0-9A-Za-z]+_2up5NeverEINtNtB7_7journal7JournalB1P_EuNtCs[0-9A-Za-z]+_20re11_host_sstore_1159LazyLocalENtNtCs[0-9A-Za-z]+_22revm_context_interface4host4Host21sstore_skip_cold_loadB3Q_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 726,
+   "raw_equal": 710,
+   "fields": [
+    {
+     "offset": 63,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs1_NtCsgvbsrvnw3yD_9hashbrown3mapINtB6_7HashMapNtNtNtCsb9eBueL1sgz_16alloy_primitives4bits7address7AddressNtCsh0uPwRnNGdD_10revm_state7AccountINtNtNtBU_3map5fixed13FbBuildHasherKj14_EE7get_mutBO_ECsPgji2bXX9L_20re11_host_sstore_115",
+     "target": "0x4ef9240"
+    },
+    {
+     "offset": 199,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h158b31b70fb9fa1cE",
+     "target": "0x43bc980",
+     "slot": "0x64e6cf0"
+    },
+    {
+     "offset": 287,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN22revm_context_interface15journaled_state7account34JournaledAccount$LT$DB$C$ENTRY$GT$20sload_concrete_error17hee07e1cfc53db3bcE",
+     "target": "0x433bcf0",
+     "slot": "0x64e6d98"
+    },
+    {
+     "offset": 530,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h158b31b70fb9fa1cE",
+     "target": "0x43bc980",
+     "slot": "0x64e6cf0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ed00283078c068d058e048f03860203ba020e38410e30420e28420e20420e18420e10410e08",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "98de58fc980b1b76e5fba6d050e54da2a652b798f7fd9fc2824984480feae8c7",
+   "body_sha256": "d0ce959c452b305fe79c62f13495d30efa2fce7754273877c3761a45d7ac90e2",
+   "dependency": "vendored-crates",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvMs1_NtCsgvbsrvnw3yD_9hashbrown3mapINtB6_7HashMapNtNtNtCsb9eBueL1sgz_16alloy_primitives4bits7address7AddressNtCsh0uPwRnNGdD_10revm_state7AccountINtNtNtBU_3map5fixed13FbBuildHasherKj14_EE7get_mutBO_ECsPgji2bXX9L_20re11_host_sstore_115",
+   "target": "0x4ef9240",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN22revm_context_interface15journaled_state7account34JournaledAccount$LT$DB$C$ENTRY$GT$20sload_concrete_error17hee07e1cfc53db3bcE",
+   "target": "0x433bcf0",
+   "basis": "different body: 1307 bytes built, 2265 in the node"
+  },
+  {
+   "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h158b31b70fb9fa1cE",
+   "target": "0x43bc980",
+   "basis": "different body: 38 bytes built, 100 in the node"
+  }
+ ]
+}

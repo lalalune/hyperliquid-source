@@ -523,10 +523,10 @@ def decode(read, va):
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x16 and not opsize:
             reg, rm = modrm(True)
-            return finish("movhps", ("x", reg), rm, 8)
+            return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
         if two == 0x12 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("movlps", ("x", reg), rm, 8)
+            return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
         if two == 0x7E and opsize and not wide:
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
@@ -740,6 +740,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -754,6 +755,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -974,7 +976,21 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif count <= bits:
+                    self.cf = bool(value >> (count - 1) & 1)
+                else:
+                    self.cf = op == "sar" and bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1143,6 +1159,10 @@ class Machine:
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlps":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.get(row.b, 8)
+        elif op == "movhlps":
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
+        elif op == "movlhps":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.xmm[row.b[1]] & MASK[8]) << 64
         elif op == "movdout":
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklqdq":

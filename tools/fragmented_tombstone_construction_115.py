@@ -71,6 +71,11 @@ def _qword(value, label):
     return value & MASK64
 
 
+def _is_null_pointer(value):
+    _require_fields('MASK64')
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _count(value, label):
     # The shared_ptr counts at ctrl+0x8/+0xc are 32-bit words: the
     # copy bump is an `addl` and the packed compare reads both
@@ -109,11 +114,13 @@ class SharedPtr:
 
     def copy(self):
         """Copy-construct: bump the use count, return the new holder."""
-        _require_fields('SharedPtr', '_count')
-        if self.ctrl is None:
+        _require_fields('SharedPtr', '_count', '_is_null_pointer', 'MASK64')
+        if _is_null_pointer(self.ctrl):
             # 0x5f314d7..0x5f314e7 / 0x5f31603..0x5f31618: store {ptr, ctrl}
-            # before testing ctrl; a null ctrl skips only the refcount bump.
-            return SharedPtr(self.ptr, None, 0, 0)
+            # before testing ctrl (`test %rax,%rax`); a null ctrl (None, 0,
+            # 2**64) skips only the refcount bump.
+            ctrl_val = None if self.ctrl is None else 0
+            return SharedPtr(self.ptr, ctrl_val, 0, 0)
         # The bump is an `addl`: it wraps at 32 bits.
         return SharedPtr(self.ptr, self.ctrl,
                          (_count(self.use_count, "use_count") + 1)
@@ -124,8 +131,8 @@ class SharedPtr:
         """Mutate counts per _M_release (0x5d350c0) / last-use (0x5d35070)
         and return 'dispose' when this release destroys the object,
         else 'decrement' (or 'noop' for null ctrl)."""
-        _require_fields('PACKED_COUNTS', '_count')
-        if self.ctrl is None:
+        _require_fields('PACKED_COUNTS', '_count', '_is_null_pointer')
+        if _is_null_pointer(self.ctrl):
             return "noop"
         if self.packed() == PACKED_COUNTS:
             self.use_count = 0
@@ -394,14 +401,15 @@ def block_table_new_iterator(shared_list, icmp, snapshot, upper_bound):
     -> null; else ctor List with seq = snapshot (or 0x00ffffffffffffff
     kMaxSequenceNumber via 0x60fcefe movabs when the ReadOptions snapshot
     is absent), slice = ReadOptions+0x58, arg6 = 0."""
-    _require_fields('SPLIT_MAX_SEQNUM', 'SharedPtr', 'ctor_list')
+    _require_fields('SPLIT_MAX_SEQNUM', 'SharedPtr', '_is_null_pointer', 'ctor_list')
     if shared_list is None:
         return None
     # A duck with ptr None is not the null shared_ptr<List>:
     # only the exact holder's null arm returns null unread.
     if type(shared_list) is not SharedPtr:
         raise ValueError("shared_list must be an exact SharedPtr")
-    if shared_list.ptr is None:
+    # 0x60fcef2..0x60fcefc: mov 0x208(%rax),%rbx; test %rbx,%rbx; je 0x60fcf50.
+    if _is_null_pointer(shared_list.ptr):
         return None
     # 0x60fcefe: movabs $0xffffffffffffff,%r13 when snapshot is null.
     seq = SPLIT_MAX_SEQNUM if snapshot is None else snapshot

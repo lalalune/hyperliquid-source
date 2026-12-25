@@ -21,7 +21,7 @@ Verified byte-for-byte against `evm_rpc::EvmRpcServer` on a peer-synced (20 bloc
 | `eth_usingBigBlocks` params | `0x1f2ab10..0x1f2b1c0` positional `[address]` + named `{"address": ...}` | `parse_single_address` in `evm_rpc_views.rs` & `http_server.rs` |
 | `eth_getSystemTxsByBlockNumber` / `Hash` | `0x2a288e0->0x2a0b970->0x2a0bf50`, `0x2a28c80`, row layout `0x232dff0->0x255bc60` | `StoredEvmBlock::system_transactions` in `evm_blocks.rs`, `engine.rs`, `evm_rpc_views.rs`, `http_server.rs` |
 | `eth_call` / `eth_estimateGas` block context | Synchronized `BASEFEE`, `TIMESTAMP`, `NUMBER`, `GASLIMIT`, `BLOCKHASH` | `ParsedSimulation::prepare` in `src/hl-node/src/http_server/evm_call.rs` (read-only; `abci_state_root` unchanged) |
-| HTTP connection limit | `0x5ca48cf` (file offset `0x5ca38cf`): `be 80 00 00 00` (`mov esi, 0x80` = `128`) in `listen(fd, 128)` | `MAX_CONNECTIONS: usize = 128` in `src/hl-node/src/http_server.rs` |
+| HTTP `listen` backlog | `0x5ca48cf` (file offset `0x5ca38cf`): `be 80 00 00 00` (`mov esi, 0x80` = `128`) in `listen(fd, 128)`. Corrected: this is not a limit of open connections, and #115 has none ([RE-012-i11361-evm-request-limits](../RE-012-i11361-evm-request-limits/README.md)) | `MAX_CONNECTIONS: usize = 128` in `src/hl-node/src/http_server.rs` is a rule of `hl-node` |
 | Atomic checkpoint staging cleanup | Full-disk resilience on `checkpoint_dir::publish()` | Immediate `.staging-<name>` removal on write/sync failure in `src/hl-node/src/checkpoint_dir.rs` |
 
 ## 2. Synchronized 120-Block Memory & Disk Telemetry

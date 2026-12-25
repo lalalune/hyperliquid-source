@@ -57,8 +57,16 @@ FACTORY_COUNTS = 0x100000001
 SCALE = 0x431BDE82D7B634DB
 
 
+def _i64(value):
+    """A qword read as the signed 64-bit value imul/sar operate on."""
+    value &= 0xFFFFFFFFFFFFFFFF
+    return value - (1 << 64) if value >> 63 else value
+
+
 def scaled_add(v40):
-    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae."""
+    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae. The
+    operand is the signed qword at +0x40 (0x6025f9c, 0x6025fa0)."""
+    v40 = _i64(v40)
     product = SCALE * v40  # signed 128-bit product
     high = product >> 64  # arithmetic shift, floor for negatives
     return (high >> 18) + (1 if v40 < 0 else 0)
@@ -94,6 +102,14 @@ class ControlBlock:
         return "ControlBlock(use=%d, weak=%d)" % (self.use, self.weak)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x60293f6 / 0x6029837 / 0x5fcc731 / 0x5fd2188 / 0x5fd2252 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class SharedPtr:
     """A shared_ptr: (object, control block). Copying bumps the use
     count (0x64ed290 selector in the binary); releasing follows the
@@ -106,7 +122,7 @@ class SharedPtr:
     def copy(self):
         """The wrapper ctor's copy at 0x5fd00f4..0x5fd0104: bump the
         32-bit use count and share the control block."""
-        if self.control is not None:
+        if not _is_null_qword(self.control):
             self.control.use = (self.control.use + 1) & 0xFFFFFFFF
         return SharedPtr(self.obj, self.control)
 
@@ -116,7 +132,7 @@ class SharedPtr:
         otherwise 32-bit decrement use_count and call 0x5d35070 when old use was 1."""
         events = []
         ctrl = self.control
-        if ctrl is None:
+        if _is_null_qword(ctrl):
             return events
         use = ctrl.use & 0xFFFFFFFF
         weak = ctrl.weak & 0xFFFFFFFF
@@ -256,7 +272,7 @@ class Wrapper:
         obj = cls.__new__(cls)
         obj.vtable = WRAPPER_VTABLE
         obj.options = OptionsVector()
-        obj.wrapped = wrapped.copy() if wrapped is not None else None
+        obj.wrapped = wrapped.copy() if not _is_null_qword(wrapped) else None
         obj.deleted = False
         obj.size = WRAPPER_SIZE
         obj.options.append("", "this+0x20", 0x6504B80)
@@ -271,7 +287,7 @@ class Wrapper:
         # 0x602963a (Emulated D0): mov %rax,(%rdi) stores 0x64cdd88
         # before the null test and release of the +0x28 control block.
         self.vtable = WRAPPER_VTABLE
-        if self.wrapped is not None:
+        if not _is_null_qword(self.wrapped):
             events.extend(self.wrapped.release())
             self.wrapped = None
         self.vtable = BASE_VTABLE
@@ -315,7 +331,7 @@ class EmulatedClock(Wrapper):
         obj = cls.__new__(cls)
         obj.vtable = WRAPPER_VTABLE  # the wrapper ctor installs this
         obj.options = OptionsVector()
-        obj.wrapped = wrapped.copy() if wrapped is not None else None
+        obj.wrapped = wrapped.copy() if not _is_null_qword(wrapped) else None
         obj.deleted = False
         obj.size = EMULATED_SIZE
         obj.options.append("", "this+0x20", 0x6504B80)
@@ -323,8 +339,10 @@ class EmulatedClock(Wrapper):
         _out, value_out = get_current_time(0x4FB647D0)
         obj.seeded = value_out  # +0x30
         obj.offset40 = 0  # +0x40, zeroed by the ctor
-        obj.mode = mode
-        obj.mode_dup = mode  # +0x48 and +0x49
+        # 0x60293ee movzbl %bpl,%eax; 0x60293f4 mov %cl,%ah; 0x602940f
+        # mov %ax,0x48(%rbx): only the low byte of mode is stored.
+        obj.mode = mode & 0xFF
+        obj.mode_dup = mode & 0xFF  # +0x48 and +0x49
         obj.options.append("", "this", 0x6505960)
         obj.options.append("", "this", 0x6505920)
         return obj
@@ -350,14 +368,15 @@ class EmulatedClock(Wrapper):
         +0x48 set returns *(node+0x30) plus the scaled add of
         *(node+0x40); flag clear recurses to the wrapped clock,
         merges the result, then runs the scaled add when the
-        merged code is 0. Returns (code, value)."""
-        if self.mode:
-            return 0, self.seeded + scaled_add(self.offset40)
-        if self.wrapped is None:
+        merged code is 0. Returns (code, value). The flag is one byte
+        (0x6025ee9 movzbl) and the sum is a qword add (0x6025fae)."""
+        if self.mode & 0xFF:
+            return 0, _i64(self.seeded + scaled_add(self.offset40))
+        if _is_null_qword(self.wrapped):
             return 0, value_out
         code, value = self.wrapped.obj.get_current_time(value_out)
         if code == 0:
-            value += scaled_add(self.offset40)
+            value = _i64(value + scaled_add(self.offset40))
         return code, value
 
 
@@ -445,12 +464,12 @@ class RegistryNode:
         stored function (op 3), then tail-jump to entry->D0 if non-null."""
         events = []
         self.vtable = NODE_VTABLE
-        if self.function is not None:
+        if not _is_null_qword(self.function):
             events.append("manager-op3")
             self.function.destroy()
             self.function = None
         # 0x5fcc72d..0x5fcc734: mov 0x8(%rbx),%rdi; test %rdi,%rdi; je 0x5fcc740
-        if self.entry is not None:
+        if not _is_null_qword(self.entry):
             events.append("entry-d0")
             self.entry = None
         return events
@@ -515,7 +534,7 @@ def invoker_swap(cell, new_clock):
     clock (or None)."""
     old = cell[0]
     cell[0] = new_clock
-    if old is not None:
+    if not _is_null_qword(old):
         old.dtor_d0()
     return old
 

@@ -297,6 +297,38 @@ def test_snprintf_buffer_and_sizes_are_exact():
         else:
             raise AssertionError("inexact snprintf spelling accepted")
 
+def test_missing_keys_checked_in_binary_descending_order():
+    # main.txt 0x5eeddea..0x5eee1a5 performs the 20 map::at / lower_bound
+    # lookups in descending order 21, 20, ..., 3, 1, after formatting `name`.
+    second = dict(m.SECOND)
+    del second[1]
+    del second[21]
+    for fn in (lambda: m.header_row("Level", second),
+               lambda: m.format_header("default", "Level", second)):
+        try:
+            fn()
+        except m.MissingKeyError as exc:
+            assert exc.args[0] == 21, exc
+        else:
+            raise AssertionError("expected MissingKeyError(21)")
+    second2 = dict(m.SECOND)
+    del second2[1]
+    del second2[3]
+    try:
+        m.format_header("default", "Level", second2)
+    except m.MissingKeyError as exc:
+        assert exc.args[0] == 3, exc
+    else:
+        raise AssertionError("expected MissingKeyError(3)")
+    # 0x5eedde5 formats `name` before the first map::at(21) at 0x5eeddea.
+    try:
+        m.format_header(123, "Level", {})
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("expected TypeError for non-str name before map::at")
+
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -307,7 +339,8 @@ def main():
              test_row_format_literals_match_binary,
              test_c_strings_and_pair_map_are_exact,
              test_pinned_tables_and_missing_key_are_exact,
-             test_snprintf_buffer_and_sizes_are_exact]
+             test_snprintf_buffer_and_sizes_are_exact,
+             test_missing_keys_checked_in_binary_descending_order]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

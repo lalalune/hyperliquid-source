@@ -1,0 +1,99 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "launches": [
+  {
+   "poller": "0x2aeaef0",
+   "call": "0x2aed348",
+   "name": "node save visor_abci_state"
+  },
+  {
+   "poller": "0x2cb6500",
+   "call": "0x2cb8968",
+   "name": "node save visor_abci_state"
+  }
+ ],
+ "loop": [
+  "0x5648400",
+  "0x5942870",
+  "0x50de010",
+  "0x4e3fe00",
+  "seconds 5"
+ ],
+ "loop_location": [
+  [
+   "node/src/node.rs",
+   914,
+   42
+  ]
+ ],
+ "writers": [
+  {
+   "call": "0x59ec380",
+   "function": "0x59ec200",
+   "location": [
+    "node/src/node.rs",
+    659,
+    50
+   ]
+  },
+  {
+   "call": "0x5a08250",
+   "function": "0x5a07ec0",
+   "location": [
+    "l1/src/abci/engine.rs",
+    316,
+    46
+   ]
+  },
+  {
+   "call": "0x5443a82",
+   "function": "0x5443930",
+   "location": [
+    "node/src/node.rs",
+    659,
+    50
+   ]
+  },
+  {
+   "call": "0x5a08ab0",
+   "function": "0x5a08720",
+   "location": [
+    "l1/src/abci/engine.rs",
+    316,
+    46
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "va": "0x2aed341",
+   "old": 26,
+   "new": 25,
+   "refused": "other result"
+  },
+  {
+   "va": "0x5a39722",
+   "old": 5,
+   "new": 6,
+   "refused": "loop [90473472, 93595760, 84795408, 82050560, 'seconds 6']"
+  },
+  {
+   "va": "0x5a3971c",
+   "old": 224,
+   "new": 0,
+   "refused": "loop [90473472, 93595760, 84795408, 'seconds 5']"
+  },
+  {
+   "va": "0x59ec2d0",
+   "old": 132,
+   "new": 133,
+   "refused": "guard"
+  },
+  {
+   "va": "0x5a08251",
+   "old": 235,
+   "new": 0,
+   "refused": "wrapper"
+  }
+ ]
+}

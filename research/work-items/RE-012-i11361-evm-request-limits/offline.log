@@ -1,0 +1,23 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-evm-request-limits/verify.py | diff -u research/work-items/RE-012-i11361-evm-request-limits/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib evm_request
+test http_server::evm_request_tests::replies_have_the_limits_of_node115 ... ok
+test http_server::evm_request_tests::a_body_is_read_as_node115_reads_it ... ok
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_request_limits
+test a_body_that_is_not_read_has_the_reply_of_node115 ... ok
+
+$ bash research/work-items/RE-012-i11361-evm-request-limits/controls.sh
+control a batch reply of the limit refused: rejected
+control a reply of the limit refused: rejected
+control a batch after a space: rejected
+control no ID from an array of one: rejected
+control another order of the members: rejected
+control the ID as it arrived: rejected
+control a body of the limit refused: rejected
+control no check of UTF-8: rejected
+control the size before the type: rejected

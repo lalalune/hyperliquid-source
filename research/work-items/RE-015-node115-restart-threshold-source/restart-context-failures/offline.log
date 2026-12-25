@@ -1,0 +1,211 @@
+RE-012 #3927 Linux #115 bash research/work-items/RE-015-node115-restart-threshold-source/restart-context-failures/replay.sh
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1f6dc32449a9e522fd196fb2e766a421d47d9b0eadb329b56471f2af2d0a2d30  src/node115-restart-delay/comparison/context.rs
+86c4d65655b28614abad1dc794c8677c88d118874046c4fffd33209589feb594  research/work-items/RE-015-node115-restart-threshold-source/restart-context-failures/replay.sh
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0033fd78 0000000000000028 0033fd7c FDE cie=00000000 pc=0000000005cf2b50..0000000005cf2c34
+0033fdd0 0000000000000010 0033fdd4 FDE cie=00000000 pc=0000000005cf3050..0000000005cf3087
+004dbba8 0000000000000030 00145480 FDE cie=0039672c pc=0000000002b3c9d0..0000000002b3ccb6
+00000000064df6b8  0000000000000008 R_X86_64_RELATIVE                         1680e80
+00000000064e0510  0000000000000008 R_X86_64_RELATIVE                         5ca0d20
+00000000064e0848  0000000000000008 R_X86_64_RELATIVE                         5cf2b50
+00000000064e1090  0000000000000008 R_X86_64_RELATIVE                         1680ba0
+00000000064e16c8  0000000000000008 R_X86_64_RELATIVE                         5cf3050
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002b3c9ee <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x320ba42>:
+ 2b3c9ee:	48 89 f7             	mov    rdi,rsi
+ 2b3c9f1:	ff 15 51 3e 9a 03    	call   QWORD PTR [rip+0x39a3e51]        # 64e0848 <__register_atfork@plt+0xeecb8>
+ 2b3c9f7:	49 89 c5             	mov    r13,rax
+ 2b3c9fa:	49 89 d4             	mov    r12,rdx
+ 2b3c9fd:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+ 2b3ca02:	4c 8d 74 24 50       	lea    r14,[rsp+0x50]
+ 2b3ca07:	48 89 54 24 50       	mov    QWORD PTR [rsp+0x50],rdx
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002b3ca2f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x320ba01>:
+ 2b3ca2f:	44 89 ea             	mov    edx,r13d
+ 2b3ca32:	c1 e2 04             	shl    edx,0x4
+ 2b3ca35:	49 8b 84 14 10 02 00 00 	mov    rax,QWORD PTR [r12+rdx*1+0x210]
+ 2b3ca3d:	48 85 c0             	test   rax,rax
+ 2b3ca40:	74 1a                	je     2b3ca5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x320b9d4>
+ 2b3ca42:	48 81 ca 00 02 00 00 	or     rdx,0x200
+ 2b3ca49:	49 8b 54 14 18       	mov    rdx,QWORD PTR [r12+rdx*1+0x18]
+ 2b3ca4e:	f0 48 ff 00          	lock inc QWORD PTR [rax]
+ 2b3ca52:	7e 06                	jle    2b3ca5a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x320b9d6>
+ 2b3ca54:	f0 48 ff 00          	lock inc QWORD PTR [rax]
+ 2b3ca58:	7f 02                	jg     2b3ca5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x320b9d4>
+ 2b3ca5a:	0f 0b                	ud2
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002b3cb2d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x320b903>:
+ 2b3cb2d:	41 f6 d5             	not    r13b
+ 2b3cb30:	41 0f b6 c5          	movzx  eax,r13b
+ 2b3cb34:	83 e0 01             	and    eax,0x1
+ 2b3cb37:	c1 e0 06             	shl    eax,0x6
+ 2b3cb3a:	49 01 c4             	add    r12,rax
+ 2b3cb3d:	49 81 c4 f8 01 00 00 	add    r12,0x1f8
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005cf2b50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558e0>:
+ 5cf2b50:	41 56                	push   r14
+ 5cf2b52:	53                   	push   rbx
+ 5cf2b53:	48 83 ec 18          	sub    rsp,0x18
+ 5cf2b57:	48 89 fb             	mov    rbx,rdi
+ 5cf2b5a:	49 c7 c6 d0 ee ff ff 	mov    r14,0xffffffffffffeed0
+ 5cf2b61:	64 41 0f b6 4e 48    	movzx  ecx,BYTE PTR fs:[r14+0x48]
+ 5cf2b67:	83 f9 01             	cmp    ecx,0x1
+ 5cf2b6a:	74 55                	je     5cf2bc1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5586f>
+ 5cf2b6c:	b0 01                	mov    al,0x1
+ 5cf2b6e:	83 f9 02             	cmp    ecx,0x2
+ 5cf2b71:	75 2f                	jne    5cf2ba2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5588e>
+ 5cf2b73:	88 44 24 07          	mov    BYTE PTR [rsp+0x7],al
+ 5cf2b77:	48 8d 44 24 07       	lea    rax,[rsp+0x7]
+ 5cf2b7c:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 5cf2b81:	48 8b 05 40 eb 7e 00 	mov    rax,QWORD PTR [rip+0x7eeb40]        # 64e16c8 <__register_atfork@plt+0xefb38>
+ 5cf2b88:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 5cf2b8d:	48 8d 3d c3 8c 74 fa 	lea    rdi,[rip+0xfffffffffa748cc3]        # 43b857 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x590cbd9>
+ 5cf2b94:	48 8d 74 24 08       	lea    rsi,[rsp+0x8]
+ 5cf2b99:	48 89 da             	mov    rdx,rbx
+ 5cf2b9c:	ff 15 16 cb 7e 00    	call   QWORD PTR [rip+0x7ecb16]        # 64df6b8 <__register_atfork@plt+0xedb28>
+ 5cf2ba2:	64 48 8b 3c 25 00 00 00 00 	mov    rdi,QWORD PTR fs:0x0
+ 5cf2bab:	4c 01 f7             	add    rdi,r14
+ 5cf2bae:	48 8d 35 5b c8 fe ff 	lea    rsi,[rip+0xfffffffffffec85b]        # 5cdf410 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x69020>
+ 5cf2bb5:	ff 15 55 d9 7e 00    	call   QWORD PTR [rip+0x7ed955]        # 64e0510 <__register_atfork@plt+0xee980>
+ 5cf2bbb:	64 41 c6 46 48 01    	mov    BYTE PTR fs:[r14+0x48],0x1
+ 5cf2bc1:	64 49 8b 06          	mov    rax,QWORD PTR fs:[r14]
+ 5cf2bc5:	48 b9 ff ff ff ff ff ff ff 7f 	movabs rcx,0x7fffffffffffffff
+ 5cf2bcf:	48 39 c8             	cmp    rax,rcx
+ 5cf2bd2:	73 46                	jae    5cf2c1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55816>
+ 5cf2bd4:	48 8d 48 01          	lea    rcx,[rax+0x1]
+ 5cf2bd8:	64 49 89 0e          	mov    QWORD PTR fs:[r14],rcx
+ 5cf2bdc:	64 49 8b 4e 08       	mov    rcx,QWORD PTR fs:[r14+0x8]
+ 5cf2be1:	48 83 f9 02          	cmp    rcx,0x2
+ 5cf2be5:	74 40                	je     5cf2c27 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55809>
+ 5cf2be7:	64 49 8b 56 10       	mov    rdx,QWORD PTR fs:[r14+0x10]
+ 5cf2bec:	b8 01 00 00 00       	mov    eax,0x1
+ 5cf2bf1:	be 01 00 00 00       	mov    esi,0x1
+ 5cf2bf6:	f0 48 0f c1 32       	lock xadd QWORD PTR [rdx],rsi
+ 5cf2bfb:	83 f9 01             	cmp    ecx,0x1
+ 5cf2bfe:	75 07                	jne    5cf2c07 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55829>
+ 5cf2c00:	48 85 f6             	test   rsi,rsi
+ 5cf2c03:	79 09                	jns    5cf2c0e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55822>
+ 5cf2c05:	eb 2b                	jmp    5cf2c32 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557fe>
+ 5cf2c07:	48 85 f6             	test   rsi,rsi
+ 5cf2c0a:	78 26                	js     5cf2c32 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557fe>
+ 5cf2c0c:	31 c0                	xor    eax,eax
+ 5cf2c0e:	64 49 ff 0e          	dec    QWORD PTR fs:[r14]
+ 5cf2c12:	48 83 c4 18          	add    rsp,0x18
+ 5cf2c16:	5b                   	pop    rbx
+ 5cf2c17:	41 5e                	pop    r14
+ 5cf2c19:	c3                   	ret
+ 5cf2c1a:	48 8d 3d 97 3a 7d 00 	lea    rdi,[rip+0x7d3a97]        # 64c66b8 <__register_atfork@plt+0xd4b28>
+ 5cf2c21:	ff 15 69 e4 7e 00    	call   QWORD PTR [rip+0x7ee469]        # 64e1090 <__register_atfork@plt+0xef500>
+ 5cf2c27:	64 49 89 06          	mov    QWORD PTR fs:[r14],rax
+ 5cf2c2b:	31 c0                	xor    eax,eax
+ 5cf2c2d:	e9 41 ff ff ff       	jmp    5cf2b73 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558bd>
+ 5cf2c32:	0f 0b                	ud2
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005cf3050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x553e0>:
+ 5cf3050:	80 3f 01             	cmp    BYTE PTR [rdi],0x1
+ 5cf3053:	75 19                	jne    5cf306e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x553c2>
+ 5cf3055:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 5cf3058:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+ 5cf305c:	48 8b 40 18          	mov    rax,QWORD PTR [rax+0x18]
+ 5cf3060:	48 8d 35 1f a7 c5 fa 	lea    rsi,[rip+0xfffffffffac5a71f]        # 94d786 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x53facaa>
+ 5cf3067:	ba 3b 00 00 00       	mov    edx,0x3b
+ 5cf306c:	ff e0                	jmp    rax
+ 5cf306e:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 5cf3071:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+ 5cf3075:	48 8b 40 18          	mov    rax,QWORD PTR [rax+0x18]
+ 5cf3079:	48 8d 35 9b a7 c5 fa 	lea    rsi,[rip+0xfffffffffac5a79b]        # 94d81b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x53fac15>
+ 5cf3080:	ba 53 00 00 00       	mov    edx,0x53
+ 5cf3085:	ff e0                	jmp    rax
+5453d037bfc805831daaf11c6bf779edf76e70fe1d0fc8c97d89eae3d33244a0  work/i3927dec/lookup/a/context
+ced5de21f1073d319913d95c75d13617edad1dc477a8d91940389f57f7aa544e  work/i3927dec/lookup/a/trace
+5453d037bfc805831daaf11c6bf779edf76e70fe1d0fc8c97d89eae3d33244a0  work/i3927dec/lookup/b/context
+ced5de21f1073d319913d95c75d13617edad1dc477a8d91940389f57f7aa544e  work/i3927dec/lookup/b/trace
+there is no reactor running, must be called from the context of a Tokio 1.x runtime
+The Tokio context thread-local variable has been destroyed.
+0 0 0 Ready { owner_offset: 528, dispatch_offset: 568 }
+0 0 1 Ready { owner_offset: 544, dispatch_offset: 504 }
+0 0 2 Error(0)
+0 9223372036854775806 0 Ready { owner_offset: 528, dispatch_offset: 568 }
+0 9223372036854775806 1 Ready { owner_offset: 544, dispatch_offset: 504 }
+0 9223372036854775806 2 Error(0)
+0 9223372036854775807 0 BorrowFailure
+0 9223372036854775807 1 BorrowFailure
+0 9223372036854775807 2 BorrowFailure
+0 18446744073709551615 0 BorrowFailure
+0 18446744073709551615 1 BorrowFailure
+0 18446744073709551615 2 BorrowFailure
+1 0 0 Ready { owner_offset: 528, dispatch_offset: 568 }
+1 0 1 Ready { owner_offset: 544, dispatch_offset: 504 }
+1 0 2 Error(0)
+1 9223372036854775806 0 Ready { owner_offset: 528, dispatch_offset: 568 }
+1 9223372036854775806 1 Ready { owner_offset: 544, dispatch_offset: 504 }
+1 9223372036854775806 2 Error(0)
+1 9223372036854775807 0 BorrowFailure
+1 9223372036854775807 1 BorrowFailure
+1 9223372036854775807 2 BorrowFailure
+1 18446744073709551615 0 BorrowFailure
+1 18446744073709551615 1 BorrowFailure
+1 18446744073709551615 2 BorrowFailure
+2 0 0 Error(1)
+2 0 1 Error(1)
+2 0 2 Error(1)
+2 9223372036854775806 0 Error(1)
+2 9223372036854775806 1 Error(1)
+2 9223372036854775806 2 Error(1)
+2 9223372036854775807 0 Error(1)
+2 9223372036854775807 1 Error(1)
+2 9223372036854775807 2 Error(1)
+2 18446744073709551615 0 Error(1)
+2 18446744073709551615 1 Error(1)
+2 18446744073709551615 2 Error(1)
+0000000000012940 0000000000000037 t _ZN60_$LT$context..ContextError$u20$as$u20$core..fmt..Display$GT$3fmt17ha58fb398b83b86faE
+f366776dd9f45511b67243bdff1fdeb909cd7490d3772613f9c8295e978956b4  research/work-items/RE-015-node115-restart-threshold-source/restart-context-failures/check.py
+0000000000012953  0000026d00000002 R_X86_64_PC32          0000000000009200 .rodata + 17b2
+000000000001296c  0000026d00000002 R_X86_64_PC32          0000000000009200 .rodata + 175f
+4a629caa90100bff0f582b218bc1e2c050a72923bbdede987b4463325de4bc28 803f017519488b3e488b4608488b4018488d355f80ffffba3b000000ffe0488b3e488b4608488b4018488d35f37fffffba53000000ffe0
+9559a24893403399d58703fe9cd8b851a801dbd515e17fe2ecfa7d8e02cd4ba2 803f017519488b3e488b4608488b4018488d351fa7c5faba3b000000ffe0488b3e488b4608488b4018488d359ba7c5faba53000000ffe0
+raw equal 47 / 55 diff [19, 20, 21, 22, 44, 45, 46, 47] outside PC32 0
+0x94d786 54686520546f6b696f20636f6e74657874207468726561642d6c6f63616c207661726961626c6520686173206265656e2064657374726f7965642e
+0x94d81b 7468657265206973206e6f2072656163746f722072756e6e696e672c206d7573742062652063616c6c65642066726f6d2074686520636f6e74657874206f66206120546f6b696f20312e782072756e74696d65
+rejected 0x0
+rejected 0x13
+rejected 0x2c
+rejected 0x94d786
+rejected 0x94d81b
+36/36 lookup rows

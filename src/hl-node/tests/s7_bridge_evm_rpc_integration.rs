@@ -1,6 +1,6 @@
 //! End-to-end integration tests for Stream S7 engines (`bridge::Bridge2State`,
 //! `evm::EvmStateAdapter` + `HyperEvmBlockEnv` + read precompiles,
-//! `evm-rpc` JSON-RPC 2.0 batching + 1 MiB HTTP 413 limit)
+//! `evm-rpc` JSON-RPC 2.0 batching + 2 MiB HTTP 413 limit)
 //! and the 7 newly linked MIT node #115 crates.
 
 use std::io::{Read, Write};
@@ -312,7 +312,7 @@ fn evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit() {
     assert_eq!(notif_resp.status_code, 200);
     assert_eq!(notif_resp.body, r#"[{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}]"#);
 
-    // Oversized Content-Length (> 1 MiB EVM_RPC_MAX_BODY_BYTES) -> HTTP 413 Payload Too Large.
+    // Oversized Content-Length (> 2 MiB EVM_RPC_MAX_BODY_BYTES) -> HTTP 413 Payload Too Large.
     let mut stream = TcpStream::connect(addr).unwrap();
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let oversized_len = EVM_RPC_MAX_BODY_BYTES + 1;
@@ -327,7 +327,8 @@ fn evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit() {
         raw_resp.starts_with("HTTP/1.1 413 Payload Too Large\r\n"),
         "expected HTTP 413, got: {raw_resp}"
     );
-    assert!(raw_resp.contains(&EVM_RPC_MAX_BODY_BYTES.to_string()));
+    assert!(raw_resp.contains("Content-Type: text/plain; charset=utf-8\r\n"));
+    assert!(raw_resp.ends_with("\r\n\r\nFailed to buffer the request body: length limit exceeded"));
 
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);

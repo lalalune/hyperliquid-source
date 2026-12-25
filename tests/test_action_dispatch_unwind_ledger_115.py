@@ -24,14 +24,14 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
 
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
-        self.assertEqual((s['windows'], s['bytes']), (777, 732689))
-        self.assertEqual(s['by_status'], {'equal': [734, 701657], 'open': [1, 1329], 'padding': [42, 29703]})
-        self.assertEqual(s['open_by_reason'], {'no-record': [1, 1329]})
+        self.assertEqual((s['windows'], s['bytes']), (792, 745081))
+        self.assertEqual(s['by_status'], {'equal': [744, 708504], 'open': [2, 1805], 'padding': [46, 34772]})
+        self.assertEqual(s['open_by_reason'], {'no-record': [2, 1805]})
 
     def test_padding_is_compiled_side(self):
         out = subprocess.run([sys.executable, str(PACKET / 'padding.py')], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('padding windows 42 bytes 29703 node-padded 0 compiled-padded 42', out.stdout)
+        self.assertIn('padding windows 46 bytes 34772 node-padded 0 compiled-padded 46', out.stdout)
 
     def test_router_counterexamples_and_new_measurements(self):
         with (PACKET / 'ledger.tsv').open() as fh:

@@ -1,0 +1,10 @@
+poller 0x2aeddfa..0x2aee22b: direct calls 0x2aede0d->0x2cf9e80 0x2aede30->0x2e35c80 0x2aedec7->0x2d4c430; the route path at 0x605aec is /info
+the 0x100-byte method router and the 0xa0-byte router move by memcpy only between these calls; the listener port is 3001 and the started task polls 0x2ae1360
+constructor 0x2cf9e80: normal path calls 0x2d4adf0 (MethodRouter::on_endpoint) once; the endpoint is the boxed handler of vtable 0x64504b8 with conversion 0x2dd6b50
+conversion 0x2dd6b50 -> service vtable 0x64513f8, call 0x2e4c860 -> future vtable 0x6452f58, poll 0x2e3ed10 (the handler)
+task poll 0x2ae1360 calls the hyper server poll 0x2a1d950
+service 0x29738e0: 26 instructions from 0x297390e to the arm jump 0x2973996, no call and no branch
+control rejected: the route call goes to another function (0x2aedec8)
+control rejected: the router copy reads another source (0x2aededf)
+control rejected: the endpoint has another conversion (0x2cf9f2b)
+control rejected: the service has another call slot (0x2dd6b50 body)

@@ -325,3 +325,17 @@ def test_option_maps_exact_stored_keys():
         m.parse_integer(1.0, "5")
     with pytest.raises(ValueError):
         m.emit_integer(True, 1)
+
+
+@pytest.mark.parametrize("name, offset, value, text", [
+    ("db_log_dir", 0x78, r"C:\logs", r"C\:\\logs"),
+    ("db_log_dir", 0x78, "/var/log/db#1", r"/var/log/db\#1"),
+    ("wal_dir", 0x98, "/var/log\nnext", r"/var/log\nnext"),
+    ("wal_dir", 0x98, "/var/log\rnext", r"/var/log\rnext"),
+    ("wal_dir", 0x98, "/plain/path", "/plain/path"),
+    ("wal_dir", 0x98, b"/a:b", r"/a\:b"),
+])
+def test_string_values_are_escaped(name, offset, value, text):
+    # Kind 9 of 0x60ba600 is escape_copy 0x61d0f30.
+    options = {"mutable": {}, "dboptions": {offset: value}}
+    assert m.serialize(options, name) == text

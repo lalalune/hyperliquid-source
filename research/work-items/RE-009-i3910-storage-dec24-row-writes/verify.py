@@ -37,7 +37,8 @@ WINDOWS = [dict(va=0x57c49f0, symbol=r"^put_height$", callees={
                **CALLS, r"14or_insert_with": 0x51ebd90, r"3row6record": 0x4e3c1e0, r"4uint10write_uint": 0x57d00b0}),
            dict(va=0x57c5120, symbol=r"^put_place$", callees={
                **CALLS, r"14or_insert_with": 0x51eb7f0, r"3row6record": 0x4e3ab60, r"5Place\w*9serialize": 0x5b57740})]
-CONTROLS = [("fallback placements exchanged", ["neg_swap_encode"], (0x57c49f0, 0x57c5120)),
+CONTROLS = [("empty value from unwrap_or_else after the join", ["neg_joined"], (0x57c49f0,)),
+            ("empty value from unwrap_or_else in each branch", ["neg_split"], (0x57c5120,)),
             ("no max(0) before the saturating add", ["neg_plain_add"], (0x57c49f0, 0x57c5120)),
             ("loop continues when there is no row", ["neg_continue"], (0x57c49f0, 0x57c5120)),
             ("row vector from vec![]", ["neg_vec"], (0x57c49f0, 0x57c5120))]

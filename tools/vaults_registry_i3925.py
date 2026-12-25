@@ -158,10 +158,27 @@ def read_index(path):
     shards = idx.get("shards", [])
     if type(shards) is not list:
         raise ValueError(f"{label}: shards must be a list")
+    seen = set()
     for shard in shards:
-        _contained(shard, label)
-    if len(set(shards)) != len(shards):
-        raise ValueError(f"{label}: duplicate shard in registry")
+        resolved = _contained(shard, label)
+        # A respelled (``research/../research/x``), symlinked or
+        # hardlinked repeat names the same shard file as an earlier
+        # entry: the exact-string duplicate check this replaces let
+        # it through, so load() materialized its windows twice and
+        # an upserted fresh row read back as a duplicate id.
+        # Identity is the resolved path plus, when the file exists,
+        # its (device, inode) -- the only identity a hardlink
+        # shares with the shard it repeats.
+        identities = {("path", str(resolved))}
+        try:
+            stat = resolved.stat()
+        except OSError:
+            pass
+        else:
+            identities.add(("inode", stat.st_dev, stat.st_ino))
+        if seen & identities:
+            raise ValueError(f"{label}: duplicate shard in registry")
+        seen |= identities
     _validate_windows(idx.get("windows", []), label)
     _validate_records(idx.get("data_windows", []), label)
     if "evidence_sha256" in idx:

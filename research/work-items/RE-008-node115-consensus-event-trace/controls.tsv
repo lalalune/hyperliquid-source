@@ -1,0 +1,18 @@
+control	address	old	new	trace	first difference
+block below the committed round, always	0x2e0b4d9	72	eb	faults	event 1 error: 0x3 for 0x1
+second block of a round, even certified	0x2e0ed62	76	eb	faults	event 22 error: 0x10 for -
+TC for the current round dropped	0x2e0b77a	0f83	0f87	timeouts	event 21 error: - for 0x8
+timeout round test inverted	0x2e0b318	0f85	0f84	timeouts	event 7 checked: - for 1123
+newer QC of another round's timeout ignored	0x2e0c03b	0f86	0f83	random1	event 26 checked: - for 0123
+its timeout not handled when now current	0x2e0f144	75	eb	timeouts	event 42 checked: 123 for 1231123
+its QC not processed	0x2e0f134	e81796ffff	9090909090	random1	event 26 highest_qc: 1/0/0/r1b2/023 for 2/1/0/r1b3/0123
+no proposal attempt after a TC	0x2e0ec2f	e86c520000	9090909090	ancestors	event 6 requests: - for 5:x6
+no proposal attempt after a vote QC	0x2e10258	e8433c0000	9090909090	ancestors	event 5 requests: - for 5:x2
+no commit after a block	0x2e0b612	e8a9a10000	9090909090	happy	event 1 messages: - for vote 1/0/0/b1 to 2
+leader timer flag not set	0x2e09ae2	01	00	happy	event 11 messages: - for block 101:530000000 3/2/1/b3/012
+no vote after the commit	0x2e16ba1	e85a0effff	9090909090	happy	event 1 messages: - for vote 1/0/0/b1 to 2
+no proposal attempt after the commit	0x2e16ba9	e8f2d2ffff	9090909090	faults	event 26 requests: 0:x3 for 0:x3,5:x3
+no local timeout at the first expiry	0x2e09a35	e8a6ba0000	9090909090	timeouts	event 5 messages: - for timeout 2 1/0/0/b1/123
+no repeat at the second expiry	0x2e09a3e	76	eb	timeouts	event 6 messages: - for timeout 2 1/0/0/b1/123
+TC high QC not processed	0x2e0ebe7	e8649bffff	9090909090	timeouts	event 34 timers: primary,leader for primary,primary,leader
+vote timer without vote	0x2e099f0	e80be0ffff	9090909090	timeouts	event 4 messages: - for vote 2/1/0/b2 to 3

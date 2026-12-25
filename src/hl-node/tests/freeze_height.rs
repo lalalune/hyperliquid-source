@@ -245,6 +245,13 @@ fn chain_of(label: &str, freeze: u64) -> (Dir, Vec<Client>) {
     (dir, clients)
 }
 
+/// The height and the scheduled freeze in the file for the supervisor.
+fn visor_state(dir: &Dir) -> [Option<u64>; 2] {
+    let text = fs::read(dir.0.join("data/hyperliquid_data/visor_abci_state.json")).unwrap();
+    let state: serde_json::Value = serde_json::from_slice(&text).unwrap();
+    ["height", "scheduled_freeze_height"].map(|key| state[key].as_u64())
+}
+
 fn freeze_file(dir: &Dir) -> Option<String> {
     fs::read_to_string(dir.0.join("data/hyperliquid_data/freeze_abci_height")).ok()
 }
@@ -262,10 +269,12 @@ fn a_process_stops_at_the_height_that_the_validators_chose() {
     send(&mut stream, &clients[..1]);
     node.until("synced to height=1 ");
     assert_eq!(freeze_file(&dir), None);
+    assert_eq!(visor_state(&dir), [Some(1), Some(3)]);
     send(&mut stream, &clients[1..]);
     node.until("synced to height=3 ");
     node.until("frozen at height=3: no more blocks are applied");
     assert_eq!(freeze_file(&dir).as_deref(), Some("3"));
+    assert_eq!(visor_state(&dir), [Some(3), Some(3)]);
     // Blocks 4 and 5 are neither relayed nor applied, and the process goes on.
     for _ in 1..=3 {
         read_frame(&mut downstream);
@@ -306,8 +315,10 @@ fn a_file_that_cannot_be_written_ends_the_process() {
         let running = Running::start(&dir, node, node + 1);
         running.until("serving: bind=");
         if label == "freeze-file" {
-            // A file where the directory should be.
-            block(&dir.0.join("data/hyperliquid_data"));
+            // `mv` puts the file into the directory that it finds there.
+            let path = dir.0.join("data/hyperliquid_data/freeze_abci_height");
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink("/proc", path).unwrap();
         } else {
             // Left by nobody: it cannot be removed as a directory.
             block(&checkpoints(&dir).join(".staging-1"));

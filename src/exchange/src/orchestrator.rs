@@ -33,7 +33,7 @@ pub struct PerpDexClearinghouse {
     pub margin: crate::margin_acceptance::MarginState,
     pub match_bands: BTreeMap<PerpAsset, crate::perp_match_entry::MatchBands>,
     /// Named DEX +0x408 and +0x3c0. None selects the fixed reduced schedule.
-    pub fee_scales: Option<BTreeMap<PerpAsset, (f64, u8)>>,
+    pub fee_scales: Option<BTreeMap<PerpAsset, crate::l1_vote_apply::FeeScale>>,
     pub fill_fee_counters: crate::perp_fill_fees::FillFeeCounters,
     /// Named DEX +0x4e0. The main price is AccountState::vaults.price.
     pub hip3_fee_price: Option<f64>,
@@ -64,7 +64,11 @@ pub struct Exchange {
     pub spot_orders: crate::spot_orders::SpotOrderState,
     /// Raw prices keyed by token at exchange +0x318.
     pub token_prices: BTreeMap<node115_assets::Token, u64>,
+    /// `token_name_to_canonical_deployer` at exchange +0x338.
+    pub canonical_deployers: BTreeMap<String, Address>,
     pub aqav2_roles: crate::aqav2::Aqav2Roles,
+    /// `ta2` at exchange +0x398, by token.
+    pub aqav2_tokens: BTreeMap<u64, crate::l1_vote_apply::Aqav2Token>,
     pub dex_registry: DexRegistry<PerpDexClearinghouse>,
     pub perp_books: Books<PerpAsset>,
     pub fee_ledger: FeeLedger,
@@ -104,7 +108,9 @@ impl Exchange {
             spot_meta: SpotMeta::default(),
             spot_orders: Default::default(),
             token_prices: BTreeMap::new(),
+            canonical_deployers: BTreeMap::new(),
             aqav2_roles: Default::default(),
+            aqav2_tokens: BTreeMap::new(),
             dex_registry: DexRegistry::new(),
             perp_books: Books::new(),
             fee_ledger: FeeLedger::default(),

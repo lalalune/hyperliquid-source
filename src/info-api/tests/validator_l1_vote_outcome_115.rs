@@ -1,13 +1,15 @@
 //! RE-015 #3921: validatorL1Votes rows that vote on an outcome deploy operation (`O`).
 //!
-//! `vectors.tsv` holds the bodies that the #115 reply selector `0x2f00c30` wrote for 18
-//! validatorL1Votes replies whose rows carry `O` actions of kinds 0..6 and 12 (writer
+//! `vectors.tsv` holds the bodies that the #115 reply selector `0x2f00c30` wrote for 30
+//! validatorL1Votes replies whose rows carry `O` actions of all 13 kinds (writer
 //! `0x2f10d70`), interpreted from the pinned ELF by
 //! `research/work-items/RE-015-i3921-validator-l1-vote-outcome-115/replay.py`. Every row is
 //! rebuilt here from the same input and written by `validator_l1_votes_json`.
 use info_api::response::extended::{
     validator_l1_votes_json, OutcomeArgsVote, OutcomeDeployVote, OutcomeSettlementVote,
-    OutcomeSubDeployerVariant, SubDeployerVote, ValidatorL1VoteAction, ValidatorL1VoteEntry,
+    OutcomeSubDeployerVariant, OutcomeTemplateHint, OutcomeTemplateRole, PricedTemplateInstanceVote,
+    SubDeployerVote, TemplateInstanceVote, TemplateVote, ValidatorL1VoteAction,
+    ValidatorL1VoteEntry,
 };
 
 const VECTORS: &str = include_str!(
@@ -111,6 +113,68 @@ fn settlement(v: &V) -> OutcomeSettlementVote {
     }
 }
 
+/// id, role, name, description, map container (`[0]` tree, `[1, cap, head]` ring), pairs.
+fn template(v: &V) -> TemplateVote {
+    let f = v.list();
+    let role = f[1].list();
+    TemplateVote {
+        id: f[0].text(),
+        role: match role[0].u() {
+            0 => OutcomeTemplateRole::StandaloneOutcome {
+                side_names: [role[1].text(), role[2].text()],
+            },
+            1 => OutcomeTemplateRole::Question,
+            2 => OutcomeTemplateRole::QuestionOutcome {
+                parent: role[1].text(),
+            },
+            other => panic!("template role {other}"),
+        },
+        name_and_description: pair(&f[2], &f[3]),
+        keyword_to_hint: f[5]
+            .list()
+            .iter()
+            .map(|p| {
+                let hint = [
+                    OutcomeTemplateHint::DateTime,
+                    OutcomeTemplateHint::Date,
+                    OutcomeTemplateHint::String,
+                    OutcomeTemplateHint::ShortString,
+                    OutcomeTemplateHint::HlPerp,
+                    OutcomeTemplateHint::UInt,
+                    OutcomeTemplateHint::UDecimal,
+                ][p.list()[1].u() as usize];
+                (p.list()[0].text(), hint)
+            })
+            .collect(),
+    }
+}
+
+fn values(v: &V) -> Vec<(String, String)> {
+    v.list()
+        .iter()
+        .map(|p| pair(&p.list()[0], &p.list()[1]))
+        .collect()
+}
+
+/// id, map container, pairs.
+fn instance(v: &V) -> TemplateInstanceVote {
+    let f = v.list();
+    TemplateInstanceVote {
+        id: f[0].text(),
+        keyword_to_value: values(&f[2]),
+    }
+}
+
+/// id, deployerFeeScale, map container, pairs.
+fn priced_instance(v: &V) -> PricedTemplateInstanceVote {
+    let f = v.list();
+    PricedTemplateInstanceVote {
+        id: f[0].text(),
+        deployer_fee_scale: f[1].text(),
+        keyword_to_value: values(&f[3]),
+    }
+}
+
 fn operation(v: &V) -> OutcomeDeployVote {
     let f = v.list();
     match f[0].u() {
@@ -142,6 +206,20 @@ fn operation(v: &V) -> OutcomeDeployVote {
         6 => OutcomeDeployVote::ChangeQuestionDescription {
             question: f[1].u(),
             description: f[2].text(),
+        },
+        7 => OutcomeDeployVote::RegisterTemplate(template(&f[1])),
+        8 => OutcomeDeployVote::RegisterTemplateGroup {
+            question_template: template(&f[1]),
+            named_outcome_templates: f[2].list().iter().map(template).collect(),
+        },
+        9 => OutcomeDeployVote::RegisterStandaloneOutcomeFromTemplate(priced_instance(&f[1])),
+        10 => OutcomeDeployVote::RegisterQuestionFromTemplate {
+            question_template_instance: priced_instance(&f[1]),
+            named_outcome_template_instances: f[2].list().iter().map(instance).collect(),
+        },
+        11 => OutcomeDeployVote::RegisterAndAssociateNamedOutcomeFromTemplate {
+            question: f[1].u(),
+            named_outcome_template_instance: instance(&f[2]),
         },
         12 => OutcomeDeployVote::SetSubDeployers(
             f[1].list()
@@ -215,7 +293,7 @@ fn cases() -> Vec<(V, String)> {
 #[test]
 fn outcome_vote_rows_equal_node_bodies() {
     let cases = cases();
-    assert_eq!(cases.len(), 18);
+    assert_eq!(cases.len(), 30);
     let mut kinds = std::collections::HashSet::new();
     for (input, body) in &cases {
         for r in rows(input) {
@@ -229,7 +307,7 @@ fn outcome_vote_rows_equal_node_bodies() {
             "input {input:?}"
         );
     }
-    assert_eq!(kinds.len(), 8, "all eight modelled kinds are exercised");
+    assert_eq!(kinds.len(), 13, "all 13 kinds are exercised");
 }
 
 #[test]

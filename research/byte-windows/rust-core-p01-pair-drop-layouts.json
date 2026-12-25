@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-rust-core-p01-s5-drop-5a3ded0",
+   "label": "drop_in_place of a node-runtime state record S<P> with a 16-byte head (Arc::drop_slow caller 0x5a8e4c0 of a 0xb28-byte ArcInner; node/src/node.rs:608 caller 0x5a6bfb0): P = handle released by 0x5a52a00, Arc of an 8-byte payload, opaque value @0x6b0, then Vec<u8> @0x10, node115-base lock registration @0x130 (GOT 0x64e1088), two values @0x158/@0x400, optional A97 record @0x28, rustc 1.95.0 [layout stand-in types; callee bodies not reproduced: 0x5a52a00, 0x5a4bb80, 0x5a39fb0, 0x5a4d200, 0x5a5b1e0] (0x5a3ded0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 94625488,
+   "end": 94625853,
+   "target_body_sha256": "6fadc630d126419edb1a1edfe40ac31d1fdf8843df45210023712b9bbe95ca28",
+   "source": {
+    "path": "research/work-items/RE-001-node115-p01-pair-drop-layouts/bodies.bin",
+    "encoding": "binary",
+    "offset": 373,
+    "length": 365,
+    "body_sha256": "fb67a7bad6f27d0d571aa96cbb81c19d9542e0dd5324234120082a5dcda2bc04"
+   },
+   "source_kind": "Independent Rust 1.95.0 layout model",
+   "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+   "evidence": "research/work-items/RE-001-node115-p01-pair-drop-layouts/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-p01-pair-drop-layouts/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ]
+}

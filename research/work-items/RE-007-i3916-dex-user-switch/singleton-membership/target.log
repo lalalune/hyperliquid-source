@@ -1,0 +1,105 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+object fd0a02d9cab2a3fef27448842deb1a35a52b5ac2f5aa1ed25efe0950e8364a80
+0x0 f30f6f8780000000 movdqu xmm0, xmmword ptr [rdi + 0x80]
+0x8 f30f6f0e movdqu xmm1, xmmword ptr [rsi]
+0xc 660f74c8 pcmpeqb xmm1, xmm0
+0x10 660f6e8790000000 movd xmm0, dword ptr [rdi + 0x90]
+0x18 660f6e5610 movd xmm2, dword ptr [rsi + 0x10]
+0x1d 660f74d0 pcmpeqb xmm2, xmm0
+0x21 660fdbd1 pand xmm2, xmm1
+0x25 660fd7c2 pmovmskb eax, xmm2
+0x29 3dffff0000 cmp eax, 0xffff
+0x2e 0f94c0 sete al
+mask bit requirements [0, 16] [1, 17] [2, 18] [3, 19] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15]
+rejected 0x4
+rejected 0x14
+rejected 0x1c
+rejected 0x2a
+0x31 c3 ret
+0x2c4d2f0 1c5185cee3ee88627b90d4335e7c2b0c806d84f2070b4b593967db0aed4bae29
+0x2c4d533 4c8b6b70 mov r13, qword ptr [rbx + 0x70]
+0x2c4d537 4d85ed test r13, r13
+0x2c4d53a 0f84d7010000 je 0x2c4d717
+0x2c4d540 4983fd01 cmp r13, 1
+0x2c4d544 0f85d1010000 jne 0x2c4d71b
+0x2c4d54a 488b4368 mov rax, qword ptr [rbx + 0x68]
+0x2c4d584 e9ee010000 jmp 0x2c4d777
+0x2c4d717 31c0 xor eax, eax
+0x2c4d719 eb5c jmp 0x2c4d777
+0x2c4d7c5 888424a8010000 mov byte ptr [rsp + 0x1a8], al
+0x2c4d7f3 0f85f4000000 jne 0x2c4d8ed
+0x2c4d8ed 84c0 test al, al
+0x2c4d8ef 0f84fb000000 je 0x2c4d9f0
+0x2c4d54e f30f6f8080000000 movdqu xmm0, xmmword ptr [rax + 0x80]
+0x2c4d556 660f6e8c2460010000 movd xmm1, dword ptr [rsp + 0x160]
+0x2c4d55f 660f6e9090000000 movd xmm2, dword ptr [rax + 0x90]
+0x2c4d567 660f74d1 pcmpeqb xmm2, xmm1
+0x2c4d56b 660f74842450010000 pcmpeqb xmm0, xmmword ptr [rsp + 0x150]
+0x2c4d574 660fdbc2 pand xmm0, xmm2
+0x2c4d578 660fd7c0 pmovmskb eax, xmm0
+0x2c4d57c 3dffff0000 cmp eax, 0xffff
+0x2c4d581 0f94c0 sete al
+mask bit requirements [0, 16] [1, 17] [2, 18] [3, 19] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15]
+rejected 0x2c4d552
+rejected 0x2c4d55b
+rejected 0x2c4d563
+rejected 0x2c4d570
+rejected 0x2c4d57d
+0x55b8420 cc3570e7f0a6cb7e98ed4f02178eb02e36e2326c3f8bd20566ee6ee1e590393f
+0x55b8663 4c8b6b70 mov r13, qword ptr [rbx + 0x70]
+0x55b8667 4d85ed test r13, r13
+0x55b866a 0f84d7010000 je 0x55b8847
+0x55b8670 4983fd01 cmp r13, 1
+0x55b8674 0f85d1010000 jne 0x55b884b
+0x55b867a 488b4368 mov rax, qword ptr [rbx + 0x68]
+0x55b86b4 e9ee010000 jmp 0x55b88a7
+0x55b8847 31c0 xor eax, eax
+0x55b8849 eb5c jmp 0x55b88a7
+0x55b88f5 888424a8010000 mov byte ptr [rsp + 0x1a8], al
+0x55b8923 0f85f4000000 jne 0x55b8a1d
+0x55b8a1d 84c0 test al, al
+0x55b8a1f 0f84fb000000 je 0x55b8b20
+0x55b867e f30f6f8080000000 movdqu xmm0, xmmword ptr [rax + 0x80]
+0x55b8686 660f6e8c2460010000 movd xmm1, dword ptr [rsp + 0x160]
+0x55b868f 660f6e9090000000 movd xmm2, dword ptr [rax + 0x90]
+0x55b8697 660f74d1 pcmpeqb xmm2, xmm1
+0x55b869b 660f74842450010000 pcmpeqb xmm0, xmmword ptr [rsp + 0x150]
+0x55b86a4 660fdbc2 pand xmm0, xmm2
+0x55b86a8 660fd7c0 pmovmskb eax, xmm0
+0x55b86ac 3dffff0000 cmp eax, 0xffff
+0x55b86b1 0f94c0 sete al
+mask bit requirements [0, 16] [1, 17] [2, 18] [3, 19] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15]
+rejected 0x55b8682
+rejected 0x55b868b
+rejected 0x55b8693
+rejected 0x55b86a0
+rejected 0x55b86ad
+0x55b93f0 af724a0443dcb74691745299ed90b2c29eb137bd19d1fe007ac6b3c7d4b15b9b
+0x55b9633 4c8b6b70 mov r13, qword ptr [rbx + 0x70]
+0x55b9637 4d85ed test r13, r13
+0x55b963a 0f84d7010000 je 0x55b9817
+0x55b9640 4983fd01 cmp r13, 1
+0x55b9644 0f85d1010000 jne 0x55b981b
+0x55b964a 488b4368 mov rax, qword ptr [rbx + 0x68]
+0x55b9684 e9ee010000 jmp 0x55b9877
+0x55b9817 31c0 xor eax, eax
+0x55b9819 eb5c jmp 0x55b9877
+0x55b98c5 888424a8010000 mov byte ptr [rsp + 0x1a8], al
+0x55b98f3 0f85f4000000 jne 0x55b99ed
+0x55b99ed 84c0 test al, al
+0x55b99ef 0f84fb000000 je 0x55b9af0
+0x55b964e f30f6f8080000000 movdqu xmm0, xmmword ptr [rax + 0x80]
+0x55b9656 660f6e8c2460010000 movd xmm1, dword ptr [rsp + 0x160]
+0x55b965f 660f6e9090000000 movd xmm2, dword ptr [rax + 0x90]
+0x55b9667 660f74d1 pcmpeqb xmm2, xmm1
+0x55b966b 660f74842450010000 pcmpeqb xmm0, xmmword ptr [rsp + 0x150]
+0x55b9674 660fdbc2 pand xmm0, xmm2
+0x55b9678 660fd7c0 pmovmskb eax, xmm0
+0x55b967c 3dffff0000 cmp eax, 0xffff
+0x55b9681 0f94c0 sete al
+mask bit requirements [0, 16] [1, 17] [2, 18] [3, 19] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15]
+rejected 0x55b9652
+rejected 0x55b965b
+rejected 0x55b9663
+rejected 0x55b9670
+rejected 0x55b967d

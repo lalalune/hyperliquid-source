@@ -3,8 +3,8 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    204,
-    735879
+    198,
+    729385
    ],
    "dependency": [
     13,
@@ -40,7 +40,7 @@
    ],
    "registered:dex-registry": [
     583,
-    699389
+    701212
    ],
    "registered:dex-registry/dependency": [
     147,
@@ -74,9 +74,13 @@
     3,
     6792
    ],
+   "registered:node-runtime/dependency": [
+    1,
+    25
+   ],
    "registered:orderbook": [
-    40,
-    47261
+    43,
+    50160
    ],
    "registered:orderbook/dependency": [
     6,
@@ -95,8 +99,8 @@
     692
    ],
    "registered:vaults": [
-    5,
-    8741
+    8,
+    11072
    ],
    "registry": [
     1,
@@ -759,8 +763,8 @@
   {
    "start": 36380960,
    "end": 36381773,
-   "decision": "callers:exchange",
-   "why": "callers 0x2a84e60",
+   "decision": "registered:dex-registry",
+   "why": "unmatched same-extent candidate: Vec<u64> of the keys of an L1Map<u64, 176-byte ",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1123,15 +1127,15 @@
   {
    "start": 37632832,
    "end": 37633843,
-   "decision": "callers:exchange",
-   "why": "callers 0x2c3f5e0",
+   "decision": "registered:orderbook",
+   "why": "Midpoint order builder with tag 6 and marker 1 (0x23e3b40)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 37633856,
    "end": 37634867,
-   "decision": "callers:action-dispatch+assets+exchange",
-   "why": "callers 0x2bf8d70",
+   "decision": "registered:orderbook",
+   "why": "Wide midpoint order builder with tag 1 and marker 4 (0x23e3f40)",
    "owners": "lead:inlined-location"
   },
   {
@@ -1354,8 +1358,8 @@
   {
    "start": 40907312,
    "end": 40909281,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x231b210",
+   "decision": "registered:dex-registry",
+   "why": "vec::IntoIter<Order>::fold, clearinghouse batch collect (0x2703230), unmatched e",
    "owners": "lead:inlined-location"
   },
   {
@@ -1595,6 +1599,13 @@
    "decision": "registered:dex-registry",
    "why": "dex-registry Visitor::expecting(tuple struct Clearinghouses) (0x2773c70)",
    "owners": "proved:own-type"
+  },
+  {
+   "start": 41377200,
+   "end": 41377784,
+   "decision": "registered:dex-registry",
+   "why": "exact copy of node115-nr-w11-2c85af0 (0x2c85af0); every callee and data referent",
+   "owners": "lead:registered-claim"
   },
   {
    "start": 41407824,
@@ -2341,8 +2352,8 @@
   {
    "start": 45875280,
    "end": 45876157,
-   "decision": "callers:orderbook",
-   "why": "callers 0x22efec0 0x2c2e060",
+   "decision": "registered:orderbook",
+   "why": "Central perpetual orderbook fill and resting priority charge (0x2bc0050)",
    "owners": "lead:inlined-location"
   },
   {
@@ -2600,7 +2611,7 @@
   {
    "start": 46068896,
    "end": 46069673,
-   "decision": "registered:dex-registry",
+   "decision": "registered:vaults",
    "why": "Vault lookup before first clearinghouse dispatch for in-memory tag 52 (0x2bef4a0",
    "owners": "lead:registered-claim"
   },
@@ -6737,8 +6748,8 @@
   {
    "start": 88327408,
    "end": 88327433,
-   "decision": "registered:dex-registry",
-   "why": "same compiled body as node115-fp-w3-exp-096-struct-perpdex-53d57f0 (0x53d57f0), ",
+   "decision": "registered:node-runtime/dependency",
+   "why": "core::str::ParseBoolError Debug formatter for disable-delegations CLI",
    "owners": "lead:registered-claim"
   },
   {
@@ -7143,14 +7154,14 @@
   {
    "start": 88913488,
    "end": 88914265,
-   "decision": "registered:dex-registry",
+   "decision": "registered:vaults",
    "why": "Tag 52 vault lookup and first clearinghouse dispatch (short layout, 0x54cb650)",
    "owners": "lead:registered-claim"
   },
   {
    "start": 88914272,
    "end": 88915049,
-   "decision": "registered:dex-registry",
+   "decision": "registered:vaults",
    "why": "Tag 52 vault lookup and first clearinghouse dispatch (long layout, 0x54cb960)",
    "owners": "lead:registered-claim"
   },
@@ -8236,14 +8247,14 @@
    "start": 93431808,
    "end": 93433119,
    "decision": "registered:orderbook",
-   "why": "Book: cancel every waiting user order and slab order with status 10 (users L1Map",
+   "why": "Perp book status-10 snapshot, reason-2 cancellation and journal marker (0x591a80",
    "owners": "lead:library-location"
   },
   {
    "start": 93433120,
    "end": 93434431,
    "decision": "registered:orderbook",
-   "why": "Book: cancel every waiting user order and slab order with status 10 (users L1Map",
+   "why": "Perp book status-10 snapshot, reason-2 cancellation and journal marker (0x591ad2",
    "owners": "lead:library-location"
   },
   {
@@ -8620,8 +8631,8 @@
   {
    "start": 95199472,
    "end": 95200285,
-   "decision": "callers:exchange",
-   "why": "callers 0x5582180 0x5585290",
+   "decision": "registered:dex-registry",
+   "why": "unmatched same-extent candidate: Vec<u64> of the keys of an L1Map<u64, 176-byte ",
    "owners": "lead:callers-first-party"
   },
   {

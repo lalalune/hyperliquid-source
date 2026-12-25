@@ -423,10 +423,12 @@ def archived_decoder_repeats(snapshot, mine, registered, pins):
 OWNERS = 'research/work-items/RE-002-node115-library-owner-corrections/corrections.json'
 RPC = 'research/work-items/RE-011-i3922-evm-rpc-ownership-hash-error-data/observations.json'
 ANCHOR_SUBSET = 'research/work-items/RE-001-i11362-w12n17-signed-dispatch/anchor-subset.json'
+TRIE_ANCHORS = 'research/work-items/RE-002-node115-tokio-alloy-trie-proofs/anchors.json'
 METADATA = {
     ANCHOR_SUBSET: '22cbab1cf2b6456f7e777a871bcde41cb1d850dbbbc3f8f8c1d6bea6db81b6e2',
     OWNERS: '2a14b0d92ef4b5ae72c56ed46c67253a73266bf13a1e10dbbbf20e02e7a7ddb1',
     RPC: '308835d837696bd43289528be7be151b21fe7cd7f12340cb68aa01a4bc588b1f',
+    TRIE_ANCHORS: '21f6304b61c3b01bd2373c86ce32c77d443a5d15055aa9fc3c3fee075a68a7dc',
 }
 
 
@@ -436,6 +438,16 @@ def metadata_extents(path, data, mine, registered):
         return set()
     doc = json.loads(data)
     result = set()
+    if path == TRIE_ANCHORS:
+        for row in doc:
+            key = (row['start'], row['end'])
+            own, live = mine.get(key), registered.get(key)
+            if (own and live and live.get('target') == 'node115'
+                    and row.keys() == {'id', 'start', 'end', 'label', 'target_body_sha256'}
+                    and row['id'] == own['id'] == live['id']
+                    and row['target_body_sha256'] == live['target_body_sha256']):
+                result.add(key)
+        return result
     if path == ANCHOR_SUBSET:
         # The signed-dispatch audit quotes three complete registry rows.
         # All fields, including both source pointers, must still be identical.

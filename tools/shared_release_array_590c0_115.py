@@ -20,6 +20,11 @@ the null begin).
 
 MASK32 = 0xFFFFFFFF
 MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5d59143: test %rbx,%rbx; je 0x5d591b8 skips null control qwords.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 SENTINEL = 0x100000001  # use == 1 and weak == 1 as one 64-bit value
 
 
@@ -158,7 +163,7 @@ def release_array(holder, single_threaded=True):
                {"control", "string"} for key in element):
             raise ValueError("element carries undocumented keys")
         ctrl = element["control"]
-        if ctrl is not None:
+        if not _is_null_qword(ctrl):
             if type(ctrl) is not Control:
                 raise ValueError("control must be an exact Control")
             _exact(ctrl.use, "use count", MASK32)
@@ -175,7 +180,7 @@ def release_array(holder, single_threaded=True):
     ops = []
     for index, element in enumerate(elements):
         ctrl = element["control"]
-        if ctrl is None:
+        if _is_null_qword(ctrl):
             ops.append((index, "skip_null_control"))
         else:
             for op in release_control(ctrl, single_threaded):

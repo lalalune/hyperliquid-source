@@ -9,9 +9,10 @@
   `node-runtime`, without a dependency tag (owner table: 0x2dd8f00 consensus lead, 0x2c83b40 node-runtime lead, 0x2a95520 unknown;
   the glue is of one struct whose drop callers include node/src/consensus/state.rs 0x2af77f0 and 0x2e1b6b0, proved consensus); 0x2a9e0f0 and 0x2a9fca0
   under `node-runtime` without a dependency tag (owner table: sysroot:core by the drop-slot rule only; the poll in the same
-  vtable is proved node/src/connections.rs:192, node-runtime)
+  vtable is proved node/src/connections.rs:192, node-runtime); 0x2aa1c40 likewise (owner table: unknown; it is polled inline by the
+  node/src/connections.rs:224 handler polls 0x2accee0 and 0x2ad0db0, node-runtime)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 20 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
+- Claim status: 21 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -38,7 +39,8 @@
 | 0x2dd8f00 | 1,604 | 1,404 | the same with the copies of the field glues |
 | 0x2a9e0f0 | 570 | 441 | the listener glue PollEvented::drop 0x26eace0 (tokio, different length here), the accept-future glue 0x2a9dcd0, the enum glue 0x2ab1370, the context glue 0x2ac7770, the four-Arc glue 0x2a96c30, the Registration glue 0x2abbe70, Arc::drop_slow and close (GOT) are not reproduced |
 | 0x2a9fca0 | 570 | 440 | the same with the context glue 0x2a94d30 |
-| **20** | **11,160** | **9,600** | |
+| 0x2aa1c40 | 316 | 276 | the drop of the operation awaited in state 4, 0x2ac07c0 (a stand-in here), is not reproduced; the net-utils Stream glue 0x2ab9750 and the header and payload deadline glues 0x2aaa0e0 and 0x2aa8ca0 are equal |
+| **21** | **11,476** | **9,876** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
@@ -124,11 +126,28 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   that cannot unwind loses the two landing pads #115 has; the @0x8d8 glue needs a second user (dpv) or LLVM folds the
   Option test into it; other users of the two no-glue maps keep dying_next out of line.
 
+- 0x2aa1c40 is the glue of a future polled inline by the node/src/connections.rs:224 stream handlers 0x2accee0 and
+  0x2ad0db0; the handler glues 0x2aa1640 / 0x2aa3920 and the measure-timeout glue 0x2aa7210 call it. Read from the target:
+  state byte @0x14c (0, 3, 4). Unresumed tail-calls the Stream glue 0x2ab9750 on @0; 16 bytes @0x98 are never dropped.
+  States 3 and 4 drop the Stream @0xa8 last and then clear the byte @0x150. State 3 frees a String @0x158 and drops the
+  read_bincode future @0x1e8 when its state @0x3e9 is 3 (inner read_bytes state @0x1e8: 3 = header deadline @0x1f0,
+  glue 0x2aaa0e0; 5 = payload deadline @0x228, glue 0x2aa8ca0, and the body Vec @0x200 with its flag @0x1e9). State 4
+  drops the operation @0x160 (glue 0x2ac07c0, which can unwind: #115 has a landing pad for it).
+- Layout reasoning for that future: an async fn copies its parameters into new locals; a Copy parameter keeps a saved
+  copy only when it is borrowed or used after an await (the Ipv4Addr and u16 @0x140..@0x14b are such pairs, the 16 bytes
+  @0x98 are not). The description must be scoped in a block together with the read and its match, otherwise it gets a
+  drop flag or the Result temporary stays live in state 4; three saved single bytes precede the flag @0x150, and an
+  8-byte value live across the second await puts the operation at @0x160. A second net-utils read_bytes user (another
+  alert type) keeps the two deadline glues out of line as in #115.
+
 ## Method
 
 - `harness/src/bin/lsn.rs` builds the listener future as an async move block returned from a generic function (one
   instance per twin), with tokio 1.53.1 (net, rt-multi-thread; vendored copies from src/net-utils/vendor) for the
   listener and up crate payloads for the Arcs, so every Arc::drop_slow is a GOT call as in #115.
+- `harness/src/bin/grt.rs` builds the greeting-read future on the repository's net-utils crate (feature async-tcp, path
+  dependency with its vendored crates): Stream, read_greeting and the deadline wrappers are that crate's reconstruction,
+  the operation awaited in state 4 is a stand-in.
 
 - `harness/src/bin/small.rs` declares `enum E { A(Box<Big>), B(Box<Big>), C(Vec<u32>), D }` and two
   never-inlined functions that move the value out of a `&mut` record across a call that may unwind, so only the

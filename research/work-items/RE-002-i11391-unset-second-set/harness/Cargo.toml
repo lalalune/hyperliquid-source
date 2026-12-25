@@ -1,0 +1,71 @@
+[package]
+name = "dep_units"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+# Second set of dependencies. Versions: RE-002-i11387-crate-version-table. The default features
+# are the first guess, made before any comparison: the default features of each crate; no schnorr
+# in k256 and `unstable` in h2 as in that table; hashbrown defaults with serde, tracing with log and
+# log with max_level_off as in RE-001-node115-unit-sweep.
+[features]
+default = ["k256_pkcs8", "k256_schnorr", "log_off", "sysinfo_threads", "tracing_log"]
+clap_color = ["clap/color"]
+clap_suggestions = ["clap/suggestions"]
+clap_vec_map = ["clap/vec_map"]
+clap_default = ["clap/default"]
+h2_unstable = ["h2/unstable"]
+k256_ecdh = ["k256/ecdh"]
+k256_pkcs8 = ["k256/pkcs8"]
+k256_schnorr = ["k256/schnorr"]
+k256_serde = ["k256/serde"]
+log4rs_components = ["log4rs/all_components"]
+log4rs_config = ["log4rs/config_parsing", "log4rs/yaml_format"]
+log4rs_default = ["log4rs_components", "log4rs_config"]
+log4rs_file = ["log4rs/file_appender"]
+log_off = ["log/max_level_off"]
+sysinfo_threads = ["sysinfo/multithread"]
+tracing_log = ["tracing/log"]
+
+[dependencies]
+blake3 = "=1.7.0"
+bytes = "=1.11.1"
+chrono = { version = "=0.4.38", features = ["serde"] }
+clap = { version = "=2.34.0", default-features = false }
+crossbeam-epoch = "=0.9.20"
+h2 = "=0.3.26"
+http = "=0.2.12"
+hashbrown = { version = "=0.15.2", features = ["serde"] }
+k256 = { version = "=0.13.4", default-features = false, features = ["ecdsa", "precomputed-tables", "std"] }
+log = "0.4"
+log4rs = { version = "=1.3.0", default-features = false, features = ["compound_policy", "console_appender", "fixed_window_roller", "pattern_encoder", "rolling_file_appender", "size_trigger"] }
+rayon-core = "=1.12.1"
+serde = "=1.0.228"
+serde_json = "=1.0.152"
+smallvec = "=1.13.2"
+sysinfo = { version = "=0.29.11", default-features = false }
+tokio = { version = "=1.53.1", features = ["full"] }
+tracing = "=0.1.41"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+crossbeam-deque = { path = "../../RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+itoa = { path = "../../../../src/node115-risk-question-entry/vendor/itoa-1.0.11" }
+memchr = { path = "../../../../src/global-constants/vendor/memchr-2.8.2" }
+mio = { path = "../../../../src/net-utils/vendor/mio-1.2.5" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+serde_json = { path = "../../../../src/global-constants/vendor/serde_json-1.0.152" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }

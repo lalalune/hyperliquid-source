@@ -11,6 +11,7 @@ outside relocation fields; its .eh_frame record and LSDA are then compared with 
   verify.py --open                     list open node-runtime windows per owning packet
   verify.py --rustc-open --cargo-open  compile standalone .rs probes and Cargo harnesses of open node-runtime packets
   verify.py --build-sh                 run the build.sh of open node-runtime packets into fresh work/ folders
+  verify.py --recipes                  run the README invocations of the multi-argument build.sh scripts (RECIPES)
   verify.py --jem-shim                 rebuild jem_shim packets with the rustc commands their rebuild.py records
   verify.py --report                   write results.tsv, records.jsonl, harnesses.tsv, summary.json
 
@@ -134,6 +135,70 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
             print(f'  [sh {idx}/{len(scripts)}] ({cnt}w {pkt}) objects={len(blobs)} fn={row["functions"]} '
                   f'bound={row["bound"]} +win={row["new_windows"]} +eq={row["new_equal"]} '
                   f'{int(time.time() - began)}s {note[:60]}', flush=True)
+    finally:
+        compare.SAME = same
+
+
+LOCKS10 = ("CARGO_TARGET_DIR=$PWD/work/locks10 cargo +1.95.0 build --offline --locked --release -j2 "
+           "--manifest-path research/work-items/RE-001-node115-foundation-occurrences/Cargo.toml")
+RAY12 = ("CARGO_TARGET_DIR=$PWD/work/ray12 cargo +1.95.0 build --offline --locked --release -j2 "
+         "--manifest-path research/work-items/RE-002-node115-deps-wave-join-owners/Cargo.toml -p rayon-core")
+RECIPES = [
+    ("RE-001-foundation-ip-load-2c7e4d0", ["bash PKT/build.sh OUT16 16", "bash PKT/build.sh OUT12 12"]),
+    ("RE-001-node115-driver-timing", ["bash PKT/build.sh OUTa OUTdeps"]),
+    ("RE-012-i3911-gossip-request-polls", ["bash PKT/build.sh OUTa OUTb"]),
+    ("RE-012-node115-greeting-install-5444fa0", [LOCKS10, RAY12, "bash PKT/build.sh OUTb builder",
+     "bash PKT/build.sh OUTc cleanup", "bash PKT/build.sh OUTs single", "bash PKT/build.sh OUTk scalar"]),
+    ("RE-012-node115-height-jobs-5660430", [LOCKS10, RAY12, "bash PKT/build.sh OUTs selected",
+     "bash PKT/build.sh OUTd default"]),
+    ("RE-012-node115-time-lock-worker-cleanup", [
+     "bash PKT/../RE-012-node115-node-time-lock-directory/projections/build.sh OUTh", "bash PKT/build.sh OUTw OUTh"]),
+]
+
+
+def run_recipes(ledger, timeout=3600):
+    """Run the README-recorded invocations of packets whose build.sh takes more than one argument.
+
+    RECIPES repeats each invocation (PKT = packet folder, OUT = a fresh work/ prefix); prerequisite builds go to the
+    fixed work/ paths the scripts read. Every ELF object left in new work/ folders is ingested, then the folders go.
+    """
+    import shutil
+    import subprocess
+    import time
+    work = ROOT / "work"
+    work.mkdir(exist_ok=True)
+    same, compare.SAME = compare.SAME, ("equal",)
+    try:
+        for idx, (pkt, cmds) in enumerate(RECIPES, 1):
+            began = time.time()
+            before = set(work.iterdir())
+            pdir = "research/work-items/" + pkt
+            out = "work/uwsr%dx%d" % (idx, os.getpid())
+            note = ""
+            for cmd in cmds:
+                try:
+                    run = subprocess.run(["bash", "-c", cmd.replace("PKT", pdir).replace("OUT", out)], cwd=ROOT,
+                                         capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+                    if run.returncode:
+                        errs = [l for l in (run.stderr or "").splitlines() if l.strip()]
+                        note = "exit %d: " % run.returncode + (errs[-1] if errs else "")[:120]
+                        break
+                except subprocess.TimeoutExpired:
+                    note = "timeout"
+                    break
+            new = sorted(set(work.iterdir()) - before)
+            blobs = []
+            for folder in new:
+                if folder.is_dir():
+                    blobs.extend(compare.objects(folder))
+            row = ledger.add_objects(pdir + "/build.sh (recipe)", blobs, note.replace(str(ROOT) + "/", ""),
+                                     time.time() - began)
+            ledger.save()
+            for folder in new:
+                shutil.rmtree(folder, ignore_errors=True) if folder.is_dir() else folder.unlink()
+            print("  [recipe %d/%d] (%s) objects=%d fn=%d bound=%d +win=%d +eq=%d %ds %s" % (
+                idx, len(RECIPES), pkt, len(blobs), row["functions"], row["bound"], row["new_windows"],
+                row["new_equal"], int(time.time() - began), note[:60]), flush=True)
     finally:
         compare.SAME = same
 
@@ -306,12 +371,13 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--build-sh', action='store_true')
+    ap.add_argument('--recipes', action='store_true')
     ap.add_argument('--jem-shim', action='store_true')
     ap.add_argument('--max-scripts', type=int, default=0)
     ap.add_argument('--open', action='store_true')
     args = ap.parse_args()
     target = unwind.load_target()
-    if args.rustc_open or args.cargo_open or args.build_sh or args.jem_shim or args.report or args.open:
+    if args.rustc_open or args.cargo_open or args.build_sh or args.recipes or args.jem_shim or args.report or args.open:
         scope = component_starts()
         prior = committed_prior(target)
         owners = upstream_owners(base.window_owners())
@@ -328,6 +394,8 @@ def main():
             base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
         if args.build_sh:
             run_build_sh(ledger, prior, owners, args.max_scripts)
+        if args.recipes:
+            run_recipes(ledger)
         if args.jem_shim:
             run_jem_shim(ledger, prior, owners)
         if args.report:

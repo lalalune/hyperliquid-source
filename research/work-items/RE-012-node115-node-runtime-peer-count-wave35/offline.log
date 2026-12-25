@@ -1,0 +1,193 @@
+$ cd research/work-items/RE-012-node115-node-runtime-peer-count-wave35
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ PROFILED_TARGET=<fresh temp dir> python3 compare.py --rebuild
+    Finished `release` profile [optimized] target(s) in 24.77s
+{
+ "address": "0x4fabf60",
+ "end": "0x4fac30f",
+ "model_symbol": "_RNvNtCslYvJvBZbMZ_11peer_counts5peers13unknown_peers",
+ "target_bytes": 943,
+ "model_bytes": 943,
+ "raw_equal": 598,
+ "masked_differing_bytes": 322,
+ "first_masked_difference": 273,
+ "last_masked_difference": 615,
+ "cfi_equal": true,
+ "augmentation_equal": true,
+ "lsda_equal": false,
+ "lsda_bytes": 40,
+ "relocation_fields": 7,
+ "bound_fields_agree": 7,
+ "bound_fields_disagree": [],
+ "lsda_differing_bytes": 2,
+ "lsda_model": "ff9b21011c0090030000900308fd0600a00608fb0600a8067600009e0709a907017f000000000000",
+ "lsda_node": "ff9b21011c0080030000800308fd0600a00608fb0600a8067600009e0709a907017f000000000000",
+ "fields": [
+  {
+   "offset": 59,
+   "node_offset": 59,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h39344dc605b1cf81E",
+   "target": "0x5bb1a60",
+   "bound": "0x5bb1a60",
+   "agrees": true
+  },
+  {
+   "offset": 404,
+   "node_offset": 388,
+   "symbol": "_RINvNtCs95muF5VPwKC_7sampler5l1map10large_nextNtNtNtCsgEmfK2I1SDS_4core3net7ip_",
+   "target": "0x5135900",
+   "bound": "0x5135900",
+   "agrees": true
+  },
+  {
+   "offset": 804,
+   "node_offset": 804,
+   "symbol": "_RINvNtCs95muF5VPwKC_7sampler5l1map10large_nextNtNtNtCsgEmfK2I1SDS_4core3net7ip_",
+   "target": "0x5135900",
+   "bound": "0x5135900",
+   "agrees": true
+  },
+  {
+   "offset": 885,
+   "node_offset": 885,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h3c76c55c322dc423E",
+   "target": "0x5bb2110",
+   "bound": "0x5bb2110",
+   "agrees": true
+  },
+  {
+   "offset": 922,
+   "node_offset": 922,
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "bound": "0x63f0a50",
+   "agrees": true
+  },
+  {
+   "offset": 931,
+   "node_offset": 931,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h3c76c55c322dc423E",
+   "target": "0x5bb2110",
+   "bound": "0x5bb2110",
+   "agrees": true
+  },
+  {
+   "offset": 939,
+   "node_offset": 939,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  }
+ ],
+ "target_body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
+ "model_body_sha256": "e45191588e6555e04907d9638dcb92fa0771ef9b94121b32abb54b1ca49d56e6",
+ "model_insns": 249,
+ "target_insns": 252,
+ "equal_insns": 237
+}
+DIFF 0x4fabf60 insert model 86 86 target 86 88 | M:  | T: cmp rdx, 2 ; je N
+DIFF 0x4fabf60 replace model 87 92 target 89 92 | M: inc r14 ; mov rax, N ; cmove r14, rax ; nop word ptr cs:[rax + rax] ; cmp dword ptr [rsp + N], 2 | T: nop dword ptr [rax] ; mov rdx, qword ptr [rsp + N] ; cmp rdx, 2
+DIFF 0x4fabf60 delete model 106 108 target 106 106 | M: test rax, rax ; jne N | T: 
+DIFF 0x4fabf60 replace model 109 110 target 107 110 | M: nop | T: xor eax, eax ; jmp N ; nop word ptr [rax + rax]
+DIFF 0x4fabf60 replace model 149 150 target 149 150 | M: nop dword ptr [rax + rax] | T: nop word ptr cs:[rax + rax]
+DIFF 0x4fabf60 replace model 155 157 target 155 160 | M: xor eax, eax ; test rax, rax | T: inc r14 ; mov rax, N ; cmove r14, rax ; mov rdx, qword ptr [rsp + N] ; cmp rdx, 2
+DIFF 0x4fabf60 replace model 164 165 target 167 168 | M: nop dword ptr [rax + rax] | T: nop word ptr cs:[rax + rax]
+OK partial comparison reproduced
+$ python3 compare.py
+{
+ "address": "0x4fabf60",
+ "end": "0x4fac30f",
+ "model_symbol": "_RNvNtCslYvJvBZbMZ_11peer_counts5peers13unknown_peers",
+ "target_bytes": 943,
+ "model_bytes": 943,
+ "raw_equal": 598,
+ "masked_differing_bytes": 322,
+ "first_masked_difference": 273,
+ "last_masked_difference": 615,
+ "cfi_equal": true,
+ "augmentation_equal": true,
+ "lsda_equal": false,
+ "lsda_bytes": 40,
+ "relocation_fields": 7,
+ "bound_fields_agree": 7,
+ "bound_fields_disagree": [],
+ "lsda_differing_bytes": 2,
+ "lsda_model": "ff9b21011c0090030000900308fd0600a00608fb0600a8067600009e0709a907017f000000000000",
+ "lsda_node": "ff9b21011c0080030000800308fd0600a00608fb0600a8067600009e0709a907017f000000000000",
+ "fields": [
+  {
+   "offset": 59,
+   "node_offset": 59,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h39344dc605b1cf81E",
+   "target": "0x5bb1a60",
+   "bound": "0x5bb1a60",
+   "agrees": true
+  },
+  {
+   "offset": 404,
+   "node_offset": 388,
+   "symbol": "_RINvNtCs95muF5VPwKC_7sampler5l1map10large_nextNtNtNtCsgEmfK2I1SDS_4core3net7ip_",
+   "target": "0x5135900",
+   "bound": "0x5135900",
+   "agrees": true
+  },
+  {
+   "offset": 804,
+   "node_offset": 804,
+   "symbol": "_RINvNtCs95muF5VPwKC_7sampler5l1map10large_nextNtNtNtCsgEmfK2I1SDS_4core3net7ip_",
+   "target": "0x5135900",
+   "bound": "0x5135900",
+   "agrees": true
+  },
+  {
+   "offset": 885,
+   "node_offset": 885,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h3c76c55c322dc423E",
+   "target": "0x5bb2110",
+   "bound": "0x5bb2110",
+   "agrees": true
+  },
+  {
+   "offset": 922,
+   "node_offset": 922,
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "bound": "0x63f0a50",
+   "agrees": true
+  },
+  {
+   "offset": 931,
+   "node_offset": 931,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h3c76c55c322dc423E",
+   "target": "0x5bb2110",
+   "bound": "0x5bb2110",
+   "agrees": true
+  },
+  {
+   "offset": 939,
+   "node_offset": 939,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  }
+ ],
+ "target_body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
+ "model_body_sha256": "e45191588e6555e04907d9638dcb92fa0771ef9b94121b32abb54b1ca49d56e6",
+ "model_insns": 249,
+ "target_insns": 252,
+ "equal_insns": 237
+}
+DIFF 0x4fabf60 insert model 86 86 target 86 88 | M:  | T: cmp rdx, 2 ; je N
+DIFF 0x4fabf60 replace model 87 92 target 89 92 | M: inc r14 ; mov rax, N ; cmove r14, rax ; nop word ptr cs:[rax + rax] ; cmp dword ptr [rsp + N], 2 | T: nop dword ptr [rax] ; mov rdx, qword ptr [rsp + N] ; cmp rdx, 2
+DIFF 0x4fabf60 delete model 106 108 target 106 106 | M: test rax, rax ; jne N | T: 
+DIFF 0x4fabf60 replace model 109 110 target 107 110 | M: nop | T: xor eax, eax ; jmp N ; nop word ptr [rax + rax]
+DIFF 0x4fabf60 replace model 149 150 target 149 150 | M: nop dword ptr [rax + rax] | T: nop word ptr cs:[rax + rax]
+DIFF 0x4fabf60 replace model 155 157 target 155 160 | M: xor eax, eax ; test rax, rax | T: inc r14 ; mov rax, N ; cmove r14, rax ; mov rdx, qword ptr [rsp + N] ; cmp rdx, 2
+DIFF 0x4fabf60 replace model 164 165 target 167 168 | M: nop dword ptr [rax + rax] | T: nop word ptr cs:[rax + rax]
+OK partial comparison reproduced
+$ python3 callers.py 4fabf60 5a628d0
+0x4fabf60 ['0x5a62cd8']
+0x5a628d0 []

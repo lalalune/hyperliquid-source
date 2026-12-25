@@ -1,0 +1,205 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+VA FDE extent LSDA 0x3cf0200 0x1250890 135 0x300c08
+0 0x3cf0200 4157 push r15
+2 0x3cf0202 4156 push r14
+4 0x3cf0204 53 push rbx
+5 0x3cf0205 4885ff test rdi, rdi
+8 0x3cf0208 7442 je 0x3cf024c
+10 0x3cf020a 4989f6 mov r14, rsi
+13 0x3cf020d 4889fb mov rbx, rdi
+16 0x3cf0210 488b06 mov rax, qword ptr [rsi]
+19 0x3cf0213 4885c0 test rax, rax
+22 0x3cf0216 7405 je 0x3cf021d
+24 0x3cf0218 4889df mov rdi, rbx
+27 0x3cf021b ffd0 call rax
+29 0x3cf021d 498b7608 mov rsi, qword ptr [r14 + 8]
+33 0x3cf0221 4885f6 test rsi, rsi
+36 0x3cf0224 7426 je 0x3cf024c
+38 0x3cf0226 498b4610 mov rax, qword ptr [r14 + 0x10]
+42 0x3cf022a f3480fbcc8 tzcnt rcx, rax
+47 0x3cf022f 31d2 xor edx, edx
+49 0x3cf0231 4839f0 cmp rax, rsi
+52 0x3cf0234 0f47d1 cmova edx, ecx
+55 0x3cf0237 4883f811 cmp rax, 0x11
+59 0x3cf023b 0f43d1 cmovae edx, ecx
+62 0x3cf023e 4889df mov rdi, rbx
+65 0x3cf0241 5b pop rbx
+66 0x3cf0242 415e pop r14
+68 0x3cf0244 415f pop r15
+70 0x3cf0246 ff2554f27e02 jmp qword ptr [rip + 0x27ef254]
+76 0x3cf024c 5b pop rbx
+77 0x3cf024d 415e pop r14
+79 0x3cf024f 415f pop r15
+81 0x3cf0251 c3 ret -
+82 0x3cf0252 4989c7 mov r15, rax
+85 0x3cf0255 498b7608 mov rsi, qword ptr [r14 + 8]
+89 0x3cf0259 4885f6 test rsi, rsi
+92 0x3cf025c 7421 je 0x3cf027f
+94 0x3cf025e 498b4610 mov rax, qword ptr [r14 + 0x10]
+98 0x3cf0262 f3480fbcc8 tzcnt rcx, rax
+103 0x3cf0267 31d2 xor edx, edx
+105 0x3cf0269 4839f0 cmp rax, rsi
+108 0x3cf026c 0f47d1 cmova edx, ecx
+111 0x3cf026f 4883f811 cmp rax, 0x11
+115 0x3cf0273 0f43d1 cmovae edx, ecx
+118 0x3cf0276 4889df mov rdi, rbx
+121 0x3cf0279 ff1521f27e02 call qword ptr [rip + 0x27ef221]
+127 0x3cf027f 4c89ff mov rdi, r15
+130 0x3cf0282 e8c9077002 call 0x63f0a50
+(0, 2, 4, 5, 8, 76, 77, 79, 81) ('data=0', 'ret')
+(0, 2, 4, 5, 8, 10, 13, 16, 19, 22, 29, 33, 36, 76, 77, 79, 81) ('data!=0', 'read:destructor', 'destructor=0', 'read:size', 'size=0', 'ret')
+(0, 2, 4, 5, 8, 10, 13, 16, 19, 22, 29, 33, 36, 38, 42, 47, 49, 52, 55, 59, 62, 65, 66, 68, 70) ('data!=0', 'read:destructor', 'destructor=0', 'read:size', 'size!=0', 'read:align', ('jmp', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'))
+(0, 2, 4, 5, 8, 10, 13, 16, 19, 22, 24, 27, 82, 85, 89, 92, 127, 130) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):unwind', 'read:size', 'size=0', 'resume(exception)')
+(0, 2, 4, 5, 8, 10, 13, 16, 19, 22, 24, 27, 82, 85, 89, 92, 94, 98, 103, 105, 108, 111, 115, 118, 121, 127, 130) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):unwind', 'read:size', 'size!=0', 'read:align', ('call', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'), 'resume(exception)')
+(0, 2, 4, 5, 8, 10, 13, 16, 19, 22, 24, 27, 29, 33, 36, 76, 77, 79, 81) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):return', 'read:size', 'size=0', 'ret')
+(0, 2, 4, 5, 8, 10, 13, 16, 19, 22, 24, 27, 29, 33, 36, 38, 42, 47, 49, 52, 55, 59, 62, 65, 66, 68, 70) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):return', 'read:size', 'size!=0', 'read:align', ('jmp', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'))
+owner 0x18802ee 4889fd mov rbp, rdi
+owner 0x1880470 48896c2470 mov qword ptr [rsp + 0x70], rbp
+owner 0x1880520 488b6c2470 mov rbp, qword ptr [rsp + 0x70]
+owner 0x1880b35 488b6c2470 mov rbp, qword ptr [rsp + 0x70]
+prior 0x1880ba2 488dbd78220000 lea rdi, [rbp + 0x2278]
+prior 0x1880ba9 e8529cffff call 0x187a800
+prior 0x1880bae 488dbd30230000 lea rdi, [rbp + 0x2330]
+prior 0x1880bb5 e8a6f5ffff call 0x1880160
+prior 0x1880bba 488dbde81d0000 lea rdi, [rbp + 0x1de8]
+prior 0x1880bc1 e83a160200 call 0x18a2200
+VA FDE extent LSDA 0x18802e0 0x108b7d8 3451 0x1a72b4
+2278 0x1880bc6 4c8bbd58270000 mov r15, qword ptr [rbp + 0x2758]
+2285 0x1880bcd 4d85ff test r15, r15
+2288 0x1880bd0 744c je 0x1880c1e
+2290 0x1880bd2 488b9d60270000 mov rbx, qword ptr [rbp + 0x2760]
+2297 0x1880bd9 488b03 mov rax, qword ptr [rbx]
+2300 0x1880bdc 4885c0 test rax, rax
+2303 0x1880bdf 7405 je 0x1880be6
+2305 0x1880be1 4c89ff mov rdi, r15
+2308 0x1880be4 ffd0 call rax
+2310 0x1880be6 488b7308 mov rsi, qword ptr [rbx + 8]
+2314 0x1880bea 4885f6 test rsi, rsi
+2317 0x1880bed 742f je 0x1880c1e
+2319 0x1880bef 488b4310 mov rax, qword ptr [rbx + 0x10]
+2323 0x1880bf3 f3480fbcc8 tzcnt rcx, rax
+2328 0x1880bf8 31d2 xor edx, edx
+2330 0x1880bfa 4839f0 cmp rax, rsi
+2333 0x1880bfd 0f47d1 cmova edx, ecx
+2336 0x1880c00 4883f811 cmp rax, 0x11
+2340 0x1880c04 0f43d1 cmovae edx, ecx
+2343 0x1880c07 4c89ff mov rdi, r15
+2346 0x1880c0a 4883c478 add rsp, 0x78
+2350 0x1880c0e 5b pop rbx
+2351 0x1880c0f 415c pop r12
+2353 0x1880c11 415d pop r13
+2355 0x1880c13 415e pop r14
+2357 0x1880c15 415f pop r15
+2359 0x1880c17 5d pop rbp
+2360 0x1880c18 ff2582e8c504 jmp qword ptr [rip + 0x4c5e882]
+2366 0x1880c1e 4883c478 add rsp, 0x78
+2370 0x1880c22 5b pop rbx
+2371 0x1880c23 415c pop r12
+2373 0x1880c25 415d pop r13
+2375 0x1880c27 415e pop r14
+2377 0x1880c29 415f pop r15
+2379 0x1880c2b 5d pop rbp
+2380 0x1880c2c c3 ret -
+2544 0x1880cd0 4989c6 mov r14, rax
+2547 0x1880cd3 488b7308 mov rsi, qword ptr [rbx + 8]
+2551 0x1880cd7 4885f6 test rsi, rsi
+2554 0x1880cda 0f846d030000 je 0x188104d
+2560 0x1880ce0 488b4310 mov rax, qword ptr [rbx + 0x10]
+2564 0x1880ce4 f3480fbcc8 tzcnt rcx, rax
+2569 0x1880ce9 31d2 xor edx, edx
+2571 0x1880ceb 4839f0 cmp rax, rsi
+2574 0x1880cee 0f47d1 cmova edx, ecx
+2577 0x1880cf1 4883f811 cmp rax, 0x11
+2581 0x1880cf5 0f43d1 cmovae edx, ecx
+2584 0x1880cf8 4c89ff mov rdi, r15
+2587 0x1880cfb ff159fe7c504 call qword ptr [rip + 0x4c5e79f]
+2593 0x1880d01 4c89f7 mov rdi, r14
+2596 0x1880d04 e847fdb604 call 0x63f0a50
+3437 0x188104d 4c89f7 mov rdi, r14
+3440 0x1881050 e8fbf9b604 call 0x63f0a50
+(2278, 2285, 2288, 2366, 2370, 2371, 2373, 2375, 2377, 2379, 2380) ('data=0', 'ret')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2310, 2314, 2317, 2366, 2370, 2371, 2373, 2375, 2377, 2379, 2380) ('data!=0', 'read:destructor', 'destructor=0', 'read:size', 'size=0', 'ret')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2310, 2314, 2317, 2319, 2323, 2328, 2330, 2333, 2336, 2340, 2343, 2346, 2350, 2351, 2353, 2355, 2357, 2359, 2360) ('data!=0', 'read:destructor', 'destructor=0', 'read:size', 'size!=0', 'read:align', ('jmp', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'))
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2544, 2547, 2551, 2554, 3437, 3440) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):unwind', 'read:size', 'size=0', 'resume(exception)')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2544, 2547, 2551, 2554, 2560, 2564, 2569, 2571, 2574, 2577, 2581, 2584, 2587, 2593, 2596) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):unwind', 'read:size', 'size!=0', 'read:align', ('call', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'), 'resume(exception)')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2310, 2314, 2317, 2366, 2370, 2371, 2373, 2375, 2377, 2379, 2380) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):return', 'read:size', 'size=0', 'ret')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2310, 2314, 2317, 2319, 2323, 2328, 2330, 2333, 2336, 2340, 2343, 2346, 2350, 2351, 2353, 2355, 2357, 2359, 2360) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):return', 'read:size', 'size!=0', 'read:align', ('jmp', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'))
+rejected 0x1880be9 0x8 0x10
+rejected 0x1880cd6 0x8 0x10
+rejected 0x1880cef 0x47 0x43
+matched 0x18802e0 7
+owner 0x4854dae 4889fd mov rbp, rdi
+owner 0x4854f30 48896c2470 mov qword ptr [rsp + 0x70], rbp
+owner 0x4854fe0 488b6c2470 mov rbp, qword ptr [rsp + 0x70]
+owner 0x48555f5 488b6c2470 mov rbp, qword ptr [rsp + 0x70]
+prior 0x4855662 488dbd78220000 lea rdi, [rbp + 0x2278]
+prior 0x4855669 e8c29effff call 0x484f530
+prior 0x485566e 488dbd30230000 lea rdi, [rbp + 0x2330]
+prior 0x4855675 e8a6f5ffff call 0x4854c20
+prior 0x485567a 488dbde81d0000 lea rdi, [rbp + 0x1de8]
+prior 0x4855681 e8ea0f0200 call 0x4876670
+VA FDE extent LSDA 0x4854da0 0x12d02d0 3451 0x354f74
+2278 0x4855686 4c8bbd58270000 mov r15, qword ptr [rbp + 0x2758]
+2285 0x485568d 4d85ff test r15, r15
+2288 0x4855690 744c je 0x48556de
+2290 0x4855692 488b9d60270000 mov rbx, qword ptr [rbp + 0x2760]
+2297 0x4855699 488b03 mov rax, qword ptr [rbx]
+2300 0x485569c 4885c0 test rax, rax
+2303 0x485569f 7405 je 0x48556a6
+2305 0x48556a1 4c89ff mov rdi, r15
+2308 0x48556a4 ffd0 call rax
+2310 0x48556a6 488b7308 mov rsi, qword ptr [rbx + 8]
+2314 0x48556aa 4885f6 test rsi, rsi
+2317 0x48556ad 742f je 0x48556de
+2319 0x48556af 488b4310 mov rax, qword ptr [rbx + 0x10]
+2323 0x48556b3 f3480fbcc8 tzcnt rcx, rax
+2328 0x48556b8 31d2 xor edx, edx
+2330 0x48556ba 4839f0 cmp rax, rsi
+2333 0x48556bd 0f47d1 cmova edx, ecx
+2336 0x48556c0 4883f811 cmp rax, 0x11
+2340 0x48556c4 0f43d1 cmovae edx, ecx
+2343 0x48556c7 4c89ff mov rdi, r15
+2346 0x48556ca 4883c478 add rsp, 0x78
+2350 0x48556ce 5b pop rbx
+2351 0x48556cf 415c pop r12
+2353 0x48556d1 415d pop r13
+2355 0x48556d3 415e pop r14
+2357 0x48556d5 415f pop r15
+2359 0x48556d7 5d pop rbp
+2360 0x48556d8 ff25c29dc801 jmp qword ptr [rip + 0x1c89dc2]
+2366 0x48556de 4883c478 add rsp, 0x78
+2370 0x48556e2 5b pop rbx
+2371 0x48556e3 415c pop r12
+2373 0x48556e5 415d pop r13
+2375 0x48556e7 415e pop r14
+2377 0x48556e9 415f pop r15
+2379 0x48556eb 5d pop rbp
+2380 0x48556ec c3 ret -
+2544 0x4855790 4989c6 mov r14, rax
+2547 0x4855793 488b7308 mov rsi, qword ptr [rbx + 8]
+2551 0x4855797 4885f6 test rsi, rsi
+2554 0x485579a 0f846d030000 je 0x4855b0d
+2560 0x48557a0 488b4310 mov rax, qword ptr [rbx + 0x10]
+2564 0x48557a4 f3480fbcc8 tzcnt rcx, rax
+2569 0x48557a9 31d2 xor edx, edx
+2571 0x48557ab 4839f0 cmp rax, rsi
+2574 0x48557ae 0f47d1 cmova edx, ecx
+2577 0x48557b1 4883f811 cmp rax, 0x11
+2581 0x48557b5 0f43d1 cmovae edx, ecx
+2584 0x48557b8 4c89ff mov rdi, r15
+2587 0x48557bb ff15df9cc801 call qword ptr [rip + 0x1c89cdf]
+2593 0x48557c1 4c89f7 mov rdi, r14
+2596 0x48557c4 e887b2b901 call 0x63f0a50
+3437 0x4855b0d 4c89f7 mov rdi, r14
+3440 0x4855b10 e83bafb901 call 0x63f0a50
+(2278, 2285, 2288, 2366, 2370, 2371, 2373, 2375, 2377, 2379, 2380) ('data=0', 'ret')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2310, 2314, 2317, 2366, 2370, 2371, 2373, 2375, 2377, 2379, 2380) ('data!=0', 'read:destructor', 'destructor=0', 'read:size', 'size=0', 'ret')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2310, 2314, 2317, 2319, 2323, 2328, 2330, 2333, 2336, 2340, 2343, 2346, 2350, 2351, 2353, 2355, 2357, 2359, 2360) ('data!=0', 'read:destructor', 'destructor=0', 'read:size', 'size!=0', 'read:align', ('jmp', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'))
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2544, 2547, 2551, 2554, 3437, 3440) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):unwind', 'read:size', 'size=0', 'resume(exception)')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2544, 2547, 2551, 2554, 2560, 2564, 2569, 2571, 2574, 2577, 2581, 2584, 2587, 2593, 2596) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):unwind', 'read:size', 'size!=0', 'read:align', ('call', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'), 'resume(exception)')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2310, 2314, 2317, 2366, 2370, 2371, 2373, 2375, 2377, 2379, 2380) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):return', 'read:size', 'size=0', 'ret')
+(2278, 2285, 2288, 2290, 2297, 2300, 2303, 2305, 2308, 2310, 2314, 2317, 2319, 2323, 2328, 2330, 2333, 2336, 2340, 2343, 2346, 2350, 2351, 2353, 2355, 2357, 2359, 2360) ('data!=0', 'read:destructor', 'destructor!=0', 'drop(data):return', 'read:size', 'size!=0', 'read:align', ('jmp', 'data', 'size', '(align>=0x11?ctz(align):(align>size?ctz(align):0))'))
+rejected 0x48556a9 0x8 0x10
+rejected 0x4855796 0x8 0x10
+rejected 0x48557af 0x47 0x43
+matched 0x4854da0 7

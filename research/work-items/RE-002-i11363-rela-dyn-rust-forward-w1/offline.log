@@ -1,0 +1,8 @@
+RE-002 #11363 Rust forward .rela.dyn Wave 1 verification log (2026-12-25)
+Host: hl115-pr-2 (Ubuntu 24.04, rustc 1.95.0, Python 3.12.3 -O -B)
+Target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+
+Predicted: 616 / 616 records (14,784 B) across 230 windows (0 mismatches)
+By kind: {".data->.text": 1, ".data.rel.ro->.rodata": 445, ".data.rel.ro->.text": 37, ".got->.text": 133}
+predict.py --check: PASS
+predict.py --self-test: PASS (5/5 corruptions rejected, uncorrupted control accepted)

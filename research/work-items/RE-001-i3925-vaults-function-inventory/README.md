@@ -18,7 +18,7 @@ keys and derive strings), the central owners table
 [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) `owners.tsv.gz`, and the window registry.
 Each function gets the first owner that applies:
 
-1. [decisions.tsv](decisions.tsv): 19 explicit rows, each with its reason;
+1. [decisions.tsv](decisions.tsv): 22 explicit rows, each with its reason;
 2. the owner ledger, when its owner is definite (no `?`, not `unsettled`);
 3. the registered component;
 4. the owners table.
@@ -32,22 +32,35 @@ Result
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| Universe | 293 | |
-| **vaults** | **224** | **342,148** |
-| raw-equal window | 185 | 266,991 |
-| equal outside relocation fields | 35 | 59,951 |
-| registered as extent-mismatch (0x44ae810) | 1 | 2,769 |
+| Universe | 307 | |
+| **vaults** | **235** | **355,038** |
+| raw-equal window | 187 | 268,056 |
+| equal outside relocation fields only | 45 | 74,545 |
+| registered with different extents | 0 | 0 |
 | not compared | 3 | 12,437 |
 
-By rule: ledger 207, registered 12, decision 5. Elsewhere: action-wire 60, dependency 3, sysroot:core 3, orderbook 2, dex-registry 1.
-States are read from research/catalogue/byte-coverage.json of main a2810ac4bb: raw-equal when raw_equal_bytes equals bytes;
-some raw-equal windows have relocation fields filled from values decoded out of #115, as their own packets say.
+The rule selected 207 ledger rows, 20 registrations and eight explicit decisions.
+The remaining 72 rows break down into 60 action-wire, five dependency, three
+sysroot:core, two orderbook, one exchange and one dex-registry. Some raw-equal
+windows include fields placed from values decoded out of #115.
 
-`progress.json` now records `total_function_windows: 222`, `raw_equal_bodies: 185`, `normalized_only_bodies: 28`.
-Those count only windows registered under vaults: 213 after the moves below. The 214th compared function,
-0x4515ea0 (VaultSpotMode reader, relocation-only), keeps its registered component action-wire, because copy windows
-take their component from the copy-registration records (tests/test_exact_copy_registration_115.py). --moves prints
-that one row as the only pending move; the copy job should place it once the owners table says vaults.
+Revision 4 (RE-007 #3920, base e3edefce1c)
+------------------------------------------
+
+The three [tag 52 receivers](../RE-007-i3920-ownership-decisions/README.md)
+at `0x2bef4a0`, `0x54cb650` and `0x54cb960` add 2,331 bytes to vaults and
+remove the same extents from DEX. Each has 713/713 fixed bytes. The refresh
+also finds eight vaults registrations added since revision 3, two updated
+raw comparisons (`0x366b0d0` and `0x366b350`) and the full-length
+`0x44ae810` replacement. These changes predate this review.
+
+`--moves` reports four differences between the decision and the registered
+component. The ledger assigns two sequence writers to dependencies and
+`0x2c3c800` to exchange. `0x4515ea0` is still registered under action-wire.
+The progress counts include only compared first-party vaults registrations
+whose owner above is vaults. They exclude the three disputed incoming rows,
+the outgoing reader and the rust-alloc dependency at `0x3dda220`. This
+leaves 187 raw plus 43 relocation-only. The identity gate stays open.
 
 Revision 3 (main e0d932db31)
 ---------------------------
@@ -104,10 +117,9 @@ Kept against a weaker lead: the four rmp `serialize_field` clones 0x44f9110 0x44
 Closure check
 -------------
 
-[closure.py](closure.py) disassembles the 224 functions, takes every direct `call`/`jmp` target outside them (763), and
-for each target without an owner in the owners table (9) collects every rel32 caller in `.text`. None of the 10 is
-called only from vaults functions (the fewest outside callers is 1 of 2, `0x3002060`), so no unowned direct callee is
-missing from the set. Output in [offline.log](offline.log).
+[closure.py](closure.py) disassembles all 235 functions and finds 787 distinct external
+direct call or branch targets. For the 12 without an owner it scans relative references
+throughout `.text`. All have candidate callers outside vaults. See [offline.log](offline.log).
 
 Limits
 ------

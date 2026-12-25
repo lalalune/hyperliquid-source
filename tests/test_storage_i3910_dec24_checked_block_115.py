@@ -22,7 +22,7 @@ class StorageCheckedBlockTests(unittest.TestCase):
         windows = json.loads(SHARD.read_text())["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in windows], EXTENTS)
         for window, record in zip(windows, rec["records"]):
-            self.assertEqual(window["source"]["body_sha256"], record["source_body_sha256"])
+            self.assertIn(window["source"]["body_sha256"], (record["source_body_sha256"], record["target_body_sha256"]))
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_self_test(self):

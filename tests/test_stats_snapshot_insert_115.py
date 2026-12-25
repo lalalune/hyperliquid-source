@@ -595,3 +595,45 @@ def test_parse_decimal_strtoull_long_digits_and_slot4_bound_u64():
 
 
 test_parse_decimal_strtoull_long_digits_and_slot4_bound_u64()
+
+
+def test_slot7_nul_and_type_a_map_sync():
+    import stats_snapshot_insert_115 as _m
+    # 0x606c21c -> 0x61cf610 (strlen at 0x61cf621): NUL-terminated copy.
+    n = _m.SnapshotNode('A', {}, 0, 9)
+    n.fields['header_ptr'] = 'abc\x00def'
+    assert n.slot7_copy_header({})['header_ptr'] == 'abc'
+    # 0x606c697 + 0x5d4e1a3..0x5d4e214: Type A hit copies into embedded map node+0x30..+0x48.
+    n = _m.SnapshotNode('A', {}, 0, 100)
+    n.entries = {b'stale': 1}
+    _m.node_init(n, 0, 100, [(5, {b'hit': 7})])
+    assert n.entries == {b'hit': 7}
+    # Miss keeps existing map.
+    n2 = _m.SnapshotNode('A', {}, 0, 100)
+    n2.entries = {b'keep': 1}
+    _m.node_init(n2, 50, 60, [(5, {b'hit': 7})])
+    assert n2.entries == {b'keep': 1}
+    # 0x606c609: delete frees embedded map tree, clearing payload too.
+    n.delete()
+    assert n.entries == {} and n.fields['payload'] is None
+
+
+test_slot7_nul_and_type_a_map_sync()
+
+
+def test_caller_build_zero_qword_source_as_null():
+    import stats_snapshot_insert_115 as _m
+    for _np in (0, 1 << 64):
+        _owner = {}
+        _slot = {"node": None}
+        _st, _nd = _m.caller_build(_owner, _np, 0, 10, _slot)
+        assert _st.code == 0 and _nd.node_type == "A"
+    try:
+        _m.caller_build({}, False, 0, 10, {"node": None})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool source accepted")
+
+
+test_caller_build_zero_qword_source_as_null()

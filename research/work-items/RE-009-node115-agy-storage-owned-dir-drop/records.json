@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "rustc": "1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ccodegen-units=16"
+  ],
+  "records": [
+    {
+      "id": "node115-agy-storage-owned-dir-drop-1696780",
+      "start": 23684992,
+      "end": 23685223,
+      "source_offset": 0,
+      "source_length": 231,
+      "source_body_sha256": "4bd503e1280205186f56a375d4638047f9ac5a2d4f12ef571e6e3dc23e74541d",
+      "target_body_sha256": "08332e86a6add26814a33121765997fd74ffe73bafbf28179eac017b3ecbd578",
+      "compiled_symbol": "_ZN4core3ptr64drop_in_place$LT$alloc..sync..ArcInner$LT$db..OwnedDbDir$GT$$GT$17h982702dda356ae8cE",
+      "raw_equal": 175,
+      "equal_outside_relocations": 175,
+      "bytes_outside_relocations": 175,
+      "relocations": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": 20,
+          "symbol": "_ZN4base10BUILD_MODE17hef3fde207b10eeaaE.llvm.15760068105498700685"
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN57_$LT$base..Singleton$u20$as$u20$core..ops..drop..Drop$GT$4drop17h67aac25066cb4635E"
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN4base10BUILD_MODE17hef3fde207b10eeaaE.llvm.15760068105498700685"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": 20,
+          "symbol": "_ZN4base10BUILD_MODE17hef3fde207b10eeaaE.llvm.15760068105498700685"
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.2b641710b6c72c7743eeb96aee11062a.0.llvm.15760068105498700685"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.2b641710b6c72c7743eeb96aee11062a.2.llvm.15760068105498700685"
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 188,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr36drop_in_place$LT$base..Singleton$GT$17haba6206af669f70aE"
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "destinations": {
+        "0x0e": {
+          "va": "0x64f01c0",
+          "role": "BUILD_MODE (+0x18 Once state at 0x64f01d8)"
+        },
+        "0x27": {
+          "va": "0x64df4a0",
+          "role": "GOT _rjem_sdallocx"
+        },
+        "0x34": {
+          "va": "0x64e10a0",
+          "role": "GOT Singleton::drop (0x1570bf0)"
+        },
+        "0x51": {
+          "va": "0x64df4a0",
+          "role": "GOT _rjem_sdallocx (tail-call jmp)"
+        },
+        "0x62": {
+          "va": "0x64f01c0",
+          "role": "BUILD_MODE value"
+        },
+        "0x75": {
+          "va": "0x64f01c0",
+          "role": "BUILD_MODE (+0x18 Once state at 0x64f01d8)"
+        },
+        "0x7c": {
+          "va": "0x63fe250",
+          "role": "LazyLock init closure vtable"
+        },
+        "0x83": {
+          "va": "0x63fe278",
+          "role": "LazyLock panic Location"
+        },
+        "0x93": {
+          "va": "0x64df9f0",
+          "role": "GOT std::sys::sync::once::futex::Once::call"
+        },
+        "0xb0": {
+          "va": "0x64df4a0",
+          "role": "GOT _rjem_sdallocx (unwind)"
+        },
+        "0xbc": {
+          "va": "0x1696730",
+          "role": "drop_in_place<Singleton> (registered FDE)"
+        },
+        "0xc4": {
+          "va": "0x64df4c0",
+          "role": "GOT core::panicking::panic_in_cleanup"
+        },
+        "0xdb": {
+          "va": "0x64df4a0",
+          "role": "GOT _rjem_sdallocx (unwind)"
+        },
+        "0xe3": {
+          "va": "0x63f0a50",
+          "role": "_Unwind_Resume@plt"
+        }
+      }
+    }
+  ],
+  "total": {
+    "windows": 1,
+    "bytes": 231,
+    "relocations": 14
+  }
+}

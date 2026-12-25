@@ -469,15 +469,27 @@ class Machine:
             elif op in ('shl', 'shr', 'rol'):
                 a, n = self.get(ins.rm, size), ins.imm & (63 if size == 8 else 31)
                 bits = 8 * size
-                if op == 'shl':
-                    r = (a << n) & m
-                elif op == 'shr':
-                    r = a >> n
+                if op == 'rol':
+                    rot = n % bits
+                    r = ((a << rot) | (a >> (bits - rot))) & m if rot else a
+                    if n:
+                        # CF is the last bit rotated; OF is defined for
+                        # count 1. SF/ZF are not affected by rotates.
+                        self.cf = bool(r & 1)
+                        if n == 1:
+                            self.of = bool((r >> (bits - 1)) & 1) != self.cf
+                elif n:
+                    if op == 'shl':
+                        r = (a << n) & m
+                        cf = bool((a >> (bits - n)) & 1) if n <= bits else False
+                        of = bool((r >> (bits - 1)) & 1) != cf if n == 1 else False
+                    else:
+                        r = a >> n
+                        cf = bool((a >> (n - 1)) & 1) if n <= bits else False
+                        of = bool((a >> (bits - 1)) & 1) if n == 1 else False
+                    self.setflags(r, size, cf, of)
                 else:
-                    n %= bits
-                    r = ((a << n) | (a >> (bits - n))) & m
-                if n:
-                    self.setflags(r, size)
+                    r = a
                 self.put(ins.rm, r, size)
             elif op == 'bswap':
                 self.put(('reg', ins.reg), int.from_bytes((self.regs[ins.reg] & m).to_bytes(size, 'little'), 'big'), size)

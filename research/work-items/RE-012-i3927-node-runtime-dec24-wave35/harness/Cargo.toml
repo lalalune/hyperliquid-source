@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec24-wave35"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "base" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

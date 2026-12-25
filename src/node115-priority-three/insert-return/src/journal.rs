@@ -232,3 +232,61 @@ fn doubling_can_exceed_the_layout_limit_without_unsigned_overflow() {
         assert!((last + 1).checked_mul(2 * stride).is_some());
     }
 }
+
+/// Project the actual copies before slab selection, given explicit synthetic
+/// frame contents. The inactive words and record suffix are byte observations
+/// only. They have no assumed meaning as order or journal fields.
+/// Supply frame +0x20 as scratch_next and frame +0x40 as the record slice.
+pub fn prepare_copy_image(
+    book: Book,
+    slots: &[Slot],
+    tail: (u64, u64),
+    carry: (u64, u64),
+    order: &mut Slot,
+    context: u64,
+    total: u64,
+    scratch_next: u64,
+    record: &mut [u8],
+) -> Option<Prepared> {
+    if record.len() != book.stride() {
+        return None;
+    }
+    let event = prepare(slots, tail, carry, order, context, total);
+    record[..77].copy_from_slice(&event.prefix);
+    if event.next.is_none() {
+        // RCX still holds the carry tag unless the indexed row was probed.
+        let residual = if carry.0 == 1 && carry.1 < slots.len() as u64 {
+            carry.1 * 272
+        } else {
+            carry.0
+        };
+        record[16..24].copy_from_slice(&residual.to_le_bytes());
+    }
+    order[..8].copy_from_slice(&event.previous.0.to_le_bytes());
+    order[8..16].copy_from_slice(&event.previous.1.to_le_bytes());
+    order[16..24].copy_from_slice(&u64::from(event.next.is_some()).to_le_bytes());
+    order[24..32].copy_from_slice(&event.next.unwrap_or(scratch_next).to_le_bytes());
+    Some(event)
+}
+
+#[test]
+fn copy_image_requires_the_selected_stride() {
+    let mut order = [5; 272];
+    let mut record = [7; 696];
+    assert_eq!(
+        prepare_copy_image(
+            Book::B,
+            &[],
+            (0, 0),
+            (1, 0),
+            &mut order,
+            3,
+            4,
+            5,
+            &mut record
+        ),
+        None
+    );
+    assert_eq!(order, [5; 272]);
+    assert_eq!(record, [7; 696]);
+}

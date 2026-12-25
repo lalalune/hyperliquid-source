@@ -138,6 +138,19 @@ class TreeKeySearchTests(unittest.TestCase):
                 bind.search(*args)
         self.assertEqual(bind.search(0x1000, 1, 11, nodes), 0x3064)
 
+    def test_depth_read_at_qword_width(self):
+        # Depth is the qword at [rdi+8]: 2**64 spells zero depth, so
+        # the search must not descend, exactly as depth 0 behaves.
+        # Root and query already wrap at 64 bits in search().
+        nodes = {0x1000: ([10, 20], [0x2000, 0x3000, 0x4000]),
+                 0x3000: ([11, 19], [])}
+        self.assertEqual(bind.search(0x1000, 0, 11, nodes), 0)
+        self.assertEqual(bind.search(0x1000, 1 << 64, 11, nodes), 0)
+        self.assertEqual(bind.search(0x1000, (1 << 64) + 1, 11, nodes),
+                         0x3064)
+        # A root-level hit still returns before depth is consumed.
+        self.assertEqual(bind.search(0x1000, 1 << 64, 10, nodes), 0x1064)
+
     def test_readme_counts_match_records(self):
         readme = (PACKET / 'README.md').read_text()
         record = self.record

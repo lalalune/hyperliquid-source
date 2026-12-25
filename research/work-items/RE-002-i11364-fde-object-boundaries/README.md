@@ -46,6 +46,15 @@ Joining the 457 boundaries and 457 spans against `research/catalogue/byte-covera
 - **Owner transitions across boundary**: 168 of 457 padded boundaries immediately change owner at the next `.text` FDE.
 - **Span homogeneity**: 184 of 457 spans have 100% homogeneous owner; 17 spans are single-FDE (1-function) objects.
 
+## Correction (`RE-002-i11391-dependency-unit-order`)
+
+The padding is on the last FDE **record** of an object. LLVM groups the records by CIE, those
+without a personality first (779 of 779 ThinLTO objects). For the 260 marked FDEs that have a
+personality, functions without one can still follow in the same object: `0x5ce09a0` and
+`0x161ffc0` lie inside a tokio and a chrono unit. The object then ends after the mark and before
+the next function with a personality. So the `.text` spans of `spans.tsv` are not exact for those
+marks. The marks, the compiler rule and the `.eh_frame` results are not affected.
+
 ## Controls & limitations
 
 - Six built-in negative controls in `boundaries.py` (all rejected in `offline.log` and `tests/test_fde_object_boundaries_11364.py`): dropping a boundary row, altering `trailing_nops` to 3, substituting an unpadded FDE VA as a boundary, corrupting a span FDE count, altering `summary.padded_fdes`, and altering `.eh_frame_hdr` SHA-256.

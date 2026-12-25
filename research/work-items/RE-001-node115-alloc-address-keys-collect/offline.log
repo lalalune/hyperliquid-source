@@ -1,0 +1,35 @@
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 research/work-items/RE-001-node115-alloc-address-keys-collect/build.py --build ; python3 research/work-items/RE-001-node115-alloc-address-keys-collect/build.py --match   (cargo warnings about tikv-jemalloc-sys cfg names omitted)
+   Compiling shlex v2.0.1 (/home/user/w/rust-alloc-p05/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/home/user/w/rust-alloc-p05/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling p05_address_keys_collect v0.0.0 (/home/user/w/rust-alloc-p05/research/work-items/RE-001-node115-alloc-address-keys-collect/probe)
+    Finished `release` profile [optimized] target(s) in 1m 37s
+bodies 2 bytes 1763 lengths {'map_keys': 1122, 'set_addresses': 641}
+{
+ "windows": 2,
+ "bytes": 1763,
+ "raw_equal_bytes": 1660,
+ "by_probe": {
+  "map_keys": 1,
+  "set_addresses": 1
+ },
+ "already_registered_controls": 0
+}
+
+$ python3 research/work-items/RE-001-node115-alloc-address-keys-collect/build.py --units-control
+codegen-units 1 does not reproduce the pair: probe map_keys: 0 symbols match ('14spec_from_iter', '12SpecFromIter', '11keys_of_map') []
+
+$ python3 research/work-items/RE-001-node115-alloc-address-keys-collect/variants.py   (one probe rebuild per variant)
+committed stand-ins | map_keys -> length 1122 (target 1122) non-relocation differences 0, relocation_qualified True
+committed stand-ins | set_addresses -> length 641 (target 641) non-relocation differences 0, relocation_qualified True
+map value u32 (24-byte VecDeque row) | map_keys -> length 1108 (target 1122) 
+map value u32 (24-byte VecDeque row) | set_addresses -> length 641 (target 641) non-relocation differences 0, relocation_qualified True
+Key48 plus a u64 (56-byte key) | map_keys -> length 1122 (target 1122) non-relocation differences 0, relocation_qualified True
+Key48 plus a u64 (56-byte key) | set_addresses -> length 641 (target 641) non-relocation differences 64, relocation_qualified False
+Key48 without b (40-byte key) | map_keys -> length 1122 (target 1122) non-relocation differences 0, relocation_qualified True
+Key48 without b (40-byte key) | set_addresses -> length 641 (target 641) non-relocation differences 60, relocation_qualified False

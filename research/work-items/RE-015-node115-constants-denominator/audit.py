@@ -10,7 +10,9 @@ Inputs
 - windows.json: the registry windows whose component is `constants` (pinned at --write time).
 - ../RE-001-node115-constants-scope-census/census.json: binary-derived anchor census (own anchors and STATIC_CONFIG).
 - ../RE-015-node115-constants-gate-closure/records.json: 40-FDE CGU inventory.
+- ../RE-015-node115-chain-awsname-decoders/records.json: the decoders above the Chain and AwsName field visitors.
 - research/catalogue/byte-coverage.json: generated per-window comparison (raw-equal flag), cross-checked, not edited.
+  A window it does not list under constants yet is compared here.
 """
 import bisect
 import collections
@@ -41,6 +43,7 @@ DISPOSED = {
     0x2C7EE90: "STATIC_CONFIG consumer: node_config.json watcher constructor",
     0x2C7F100: "STATIC_CONFIG consumer: file_mod_time_tracker firewall_ips watcher constructor",
     0x5A6DD30: "consumer: loads AwsName::fmt from a GOT slot as a Display pointer",
+    0x3BC9B20: "consumer: action-wire SendMultiSig struct hash that inlines the Chain name lookup, no window since RE-005-node115-wire-low-wave1-withdrawal",
     # base/* functions (foundation); owner evidence in RE-001-node115-constants-window-owners
     0x15474D0: "base crate (foundation): f64 factor selected by the configured AwsName, emitted among base/src functions",
     0x154AA00: "base crate (foundation): api_secrets replica-bucket lookup, called from node/src/aux.rs",
@@ -51,6 +54,9 @@ OWNERS = ROOT / "research/work-items/RE-001-node115-constants-window-owners/owne
 # out-of-range text of the derived integer reader of the 79-variant AwsName.
 ANCHOR_TEXTS = ("variant index 0 <= i < 79", "enum Chain", "struct StaticConfig")
 CHAIN_NAMES = ["Local", "Sandbox", "Testnet", "Mainnet"]
+DECODERS = ROOT / "research/work-items/RE-015-node115-chain-awsname-decoders/records.json"
+# rmp-serde Deserializer::deserialize_enum instances above the MessagePack visitors: library generics, vendored-crates lane.
+LIBRARY_ABOVE = {0x149EA20, 0x17B6A40, 0x2F35C20, 0x478C610}
 FORCE = (0x6411220, 0x6411250)  # Once closure vtable + Location of the inlined LazyLock force
 RANGES = {  # constants-private data and code (incoming-reference census)
     "rodata_cgu": (0x481928, 0x482150),
@@ -183,7 +189,7 @@ def live_pins(img):
     cov = coverage_index()
     rows = []
     for w in cons:
-        c = cov[w["id"]]
+        c = cov.get(w["id"]) or compared(img, w)
         rows.append({"id": w["id"], "start": w["start"], "end": w["end"], "dependency": w.get("dependency"),
                      "target_body_sha256": w["target_body_sha256"], "raw_equal": c["raw_equal"],
                      "relocation_qualified": c["relocation_qualified"]})
@@ -194,6 +200,16 @@ def live_pins(img):
     for (s, e), ws in by.items():
         comps[f"{s:#x}"] = sorted({w["component"] for w in ws})
     return rows, comps
+
+
+def compared(img, w):
+    from byte_progress import compare
+    src, ref = w["source"], w.get("relocations")
+    rows = json.loads((ROOT / ref["path"]).read_text()) if ref else []
+    for key in ref["pointer"] if ref else ():
+        rows = rows[key]
+    at, size = src.get("offset", 0), w["end"] - w["start"]
+    return compare((ROOT / src["path"]).read_bytes()[at:at + size], img.body(w["start"], w["end"]), rows)
 
 
 class Seen(dict):
@@ -286,6 +302,13 @@ def compute(img, pins, comps, text_rows=None):
         "registered_consumers": elsewhere,
         "unaccounted": sorted(hex(a) for a in hit - starts if a not in DISPOSED and not comps.get(hex(a))),
     }
+    # 3c. decoders that reach a Chain or AwsName field visitor through the library's enum adapters. They hold no name themselves.
+    found = json.loads(DECODERS.read_text())
+    above = {int(d["start"], 16) for d in found["decoders"] if d["type"]} | {int(a, 16) for a in found["closure"]["others_above"]}
+    out["decoder_census"] = {
+        "decoders": len(above), "in_window_set": len(above & starts), "library_generics": sorted(map(hex, above & LIBRARY_ABOVE)),
+        "unaccounted": sorted(map(hex, above - starts - LIBRARY_ABOVE)),
+    }
     # 4. dispositions: constants references inside each excluded extent, by capstone.
     disp = []
     for s, why in sorted(DISPOSED.items()):
@@ -362,7 +385,7 @@ def main():
         (HERE / "records.json").write_bytes(blob)
     elif (HERE / "records.json").read_bytes() != blob:
         sys.exit("records.json mismatch")
-    print(json.dumps({k: out[k] for k in ("window_set", "cgu", "own_anchor_census", "text_anchor_census", "masked_twins")}))
+    print(json.dumps({k: out[k] for k in ("window_set", "cgu", "own_anchor_census", "text_anchor_census", "decoder_census", "masked_twins")}))
 
 
 if __name__ == "__main__":

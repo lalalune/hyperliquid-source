@@ -245,6 +245,28 @@ def test_cache_teardown():
           "not-ready teardown frees the array directly")
 
 
+def test_teardown_null_index_begin():
+    # The cache ctor zeroes +0xc0/+0xc8 (0x5f374ec) and +0xd0
+    # (0x5f374e1); teardown frees +0xc0 only when it is non-null
+    # (0x5f0a590 test %rbp,%rbp; 0x5f0a593 je 0x5f0a5a8).
+    for ready in (0, 1):
+        seen = []
+        cache = m.TombstoneCache(ready=ready)
+        cache.cleanable.fn = lambda a, b: seen.append("head")
+        trace = []
+        cache.teardown({}, trace)
+        check("free_index_array" not in trace,
+              "null index begin is never freed")
+        check(seen == ["head"] and trace[-1] == "delete_cache",
+              "null index begin still runs the rest of the teardown")
+        # An allocated array is freed, even once its end is reset.
+        cache = m.TombstoneCache(index_entries=[(5, 9)], ready=ready)
+        trace = []
+        cache.teardown({9: lambda arg: None}, trace)
+        check(trace.count("free_index_array") == 1,
+              "allocated index array is freed once")
+
+
 def test_build_iterator():
     owner = {"+0x10": "user_cmp", "+0x31": 0, "+0x60": "f60",
              "+0x6c": "f6c", "+0xa58": "rep", "+0xc58": "c58"}
@@ -430,6 +452,60 @@ def test_deleted_module_fields():
             setattr(m, field, saved)
 
 
+
+def test_release_tree_deep_chains():
+    # A child chain (and a sibling chain) far deeper than the
+    # interpreter recursion limit must release in full, in the
+    # documented child, node, sibling order; the recursive walk
+    # raised RecursionError part-way through such a chain.
+    depth = 5000
+    node = None
+    for i in range(depth):
+        node = {"name": i, "child": node, "sibling": None}
+    trace = []
+    m.release_tree(node, trace)
+    check([t[1] for t in trace] == list(range(depth)),
+          "deep child chain releases innermost first, in full")
+    node = None
+    for i in reversed(range(depth)):
+        node = {"name": i, "child": None, "sibling": node}
+    trace = []
+    m.release_tree(node, trace)
+    check([t[1] for t in trace] == list(range(depth)),
+          "deep sibling chain releases in order, in full")
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x61bd0e7 / 0x5f059c3 / 0x5f0a570 / 0x5f0a590 / 0x5f0a7a1:
+    # zero 64-bit pointer qwords (0 and 1<<64) act as null pointers.
+    for null_ptr in (0, 1 << 64):
+        c = m.Cleanable()
+        c.fn = null_ptr
+        c.chain = [(lambda a, b: (_ for _ in ()).throw(AssertionError("ran chain")), 1, 2)]
+        tr = []
+        c.do_cleanup(tr)
+        check(tr == [], "Cleanable.do_cleanup skips zero qword head fn")
+
+        tr2 = []
+        m.release_tree({"name": "root", "child": null_ptr, "sibling": null_ptr}, tr2)
+        check(tr2 == [("node", "root")], "release_tree treats zero qword child/sibling as null")
+
+        tc = m.TombstoneCache(index_entries=None, ready=True)
+        tc.index = null_ptr
+        tc.cleanable.fn = null_ptr
+        tc.tree_60 = null_ptr
+        tc.buffers = {"+0x00": null_ptr, "+0x18": null_ptr, "+0x30": null_ptr}
+        tr3 = []
+        tc.teardown({}, tr3)
+        check("free_index_array" not in tr3 and ("free_buffer", "+0x00") not in tr3,
+              "TombstoneCache.teardown skips zero qword index/cleanable/tree/buffers")
+
+        fields = {"+0x10": 1, "+0x31": 0, "+0x60": 2, "+0x6c": 3, "+0xa58": 4, "+0xc58": 5}
+        owner = m.Owner(fields, already_built=False, old_cache=null_ptr)
+        tr4, nc = m.construct_fragmented_range_tombstones(owner, lambda it: m.TombstoneCache(), {})
+        check("delete_cache" not in tr4 and isinstance(nc, m.TombstoneCache),
+              "construct skips teardown when old_cache is zero pointer qword")
+
+
 def main():
     test_deleted_module_fields()
     test_readopts()
@@ -443,11 +519,14 @@ def main():
     test_dedup()
     test_cleanable()
     test_release_tree()
+    test_release_tree_deep_chains()
     test_cache_teardown()
+    test_teardown_null_index_begin()
     test_build_iterator()
     test_host()
     test_native_width()
     test_exact_entry_and_count()
+    test_zero_pointer_qwords_treated_as_null()
     print("%d tests passed" % CHECKS[0])
     return 0
 

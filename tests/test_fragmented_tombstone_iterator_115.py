@@ -350,6 +350,28 @@ def main():
     it8b.prev()
     check((it8b.frag, it8b.seq_idx) == (1, 3),
           "prev() after top_prev past first frag steps to last seqnum")
+    # 0x5f32740 compares frag with frag_begin only: from the end position
+    # TopPrev lands on the last fragment, as SeekToTopLast does.
+    it8e = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=0)
+    it8e.seek_to_top_last()
+    last = (it8e.frag, it8e.seq_idx)
+    it8e.top_next()
+    check(not it8e.valid(), "top_next leaves the last fragment")
+    it8e.top_prev()
+    check(it8e.valid() and (it8e.frag, it8e.seq_idx) == last,
+          "top_prev from the end returns to the last fragment")
+    it8f = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=28)
+    it8f.top_prev()
+    check((it8f.frag, it8f.seq_idx) == (0, 0),
+          "top_prev from the end scans back past an invisible last fragment")
+    # An empty list has frag_end == frag_begin: the je at 0x5f32743 stores
+    # (frag_end, seq_end) to the position and the shadow (0x5f327e8).
+    it8g = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
+    it8g.shadow_frag, it8g.shadow_seq_idx = 7, 7
+    it8g.top_prev()
+    check((it8g.frag, it8g.seq_idx) == (None, 0)
+          and (it8g.shadow_frag, it8g.shadow_seq_idx) == (None, 0),
+          "top_prev on an empty list stores the end and syncs the shadow")
     # End-position shadow sync on scan_forward / scan_backward / seek_to_top_first / seek_to_top_last / seek / seek_for_prev.
     it8s = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=100)
     it8s.seek_to_first()
@@ -429,6 +451,8 @@ def main():
     it11b.seek_to_last()
     res2 = it11b.next_and_get_result()
     check(res2["valid"] is False and res2["key"] is None, "next_and_get_result past the end is invalid")
+    check(res2["extra_u16"] is None,
+          "an invalid result skips the u16 store (je 0x5df7d01 over 0x5df7d17)")
 
     # -- max_covering_tombstone_seqnum ----------------------------------------------
     it12 = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
@@ -574,6 +598,19 @@ def main():
     it_tail.seek_to_last()
     check((it_tail.frag, it_tail.seq_idx) == (0, 2),
           "seek_to_last sets seq_idx to len(seqnums) - 1 per 0x5f2ee78..0x5f2ee8a")
+    # 0x5f2ee70..0x5f2ee91 has no empty-list branch: the paddq always steps
+    # back one fragment and one seqnum, so the position differs from
+    # frag_end and Valid() (0x5f2e903) is true. SeekToFirst (0x5f2e8d0)
+    # loads frag_begin == frag_end and stays invalid.
+    it_empty = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
+    it_empty.seek_to_last()
+    check((it_empty.frag, it_empty.seq_idx) == (-1, -1) and it_empty.valid(),
+          "seek_to_last on an empty list steps before the arrays")
+    check((it_empty.shadow_frag, it_empty.shadow_seq_idx) == (None, 0),
+          "seek_to_last leaves the shadow untouched")
+    it_empty.seek_to_first()
+    check((it_empty.frag, it_empty.seq_idx) == (None, 0)
+          and not it_empty.valid(), "seek_to_first on an empty list is the end")
 
     # 0x5f32900 max_covering_tombstone_seqnum passes (frag.start, key) to
     # CompareWithoutTimestamp and tests signed 32-bit `test %eax,%eax; jg`.

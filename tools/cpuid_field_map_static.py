@@ -31,6 +31,7 @@ code is executed.
 """
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -1425,7 +1426,43 @@ def check_pins(ins_bytes):
             raise ValueError(f"node115 cpuid field map branch changed at {va:#x}")
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'helper.objdump.txt', 'records.json'))
     data = binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != \
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301":

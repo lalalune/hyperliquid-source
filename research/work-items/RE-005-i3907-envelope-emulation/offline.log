@@ -1,0 +1,23 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main 83abd07ac8
+$ python3 -B research/work-items/RE-005-i3907-envelope-emulation/verify.py
+OK: 354 rows, 1000 writes into short vectors, 16083 counter runs, 1248 timestamps, 8 stops; 3636 of 4485 instructions in 35 functions; 370 of 409 inverted branches detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-envelope-emulation/rust_mutants.py
+enc.rs: centuries truncate toward zero -> fails sized_encoders_match_node115, timestamps_match_node115
+enc.rs: year 1 to 1970 is one day longer -> fails sized_encoders_match_node115, timestamps_match_node115
+state_record.rs: set row: keys before the word -> fails sized_encoders_match_node115
+state_record.rs: group row: keys before the values -> fails sized_encoders_match_node115
+state_record.rs: nanoseconds left out -> fails sized_encoders_match_node115, timestamps_match_node115
+state_record.rs: tail sets swapped -> fails sized_encoders_match_node115
+state_record.rs: absent map written as present -> fails sized_encoders_match_node115
+forward.rs: tag 9 written as 10 -> fails sized_encoders_match_node115
+enc.rs: peer value before its flag -> fails sized_encoders_match_node115
+enc.rs: status round before its fields -> fails sized_encoders_match_node115
+killed 10 of 10 Rust mutants
+exit 0
+$ cargo test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --test envelope_emulation_115
+running 2 tests
+test timestamps_match_node115 ... ok
+test sized_encoders_match_node115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+exit 0

@@ -6,7 +6,7 @@ use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange,
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
 use action_wire::user::nested::global::{GlobalVote, UpperBb};
 use node115_staking::SnapshotStore;
-use std::{collections::BTreeSet, num::NonZeroU64};
+use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 const MAX_SECONDS: u64 = 172_800;
@@ -45,7 +45,11 @@ pub struct GlobalSettings {
     pub cc: Option<Bucket>,                     // +0x1050
     pub allowed_liquidators: BTreeSet<Address>, // +0x41e8
     pub upper_d: BTreeSet<Address>,             // +0x930
-    pub upper_z: BTreeSet<Address>,             // +0x1098
+    /// `c_staking` `+0x310`, `disabled_validators`. Only the home node check
+    /// `0x4faca70` acts on it (RE-012-i3927-node-disabler-votes).
+    pub disabled_validators: BTreeSet<Address>, // +0x1098
+    /// `c_staking` `+0x328`, `disabled_node_ips`, read by the same check.
+    pub disabled_node_ips: BTreeSet<Ipv4Addr>, // +0x10b0
     /// Bridge2 `oaw`: withdraw3 goes on while the latch at +0x37da is set.
     pub oaw: bool, // +0xd84
     /// Bridge2 `dvpd`: how many seconds a finished deposit waits for its statistics.
@@ -125,11 +129,13 @@ fn seconds(text: &str) -> Result<f64, GlobalActionError> {
     }
 }
 
-fn membership(set: &mut BTreeSet<Address>, address: Address, present: bool) {
+/// `BTreeSet` insertion or removal, the whole effect of the arms for a named
+/// address, a validator (`Z`, 0x28cea5c) and a node IP (`aa`, 0x28cebcf).
+pub fn membership<T: Ord>(set: &mut BTreeSet<T>, item: T, present: bool) {
     if present {
-        set.insert(address);
+        set.insert(item);
     } else {
-        set.remove(&address);
+        set.remove(&item);
     }
 }
 
@@ -189,7 +195,8 @@ impl Exchange {
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
             V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
             V::D((who, present)) => membership(&mut settings.upper_d, who, present),
-            V::Z((who, present)) => membership(&mut settings.upper_z, who, present),
+            V::Z((who, present)) => membership(&mut settings.disabled_validators, who, present),
+            V::aa((ip, present)) => membership(&mut settings.disabled_node_ips, ip, present),
             V::G(v) => schedule_freeze(&mut settings.freeze_height, self.height, v)?,
             V::b(0) => return Err(reject(0xa1)),
             V::b(v) => settings.b = checked(v)?,

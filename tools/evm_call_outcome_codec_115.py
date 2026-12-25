@@ -473,8 +473,15 @@ class Machine:
             elif op == 'shl':
                 a = self.get(ins.rm, size)
                 n = ins.imm & 0x1f
+                bits = 8 * size
                 r = (a << n) & m
-                self.setflags(r, size, bool(n and (a >> (8 * size - n)) & 1))
+                if n:
+                    # CF is the last bit shifted out (0 once the count
+                    # passes the operand width); OF is defined for
+                    # count 1. A zero count leaves the flags unchanged.
+                    cf = bool((a >> (bits - n)) & 1) if n <= bits else False
+                    of = bool((r >> (bits - 1)) & 1) != cf if n == 1 else False
+                    self.setflags(r, size, cf, of)
                 self.put(ins.rm, r, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
@@ -515,9 +522,14 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
+                top = 1 << (8 * size - 1)
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                # INC/DEC set OF on signed overflow (INT_MAX + 1 /
+                # INT_MIN - 1) and leave CF unchanged.
+                self.of = a == (top - 1 if op == 'inc' else top)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)

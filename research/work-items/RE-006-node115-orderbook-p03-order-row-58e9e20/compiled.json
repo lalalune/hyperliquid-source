@@ -1,0 +1,66 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "start": 93232672,
+      "end": 93235401,
+      "target_body_sha256": "561a79a78cb5140bcb30d280660ba8191625034aaefd6a71375f074c3f0fcff6",
+      "symbol": "spot",
+      "raw_equal_bytes": 209,
+      "source_offset": 0,
+      "source_length": 2745,
+      "source_body_sha256": "ed2508da2cbbc6cb692b6efbf899c400dace1ae0df1af00128456a634f175857",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x3f8",
+      "built_frame": "0x3a8",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 524,
+          "built_instructions": 536,
+          "equal_instructions": 215
+        },
+        "registers_masked": {
+          "target_instructions": 524,
+          "built_instructions": 536,
+          "equal_instructions": 366
+        },
+        "registers_and_stack_masked": {
+          "target_instructions": 524,
+          "built_instructions": 536,
+          "equal_instructions": 446
+        }
+      }
+    },
+    {
+      "start": 93235408,
+      "end": 93238137,
+      "target_body_sha256": "061102bc7c523940a08d68a825215dda7c867ae1869d02386bb6eeee147c8a1c",
+      "symbol": "perp",
+      "raw_equal_bytes": 209,
+      "source_offset": 2745,
+      "source_length": 2745,
+      "source_body_sha256": "870c363d22088dfcde346bb36949c6907992aa8e3f6994fdf472ad87a319e19f",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x3f8",
+      "built_frame": "0x3a8",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 524,
+          "built_instructions": 536,
+          "equal_instructions": 215
+        },
+        "registers_masked": {
+          "target_instructions": 524,
+          "built_instructions": 536,
+          "equal_instructions": 366
+        },
+        "registers_and_stack_masked": {
+          "target_instructions": 524,
+          "built_instructions": 536,
+          "equal_instructions": 446
+        }
+      }
+    }
+  ]
+}

@@ -19,12 +19,17 @@ FDE.
 
 | Functions | Bytes | Reason |
 | ---: | ---: | --- |
-| 152 | 105,591 | in both |
-| 89 | 40,640 | counted only: registered to transport |
-| 35 | 26,121 | mapped only: registered to another component |
+| 151 | 105,175 | in both |
+| 92 | 42,166 | counted only: registered to transport |
+| 39 | 30,892 | mapped only: registered to another component |
 | 2 | 947 | mapped only: registered as library code |
-| 3 | 4,355 | mapped only: not registered |
-| 7 | 12,570 | registered to transport after the count, in neither inventory |
+| 1 | 182 | registered to transport after the count, in neither inventory |
+
+**Update after later reruns:** the function inventory now counts 243 (the earlier 241 had 3 functions that are not counted now and
+`0x154f790` is the one transport window in neither inventory); the three mapped-only functions that were unregistered when
+this packet was written are registered to foundation, and the seven late windows were counted or moved. The tables and
+paragraphs below are the original reading at fd0f068803; `reconcile.tsv` and `offline.log` are regenerated against the
+current inventories and registry.
 
 **241 no longer covers the registry.** With the seven late windows it would be 248, but the evidence for six of them
 points to node-runtime:

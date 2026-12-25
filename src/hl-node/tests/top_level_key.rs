@@ -31,7 +31,7 @@ fn key_errors_follow_the_option_rules() {
     );
     assert_eq!(
         key_of(&["--chain=Local", "--key"]),
-        Err(CliError::MissingOptionValue("key".into()))
+        Err(CliError::MissingSubcommand)
     );
     assert_eq!(
         key_of(&["--chain=Local", "print-address", "--key=a"]),

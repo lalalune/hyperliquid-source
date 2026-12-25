@@ -216,13 +216,18 @@ def format_f(x):
 
 
 def div_double(a, b):
-    """x86 DIVSD semantics: a / b, with a / 0.0 yielding +inf / -inf for
-    nonzero a and a (sign-bit-set) QNaN for 0.0 / 0.0, as the binary's
-    divsd does (Python's float division raises instead)."""
+    """x86 DIVSD semantics: a / b, with a / 0.0 yielding signed inf
+    (sign(a) XOR sign(b)) for nonzero a, a sign-bit-set QNaN for
+    0.0 / 0.0, and preserving an input NaN dividend."""
     if b == 0.0:
-        if a == 0.0 or math.isnan(a):
+        if math.isnan(a):
+            return a
+        if a == 0.0:
             return math.copysign(float("nan"), -1.0)
-        return math.copysign(float("inf"), math.copysign(1.0, a))
+        return math.copysign(
+            float("inf"),
+            math.copysign(1.0, a) * math.copysign(1.0, b),
+        )
     return a / b
 
 

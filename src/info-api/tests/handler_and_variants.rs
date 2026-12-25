@@ -529,15 +529,12 @@ fn wide_token_does_not_alias_a_low_snapshot_key() {
 }
 
 #[test]
-fn info_http_body_uses_one_json_value_before_charging_the_peer() {
+fn info_http_body_uses_one_json_value() {
     use info_api::request::parse_info_request_kind;
-    use info_api::router::{InfoHttpRouter, InfoRequestRateLimiter};
+    use info_api::router::InfoHttpRouter;
 
     let peer = "192.0.2.1".parse().unwrap();
-    let mut router = InfoHttpRouter::new(
-        seeded_info_server(),
-        InfoRequestRateLimiter::new(20, 60_000),
-    );
+    let mut router = InfoHttpRouter::new(seeded_info_server());
     for body in [
         &b""[..],
         b"{",
@@ -546,29 +543,25 @@ fn info_http_body_uses_one_json_value_before_charging_the_peer() {
         br#"{"type":"meta",}"#,
         br#"{"type":"meta","other":[1,]}"#,
     ] {
-        let response = router.route("POST", "/info", peer, body, 1_000, 0.0);
+        let response = router.route("POST", "/info", peer, body, 0.0);
         assert_eq!(response.status, 400, "{body:?}");
         assert_eq!(response.body, "Failed to parse the request body as JSON");
     }
-    let data = router.route("POST", "/info", peer, br#"{"type":3}"#, 1_000, 0.0);
+    let data = router.route("POST", "/info", peer, br#"{"type":3}"#, 0.0);
     assert_eq!(data.status, 422);
     assert_eq!(data.body, "Failed to deserialize the JSON body into the target type");
-    assert_eq!(router.rate_limiter.used_weight(peer, 1_000), 0);
 
     assert_eq!(router.server.total_requests, 7);
     assert_eq!(router.server.active_snapshot_readers(), 0);
 
-    // A second value cannot supply a field or bypass the limiter. The
+    // A second value cannot supply a field. The
     // standalone parser still requires a complete document.
     let body = br#"{"type":"meta"} {"dex":null}"#;
     assert!(parse_info_request_kind(body).is_err());
     let expected = seeded_info_server().handle_post(peer, br#"{"type":"meta"}"#, 0.0);
-    let actual = router.route("POST", "/info", peer, body, 1_000, 0.0);
+    let actual = router.route("POST", "/info", peer, body, 0.0);
     assert_eq!(actual.status, 200);
     assert_eq!(actual.body, expected.body);
-    assert_eq!(router.rate_limiter.used_weight(peer, 1_000), 20);
-    let limited = router.route("POST", "/info", peer, body, 1_000, 0.0);
-    assert_eq!(limited.status, 429);
     assert_eq!(router.server.total_requests, 8);
 }
 

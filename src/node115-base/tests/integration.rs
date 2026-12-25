@@ -2,7 +2,7 @@ use node115_base::api_url::ApiUrlKind;
 use node115_base::bucket_guard::{BucketGuard, BucketTimeError, MAX_FAST_PATH_MILLIS};
 use node115_base::build_mode::BuildMode;
 use node115_base::cid::Cid;
-use node115_base::guards::{AlreadySetError, CGuard, EmaTracker, SingletonSet};
+use node115_base::guards::{CGuard, EmaTracker, SingletonSet};
 use node115_base::lock_id::{
     CodeLocation, LockIdentity, LockLocation, LockOrderWitness, LockOrderingViolation,
 };
@@ -87,11 +87,14 @@ fn time_unix_day_conversion_and_boundaries() {
 
 #[test]
 fn guards_enforce_node115_invariants() {
-    let guard = CGuard::new();
-    assert_eq!(guard.get(), None);
-    assert_eq!(guard.try_set(42u32), Ok(()));
-    assert_eq!(guard.try_set(99u32), Err(AlreadySetError));
-    assert_eq!(guard.get(), Some(&42));
+    let mut guard = CGuard::new(None);
+    assert_eq!(guard.get(), &None);
+    guard.set(None);
+    assert_eq!(guard.n_set(), 0);
+    guard.set(Some(42u32));
+    assert_eq!((guard.get(), guard.n_set()), (&Some(42), 1));
+    guard.set(Some(42u32));
+    assert_eq!((guard.get(), guard.n_set()), (&Some(42), 1));
 
     let mut set = SingletonSet::new();
     assert!(set.try_register("abci").is_ok());

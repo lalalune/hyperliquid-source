@@ -1,0 +1,23 @@
+RE-002 #11389 revm-context 41.0.0 account-checkpoint, offline log (2026-12-25T00:52Z, rustc 1.95.0, main bba91c66ec)
+
+== two fresh builds of harness/ (codegen-units = 4; build dirs under $TMPDIR)
+$ sh build.sh $TMPDIR/account-checkpointA
+exit 0
+    Finished `release` profile [optimized] target(s) in 1m 25s
+$ sh build.sh $TMPDIR/account-checkpointB
+exit 0
+    Finished `release` profile [optimized] target(s) in 1m 25s
+
+$ python3 -B census.py --generate $TMPDIR/account-checkpointA/x86_64-unknown-linux-gnu/release/deps $TMPDIR/account-checkpointB/x86_64-unknown-linux-gnu/release/deps
+1 windows, 910 bytes, 838 raw-equal, 1 compiled bodies, 13 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+$ python3 -B census.py
+1 windows, 910 bytes, 838 raw-equal, 1 compiled bodies, 13 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+$ python3 -B census.py --rebuild $TMPDIR/account-checkpointB/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 910 bytes, 838 raw-equal, 1 compiled bodies, 13 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+== control: the same harness with codegen-units = 2 (build of the sibling packet RE-002-i11389-p06-revm-journal-new)
+$ python3 -B census.py --survey $TMPDIR/journal-newA/x86_64-unknown-linux-gnu/release/deps
+43234e0 910 bytes: qualified False, raw-equal -1, closest body length 881

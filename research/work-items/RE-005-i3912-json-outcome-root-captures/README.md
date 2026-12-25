@@ -31,8 +31,11 @@ differ downstream of that.
 In the build ThinLTO output (`thin-lto-after-pm.bc` of the unit holding the root), the definition of
 `drop_in_place::<OutcomeDeployOperation>` has no `captures(none)` on its argument. That definition calls copies of the
 `RegisterTemplateArgs` and `UnvalidatedNamedOutcomeTemplateInstance` drop glue that belong to another unit (`.llvm.<other hash>` suffix).
-They are only declared, without attributes. Our inference: they come from `<Vec<T> as Drop>::drop`, imported
-available_externally and inlined. `-Zprint-mono-items` (mono.sh, bin only, RUSTC_BOOTSTRAP as a diagnostic) places the root in
+They are only declared, without attributes. Later notes-level checks (not in offline.log) refine the mechanism: running
+`opt -passes=function-attrs` on the after-import module infers `captures(none)` on the drop, and the ThinLTO backend
+pipeline alone never adds it. So the attribute has to come from the pre-link optimisation of the unit. Replaying
+`thinlto-pre-link<O3>` on the unit `no-opt.bc` shows the drop body at function-attrs time still calling
+`<Vec<T> as Drop>::drop` (5 instances) and `<RawVec<T> as Drop>::drop` (5 instances), which are external there. `-Zprint-mono-items` (mono.sh, bin only, RUSTC_BOOTSTRAP as a diagnostic) places the root in
 cgu.09, `<Vec<T> as Drop>::drop` for both element types in cgu.14 and `<RawVec<T> as Drop>::drop` in cgu.11.
 
 diag.sh takes that unit `thin-lto-after-import.bc`. It adds `captures(none)` to the drop definition argument and nothing else, then
@@ -55,8 +58,10 @@ the out-of-line `Vec` drop 0x44de9c0 (element size 0x98) nearby. That fits `Vec`
 
 - The source-level arrangement that puts the `alloc::vec` `Drop` instances in the root unit is not found. Company users
   (up to 24 extra `Vec<[u8; N]>` functions in the bin) and the unit counts above did not move them.
-- Next: model the bin with the [cgusim](../RE-012-node115-tcp-write-polls/cgusim.py) simulator to find a design where the
-  root and both `Vec` drops share a unit, without the root being inlined into its callers.
+- Notes-level cgusim run on a cargo copy of this bin (exact against rustc, 6414/6414 items) found no unit count (2 to 40)
+  and no single-unit size change that puts the root, the `Vec` drops and the `RawVec` drops in one unit. At 12 units the
+  `Vec` drops share the root unit and the body is still 2,005 B.
+- Next: a design where `alloc::vec` and `alloc::raw_vec` items for these element types are defined in the root unit before LTO.
 
 General lesson: a drop or helper imported available_externally from another unit gives its callers no inferred
 `captures(none)`. Stack-slot merging (one alloca instead of a copy) then fails and an extra memcpy appears. Near misses that differ

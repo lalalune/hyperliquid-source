@@ -1,7 +1,8 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. This comparison starts from main `80233594078b5fbfd91e3ccbe7425aaa22af7043` and adds the two [MainOrHip3 MessagePack reader registrations](../RE-007-i3920-main-hip3-twins/).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. This review starts from `e3edefce1c4c358558bbd57f8004fef67896fe69` and applies the
+[four ownership corrections](../RE-007-i3920-ownership-decisions/README.md).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
 `total_function_windows` to exactly **584** (no undecided row left). It compares no bodies, registers no window, and does not
@@ -26,7 +27,7 @@ first-party registry with that evidence.
 
 ## Method (`verify.py`, output pinned in [inventory.json](inventory.json))
 
-Candidates (1,254): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
+Candidates (1,255): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
 rows, every registered `dex-registry` window, and every open function with the same length and the same
 bytes as a registered first-party registry window once rip-relative and rel32 call/jump fields are zeroed,
 whose registry names and whose string bytes behind each rip-relative `lea` (as many as the length loaded
@@ -54,15 +55,25 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 583 | 699,389 |
+| registered `dex-registry` first-party | 583 | 701,212 |
 | registered `dex-registry` dependency | 147 | 79,438 |
-| registered under another component (20 classes in the log) | 306 | 295,071 |
+| registered under another component (21 classes in the log) | 313 | 300,326 |
 | open, registry | 1 | 2,681 |
-| open, other components (callers or body) | 204 | 735,879 |
+| open, other components (callers or body) | 198 | 729,385 |
 | open, dependency | 13 | 18,087 |
 | open, undecided | 0 | 0 |
 
-The one open registry row covers 2,681 bytes.
+The one unregistered registry row covers 2,681 bytes.
+
+The previous pin also had 583 registered first-party rows. Four additions
+and four removals account for the unchanged count. The tag-52 wrappers
+`0x2bef4a0`, `0x54cb650` and `0x54cb960` modify vaults. The 25-byte
+`0x543c4f0` is the Rust core formatter for `ParseBoolError`. The incoming
+copy at `0x2775db0` passed its comparison. Registration alone gives no
+match credit to the two filtered key collectors at `0x22b2120` and
+`0x5aca0f0` (61 fixed-byte differences each) or the differently sized
+fold at `0x2703230`. That leaves 146 raw and 434 relocation-only
+comparisons of 584 first-party functions in this snapshot.
 
 | Function | Bytes | Rule |
 | --- | ---: | --- |
@@ -131,13 +142,12 @@ its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). Th
 
 ## Limits
 
-- The three callers of `0x44ad030` (`0x2bef4a0`, `0x54cb650`, `0x54cb960`, 777 B each) are registered `dex-registry` as "tag 52 vault lookup and first clearinghouse dispatch". Whether they are vaults code is not decided here; they count in the registered term.
 - Rules 7 and 8 decide by direct callers (direct `call`/`jmp` and GOT calls); vtable and function-pointer uses
   are not followed. Rule 8 credits a closure to the code that instantiated the generic around it. A registry helper called from other components' code is given to those components.
 - Location-to-component mapping uses `research/components.json`; a Location can come from inlining, so a
   foreign Location (rules 6, 7) is evidence, not proof.
 - RE-001 owners is the Dec-18 table in the repository; `lead` rows are only candidates here, never decisions.
-- 233 rows that RE-001 leads to `dex-registry` are registered under other components; this packet does not
+- 240 rows that RE-001 leads to `dex-registry` are registered under other components; this packet does not
   re-own registered windows, it only counts them.
 - `verify.py` reports decisions that changed since pinning (`DRIFT`) and still exits 0, because parts keep
   registering open rows; it fails only on a different target.

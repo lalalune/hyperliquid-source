@@ -1,0 +1,32 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "IndexMap::entry(user).or_default() for a 64-byte per-user row (0x26f6bd0)",
+  "issues": "#11389 #3929",
+  "notes": "`0x26f6bd0` (1,054 bytes, 22 call sites) is `indexmap 2.7.1` `Entry<[u8; 20], V>::or_default` with hashbrown 0.15.2, called from the fee, volume and exchange code.\n\nObserved in the node:\n\n- Bucket stride 0x60: hash at 0, value at +8 (64 bytes), 20-byte key at +0x48.\n- The default value is 48 zero bytes, then the 12 bytes `0x00f6401a, 0, 0` at +0x30, then the bytes 0, 2, 0 at +0x3c. The first 60 bytes are written to the stack before the table is probed and copied as one block after it.\n- `0xf6401a` is chrono's packed date 1970-01-01, so the 12 bytes are `NaiveDateTime::default()`.\n\nInferred (examples that compile to the same bytes, not observed types): the split of the 48 zero bytes into integers, `bool`, `Option<bool>` and `u8` for the three tags, and all names. The store order (32 zero bytes, date, 16 zero bytes) agrees with a date declared between the fourth and the fifth word.\n\nThe chrono release decides the stack copy: 0.4.38, the release that the panic locations of the node name, gives these bytes; 0.4.41, 0.4.45 and 0.4.46 store the constants directly into the bucket (1,026 bytes).\n\nBuild devices: 2 codegen units; three rows of the same layout with different field spelling, three users of each, so that `insert_unique` is inlined into `or_default`; the crate `base` holds the growth paths (`RawVec::grow_one`, `RawTable::reserve_rehash`), which the node reaches through slots."
+ },
+ "bindings": {
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbdb0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_ZN9hashbrown3raw21RawTable\\$LT\\$T\\$C\\$A\\$GT\\$14reserve_rehash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ee0720",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_29node115_indexmap_user_default(\\.llvm\\.\\d+)?$": "0x231dc90",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264"
+ },
+ "cases": [
+  {
+   "address": "0x26f6bd0",
+   "build": "main",
+   "symbol": "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryAhj14_NtCs[0-9A-Za-z]+_4base5FoursE10or_defaultCs[0-9A-Za-z]+_29node115_indexmap_user_default(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<indexmap::map::core::entry::Entry<[u8; 20], base::Fours>>::or_default [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 import unittest
@@ -38,18 +39,41 @@ class PayloadLinks(unittest.TestCase):
         def current(module):
             return (fields.SRC/(module+'.rs')).read_text()
 
-        for analyze in (enum_calls.schema, fields.schemas):
-            old = analyze(symbols)
-            with patch.object(enum_calls, 'schema_source', current):
-                live = analyze(symbols)
-            self.assertEqual(old.keys(), live.keys())
-            changed = set()
-            for i in old:
-                if old[i]['module'] == 'deploy':
-                    self.assertNotEqual(old[i].pop('source_sha256'), live[i].pop('source_sha256'))
-                    changed.add(i)
-                self.assertEqual(old[i], live[i])
-            self.assertTrue(changed)
+        def read(analyze, source):
+            """The schema without its file digests, and those digests by module."""
+            with patch.object(enum_calls, 'schema_source', source):
+                found = analyze(symbols)
+            digests = {}
+            for row in found.values():
+                digests[row['module']] = row.pop('source_sha256')
+                if 'element' in row:
+                    digests['types'] = row['element'].pop('source_sha256')
+            return found, digests
+
+        frozen = enum_calls.schema_source
+        # The live crate may change around the declarations that the reports used, not in them.
+        for analyze, module, declared, other in (
+                (enum_calls.schema, 'deploy', 'SetPerpAnnotation {', 'SetPerpAnnotations {'),
+                (fields.schemas, 'types', 'pub struct Cancel {\n    pub a:', 'pub struct Cancel {\n    pub b:')):
+            old, before = read(analyze, frozen)
+            live, now = read(analyze, current)
+            self.assertEqual(old, live)
+            self.assertEqual(before, {m: links.sha(frozen(m).encode()) for m in before})
+            self.assertNotEqual(before[module], now[module])
+
+            def damaged(name):
+                text = current(name)
+                if name == module:
+                    self.assertEqual(text.count(declared), 1)
+                    text = text.replace(declared, other)
+                return text
+
+            self.assertNotEqual(old, read(analyze, damaged)[0])
+
+        # The signer enum is found by its three labels alone.
+        for source in (frozen, current):
+            body = source('user').split('pub enum CSignerAction {', 1)[1].split('\n    }', 1)[0]
+            self.assertEqual(re.findall(r'#\[serde\(rename = "(\w+)"\)\]', body), ['unjailSelf', 'jailSelf', 'voteJail'])
 
     def test_peer_ordinals_and_live_records(self):
         live = json.loads((data.ALT/'comparison.json').read_bytes())['records']

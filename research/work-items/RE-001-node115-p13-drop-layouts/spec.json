@@ -1,0 +1,56 @@
+{
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "crates": [
+  {
+   "name": "base",
+   "source": "base.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=1"
+   ]
+  },
+  {
+   "name": "many",
+   "source": "node.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=16"
+   ]
+  },
+  {
+   "name": "hl_many",
+   "source": "hl.rs",
+   "extern": [
+    "base",
+    "many"
+   ],
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=bin",
+    "--cfg=build=\"many\"",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "name": "drop_in_place of A336 (0x6c8-byte record: u64, vector of 120-byte rows, 16-byte niche field, String, field with an external Drop, two 680-byte opaque fields, optional A97 record)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A336\\$GT\\$17h",
+   "targets": [
+    "0x2a9d3c0",
+    "0x2c8a8e0",
+    "0x5a41320"
+   ]
+  }
+ ]
+}

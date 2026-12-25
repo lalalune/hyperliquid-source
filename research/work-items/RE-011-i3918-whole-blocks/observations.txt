@@ -1,0 +1,74 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+chains.txt equal: 3 action, 346 block, 74 chains, 3 deposit, 35 ran halt, 14 ran revert, 143 ran success, 19 refused
+
+written chains: lane, block, base fee, gas used, then r(an), x (refused), what is left in the pools
+  empty
+    small   1   100000000        0  -            -
+    big     2   100000000        0  -            -
+    small   3   100000000        0  -            -
+    small   4   100000000        0  -            -
+  types
+    small   1   100000000        0  -            -
+    small   2   100000000   149408  rrrrr        -
+  receipts
+    small   1   100000000   209402  rrrrrr       -
+    small   2   100000000    22432  r            -
+  environment
+    small   1   100000000        0  -            -
+    small   2   100000000   180171  r            -
+    big     3   100000000    49271  r            -
+    small   4   100000000    54871  r            -
+  tips
+    small   1   100000000   126000  rrrrrr       -
+  nonces
+    small   1   100000000    21000  r            small:a1:2,1 small:b2:2
+    small   2   100000000    21000  r            small:a1:2,1 small:b2:2
+    small   3   100000000    42000  rr           small:b2:2
+    small   4   100000000        0  -            small:b2:2
+  below-base-fee
+    small   1   100000000    21000  r            small:a1:1,0
+    small   2   100000000        0  -            small:a1:1,0
+  refused
+    small   1   100000000    42000  rxxr         -
+    small   2   100000000        0  -            -
+  gas-limit
+    small   1   100000000    21000  r            small:a1:1,0
+    small   2   100000000  2100000  rr           small:a1:0
+    small   3   105000000  2000000  r            -
+    big     4   100000000  3000001  r            -
+  base-fee
+    small   1   100000000  2900000  r            -
+    small   2   111666666  2900000  r            -
+    small   3   124694443  2900000  r            -
+    small   4   139242128  2900000  r            -
+    small   5   155487042  2900000  r            -
+    big     6   100000000        0  -            -
+    small   7   173627196        0  -            -
+    small   8   151923797  1504000  r            -
+    small   9   151974438        0  -            -
+    small  10   132977634        0  -            -
+  two-lanes
+    small   1   100000000    42000  rr           small:b2:1 big:a1:2 big:b2:0
+    big     2   100000000    42000  rr           small:b2:1
+    small   3   100000000    21000  r            -
+    big     4   100000000        0  -            big:e5:1
+    small   5   100000000    21000  r            big:e5:1
+    big     6   100000000    21000  r            -
+  deposit
+    small   1   100000000    67407  rrr          deposit of 100000000 deposit of 0
+  core-writer
+    small   1   100000000   278906  rrrrrrr      action action
+    big     2   100000000    71978  rr           deposit of 0 action
+  wrapped
+    small   1   100000000   169802  rrrr         -
+    small   2   100000000   167327  rrrrr        -
+
+controls: one byte of the target changed, the named chain must change
+  0x433e59a base fee without a last block of the lane, types: detected
+  0x433e5bb base fee denominator, base-fee: detected
+  0x433e5c5 base fee elasticity, base-fee: detected
+  0x433e5d7 base fee floor, empty: detected
+  0x29a6cba pool of the lane, two-lanes: detected
+  0x29a89c9 pool that is pruned, two-lanes: detected
+  0x38c020d the sender must be a known user, core-writer: detected

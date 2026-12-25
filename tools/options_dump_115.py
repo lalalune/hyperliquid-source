@@ -274,6 +274,13 @@ NAME_NULL_DEFAULTS = {
 }
 
 
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _byte(value, name):
     # The value rules read these fields as single bytes (module
     # docstring): bits above bit 7 are not in the object, and a
@@ -377,6 +384,13 @@ def should_log(logger_level, message_level):
     return (logger_level & 0xFF) <= (message_level & 0xFF)
 
 
+def _c_str(value):
+    """A string as "%s" prints it.  The dump passes only a char pointer
+    (0x60b5269 / 0x60b7086 load the std::string data pointer, never its
+    length), so output stops at the first NUL."""
+    return value.split("\x00", 1)[0] if type(value) is str else value
+
+
 def _py_fmt(fmt):
     """The same format string with C size specifiers Python's % lacks."""
     return fmt.replace("%zu", "%d").replace("%lu", "%d")
@@ -413,7 +427,7 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % "".join(
                 name + ";" for name in opts.get(key, [])))
             continue
-        if line in (87, 88, 89) and opts.get("blob_cache") is None:
+        if line in (87, 88, 89) and _is_null_qword(opts.get("blob_cache")):
             continue
         if line == 91:
             # Cold-block re-emission of line 11; only reached when the
@@ -428,13 +442,13 @@ def dump_lines(opts):
             continue
         value = opts.get(key)
         if kind == "name":
-            if value is None:
+            if _is_null_qword(value):
                 value = NAME_NULL_DEFAULTS.get(key)
             if key == "table_factory" and value == "default":
                 value = "BlockBasedTable"
             if key == "sst_partitioner_factory" and value == "default":
                 value = "SstPartitionerFixedPrefixFactory"
-            out.append(_py_fmt(fmt) % value)
+            out.append(_py_fmt(fmt) % _c_str(value))
         elif kind == "bool":
             byte = 0 if value is None else value
             out.append(_py_fmt(fmt) % bool_str(byte))
@@ -452,11 +466,11 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % registry_name(table, byte))
         elif kind == "slot":
             if key == "blob_cache_options":
-                out.append(_py_fmt(fmt) % (opts.get(key) or ""))
+                out.append(_py_fmt(fmt) % _c_str(opts.get(key) or ""))
             elif key == "blob_cache":
-                out.append(_py_fmt(fmt) % value)
+                out.append(_py_fmt(fmt) % _c_str(value))
             else:
-                out.append(fmt % (value or ""))
+                out.append(fmt % _c_str(value or ""))
         else:  # scalar
             if key == "blob_cache_prepopulated":
                 # 0x60b62ae: `cmpb $0x1,0x1e0(%rbx)` tests the low byte.

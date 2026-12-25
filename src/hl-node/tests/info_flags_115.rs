@@ -4,22 +4,18 @@
 use global_constants::ChainName;
 use hl_node::info_request::{InfoRequest, Rejection, read};
 use info_api::handler::{InfoApiServer, InfoStateSnapshot};
-use info_api::router::{InfoHttpRouter, InfoRequestRateLimiter, request_weight};
+use info_api::router::InfoHttpRouter;
 use serde_json::{Value, json};
 
 fn check(body: &str, accepted: bool) -> Option<InfoRequest> {
     let request = read(Some("application/json"), body.as_bytes());
     let peer = "192.0.2.10".parse().unwrap();
-    let mut router = InfoHttpRouter::new(
-        InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0)),
-        InfoRequestRateLimiter::new(10_000, 60_000),
-    );
-    let reply = router.route("POST", "/info", peer, body.as_bytes(), 1_000, 0.0);
-    let weight = router.rate_limiter.used_weight(peer, 1_000);
+    let server = InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0));
+    let mut router = InfoHttpRouter::new(server);
+    let reply = router.route("POST", "/info", peer, body.as_bytes(), 0.0);
     if accepted {
         let request = request.unwrap();
         assert_eq!(reply.status, 200, "{body}");
-        assert_eq!(weight, request_weight(request.kind()), "{body}");
         Some(request)
     } else {
         assert_eq!(request, Err(Rejection::Data), "{body}");
@@ -28,7 +24,6 @@ fn check(body: &str, accepted: bool) -> Option<InfoRequest> {
             reply.body,
             "Failed to deserialize the JSON body into the target type"
         );
-        assert_eq!(weight, 0);
         None
     }
 }

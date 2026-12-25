@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 .eh_frame FDE reached by direct E8 at 0x23cdf16, Rust 1.95.0 cancel_perp, unmatched complete symbol.",
+      "comparison_mode": "extent-mismatch",
+      "component": "orderbook",
+      "end": 37553658,
+      "evidence": "research/work-items/RE-006-i3915-unlinks/comparison.json",
+      "id": "node115-i3915-orderbook-cancel-perp-23ce3e0",
+      "label": "Perpetual cancellation finalizer (0x23ce3e0)",
+      "source": {
+        "body_sha256": "65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf",
+        "encoding": "binary",
+        "length": 8485,
+        "offset": 0,
+        "path": "research/work-items/RE-006-i3915-unlinks/bodies.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37544928,
+      "target": "node115",
+      "target_body_sha256": "f368a91f2695393be27d5e8c118f054a5bfeb35385651a5b69e329909d83c0db"
+    },
+    {
+      "boundary_basis": "Complete #115 .eh_frame FDE reached by direct E8 at 0x23ce383, Rust 1.95.0 cancel_spot, unmatched complete symbol.",
+      "comparison_mode": "extent-mismatch",
+      "component": "orderbook",
+      "end": 37562250,
+      "evidence": "research/work-items/RE-006-i3915-unlinks/comparison.json",
+      "id": "node115-i3915-orderbook-cancel-spot-23d0600",
+      "label": "Spot cancellation finalizer (0x23d0600)",
+      "source": {
+        "body_sha256": "7e068e75b023c863e7976a5746a84d5c9bd6918e9281eb9fd25f8e5cc84c2db9",
+        "encoding": "binary",
+        "length": 8500,
+        "offset": 8485,
+        "path": "research/work-items/RE-006-i3915-unlinks/bodies.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37553664,
+      "target": "node115",
+      "target_body_sha256": "474b529d63960b7e1a07a68047b2451b51582989ca4731dbbc2ac520ccfacca3"
+    }
+  ]
+}

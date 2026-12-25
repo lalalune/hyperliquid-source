@@ -471,6 +471,49 @@ def test_native_operand_widths():
     assert malloc_ran == []             # malloc_flag low byte is 0 -> no malloc hook
 
 
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        # 0x5d4aba1: null cstr pointer qword raises LogicError
+        try:
+            string_assign(StdString(), z)
+        except LogicError:
+            pass
+        else:
+            raise AssertionError("string_assign must reject zero qword %r" % (z,))
+        # 0x5d91217: null +0x920 link_prev qword returns 0 without conditional_free
+        called = []
+        rel = VersionRelease(conditional_free=lambda n: called.append(n) or True)
+        node = VersionNode(refcount=2)
+        node.link_prev = z
+        node.link_next = object()
+        assert rel(node) == 0 and called == [] and node.link_next is not None
+        # 0x5fcf0f7: null sink pointer qword is a no-op
+        assert log_dispatch(1, z, FORMAT_DUMPING, FILE_NAME) is None
+        # 0x5eeea01: null entry pointer qword is a no-op
+        f_calls = []
+        assert trim_invoke(object(), z, b"abc1", StdString(),
+                           {0: lambda *a: f_calls.append(a), z: lambda *a: f_calls.append(a)}) is None
+        assert f_calls == []
+        # 0x5d7e0dc: null sink skips produce in _walk
+        v = VersionNode(marker=1, refcount=2, flag=1, subobject=object(), produce_obj=object())
+        obj = new_obj(sink=z)
+        obj["versions_chain"]["head"] = _chain([v])
+        produced = []
+        _r, _c, _f = _run(obj, {"produce": lambda o, n: produced.append(n) or object()})
+        assert produced == []
+        # 0x5d7e13d: null key returned by produce skips insert and dispatch
+        v2 = VersionNode(marker=1, refcount=2, flag=1, subobject=object(), produce_obj=object())
+        obj2 = new_obj()
+        obj2["versions_chain"]["head"] = _chain([v2])
+        dispatched = []
+        runner2, _c2, _f2 = _run(obj2, {
+            "produce": lambda o, n: z,
+            "key_slot": lambda k: 0x1234,
+            "key_dispatch": lambda k, s: dispatched.append(k),
+        })
+        assert runner2.table.inserted == [] and dispatched == []
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_") and callable(v)]
 

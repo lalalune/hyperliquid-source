@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7
+two builds agree fdadfd1af2de105df4bb084f7167ae63e5dd0f2aed0b3aacfa42376a77439927
+
+running 6 tests
+test cases::no_rows_in_either_storage_form ... ok
+test cases::reversed_insertion_at_promotion_boundary_and_across_tree_levels ... ok
+test cases::wrapped_ring_both_segments_move_in_order ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x5b785d0 raw 2020/2156, qualified 2000/2000, 39 destinations, 37 calls, 2 panic Locations, unwind equal
+local helper bodies agree outside own fields 7 / 8
+different local dying_next at 0x51e62a0, existing linked tree helper equal
+rejected 2156 code and 205 unwind changes, unchecked control sizes [1726]
+fdadfd1af2de105df4bb084f7167ae63e5dd0f2aed0b3aacfa42376a77439927 collector.bin
+2ab863282c4859aef475a961e3761c3004b1d0a0fcda3383e5489b4f91f39bdc records.json
+3931ceee724aa42126e36f2470b158f88fd1137fbebfd5d4a9ece839b7408869 abci-ordered-replies.json

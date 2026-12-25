@@ -170,6 +170,14 @@ class ControlBlock:
                 f"object={self.object!r})")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x61367f1 / 0x6136bee / 0x6136c54 / 0x6136ca6 / 0x6136cd8 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
@@ -231,24 +239,24 @@ class SharedSlot:
         does. The old control block is returned for inspection.
         """
         old = self.control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous policy.
             _check_control_counts(old)
         self.object = obj
         self.control = control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             _release_control(old)
         return old
 
     def release(self):
         """Empty the slot, releasing its control block."""
         old = self.control
-        if old is not None:
+        if not _is_null_qword(old):
             _check_control_counts(old)
         self.object = None
         self.control = None
-        if old is not None:
+        if not _is_null_qword(old):
             _release_control(old)
         return old
 
@@ -274,6 +282,8 @@ def _elem_match(pos, name, mode, elem):
     additionally requires the gap (after an optional '-') to be all
     digits; mode 4 allows at most one '.' in that digit gap.
     """
+    # 0x61f82a0..0x61f82cf compares mode as a 32-bit register (%edx/%r13d).
+    mode &= 0xFFFFFFFF
     if pos + len(elem) > len(name):
         return -1
     if mode == 2:
@@ -309,30 +319,31 @@ def pattern_matches(pattern, elements, name):
             or type(elem[0]) is not str or type(elem[1]) is not int
             for elem in elements):
         raise ValueError("elements must be exact (text, mode) pairs")
+    # The native std::string lengths and offsets are UTF-8 byte counts
+    # (0x61f845c cmp %r8,%rdx compares byte sizes before the element loop).
+    pattern_b = pattern.encode("utf-8")
+    name_b = name.encode("utf-8")
     if not elements:
-        return name == pattern
-    if len(name) == len(pattern):
-        return name == pattern
-    if not name.startswith(pattern):
+        return name_b == pattern_b
+    if len(name_b) == len(pattern_b):
+        return name_b == pattern_b
+    if not name_b.startswith(pattern_b):
         return False
-    # The native std::string offsets are byte counts. This text model
-    # represents strings as UTF-8, including when an empty element
-    # advances one byte (0x61f82af..0x61f82bf).
-    name = name.encode("utf-8")
-    pos = len(pattern.encode("utf-8"))
+    pos = len(pattern_b)
     mode = 2
     for elem, elem_mode in elements:
-        pos = _elem_match(pos, name, mode, elem.encode("utf-8"))
+        pos = _elem_match(pos, name_b, mode, elem.encode("utf-8"))
         if pos == -1:
             return False
-        mode = elem_mode
+        # 0x61f84f6: mov 0x20(%r12),%edx loads element mode at 32-bit width.
+        mode = elem_mode & 0xFFFFFFFF
     if mode == 2:
-        return pos == len(name)
+        return pos == len(name_b)
     # 0x61f85a3..0x61f85b2 refuses overshoot even for mode 0.
-    if pos > len(name) or (mode != 0 and pos == len(name)):
+    if pos > len(name_b) or (mode != 0 and pos == len(name_b)):
         return False
     if mode in (3, 4):
-        return _numeric_part(name[pos:], mode)
+        return _numeric_part(name_b[pos:], mode)
     return True
 
 
@@ -420,7 +431,7 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
-    while reg is not None:
+    while not _is_null_qword(reg):
         for lib in reversed(reg.libraries):
             candidates = lib.map_get(type_name)
             if not candidates:
@@ -430,7 +441,7 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
                     # 0x613678f / 0x61367c5: a null manager is an empty
                     # record, so the walk goes on to the next library
                     # (0x61367d2), not to this library's next entry.
-                    if candidate.record.manager != 0:
+                    if (candidate.record.manager & MASK64) != 0:
                         return candidate.record.clone()
                     break
         reg = reg.parent
@@ -463,10 +474,10 @@ def dispatch(registry, name, out_slot, invokers,
     # 0x6136c2d..0x6136c42: manager op 3 destroys the cloned std::function
     # record on both the raw == NULL error path (via 0x6136e50) and success.
     record.destroy()
-    if raw is None:
+    if _is_null_qword(raw):
         # 0x6136cd3..0x6136ce4: epilogue destroys any raw pointer left in
         # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
-        if raw_slot[0] is not None:
+        if not _is_null_qword(raw_slot[0]):
             leftover = raw_slot[0]
             raw_slot[0] = None
             if hasattr(leftover, "destroy") and callable(leftover.destroy):
@@ -481,7 +492,7 @@ def dispatch(registry, name, out_slot, invokers,
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name

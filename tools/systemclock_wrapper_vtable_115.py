@@ -40,6 +40,11 @@ MASK64 = (1 << 64) - 1
 SIGN64 = 1 << 63
 
 
+def _is_null_qword(value):
+    # 0x609dc7b / 0x5fcf5ad / 0x5fcdb5a / 0x5d2e770 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _u64(value):
     return value & MASK64
 
@@ -47,6 +52,13 @@ def _u64(value):
 def _i64(value):
     v = value & MASK64
     return v - (1 << 64) if v >= SIGN64 else v
+
+
+def _cstr(value):
+    """Truncate a const char* C-string at the first NUL byte per strlen@plt."""
+    if isinstance(value, str):
+        return value.split("\x00", 1)[0]
+    return value
 
 
 WRAPPER_VTABLE = 0x64CDD88
@@ -219,7 +231,7 @@ class PosixClock(Clock):
             5: self._prepare_options,
             12: self._serialize_options,
             14: lambda: self.name,
-            15: lambda: self.name,
+            15: lambda: _cstr(self.name),
             16: self._is_instance_of,
             17: lambda: None,
             18: lambda: self.secondary_name,
@@ -247,7 +259,9 @@ class PosixClock(Clock):
         (NickName) without delegating to a wrapped clock."""
         if not name:
             return False
-        return name == self.call_slot(14) or name == self.call_slot(18)
+        # 0x5d2e770 measures slot 14 (Name) and slot 18 (NickName) const char*
+        # results with strlen@plt before memcmp against std::string name.
+        return name == _cstr(self.call_slot(14)) or name == _cstr(self.call_slot(18))
 
     def _sleep(self, micros):
         self.slept_micros += micros
@@ -300,29 +314,32 @@ class SystemClockWrapper(Clock):
 
     def _get_option(self, name):
         """Slot 2 GetOption: the "id" fast path. Name length 2 with
-        bytes "id" (0x6469) calls slot 15 (GetId) on this and returns
-        the id string with an OK Status; any other name goes to the
-        generic path 0x6099030 (modelled as a miss)."""
+        bytes "id" (0x6469) calls virtual slot 15 (GetId, 0x609d7c0
+        call *0x78(%rax)) on this and returns the id string with an
+        OK Status; any other name goes to the generic path 0x6099030
+        (modelled as a miss)."""
         if len(name) == 2 and name == "id":
-            return self._get_id(), Status(True)
+            return self.call_slot(15), Status(True)
         return None, Status(False, "unknown option")
 
     def _are_equivalent(self, other):
         """Slot 3 AreEquivalent: config flag <= 1 or this == other
-        returns 1; a null other returns 0; otherwise memcmp the two
-        GetId() strings. Equal ids with flag <= 2 return 1; equal
-        ids with flag > 2 tail-jump to the deeper check 0x60996a0
-        (the hook); different ids write "id" into the out string
-        and return 0."""
+        returns 1; a null other returns 0; otherwise calls other's
+        slot 15 (0x609dc98) then this's slot 15 (0x609dca7) and
+        memcmps the two GetId() strings. Equal ids with flag <= 2
+        return 1; equal ids with flag > 2 tail-jump to the deeper
+        check 0x60996a0 (the hook); different ids write "id" into
+        the out string and return 0."""
         # areequivalent-609dc40.objdump.txt 0x609dc62 (cmpb $0x1,0x2c(%rsi); jbe)
         # and 0x609dd0a (cmpb $0x2,0x2c(%r12)): compare only the unsigned low byte.
         flag = self.config_flag & 0xFF
         if flag <= 1 or self is other:
             return 1, ""
-        if other is None:
+        if _is_null_qword(other):
             return 0, ""
-        mine = self.call_slot(15)
+        # 0x609dc98 calls other->GetId() before 0x609dca7 calls this->GetId().
         theirs = other.call_slot(15)
+        mine = self.call_slot(15)
         if mine != theirs:
             return 0, "id"
         if flag <= 2:
@@ -336,7 +353,7 @@ class SystemClockWrapper(Clock):
         is null, install the default PosixClock via the accessor
         0x5fe2680 with shared_ptr refcounting, then call the base
         Configurable::PrepareOptions 0x6095e70."""
-        if self.target is None:
+        if _is_null_qword(self.target):
             self.target = default_clock_accessor()
         return Status(True)
 
@@ -346,9 +363,9 @@ class SystemClockWrapper(Clock):
         slot 14 is null, so a bare wrapper has no id of its own:
         the id comes from the wrapped clock's Name when one is
         installed (see the open unknown in the packet README)."""
-        if self.name is not None:
-            return self.name
-        if self.target is not None:
+        if not _is_null_qword(self.name):
+            return _cstr(self.name)
+        if not _is_null_qword(self.target):
             return self.target.call_slot(15)
         return ""
 
@@ -359,13 +376,13 @@ class SystemClockWrapper(Clock):
         returns False on miss without delegating to self.target."""
         if not name:
             return False
-        if _slot_value(_field(self, "vtable"), 14) is not None:
+        if not _is_null_qword(_slot_value(_field(self, "vtable"), 14)):
             own_name = self.call_slot(14)
-            if own_name is not None and own_name == name:
+            if not _is_null_qword(own_name) and _cstr(own_name) == name:
                 return True
-        if _slot_value(_field(self, "vtable"), 18) is not None:
+        if not _is_null_qword(_slot_value(_field(self, "vtable"), 18)):
             nick = self.call_slot(18)
-            if nick is not None and nick == name:
+            if not _is_null_qword(nick) and _cstr(nick) == name:
                 return True
         return False
 
@@ -378,7 +395,7 @@ class SystemClockWrapper(Clock):
         wrapped clock's serialization is emitted. The exact branch
         outcome is open; the model emits the wrapped identity when
         the target is present and is not the default clock."""
-        if self.target is None:
+        if _is_null_qword(self.target):
             return Status(True), prefix
         if self.target.call_slot(16, "DefaultClock"):
             return Status(True), prefix
@@ -392,7 +409,7 @@ class SystemClockWrapper(Clock):
         calls the 9th unconditionally when all 8 match."""
         chain = [self]
         node = self.target
-        while node is not None and len(chain) < 9:
+        while not _is_null_qword(node) and len(chain) < 9:
             chain.append(node)
             node = getattr(node, "target", None)
         return chain

@@ -1,0 +1,211 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7
+RE-002-node115-deps-wave-alloy-serde 858e8a118998083e0b2e954b0fd356eaff3bec57a66ea239e11ae5854ddf54ae 0aa9441f8f222aafc22f157c1570dc6a3065ba7478cdae8ca5ea23a85f4ca3b1
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+fn main() {
+    std::hint::black_box(&std::fmt::Error as &dyn std::fmt::Debug);
+}
+rustc -O -C lto=fat --emit=obj=q.o -
+_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt 53d2755f657be42f1a3a5050c0286e3831099b1da1b4b0308d96b89b509137e0 4889f7488d3500000000ba05000000ff2500000000
+operands [(6, 2, -4), (17, 9, -4)]
+extent mismatch 21 vs 25
+rustc -O -C lto=fat --emit=obj=q.o,link=q -
+_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326 488b3e488b4608488b4018488d3500000000ba05000000ffe0
+operands [(14, 2, -4)]
+probe main PC32 12 -> Debug table
+vtable 0000000000000000000000000000000001000000000000000000000000000000 ABS64 +24 4572726f72
+rustc -O -C lto=fat --emit=obj=q.o,link=q -
+_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326 488b3e488b4608488b4018488d3500000000ba05000000ffe0
+operands [(14, 2, -4)]
+probe main PC32 12 -> Debug table
+vtable 0000000000000000000000000000000001000000000000000000000000000000 ABS64 +24 4572726f72
+FDE 0xd71860 0x294a510 0x294a529 25 3f67e0d133dd4a805dfd4b6cc8b1da45a78db622537905b95d3aeb0bf82b968c lead
+node115-fde-deptwin-294a510 action-wire formatting error Debug (0x4592ab0) [FDE twin of 0x4592ab0; relocation destinations unverified]
+294a510 488b3e mov rdi, qword ptr [rsi]
+294a513 488b4608 mov rax, qword ptr [rsi + 8]
+294a517 488b4018 mov rax, qword ptr [rax + 0x18]
+294a51b 488d350171cbfd lea rsi, [rip - 0x2348eff]
+294a522 ba05000000 mov edx, 5
+294a527 ffe0 jmp rax
+data 0x294a510 0x2949510 488b3e488b4608488b4018488d350171cbfdba05000000ffe0
+placed 0x294a510 21 25 3f67e0d133dd4a805dfd4b6cc8b1da45a78db622537905b95d3aeb0bf82b968c
+data 0x601623 0x601623 4572726f72
+placed 0x601623 5 5 54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78
+data 0x7d9d2f 0x7d9d2f 4572726f72
+same Error bytes at twin destination rejected by PC32
+RELATIVE 0x6443ed0 0x294a510
+RELATIVE 0x6444200 0x433a33
+RELATIVE 0x644a738 0x2b41530
+RELATIVE 0x644a740 0x2b412d0
+RELATIVE 0x644a748 0x2a91720
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df6a0 0x1680c30
+RELATIVE 0x64df6f0 0x1680500
+RELATIVE 0x64dfa00 0x167e9d0
+FDE 0xcc2f48 0x1680500 0x16806c0 448 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561 proved
+node115-std-1680500 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+FDE 0xd7ba58 0x2a91720 0x2a91733 19 fb8bd069a70b0b034158e2403cf53f0a57726a86bce26f58b5d68985b290e468 proved
+node115-ruint-writer-2a91720 ruint 1.20.0 _ZN4core3fmt5Write9write_fmt17h243998e4e6776b2eE
+FDE 0xca7208 0x141e264 0x141e279 21 0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0 proved
+node115-std-141e264 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+FDE 0x102d848 0x6355830 0x63558f2 194 72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af proved
+node115-native-w3-tls-0315 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+FDE 0x102d9c8 0x635de30 0x635ded5 165 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61 proved
+node115-native-w3-tls-0320 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+FDE 0xcc3024 0x1680c30 0x1680c82 82 2d00fd36dc6102ab0738e08907482bb818bca6e76e32a5b941eabf431f20767a proved
+node115-std-1680c30 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+FDE 0xcc2d44 0x167e9d0 0x167eec1 1265 4c1a5f84160e486d6fb9804e611712e67eb56a94fa48b6f95b2f91c49364c154 proved
+node115-std-167e9d0 rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral
+FDE 0xd7de34 0x2b41530 0x2b41587 87 9830126a9b005f9c708d0bc22e68f452d19d5a65242a2aff204a2856820ebe91 proved
+node115-revm-w18-2b41530 ruint () _ZN69_$LT$ruint..fmt..StackString$LT$_$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17hcf6594c3d7b64ffeE
+FDE 0xd7dd8c 0x2b412d0 0x2b413f5 293 1d0d5780449e2eac067e774d7b8d111d33e095ccf9bc7fedf38a5591a8640547 proved
+node115-w4-thinlto-vendored-crates-2b412d0 ruint (1.18.0) _ZN69_$LT$ruint..fmt..StackString$LT$_$GT$$u20$as$u20$core..fmt..Write$GT$10write_char17hd971234
+data 0x6443eb8 0x6441eb8 0000000000000000000000000000000001000000000000000000000000000000
+placed 0x6443eb8 32 32 6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f
+vtable 32/32 raw, method +24 resolved at image base zero
+data 0x644a720 0x6448720 000000000000000048000000000000000800000000000000
+data 0x6444200 0x6442200 00000000000000004000000000000000300000000a000000
+location 7c299e2212c2ff7975700b51fa93ad3aafd0714339f9e29e5efb6aeb2cca4ae1 ruint/src/support/serde.rs:48:10
+data 0x6020c3 0x6020c3 63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565
+data 0x6021e2 0x6021e2 c12000806000
+FDE 0xd783b4 0x29fcce0 0x29fcd44 100 fe9430715dd7798e1b55cca58d8effb59fc83d2f451109bc14ffa2b05ac3c007 proved
+node115-revm-w18-29fcce0 ruint () _ZN5ruint3fmt74_$LT$impl$u20$core..fmt..LowerHex$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$3fmt17h98935d17399b1184E
+29fcce0 4883ec18 sub rsp, 0x18
+29fcce4 488b07 mov rax, qword ptr [rdi]
+29fcce7 4531c9 xor r9d, r9d
+29fccea 488d0d4f90a5fd lea rcx, [rip - 0x25a6fb1]
+29fccf1 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+29fcd00 89c2 mov edx, eax
+29fcd02 83e20f and edx, 0xf
+29fcd05 48c1e804 shr rax, 4
+29fcd09 0fb6140a movzx edx, byte ptr [rdx + rcx]
+29fcd0d 4288540c17 mov byte ptr [rsp + r9 + 0x17], dl
+29fcd12 49ffc9 dec r9
+29fcd15 4885c0 test rax, rax
+29fcd18 75e6 jne 0x29fcd00
+29fcd1a 4e8d040c lea r8, [rsp + r9]
+29fcd1e 4983c018 add r8, 0x18
+29fcd22 49f7d9 neg r9
+29fcd25 488d15a1c3a7fd lea rdx, [rip - 0x2583c5f]
+29fcd2c b902000000 mov ecx, 2
+29fcd31 4889f7 mov rdi, rsi
+29fcd34 be01000000 mov esi, 1
+29fcd39 ff15c12cae03 call qword ptr [rip + 0x3ae2cc1]
+29fcd3f 4883c418 add rsp, 0x18
+29fcd43 c3 ret
+data 0x455d40 0x455d40 30313233343536373839616263646566
+data 0x4790cd 0x4790cd 3078
+data 0x63f0a50 0x63efa50 ff2522d70f00
+JUMP_SLOT _Unwind_Resume
+FDE 0x116889c 0x29fe9c0 0x29feb08 328 8b7f55a0f2ee8268c443e9af3225ebe8b3477bd53491c33055cf87f95bd29159 proved
+node115-deps-wave-alloy-serde-29fe9c0 ruint 1.21.1 _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$9serialize17he09902bdf06e5e84E
+29fe9c0 4157 push r15
+29fe9c2 4156 push r14
+29fe9c4 4154 push r12
+29fe9c6 53 push rbx
+29fe9c7 4883ec68 sub rsp, 0x68
+29fe9cb 4989d6 mov r14, rdx
+29fe9ce 4889fb mov rbx, rdi
+29fe9d1 807a0a00 cmp byte ptr [rdx + 0xa], 0
+29fe9d5 7468 je 0x29fea3f
+29fe9d7 48c744246000000000 mov qword ptr [rsp + 0x60], 0
+29fe9e0 4889742410 mov qword ptr [rsp + 0x10], rsi
+29fe9e5 488d05f4e2ffff lea rax, [rip - 0x1d0c]
+29fe9ec 4889442418 mov qword ptr [rsp + 0x18], rax
+29fe9f1 488d3528bda403 lea rsi, [rip + 0x3a4bd28]
+29fe9f8 488d15e337c0fd lea rdx, [rip - 0x23fc81d]
+29fe9ff 488d7c2420 lea rdi, [rsp + 0x20]
+29fea04 488d4c2410 lea rcx, [rsp + 0x10]
+29fea09 ff15e10cae03 call qword ptr [rip + 0x3ae0ce1]
+29fea0f 84c0 test al, al
+29fea11 0f85b1000000 jne 0x29feac8
+29fea17 49bf0000000000000080 movabs r15, 0x8000000000000000
+29fea21 488b542460 mov rdx, qword ptr [rsp + 0x60]
+29fea26 488d742420 lea rsi, [rsp + 0x20]
+29fea2b 4c89f7 mov rdi, r14
+29fea2e e81d9dbeff call 0x25e8750
+29fea33 4883f802 cmp rax, 2
+29fea37 7548 jne 0x29fea81
+29fea39 4983cf04 or r15, 4
+29fea3d eb4a jmp 0x29fea89
+29fea3f 4c8b26 mov r12, qword ptr [rsi]
+29fea42 bf08000000 mov edi, 8
+29fea47 ff15330aae03 call qword ptr [rip + 0x3ae0a33]
+29fea4d 4885c0 test rax, rax
+29fea50 7466 je 0x29feab8
+29fea52 4989c7 mov r15, rax
+29fea55 490fcc bswap r12
+29fea58 4c8920 mov qword ptr [rax], r12
+29fea5b ba08000000 mov edx, 8
+29fea60 4c89f7 mov rdi, r14
+29fea63 4889c6 mov rsi, rax
+29fea66 e8b597beff call 0x25e8220
+29fea6b 48b90000000000000080 movabs rcx, 0x8000000000000000
+29fea75 4883f802 cmp rax, 2
+29fea79 7513 jne 0x29fea8e
+29fea7b 4883c904 or rcx, 4
+29fea7f eb15 jmp 0x29fea96
+29fea81 48894308 mov qword ptr [rbx + 8], rax
+29fea85 48895310 mov qword ptr [rbx + 0x10], rdx
+29fea89 4c893b mov qword ptr [rbx], r15
+29fea8c eb1b jmp 0x29feaa9
+29fea8e 48894308 mov qword ptr [rbx + 8], rax
+29fea92 48895310 mov qword ptr [rbx + 0x10], rdx
+29fea96 48890b mov qword ptr [rbx], rcx
+29fea99 be08000000 mov esi, 8
+29fea9e 4c89ff mov rdi, r15
+29feaa1 31d2 xor edx, edx
+29feaa3 ff15f709ae03 call qword ptr [rip + 0x3ae09f7]
+29feaa9 4889d8 mov rax, rbx
+29feaac 4883c468 add rsp, 0x68
+29feab0 5b pop rbx
+29feab1 415c pop r12
+29feab3 415e pop r14
+29feab5 415f pop r15
+29feab7 c3 ret
+29feab8 bf01000000 mov edi, 1
+29feabd be08000000 mov esi, 8
+29feac2 ff15d009ae03 call qword ptr [rip + 0x3ae09d0]
+29feac8 488d3df435c0fd lea rdi, [rip - 0x23fca0c]
+29feacf 488d0de253a403 lea rcx, [rip + 0x3a453e2]
+29fead6 4c8d052357a403 lea r8, [rip + 0x3a45723]
+29feadd 488d54240f lea rdx, [rsp + 0xf]
+29feae2 be2b000000 mov esi, 0x2b
+29feae7 ff15b30bae03 call qword ptr [rip + 0x3ae0bb3]
+29feaed 4889c3 mov rbx, rax
+29feaf0 be08000000 mov esi, 8
+29feaf5 4c89ff mov rdi, r15
+29feaf8 31d2 xor edx, edx
+29feafa ff15a009ae03 call qword ptr [rip + 0x3ae09a0]
+29feb00 4889df mov rdi, rbx
+29feb03 e8481f9f03 call 0x63f0a50
+_ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$9serialize17he09902bdf06e5e84E 103362 all8 1f03f873552f931e1c3dfeb8069e39d7d1a17eb7fcd17e7ad14890276175a03f 415741564154534883ec684989d64889fb807a0a00746848c7442460000000004889742410488d05000000004889442418488d3500000000488d1500000000488d7c2420488d4c2410ff150000000084c00f85b100000049bf0000000000000080488b542460488d7424204c89f7e8000000004883f80275484983cf04eb4a4c8b26bf08000000ff15000000004885c074664989c7490fcc4c8920ba080000004c89f74889c6e80000000048b900000000000000804883f80275134883c904eb1548894308488953104c893beb1b488943084889531048890bbe080000004c89ff31d2ff15000000004889d84883c4685b415c415e415fc3bf01000000be08000000ff1500000000488d3d00000000488d0d000000004c8d0500000000488d54240fbe2b000000ff15000000004889c3be080000004c89ff31d2ff15000000004889dfe800000000
+bind 0x29fe9e5 2 0x29fcce0
+bind 0x29fe9f1 2 0x644a720
+bind 0x29fe9f8 2 0x6021e2
+bind 0x29fea09 9 0x64df6f0
+FDE 0xd2c4a0 0x25e8750 0x25e8bf0 1184 f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2 proved
+node115-w20-rmp-serde-a-25e8750 rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E
+bind 0x29fea2e 4 0x25e8750
+bind 0x29fea47 9 0x64df480
+FDE 0xd2c3d0 0x25e8220 0x25e8334 276 35afd4b177f7050ba145e835134a72c5d9b3bb371b7018595dc47a3d8b630757 proved
+node115-w4-thinlto-vendored-crates-25e8220 rmp (0.8.15) _ZN3rmp6encode3bin9write_bin17haff33d24eaeed96aE
+bind 0x29fea66 4 0x25e8220
+bind 0x29feaa3 9 0x64df4a0
+bind 0x29feac2 9 0x64df498
+bind 0x29feac8 2 0x6020c3
+bind 0x29feacf 2 0x6443eb8
+bind 0x29fead6 2 0x6444200
+bind 0x29feae7 9 0x64df6a0
+bind 0x29feafa 9 0x64df4a0
+bind 0x29feb03 4 0x63f0a50
+data 0x29fe9c0 0x29fd9c0 415741564154534883ec684989d64889fb807a0a00746848c7442460000000004889742410488d05f4e2ffff4889442418488d3528bda403488d15e337c0fd488d7c2420488d4c2410ff15e10cae0384c00f85b100000049bf0000000000000080488b542460488d7424204c89f7e81d9dbeff4883f80275484983cf04eb4a4c8b26bf08000000ff15330aae034885c074664989c7490fcc4c8920ba080000004c89f74889c6e8b597beff48b900000000000000804883f80275134883c904eb1548894308488953104c893beb1b488943084889531048890bbe080000004c89ff31d2ff15f709ae034889d84883c4685b415c415e415fc3bf01000000be08000000ff15d009ae03488d3df435c0fd488d0de253a4034c8d052357a403488d54240fbe2b000000ff15b30bae034889c3be080000004c89ff31d2ff15a009ae034889dfe8481f9f03
+placed 0x29fe9c0 268 328 8b7f55a0f2ee8268c443e9af3225ebe8b3477bd53491c33055cf87f95bd29159
+390 byte mutations and 15 shifted writer bindings rejected, alternate Debug method rejected

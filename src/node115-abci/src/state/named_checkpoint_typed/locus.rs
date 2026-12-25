@@ -18,6 +18,14 @@ use super::{Error, Field, value};
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Locus {
     pub ctx: Context,
+    pub cls: super::clearing::Clearinghouses,
+    pub scl: super::spot_clearing::SpotClearinghouse,
+    pub ftr: super::fees::FeeTracker,
+    pub blp: super::fees::BolePool,
+    pub ust: super::accounts::Ust,
+    pub vlt: super::accounts::Vaults,
+    pub ctr: super::controls::ExchangeCounters,
+    pub uac: super::controls::UserAbstractionCounters,
     pub chn: ChainName,
     pub pdl: bool,
     pub ua_r: UserMap<BTreeSet<Restriction>>,
@@ -199,6 +207,14 @@ impl Locus {
     pub(super) fn read(state: &StateFile<'_>) -> Result<Self, Error> {
         Ok(Self {
             ctx: read(state, 0)?,
+            cls: read(state, 1)?,
+            scl: read(state, 2)?,
+            ftr: read(state, 3)?,
+            blp: read(state, 8)?,
+            ust: read(state, 4)?,
+            vlt: read(state, 12)?,
+            ctr: read(state, 10)?,
+            uac: read(state, 11)?,
             chn: read(state, 5)?,
             pdl: read(state, 6)?,
             ua_r: read(state, 7)?,
@@ -215,6 +231,14 @@ impl Locus {
                 w.0.extend(context::encode(&self.ctx, context::Mode::Map).map_err(|_| ())?);
                 Ok(())
             }
+            1 => self.cls.encode(w),
+            2 => self.scl.encode(w),
+            3 => self.ftr.encode(w),
+            8 => self.blp.encode(w),
+            4 => self.ust.encode(w),
+            12 => self.vlt.encode(w),
+            10 => self.ctr.encode(w),
+            11 => self.uac.encode(w),
             5 => w.text(self.chn.name()),
             6 => self.pdl.encode(w),
             7 => self.ua_r.encode(w),

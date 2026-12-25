@@ -26,9 +26,9 @@ use info_api::response::extended::{
     ValidatorL1VoteEntry, VoteChoice,
 };
 use info_api::router::{
-    request_weight, InfoHttpRouter, InfoRequestRateLimiter, UserIp, HANDLE_REQUEST_RATE_LIMITER,
+    request_weight, InfoHttpRouter, UserIp, HANDLE_REQUEST_RATE_LIMITER,
     HTTP_STATUS_METHOD_NOT_ALLOWED, HTTP_STATUS_NOT_FOUND, HTTP_STATUS_OK,
-    HTTP_STATUS_TOO_MANY_REQUESTS, INFO_HTTP_PATH, INFO_REQUEST_WEIGHTS,
+    INFO_HTTP_PATH, INFO_REQUEST_WEIGHTS,
 };
 
 fn user_addr(byte: u8) -> [u8; 20] {
@@ -889,7 +889,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
 }
 
 #[test]
-fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() {
+fn user_ip_http_router_and_node115_weights() {
     assert_eq!(INFO_REQUEST_WEIGHTS.len(), 55);
     assert_eq!(request_weight(InfoRequestKind::ExchangeStatus), 2);
     assert_eq!(request_weight(InfoRequestKind::ClearinghouseState), 2);
@@ -904,68 +904,20 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     assert!(UserIp::from_peer(IpAddr::V6(Ipv6Addr::LOCALHOST)).is_localhost());
     assert!(!UserIp::from_peer(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 2))).is_localhost());
 
-    // InfoHttpRouter: 404, 405, 429 per-IP isolation, window refill, metric sanitization
-    let mut router = InfoHttpRouter::new(
-        populated_extended_server(),
-        InfoRequestRateLimiter::new(100, 60_000),
-    );
+    // InfoHttpRouter: 404, 405, metric sanitization
+    let mut router = InfoHttpRouter::new(populated_extended_server());
     assert_eq!(
-        router
-            .route("POST", "/unknown", peer, br#"{"type":"meta"}"#, 1_000, 0.01)
-            .status,
+        router.route("POST", "/unknown", peer, br#"{"type":"meta"}"#, 0.01).status,
         HTTP_STATUS_NOT_FOUND
     );
     assert_eq!(
-        router
-            .route("GET", INFO_HTTP_PATH, peer, b"", 1_000, 0.01)
-            .status,
+        router.route("GET", INFO_HTTP_PATH, peer, b"", 0.01).status,
         HTTP_STATUS_METHOD_NOT_ALLOWED
     );
-
-    // Weight 60 (`perpDexs`): first succeeds (used=60), second exceeds budget 100 -> 429
-    let r1 = router.route(
-        "POST",
-        INFO_HTTP_PATH,
-        "198.51.100.1".parse::<IpAddr>().unwrap(),
-        br#"{"type":"perpDexs"}"#,
-        1_000,
-        f64::NAN,
-    );
-    assert_eq!(r1.status, HTTP_STATUS_OK);
-    let m = router.rate_limiter.last_metric().expect("metric");
+    let client = "198.51.100.1".parse::<IpAddr>().unwrap();
+    let reply = router.route("POST", INFO_HTTP_PATH, client, br#"{"type":"perpDexs"}"#, f64::NAN);
+    assert_eq!(reply.status, HTTP_STATUS_OK);
+    let m = router.server.last_metric.expect("metric");
     assert_eq!(m.metric_label, HANDLE_REQUEST_RATE_LIMITER);
     assert_eq!(m.sanitized_elapsed_secs, 0.0);
-
-    let r2 = router.route(
-        "POST",
-        INFO_HTTP_PATH,
-        "198.51.100.1".parse::<IpAddr>().unwrap(),
-        br#"{"type":"perpDexs"}"#,
-        2_000,
-        0.004,
-    );
-    assert_eq!(r2.status, HTTP_STATUS_TOO_MANY_REQUESTS);
-    assert!(r2.body.contains(HANDLE_REQUEST_RATE_LIMITER));
-
-    // Different client IP is unaffected
-    let r_other = router.route(
-        "POST",
-        INFO_HTTP_PATH,
-        "198.51.100.2".parse::<IpAddr>().unwrap(),
-        br#"{"type":"perpDexs"}"#,
-        2_000,
-        0.004,
-    );
-    assert_eq!(r_other.status, HTTP_STATUS_OK);
-
-    // After sliding window expires (now_ms >= 61_001), first IP is admitted again
-    let r_refilled = router.route(
-        "POST",
-        INFO_HTTP_PATH,
-        "198.51.100.1".parse::<IpAddr>().unwrap(),
-        br#"{"type":"perpDexs"}"#,
-        61_001,
-        0.003,
-    );
-    assert_eq!(r_refilled.status, HTTP_STATUS_OK);
 }

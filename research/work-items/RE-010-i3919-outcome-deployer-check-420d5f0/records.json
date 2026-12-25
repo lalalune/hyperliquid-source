@@ -1,0 +1,115 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Crelocation-model=pie",
+    "-Ccodegen-units=16",
+    "-Clto=thin"
+  ],
+  "total_bytes": 504,
+  "total_raw_equal_bytes": 504,
+  "total_placed_relocations": 6,
+  "total_relocations": 0,
+  "bodies_sha256": "aeff178b010a167b11de3245d007552a4d67b9ff89b95fcc81633ff59a2fb5c3",
+  "deterministic_double_build": true,
+  "rust_unit_tests": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+  "negative_controls": [
+    {
+      "name": "ctl_wrong_offset_140_to_148",
+      "non_reloc_diffs": 5,
+      "rejected": true
+    },
+    {
+      "name": "ctl_wrong_err_len_23_to_21",
+      "non_reloc_diffs": 2,
+      "rejected": true
+    }
+  ],
+  "mutation_controls_detected": 10,
+  "records": [
+    {
+      "id": "node115-fp-exchange-outcome-deployer-check-420d5f0",
+      "label": "exchange OutcomeTracker::is_outcome_deployer (0x420d5f0, 504 B)",
+      "component": "exchange",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 69260784,
+      "end": 69261288,
+      "eh_frame_lsda": null,
+      "callers": [
+        {
+          "call_site": "0x55da852",
+          "call_hex": "e8992dc3fe",
+          "callee": "0x420d5f0"
+        },
+        {
+          "call_site": "0x55dab82",
+          "call_hex": "e8692ac3fe",
+          "callee": "0x420d5f0"
+        }
+      ],
+      "target_body_sha256": "aeff178b010a167b11de3245d007552a4d67b9ff89b95fcc81633ff59a2fb5c3",
+      "unplaced_body_sha256": "ac3fd9edd650fdfadd853d55a66d0c917f6b3068b90a7d142c9a50cedd8ebb5f",
+      "source_body_sha256": "aeff178b010a167b11de3245d007552a4d67b9ff89b95fcc81633ff59a2fb5c3",
+      "source_offset": 0,
+      "source_length": 504,
+      "unplaced_raw_equal_bytes": 483,
+      "raw_equal_bytes": 504,
+      "non_relocation_diffs": 0,
+      "placed_relocations": [
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": "0x64dfb50",
+          "source": "got_glob_dat:memcmp"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x4554ae0",
+          "source": "registered:node115-foundation-map-search-4554ae0"
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7c8a97",
+          "source": "rodata_unique:not an outcome deployer"
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x42320d0",
+          "source": "registered:node115-i3925-error-drop-42320d0"
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7c8a97",
+          "source": "rodata_unique:not an outcome deployer"
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x42320d0",
+          "source": "registered:node115-i3925-error-drop-42320d0"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

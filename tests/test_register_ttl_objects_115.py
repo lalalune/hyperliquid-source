@@ -398,4 +398,18 @@ check(not pe_over.matches("X:"),
 check(pe_over.matches("X:a"),
       "mode 0 empty second element advances by 1 into available char")
 
+import register_ttl_objects_115 as _rttl
+_first_creator = next(iter(_rttl.CREATORS.values()))
+for _np in (0, 1 << 64):
+    _slot = _rttl.OutSlot()
+    _slot.ptr = _np
+    _obj = object()
+    check(_slot.install(_obj) is _obj and _slot.disposed == [],
+          "OutSlot.install treats zero qword %#x as null" % _np)
+    _fn = _rttl.FactoryEntry("y", "Y", _first_creator)
+    _fn.manager = _np
+    _fn.destroy_d2()
+    check(_fn.destroyed and _fn.pattern_entry is None,
+          "FactoryEntry.destroy_d2 treats zero qword manager %#x as null" % _np)
+
 print("%d checks passed" % CHECKS[0])

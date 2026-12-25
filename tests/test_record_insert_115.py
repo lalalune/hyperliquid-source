@@ -744,6 +744,80 @@ def main():
             check(after == snapshot,
                   "malformed out left untouched")
 
+    # 0x5f0e9f6 shl $0x8,%rax is a 64-bit shift: the key-part's top
+    # byte leaves the trailer, while the resolve step (0x5f0ea38) and
+    # the min-install (0x5f0ef33) still see the whole qword.
+    for keypart in ((1 << 56) - 1, 1 << 56, 0xAB00000000001234,
+                    model.MASK64):
+        want = ((keypart << 8) & model.MASK64) | 7
+        built = model.build_key(b"ABC", b"DE", keypart, 7, 0)
+        check(built[4:12] == want.to_bytes(8, "little"),
+              "trailer of key-part %#x is a 64-bit shift" % keypart)
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        status = model.record_insert(
+            owner, bytearray(16), **insert_args(keypart=keypart))[0]
+        check(status == "ok" and owner["c18"] == keypart,
+              "insert completes for key-part %#x" % keypart)
+
+    # 0x5f0eb07 call *0x38(%rax): with the gated slots canonical, both
+    # flag!=0 arms (0x5f0eafc fall-through, 0x5f0f178 je) call slot
+    # 0x38 once with the key buffer and do not test its result.
+    for context in (object(), None):
+        seen = []
+
+        def slot38(keybuf):
+            seen.append(bytes(keybuf))
+            return False
+
+        product = canonical_product()
+        product["slots"][0x38] = slot38
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = product
+        args = insert_args(flag=1, context=context)
+        status, message, events = model.record_insert(
+            owner, bytearray(16), **args)
+        check(len(seen) == 1 and seen[0][:12] ==
+              model.build_key(b"key", b"", 42, 3, 0)[:12],
+              "flag 1 calls slot 0x38 once with the key buffer")
+        check(status == "ok" and "commit:0x38" in events
+              and args["counters"]["count"] == 1,
+              "slot 0x38 result is not tested")
+        # A gated slot that is taken replaces the slot-0x38 call.
+        product["slots"][0x40 if context is None else 0x30] = \
+            lambda *a: True
+        model.record_insert(
+            owner, bytearray(16), **insert_args(flag=1, context=context))
+        check(len(seen) == 1, "slot 0x38 not called after a gated slot")
+
+    for _np in (0, 1 << 64):
+        _ow = model.fresh_owner()
+        _ow["products"][0xA50] = canonical_product()
+        _ow["filter78_obj"] = _np
+        _ow["filter_state"] = _np
+        _ow["filter_obj"] = _np
+        _args = insert_args(flag=1, context=None)
+        _args["protection"] = None
+        _args["counters"] = _np
+        _res = model.record_insert(_ow, bytearray(16), **_args)
+        check(_res[0] == "ok" and "counters" not in _res[2] and "bloom" not in _res[2],
+              "record_insert treats zero qword ptrs %#x as null (flag=1)" % _np)
+        _args0 = insert_args(flag=0, context=None)
+        _args0["protection"] = None
+        _res0 = model.record_insert(_ow, bytearray(16), **_args0)
+        check(_res0[0] == "ok" and "bloom" not in _res0[2],
+              "record_insert treats zero qword ptrs %#x as null (flag=0)" % _np)
+    # Protection value 0 is a valid integer hash (not a null pointer) and must still validate.
+    _ow_p = model.fresh_owner()
+    _ow_p["products"][0xA50] = canonical_product()
+    _args_p = insert_args(flag=0, context=None)
+    _args_p["protection"] = 0
+    _args_p["direct"] = 0
+    _args_p["hash64"] = lambda data, length, seed: 0
+    _res_p = model.record_insert(_ow_p, bytearray(16), **_args_p)
+    check(_res_p[0] == "ok" and "validate_ok" in _res_p[2],
+          "record_insert keeps protection=0 as a valid non-null hash value")
+
     print("ALL %d CHECKS PASSED" % CHECKS[0])
 
 

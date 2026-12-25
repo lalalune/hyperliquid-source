@@ -1,19 +1,18 @@
-//! Independently authored clean-room EVM runtime bytecode for the three HyperEVM system
-//! contracts (`CoreWriter` `0x33..33`, `HypeSystem` `0x22..22`, `WHype` `0x55..55`).
+//! Independently authored runtime bytecode for the three HyperEVM system contracts: `CoreWriter` (`0x33..33`),
+//! `HypeSystem` (`0x22..22`) and the wrapped HYPE of `0x55..55`.
 //!
-//! No bytes are extracted or transplanted from `artifacts/node/115/hl-node`. Each contract's
-//! bytecode is assembled from named EVM opcodes implementing the observed public ABI surface:
-//! - `HypeSystem` (`0x2222...2222`): receives native HYPE and emits
-//!   `Received(address indexed user, uint256 amount)` (`RECEIVED_TOPIC`).
-//! - `CoreWriter` (`0x3333...3333`): non-payable `sendRawAction(bytes)` (`0x17938e13`),
-//!   emitting `RawAction(address indexed user, bytes data)` (`keccak256("RawAction(address,bytes)")`).
-//! - `WHype` (`0x5555...5555`): standard WETH9-compatible wrapper supporting `deposit()`
-//!   (`0xd0e30db0` + receive fallback), `balanceOf(address)` (`0x70a08231`),
-//!   `withdraw(uint256)` (`0x2e1a7d4d`), `transfer(address,uint256)` (`0xa9059cbb`),
-//!   `approve(address,uint256)` (`0x095ea7b3`), `allowance(address,address)`
-//!   (`0xdd62ed3e`), `transferFrom(address,address,uint256)` (`0x23b872dd`), and
-//!   `totalSupply()` (`0x18160ddd`), emitting the WETH9 `Deposit` / `Withdrawal` /
-//!   `Transfer` / `Approval` events.
+//! No bytes are extracted or transplanted from `artifacts/node/115/hl-node`. What is equal to node #115 is what a
+//! caller can measure: outcome, gas, refund, returned data, logs and storage. The gas totals below were measured on the
+//! target (`research/work-items/RE-011-i3918-system-contract-gas`); the assembler counts what the code spends and pads
+//! each path to its total. Size, hash and bytes of the code differ, which `EXTCODESIZE`, `EXTCODEHASH`, `EXTCODECOPY`
+//! and `eth_getCode` show.
+//!
+//! - `HypeSystem`: empty calldata emits `Received(address indexed user, uint256 amount)`, any other calldata reverts.
+//! - `CoreWriter`: non-payable `sendRawAction(bytes)`, emits `RawAction(address indexed user, bytes data)`.
+//! - Wrapped HYPE: WETH9 with name, symbol and decimals in slots 0 to 2, balances in slot 3 and allowances in slot 4.
+//!   Calldata without a known selector is a deposit. `withdraw` sends with 2,300 gas.
+
+use std::collections::BTreeMap;
 
 use crate::deposit_logs::RECEIVED_TOPIC;
 use crate::executor::raw_action_topic;
@@ -23,15 +22,16 @@ use crate::system::{
     CORE_WRITER_ADDRESS, HYPER_EVM_SYSTEM_CONTRACTS, HYPE_SYSTEM_ADDRESS, WHYPE_SYSTEM_ADDRESS,
 };
 
-// Standard EVM opcodes used by the clean-room assembler below.
-const STOP: u8 = 0x00;
 const ADD: u8 = 0x01;
+const MUL: u8 = 0x02;
 const SUB: u8 = 0x03;
+const EXP: u8 = 0x0a;
 const LT: u8 = 0x10;
 const GT: u8 = 0x11;
 const EQ: u8 = 0x14;
 const ISZERO: u8 = 0x15;
 const AND: u8 = 0x16;
+const NOT: u8 = 0x19;
 const SHR: u8 = 0x1c;
 const SHA3: u8 = 0x20;
 const CALLER: u8 = 0x33;
@@ -39,6 +39,8 @@ const CALLVALUE: u8 = 0x34;
 const CALLDATALOAD: u8 = 0x35;
 const CALLDATASIZE: u8 = 0x36;
 const CALLDATACOPY: u8 = 0x37;
+const RETURNDATASIZE: u8 = 0x3d;
+const RETURNDATACOPY: u8 = 0x3e;
 const SELFBALANCE: u8 = 0x47;
 const POP: u8 = 0x50;
 const MSTORE: u8 = 0x52;
@@ -46,653 +48,571 @@ const SLOAD: u8 = 0x54;
 const SSTORE: u8 = 0x55;
 const JUMP: u8 = 0x56;
 const JUMPI: u8 = 0x57;
-const GAS: u8 = 0x5a;
 const JUMPDEST: u8 = 0x5b;
-const PUSH1: u8 = 0x60;
-const PUSH2: u8 = 0x61;
-const PUSH4: u8 = 0x63;
-const PUSH32: u8 = 0x7f;
+const PUSH0: u8 = 0x5f;
 const DUP1: u8 = 0x80;
 const DUP2: u8 = 0x81;
 const DUP3: u8 = 0x82;
+const DUP5: u8 = 0x84;
 const SWAP1: u8 = 0x90;
-const SWAP2: u8 = 0x91;
 const LOG2: u8 = 0xa2;
 const LOG3: u8 = 0xa3;
 const CALL: u8 = 0xf1;
+const STOP: u8 = 0x00;
 const RETURN: u8 = 0xf3;
 const REVERT: u8 = 0xfd;
 
-/// Tiny two-pass clean-room EVM bytecode builder with 2-byte jump labels.
+/// Gas of one opcode without what depends on its operands: memory, copied words, hashed words and logged bytes are
+/// added with [`EvmAsm::spend`]. Slots and accounts count as warm, `SSTORE` as one that changes nothing and `CALL` as
+/// one without value, so every total below is the one of a call where that holds.
+fn gas_of(op: u8) -> u64 {
+    match op {
+        STOP | RETURN | REVERT => 0,
+        JUMPDEST => 1,
+        CALLER | CALLVALUE | CALLDATASIZE | RETURNDATASIZE | POP | PUSH0 => 2,
+        MUL | SELFBALANCE => 5,
+        JUMP => 8,
+        JUMPI | EXP => 10,
+        SHA3 => 30,
+        SLOAD | SSTORE | CALL => 100,
+        LOG2 => 3 * 375,
+        LOG3 => 4 * 375,
+        _ => 3,
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Label(usize);
+
+/// Two-pass assembler with 2-byte jump labels that counts gas along the way.
+#[derive(Default)]
 struct EvmAsm {
     code: Vec<u8>,
-    labels: Vec<Option<usize>>,
+    gas: u64,
+    labels: Vec<(Option<usize>, Option<u64>)>,
     fixups: Vec<(usize, usize)>,
+    fails: Vec<(Label, u64)>,
 }
 
 impl EvmAsm {
-    fn new() -> Self {
-        Self { code: Vec::new(), labels: Vec::new(), fixups: Vec::new() }
+    fn label(&mut self) -> Label {
+        self.labels.push((None, None));
+        Label(self.labels.len() - 1)
     }
 
-    fn label(&mut self) -> usize {
-        let id = self.labels.len();
-        self.labels.push(None);
-        id
+    fn ops(&mut self, ops: &[u8]) {
+        for &op in ops {
+            self.gas += gas_of(op);
+            self.code.push(op);
+        }
     }
 
-    fn bind(&mut self, id: usize) {
-        self.labels[id] = Some(self.code.len());
-        self.code.push(JUMPDEST);
+    fn spend(&mut self, gas: u64) {
+        self.gas += gas;
     }
 
-    fn op(&mut self, b: u8) {
-        self.code.push(b);
+    fn push(&mut self, bytes: &[u8]) {
+        self.ops(&[PUSH0 + bytes.len() as u8]);
+        self.code.extend_from_slice(bytes);
     }
 
-    fn push1(&mut self, v: u8) {
-        self.code.push(PUSH1);
-        self.code.push(v);
+    fn push_label(&mut self, to: Label) {
+        self.push(&[0, 0]);
+        self.fixups.push((self.code.len() - 2, to.0));
     }
 
-    fn push4(&mut self, v: [u8; 4]) {
-        self.code.push(PUSH4);
-        self.code.extend_from_slice(&v);
+    fn jump_if(&mut self, to: Label) {
+        self.push_label(to);
+        self.ops(&[JUMPI]);
+        self.labels[to.0].1 = Some(self.gas);
     }
 
-    fn push32(&mut self, v: [u8; 32]) {
-        self.code.push(PUSH32);
-        self.code.extend_from_slice(&v);
+    /// Continue at a label that one `jump_if` leads to.
+    fn bind(&mut self, label: Label) {
+        self.gas = self.labels[label.0].1.expect("a jump before the target");
+        self.labels[label.0].0 = Some(self.code.len());
+        self.ops(&[JUMPDEST]);
     }
 
-    fn push_label(&mut self, id: usize) {
-        self.code.push(PUSH2);
-        self.fixups.push((self.code.len(), id));
-        self.code.extend_from_slice(&[0, 0]);
+    /// Go to a part that several ways with different totals share, after `total` gas.
+    fn join(&mut self, to: Label, total: u64) {
+        self.pad_to(total - 11);
+        self.push_label(to);
+        self.ops(&[JUMP]);
     }
 
-    fn jump(&mut self, id: usize) {
-        self.push_label(id);
-        self.op(JUMP);
+    /// Start a shared part. Its gas counts from 0 and comes on top of the total of the way that was taken.
+    fn bind_shared(&mut self, label: Label) {
+        self.labels[label.0].0 = Some(self.code.len());
+        self.gas = 0;
+        self.ops(&[JUMPDEST]);
     }
 
-    fn jumpi(&mut self, id: usize) {
-        self.push_label(id);
-        self.op(JUMPI);
+    /// Revert without data if the top of the stack is not zero, after `total` gas in all.
+    fn fail_if(&mut self, total: u64) {
+        let to = self.label();
+        self.jump_if(to);
+        self.fails.push((to, total));
     }
 
-    fn revert(&mut self) {
-        self.push1(0);
-        self.push1(0);
-        self.op(REVERT);
+    /// Spend gas until `total` is reached: `0 ** x` costs 50 for each byte of `x`, `JUMPDEST` costs 1.
+    fn pad_to(&mut self, total: u64) {
+        assert!(self.gas <= total, "{} spent, only {total} wanted", self.gas);
+        while total - self.gas >= 67 {
+            let bytes = ((total - self.gas - 17) / 50).min(32);
+            self.push(&[0xff; 32][..bytes as usize]);
+            self.ops(&[PUSH0, EXP, POP]);
+            self.spend(50 * bytes);
+        }
+        while self.gas < total {
+            self.ops(&[JUMPDEST]);
+        }
     }
 
     fn finish(mut self) -> Vec<u8> {
-        for (pos, id) in self.fixups {
-            let target = self.labels[id].expect("unbound label");
-            let bytes = (target as u16).to_be_bytes();
-            self.code[pos] = bytes[0];
-            self.code[pos + 1] = bytes[1];
+        for (label, total) in std::mem::take(&mut self.fails) {
+            self.bind(label);
+            self.pad_to(total - 4);
+            self.ops(&[PUSH0, PUSH0, REVERT]);
+        }
+        for (at, label) in self.fixups {
+            let target = self.labels[label].0.expect("unbound label") as u16;
+            self.code[at..at + 2].copy_from_slice(&target.to_be_bytes());
         }
         self.code
     }
-}
 
-/// Clean-room EVM bytecode for `HypeSystem` (`0x2222...2222`):
-/// logs `Received(address indexed caller, uint256 callvalue)` and stops.
-pub fn build_hype_system_bytecode() -> Vec<u8> {
-    let mut a = EvmAsm::new();
-    // mem[0..32] = CALLVALUE
-    a.op(CALLVALUE);
-    a.push1(0);
-    a.op(MSTORE);
-    // LOG2(offset=0, size=32, topic0=RECEIVED_TOPIC, topic1=CALLER)
-    a.op(CALLER);
-    a.push32(RECEIVED_TOPIC);
-    a.push1(32);
-    a.push1(0);
-    a.op(LOG2);
-    a.op(STOP);
-    a.finish()
-}
+    /// `[] -> [selector]`
+    fn selector(&mut self) {
+        self.ops(&[PUSH0, CALLDATALOAD]);
+        self.push(&[224]);
+        self.ops(&[SHR]);
+    }
 
-/// Clean-room EVM bytecode for `CoreWriter` (`0x3333...3333`):
-/// non-payable `sendRawAction(bytes)` (`0x17938e13`) emitting
-/// `RawAction(address indexed caller, bytes data)`.
-pub fn build_core_writer_bytecode() -> Vec<u8> {
-    let mut a = EvmAsm::new();
-    let revert_lbl = a.label();
+    /// `[] -> [argument]`
+    fn argument(&mut self, n: u8) {
+        self.push(&[4 + 32 * n]);
+        self.ops(&[CALLDATALOAD]);
+    }
 
-    // Non-payable: revert if CALLVALUE != 0
-    a.op(CALLVALUE);
-    a.jumpi(revert_lbl);
+    /// `[] -> [argument as an address]`, without the upper 96 bits, as the target ignores them.
+    fn address_argument(&mut self, n: u8) {
+        self.argument(n);
+        self.push(&[0xff; 20]);
+        self.ops(&[AND]);
+    }
 
-    // Need the 4-byte selector plus the ABI offset word.
-    a.push1(36);
-    a.op(CALLDATASIZE);
-    a.op(LT);
-    a.jumpi(revert_lbl);
+    /// `[key, slot] -> [keccak256(key, slot)]`, in the first two words of memory.
+    fn mapping_slot(&mut self) {
+        self.push(&[32]);
+        self.ops(&[MSTORE, PUSH0, MSTORE]);
+        self.push(&[64]);
+        self.ops(&[PUSH0, SHA3]);
+        self.spend(2 * 6);
+    }
 
-    // Check selector == 0x17938e13 (sendRawAction(bytes))
-    a.push1(0);
-    a.op(CALLDATALOAD);
-    a.push1(224);
-    a.op(SHR);
-    a.push4([0x17, 0x93, 0x8e, 0x13]);
-    a.op(EQ);
-    a.op(ISZERO);
-    a.jumpi(revert_lbl);
+    /// `[owner] -> [slot of balanceOf[owner]]`
+    fn balance_slot(&mut self) {
+        self.push(&[3]);
+        self.mapping_slot();
+    }
 
-    // Decode the `bytes` argument instead of copying calldata verbatim:
-    // a valid non-canonical offset (e.g. 64) must still emit the canonical
-    // RawAction log the block scan accepts, and truncated arguments revert
-    // like the Solidity ABI decoder instead of logging malformed bytes.
-    a.push1(4);
-    a.op(CALLDATALOAD); // [offset]
-    // The length word at 4 + offset must fit: offset <= CALLDATASIZE - 36.
-    a.op(DUP1);
-    a.push1(36);
-    a.op(CALLDATASIZE);
-    a.op(SUB);
-    a.op(SWAP1);
-    a.op(GT);
-    a.jumpi(revert_lbl); // [offset]
-    // len = CALLDATALOAD(4 + offset)
-    a.op(DUP1);
-    a.push1(4);
-    a.op(ADD);
-    a.op(CALLDATALOAD); // [len, offset]
-    // The data at 36 + offset must fit: len <= CALLDATASIZE - 36 - offset.
-    a.op(DUP1);
-    a.op(DUP3);
-    a.push1(36);
-    a.op(ADD);
-    a.op(CALLDATASIZE);
-    a.op(SUB);
-    a.op(SWAP1);
-    a.op(GT);
-    a.jumpi(revert_lbl); // [len, offset]
+    /// `[spender, owner] -> [slot of allowance[owner][spender]]`
+    fn allowance_slot(&mut self) {
+        self.push(&[4]);
+        self.mapping_slot();
+        self.mapping_slot();
+    }
 
-    // Canonical log data: mem[0..32] = 32, mem[32..64] = len, then the
-    // argument bytes (memory past them is zero, supplying ABI padding).
-    a.push1(32);
-    a.push1(0);
-    a.op(MSTORE);
-    a.op(DUP1);
-    a.push1(32);
-    a.op(MSTORE); // [len, offset]
-    a.op(DUP1);
-    a.op(DUP3);
-    a.push1(36);
-    a.op(ADD);
-    a.push1(64);
-    a.op(CALLDATACOPY); // [len, offset]
+    /// `[wad, slot] -> [wad, slot, value]`, reverts after `total` gas if the value of the slot is less than `wad`.
+    fn covered(&mut self, total: u64) {
+        self.ops(&[DUP1, SLOAD, DUP3, DUP2, LT]);
+        self.fail_if(total);
+    }
 
-    // LOG2(offset=0, size=64 + ceil32(len), topic0=RAW_ACTION_TOPIC, topic1=CALLER)
-    a.push1(31);
-    a.op(ADD);
-    a.push32([
-        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xe0,
-    ]);
-    a.op(AND);
-    a.push1(64);
-    a.op(ADD);
-    a.op(SWAP1);
-    a.op(POP); // [log_len]
-    a.op(CALLER); // [caller, log_len]
-    a.push32(raw_action_topic()); // [topic0, caller, log_len]
-    a.op(DUP3); // [log_len, topic0, caller, log_len]
-    a.push1(0); // [0, log_len, topic0, caller, log_len]
-    a.op(LOG2); // [log_len]
-    a.op(POP);
-    a.op(STOP);
+    /// `[wad, slot, value] -> [wad, value - wad, slot]`
+    fn less(&mut self) {
+        self.ops(&[DUP3, SWAP1, SUB, SWAP1]);
+    }
 
-    a.bind(revert_lbl);
-    a.revert();
-    a.finish()
-}
+    /// `[wad, slot] -> [wad, value + wad, slot]`
+    fn more(&mut self) {
+        self.ops(&[DUP1, SLOAD, DUP3, ADD, SWAP1]);
+    }
 
-/// Emit `slot = keccak256(abi.encode(spender, keccak256(abi.encode(owner, 4))))` for the
-/// Solidity nested `mapping(address => mapping(address => uint256))` at slot 4,
-/// where the WHype bytecode of #115 keeps it (`0x7a0be5`).
-/// Stack in (bottom..top): `[spender, owner]`; stack out: `[slot]`.
-fn emit_allowance_slot(a: &mut EvmAsm) {
-    a.push1(0);
-    a.op(MSTORE); // mem[0..32] = owner
-    a.push1(4);
-    a.push1(32);
-    a.op(MSTORE); // mem[32..64] = 4
-    a.push1(64);
-    a.push1(0);
-    a.op(SHA3); // [spender, inner]
-    a.push1(32);
-    a.op(MSTORE); // mem[32..64] = inner
-    a.push1(0);
-    a.op(MSTORE); // mem[0..32] = spender
-    a.push1(64);
-    a.push1(0);
-    a.op(SHA3); // [slot]
-}
+    /// `[topic2, topic1] -> []` for `LOG3`, `[topic1] -> []` for `LOG2`; the data is the first word of memory.
+    fn event(&mut self, log: u8, signature: &[u8]) {
+        self.push(&keccak256(signature));
+        self.push(&[32]);
+        self.ops(&[PUSH0, log]);
+        self.spend(8 * 32);
+    }
 
-/// Emit `LOG2(topic, addr)` with `value` as the 32-byte data word.
-/// Stack in (bottom..top): `[value, addr]`; stack out: `[]`.
-fn emit_event2(a: &mut EvmAsm, topic: [u8; 32]) {
-    a.op(SWAP1); // [addr, value]
-    a.push1(0);
-    a.op(MSTORE); // mem[0..32] = value
-    a.push32(topic);
-    a.push1(32);
-    a.push1(0);
-    a.op(LOG2);
-}
-
-/// Emit `LOG3(topic, from, to)` with `value` as the 32-byte data word.
-/// Stack in (bottom..top): `[value, from, to]`; stack out: `[]`.
-fn emit_event3(a: &mut EvmAsm, topic: [u8; 32]) {
-    a.op(SWAP2); // [to, from, value]
-    a.push1(0);
-    a.op(MSTORE); // mem[0..32] = value
-    a.push32(topic);
-    a.push1(32);
-    a.push1(0);
-    a.op(LOG3);
-}
-
-/// Emit `return true` (the 32-byte word `1`).
-fn emit_return_true(a: &mut EvmAsm) {
-    a.push1(1);
-    a.push1(0);
-    a.op(MSTORE);
-    a.push1(32);
-    a.push1(0);
-    a.op(RETURN);
-}
-
-/// Emit `slot = keccak256(abi.encode(addr_on_top, 3))` for Solidity `mapping(address => uint256)` at slot 3,
-/// where the WHype bytecode of #115 keeps it (`0x7a0be5`).
-fn emit_balance_slot(a: &mut EvmAsm) {
-    a.push1(0);
-    a.op(MSTORE);
-    a.push1(3);
-    a.push1(32);
-    a.op(MSTORE);
-    a.push1(64);
-    a.push1(0);
-    a.op(SHA3);
-}
-
-/// Mask the address word on top of the stack to its low 160 bits, as the
-/// WETH9 (Solidity ABI decoder v1) `address` parameter decoding does.
-/// Without this, a `transfer` whose destination word carries nonzero
-/// padding debits the sender but credits a storage slot keyed by the
-/// dirty word, which no clean `balanceOf`/`withdraw` can ever reach.
-fn emit_mask_address(a: &mut EvmAsm) {
-    let mut mask = [0xffu8; 32];
-    mask[..12].fill(0);
-    a.push32(mask);
-    a.op(AND);
-}
-
-/// Clean-room EVM bytecode for `WHype` (`0x5555...5555`), implementing WETH9 semantics:
-/// - receive fallback / `deposit()` (`0xd0e30db0`): credit `balances[CALLER] += CALLVALUE`
-/// - `balanceOf(address)` (`0x70a08231`): return 32-byte `balances[arg0]`
-/// - `withdraw(uint256)` (`0x2e1a7d4d`): debit `balances[CALLER] -= wad` and send `wad` wei to `CALLER`
-/// - `transfer(address,uint256)` (`0xa9059cbb`): move `wad` from `balances[CALLER]` to `balances[dst]`, return `true`
-/// - `approve(address,uint256)` (`0x095ea7b3`): set `allowance[CALLER][guy] = wad`, return `true`
-/// - `allowance(address,address)` (`0xdd62ed3e`): return `allowance[owner][spender]`
-/// - `transferFrom(address,address,uint256)` (`0x23b872dd`): move `wad` from `balances[src]`
-///   to `balances[dst]`, debiting `allowance[src][CALLER]` unless `src == CALLER` or the
-///   allowance is `2^256 - 1` (WETH9), return `true`
-/// - `totalSupply()` (`0x18160ddd`): return the contract balance (WETH9)
-///
-/// Each state-changing entry point emits its WETH9 event (`Deposit` / `Withdrawal` /
-/// `Transfer` / `Approval`) with the amount as the data word.
-pub fn build_whype_bytecode() -> Vec<u8> {
-    let mut a = EvmAsm::new();
-    let do_deposit = a.label();
-    let do_balance_of = a.label();
-    let do_withdraw = a.label();
-    let do_transfer = a.label();
-    let do_approve = a.label();
-    let do_allowance = a.label();
-    let do_transfer_from = a.label();
-    let do_total_supply = a.label();
-    let do_revert = a.label();
-
-    // Empty calldata -> receive() -> deposit
-    a.op(CALLDATASIZE);
-    a.op(ISZERO);
-    a.jumpi(do_deposit);
-
-    // Short calldata (< 4) -> revert
-    a.push1(4);
-    a.op(CALLDATASIZE);
-    a.op(LT);
-    a.jumpi(do_revert);
-
-    // Load 4-byte selector onto stack
-    a.push1(0);
-    a.op(CALLDATALOAD);
-    a.push1(224);
-    a.op(SHR);
-
-    // 0xd0e30db0: deposit()
-    a.op(DUP1);
-    a.push4([0xd0, 0xe3, 0x0d, 0xb0]);
-    a.op(EQ);
-    a.jumpi(do_deposit);
-
-    // 0x70a08231: balanceOf(address)
-    a.op(DUP1);
-    a.push4([0x70, 0xa0, 0x82, 0x31]);
-    a.op(EQ);
-    a.jumpi(do_balance_of);
-
-    // 0x2e1a7d4d: withdraw(uint256)
-    a.op(DUP1);
-    a.push4([0x2e, 0x1a, 0x7d, 0x4d]);
-    a.op(EQ);
-    a.jumpi(do_withdraw);
-
-    // 0xa9059cbb: transfer(address,uint256)
-    a.op(DUP1);
-    a.push4([0xa9, 0x05, 0x9c, 0xbb]);
-    a.op(EQ);
-    a.jumpi(do_transfer);
-
-    // 0x095ea7b3: approve(address,uint256)
-    a.op(DUP1);
-    a.push4([0x09, 0x5e, 0xa7, 0xb3]);
-    a.op(EQ);
-    a.jumpi(do_approve);
-
-    // 0xdd62ed3e: allowance(address,address)
-    a.op(DUP1);
-    a.push4([0xdd, 0x62, 0xed, 0x3e]);
-    a.op(EQ);
-    a.jumpi(do_allowance);
-
-    // 0x23b872dd: transferFrom(address,address,uint256)
-    a.op(DUP1);
-    a.push4([0x23, 0xb8, 0x72, 0xdd]);
-    a.op(EQ);
-    a.jumpi(do_transfer_from);
-
-    // 0x18160ddd: totalSupply()
-    a.op(DUP1);
-    a.push4([0x18, 0x16, 0x0d, 0xdd]);
-    a.op(EQ);
-    a.jumpi(do_total_supply);
-
-    a.jump(do_revert);
-
-    // ---- deposit() ----
-    a.bind(do_deposit);
-    a.op(CALLER);
-    emit_balance_slot(&mut a);
-    a.op(DUP1);
-    a.op(SLOAD);
-    a.op(CALLVALUE);
-    a.op(ADD);
-    a.op(SWAP1);
-    a.op(SSTORE);
-    // emit Deposit(CALLER, CALLVALUE)
-    a.op(CALLVALUE);
-    a.op(CALLER);
-    emit_event2(&mut a, keccak256(b"Deposit(address,uint256)"));
-    a.op(STOP);
-
-    // ---- balanceOf(address) ----
-    a.bind(do_balance_of);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    a.push1(4);
-    a.op(CALLDATALOAD);
-    emit_mask_address(&mut a);
-    emit_balance_slot(&mut a);
-    a.op(SLOAD);
-    a.push1(0);
-    a.op(MSTORE);
-    a.push1(32);
-    a.push1(0);
-    a.op(RETURN);
-
-    // ---- withdraw(uint256 wad) ----
-    a.bind(do_withdraw);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    a.push1(4);
-    a.op(CALLDATALOAD); // [wad]
-    a.op(CALLER);
-    emit_balance_slot(&mut a); // [slot, wad]
-    a.op(DUP1);
-    a.op(SLOAD); // [bal, slot, wad]
-    a.op(DUP3); // [wad, bal, slot, wad]
-    a.op(DUP2); // [bal, wad, bal, slot, wad]
-    a.op(LT);
-    a.jumpi(do_revert);
-    a.op(DUP3); // [wad, bal, slot, wad]
-    a.op(SWAP1); // [bal, wad, slot, wad]
-    a.op(SUB); // [new_bal, slot, wad]
-    a.op(SWAP1); // [slot, new_bal, wad]
-    a.op(SSTORE); // [wad]
-    a.push1(0);
-    a.push1(0);
-    a.push1(0);
-    a.push1(0);
-    a.op(0x84); // DUP5 -> wad
-    a.op(CALLER);
-    a.op(GAS);
-    a.op(CALL);
-    a.op(ISZERO);
-    a.jumpi(do_revert);
-    // emit Withdrawal(CALLER, wad); stack (bottom..top) is [wad]
-    a.op(CALLER);
-    emit_event2(&mut a, keccak256(b"Withdrawal(address,uint256)"));
-    a.op(STOP);
-
-    // ---- transfer(address dst, uint256 wad) ----
-    a.bind(do_transfer);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    a.push1(36);
-    a.op(CALLDATALOAD); // [wad]
-    a.op(CALLER);
-    emit_balance_slot(&mut a); // [src_slot, wad]
-    a.op(DUP1);
-    a.op(SLOAD); // [src_bal, src_slot, wad]
-    a.op(DUP3);
-    a.op(DUP2);
-    a.op(LT);
-    a.jumpi(do_revert);
-    a.op(DUP3);
-    a.op(SWAP1);
-    a.op(SUB);
-    a.op(SWAP1);
-    a.op(SSTORE); // [wad]
-    a.push1(4);
-    a.op(CALLDATALOAD); // [dst, wad]
-    emit_mask_address(&mut a);
-    emit_balance_slot(&mut a); // [dst_slot, wad]
-    a.op(DUP1);
-    a.op(SLOAD); // [dst_bal, dst_slot, wad]
-    a.op(DUP3);
-    a.op(ADD);
-    a.op(SWAP1);
-    a.op(SSTORE); // [wad]
-    a.op(POP);
-    // emit Transfer(CALLER, dst, wad)
-    a.push1(36);
-    a.op(CALLDATALOAD);
-    a.op(CALLER);
-    a.push1(4);
-    a.op(CALLDATALOAD);
-    emit_mask_address(&mut a);
-    emit_event3(&mut a, keccak256(b"Transfer(address,address,uint256)"));
-    emit_return_true(&mut a);
-
-    // ---- approve(address guy, uint256 wad) ----
-    a.bind(do_approve);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    a.push1(4);
-    a.op(CALLDATALOAD); // [guy]
-    emit_mask_address(&mut a);
-    a.op(CALLER); // [guy, CALLER]
-    emit_allowance_slot(&mut a); // [slot]
-    a.push1(36);
-    a.op(CALLDATALOAD); // [slot, wad]
-    a.op(SWAP1); // [wad, slot]
-    a.op(SSTORE);
-    // emit Approval(CALLER, guy, wad)
-    a.push1(36);
-    a.op(CALLDATALOAD);
-    a.op(CALLER);
-    a.push1(4);
-    a.op(CALLDATALOAD);
-    emit_mask_address(&mut a);
-    emit_event3(&mut a, keccak256(b"Approval(address,address,uint256)"));
-    emit_return_true(&mut a);
-
-    // ---- allowance(address owner, address spender) ----
-    a.bind(do_allowance);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    a.push1(36);
-    a.op(CALLDATALOAD); // [spender]
-    emit_mask_address(&mut a);
-    a.push1(4);
-    a.op(CALLDATALOAD); // [spender, owner]
-    emit_mask_address(&mut a);
-    emit_allowance_slot(&mut a); // [slot]
-    a.op(SLOAD);
-    a.push1(0);
-    a.op(MSTORE);
-    a.push1(32);
-    a.push1(0);
-    a.op(RETURN);
-
-    // ---- transferFrom(address src, address dst, uint256 wad) ----
-    a.bind(do_transfer_from);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    let tf_credit = a.label();
-    let tf_pop_allowance = a.label();
-    a.push1(68);
-    a.op(CALLDATALOAD); // [wad]
-    a.push1(4);
-    a.op(CALLDATALOAD); // [wad, src]
-    emit_mask_address(&mut a);
-    emit_balance_slot(&mut a); // [wad, src_slot]
-    a.op(DUP1);
-    a.op(SLOAD); // [wad, src_slot, src_bal]
-    a.op(DUP3); // [wad, src_slot, src_bal, wad]
-    a.op(DUP2); // [wad, src_slot, src_bal, wad, src_bal]
-    a.op(LT); // src_bal < wad
-    a.jumpi(do_revert);
-    a.op(DUP3); // [wad, src_slot, src_bal, wad]
-    a.op(SWAP1); // [wad, src_slot, wad, src_bal]
-    a.op(SUB); // [wad, src_slot, src_bal - wad]
-    a.op(SWAP1); // [wad, src_bal - wad, src_slot]
-    a.op(SSTORE); // [wad]
-    // Allowance is only debited when src != CALLER (WETH9).
-    a.push1(4);
-    a.op(CALLDATALOAD);
-    emit_mask_address(&mut a);
-    a.op(CALLER);
-    a.op(EQ);
-    a.jumpi(tf_credit);
-    a.op(CALLER); // [wad, CALLER]
-    a.push1(4);
-    a.op(CALLDATALOAD); // [wad, CALLER, src]
-    emit_mask_address(&mut a);
-    emit_allowance_slot(&mut a); // [wad, allowance_slot]
-    a.op(DUP1);
-    a.op(SLOAD); // [wad, allowance_slot, allowance]
-    // An allowance of 2^256 - 1 is infinite and is not debited (WETH9).
-    a.op(DUP1);
-    a.push1(1);
-    a.op(ADD);
-    a.op(ISZERO);
-    a.jumpi(tf_pop_allowance);
-    a.op(DUP3); // [wad, allowance_slot, allowance, wad]
-    a.op(DUP2); // [wad, allowance_slot, allowance, wad, allowance]
-    a.op(LT); // allowance < wad
-    a.jumpi(do_revert);
-    a.op(DUP3); // [wad, allowance_slot, allowance, wad]
-    a.op(SWAP1); // [wad, allowance_slot, wad, allowance]
-    a.op(SUB); // [wad, allowance_slot, allowance - wad]
-    a.op(SWAP1); // [wad, allowance - wad, allowance_slot]
-    a.op(SSTORE); // [wad]
-    a.jump(tf_credit);
-    a.bind(tf_pop_allowance);
-    a.op(POP); // [wad, allowance_slot]
-    a.op(POP); // [wad]
-    a.bind(tf_credit);
-    a.push1(36);
-    a.op(CALLDATALOAD); // [wad, dst]
-    emit_mask_address(&mut a);
-    emit_balance_slot(&mut a); // [wad, dst_slot]
-    a.op(DUP1);
-    a.op(SLOAD); // [wad, dst_slot, dst_bal]
-    a.op(DUP3); // [wad, dst_slot, dst_bal, wad]
-    a.op(ADD); // [wad, dst_slot, dst_bal + wad]
-    a.op(SWAP1); // [wad, dst_bal + wad, dst_slot]
-    a.op(SSTORE); // [wad]
-    a.op(POP);
-    // emit Transfer(src, dst, wad)
-    a.push1(68);
-    a.op(CALLDATALOAD);
-    a.push1(4);
-    a.op(CALLDATALOAD);
-    emit_mask_address(&mut a);
-    a.push1(36);
-    a.op(CALLDATALOAD);
-    emit_mask_address(&mut a);
-    emit_event3(&mut a, keccak256(b"Transfer(address,address,uint256)"));
-    emit_return_true(&mut a);
-
-    // ---- totalSupply() ----
-    a.bind(do_total_supply);
-    a.op(CALLVALUE);
-    a.jumpi(do_revert);
-    a.op(SELFBALANCE);
-    a.push1(0);
-    a.op(MSTORE);
-    a.push1(32);
-    a.push1(0);
-    a.op(RETURN);
-
-    a.bind(do_revert);
-    a.revert();
-    a.finish()
-}
-
-/// Independently authored runtime bytecode for a HyperEVM system contract address.
-pub fn system_contract_code(address: &[u8; 20]) -> Option<Vec<u8>> {
-    if *address == CORE_WRITER_ADDRESS {
-        Some(build_core_writer_bytecode())
-    } else if *address == HYPE_SYSTEM_ADDRESS {
-        Some(build_hype_system_bytecode())
-    } else if *address == WHYPE_SYSTEM_ADDRESS {
-        Some(build_whype_bytecode())
-    } else {
-        None
+    /// `[word] -> []`, returns the word.
+    fn return_word(&mut self, total: u64) {
+        self.ops(&[PUSH0, MSTORE]);
+        self.pad_to(total - 5);
+        self.push(&[32]);
+        self.ops(&[PUSH0, RETURN]);
     }
 }
 
-/// Install the independently authored runtime bytecodes (keyed by `keccak256`) at the three
-/// HyperEVM system addresses (`0x33..33`, `0x22..22`, `0x55..55`), with nonce `1` and any
-/// existing balance preserved.
+fn selector_of(function: &str) -> [u8; 4] {
+    keccak256(function.as_bytes())[..4].try_into().unwrap()
+}
+
+/// `HypeSystem`: logs `Received(caller, value)`.
+pub fn build_hype_system_bytecode() -> Vec<u8> {
+    let mut a = EvmAsm::default();
+    a.ops(&[CALLDATASIZE]);
+    a.fail_if(40);
+    a.ops(&[CALLVALUE, PUSH0, MSTORE, CALLER]);
+    a.spend(3);
+    a.push(&RECEIVED_TOPIC);
+    a.push(&[32]);
+    a.ops(&[PUSH0, LOG2]);
+    a.spend(8 * 32);
+    a.pad_to(1469);
+    a.ops(&[STOP]);
+    a.finish()
+}
+
+/// `CoreWriter`: `sendRawAction(bytes)` spends about 23,000 gas more than its log needs and emits
+/// `RawAction(caller, data)`. Offsets and lengths outside the calldata revert.
+pub fn build_core_writer_bytecode() -> Vec<u8> {
+    let mut a = EvmAsm::default();
+    a.ops(&[CALLVALUE]);
+    a.fail_if(43);
+    a.push(&[4]);
+    a.ops(&[CALLDATASIZE, LT]);
+    a.fail_if(68);
+    a.selector();
+    a.push(&selector_of("sendRawAction(bytes)"));
+    a.ops(&[SUB]);
+    a.fail_if(101);
+    a.push(&[36]);
+    a.ops(&[CALLDATASIZE, LT]);
+    a.fail_if(195);
+    a.argument(0); // [offset]
+    a.ops(&[DUP1]);
+    a.push(&[64]);
+    a.ops(&[SHR]);
+    a.fail_if(232);
+    // The word of the length must end inside the calldata.
+    a.ops(&[CALLDATASIZE, DUP2]);
+    a.push(&[35]);
+    a.ops(&[ADD, LT, ISZERO]);
+    a.fail_if(292);
+    a.push(&[4]);
+    a.ops(&[ADD, DUP1, CALLDATALOAD, DUP1]); // [at, length, length]
+    a.push(&[64]);
+    a.ops(&[SHR]);
+    a.fail_if(329);
+    a.ops(&[SWAP1]);
+    a.push(&[32]);
+    a.ops(&[ADD]); // [length, data]
+    a.ops(&[CALLDATASIZE, DUP3, DUP3, ADD, GT]);
+    a.fail_if(383);
+    // The log lies at 0x80: offset, length, data. The word after the data is touched too, which the price of the
+    // memory shows. Seven words here; the copied words, their memory and their log bytes come on top of the total.
+    a.push(&[32]);
+    a.push(&[0x80]);
+    a.ops(&[MSTORE, DUP2]);
+    a.push(&[0xa0]);
+    a.ops(&[MSTORE, DUP2, SWAP1]); // [length, length, data]
+    a.push(&[0xc0]);
+    a.ops(&[CALLDATACOPY, PUSH0, DUP2]); // [length, 0, length]
+    a.push(&[0xc0]);
+    a.ops(&[ADD, MSTORE]);
+    a.spend(7 * 3);
+    a.push(&[31]);
+    a.ops(&[ADD]);
+    a.push(&[31]);
+    a.ops(&[NOT, AND]);
+    a.push(&[64]);
+    a.ops(&[ADD, CALLER, SWAP1]); // [caller, size]
+    a.push(&raw_action_topic());
+    a.ops(&[SWAP1]); // [caller, topic, size]
+    a.push(&[0x80]);
+    a.ops(&[LOG2]);
+    a.spend(8 * 64);
+    a.pad_to(24_913);
+    a.ops(&[STOP]);
+    a.finish()
+}
+
+/// Wrapped HYPE (`WETH9`). `transferFrom` spends no allowance if the caller moves its own tokens or the allowance is
+/// `2^256 - 1`; the supply is the balance of the contract.
+pub fn build_whype_bytecode() -> Vec<u8> {
+    /// Gas of the deposit, which five ways with different totals share.
+    const DEPOSIT: u64 = 1_730;
+    let mut a = EvmAsm::default();
+    let (deposit, known) = (a.label(), a.label());
+    a.push(&[3]);
+    a.ops(&[CALLDATASIZE, GT]);
+    a.jump_if(known);
+    a.join(deposit, 1_802 - DEPOSIT);
+
+    // The selectors in order, in four groups. An unknown one is a deposit with the total of its group.
+    a.bind(known);
+    a.selector();
+    let mut at = BTreeMap::new();
+    let mut group = |a: &mut EvmAsm, functions: [&'static str; 3], deposits: u64| {
+        for name in functions.into_iter().filter(|name| !name.is_empty()) {
+            let to = a.label();
+            a.ops(&[DUP1]);
+            a.push(&selector_of(name));
+            a.ops(&[EQ]);
+            a.jump_if(to);
+            at.insert(name, to);
+        }
+        a.join(deposit, deposits - DEPOSIT);
+    };
+    let below = |a: &mut EvmAsm, function: &str| {
+        let to = a.label();
+        a.push(&selector_of(function));
+        a.ops(&[DUP2, LT]);
+        a.jump_if(to);
+        to
+    };
+    let lower_half = below(&mut a, "decimals()");
+    let third = below(&mut a, "transfer(address,uint256)");
+    group(&mut a, ["transfer(address,uint256)", "deposit()", "allowance(address,address)"], 1_935);
+    a.bind(third);
+    group(&mut a, ["decimals()", "balanceOf(address)", "symbol()"], 1_936);
+    a.bind(lower_half);
+    let first = below(&mut a, "totalSupply()");
+    let second = ["totalSupply()", "transferFrom(address,address,uint256)", "withdraw(uint256)"];
+    group(&mut a, second, 1_936);
+    a.bind(first);
+    group(&mut a, ["name()", "approve(address,uint256)", ""], 1_904);
+
+    // The entry of a function that takes no value (reverts after `paid` gas) and wants `words` arguments (`short`).
+    let entry = |a: &mut EvmAsm, name: &str, paid: u64, words: u8, short: u64| {
+        a.bind(at[name]);
+        a.ops(&[CALLVALUE]);
+        a.fail_if(paid);
+        if words > 0 {
+            a.push(&[4 + 32 * words]);
+            a.ops(&[CALLDATASIZE, LT]);
+            a.fail_if(short);
+        }
+    };
+
+    a.bind(at["deposit()"]);
+    a.join(deposit, 1_902 - DEPOSIT);
+    a.bind_shared(deposit);
+    a.ops(&[CALLVALUE, CALLER]);
+    a.balance_slot();
+    a.spend(2 * 3);
+    a.more(); // [value, balance + value, slot]
+    a.pad_to(DEPOSIT - 1_444 - 100);
+    a.ops(&[SSTORE, PUSH0, MSTORE, CALLER]);
+    a.event(LOG2, b"Deposit(address,uint256)");
+    a.pad_to(DEPOSIT);
+    a.ops(&[STOP]);
+
+    for (name, slot, paid, total) in [("name()", 0, 147, 1_015), ("symbol()", 1, 190, 1_058)] {
+        // The slot holds the text and twice its length in the last byte, as the installer writes it.
+        entry(&mut a, name, paid, 0, 0);
+        a.push(&[32]);
+        a.ops(&[PUSH0, MSTORE]);
+        a.push(&[slot]);
+        a.ops(&[SLOAD, DUP1]);
+        a.push(&[0xff]);
+        a.ops(&[AND]);
+        a.push(&[1]);
+        a.ops(&[SHR]);
+        a.push(&[32]);
+        a.ops(&[MSTORE]);
+        a.push(&[0xff]);
+        a.ops(&[NOT, AND]);
+        a.push(&[64]);
+        a.ops(&[MSTORE]);
+        a.spend(3 * 3);
+        a.pad_to(total - 5);
+        a.push(&[96]);
+        a.ops(&[PUSH0, RETURN]);
+    }
+
+    entry(&mut a, "decimals()", 146, 0, 0);
+    a.push(&[2]);
+    a.ops(&[SLOAD]);
+    a.push(&[0xff]);
+    a.ops(&[AND]);
+    a.spend(3);
+    a.return_word(336);
+
+    entry(&mut a, "totalSupply()", 146, 0, 0);
+    a.ops(&[SELFBALANCE]);
+    a.spend(3);
+    a.return_word(223);
+
+    entry(&mut a, "balanceOf(address)", 168, 1, 210);
+    a.address_argument(0);
+    a.balance_slot();
+    a.spend(2 * 3);
+    a.ops(&[SLOAD]);
+    a.return_word(457);
+
+    entry(&mut a, "allowance(address,address)", 189, 2, 231);
+    a.address_argument(1);
+    a.address_argument(0);
+    a.allowance_slot();
+    a.spend(2 * 3);
+    a.ops(&[SLOAD]);
+    a.return_word(571);
+
+    entry(&mut a, "approve(address,uint256)", 169, 2, 211);
+    a.argument(1);
+    a.address_argument(0);
+    a.ops(&[CALLER]);
+    a.allowance_slot(); // [wad, slot]
+    a.spend(2 * 3);
+    a.pad_to(2_399 - 1_894 - 100);
+    a.ops(&[SSTORE]);
+    a.argument(1);
+    a.ops(&[PUSH0, MSTORE]);
+    a.address_argument(0);
+    a.ops(&[CALLER]);
+    a.event(LOG3, b"Approval(address,address,uint256)");
+    a.push(&[1]);
+    a.return_word(2_399);
+
+    entry(&mut a, "transfer(address,uint256)", 145, 2, 187);
+    a.argument(1);
+    a.ops(&[CALLER]);
+    a.balance_slot();
+    a.spend(2 * 3);
+    a.covered(452);
+    a.less();
+    a.ops(&[SSTORE]); // [wad]
+    a.address_argument(0);
+    a.balance_slot();
+    a.more();
+    a.pad_to(3_001 - 1_914 - 100);
+    a.ops(&[SSTORE, PUSH0, MSTORE]);
+    a.address_argument(0);
+    a.ops(&[CALLER]);
+    a.event(LOG3, b"Transfer(address,address,uint256)");
+    a.push(&[1]);
+    a.return_word(3_001);
+
+    entry(&mut a, "withdraw(uint256)", 190, 1, 232);
+    a.argument(0);
+    a.ops(&[CALLER]);
+    a.balance_slot();
+    a.spend(2 * 3);
+    a.covered(443);
+    a.less();
+    a.pad_to(2_364 - 1_637 - 100);
+    a.ops(&[SSTORE]); // [wad]
+    // A value brings the receiver 2,300 gas; without one the call gives as much.
+    a.ops(&[PUSH0, PUSH0, PUSH0, PUSH0, DUP5, CALLER, DUP2, ISZERO]);
+    a.push(&2_300u16.to_be_bytes());
+    a.ops(&[MUL]);
+    a.pad_to(2_364 - 1_490 - 100);
+    a.ops(&[CALL, ISZERO]);
+    let refused = a.label();
+    a.jump_if(refused);
+    a.ops(&[PUSH0, MSTORE, CALLER]);
+    a.event(LOG2, b"Withdrawal(address,uint256)");
+    a.pad_to(2_364);
+    a.ops(&[STOP]);
+    // The caller gets what the receiver returned. The target has three words of memory by now.
+    a.bind(refused);
+    a.ops(&[PUSH0]);
+    a.push(&[64]);
+    a.ops(&[MSTORE]);
+    a.spend(3);
+    a.pad_to(REFUSED - 15);
+    a.ops(&[RETURNDATASIZE, PUSH0, PUSH0, RETURNDATACOPY, RETURNDATASIZE, PUSH0, REVERT]);
+
+    /// Gas of what the three ways through `transferFrom` share.
+    const MOVE: u64 = 2_550;
+    entry(&mut a, "transferFrom(address,address,uint256)", 168, 3, 210);
+    let (own, unlimited, moved) = (a.label(), a.label(), a.label());
+    a.argument(2);
+    a.address_argument(0);
+    a.balance_slot();
+    a.spend(2 * 3);
+    a.covered(476); // [wad, slot, balance]
+    a.address_argument(0);
+    a.ops(&[CALLER, EQ]);
+    a.jump_if(own);
+    a.ops(&[POP, POP, CALLER]);
+    a.address_argument(0);
+    a.allowance_slot();
+    a.covered(1_061);
+    a.ops(&[DUP1, NOT, ISZERO]);
+    a.jump_if(unlimited);
+    a.less();
+    a.ops(&[SSTORE]);
+    a.join(moved, 3_900 - MOVE);
+    for (way, total) in [(unlimited, 3_264), (own, 3_004)] {
+        a.bind(way);
+        a.ops(&[POP, POP]);
+        a.join(moved, total - MOVE);
+    }
+    a.bind_shared(moved); // [wad]
+    a.address_argument(0);
+    a.balance_slot();
+    a.ops(&[DUP1, SLOAD]);
+    a.less();
+    a.ops(&[SSTORE]);
+    a.address_argument(1);
+    a.balance_slot();
+    a.more();
+    a.pad_to(MOVE - 1_893 - 100);
+    a.ops(&[SSTORE, PUSH0, MSTORE]);
+    a.address_argument(1);
+    a.address_argument(0);
+    a.event(LOG3, b"Transfer(address,address,uint256)");
+    a.push(&[1]);
+    a.return_word(MOVE);
+    a.finish()
+}
+
+/// Gas of a `withdraw` whose receiver fails, without what the receiver spent.
+const REFUSED: u64 = 925;
+
+/// Independently authored runtime bytecode for a HyperEVM system contract address.
+pub fn system_contract_code(address: &[u8; 20]) -> Option<Vec<u8>> {
+    match *address {
+        CORE_WRITER_ADDRESS => Some(build_core_writer_bytecode()),
+        HYPE_SYSTEM_ADDRESS => Some(build_hype_system_bytecode()),
+        WHYPE_SYSTEM_ADDRESS => Some(build_whype_bytecode()),
+        _ => None,
+    }
+}
+
+/// The slots that the installer of #115 (`0x434d2c0`) writes for wrapped HYPE: name, symbol, decimals.
+fn whype_slots() -> [[u8; 32]; 3] {
+    let text = |s: &str| {
+        let mut word = [0; 32];
+        word[..s.len()].copy_from_slice(s.as_bytes());
+        word[31] = 2 * s.len() as u8;
+        word
+    };
+    let mut decimals = [0; 32];
+    decimals[31] = 18;
+    [text("Wrapped HYPE"), text("WHYPE"), decimals]
+}
+
+/// Install the three contracts as `0x434d2c0` does: the code (keyed by `keccak256`) goes to an account that keeps its
+/// nonce and balance, and a new one starts with nonce 0. Wrapped HYPE also gets its first three slots.
 pub fn install_system_contracts(state: &mut EvmStateAdapter) {
     for spec in HYPER_EVM_SYSTEM_CONTRACTS {
         let code = system_contract_code(&spec.address).expect("every spec has clean-room code");
-        let hash = keccak256(&code);
-        let balance = state.account(&spec.address).map_or(0, |a| a.balance);
-        state.insert_code(hash, code);
-        state.set_account(spec.address, EvmAccountRecord { nonce: 1, balance, code_hash: hash });
+        let code_hash = keccak256(&code);
+        let (nonce, balance) = state.account(&spec.address).map_or((0, 0), |a| (a.nonce, a.balance));
+        state.insert_code(code_hash, code);
+        state.set_account(spec.address, EvmAccountRecord { nonce, balance, code_hash });
+    }
+    for (slot, value) in whype_slots().into_iter().enumerate() {
+        let mut key = [0; 32];
+        key[31] = slot as u8;
+        state.sstore(WHYPE_SYSTEM_ADDRESS, key, value);
     }
 }
 
@@ -712,7 +632,7 @@ mod tests {
         install_system_contracts(&mut st);
         assert_eq!(st, once);
         let a = st.account(&HYPE_SYSTEM_ADDRESS).unwrap();
-        assert_eq!((a.nonce, a.balance), (1, 77));
+        assert_eq!((a.nonce, a.balance), (0, 77));
         assert_eq!(st.code_at(&CORE_WRITER_ADDRESS), Some(build_core_writer_bytecode().as_slice()));
         assert_eq!(st.code_at(&WHYPE_SYSTEM_ADDRESS), Some(build_whype_bytecode().as_slice()));
     }

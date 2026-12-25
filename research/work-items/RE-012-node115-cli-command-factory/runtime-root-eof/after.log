@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9e7718854ce485f4e5f37b54f393a8277be7238e15d3a618b02a94bbc60efefa  src/node-runtime/Cargo.lock
+c2ef779deca73ca20f86b7672ba03cdcffa3af4f4c1edc4df46ea1da9394dff1  src/node-runtime/src/cli.rs
+a65c1b29df9806a707710181ec6fb7aea0904089daa058d18a4f352ea87c9e91  src/node-runtime/tests/root_eof.rs
+running 1 test
+[] => failed to parse hl-node args: missing subcommand
+["--"] => failed to parse hl-node args: missing subcommand
+["--chain"] => failed to parse hl-node args: missing subcommand
+["--chain", "--"] => failed to parse hl-node args: missing subcommand
+["--key"] => failed to parse hl-node args: missing subcommand
+["--key", "--"] => failed to parse hl-node args: missing subcommand
+["--chain=Local"] => failed to parse hl-node args: missing subcommand
+["--chain=Local", "--"] => failed to parse hl-node args: missing subcommand
+["--chain=Local", "--chain"] => failed to parse hl-node args: missing subcommand
+["--chain=Local", "--chain", "--"] => failed to parse hl-node args: missing subcommand
+["--chain=Local", "--key"] => failed to parse hl-node args: missing subcommand
+["--chain=Local", "--key", "--"] => failed to parse hl-node args: missing subcommand
+["--chain=bad"] => failed to parse hl-node args: missing subcommand
+["--chain=bad", "--"] => failed to parse hl-node args: missing subcommand
+["--chain=bad", "--chain"] => failed to parse hl-node args: missing subcommand
+["--chain=bad", "--chain", "--"] => failed to parse hl-node args: missing subcommand
+["--chain=bad", "--key"] => failed to parse hl-node args: missing subcommand
+["--chain=bad", "--key", "--"] => failed to parse hl-node args: missing subcommand
+["--key=label"] => failed to parse hl-node args: missing subcommand
+["--key=label", "--"] => failed to parse hl-node args: missing subcommand
+["--key=label", "--chain"] => failed to parse hl-node args: missing subcommand
+["--key=label", "--chain", "--"] => failed to parse hl-node args: missing subcommand
+["--key=label", "--key"] => failed to parse hl-node args: missing subcommand
+["--key=label", "--key", "--"] => failed to parse hl-node args: missing subcommand
+["--chain", "--key=label"] => failed to parse hl-node args: missing subcommand
+["--chain", "--key=label", "--"] => failed to parse hl-node args: missing subcommand
+["--chain", "--key=label", "--chain"] => failed to parse hl-node args: missing subcommand
+["--chain", "--key=label", "--chain", "--"] => failed to parse hl-node args: missing subcommand
+["--chain", "--key=label", "--key"] => failed to parse hl-node args: missing subcommand
+["--chain", "--key=label", "--key", "--"] => failed to parse hl-node args: missing subcommand
+["--key", "--chain=Local"] => failed to parse hl-node args: missing subcommand
+["--key", "--chain=Local", "--"] => failed to parse hl-node args: missing subcommand
+["--key", "--chain=Local", "--chain"] => failed to parse hl-node args: missing subcommand
+["--key", "--chain=Local", "--chain", "--"] => failed to parse hl-node args: missing subcommand
+["--key", "--chain=Local", "--key"] => failed to parse hl-node args: missing subcommand
+["--key", "--chain=Local", "--key", "--"] => failed to parse hl-node args: missing subcommand
+test no_child_at_eof_precedes_pending_and_required_options ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

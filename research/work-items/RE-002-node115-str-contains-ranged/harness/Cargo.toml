@@ -1,0 +1,17 @@
+[package]
+name = "str_contains"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+overflow-checks = true

@@ -101,6 +101,8 @@ def main():
     sm = difflib.SequenceMatcher(None, t, m, autojunk=False)
     eq = sum(b.size for b in sm.get_matching_blocks())
     print('normalised instructions aligned equal: %d of %d (node) / %d (rebuilt)' % (eq, len(t), len(m)))
+    ct, cm = collections.Counter(t), collections.Counter(m)
+    print('normalised instruction multiset overlap (order-independent): %d of %d' % (sum(min(ct[x], cm[x]) for x in ct), len(t)))
     print('raw byte identity: %s' % ('yes' if size == END - START and eq == len(t) == len(m) else 'no'))
     tc = collections.Counter(i.split('# ')[-1].split()[0] if 'rip' in i else i.split()[-1]
                              for i in node if i.startswith('call'))

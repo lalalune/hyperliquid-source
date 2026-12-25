@@ -19,6 +19,7 @@
 use crate::{
     orchestrator::Exchange,
     perp_batch::CancelledPerpOrder,
+    perp_fill_size::fill_builder,
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
     perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
@@ -183,6 +184,8 @@ impl Exchange {
         };
         let resting = oid.and_then(|oid| book?.get_order(oid).filter(|o| o.user == *user));
         let stored = oid.and_then(|oid| self.perp_stored_order(order.asset, user, oid));
+        // Without `handle_links` the caller cannot keep what the old order
+        // carries: its links and its builder.
         let (old, parent, linked, builder, side, reduce_only) = match (resting, stored) {
             (Some(o), _) => (
                 ModifyOld::Resting(o.oid),
@@ -193,10 +196,11 @@ impl Exchange {
                 o.reduce_only,
             ),
             (None, Some(s)) => {
+                // 0x58f9baf: a stored order that is not a fixed trigger is
+                // refused before every other check, also with `always`
+                // (RE-006-i3915-trailing-modify).
                 if matches!(s.rule, PerpTriggerRule::Trailing { .. }) {
-                    return Err(PerpModifyError::Unsupported(
-                        "modifying a trailing order is not implemented",
-                    ));
+                    return Err(PerpModifyError::NotAllowed);
                 }
                 (
                     ModifyOld::Stored(s.order.oid),
@@ -220,7 +224,7 @@ impl Exchange {
                 "modifying a linked order is not implemented",
             ));
         }
-        if builder {
+        if !handle_links && builder {
             return Err(PerpModifyError::Unsupported(
                 "builder fees on orders are not implemented",
             ));
@@ -300,6 +304,15 @@ impl Exchange {
             )),
             None => None,
         };
+        // 0x555dd3c..0x555ddea: the replacement carries a copy of the old
+        // order's builder (Core +0x58, clone 0x5b45a00). Without an old order
+        // it has none (RE-006-i3915-builder-orders).
+        let builder = match &removed {
+            Some(ModifyRemoved::Resting(o)) => o.builder.as_ref(),
+            Some(ModifyRemoved::Stored(removal)) => removal.removed.order.builder.as_ref(),
+            None => None,
+        }
+        .map(fill_builder);
         // 0x58e2a80 removes only the old row. Keep the saved list and
         // detach its links before the sweep can close the position and
         // remove the corresponding triggers.
@@ -325,14 +338,14 @@ impl Exchange {
             row.report(asset, &mut observe);
         }
         let result = if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            self.store_perp_trigger(user, &order, inputs.context.now)
+            self.store_perp_trigger(user, &order, builder.as_ref(), inputs.context.now)
                 .map(ModifyPlaced::Stored)
         } else {
             let request = PlacementRequest {
                 index: 0,
                 user,
                 order: &order,
-                builder: None,
+                builder: builder.as_ref(),
                 bid: 0,
             };
             match self.execute_perp_limit(&request, inputs, execution, sink, &mut report) {

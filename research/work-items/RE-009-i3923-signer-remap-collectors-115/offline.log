@@ -1,0 +1,15 @@
+$ python3 -B verify.py --rebuild --controls
+rebuilt 2 bodies equal to bodies.bin
+0x2357040 2501 bytes 2417 raw equal 23 fields 80 lsda
+0x5b7a830 2213 bytes 2137 raw equal 22 fields 80 lsda
+verified 2 functions 4714 bytes
+controls rejected: 12 not applicable: 6
+$ python3 -B source_controls.py
+unchanged: built [2501, 2213] bytes; equal to the node: 0x2357040, 0x5b7a830
+row taken apart in the closure pattern: built [2501, 2213] bytes; equal to the node: 0x2357040, 0x5b7a830
+error dropped in the closure, not in the registry: built [2485, 2213] bytes; equal to the node: 0x5b7a830
+next epoch: built [2561, 2401] bytes; equal to the node: none
+unknown key keeps the row: built [2031, 1970] bytes; equal to the node: none
+error of 120 bytes: built [2501, 2213] bytes; equal to the node: none
+tag of Ok 0x1a1: built [2501, 2213] bytes; equal to the node: none
+one codegen unit: built [753, 753] bytes; equal to the node: none

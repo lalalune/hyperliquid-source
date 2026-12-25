@@ -1,0 +1,76 @@
+{
+ "auto_readme": {
+  "title": "RE-004 #11389 #3929: functions of node #115 from the i3908-p02c-content-serializers harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hl_i3908_p02c_bin-u2": {
+   "manifest": "../RE-004-i3908-p02c-content-serializers/harness/Cargo.toml",
+   "package": "hl_i3908_p02c_bin",
+   "target": "hl_i3908_p02c_bin",
+   "cargo": [
+    "--bin",
+    "hl_i3908_p02c_bin",
+    "--config",
+    "profile.release.package.hl_i3908_p02c_bin.codegen-units=2",
+    "--config",
+    "profile.release.package.hl_i3908_p02c_l1.codegen-units=2"
+   ],
+   "own_units": 2
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc0c0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x250f8a0",
+   "build": "hl_i3908_p02c_bin-u2",
+   "symbol": "^_ZN107_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.SerializeStruct\\$LT\\$E\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr58drop_in_place\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.Content\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25f9e80"
+   }
+  },
+  {
+   "address": "0x25149e0",
+   "build": "hl_i3908_p02c_bin-u2",
+   "symbol": "^_ZN107_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.SerializeStruct\\$LT\\$E\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr58drop_in_place\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.Content\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25f9e80"
+   }
+  },
+  {
+   "address": "0x4ff09d0",
+   "build": "hl_i3908_p02c_bin-u2",
+   "symbol": "^_ZN107_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.SerializeStruct\\$LT\\$E\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr58drop_in_place\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.Content\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50f0be0"
+   }
+  },
+  {
+   "address": "0x4ff1320",
+   "build": "hl_i3908_p02c_bin-u2",
+   "symbol": "^_ZN107_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.SerializeStruct\\$LT\\$E\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr58drop_in_place\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.content\\.\\.Content\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50f0be0"
+   }
+  }
+ ]
+}

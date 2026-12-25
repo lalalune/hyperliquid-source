@@ -4,7 +4,7 @@ use node115_db::{
     db_home::DbHome,
     rocks_db::{DbWriteBatchOp, RocksDbShard, ShardKvStore},
 };
-use rocksdb::{DB, IteratorMode, Options, WriteBatch};
+use rocksdb::{DB, Direction, IteratorMode, Options, WriteBatch};
 use std::{io, path::Path};
 
 use crate::owned::options_for_shard;
@@ -55,6 +55,22 @@ impl NativeShardKvStore {
     /// Done passes two null ranges to rocksdb_compact_range at 0x2ad965e.
     pub fn compact_all(&self) {
         self.db.compact_range::<&[u8], &[u8]>(None, None);
+    }
+
+    /// Ascending raw `(key, value)` scan starting at `prefix` until keys leave `prefix`.
+    pub fn scan_prefix(&self, prefix: &[u8]) -> io::Result<Vec<(Vec<u8>, Vec<u8>)>> {
+        let mut rows = Vec::new();
+        for item in self
+            .db
+            .iterator(IteratorMode::From(prefix, Direction::Forward))
+        {
+            let (key, value) = item.map_err(io::Error::other)?;
+            if !key.starts_with(prefix) {
+                break;
+            }
+            rows.push((key.into_vec(), value.into_vec()));
+        }
+        Ok(rows)
     }
 
     /// Discard one stale or failed receipt in an exclusively owned home.

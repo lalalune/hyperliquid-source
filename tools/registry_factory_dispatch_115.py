@@ -13,7 +13,7 @@ dispatch at 0x5ffa962):
     dispatcher(out, opts, name, cipher_slot)
       -> dispatch(out, registry=opts+0x40, name, cipher_slot)   [0x5ff9fe0]
         -> lookup(record, registry, name)                        [0x5ff9c60]
-        -> factory(record, name, &slot, &empty_string)           [record+0x18]
+        -> factory(record, name, &slot, &message)                [record+0x18]
 
 ConfigOptions+0x40 is a std::shared_ptr<ObjectRegistry> (object at +0x40,
 control block at +0x48), built by the default init 0x60bb890 through
@@ -237,6 +237,14 @@ class ControlBlock:
                 f"object={_field(self, 'object')!r})")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5ff9e0f / 0x5ffa08e / 0x5ffa0f4 / 0x5ffa146 / 0x5ffa178 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
@@ -295,24 +303,24 @@ class SharedSlot:
         does. The old control block is returned for inspection.
         """
         old = _field(self, "control")
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous cipher.
             _check_control_counts(old)
         self.object = obj
         self.control = control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             _release_control(old)
         return old
 
     def release(self):
         """Empty the slot, releasing its control block."""
         old = _field(self, "control")
-        if old is not None:
+        if not _is_null_qword(old):
             _check_control_counts(old)
         self.object = None
         self.control = None
-        if old is not None:
+        if not _is_null_qword(old):
             _release_control(old)
         return old
 
@@ -410,7 +418,7 @@ def lookup(registry, name, type_name=TYPE_BLOCK_CIPHER):
     the out record is zeroed (None).
     """
     reg = registry
-    while reg is not None:
+    while not _is_null_qword(reg):
         for lib in reversed(_field(reg, "libraries")):
             candidates = lib.map_get(type_name)
             if not candidates:
@@ -436,11 +444,13 @@ def dispatch(registry, name, out_slot, invokers,
     """0x5ff9fe0: build the named object into `out_slot`.
 
     `invokers` maps an invoker address to a callable
-    ``(record, name, raw_slot) -> (raw_ptr, stored_ptr)`` modelling the
+    ``(record, name, raw_slot, message_slot) -> raw_ptr`` modelling the
     creator lambda: it stores the new raw object pointer at the slot and
-    returns it, or returns (None, None) on failure. `out_slot` is a
-    SharedSlot; `raw_slot` is a one-element list holding the raw pointer
-    the factory stored (None when the factory stored nothing).
+    returns it, or returns None on failure, optionally writing an error
+    message into `message_slot[0]` (the 4th argument, 0x5ffa069).
+    `out_slot` is a SharedSlot; `raw_slot` is a one-element list holding
+    the raw pointer the factory stored (None when the factory stored
+    nothing).
 
     Returns (Status, out_slot).
     """
@@ -450,13 +460,24 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    raw = invokers[_field(record, "invoker")](record, name, raw_slot)
-    if raw is None:
-        return (Status(K_INVALID_ARGUMENT,
-                       status_message("Could not load " + type_name, name)),
+    message_slot = [""]  # 0x5ffa074: size 0 before the call
+    raw = invokers[_field(record, "invoker")](record, name, raw_slot,
+                                              message_slot)
+    # 0x5ffa0cd..0x5ffa0e2: manager op 3 runs on the null path as well,
+    # which rejoins at 0x5ffa0af (from 0x5ffa3a2 and 0x5ffa3de).
+    record.destroy()
+    if _is_null_qword(raw):
+        # 0x5ffa2f8/0x5ffa30a: a non-empty factory message is msg1
+        # (0x5ffa3b0..0x5ffa3d9); otherwise msg1 is "Could not load <type>".
+        message = message_slot[0] or "Could not load " + type_name
+        # 0x5ffa173..0x5ffa180: an object left in the slot is destroyed
+        # through its vtable slot 1 unless null.
+        leftover, raw_slot[0] = raw_slot[0], None
+        if not _is_null_qword(leftover) and hasattr(leftover, "destroy"):
+            leftover.destroy()
+        return (Status(K_INVALID_ARGUMENT, status_message(message, name)),
                 out_slot)
-    record.destroy()  # manager op 3 (no-op for these lambdas)
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name
@@ -468,33 +489,33 @@ def dispatch(registry, name, out_slot, invokers,
     return Status(K_OK), out_slot
 
 
-def rot13_creator(record, name, raw_slot):
+def rot13_creator(record, name, raw_slot, message_slot):
     """The ROT13 creator 0x5ff7120: stores the new cipher, returns it."""
     obj = ("ROT13BlockCipher", 32)
     raw_slot[0] = obj
     return obj
 
 
-def ctr_creator(record, name, raw_slot):
+def ctr_creator(record, name, raw_slot, message_slot):
     """The CTR creator 0x5ff6d60: stores the new provider, returns it."""
     obj = ("CTREncryptionProvider", name)
     raw_slot[0] = obj
     return obj
 
 
-def test_creator(record, name, raw_slot):
+def test_creator(record, name, raw_slot, message_slot):
     """The 1://test creator 0x5ff6a00: stores the new provider, returns it."""
     obj = ("CTREncryptionProvider", name)
     raw_slot[0] = obj
     return obj
 
 
-def null_creator(record, name, raw_slot):
+def null_creator(record, name, raw_slot, message_slot):
     """A creator that fails: returns null without storing anything."""
     return None
 
 
-def unguarded_creator(record, name, raw_slot):
+def unguarded_creator(record, name, raw_slot, message_slot):
     """A creator that returns a raw pointer without storing it in the slot."""
     return ("OrphanCipher", name)
 

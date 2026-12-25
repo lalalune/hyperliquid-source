@@ -1,0 +1,21 @@
+{
+ "bindings": {
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "l1map10large_next": "0x5135900",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "panicking16panic_in_cleanup$": "0x1680cab"
+ },
+ "stand_ins": {
+  "l1map10large_next": "out-of-line btree_map::Iter::next instance 0x5135900 (registered: alloc BTreeMap peer status iterator next)"
+ },
+ "cases": [
+  {
+   "address": "0x4fabf60",
+   "end": "0x4fac30f",
+   "symbol": "5peers13unknown_peers$",
+   "component": "node-runtime",
+   "label": "count of the peers in a parking_lot RwLock<L1Map<Ipv4Addr, 20-byte value>> (behind an Arc) whose address is not in a BTreeSet<Ipv4Addr>, saturating count; only caller 0x5a628d0 (child peers status log task)"
+  }
+ ]
+}

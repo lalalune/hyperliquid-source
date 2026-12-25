@@ -1,0 +1,58 @@
+target: artifacts/node/115/hl-node
+target_size: 105896032
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rel[0x64e2200]=0x46f3eb0 ; Chain::chain_spec
+rel[0x64e0f30]=0x1778c60 ; Chain::fmt
+rel[0x64df860]=0x143e6d0 ; eip1559_next_base_fee
+rel[0x64e77d8]=0x64fd9f8 ; default_evm_user_state_oncelock
+rodata 0x4378ea = 'hyperliquid evm ' ; web3_clientVersion prefix
+rodata 0x482133 = 'Local' ; Chain::Local display
+rodata 0x482138 = 'Sandbox' ; Chain::Sandbox display
+rodata 0x48213f = 'Testnet' ; Chain::Testnet display
+rodata 0x482146 = 'Mainnet' ; Chain::Mainnet display
+0x2d013bf call qword ptr [rip + 0x37e0e3b] ; eth_chainId calls Chain::chain_spec via GOT 0x64e2200
+0x2d013c8 mov rbx, qword ptr [rax + 0x388] ; eth_chainId loads ChainSpec.chain_id at +0x388
+0x2cffb72 call qword ptr [rip + 0x37e2688] ; net_version calls Chain::chain_spec via GOT 0x64e2200
+0x2cffb7b mov rdi, qword ptr [rax + 0x388] ; net_version loads ChainSpec.chain_id at +0x388
+0x2d0155b lea rsi, [rip - 0x28c9c79] ; web3_clientVersion loads 'hyperliquid evm ' template at 0x4378e9
+0x2d00fd2 mov word ptr [rsp + 0x68], 1 ; eth_syncing writes Ok(false) constant tag (tag=1, bool=0)
+0x2d010eb xorps xmm0, xmm0 ; eth_maxPriorityFeePerGas zeroes U256 priority fee (0x0)
+0x2a53721 mov r13d, 0x5f5e100 ; eth_gasPrice sets 100,000,000 wei (0x5f5e100) floor
+0x2a53727 cmp dword ptr [rax + 0x3b40], 1 ; eth_gasPrice checks small-lane parent block presence at +0x3b40
+0x2a53751 call qword ptr [rip + 0x3a8c109] ; eth_gasPrice calls EIP-1559 helper via GOT 0x64df860
+0x2a4bfc1 mov r13d, 0x5f5e100 ; eth_bigBlockGasPrice sets 100,000,000 wei (0x5f5e100) floor
+0x2a4bfc7 cmp dword ptr [rax + 0x3ef0], 1 ; eth_bigBlockGasPrice checks big-lane parent block presence at +0x3ef0
+0x2a4bff1 call qword ptr [rip + 0x3a93869] ; eth_bigBlockGasPrice calls EIP-1559 helper via GOT 0x64df860
+0x2a3855b call 0x2c68e80 ; eth_usingBigBlocks looks up EvmUserState at Exchange +0x4b68
+0x2a38560 movzx r12d, byte ptr [rax + 0x1c] ; eth_usingBigBlocks reads using_big_blocks bool at +0x1c
+0x2a28f9f call 0x2698b20 ; eth_getBlockTransactionCountByHash queries block hash map
+0x2a0c37e call 0x2a0bf50 ; eth_getBlockTransactionCountByNumber delegates to block_at 0x2a0bf50
+0x2a299d8 call 0x2a06710 ; eth_getTransactionByBlockHashAndIndex acquires archive reader
+0x2a0c9d6 call 0x2a0bf50 ; eth_getTransactionByBlockNumberAndIndex delegates to block_at 0x2a0bf50
+0x2a26a07 call 0x2a06710 ; eth_getTransactionByHash acquires archive reader
+0x1748148 movzx eax, byte ptr [rbp + 0xc8] ; eth_sendRawTransaction loads chain selector at +0xc8
+0x434503b add rbx, 0x3dd ; ChainSpec derives chain_id = selector + 989 (0x3dd)
+interpreted eth_chainId (local): "0x3e4"
+interpreted net_version (local): "996"
+interpreted web3_clientVersion (local): "hyperliquid evm Local"
+interpreted eth_chainId (sandbox): "0x3e5"
+interpreted net_version (sandbox): "997"
+interpreted web3_clientVersion (sandbox): "hyperliquid evm Sandbox"
+interpreted eth_chainId (testnet): "0x3e6"
+interpreted net_version (testnet): "998"
+interpreted web3_clientVersion (testnet): "hyperliquid evm Testnet"
+interpreted eth_chainId (mainnet): "0x3e7"
+interpreted net_version (mainnet): "999"
+interpreted web3_clientVersion (mainnet): "hyperliquid evm Mainnet"
+interpreted eth_syncing (constant): false
+interpreted eth_maxPriorityFeePerGas (constant): "0x0"
+interpreted eth_gasPrice (absent_parent_floor): "0x5f5e100"
+interpreted eth_gasPrice (congested_small_parent): "0x6b49d20"
+interpreted eth_gasPrice (low_parent_clamped_to_floor): "0x5f5e100"
+interpreted eth_bigBlockGasPrice (absent_parent_floor): "0x5f5e100"
+interpreted eth_bigBlockGasPrice (empty_big_parent): "0xa6e49c0"
+interpreted eth_usingBigBlocks (absent_user): false
+interpreted eth_usingBigBlocks (enabled_user): true
+interpreted eth_getBlockTransactionCountByNumber (pending): null
+interpreted eth_getTransactionByBlockNumberAndIndex (pending): null
+negative controls: 8/8 single-byte #115 instruction mutations rejected (0x434503e, 0x1778c93, 0x2d00fd8, 0x2d010e7, 0x2a53723, 0x2a4bfc3, 0x143e74e, 0x2c68f7c)

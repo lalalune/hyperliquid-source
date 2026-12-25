@@ -1,0 +1,88 @@
+# RE-009 #3923 field 31 Linux #115, base 3ec973d625a1aced38545d4d46000651ed099323 plus typed core and hyper
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true RUST_TEST_THREADS=1 CARGO_PROFILE_TEST_DEBUG=0 RUSTFLAGS=<unset>
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+python3 -B research/work-items/RE-009-node115-abci-hyper-checkpoint/verify.py
+RE-009-node115-abci-hyper-checkpoint #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated input 2632 named 3996 sha256 a3e14a547c0cd48437a7b8715ba866d1ed146fbfdaf7c9d2c4b9a3c6cf23c18c reader steps 101320 125121 narrow steps 36807 six writes equal
+alternate input 698 named 1274 sha256 7cc2922a7be90c06a1a4096ea4608435036df472a91dcf24fc8b457318e1f423 reader steps 28579 38066 narrow steps 11452 six writes equal
+envelopes input 2334 named 3573 sha256 fbfd6a96fe169f480d236787251bf5db6d2006fc89ddaea2d0f9783167ef438e reader steps 142151 164368 narrow steps 37415 six writes equal
+genesis input 2248 named 3479 sha256 e78dae58c46631b86f0e68221a020f1d1040dee8f298a3d8d2b7dc1d3c6e0fdb reader steps 92210 112890 narrow steps 30131 six writes equal
+controls 11 including six block refusals and canonicalization
+verified 8 transaction cache entries on both reader passes
+PASS 4 canonical named values, two reader passes each, three writer paths
+Independent Rust in private staging tree
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+035ad9c6453dcff23fc5160227cde32bb8f0a7505033f02e4be5cf1f983434ba  src/node115-abci/src/state/named_checkpoint_typed/hyper/admission.rs
+2e891ef568603f77b556cfa50ea91124b84563ae2b1076547c3111831e076180  src/node115-abci/src/state/named_checkpoint_typed/hyper/mod.rs
+af3d9ebed0b1f0e92cc3b8d6da7e8b3e5da04b910feda9646cf5716b5a231287  src/node115-abci/src/state/named_checkpoint_typed/hyper/tests.rs
+89faa892a31f703314c2d94b7258e9fbd5b3236cc32a902c17bec2fa3bc93c81  src/node115-abci/src/state/named_checkpoint_typed/hyper/transaction.rs
+rustfmt +1.95.0 --check --edition 2024 --config skip_children=true src/node115-abci/src/state/named_checkpoint_typed/hyper/*.rs
+cargo +1.95.0 test --locked --offline --quiet --manifest-path src/node115-abci/Cargo.toml --lib named_checkpoint_typed::hyper -- --show-output
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+[repeated vendored shlex warning detail elided]
+running 7 tests
+.......
+successes:
+
+successes:
+    state::named_checkpoint_typed::hyper::tests::fifteen_fields_and_two_contexts_rebuild_the_three_writers
+    state::named_checkpoint_typed::hyper::tests::five_envelopes_and_an_unprotected_legacy_create_match_the_transaction_root
+    state::named_checkpoint_typed::hyper::tests::genesis_uses_the_empty_root_and_checks_nested_blocks_too
+    state::named_checkpoint_typed::hyper::tests::stale_seal_resealed_bad_roots_and_body_changes_are_refused
+    state::named_checkpoint_typed::hyper::tests::strict_named_shape_and_canonical_integer_width
+    state::named_checkpoint_typed::hyper::tests::transaction_hashes_match_the_readers_eight_cache_entries
+    state::named_checkpoint_typed::hyper::tests::typed_edits_rebuild_the_wire_without_retaining_input_bytes
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.09s
+
+cargo +1.95.0 test --release --locked --offline --quiet --manifest-path src/node115-abci/Cargo.toml --lib named_checkpoint_typed::hyper -- --show-output
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+[repeated vendored shlex warning detail elided]
+running 7 tests
+.......
+successes:
+
+successes:
+    state::named_checkpoint_typed::hyper::tests::fifteen_fields_and_two_contexts_rebuild_the_three_writers
+    state::named_checkpoint_typed::hyper::tests::five_envelopes_and_an_unprotected_legacy_create_match_the_transaction_root
+    state::named_checkpoint_typed::hyper::tests::genesis_uses_the_empty_root_and_checks_nested_blocks_too
+    state::named_checkpoint_typed::hyper::tests::stale_seal_resealed_bad_roots_and_body_changes_are_refused
+    state::named_checkpoint_typed::hyper::tests::strict_named_shape_and_canonical_integer_width
+    state::named_checkpoint_typed::hyper::tests::transaction_hashes_match_the_readers_eight_cache_entries
+    state::named_checkpoint_typed::hyper::tests::typed_edits_rebuild_the_wire_without_retaining_input_bytes
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+PASS

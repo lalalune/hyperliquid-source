@@ -1,18 +1,30 @@
 RE-002-node115-alt-fixedbytes256-rmp-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
 clean cargo +1.95.0 build --release --offline --locked
 clean cargo +1.95.0 build --release --offline --locked
-rejected opcode +0 - difference outside relocation fields: ['0x0']
-rejected target +100 - difference outside relocation fields: ['0x64']
-rejected target end - difference outside relocation fields: ['0x381']
-rejected short - extent
-rejected missing relocation - difference outside relocation fields: ['0xaa', '0xab', '0xac', '0xad']
-rejected other callee - GOT relocation at +806
-rejected other GOT symbol - unbound source symbol other_symbol
-rejected jump table entry - jump table targets [800, 800, 835, 835, 835, 812, 812] != [800, 801, 835, 835, 835, 812, 812]
-rejected descriptor length - descriptor bytes
-rejected 257-element bound - difference outside relocation fields: ['0x15d']
+rejected alt_fixedbytes256_rmp_visit_seq opcode +0 - difference outside relocation fields: ['0x0']
+rejected alt_fixedbytes256_rmp_visit_seq target +100 - difference outside relocation fields: ['0x64']
+rejected alt_fixedbytes256_rmp_visit_seq target end - difference outside relocation fields: ['0x381']
+rejected alt_fixedbytes256_rmp_visit_seq short - extent
+rejected alt_fixedbytes256_rmp_visit_seq missing relocation - difference outside relocation fields: ['0xaa', '0xab', '0xac', '0xad']
+rejected alt_fixedbytes256_rmp_visit_seq other callee - GOT relocation at +806
+rejected alt_fixedbytes256_rmp_visit_seq other GOT symbol - unbound source symbol other_symbol
+rejected alt_fixedbytes256_rmp_visit_seq jump table entry - jump table targets [800, 800, 835, 835, 835, 812, 812] != [800, 801, 835, 835, 835, 812, 812]
+rejected alt_fixedbytes256_rmp_visit_seq descriptor length - descriptor bytes
+rejected alt_fixedbytes256_rmp_visit_seq N+1 loop bound - difference outside relocation fields: ['0x15d']
 alt_fixedbytes256_rmp_visit_seq object 554157415641554154534881ec580100004989f748897c24200f57c00f298424400100000f298424300100000f298424200100000f298424100100000f298424000100000f298424f00000000f298424e00000000f298424d00000000f298424c00000000f298424b00000000f298424a00000000f298424900000000f298424800000000f294424700f294424600f294424508b46084c8b3648894424488d68ff4531e44989e5488b1d00000000669083fdff0f84c101000041896f08410fb64e20410fb6462141c646200180f901755f498b4e184885c90f84e4000000498b561048ffc90fb60248ffc24989561049894e1884c0780431c9eb35b1e03cdf772f3c907306240fb180eb253ca07306240fb190eb1b89c280e21f3cc00fb6c8b8a00000000f42c889d00f1f80000000000fb6d10fb6c84c89ef4c89f6ffd30fb60c240fb644240180f9090f8585000000428844245049ffc4ffcd4981fc000100000f8549ffffff83fdff488b5c24200f84ce01000041896f08410fb64e20410fb6462141c646200180f9010f8538010000498b4e184885c90f8486000000498b561048ffc90fb60248ffc24989561049894e1884c00f88af00000031c9e907010000488d050000000048894424080fb644240131c90fb65424020f10442410488b5c24200f1143188b74240389730b0fb67424074088730f488b742408488973100fb7742410668973180fb67424124088731a884b0888430988530ac60301e936010000488d050000000048894424080f104424100f114424388b4424028944242a0fb7442406668944242e488b44240848894424300fb74424106689442438c644242800e9b6000000b1e03cdf77593c907337240fb180eb4f4889e7488b742448e8000000000fb704240f10442402488b5c24200f11430a0f104424100f11431866894308e971ffffff3ca07306240fb190eb1489c280e21f3cc00fb6c0b9a00000000f43c889d00fb6d10fb6c84889e74c89f6ff15000000000fb6042483f8090f84870000000fb64c24010f104424020f1144242a0f104424100f1144243888442428884c242983f806773589c0488d0d00000000486304814801c8ffe0488d7c2430e800000000eb17488b7424304885f6740d488b7c243831d2ff1500000000488d7b01488d742450ba00010000ff1500000000c603004889d84881c4580100005b415c415d415e415f5dc3488d7b08be01010000e800000000e99afeffff
 alt_fixedbytes256_rmp_visit_seq target 554157415641554154534881ec580100004989f748897c24200f57c00f298424400100000f298424300100000f298424200100000f298424100100000f298424000100000f298424f00000000f298424e00000000f298424d00000000f298424c00000000f298424b00000000f298424a00000000f298424900000000f298424800000000f294424700f294424600f294424508b46084c8b3648894424488d68ff4531e44989e5488b1dfabb7902669083fdff0f84c101000041896f08410fb64e20410fb6462141c646200180f901755f498b4e184885c90f84e4000000498b561048ffc90fb60248ffc24989561049894e1884c0780431c9eb35b1e03cdf772f3c907306240fb180eb253ca07306240fb190eb1b89c280e21f3cc00fb6c8b8a00000000f42c889d00f1f80000000000fb6d10fb6c84c89ef4c89f6ffd30fb60c240fb644240180f9090f8585000000428844245049ffc4ffcd4981fc000100000f8549ffffff83fdff488b5c24200f84ce01000041896f08410fb64e20410fb6462141c646200180f9010f8538010000498b4e184885c90f8486000000498b561048ffc90fb60248ffc24989561049894e1884c00f88af00000031c9e907010000488d0527df710248894424080fb644240131c90fb65424020f10442410488b5c24200f1143188b74240389730b0fb67424074088730f488b742408488973100fb7742410668973180fb67424124088731a884b0888430988530ac60301e936010000488d05c5de710248894424080f104424100f114424388b4424028944242a0fb7442406668944242e488b44240848894424300fb74424106689442438c644242800e9b6000000b1e03cdf77593c907337240fb180eb4f4889e7488b742448e8492c00000fb704240f10442402488b5c24200f11430a0f104424100f11431866894308e971ffffff3ca07306240fb190eb1489c280e21f3cc00fb6c0b9a00000000f43c889d00fb6d10fb6c84889e74c89f6ff15cdb979020fb6042483f8090f84870000000fb64c24010f104424020f1144242a0f104424100f1144243888442428884c242983f806773589c0488d0d4984a7fc486304814801c8ffe0488d7c2430e8963a0100eb17488b7424304885f6740d488b7c243831d2ff155daf7902488d7b01488d742450ba00010000ff15b1af7902c603004889d84881c4580100005b415c415d415e415f5dc3488d7b08be01010000e8532b0000e99afeffff
+rejected alt_fixedbytes20_rmp_visit_seq opcode +0 - difference outside relocation fields: ['0x0']
+rejected alt_fixedbytes20_rmp_visit_seq target +100 - difference outside relocation fields: ['0x64']
+rejected alt_fixedbytes20_rmp_visit_seq target end - difference outside relocation fields: ['0x315']
+rejected alt_fixedbytes20_rmp_visit_seq short - extent
+rejected alt_fixedbytes20_rmp_visit_seq missing relocation - difference outside relocation fields: ['0x3f', '0x40', '0x41', '0x42']
+rejected alt_fixedbytes20_rmp_visit_seq other callee - GOT relocation at +709
+rejected alt_fixedbytes20_rmp_visit_seq other GOT symbol - unbound source symbol other_symbol
+rejected alt_fixedbytes20_rmp_visit_seq jump table entry - jump table targets [703, 703, 738, 738, 738, 715, 715] != [703, 704, 738, 738, 738, 715, 715]
+rejected alt_fixedbytes20_rmp_visit_seq descriptor length - descriptor bytes
+rejected alt_fixedbytes20_rmp_visit_seq N+1 loop bound - difference outside relocation fields: ['0xfe']
+alt_fixedbytes20_rmp_visit_seq object 554157415641554154534883ec784989f748897c24280f57c00f29442450c7442460000000008b46084c8b3648894424708d68ff4531e44c8d6c2408488b1d00000000666666662e0f1f84000000000083fdff0f84bb01000041896f08410fb64e20410fb6462141c646200180f901755f498b4e184885c90f84e2000000498b561048ffc90fb60248ffc24989561049894e1884c0780431c9eb35b1e03cdf772f3c907306240fb180eb253ca07306240fb190eb1b89c280e21f3cc00fb6c8b8a00000000f42c889d00f1f80000000000fb6d10fb6c84c89ef4c89f6ffd30fb64c24080fb644240980f9090f8582000000428844245049ffc4ffcd4983fc140f854bffffff83fdff488b5c24280f84cf01000041896f08410fb64e20410fb6462141c646200180f9010f8536010000498b4e184885c90f8482000000498b561048ffc90fb60248ffc24989561049894e1884c00f88ab00000031c9e905010000488d050000000048894424100fb644240931c90fb654240a0f10442418488b5c24280f1143108b74240b8973030fb674240f40887307488b742410488973080fb7742418668973100fb674241a40887312880b884301885302e937010000488d050000000048894424100f104424180f114424408b44240a894424320fb744240e6689442436488b44241048894424380fb74424186689442440c644243000e9bb000000b1e03cdf775b3c907339240fb180eb51488d7c2408488b742470e8000000000fb74424080f1044240a488b5c24280f1143020f104424180f114310668903e9ae0000003ca07306240fb190eb1489c280e21f3cc00fb6c0b9a00000000f43c889d00fb6d10fb6c8488d7c24084c89f6ff15000000000fb644240883f8090f84800000000fb64c24090f1044240a0f114424320f104424180f1144244088442430884c243183f806773589c0488d0d00000000486304814801c8ffe0488d7c2438e800000000eb17488b7424384885f6740d488b7c244031d2ff15000000008b4424608943110f284424500f114301c603094889d84883c4785b415c415d415e415f5dc3be150000004889dfe800000000ebdf
+alt_fixedbytes20_rmp_visit_seq target 554157415641554154534883ec784989f748897c24280f57c00f29442450c7442460000000008b46084c8b3648894424708d68ff4531e44c8d6c2408488b1de5a07902666666662e0f1f84000000000083fdff0f84bb01000041896f08410fb64e20410fb6462141c646200180f901755f498b4e184885c90f84e2000000498b561048ffc90fb60248ffc24989561049894e1884c0780431c9eb35b1e03cdf772f3c907306240fb180eb253ca07306240fb190eb1b89c280e21f3cc00fb6c8b8a00000000f42c889d00f1f80000000000fb6d10fb6c84c89ef4c89f6ffd30fb64c24080fb644240980f9090f8582000000428844245049ffc4ffcd4983fc140f854bffffff83fdff488b5c24280f84cf01000041896f08410fb64e20410fb6462141c646200180f9010f8536010000498b4e184885c90f8482000000498b561048ffc90fb60248ffc24989561049894e1884c00f88ab00000031c9e905010000488d0509c4710248894424100fb644240931c90fb654240a0f10442418488b5c24280f1143108b74240b8973030fb674240f40887307488b742410488973080fb7742418668973100fb674241a40887312880b884301885302e937010000488d05abc3710248894424100f104424180f114424408b44240a894424320fb744240e6689442436488b44241048894424380fb74424186689442440c644243000e9bb000000b1e03cdf775b3c907339240fb180eb51488d7c2408488b742470e8ed0d00000fb74424080f1044240a488b5c24280f1143020f104424180f114310668903e9ae0000003ca07306240fb190eb1489c280e21f3cc00fb6c0b9a00000000f43c889d00fb6d10fb6c8488d7c24084c89f6ff15af9e79020fb644240883f8090f84800000000fb64c24090f1044240a0f114424320f104424180f1144244088442430884c243183f806773589c0488d0d6269a7fc486304814801c8ffe0488d7c2438e8771f0100eb17488b7424384885f6740d488b7c244031d2ff153e9479028b4424608943110f284424500f114301c603094889d84883c4785b415c415d415e415f5dc3be150000004889dfe8fc0c0000ebdf
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "functions": [
@@ -23,6 +35,7 @@ alt_fixedbytes256_rmp_visit_seq target 554157415641554154534881ec580100004989f74
       "start": 64242176,
       "end": 64243074,
       "symbol": "<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<256> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "source_offset": 0,
       "source_sha256": "9474693a74090271197d819f98d1e5a16b67891e41a8f1638aa1195028e5439e",
       "target_body_sha256": "236f5b37589a1fa3a54c7983f54cd99ba24e820656b06df8de27ab98844c11de",
       "raw_equal": 863,
@@ -179,12 +192,12 @@ alt_fixedbytes256_rmp_visit_seq target 554157415641554154534881ec580100004989f74
         },
         {
           "offset": 453,
-          "source": "anon.9e29b359d9e2542c7cee43c9ff699ce4.11",
+          "source": "anon.a4f204b518f64c6bc68ede6fbe5baebf.11",
           "target": "data 64622f0: failed to fill whole buffer (len 27, rest 1b000000000000002500000000000000)"
         },
         {
           "offset": 551,
-          "source": "anon.9e29b359d9e2542c7cee43c9ff699ce4.11",
+          "source": "anon.a4f204b518f64c6bc68ede6fbe5baebf.11",
           "target": "data 64622f0: failed to fill whole buffer (len 27, rest 1b000000000000002500000000000000)"
         },
         {
@@ -291,7 +304,266 @@ alt_fixedbytes256_rmp_visit_seq target 554157415641554154534881ec580100004989f74
           ]
         }
       ]
+    },
+    {
+      "key": "alt_fixedbytes20_rmp_visit_seq",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 64249216,
+      "end": 64250006,
+      "symbol": "<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<20> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "source_offset": 898,
+      "source_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2",
+      "target_body_sha256": "5bb90596c561ed72e5257a216df7846a2165c6c4d58e6909ff4c0b300b47add6",
+      "raw_equal": 759,
+      "non_relocation_equal": 754,
+      "differing_offsets": [
+        63,
+        64,
+        65,
+        66,
+        355,
+        356,
+        357,
+        358,
+        449,
+        450,
+        451,
+        452,
+        543,
+        544,
+        629,
+        630,
+        631,
+        632,
+        690,
+        691,
+        692,
+        693,
+        709,
+        710,
+        711,
+        734,
+        735,
+        736,
+        737,
+        784,
+        785
+      ],
+      "caller": 51816006,
+      "caller_fde": [
+        51815568,
+        51817623
+      ],
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 629,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 709,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        },
+        {
+          "offset": 784,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 64249216,
+          "end": 64250006,
+          "source_offset": 898,
+          "source_body_sha256": "b6a688b162c6b716c6de8ae286038fc4e1e857f8eee4fd73440a8a3ced8a70e2"
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 63,
+          "source": "rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <u8 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>",
+          "target": "GOT 64dfea8 -> RELATIVE 14bae70 (FDE start)"
+        },
+        {
+          "offset": 355,
+          "source": "anon.a4f204b518f64c6bc68ede6fbe5baebf.11",
+          "target": "data 64622f0: failed to fill whole buffer (len 27, rest 1b000000000000002500000000000000)"
+        },
+        {
+          "offset": 449,
+          "source": "anon.a4f204b518f64c6bc68ede6fbe5baebf.11",
+          "target": "data 64622f0: failed to fill whole buffer (len 27, rest 1b000000000000002500000000000000)"
+        },
+        {
+          "offset": 543,
+          "source": "<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<20> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>::{closure#0}",
+          "target": "direct call to FDE 3d46d90..3d46e38"
+        },
+        {
+          "offset": 629,
+          "source": "rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <u8 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>",
+          "target": "GOT 64dfea8 -> RELATIVE 14bae70 (FDE start)"
+        },
+        {
+          "offset": 690,
+          "source": "data:.rodata._RINvXNvXs_CsgengKsBasMM_18alt_fixedbytes_seqINtB8_15AlloyFixedBytesKpENtNtCs5evOnj32ROw_10serde_core2de11Deserialize11deserializeINtB3_12FixedVisitorKj14_ENtB18_7Visitor9visit_seqQINtNtCsa0j1RaSvaUC_9rmp_serde6decode9SeqAccessINtB2V_13ReadRefReaderShENtNtB2X_6config13DefaultConfigEEB8_",
+          "target": "jump table 7bc998: 7 entries to function offsets [703, 703, 738, 738, 738, 715, 715]"
+        },
+        {
+          "offset": 709,
+          "source": "core::ptr::drop_in_place::<std::io::error::Error>",
+          "target": "direct call to FDE 3d57fc0..3d58091"
+        },
+        {
+          "offset": 734,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 784,
+          "source": "<<alt_fixedbytes_seq::AlloyFixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<20> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>::{closure#0}",
+          "target": "direct call to FDE 3d46d90..3d46e38"
+        }
+      ],
+      "data_refs": [
+        {
+          "offset": 355,
+          "kind": "descriptor",
+          "bytes": "00000000000000001b000000000000002500000000000000",
+          "entries": [
+            [
+              0,
+              1,
+              "6661696c656420746f2066696c6c2077686f6c6520627566666572"
+            ]
+          ]
+        },
+        {
+          "offset": 449,
+          "kind": "descriptor",
+          "bytes": "00000000000000001b000000000000002500000000000000",
+          "entries": [
+            [
+              0,
+              1,
+              "6661696c656420746f2066696c6c2077686f6c6520627566666572"
+            ]
+          ]
+        },
+        {
+          "offset": 690,
+          "kind": "jump-table",
+          "bytes": "00000000000000000000000000000000000000000000000000000000",
+          "entries": [
+            [
+              0,
+              2,
+              703
+            ],
+            [
+              4,
+              2,
+              707
+            ],
+            [
+              8,
+              2,
+              746
+            ],
+            [
+              12,
+              2,
+              750
+            ],
+            [
+              16,
+              2,
+              754
+            ],
+            [
+              20,
+              2,
+              735
+            ],
+            [
+              24,
+              2,
+              739
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
 alt_fixedbytes256_rmp_visit_seq: 863/898 raw equal; 858/858 outside 10 relocation fields
+alt_fixedbytes20_rmp_visit_seq: 759/790 raw equal; 754/754 outside 9 relocation fields

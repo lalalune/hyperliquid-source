@@ -1,0 +1,31 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-delegate-rewards-115/verify.py
+delegate_rewards: 0x3c37ae0..0x3c38360 2176 bytes, 2113 raw equal, 2108/2108 outside 17 relocations
+unwind: 61 frame program bytes, 7 call sites, 2 action bytes
+slots checked: 5 GOT/data slots, 2 literals
+controls rejected: 2108 byte changes, 17 destinations
+source control probe.rs: '*totals_entry(&mut totals, user, flag)' -> '*totals.entry((user, flag))': 2176 bytes, rejected
+source control probe.rs: 'totals_entry(&mut totals, user, flag)' -> 'totals_entry(&mut totals, validator, flag)': 2176 bytes, rejected
+source control probe.rs: 'Mode::Delegate(true) }' -> 'Mode::Delegate(false) }': 2176 bytes, rejected
+source control probe.rs: 'Ledger = 0x10b,\n    Last = 0x1a1,' -> 'Ledger = 0x10b,\n    Last = 0x1a0,': 2176 bytes, rejected
+source control probe.rs: 'Wide([u128; 6])' -> 'Wide([u64; 13])': 2176 bytes, rejected
+source control probe.rs: '#[inline(never)]\n    fn drop' -> 'fn drop': 2177 bytes, rejected
+source control probe.rs: 'day: std::num::NonZeroI32' -> 'day: i32': 2173 bytes, rejected
+source control probe.rs: 'line: 835' -> 'line: 836': 2176 bytes, rejected
+source control base/l1_map.rs: '#[inline(never)]\n    pub fn or_default' -> 'pub fn or_default': 2569 bytes, rejected
+source control base/l1_map.rs: 'pub fn entry(&mut self' -> '#[inline]\n    pub fn entry(&mut self': 2176 bytes, rejected
+unit control codegen-units=3: 710 bytes, rejected
+unit control codegen-units=5: 710 bytes, rejected
+source controls rejected: 10, unit controls rejected: 2
+exit 0
+
+$ python3 -B research/work-items/RE-008-i3928-staking-delegate-rewards-115/verify.py --static
+delegate_rewards: 0x3c37ae0..0x3c38360 2176 bytes, 2113 raw equal, 2108/2108 outside 17 relocations
+unwind: 61 frame program bytes, 7 call sites, 2 action bytes
+slots checked: 5 GOT/data slots, 2 literals
+controls rejected: 2108 byte changes, 17 destinations
+exit 0
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

@@ -427,3 +427,27 @@ def test_erase_refuses_node_from_another_holder_without_mutating():
     assert cyclic.size == 2
     assert foreign.size == 1 and foreign.values() == ["e"]
     assert slot.cell is not None and not foreign_node.freed
+
+
+def test_zero_qword_slot_cell_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        holder = Holder("z")
+        slot = Slot()
+        slot.cell = null_ptr
+        assert erase(holder, slot) == []
+        node = append(holder)
+        assert install_handle(slot, node) == []
+        assert erase(holder, slot) == [("node", NODE_SIZE), ("cell", CELL_SIZE)]
+    for op in ("erase", "install"):
+        holder = Holder("z")
+        slot = Slot()
+        slot.cell = False
+        try:
+            if op == "erase":
+                erase(holder, slot)
+            else:
+                install_handle(slot, append(holder))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool slot cell accepted")

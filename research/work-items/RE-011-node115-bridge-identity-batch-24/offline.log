@@ -473,3 +473,11 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
+
+Rerun 2026-12-25T00:20Z (bridge-lead, checkout bd295b1163): failed on main because the box toolchain 1.95.0
+now has rust-src and std panic Locations held the local sysroot path. verify.py now passes
+--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> to rustc (remap_std). Committed outputs unchanged.
+$ python3 verify.py
+0x364cc80 EpochSet<Members>::check_range (validator powers and epoch below MAX_VAL) 598/598 outside RELA, 598/614 raw, 4 omissions and 31 flips rejected
+total 13 FDEs, 79 relocations, 397 flips, 10005 bytes
+exit 0

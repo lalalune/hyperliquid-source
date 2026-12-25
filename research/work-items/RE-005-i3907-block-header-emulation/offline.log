@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-005-i3907-block-header-emulation/verify.py
+OK: 4134 rows run (2067 per decoder, the two agree on every one); outcomes per decoder {'ok': 163, 'OtherString': 122, 'UnexpectedVariant': 13, 'UnexpectedEnd': 425, 'InvalidIntegerType': 42, 'LimitExceeded': 1266, 'noreturn': 36}; 42 codec functions ran; 21 of 21 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-block-header-emulation/rust_mutants.py
+bincode-fork: extended nanoseconds in second 58 instead of 59 -> 1155 rows differ
+bincode-fork: nanoseconds bound one too high -> 9 rows differ
+bincode-fork: day division truncates -> 31 rows differ
+bincode-fork: timeout votes claim 96 bytes each -> 183 rows differ
+node115-bincode-container-codec: hash vector freed before the certificates (the order on main before this packet) -> 372 rows differ
+node115-bincode-container-codec: ring up to 63 rows -> 5 rows differ
+node115-bincode-container-codec: last admitted second one too low -> 6 rows differ
+node115-bincode-container-codec: first of two equal signers survives -> 16 rows differ
+killed 8 of 8 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --locked --test block_header_emulation_115)
+test block_header_matches_both_node115_decoders ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+$ (cd src/node115-bincode-container-codec && cargo test --offline --locked --test block_header_emulation_115)
+test block_header_matches_both_node115_decoders_and_their_allocations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

@@ -93,5 +93,9 @@ class EvmKvsBatchWrite(Shared.Packet, unittest.TestCase):
     name = "RE-012-node115-evm-kvs-batch-write"
 
 
+class EvmKvsPageLoop(Shared.Packet, unittest.TestCase):
+    name = "RE-012-node115-evm-kvs-page-loop"
+
+
 if __name__ == "__main__":
     unittest.main()

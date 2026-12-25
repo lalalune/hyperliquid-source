@@ -1,0 +1,101 @@
+$ python3 -B research/work-items/RE-007-i3920-set-fee-recipient/verify.py
+vault ring binary search                     0x24cd450..0x24cd62d   477 B sha256 25246a0c353e3f5c8d7e5c50bf4bc14c49ce6c5959de70fc50b9b8cd9865d1a3
+find in the account table                    0x26fe6d0..0x26fe80c   316 B sha256 37355f3f2f6df4d1bf03135a19669a4bc5e6e81192a64f89525f4b1a225611ba
+account record or static fallback            0x2a8a770..0x2a8a8df   367 B sha256 c12695472dcd13f494ac4b26abcc09f4a94d8602c6de5e9867b23e49c4b390dc
+hasher write (from 0x2b6e5b4)                0x2b41610..0x2b417e7   471 B sha256 2de0e4e06f65af3f729cc6b2a4d12d7dcbbcb25902272a15c5f238c5096ed8b0
+address hash (account table)                 0x2b6e540..0x2b6e6ab   363 B sha256 9a965fdd0e713d4e961e730dff4c6ef165a65b2ae29d6be2615db6516c11f15f
+deploy dispatcher                            0x2c47660..0x2c4d2e9 23689 B sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+vault map contains                           0x2d9a810..0x2d9a8f2   226 B sha256 612d2d73e07a02f6787a94f2ce6b21bd9df7634876eed98675d3e829884221e1
+spot user state exists (GOT 0x64e7880)       0x3bfcf60..0x3bfd012   178 B sha256 47301bb83124792f28b16af24c0834b7cc1c2e57baa4857e39e42964d90f8674
+find in a DEX user table                     0x3ee6740..0x3ee687c   316 B sha256 9fb55735a6acbcde9cff493b5bb1781d63ea497da9db06815ae4ecc60ad43c2c
+find in the spot user table                  0x3ee69c0..0x3ee6aec   300 B sha256 dcac672855f5932d46570da45e12f18a53a84c3cbd06ee07915637a61ae5b6d7
+row by name, payload stage (GOT 0x64e6a68)   0x446af70..0x446b06e   254 B sha256 ea932113db77b2c0a07db6a3cb870d3b3a9ddf9c4254d9749b7516fc0dab20cd
+row by name, raw 5 body (GOT 0x64e6c18)      0x446b070..0x446b16e   254 B sha256 1875d621448922b753f0644de6a35ccce094547493374dfc9e9c77cc0fa25ff4
+status drop (from 0x446b002)                 0x44e0810..0x44e0b5a   842 B sha256 e8c136eb7b8f24923666832f0e90775dc8a2d1b34ed125cf971b2042f8664646
+ring rank binary search                      0x4552d70..0x4553089   793 B sha256 8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd
+hasher write (from 0x47174b4)                0x45927a0..0x4592977   471 B sha256 46001f65ce48b616e874560625e13f23d66afeb8acc11f10e0b26be987353ea3
+sub-deployer membership                      0x469e170..0x469e2d2   354 B sha256 8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4
+address hash (user tables)                   0x4717440..0x47175ab   363 B sha256 3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3
+anchor 0x2c4799d cmp rcx  0x64       payload arm: DEX name longer than 100 bytes -> 0x158
+anchor 0x2c47a0d callgot  0x446af70  payload arm: row by name
+anchor 0x2c494b5 call     0x4717440  body: hash the recipient for a DEX user table
+anchor 0x2c494e5 call     0x3ee6740  body: find it in the DEX user table
+anchor 0x2c49b17 callgot  0x3bfcf60  body: no DEX user, spot user state
+anchor 0x2c49b59 call     0x2d9a810  body: vault map contains
+anchor 0x2c4a750 call     0x2a8a770  body: account record of the recipient
+anchor 0x2c4aff1 callgot  0x446b070  body: row by name again
+table 0x60a7a8[5] = 0x2c4798f (payload-stage)
+table 0x60a800[5] = 0x2c48345 (permission selector)
+table 0x60a848[5] = 0x2c493ad (body)
+table 0x5fe5ac[5] = 0x2948163 (admission selection 0x2947ff0)
+string 0x7de047 'Invalid perp DEX fee recipient'
+static account record 0x64fd9b0 class byte +0x3c = 0
+84 records: 0xe 42, 0xf:0x156 2, 0xf:0x158 2, 0xf:0x178 4, 0xf:0x179 18, 0xf:0x180 11, 0xf:0xf4 5
+steps 38863; instructions executed per body: 0x24cd450:80, 0x26fe6d0:59, 0x2a8a770:70, 0x2b41610:57, 0x2b6e540:91, 0x2c47660:420, 0x2d9a810:65, 0x3bfcf60:47, 0x3ee6740:62, 0x3ee69c0:62, 0x446af70:55, 0x446b070:48, 0x44e0810:19, 0x4552d70:95, 0x45927a0:57, 0x469e170:74, 0x4717440:91
+control 0x2c47990:18->10     name String offset +0x18 -> +0x10 (mov ebp at 0x2c4798f) 82/84 records change (spot-one, spot-many, spot-other)
+control 0x2c48346:0b->0c     permission selector 11 -> 12 (0x2c48345)              4/84 records change (to-self-sub-deployer, granted-11, granted-11-unknown)
+control 0x2c49458:84->85     DEX user compare je -> jne (0x2c49457)                3/84 records change (main-user, own-user, dex-near-misses)
+control 0x2c49463:00->05     DEX row step 0x510 broken (0x2c4945d)                69/84 records change (spot-one, spot-many, spot-other)
+control 0x2c49aeb:80->88     spot table +0x80 -> +0x88 (0x2c49ae8)                67/84 records change (spot-one, spot-many, spot-other)
+control 0x2c49b24:45->00     spot miss je +0x45 -> +0 (0x2c49b23)                  9/84 records change (spot-other, spot-many-others, nowhere)
+control 0x2c49b65:84->85     vault test je -> jne (0x2c49b64)                     60/84 records change (spot-one, spot-many, main-user)
+control 0x2c4a71d:84->85     zero recipient je -> jne (0x2c4a71c)                 13/84 records change (zero-class-4, zero-class-3, class-2-00)
+control 0x2c4a75a:04->05     class 4 -> 5 (0x2c4a759)                              4/84 records change (class-4-01, class-4-10, class-5-01)
+control 0x2c4a768:b8->b9     class 4 flag +0x7b8 -> +0x7b9 (0x2c4a765)             2/84 records change (class-4-01, class-4-10)
+control 0x2c4af8f:02->03     class bound 2 -> 3 (0x2c4af8e)                        2/84 records change (class-2-00, class-2-10)
+control 0x2c4b048:01->00     override tag 1 -> 0 (0x2c4b042)                      42/84 records change (spot-one, spot-many, main-user)
+control 0x2c4b056:9a->9b     override address +0x9a -> +0x9b (0x2c4b052)          39/84 records change (spot-one, spot-many, main-user)
+oracle.tsv sha256 b63a2b98abce38a1aa4859b978c1d2b49e9b6638a939d28f485702a508a24a50
+OK: oracle.tsv re-derived from #115 bytes
+
+$ python3 -B research/work-items/RE-007-i3920-set-fee-recipient/mutate.py
+unchanged: ok
+name bound 99                      detected assertion `left == right` failed: name-100
+name bound 101                     detected assertion `left == right` failed: name-101
+permission of another action       detected assertion `left == right` failed: to-self-sub-deployer
+owner only                         detected 
+no authorization                   detected assertion `left == right` failed: stranger
+recipient before authorization     detected assertion `left == right` failed: stranger-unknown
+class before recipient state       detected assertion `left == right` failed: vault-class-4-ring
+unknown recipient accepted         detected assertion `left == right` failed: spot-other
+vault accepted                     detected assertion `left == right` failed: zero-vault
+class of the zero address read     detected assertion `left == right` failed: zero-class-4
+class ignored                      detected assertion `left == right` failed: class-2-00
+flags swapped                      detected assertion `left == right` failed: class-2-01
+oracle updater written             detected assertion `left == right` failed: spot-one
+first value kept                   detected assertion `left == right` failed: replace
+14/14 detected
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/dex-registry/Cargo.toml --test set_fee_recipient_emulated
+test set_fee_recipient_matches_node115_dispatcher ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib   (deployment tests and result line)
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test result: ok. 398 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.17s
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --test block_actions   (result line)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+exit 0

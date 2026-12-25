@@ -173,6 +173,30 @@ impl AddTxOutcome {
     }
 }
 
+/// `0x2e215f0`: the size bound, the decoder `0x36abb10` and the weight. No arrival time.
+fn decode_batch(
+    tx_hash: [u8; 32],
+    bytes: &[u8],
+    decode: impl FnOnce(&[u8]) -> Option<DecodedTx>,
+) -> Result<BatchMeta, AddTxOutcome> {
+    let size = bytes.len() as u64;
+    if size > MAX_TX_BYTES {
+        return Err(AddTxOutcome::TooLarge { tx_hash, size });
+    }
+    let tx = decode(bytes).ok_or(AddTxOutcome::NotSignedAction { tx_hash })?;
+    Ok(BatchMeta {
+        nonce: tx.nonce,
+        broadcaster: tx.broadcaster,
+        arrival: None,
+        weight: tx
+            .actions
+            .iter()
+            .fold(0u64, |sum, action| sum.saturating_add(action_weight(action))),
+        fast_path: fast_path_word(&tx.actions),
+        secondary_eligible: secondary_eligible(&tx.actions),
+    })
+}
+
 /// One `add_tx`: its outcome and the commit (with its vote) that follows every exit.
 #[derive(Clone, Debug)]
 pub struct AddTxReport<PE> {
@@ -207,7 +231,27 @@ impl HotStuffVoteState {
         AddTxReport { outcome, commit }
     }
 
-    fn admit_tx(
+    /// A transaction that came with a block in a reply (`0x2e0d6b0..0x2e0dc05`): one that is in
+    /// neither batch map nor committed goes to the second map under the row's own hash. Its
+    /// broadcaster and nonce are not checked here. Returns whether it was stored and sent.
+    pub(super) fn store_supplied_tx(
+        &mut self,
+        tx_hash: [u8; 32],
+        bytes: &[u8],
+        decode: impl FnOnce(&[u8]) -> Option<DecodedTx>,
+    ) -> bool {
+        if self.batch_size(&tx_hash).is_some() || self.excluded_batches.contains(&tx_hash) {
+            return false;
+        }
+        let Ok(meta) = decode_batch(tx_hash, bytes, decode) else {
+            return false;
+        };
+        self.fallback_tx_sizes.insert(tx_hash, bytes.len() as u64);
+        self.batch_meta.insert(tx_hash, meta);
+        true
+    }
+
+    pub(super) fn admit_tx(
         &mut self,
         clock: PackedDateTime,
         bytes: &[u8],
@@ -221,22 +265,9 @@ impl HotStuffVoteState {
             return AddTxOutcome::Committed { tx_hash };
         }
         let size = bytes.len() as u64;
-        if size > MAX_TX_BYTES {
-            return AddTxOutcome::TooLarge { tx_hash, size };
-        }
-        let Some(tx) = decode(bytes) else {
-            return AddTxOutcome::NotSignedAction { tx_hash };
-        };
-        let meta = BatchMeta {
-            nonce: tx.nonce,
-            broadcaster: tx.broadcaster,
-            arrival: Some(clock),
-            weight: tx
-                .actions
-                .iter()
-                .fold(0u64, |sum, action| sum.saturating_add(action_weight(action))),
-            fast_path: fast_path_word(&tx.actions),
-            secondary_eligible: secondary_eligible(&tx.actions),
+        let meta = match decode_batch(tx_hash, bytes, decode) {
+            Ok(meta) => BatchMeta { arrival: Some(clock), ..meta },
+            Err(refused) => return refused,
         };
         if let Some(existing) = self.committed_nonces.get(&(meta.broadcaster, meta.nonce)) {
             return AddTxOutcome::DuplicateBroadcasterNonce {

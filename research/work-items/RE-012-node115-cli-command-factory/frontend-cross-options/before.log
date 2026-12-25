@@ -1,0 +1,75 @@
+967e6fc1c668bc0899db6e0d75b38220c9a6154d40256a2353876d6fa0cc5afc  src/hl-node/tests/cross_options.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9e7718854ce485f4e5f37b54f393a8277be7238e15d3a618b02a94bbc60efefa  src/node-runtime/Cargo.lock
+a67b22fd17c50a3c4d0ea1cf084fe2a5ac8691e10988d641bc55c1d5e6a9c9b7  src/hl-node/src/cli.rs
+672d50466b48b9cc22a7d100d98aaa0fe1d9d8a62b67a4a66128f534e99924f5  src/hl-node/tests/root_occurrences.rs
+
+running 19 tests
+test end_options::root_marker_preserves_eof_and_does_not_cross_command_boundaries ... ok
+test end_options::root_trailing_values_cannot_select_a_command_or_display_action ... ok
+test pending_root::inline_root_values_and_lone_dash_are_data ... ok
+test pending_root::root_display_beats_a_pending_string ... ok
+test pending_root::unknown_shorts_cannot_fill_root_values ... ok
+test root_chain::attached_display_text_is_still_a_chain_value ... ok
+test root_chain::chain_callbacks_precede_occurrence_limit ... ok
+test root_chain::long_display_flags_use_the_name_before_the_first_equals ... ok
+test root_chain::only_separate_long_names_reenter_the_root_option_scan ... ok
+test root_chain::pending_chain_counts_the_next_chain_as_an_option ... ok
+test root_chain::pending_chain_leaves_display_flags_at_the_root ... ok
+test root_chain::pending_style_leaves_short_display_flags_with_the_child ... ok
+test root_chain::recursive_results_precede_the_parent_callback ... ok
+test root_chain::repeated_pending_chain_defers_to_child_and_display_actions ... ok
+test root_chain::repeated_pending_chain_validates_only_supplied_values ... ok
+test root_chain::unknown_long_name_after_pending_chain_stops_at_root ... ok
+test root_occurrences::repeated_root_string_waits_for_child_and_display ... ok
+test top_level_key::key_errors_follow_the_option_rules ... ok
+test top_level_key::key_is_an_optional_top_level_value ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test root_interruptions_preserve_the_original_bucket ... FAILED
+test separate_lookup_miss_and_attached_data_diverge ... FAILED
+
+failures:
+
+---- root_interruptions_preserve_the_original_bucket stdout ----
+["--chain", "--key=label", "run-validator"] => Err(MissingRequiredOption("chain")), expected Err(MissingOptionValue("chain"))
+["--chain", "--key=label", "--chain=Local", "run-validator"] => Ok(Command(ParsedCommand { chain: Local, key: Some("label"), subcommand: RunValidator, flags: {}, values: {}, output_settings: Some(OutputSettings { writer_flags: [false, false, false, false, false, false, false], user_clearinghouse_states: None, disable_output_file_buffering: false, batch_by_block: false, stream_with_block_info: false, serve_evm_rpc: false, serve_info: false, replica_style: Actions }), aux_config: Some(AuxStreamConfig { batch_by_block: false, stream_with_block_info: false, enabled_streams: ["evm_block_and_receipts"] }) })), expected Err(RepeatedOption("chain"))
+["--chain", "--key", "label", "run-validator"] => Err(MissingRequiredOption("chain")), expected Err(MissingOptionValue("chain"))
+["--chain", "--key", "label", "--chain=Local", "run-validator"] => Ok(Command(ParsedCommand { chain: Local, key: Some("label"), subcommand: RunValidator, flags: {}, values: {}, output_settings: Some(OutputSettings { writer_flags: [false, false, false, false, false, false, false], user_clearinghouse_states: None, disable_output_file_buffering: false, batch_by_block: false, stream_with_block_info: false, serve_evm_rpc: false, serve_info: false, replica_style: Actions }), aux_config: Some(AuxStreamConfig { batch_by_block: false, stream_with_block_info: false, enabled_streams: ["evm_block_and_receipts"] }) })), expected Err(RepeatedOption("chain"))
+["--chain", "--key=", "run-validator"] => Err(MissingRequiredOption("chain")), expected Err(MissingOptionValue("chain"))
+["--chain", "--key=", "--chain=Local", "run-validator"] => Ok(Command(ParsedCommand { chain: Local, key: Some(""), subcommand: RunValidator, flags: {}, values: {}, output_settings: Some(OutputSettings { writer_flags: [false, false, false, false, false, false, false], user_clearinghouse_states: None, disable_output_file_buffering: false, batch_by_block: false, stream_with_block_info: false, serve_evm_rpc: false, serve_info: false, replica_style: Actions }), aux_config: Some(AuxStreamConfig { batch_by_block: false, stream_with_block_info: false, enabled_streams: ["evm_block_and_receipts"] }) })), expected Err(RepeatedOption("chain"))
+["--key", "--chain=Sandbox", "--key=label", "run-validator"] => Err(MissingOptionValue("key")), expected Err(RepeatedOption("key"))
+["--key", "--chain=Sandbox", "--help"] => Err(MissingOptionValue("key")), expected Ok(Help)
+["--key", "--chain=Sandbox", "run-validator", "--help"] => Err(MissingOptionValue("key")), expected Ok(CommandHelp(RunValidator))
+["--key", "--chain=Sandbox", "run-validator", "--unknown"] => Err(MissingOptionValue("key")), expected Err(UnknownOption("--unknown"))
+["--key", "--chain=Sandbox", "run-validator", "--replica-cmds-style=bad"] => Err(MissingOptionValue("key")), expected Err(InvalidReplicaStyle("bad"))
+["--key", "--chain", "Local", "--key=", "run-validator"] => Err(MissingOptionValue("key")), expected Err(RepeatedOption("key"))
+["--key", "--chain", "Local", "--help"] => Err(MissingOptionValue("key")), expected Ok(Help)
+["--key", "--chain", "Local", "run-validator", "--help"] => Err(MissingOptionValue("key")), expected Ok(CommandHelp(RunValidator))
+["--key", "--chain", "Local", "run-validator", "--unknown"] => Err(MissingOptionValue("key")), expected Err(UnknownOption("--unknown"))
+["--key", "--chain", "Local", "run-validator", "--replica-cmds-style=bad"] => Err(MissingOptionValue("key")), expected Err(InvalidReplicaStyle("bad"))
+30 cases, 16 mismatches
+
+thread 'root_interruptions_preserve_the_original_bucket' (83343) panicked at src/hl-node/tests/cross_options.rs:46:5:
+assertion `left == right` failed
+  left: 16
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- separate_lookup_miss_and_attached_data_diverge stdout ----
+
+thread 'separate_lookup_miss_and_attached_data_diverge' (83344) panicked at src/hl-node/tests/cross_options.rs:52:9:
+assertion `left == right` failed
+  left: Err(MissingOptionValue("key"))
+ right: Err(UnknownOption("--other"))
+
+
+failures:
+    root_interruptions_preserve_the_original_bucket
+    separate_lookup_miss_and_attached_data_diverge
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

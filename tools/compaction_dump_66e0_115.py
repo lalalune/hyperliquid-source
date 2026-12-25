@@ -166,7 +166,17 @@ def to_decimal(v):
 
 
 def level_label(index):
-    """The "L<i>" label the dump routine builds for level index."""
+    """The "L<i>" label the dump routine builds for level index.
+
+    The index is a signed dword (%edx): 0x5ef6941..0x5ef6953 splits off
+    the sign (shr $0x1f) and takes the 32-bit magnitude (neg / cmovs),
+    and 0x5ef69e4..0x5ef6a0a fills sign + digits with '-' before the
+    digits are written after the sign, so -1 is "L-1"."""
+    if type(index) is not int:
+        raise ValueError("value is not an exact integer")
+    index &= 0xFFFFFFFF
+    if index >> 31:
+        return "L-" + to_decimal((1 << 32) - index)
     return "L" + to_decimal(index)
 
 

@@ -11,9 +11,11 @@ use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use action_wire::eip712::ChainSelector;
-use action_wire::user::orders::{Cancel, OrderAction};
-use action_wire::user::{ContainerMode, SignedAction};
+use action_wire::user::orders::{Cancel, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce};
+use action_wire::user::{ContainerMode, DecodedMultiSig, SignedAction, SignedBody};
 use bincode_fork::{ByteVec, encode_to_vec, standard};
+use clearinghouse::margin_user_state::MarginTier;
+use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
 use hl_node::block_actions::encode_payload;
 use action_wire::user::{L1Action, NamedAction};
@@ -1752,7 +1754,7 @@ fn real_signed_action_bundle_sync_execution_restart_and_relay() {
         .expect("decode empty #115 SignedActionBundle");
     assert_eq!(decoded_empty.broadcaster, broadcaster.address);
     assert_eq!(decoded_empty.broadcaster_nonce, 99);
-    assert!(decoded_empty.actions.is_empty());
+    assert_eq!(decoded_empty.actions().count(), 0);
 
     // Build real #115 MessagePack actions (NO local `HLNACT01` prefix!).
     let cancel_bytes = OrderAction::Cancel {
@@ -1779,7 +1781,7 @@ fn real_signed_action_bundle_sync_execution_restart_and_relay() {
     let decoded1 = decode_signed_action_bundle(&bundle1, &curve).expect("decode bundle1");
     assert_eq!(decoded1.broadcaster, broadcaster.address);
     assert_eq!(decoded1.broadcaster_nonce, 1001);
-    assert_eq!(decoded1.actions, vec![cancel_sa]);
+    assert_eq!(decoded1.actions().collect::<Vec<_>>(), [cancel_sa]);
 
     let display_bytes = L1Action::SetDisplayName {
         display_name: "alice115",
@@ -2051,4 +2053,118 @@ fn negative_controls_signed_action_bundle_and_verified_clients_persistence() {
     let ok = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0)
         .expect("unmodified verified_clients.bin must restore cleanly");
     assert_eq!(ok.verified_clients().len(), 1);
+}
+
+/// `#115` `0x38d96c0` reads an action body as MessagePack (0), as the compact
+/// order form (1) or as the packed MultiSig record (2). The signature covers the
+/// named form in each case, so the same signed order has to give the same state.
+#[test]
+fn compact_action_bodies_execute_like_their_named_form() {
+    let cluster = TestCluster::four_equal();
+    let consensus = cluster.execution();
+    let broadcaster = TestValidator::from_seed(0x55, 10);
+    let trader = TestValidator::from_seed(0x66, 10);
+    let curve = verification_primitives().curve;
+    let quantity = |n| Quantity::from_atoms(n).unwrap();
+    let orders = [Order {
+        asset: 0,
+        is_buy: true,
+        price: quantity(100_000_000),
+        size: quantity(1_000_000_000),
+        reduce_only: false,
+        order_type: OrderType::Limit(TimeInForce::Gtc),
+        cloid: Some([0xa5; 16]),
+    }];
+    let named = OrderAction::Order { orders: orders.to_vec(), grouping: Grouping::Na, builder: None }
+        .encode(ContainerMode::Map)
+        .unwrap();
+    let compact = SignedBody::write(&named).unwrap();
+    let mut array = vec![0];
+    array.extend(
+        OrderAction::Order { orders: orders.to_vec(), grouping: Grouping::Na, builder: None }
+            .encode(ContainerMode::Array)
+            .unwrap(),
+    );
+    assert_eq!(compact.len(), 1 + 4 + 1 + 21 + 16);
+    let time = ((BASE_UNIX_SECS + 1) as u64) * 1_000;
+    let record = sign_l1_action_for_bundle(&trader, ChainSelector::Testnet, &named, time, None, false, None);
+
+    // The span of a record is its fixed fields and the body; see 0x38d8420.
+    let big_endian = |signature: [u8; 65]| {
+        let mut out: Vec<u8> = signature[..32].iter().rev().copied().collect();
+        out.extend(signature[32..64].iter().rev());
+        out.push(signature[64]);
+        out
+    };
+    let bundle = |body: &[u8]| {
+        let mut span = big_endian(record.signature);
+        span.extend(record.nonce.to_be_bytes());
+        span.extend([0, 0, 0]);
+        span.extend(body);
+        let mut out = vec![0, 0, 0, 4, 0x91, 0xcd];
+        out.extend(u16::try_from(span.len()).unwrap().to_be_bytes());
+        out.extend(span);
+        out.extend(1001u64.to_be_bytes());
+        let signature = wire_sig_to_consensus(&broadcaster.sign_digest_wire(&keccak256(&out)));
+        out.extend(big_endian(signature));
+        out
+    };
+    let mut generic = vec![0];
+    generic.extend(&named);
+    let mut packed = vec![2, 0x95, 0xa3];
+    packed.extend(b"0x1");
+    packed.extend([0xc4, 20]);
+    packed.extend([0x11; 20]);
+    packed.extend([0x90, 0xc4, 20]);
+    packed.extend([0x22; 20]);
+    packed.extend([0xc4, u8::try_from(compact.len()).unwrap()]);
+    packed.extend(&compact);
+
+    for body in [&generic, &array, &compact] {
+        let raw = bundle(body);
+        let decoded = decode_signed_action_bundle(&raw, &curve).expect("body form");
+        assert_eq!(decoded.actions().collect::<Vec<_>>(), [record]);
+    }
+    let raw = bundle(&packed);
+    let decoded = decode_signed_action_bundle(&raw, &curve).expect("packed MultiSig");
+    let multi = decoded.actions().next().unwrap();
+    let multi = DecodedMultiSig::decode(multi.action).expect("named MultiSig");
+    assert_eq!(multi.payload.payload_multi_sig_user, [0x11; 20]);
+    assert_eq!(multi.payload.outer_signer, [0x22; 20]);
+    for bad in [&[3][..], &[1, 0, 0, 0, 0][..], &compact[..compact.len() - 1]] {
+        assert_eq!(decode_signed_action_bundle(&bundle(bad), &curve), None);
+    }
+
+    let mut states = vec![];
+    for (name, body) in [("named", &generic), ("array", &array), ("compact", &compact)] {
+        let (batch, _) = cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![bundle(body)]], &[0, 1, 2]);
+        let dir = TempDir::new(name);
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+        seed_resting_perp_order(&mut engine, trader.address, 77);
+        {
+            let mut perps = engine.perps_mut();
+            perps.markets[0].oracle_px = 10_000;
+            perps.markets[0].mark_px = 10_000;
+            let margin = MarginTier { lower_bound: 0, max_leverage: 10, maintenance_deduction: 0 };
+            perps.margin_tables.insert(50, vec![TradeTier { margin, cap: None }]);
+            perps.price_band = 0.25;
+            perps.next_order_id = 100;
+            perps.balances.insert(trader.address, 10_000_000);
+        }
+        engine
+            .apply_verified_client_blocks(&encode_clients(&batch), TEST_LIMIT, &consensus)
+            .expect("block with one order");
+        states.push((
+            engine.last_action_results().to_vec(),
+            format!("{:?}", engine.open_orders_for_user(&trader.address)),
+            engine.open_orders_for_user(&trader.address).len(),
+        ));
+    }
+    assert_eq!(states[0], states[1]);
+    assert_eq!(states[0], states[2]);
+    assert!(
+        matches!(&states[1].0[..], [ActionResult::Placed(rows)] if rows.iter().all(Result::is_ok)),
+        "{states:?}"
+    );
+    assert_eq!(states[1].2, 2, "the compact order rests next to the seeded one");
 }

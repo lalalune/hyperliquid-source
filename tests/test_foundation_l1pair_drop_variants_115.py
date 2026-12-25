@@ -112,8 +112,17 @@ class L1PairDropVariants(unittest.TestCase):
             w = self.reg[r['id']]
             b = by_symbol[r['body']]
             target = self.rd(r['start'], r['end'] - r['start'])
-            self.assertEqual('prior_candidate' in w, r['id'] in upgrades)
-            original = w['prior_candidate'] if r['id'] in upgrades else w
+            def _find_by_ev(node, ev_rel):
+                cur = node
+                while isinstance(cur, dict):
+                    if cur.get('evidence') == ev_rel:
+                        return cur
+                    cur = cur.get('prior_candidate')
+                return None
+            original = _find_by_ev(w, str((HERE / 'windows.json').relative_to(ROOT)))
+            self.assertIsNotNone(original, r['id'])
+            self.assertEqual((original['start'], original['end'], original['target_body_sha256']),
+                             (w['start'], w['end'], w['target_body_sha256']))
             self.check_owner(original, r, i, HERE / 'windows.json', HERE / 'bodies.bin', self.src(b), target)
             self.assertEqual(b['offset'], r['source_offset'])
             self.assertEqual(len(r['relocations']), 7)
@@ -128,7 +137,9 @@ class L1PairDropVariants(unittest.TestCase):
             self.assertFalse(compare(self.src(b), bytes(bad), r['relocations'])['relocation_qualified'])
             if r['id'] in upgrades:
                 j, current = upgrades.pop(r['id'])
-                self.check_wave3(w, r, j, current, self.src(b), target)
+                w3 = _find_by_ev(w, str((WAVE / 'comparison.json').relative_to(ROOT)))
+                self.assertIsNotNone(w3, r['id'])
+                self.check_wave3(w3, r, j, current, self.src(b), target)
             c = self.reg[r['binding_window']]
             n = c['end'] - c['start']
             cb = [x for x in self.bodies if x['length'] == n and self.bound(c['start'], x) == self.bound(r['start'], b) and compare(self.src(x), self.rd(c['start'], n), x['relocations'])['relocation_qualified']]

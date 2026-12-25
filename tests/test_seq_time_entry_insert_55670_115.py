@@ -443,3 +443,23 @@ def test_deleted_modelled_fields_refuse_cleanly():
     events = []
     assert insert(Holder(node, 0x5D48710, 77), _producer(),
                   lambda h: 9, _consumer(1), events) == 1
+
+
+def test_consumer_base_exception_still_releases_lock():
+    # The landing pad releases the lock on every unwind out
+    # of the consumer; catching only Exception let a
+    # KeyboardInterrupt/SystemExit skip the release.
+    for exc in (KeyboardInterrupt(), SystemExit(3)):
+        events = []
+
+        def consume(target, r13, length, exc=exc):
+            raise exc
+
+        try:
+            insert(_holder([0x111]), _producer(),
+                   lambda h: 9, consume, events)
+        except BaseException as raised:
+            assert raised is exc
+        else:
+            raise AssertionError("base exception did not propagate")
+        assert events[-2:] == [("release_landing",), ("resume",)], events

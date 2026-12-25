@@ -464,4 +464,22 @@ cfg.destroy()
 check(cfg.registry.cb.disposed and cfg.registry.cb.destroyed,
       "exact ConfigOptions still destroys cleanly")
 
+# 0x60d28db / 0x5ffad3f / 0x60bb85a test 64-bit control/ptr qwords against 0.
+for _zero_ptr in (0, 1 << 64):
+    _t = []
+    m.SharedPtr(_zero_ptr, _zero_ptr).release(_t)
+    check(_t == ["release: null control block, return"],
+          f"SharedPtr.release treats {_zero_ptr:#x} cb as NULL")
+    _cfg_z = m.ConfigOptions.default()
+    _cfg_z.registry = m.SharedPtr(_zero_ptr, _zero_ptr)
+    _t_cp = []
+    _cp_z = _cfg_z.copy(_t_cp)
+    check(_cp_z.registry.ptr == 0 and _cp_z.registry.cb == 0,
+          f"ConfigOptions.copy treats {_zero_ptr:#x} null shared_ptr as NULL")
+    check("copy registry: use-count bump" not in _t_cp,
+          f"ConfigOptions.copy skips bump for {_zero_ptr:#x} cb")
+    _t_dt = _cfg_z.destroy()
+    check("release: null control block, return" in _t_dt,
+          f"ConfigOptions.destroy treats {_zero_ptr:#x} cb as NULL")
+
 print("%d tests passed" % N)

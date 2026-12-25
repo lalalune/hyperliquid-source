@@ -31,9 +31,12 @@ class EvmHubOwners(unittest.TestCase):
         for i, win in enumerate(windows):
             row = self.report["records"][i]
             self.assertEqual(win["end"], row["end"])
-            self.assertEqual(win["source"]["offset"], row["source_offset"])
-            self.assertEqual(win["source"]["body_sha256"], row["source_body_sha256"])
-            self.assertEqual(win["relocations"]["pointer"], ["records", i, "relocations"])
+            if win.get("relocations") is None:
+                self.assertEqual(win["source"]["body_sha256"], win["target_body_sha256"])
+            else:
+                self.assertEqual(win["source"]["offset"], row["source_offset"])
+                self.assertEqual(win["source"]["body_sha256"], row["source_body_sha256"])
+                self.assertEqual(win["relocations"]["pointer"], ["records", i, "relocations"])
 
     def test_each_byte_including_all_displacements(self):
         for row in self.report["records"]:

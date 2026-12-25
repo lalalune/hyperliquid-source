@@ -40,6 +40,12 @@ FIELDS = ("+0x28", "+0x18", "+0x08")
 
 SENTINEL = 0x100000001
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5d5583c / 0x5d5584a / 0x5d55858: test %rdi,%rdi; je skips null qwords.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def _dword(name, value):
@@ -142,10 +148,10 @@ def teardown(holder):
     simulated = {}
     for field in FIELDS:
         ref = holder[field]
-        if ref is not None and (type(ref) is not RefCounted
-                                or type(_field(ref, "name")) is not str):
+        if not _is_null_qword(ref) and (type(ref) is not RefCounted
+                                        or type(_field(ref, "name")) is not str):
             raise ValueError("holder fields must be exact RefCounted")
-        if ref is not None:
+        if not _is_null_qword(ref):
             # Validate the count halves too, not just the shape:
             # a bool/zero-count later field otherwise refused
             # only after the earlier fields had already been
@@ -171,6 +177,6 @@ def teardown(holder):
     events = []
     for field in FIELDS:
         ref = holder[field]
-        if ref is not None:
+        if not _is_null_qword(ref):
             release(ref, events)
     return events

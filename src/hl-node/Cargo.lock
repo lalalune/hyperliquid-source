@@ -137,9 +137,10 @@ version = "1.11.1"
 
 [[package]]
 name = "bzip2-sys"
-version = "0.1.13+1.0.8"
+version = "0.1.12+1.0.8"
 dependencies = [
  "cc",
+ "libc",
  "pkg-config",
 ]
 
@@ -296,7 +297,7 @@ version = "0.1.1"
 
 [[package]]
 name = "futures-core"
-version = "0.3.34"
+version = "0.3.31"
 
 [[package]]
 name = "futures-task"
@@ -455,6 +456,8 @@ dependencies = [
  "node115-startup-output",
  "node115-sub256-borrow",
  "node115-symbol-prefix",
+ "node115-token-id",
+ "node115-token-name-gate",
  "node115-tree-next",
  "node115-u64-key-hash",
  "node115-user-admission-prefix",
@@ -1426,6 +1429,9 @@ dependencies = [
 [[package]]
 name = "node115-hip3-disabled-state-codec"
 version = "0.1.0"
+dependencies = [
+ "zmij",
+]
 
 [[package]]
 name = "node115-host-ip-gates"
@@ -2008,6 +2014,9 @@ version = "0.1.0"
 [[package]]
 name = "node115-scale-zero-caller"
 version = "0.1.0"
+dependencies = [
+ "l1-shared",
+]
 
 [[package]]
 name = "node115-schedule-cancel"
@@ -2215,6 +2224,13 @@ dependencies = [
 [[package]]
 name = "node115-token-id-permutation-adapter"
 version = "0.1.0"
+
+[[package]]
+name = "node115-token-name-gate"
+version = "0.1.0"
+dependencies = [
+ "node115-token-id",
+]
 
 [[package]]
 name = "node115-transient-rollback-branches"
@@ -2682,7 +2698,7 @@ version = "2.0.1"
 
 [[package]]
 name = "smallvec"
-version = "1.16.6"
+version = "1.13.2"
 
 [[package]]
 name = "snap"
@@ -2757,7 +2773,7 @@ dependencies = [
 
 [[package]]
 name = "tracing-core"
-version = "0.1.36"
+version = "0.1.34"
 dependencies = [
  "once_cell",
 ]

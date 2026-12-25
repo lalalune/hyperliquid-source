@@ -1,0 +1,155 @@
+RE-006 #3915 orderbook read-only data
+2026-12-25T00:01:23Z
+Linux x86_64
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+iced-x86 1.21.0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a95a7cb4bf76ceeb503326fb335a0a190557483b2a971dc8f41d0f91eb7e46b6  work/rodata/state.patch
+a5199099774e66c26771804b0416f80039e1d3f83d645ed5b630833290517c02  work/rodata/latest.json
+10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457  work/rodata/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_path_to_error-0.1.20.crate
+4b0485bab839b018a8f1723fc5391819fea5f8f0f32288ef8a735fd096b6160c  work/rodata/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/const-hex-1.14.0.crate
+Earlier failed offline dependency lookup, resolved in the locked cache
+error: no matching package named `serde_path_to_error` found
+location searched: crates.io index
+required by package `hl_node115_serde_w3_census v0.0.0 (research/work-items/RE-001-node115-first-party-serde-wave3-census/harness_main)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+Build A continued in stages after cache restoration, then clean B
+stage 3 status 0
+    Finished `release` profile [optimized] target(s) in 29.38s
+stage 4 status 0
+    Finished `release` profile [optimized] target(s) in 5.89s
+stage 5 status 0
+    Finished `release` profile [optimized] target(s) in 11.72s
+stage 6 status 0
+    Finished `release` profile [optimized] target(s) in 21.82s
+START direct a Wed Dec 23 11:25:41 AM UTC 2026
+END direct a 0 Wed Dec 23 11:26:16 AM UTC 2026
+START direct b Wed Dec 23 11:26:16 AM UTC 2026
+END direct b 0 Wed Dec 23 11:26:45 AM UTC 2026
+START writers a Wed Dec 23 11:26:45 AM UTC 2026
+END writers a 0 Wed Dec 23 11:27:51 AM UTC 2026
+START writers b Wed Dec 23 11:27:51 AM UTC 2026
+END writers b 0 Wed Dec 23 11:28:58 AM UTC 2026
+START readers a Wed Dec 23 11:28:58 AM UTC 2026
+END readers a 0 Wed Dec 23 11:44:28 AM UTC 2026
+START readers b Wed Dec 23 11:44:28 AM UTC 2026
+END readers b 0 Wed Dec 23 11:56:23 AM UTC 2026
+starting a Thu Dec 24 11:11:43 PM UTC 2026
+finished a Thu Dec 24 11:31:01 PM UTC 2026
+starting b Thu Dec 24 11:31:01 PM UTC 2026
+finished b Thu Dec 24 11:47:16 PM UTC 2026
+fixed pair status 0
+e76b6ddbe746a5b34e4dc858af1d3ca4f26eb89adbe761e5e34a138b8f911bd4  work/rodata/alo10.tgz
+b3cb87682796bf985db60bf4639128230d297aa7b98e32a7a3097839e1aa2a0d  work/rodata/ahi16.tgz
+9d73fc003f2c1d38d276a658fdcc252944af2038a58e79b9d37cbb55c2a593db  work/rodata/blo10.tgz
+968e2600822595b98d60db8ccdfb4d632b793751e9e64ceab18b28242d761baa  work/rodata/bhi16.tgz
+dispatch.sh, repeated for a and b
+
+running 2 tests
+test tests::outcome_paths ... ok
+test tests::tif_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+2b38cfe92c5dca2d2783eda99900614cfd34a47bb7a7e930393f9ea7a0491f4c  work/rodata/a/dispatch.o
+
+running 2 tests
+test tests::outcome_paths ... ok
+test tests::tif_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+2b38cfe92c5dca2d2783eda99900614cfd34a47bb7a7e930393f9ea7a0491f4c  work/rodata/b/dispatch.o
+compare.py a b --prior latest.json --write
+RE-006 #3915 orderbook Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+FDE consumers 1635 distinct RIP .rodata addresses 1808
+direct and pointer candidates 595
+discarded different literal or table pairings {'different sibling literal': 128807}
+direct and pointer candidates 595
+discarded different literal or table pairings {'different sibling literal': 128807}
+Two independently compiled object trees agree, including metadata.
+5dc0f8e310f39418cee47166d756ecc54e48d653d7dcbb17f36bfa7dd6a1417a research/work-items/RE-006-i3915-rodata/records.json
+a2663f1a6f4bc6023dae70e573a4ac27b2e5ae1bb1ba42a6bd4301ae88ebc392 research/work-items/RE-006-i3915-rodata/compiled.bin
+b56ed0fb7e44255ec96f6203bcf6cf266c78a862668cde34fef80604ac80181f research/data-windows/ob-rodata.json
+3c002ec99064662589c91f8fdf7efbd2014104fa2e7e376e226bfabb3b869e1b research/work-items/RE-006-i3915-rodata/sites.tsv
+{
+ "objects": 618,
+ "bytes": 18190,
+ "raw_equal": 618,
+ "raw_equal_bytes": 18190,
+ "masked_bytes": 0,
+ "normalized_only": 0,
+ "unequal": 0,
+ "distinct_values": 319,
+ "matched_consumers": 193,
+ "pointer_tables": 29,
+ "allocation": {
+  "orderbook": 611,
+  "rust-core": 3,
+  "vendored-crates": 4
+ },
+ "kinds": {
+  "diagnostic": 5,
+  "direction": 2,
+  "dispatch": 12,
+  "format": 2,
+  "literal": 474,
+  "pool": 30,
+  "referent": 41,
+  "switch": 48,
+  "user": 4
+ },
+ "Tif_new": 1,
+ "Tif_prior": 2,
+ "bit_flips_rejected": 1653,
+ "case_shifts_rejected": 1556,
+ "corroborating_projections": 4,
+ "dispatch_cells": 54,
+ "dispatch_permutations_rejected": 168,
+ "extension_open": 42,
+ "extension_prior": 6,
+ "inventory_new": 603,
+ "inventory_open": 44,
+ "inventory_prior": 1045,
+ "loads_new": 20,
+ "loads_open": 1,
+ "loads_prior": 44,
+ "matched_consumer_witnesses": 595,
+ "operand_shifts_detected": 595,
+ "projection_witnesses": 23,
+ "same_payload_neighbor_shifts": 7,
+ "sibling_definitions": 2,
+ "switch_cells": 1502,
+ "switch_subtables": 83,
+ "wrong_extents_rejected": 1236
+}
+No data masks. Rejected wrong extents and bit flips. Equal neighboring values retained.
+write status 0
+without --write status 0, identical log
+validate.py with an isolated registry
+load_coverage {'bytes': 18190, 'raw_equal_bytes': 18190, 'relocation_bytes': 0, 'non_relocation_bytes': 18190, 'equal_non_relocation_bytes': 18190, 'windows': 618, 'raw_equal_windows': 618, 'relocation_qualified_windows': 618}
+pins {"research/work-items/RE-006-i3915-rodata/compiled.bin": "a2663f1a6f4bc6023dae70e573a4ac27b2e5ae1bb1ba42a6bd4301ae88ebc392", "research/work-items/RE-006-i3915-rodata/records.json": "5dc0f8e310f39418cee47166d756ecc54e48d653d7dcbb17f36bfa7dd6a1417a"}
+Extra controls
+0x23ed8e0 4d897510 mov [r13+10h],r14
+0x23ed8e4 4c8b7c2418 mov r15,[rsp+18h]
+0x23ed8e9 488b742478 mov rsi,[rsp+78h]
+before skip 0x23ed8e4 target 0x23ed8e9 wrong cell 3 candidate 4b0fe001d50fe0014e10e0014811e001 raw diff [12]
+rejected label pairs
+0x196e3a0 [('0x196fb0e', 't', 'n'), ('0x196fb29', 'n', 't'), ('0x196fc7c', 'n', 't'), ('0x196fce8', 't', 'n')]
+0x1991010 [('0x199277e', 't', 'n'), ('0x1992799', 'n', 't'), ('0x19928ec', 'n', 't'), ('0x1992958', 't', 'n')]
+0x1e5b1f0 [('0x1e5b8e0', 'i', 'm')]
+0x3382be0 [('0x338434e', 't', 'n'), ('0x3384369', 'n', 't'), ('0x33844bc', 'n', 't'), ('0x3384528', 't', 'n')]
+0x4023a40 [('0x402419e', 'i', 'm')]
+0x4a356d0 [('0x4a36e3e', 't', 'n'), ('0x4a36e59', 'n', 't'), ('0x4a36fac', 'n', 't'), ('0x4a37018', 't', 'n')]
+0x4b4cc00 [('0x4b4e36e', 't', 'n'), ('0x4b4e389', 'n', 't'), ('0x4b4e4dc', 'n', 't'), ('0x4b4e548', 't', 'n')]

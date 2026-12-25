@@ -65,3 +65,29 @@ fn unexpected_string() {
     assert_eq!(err.error, KeyError::String(StringError::InvalidEscape));
     assert_eq!((err.line, err.column, &input[n..]), (2, 6, "\"}"));
 }
+
+#[test]
+fn complete_messages_only() {
+    assert_eq!(
+        Map.invalid_type_message(),
+        Some("invalid type: map, expected unit")
+    );
+    assert_eq!(
+        Sequence.invalid_type_message(),
+        Some("invalid type: sequence, expected unit")
+    );
+    for value in [true, false] {
+        assert_eq!(
+            Boolean(value).invalid_type_message().unwrap(),
+            format!("invalid type: boolean `{value}`, expected unit")
+        );
+    }
+    for pending in [
+        ExpectedValue,
+        StringStart,
+        NumberStart { negative: true },
+        NumberStart { negative: false },
+    ] {
+        assert_eq!(pending.invalid_type_message(), None);
+    }
+}

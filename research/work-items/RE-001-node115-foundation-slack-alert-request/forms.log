@@ -1,0 +1,22 @@
+source as given; units 10; 0x1585050: 2 copies, best 2360 of 2360 bytes, 4 differing lines, accepted
+source as given; units 10; 0x15a0890: 2 copies, best 2607 of 2628 bytes, 49 differing lines, rejected
+source as given; units 8; 0x1585050: 1 copies, best 2628 of 2360 bytes, 499 differing lines, rejected
+source as given; units 8; 0x15a0890: 1 copies, best 2628 of 2628 bytes, 4 differing lines, accepted
+match with early return in timed; units 10; 0x1585050: 2 copies, best 2319 of 2360 bytes, 403 differing lines, rejected
+match with early return in timed; units 10; 0x15a0890: 2 copies, best 2718 of 2628 bytes, 248 differing lines, rejected
+match with early return in timed; units 8; 0x1585050: 1 copies, best 2739 of 2360 bytes, 552 differing lines, rejected
+match with early return in timed; units 8; 0x15a0890: 1 copies, best 2739 of 2628 bytes, 187 differing lines, rejected
+no use of the elapsed time after the wait; units 10; 0x1585050: 2 copies, best 2178 of 2360 bytes, 438 differing lines, rejected
+no use of the elapsed time after the wait; units 10; 0x15a0890: 2 copies, best 2527 of 2628 bytes, 462 differing lines, rejected
+no use of the elapsed time after the wait; units 8; 0x1585050: 1 copies, best 2548 of 2360 bytes, 572 differing lines, rejected
+no use of the elapsed time after the wait; units 8; 0x15a0890: 1 copies, best 2548 of 2628 bytes, 459 differing lines, rejected
+no other users of format_err and the parts drop; units 10; 0x1585050: 2 copies, best 2360 of 2360 bytes, 4 differing lines, accepted
+no other users of format_err and the parts drop; units 10; 0x15a0890: 2 copies, best 2607 of 2628 bytes, 49 differing lines, rejected
+no other users of format_err and the parts drop; units 8; 0x1585050: 1 copies, best 2621 of 2360 bytes, 480 differing lines, rejected
+no other users of format_err and the parts drop; units 8; 0x15a0890: 1 copies, best 2621 of 2628 bytes, 7 differing lines, rejected
+other unit counts; units 4; 0x1585050: 1 copies, best 4325 of 2360 bytes, 888 differing lines, rejected
+other unit counts; units 4; 0x15a0890: 1 copies, best 4325 of 2628 bytes, 899 differing lines, rejected
+other unit counts; units 9; 0x1585050: 1 copies, best 2607 of 2360 bytes, 478 differing lines, rejected
+other unit counts; units 9; 0x15a0890: 1 copies, best 2607 of 2628 bytes, 49 differing lines, rejected
+other unit counts; units 32; 0x1585050: 1 copies, best 2329 of 2360 bytes, 256 differing lines, rejected
+other unit counts; units 32; 0x15a0890: 1 copies, best 2329 of 2628 bytes, 525 differing lines, rejected

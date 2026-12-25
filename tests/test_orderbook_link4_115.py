@@ -2,11 +2,17 @@
 import copy
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import ReplacedRows  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-006-node115-orderbook-link4"
+# This packet matched the three functions since. Its rows keep the candidates as prior_candidate.
+MATCHED_BY = "research/work-items/RE-004-node115-address-link/records.json"
 
 
 def load_census():
@@ -22,6 +28,9 @@ class OrderbookLink4(unittest.TestCase):
         cls.census = load_census()
         cls.doc = json.loads((PACKET / "windows.json").read_text())
         cls.bodies = (PACKET / "bodies.bin").read_bytes()
+        rows = cls.census.registry_rows()
+        cls.matched = [r for r in rows if r["evidence"] == MATCHED_BY]
+        cls.census.registry_rows = lambda: [r["prior_candidate"] if r["evidence"] == MATCHED_BY else r for r in rows]
 
     def fails(self, doc=None, bodies=None):
         with self.assertRaises(ValueError):
@@ -35,6 +44,13 @@ class OrderbookLink4(unittest.TestCase):
             self.assertEqual(rec["non_relocation_difference_offsets"], [13, 645, 699, 706, 708])
             self.assertIn("unmatched same-extent candidate", w["label"])
             self.assertEqual(w["component"], "assets")
+
+    def test_replacing_rows_match_the_target(self):
+        registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+        follow = ReplacedRows(ROOT, registry)
+        self.assertEqual([(r["start"], r["end"]) for r in self.matched], sorted((w["start"], w["end"]) for w in self.doc["windows"]))
+        for r in self.matched:
+            self.assertTrue(follow.compare(r)["relocation_qualified"])
 
     def test_registry_agrees_with_packet(self):
         rows = self.census.registry_rows()

@@ -487,19 +487,26 @@ def _median_to_first(pairs, first, mid, last):
     """__move_median_to_first: order the three candidates
     (first+1, mid, last-1) so the median lands at `first`.
     The binary compares first+1, mid and last-1 and swaps the
-    median into the first slot; the other two keep their order
-    relative to the median (the exact swap pattern is in the
-    excerpt; the observable effect is the median at first)."""
+    median into the first slot. The compare order decides which
+    slot is swapped when candidates are equal, and so where the
+    old first pair lands (0x5f05404..0x5f05591)."""
     a = pairs[first + 1]
     b = pairs[mid]
     c = pairs[last - 1]
-    median = sorted([a, b, c], key=lambda p: (p[0], p[1]))[1]
-    if median == a:
-        pairs[first], pairs[first + 1] = pairs[first + 1], pairs[first]
-    elif median == b:
-        pairs[first], pairs[mid] = pairs[mid], pairs[first]
+    if pair_less(a, b):             # 0x5f05417..0x5f0542b
+        if pair_less(b, c):         # 0x5f0543c..0x5f0544f
+            slot = mid              # 0x5f05458
+        elif pair_less(a, c):       # 0x5f05554..0x5f05564
+            slot = last - 1         # 0x5f0552d
+        else:
+            slot = first + 1        # 0x5f05570
+    elif pair_less(a, c):           # 0x5f05504..0x5f05518
+        slot = first + 1            # 0x5f05570
+    elif pair_less(b, c):           # 0x5f0551a..0x5f05527, 0x5f05663
+        slot = last - 1             # 0x5f0552d
     else:
-        pairs[first], pairs[last - 1] = pairs[last - 1], pairs[first]
+        slot = mid                  # 0x5f05458
+    pairs[first], pairs[slot] = pairs[slot], pairs[first]
     return pairs
 
 
@@ -692,12 +699,19 @@ def _check_tree(mem, node, seen=None):
     or free a node twice below."""
     if seen is None:
         seen = set()
-    while node != 0:
-        if node in seen:
-            raise ValueError("tree cycle/shared node at %#x" % node)
-        seen.add(node)
-        _check_tree(mem, mem.read_qword(node + 0x18), seen)
-        node = mem.read_qword(node + 0x10)
+    # Iterative pre-order (node, child subtree, sibling): the
+    # recursive walk spent one Python frame per child level,
+    # so a deep child chain died with RecursionError instead
+    # of being checked -- the binary walks it in a loop.
+    stack = [node]
+    while stack:
+        node = stack.pop()
+        while node != 0:
+            if node in seen:
+                raise ValueError("tree cycle/shared node at %#x" % node)
+            seen.add(node)
+            stack.append(mem.read_qword(node + 0x10))
+            node = mem.read_qword(node + 0x18)
     return seen
 
 
@@ -709,16 +723,29 @@ def tree_destroy(mem, node, trace, _seen=None):
     if _seen is None:
         _check_memory(mem)
         _seen = set()
-    while node != 0:
-        if node in _seen:
-            raise ValueError("tree cycle/shared node at %#x" % node)
-        _seen.add(node)
-        tree_destroy(mem, mem.read_qword(node + 0x18), trace, _seen)
+    # Iterative frame walk with the recursive order preserved
+    # exactly: child subtree frees first, then the node (its
+    # +0x10 sibling read only after the subtree, as before),
+    # then the sibling chain. One Python frame per child level
+    # meant a deep child chain hit RecursionError part-way
+    # through, leaving the rest of the tree unfreed.
+    stack = [(node, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node == 0:
+            continue
+        if not expanded:
+            if node in _seen:
+                raise ValueError("tree cycle/shared node at %#x" % node)
+            _seen.add(node)
+            stack.append((node, True))
+            stack.append((mem.read_qword(node + 0x18), False))
+            continue
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
         trace["freed"].append((node, NODE_SIZE))
         trace["tree_frees"].append(node)
-        node = nxt
+        stack.append((nxt, False))
 
 
 def _free_vector(mem, state, begin_off, cap_off, trace):
@@ -907,7 +934,8 @@ def big_dispose(mem, control, fns):
         nxt = mem.read_qword(node)
         if ptr != node + 0x20:
             # Heap string: free (ptr, *(node+0x20)+1).
-            size = mem.read_qword(node + 0x20) + 1
+            # 0x5f062c7: lea 0x1(%rax),%rsi wraps modulo 2**64.
+            size = (mem.read_qword(node + 0x20) + 1) & 0xFFFFFFFFFFFFFFFF
             mem.free(ptr, size)
             trace["freed"].append((ptr, size))
         mem.free(node, STRING_NODE_SIZE)

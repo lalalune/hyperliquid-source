@@ -322,3 +322,34 @@ def test_refusals_are_static_for_exploding_repr():
     node = Node(payload="p")
     assert _run(node) == [("release", "p"),
                           ("free", node, NODE_SIZE)]
+
+
+def test_zero_qword_root_and_links_are_null():
+    # test %rdi,%rdi at 0x5d55ab3 (root), test %rax,%rax at
+    # 0x5d55ac9 (+0x18) and test %rbx,%rbx at 0x5d55d1c (+0x10).
+    for null in (0, 1 << 64, -(1 << 64)):
+        assert _run(null) == []
+        leaf = Node(payload="l", down=null, next=null)
+        sibling = Node(payload=null, down=null, next=null)
+        root = Node(payload="r", down=leaf, next=sibling)
+        assert _run(root) == [
+            ("release", "l"), ("free", leaf, NODE_SIZE),
+            ("release", "r"), ("free", root, NODE_SIZE),
+            ("free", sibling, NODE_SIZE)]
+
+
+def test_non_null_or_inexact_links_still_refuse():
+    class ZeroInt(int):
+        pass
+
+    for bad in (False, True, 0.0, ZeroInt(0), 1, 0x5000,
+                (1 << 64) + 1, "", b""):
+        for root in (bad, Node(payload="p", down=bad),
+                     Node(payload="p", next=bad)):
+            events = []
+            try:
+                destroy(root, events.append)
+            except ValueError:
+                assert events == [], events
+            else:
+                raise AssertionError("bad link accepted: %r" % (bad,))

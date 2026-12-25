@@ -79,6 +79,14 @@ def _exact_word(value, name):
     return value
 
 
+def _null_to_none(value):
+    # An exact-int spelling of a zero pointer qword is the null the
+    # binary tests for (calloc and the reset leave such zeroes).
+    if type(value) is int and value & ((1 << 64) - 1) == 0:
+        return None
+    return value
+
+
 def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x08: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0. Same probe as the DCtx
@@ -136,21 +144,29 @@ def free_cdict(cdict):
     backing pointer is not freed (0x6218830), and a CDict that lies
     inside its backing allocation (0x62187cc jae, then 0x6218835 or
     0x6218862) is released with it, not freed a second time."""
+    # 0x62187a0: test %rdi,%rdi treats any 64-bit zero pointer qword as null.
+    cdict = _null_to_none(cdict)
     if cdict is None:
         return 0
     if type(cdict) is not CDict:
         raise ValueError('free_cdict requires an exact CDict or None')
     if cdict.freed:
         raise ValueError('CDict already freed')
-    if cdict.custom_free is not None and not callable(cdict.custom_free):
+    # 0x62187ed/0x621883a/0x6218858 test the custom free and 0x6218830
+    # the backing pointer against zero.
+    custom_free = _null_to_none(cdict.custom_free)
+    backing = _null_to_none(cdict.backing)
+    if custom_free is not None and not callable(custom_free):
         raise ValueError('CDict custom_free must be callable or None')
     cdict.zeroed = True
     # 0x62187f9/0x6218860 free the backing, 0x6218801 the CDict.
-    if cdict.custom_free is not None:
-        if cdict.backing is not None:
-            cdict.custom_free(cdict.opaque, cdict.backing)
+    if custom_free is not None:
+        # 0x62187c5 saves the opaque before either call.
+        opaque = cdict.opaque
+        if backing is not None:
+            custom_free(opaque, backing)
         if not cdict.in_workspace:
-            cdict.custom_free(cdict.opaque, cdict)
+            custom_free(opaque, cdict)
     cdict.freed = True
     return 0
 
@@ -176,29 +192,26 @@ def reset_cctx(ctx, free=_default_free):
     # cannot half-release the workspace and then fail on the CDict.
     # The zeroed region reads back as 0, which is the null pointer
     # the binary's second reset sees: it must free nothing.
-    workspace = ctx.get(0xE48)
-    if workspace == 0:
-        workspace = None
-    cdict = ctx.get(0xE68)
-    if cdict == 0:
-        cdict = None
+    # 0x62188a0: test %reg,%reg treats exact 64-bit zero qwords (0, 1<<64) as null, never bool/float.
+    workspace = _null_to_none(ctx.get(0xE48))
+    cdict = _null_to_none(ctx.get(0xE68))
     if cdict is not None and (type(cdict) is not CDict or cdict.freed):
         raise ValueError('reset CDict slot must hold a live exact CDict or null')
-    if workspace is not None and ctx.get(0x370) is not None \
-            and not callable(ctx.get(0x370)):
+    # 0x62188be test %rax,%rax; je 0x6218910: a zero +0x370 qword
+    # selects plain free.
+    custom_free = _null_to_none(ctx.get(0x370))
+    if workspace is not None and custom_free is not None \
+            and not callable(custom_free):
         raise ValueError('custom free must be callable')
     freed = []
     if workspace is not None:
-        custom_free = ctx.get(0x370)
         if custom_free is not None:
             custom_free(ctx.get(0x378), workspace)
         else:
             free(workspace)
         freed.append(workspace)
     # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
-    cdict = ctx.get(0xE68)
-    if cdict == 0:
-        cdict = None
+    cdict = _null_to_none(ctx.get(0xE68))
     if cdict is not None:
         if type(cdict) is not CDict or cdict.freed:
             raise ValueError('reset CDict slot must hold a live exact CDict or null')

@@ -1,6 +1,7 @@
 """Rebuild every risk evidence packet listed in packets.txt (copied from RE-005-node115-serialization-unwind-records) and capture its compiled objects.
 
   collect.py OUTDIR [LINE ...]
+  collect.py OUTDIR --list FILE      (one line per packet, as in packets.txt)
 
 Each line of packets.txt (or each argument) is a packet name, optionally followed by the packet script to run
 (default rebuild.py). A Python script runs under hook.py, with --rebuild, then without arguments if nothing was
@@ -9,6 +10,10 @@ OUTDIR/<packet>[@script]/ holds every relocatable ELF object that the script rea
 repository root, and every .o file under work/ written during the run is copied. Packets run one after the
 other. Prints the exit status, run time and object count of each. A packet's own pass or fail does not matter
 here: unwind.py re-identifies each codec by its code.
+
+Words after the script are its arguments. A Python script given arguments runs with exactly those (no --rebuild
+retry). For a shell script the word OUT stands for a fresh build directory OUTDIR/<dump>/build: after the run every
+relocatable ELF .o under it is copied into the dump (named by its path) and the build directory is deleted.
 """
 import shutil
 import subprocess
@@ -21,10 +26,10 @@ ITEMS = PACKET.parent
 ROOT = ITEMS.parents[1]
 
 
-def run_python(script, dump):
+def run_python(script, dump, args=None):
     r = None
     for cwd in (script.parent, ROOT):
-        for extra in (['--rebuild'], []):
+        for extra in ([args] if args else (['--rebuild'], [])):
             r = subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump), str(script)] + extra,
                                cwd=cwd, capture_output=True, text=True, timeout=1800)
             if list(dump.glob('*.o')):
@@ -32,9 +37,25 @@ def run_python(script, dump):
     return r
 
 
-def run_shell(script, dump):
+def is_rel(p):
+    with open(p, 'rb') as f:
+        h = f.read(18)
+    return h[:4] == b'\x7fELF' and len(h) == 18 and h[16] == 1
+
+
+def run_shell(script, dump, args=None):
     start = time.time()
-    r = subprocess.run(['bash', str(script)], cwd=ROOT, capture_output=True, text=True, timeout=1800)
+    if args and 'OUT' in args:
+        build = dump / 'build'
+        shutil.rmtree(build, ignore_errors=True)
+        r = subprocess.run(['bash', str(script)] + [str(build) if a == 'OUT' else a for a in args], cwd=ROOT,
+                           capture_output=True, text=True, timeout=7200)
+        for p in build.rglob('*.o'):
+            if p.is_file() and 'no-opt' not in p.name and is_rel(p):
+                shutil.copy(p, dump / str(p.relative_to(build)).replace('/', '-'))
+        shutil.rmtree(build, ignore_errors=True)
+        return r
+    r = subprocess.run(['bash', str(script)] + (args or []), cwd=ROOT, capture_output=True, text=True, timeout=1800)
     for p in (ROOT / 'work').rglob('*.o'):
         if p.stat().st_mtime >= start - 1:
             shutil.copy(p, dump / (p.parent.name + '-' + p.name))
@@ -43,15 +64,20 @@ def run_shell(script, dump):
 
 def main():
     out = Path(sys.argv[1])
-    lines = sys.argv[2:] or [l.strip() for l in (PACKET / 'packets.txt').read_text().splitlines() if l.strip()]
+    lines = sys.argv[2:]
+    if lines[:1] == ['--list']:
+        lines = [l.strip() for l in Path(lines[1]).read_text().splitlines() if l.strip()]
+    lines = lines or [l.strip() for l in (PACKET / 'packets.txt').read_text().splitlines() if l.strip()]
     for line in lines:
         words = line.split()
         name, script = words[0], words[1] if len(words) > 1 else 'rebuild.py'
-        dump = out / (name if script == 'rebuild.py' else name + '@' + script)
+        args = words[2:]
+        tag = name if script == 'rebuild.py' and not args else name + '@' + '-'.join([script] + args).replace('/', '_')
+        dump = out / tag
         dump.mkdir(parents=True, exist_ok=True)
         t = time.time()
         path = ITEMS / name / script
-        r = run_shell(path, dump) if script.endswith('.sh') else run_python(path, dump)
+        r = run_shell(path, dump, args) if script.endswith('.sh') else run_python(path, dump, args)
         print('%s rc=%d %.0fs objects=%d' % (dump.name, r.returncode, time.time() - t, len(list(dump.glob('*.o')))),
               flush=True)
 

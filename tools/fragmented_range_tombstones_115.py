@@ -335,6 +335,11 @@ def dedup_sorted(entries):
 
 # --- Cleanable (0x61bd0c0 ctor / 0x61bd0e0 DoCleanup) ---------------------
 
+def _is_null_qword(value):
+    # 0x61bd0e7 / 0x5f059c3 / 0x5f0a570 / 0x5f0a590 / 0x5f0a7a1 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 class Cleanable:
     """A Cleanable: head fn + arg1/arg2, plus a chain of 0x20-byte nodes."""
 
@@ -348,7 +353,7 @@ class Cleanable:
         """DoCleanup (0x61bd0e0): if head fn (+0x0) is null, return
         immediately without walking the +0x18 chain; otherwise run head
         then each chain node."""
-        if self.fn is None:
+        if _is_null_qword(self.fn):
             return
         trace.append(("head", self.fn, self.arg1, self.arg2))
         self.fn(self.arg1, self.arg2)
@@ -364,17 +369,32 @@ class Cleanable:
 # --- node-tree release (0x5f059b0) ----------------------------------------
 
 def release_tree(node, trace):
-    """Recursively release a tree of 0x28-byte nodes.
+    """Release a tree of 0x28-byte nodes.
 
     node is None or {"child": ..., "sibling": ...}; the order is
     child first, then the node, then the sibling.
+
+    The walk uses an explicit stack instead of Python recursion:
+    the recursive form died with RecursionError on a child (or
+    sibling) chain a few hundred nodes deep, releasing only the
+    prefix it reached before the limit, while the host walk has
+    no such depth bound.
     """
     _require_fields('release_tree')
-    if node is None:
-        return
-    release_tree(node.get("child"), trace)
-    trace.append(("node", node.get("name")))
-    release_tree(node.get("sibling"), trace)
+    # (node, expanded): an unexpanded node queues its own
+    # emit/sibling step under its child chain, so the order stays
+    # child subtree, node, sibling subtree at any depth.
+    stack = [(node, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if _is_null_qword(current):
+            continue
+        if expanded:
+            trace.append(("node", current.get("name")))
+            stack.append((current.get("sibling"), False))
+        else:
+            stack.append((current, True))
+            stack.append((current.get("child"), False))
 
 
 # --- the 0xe8-byte FragmentedRangeTombstoneListCache ----------------------
@@ -384,7 +404,9 @@ class TombstoneCache:
 
     def __init__(self, index_entries=None, ready=False):
         _require_fields('Cleanable')
-        self.index = list(index_entries or [])  # (arg, fn-id) pairs
+        # (arg, fn-id) pairs; None is the null +0xc0 begin the cache
+        # ctor leaves (0x5f374ec) until an entry array is allocated.
+        self.index = None if index_entries is None else list(index_entries)
         self.ready = ready  # +0xb8 flag byte
         self.cleanable = Cleanable()  # +0x98
         self.nodes_80 = []  # +0x80 list of 0x30-byte nodes (names)
@@ -402,18 +424,20 @@ class TombstoneCache:
             # 0x5f0a6a8: movb $0x0,0xb8(%r12) clears the ready byte up front.
             self.ready = 0
             trace.append("ready_sort")
-            self.index = dedup_sorted(sort_index(self.index))
+            if not _is_null_qword(self.index):
+                self.index = dedup_sorted(sort_index(self.index))
             trace.append("ready_dedup")
-            for arg, fn_id in self.index:
-                fn = fn_registry[fn_id]
-                trace.append(("entry_dtor", arg, fn_id))
-                fn(arg)
-            # 0x5f0a799: mov %rbp,0xc8(%r12) resets index end = begin.
-            self.index = []
+            if not _is_null_qword(self.index):
+                for arg, fn_id in self.index:
+                    fn = fn_registry[fn_id]
+                    trace.append(("entry_dtor", arg, fn_id))
+                    fn(arg)
+                # 0x5f0a799: mov %rbp,0xc8(%r12) resets index end = begin.
+                self.index = []
             # 0x5f0a7a1..0x5f0a80b: if head fn (+0x98) is null, skip the
             # +0xb0 chain and jump directly to zeroing +0x98 and +0xb0
             # (leaving +0xa0/+0xa8 untouched).
-            if self.cleanable.fn is not None:
+            if not _is_null_qword(self.cleanable.fn):
                 trace.append(("head", self.cleanable.fn,
                               self.cleanable.arg1, self.cleanable.arg2))
                 self.cleanable.fn(self.cleanable.arg1, self.cleanable.arg2)
@@ -423,15 +447,15 @@ class TombstoneCache:
             self.cleanable.fn = None
             self.cleanable.chain = []
             trace.append("zero_98_b0")
-        # Common tail.
-        if self.index is not None:
+        # Common tail. 0x5f0a590..0x5f0a593: a null begin skips the free.
+        if not _is_null_qword(self.index):
             trace.append("free_index_array")
         self.cleanable.do_cleanup(trace)  # no-op after the ready path zeroed it
         for name in self.nodes_80:
             trace.append(("free_node_80", name))
         release_tree(self.tree_60, trace)
         for slot in ("+0x30", "+0x18", "+0x00"):
-            if self.buffers[slot] is not None:
+            if not _is_null_qword(self.buffers[slot]):
                 trace.append(("free_buffer", slot))
         trace.append("delete_cache")
 
@@ -506,6 +530,6 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     old = owner.cache
     owner.cache = new_cache
     trace.append("install_cache")
-    if old is not None:
+    if not _is_null_qword(old):
         old.teardown(fn_registry, trace)
     return trace, new_cache

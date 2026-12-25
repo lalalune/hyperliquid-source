@@ -1,1031 +1,1087 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-hyper-partition-1463900",
-   "label": "axum 0.6.20 axum::routing::route::set_content_length [callee size differs at +0x2ec] (0x1463900)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 21379328,
-   "end": 21380230,
-   "target_body_sha256": "e5098c9893537ebcf1f50c2bd92ce4aafc33c78fbf69a8b5bf64b2deab782cd4",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "body_sha256": "aa26760b0f78ddb9796b9a9698ef2068d55c3949aa2bc18521f33500df4d86bf"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-14e7860",
-   "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x14e7860)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 21919840,
-   "end": 21920241,
-   "target_body_sha256": "3afad13339c0da10fbf786377cbd787b501ca7988d0d53791b8525aa510b0762",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 902,
-    "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-14e7a00",
-   "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::flush [callee size differs at +0x99b] (0x14e7a00)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 21920256,
-   "end": 21924043,
-   "target_body_sha256": "aff386747b0d16e94d7e3b7f28b3ecf8ca0a842e1052fbf0a2e7cf0561e84bbf",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 1303,
-    "body_sha256": "b12e7de4e769f3314a8f5b000a35d4c028fa1146e94c81575df973f038190bd8"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-14f7200",
-   "label": "hyper 0.14 hyper::proto::h1::io::Buffered<T,B>::poll_flush [callee size differs at +0x50f, +0xb62] (0x14f7200)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 21983744,
-   "end": 21988457,
-   "target_body_sha256": "ac6718cd0d5927b2950f01bcb78e30678357337c0286159842bd63d7d686922b",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 5090,
-    "body_sha256": "c6407048865ee0552569b4c8e02bfc3cc3e845d1c6df96bcb1e2424b5882ebff"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-1530360",
-   "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::select::Select<A,B> as core::future::future::Future>::poll [callee size differs at +0x2c, +0x84b, +0x9da, +0xac0] (0x1530360)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 22217568,
-   "end": 22221407,
-   "target_body_sha256": "3b8f6808f4184bc18963e2c10409536e66bbda577b840351bec6974ad5f6a651",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 9803,
-    "body_sha256": "4ce2549b106e8186c46b39995af2a45af4dc13a26cb42f9b1a7dde44cb43669f"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-15af9d0",
-   "label": "hyper 0.14 hyper::client::dispatch::Sender<T,U>::try_send [callee size differs at +0x1fb] (0x15af9d0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 22739408,
-   "end": 22740294,
-   "target_body_sha256": "364197d4731c26bedb53f4525cdf27b2df17c7c8f9690484bcc4b13469cb7c07",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 13642,
-    "body_sha256": "2b7adcaae740b05b99259c2eaeac1d90082e9f102d9330e9f5e44ee9c7864b96"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     5,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-15b0100",
-   "label": "hyper 0.14 hyper::client::dispatch::UnboundedSender<T,U>::try_send [callee size differs at +0x1cb] (0x15b0100)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 22741248,
-   "end": 22742086,
-   "target_body_sha256": "b63685141d03363358c4e6a383295b650acfea992811389db91a6571ef56b1c7",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 14528,
-    "body_sha256": "5fd0b093dd62bef40b640d8477435ab6993ac5367da265a78ecd505e7dd0cca6"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     6,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-15dbfb0",
-   "label": "futures-util 0.3.31 instance for hyper core::ptr::drop_in_place<tokio::runtime::task::core::CoreStage<futures_util::future::future::Map<futures_util::future::try_future::MapErr<hyper::common::lazy::Lazy<hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connect_to::$u7b$$u7b$closure$u7d$$u7d$,futures_util::future::either::Either<futures_util::future::try_future::AndThen<futures_util::future::try_future::MapErr<hyper::service::oneshot::Oneshot<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>,http::uri::Uri>,hyper::error::Error::new_connect<alloc::boxed::Box<dyn core::error::Error$u2b$core::marker::Sync$u2b$core::marker::Send>>>,futures_util::future::either::Either<core::pin::Pin<alloc::boxed::Box<hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connect_to::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>>,futures_util::future::ready::Ready<core::result::Result<hyper::client::pool::Pooled<hyper::client::client::PoolClient<hyper::body::body::Body>>,hyper::error::Error>>>,hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connect_to::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>,futures_util::future::ready::Ready<core::result::Result<hyper::client::pool::Pooled<hyper::client::client::PoolClient<hyper::body::body::Body>>,hyper::error::Error>>>>,hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connection_for::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>,hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connection_for::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>>> [callee size differs at +0xb6] (0x15dbfb0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 22921136,
-   "end": 22921358,
-   "target_body_sha256": "02673c6c074b3879af4ffd353a0804c7adf17e89a68a659dfe568e82d430e130",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 15366,
-    "body_sha256": "288a07e72081d00b6ee039815f38a94da2ade9d90d1b0bd773cd7c9abcf80712"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     7,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-1604e40",
-   "label": "hyper 0.14 _<hyper::client::pool::Checkout<T> as core::future::future::Future>::poll [callee size differs at +0x198f] (0x1604e40)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 23088704,
-   "end": 23095721,
-   "target_body_sha256": "f9827867fe7fa09290fec7fddef5b747396cf9ec66f720cf765719415eac69cc",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 15588,
-    "body_sha256": "5ae6089870b7be07fe9d03b658e097ee3eabf8422a70fea074c60e30c889495b"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     8,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-16d3050",
-   "label": "hyper 0.14 hyper::client::dispatch::Sender<T,U>::try_send (0x16d3050)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 23933008,
-   "end": 23933732,
-   "target_body_sha256": "016ae98b9368f9ce9e57c8f903d69bba12d937bbb80dca79926f433af6a018d2",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 22605,
-    "body_sha256": "ebbf5a27c72154940fa481a721281c86a6abcdc697ac15fada1ca03b5572178e"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     9,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-16d3e20",
-   "label": "hyper 0.14 hyper::client::dispatch::UnboundedSender<T,U>::try_send (0x16d3e20)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 23936544,
-   "end": 23937220,
-   "target_body_sha256": "30cd03f7f3f009629cc72f0f94afb9823d519d236c10eb5adc6aeb4aed375aee",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 23329,
-    "body_sha256": "f640d6568129a74cde848e41ee666f33a1ce731d3d054b9593a7834e879b1c2d"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     10,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-16ef630",
-   "label": "h2 0.3.26 h2::proto::settings::Settings::recv_settings (0x16ef630)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 24049200,
-   "end": 24050383,
-   "target_body_sha256": "d90174c5fb7979ac8256cf23aac39306299adf8629f0f042309c8547714265b7",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 24005,
-    "body_sha256": "87ff0507f71f778ad0c695e4bcf51b32f51505e26090263bc1cf42d99b6aaccb"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     11,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-16f1af0",
-   "label": "drop glue core::ptr::drop_in_place<hyper::client::conn::ProtoClient<hyper_tls::stream::MaybeHttpsStream<tokio::net::tcp::stream::TcpStream>,hyper::body::body::Body>> [callee size differs at +0xe6, +0x127] (0x16f1af0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 24058608,
-   "end": 24059171,
-   "target_body_sha256": "93ff937f459b533b1fc2709e62d790be3e30cf070efa1198358e2a6857600d14",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 25188,
-    "body_sha256": "1fc8c39db7e86ddcdc005cd125cee2f11d848f6cd5b04c08b09653345a024cc1"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     12,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-1760bd0",
-   "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x1760bd0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 24513488,
-   "end": 24513889,
-   "target_body_sha256": "b47902078824f98b72aaa527d44061a6dbcda081ce53716598cc247d01bc93dd",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 902,
-    "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     13,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-17ad510",
-   "label": "h2 0.3.26 h2::hpack::encoder::Encoder::encode [callee size differs at +0x155] (0x17ad510)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 24827152,
-   "end": 24838366,
-   "target_body_sha256": "598ef3f8a953e8c3a48bb74448ede553682953f0c80d4b4e00cf5679f23977a4",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 25751,
-    "body_sha256": "e45b888124185d31010d69abfac5a76acbc49f853f0a7d8ffe391e42d3ff043c"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     14,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-22de850",
-   "label": "native-tls 0.2.14 stack tokio_native_tls::TlsStream<S>::with_context (0x22de850)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 36563024,
-   "end": 36563739,
-   "target_body_sha256": "76e27af2ce0cae6bfb3fac7c8de564b7bd62aa1e2ad2c8cd9aaed90f7045ee2c",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 36965,
-    "body_sha256": "8e10cf2e7e4c19762902ea6ce898cbe8d9b91c8a33c940cf897511852987b954"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     15,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-22deb20",
-   "label": "native-tls 0.2.14 stack tokio_native_tls::TlsStream<S>::with_context (0x22deb20)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 36563744,
-   "end": 36564228,
-   "target_body_sha256": "2ea3cc04ff145c7f067a629e89d1105f32b1c46fb45afd757fbfa5b4b19a8e12",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 37680,
-    "body_sha256": "0e497b844f442286744661cf7d51299e1f02ca6355e88ea0a48016fde8daf832"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     16,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-232f240",
-   "label": "matchit 0.7.3 matchit::tree::Node<T>::insert [callee size differs at +0xa43] (0x232f240)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 36893248,
-   "end": 36896502,
-   "target_body_sha256": "a798bb18d1c214de0d7dc7700f9dc5b828f042c2c421d5d86ef195fb9197b10f",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 38164,
-    "body_sha256": "30378a4b67d56d4a34066377dbd91793b19b3d9c11adb15fdf228c36ca4503d7"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     17,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-24a02f0",
-   "label": "h2 0.3.26 h2::proto::settings::Settings::recv_settings (0x24a02f0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 38404848,
-   "end": 38406385,
-   "target_body_sha256": "f5f00eb92e5525ebb8b693c72a8b664d1f1005c62d95fb9337a95e3c3d6a47ab",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 41418,
-    "body_sha256": "fb3d88b8e52a11db8ce52e86efe4d126ce2470b6cacb00cf551416fd1479a34c"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     18,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-24a0900",
-   "label": "h2 0.3.26 h2::proto::settings::Settings::recv_settings (0x24a0900)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 38406400,
-   "end": 38407943,
-   "target_body_sha256": "e55018caafc161fc9b08be54db7685eb1f9bb004435256e03a739fef2e23b4c5",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 42955,
-    "body_sha256": "1569b47ceec6f9e8e74922b4a383ce0a8a7bbb840b27e66743d6bec2995f9dc4"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     19,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-294f520",
-   "label": "hyper 0.14 _<hyper_tls::client::HttpsConnector<T> as tower_service::Service<http::uri::Uri>>::call::_$u7b$$u7b$closure$u7d$$u7d$ [callee size differs at +0x4b7, +0x523, +0x753, +0x845] (0x294f520)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 43316512,
-   "end": 43318728,
-   "target_body_sha256": "d96c94a7204fb5d8306e52a5baa552bfa39b56ac52c860e41f166cdf10f8c784",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 44498,
-    "body_sha256": "b86b57903fe8a9e88800c86453fc8ff5c3fa1d56ca293f1edf9a110d393bccee"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     20,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2a0fce0",
-   "label": "generic instance _<hashbrown::map::HashMap<K,V,S,A> as core::clone::Clone>::clone (0x2a0fce0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 44104928,
-   "end": 44105726,
-   "target_body_sha256": "1c3dec74fd61d9058b1303f3cd23db32621a34fbf79b736d6006c28fd4787f56",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 46714,
-    "body_sha256": "ebddc0d3b3c650380cf4126627fb53c15d632322ae772390898821042911b0fe"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     21,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2a1a210",
-   "label": "hyper 0.14 _<hyper::proto::h2::H2Upgraded<B> as tokio::io::async_read::AsyncRead>::poll_read (0x2a1a210)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 44147216,
-   "end": 44148439,
-   "target_body_sha256": "c32a6622b642d0b7268b26474981bdb110fa21d4043c1e3d5e246f10fb3873e8",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 47512,
-    "body_sha256": "2cdd887ff74b092780605bc5451be3d98cc2a9784497f6dd68e3c2e96674cf53"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     22,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2a712a0",
-   "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x2a712a0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 44503712,
-   "end": 44504113,
-   "target_body_sha256": "4ce0c3fcc8c0930b775d43eaca0a76dbd8fa630095d4d88daf89d254b0f01658",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 902,
-    "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     23,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2afc480",
-   "label": "futures-util 0.3.31 instance for hyper _<T as futures_util::fns::FnOnce1<A>>::call_once [callee size differs at +0x33, +0x143, +0x650] (0x2afc480)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45073536,
-   "end": 45075170,
-   "target_body_sha256": "ea78cf757751c1dd34153f8367c72a101e14a2c26a05ca0ed89fa8cb571d5a7a",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 48735,
-    "body_sha256": "87d1be4f8f38e87daa011590050b0cd88aaba4d4b6622a976f194859d082c4ae"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     24,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2afd400",
-   "label": "hyper 0.14 hyper::proto::h1::conn::Conn<I,B,T>::encode_head [callee size differs at +0x11d, +0x4a0] (0x2afd400)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45077504,
-   "end": 45079134,
-   "target_body_sha256": "a8a66fa723f13094ec86fa103789a4b879036bed928ec9dc57bf64d27862fc60",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 50369,
-    "body_sha256": "caff61cb15da3c97878a8c44f793f651378598438513a3f1964bd15b39817ad5"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     25,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2afeb00",
-   "label": "hyper 0.14 hyper::proto::h1::conn::Conn<I,B,T>::poll_read_body [callee size differs at +0x4d, +0x661] (0x2afeb00)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45083392,
-   "end": 45085395,
-   "target_body_sha256": "8bf9d201c9205bf5d993aa26833f44dc9075e66e3681e72b22f5cfcde58d86c9",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 51999,
-    "body_sha256": "57ff8abd2c30a86f570f4abb306a9ab0879c08cad8a9469bdd148571052b8eb1"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     26,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2b01010",
-   "label": "hyper 0.14 hyper::proto::h1::dispatch::Dispatcher<D,Bs,I,T>::into_inner [callee size differs at +0x57, +0x1ad] (0x2b01010)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45092880,
-   "end": 45093378,
-   "target_body_sha256": "ab8d760f3fc40f517e34c813d4705201d56d05a8a2ee2db608e0380ba16904c3",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 54002,
-    "body_sha256": "b8a4b163fbb4cdaf40c7b3ed37825f691c3abd9f5ba86d3b3f162226d204d4dc"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     27,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2b6f160",
-   "label": "h2 0.3.26 _<h2::codec::framed_read::FramedRead<T> as futures_core::stream::Stream>::poll_next [callee size differs at +0x4b3, +0x598, +0x64d] (0x2b6f160)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45543776,
-   "end": 45546821,
-   "target_body_sha256": "5c6140410b07aa24a01eb34e7a7d55956a6714cad606ee7e4eabbaccf9fd16de",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 54500,
-    "body_sha256": "603eb6f60d42ed207dea6e41abe0e82b7a35b3930041e01542cae8f099a32222"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     28,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2b6fd50",
-   "label": "h2 0.3.26 _<h2::codec::framed_read::FramedRead<T> as futures_core::stream::Stream>::poll_next [callee size differs at +0x4b3, +0x598, +0x64d] (0x2b6fd50)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45546832,
-   "end": 45549877,
-   "target_body_sha256": "309260c3eff3c62c56584c362a29b5785822583ee12514cdbdc659089fd4dba4",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 57545,
-    "body_sha256": "6eddb463bb9bb77dc55dda5998bc58c17399bfb5b324209a0276a63fdec31dd4"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     29,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2b774d0",
-   "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll (0x2b774d0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45577424,
-   "end": 45577986,
-   "target_body_sha256": "e92104d55443d6428a185cbbda1e173c9bbb9b0b1a9826495d6a626e54bc238b",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 60590,
-    "body_sha256": "3fe1f9e9d1af96c4301e30237ff181f2002f3539f831a15a443e68dfc6015f9f"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     30,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2b778f0",
-   "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll (0x2b778f0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45578480,
-   "end": 45579042,
-   "target_body_sha256": "860c6a820dbde06df7ceafdcb9fa1d95d30016559b4937bba973f5ef5a89a1dc",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 60590,
-    "body_sha256": "3fe1f9e9d1af96c4301e30237ff181f2002f3539f831a15a443e68dfc6015f9f"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     31,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2bacc20",
-   "label": "h2 0.3.26 h2::codec::Codec<T,B>::with_max_recv_frame_size (0x2bacc20)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 45796384,
-   "end": 45797559,
-   "target_body_sha256": "6f513c271906bd5e8f84dbfe414fb0e257119111eb00e079ed67910cfa35d4ea",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 61152,
-    "body_sha256": "6eb74f82cc27b7ace8b7e6d782096caba206a4eb096db5141f476bba20bb473b"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     32,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2ccc770",
-   "label": "hyper 0.14 hyper::client::dispatch::Sender<T,U>::try_send (0x2ccc770)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 46974832,
-   "end": 46975447,
-   "target_body_sha256": "955f8f3642e071c49bb2ca0a1c4ac426e9d4b451f42838a067a8e787714e8ea5",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 62327,
-    "body_sha256": "c5e29beff032bcb7797a3defa2d4b98f6b72d68be0a87a73092aca9a1bea388c"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     33,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2ccd620",
-   "label": "hyper 0.14 hyper::client::dispatch::UnboundedSender<T,U>::try_send (0x2ccd620)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 46978592,
-   "end": 46979160,
-   "target_body_sha256": "87acfa4c5480d88b0cff76a9983f087829fa487ef816527b01ea6ca907f0a97a",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 62942,
-    "body_sha256": "7510facf73b31c4f3b93eeaa7e49578ea54d4c0300e2375421cddb0f77d20ae3"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     34,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2d4adf0",
-   "label": "axum 0.6.20 axum::routing::method_routing::MethodRouter<S,B,E>::on_endpoint (0x2d4adf0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 47492592,
-   "end": 47492887,
-   "target_body_sha256": "5d942664861f20230f7c6719fc607a1c68811385fe90a52ee02c5391468915aa",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 63510,
-    "body_sha256": "b19307ac000a628d76ba5e52d9d2688fcbde470e38bf371dc5b26d910ec0ed8d"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     35,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2e277c0",
-   "label": "hyper 0.14 hyper::proto::h1::io::Buffered<T,B>::poll_flush (0x2e277c0)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 48396224,
-   "end": 48400487,
-   "target_body_sha256": "dbc02fbda98c0b302ea877bb3d8b03fea2d54ae60f5911a2b6e090367c1dd8bd",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 63805,
-    "body_sha256": "84f00225e809d8ce14fafff3332ee13c6b1493a70820d27b04d5d5a238f08043"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     36,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-hyper-partition-2e90b50",
-   "label": "hyper 0.14 hyper::body::body::Body::poll_inner [callee size differs at +0x3d9] (0x2e90b50)",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "target": "node115",
-   "start": 48827216,
-   "end": 48828394,
-   "target_body_sha256": "fff78f86f3c9997eb5e70a14b204b4d9f7fb13f0cf8de628243ce886faedc495",
-   "source": {
-    "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
-    "encoding": "binary",
-    "offset": 68068,
-    "body_sha256": "03320db12178d27ddbdc67e2717cb0947e9afb30c1ca9f04ef3856c281c4dd32"
-   },
-   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-hyper-partition-search/records.json",
-    "pointer": [
-     "records",
-     37,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-hyper-partition-1463900",
+      "label": "axum 0.6.20 axum::routing::route::set_content_length [callee size differs at +0x2ec] (0x1463900)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 21379328,
+      "end": 21380230,
+      "target_body_sha256": "e5098c9893537ebcf1f50c2bd92ce4aafc33c78fbf69a8b5bf64b2deab782cd4",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "aa26760b0f78ddb9796b9a9698ef2068d55c3949aa2bc18521f33500df4d86bf"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-14e7860",
+      "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x14e7860)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 21919840,
+      "end": 21920241,
+      "target_body_sha256": "3afad13339c0da10fbf786377cbd787b501ca7988d0d53791b8525aa510b0762",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 902,
+        "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-14e7a00",
+      "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::flush [callee size differs at +0x99b] (0x14e7a00)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 21920256,
+      "end": 21924043,
+      "target_body_sha256": "aff386747b0d16e94d7e3b7f28b3ecf8ca0a842e1052fbf0a2e7cf0561e84bbf",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 1303,
+        "body_sha256": "b12e7de4e769f3314a8f5b000a35d4c028fa1146e94c81575df973f038190bd8"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-14f7200",
+      "label": "hyper 0.14 hyper::proto::h1::io::Buffered<T,B>::poll_flush [callee size differs at +0x50f, +0xb62] (0x14f7200)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 21983744,
+      "end": 21988457,
+      "target_body_sha256": "ac6718cd0d5927b2950f01bcb78e30678357337c0286159842bd63d7d686922b",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 5090,
+        "body_sha256": "c6407048865ee0552569b4c8e02bfc3cc3e845d1c6df96bcb1e2424b5882ebff"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-1530360",
+      "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::select::Select<A,B> as core::future::future::Future>::poll [callee size differs at +0x2c, +0x84b, +0x9da, +0xac0] (0x1530360)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 22217568,
+      "end": 22221407,
+      "target_body_sha256": "3b8f6808f4184bc18963e2c10409536e66bbda577b840351bec6974ad5f6a651",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 9803,
+        "body_sha256": "4ce2549b106e8186c46b39995af2a45af4dc13a26cb42f9b1a7dde44cb43669f"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-15af9d0",
+      "label": "hyper 0.14 hyper::client::dispatch::Sender<T,U>::try_send [callee size differs at +0x1fb] (0x15af9d0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 22739408,
+      "end": 22740294,
+      "target_body_sha256": "364197d4731c26bedb53f4525cdf27b2df17c7c8f9690484bcc4b13469cb7c07",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 13642,
+        "body_sha256": "2b7adcaae740b05b99259c2eaeac1d90082e9f102d9330e9f5e44ee9c7864b96"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-15b0100",
+      "label": "hyper 0.14 hyper::client::dispatch::UnboundedSender<T,U>::try_send [callee size differs at +0x1cb] (0x15b0100)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 22741248,
+      "end": 22742086,
+      "target_body_sha256": "b63685141d03363358c4e6a383295b650acfea992811389db91a6571ef56b1c7",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 14528,
+        "body_sha256": "5fd0b093dd62bef40b640d8477435ab6993ac5367da265a78ecd505e7dd0cca6"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-15dbfb0",
+      "label": "futures-util 0.3.31 instance for hyper core::ptr::drop_in_place<tokio::runtime::task::core::CoreStage<futures_util::future::future::Map<futures_util::future::try_future::MapErr<hyper::common::lazy::Lazy<hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connect_to::$u7b$$u7b$closure$u7d$$u7d$,futures_util::future::either::Either<futures_util::future::try_future::AndThen<futures_util::future::try_future::MapErr<hyper::service::oneshot::Oneshot<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>,http::uri::Uri>,hyper::error::Error::new_connect<alloc::boxed::Box<dyn core::error::Error$u2b$core::marker::Sync$u2b$core::marker::Send>>>,futures_util::future::either::Either<core::pin::Pin<alloc::boxed::Box<hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connect_to::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>>,futures_util::future::ready::Ready<core::result::Result<hyper::client::pool::Pooled<hyper::client::client::PoolClient<hyper::body::body::Body>>,hyper::error::Error>>>,hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connect_to::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>,futures_util::future::ready::Ready<core::result::Result<hyper::client::pool::Pooled<hyper::client::client::PoolClient<hyper::body::body::Body>>,hyper::error::Error>>>>,hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connection_for::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>,hyper::client::client::Client<hyper_tls::client::HttpsConnector<hyper::client::connect::http::HttpConnector>>::connection_for::$u7b$$u7b$closure$u7d$$u7d$::$u7b$$u7b$closure$u7d$$u7d$>>> [callee size differs at +0xb6] (0x15dbfb0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 22921136,
+      "end": 22921358,
+      "target_body_sha256": "02673c6c074b3879af4ffd353a0804c7adf17e89a68a659dfe568e82d430e130",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 15366,
+        "body_sha256": "288a07e72081d00b6ee039815f38a94da2ade9d90d1b0bd773cd7c9abcf80712"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-1604e40",
+      "label": "hyper 0.14 _<hyper::client::pool::Checkout<T> as core::future::future::Future>::poll [callee size differs at +0x198f] (0x1604e40)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 23088704,
+      "end": 23095721,
+      "target_body_sha256": "f9827867fe7fa09290fec7fddef5b747396cf9ec66f720cf765719415eac69cc",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 15588,
+        "body_sha256": "5ae6089870b7be07fe9d03b658e097ee3eabf8422a70fea074c60e30c889495b"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-16d3050",
+      "label": "hyper 0.14 hyper::client::dispatch::Sender<T,U>::try_send (0x16d3050)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 23933008,
+      "end": 23933732,
+      "target_body_sha256": "016ae98b9368f9ce9e57c8f903d69bba12d937bbb80dca79926f433af6a018d2",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 22605,
+        "body_sha256": "ebbf5a27c72154940fa481a721281c86a6abcdc697ac15fada1ca03b5572178e"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-16d3e20",
+      "label": "hyper 0.14 hyper::client::dispatch::UnboundedSender<T,U>::try_send (0x16d3e20)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 23936544,
+      "end": 23937220,
+      "target_body_sha256": "30cd03f7f3f009629cc72f0f94afb9823d519d236c10eb5adc6aeb4aed375aee",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 23329,
+        "body_sha256": "f640d6568129a74cde848e41ee666f33a1ce731d3d054b9593a7834e879b1c2d"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          10,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-16ef630",
+      "label": "h2 0.3.26 h2::proto::settings::Settings::recv_settings (0x16ef630)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 24049200,
+      "end": 24050383,
+      "target_body_sha256": "d90174c5fb7979ac8256cf23aac39306299adf8629f0f042309c8547714265b7",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 24005,
+        "body_sha256": "87ff0507f71f778ad0c695e4bcf51b32f51505e26090263bc1cf42d99b6aaccb"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-16f1af0",
+      "label": "drop glue core::ptr::drop_in_place<hyper::client::conn::ProtoClient<hyper_tls::stream::MaybeHttpsStream<tokio::net::tcp::stream::TcpStream>,hyper::body::body::Body>> [callee size differs at +0xe6, +0x127] (0x16f1af0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 24058608,
+      "end": 24059171,
+      "target_body_sha256": "93ff937f459b533b1fc2709e62d790be3e30cf070efa1198358e2a6857600d14",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 25188,
+        "body_sha256": "1fc8c39db7e86ddcdc005cd125cee2f11d848f6cd5b04c08b09653345a024cc1"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          12,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-1760bd0",
+      "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x1760bd0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 24513488,
+      "end": 24513889,
+      "target_body_sha256": "b47902078824f98b72aaa527d44061a6dbcda081ce53716598cc247d01bc93dd",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 168027,
+        "length": 401,
+        "body_sha256": "d3de2e34c39ad0fb17b6bde8e7a72c33f3faad9fbbf97cf3d7e5e80468802c96"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          759,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-hyper-partition-1760bd0",
+        "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x1760bd0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 24513488,
+        "end": 24513889,
+        "target_body_sha256": "b47902078824f98b72aaa527d44061a6dbcda081ce53716598cc247d01bc93dd",
+        "source": {
+          "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+          "encoding": "binary",
+          "offset": 902,
+          "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
+        },
+        "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-hyper-partition-17ad510",
+      "label": "h2 0.3.26 h2::hpack::encoder::Encoder::encode [callee size differs at +0x155] (0x17ad510)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 24827152,
+      "end": 24838366,
+      "target_body_sha256": "598ef3f8a953e8c3a48bb74448ede553682953f0c80d4b4e00cf5679f23977a4",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 25751,
+        "body_sha256": "e45b888124185d31010d69abfac5a76acbc49f853f0a7d8ffe391e42d3ff043c"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          14,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-22de850",
+      "label": "native-tls 0.2.14 stack tokio_native_tls::TlsStream<S>::with_context (0x22de850)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 36563024,
+      "end": 36563739,
+      "target_body_sha256": "76e27af2ce0cae6bfb3fac7c8de564b7bd62aa1e2ad2c8cd9aaed90f7045ee2c",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 36965,
+        "body_sha256": "8e10cf2e7e4c19762902ea6ce898cbe8d9b91c8a33c940cf897511852987b954"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          15,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-22deb20",
+      "label": "native-tls 0.2.14 stack tokio_native_tls::TlsStream<S>::with_context (0x22deb20)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 36563744,
+      "end": 36564228,
+      "target_body_sha256": "2ea3cc04ff145c7f067a629e89d1105f32b1c46fb45afd757fbfa5b4b19a8e12",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 37680,
+        "body_sha256": "0e497b844f442286744661cf7d51299e1f02ca6355e88ea0a48016fde8daf832"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-232f240",
+      "label": "matchit 0.7.3 matchit::tree::Node<T>::insert [callee size differs at +0xa43] (0x232f240)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 36893248,
+      "end": 36896502,
+      "target_body_sha256": "a798bb18d1c214de0d7dc7700f9dc5b828f042c2c421d5d86ef195fb9197b10f",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 38164,
+        "body_sha256": "30378a4b67d56d4a34066377dbd91793b19b3d9c11adb15fdf228c36ca4503d7"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-24a02f0",
+      "label": "h2 0.3.26 h2::proto::settings::Settings::recv_settings (0x24a02f0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 38404848,
+      "end": 38406385,
+      "target_body_sha256": "f5f00eb92e5525ebb8b693c72a8b664d1f1005c62d95fb9337a95e3c3d6a47ab",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 41418,
+        "body_sha256": "fb3d88b8e52a11db8ce52e86efe4d126ce2470b6cacb00cf551416fd1479a34c"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          18,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-24a0900",
+      "label": "h2 0.3.26 h2::proto::settings::Settings::recv_settings (0x24a0900)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 38406400,
+      "end": 38407943,
+      "target_body_sha256": "e55018caafc161fc9b08be54db7685eb1f9bb004435256e03a739fef2e23b4c5",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 42955,
+        "body_sha256": "1569b47ceec6f9e8e74922b4a383ce0a8a7bbb840b27e66743d6bec2995f9dc4"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          19,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-294f520",
+      "label": "hyper 0.14 _<hyper_tls::client::HttpsConnector<T> as tower_service::Service<http::uri::Uri>>::call::_$u7b$$u7b$closure$u7d$$u7d$ [callee size differs at +0x4b7, +0x523, +0x753, +0x845] (0x294f520)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 43316512,
+      "end": 43318728,
+      "target_body_sha256": "d96c94a7204fb5d8306e52a5baa552bfa39b56ac52c860e41f166cdf10f8c784",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 44498,
+        "body_sha256": "b86b57903fe8a9e88800c86453fc8ff5c3fa1d56ca293f1edf9a110d393bccee"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          20,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2a0fce0",
+      "label": "generic instance _<hashbrown::map::HashMap<K,V,S,A> as core::clone::Clone>::clone (0x2a0fce0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44104928,
+      "end": 44105726,
+      "target_body_sha256": "1c3dec74fd61d9058b1303f3cd23db32621a34fbf79b736d6006c28fd4787f56",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 46714,
+        "body_sha256": "ebddc0d3b3c650380cf4126627fb53c15d632322ae772390898821042911b0fe"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          21,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2a1a210",
+      "label": "hyper 0.14 _<hyper::proto::h2::H2Upgraded<B> as tokio::io::async_read::AsyncRead>::poll_read (0x2a1a210)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44147216,
+      "end": 44148439,
+      "target_body_sha256": "c32a6622b642d0b7268b26474981bdb110fa21d4043c1e3d5e246f10fb3873e8",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 47512,
+        "body_sha256": "2cdd887ff74b092780605bc5451be3d98cc2a9784497f6dd68e3c2e96674cf53"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          22,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2a712a0",
+      "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x2a712a0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44503712,
+      "end": 44504113,
+      "target_body_sha256": "4ce0c3fcc8c0930b775d43eaca0a76dbd8fa630095d4d88daf89d254b0f01658",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 902,
+        "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          23,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2afc480",
+      "label": "futures-util 0.3.31 instance for hyper _<T as futures_util::fns::FnOnce1<A>>::call_once [callee size differs at +0x33, +0x143, +0x650] (0x2afc480)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45073536,
+      "end": 45075170,
+      "target_body_sha256": "ea78cf757751c1dd34153f8367c72a101e14a2c26a05ca0ed89fa8cb571d5a7a",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 48735,
+        "body_sha256": "87d1be4f8f38e87daa011590050b0cd88aaba4d4b6622a976f194859d082c4ae"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          24,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2afd400",
+      "label": "hyper 0.14 hyper::proto::h1::conn::Conn<I,B,T>::encode_head [callee size differs at +0x11d, +0x4a0] (0x2afd400)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45077504,
+      "end": 45079134,
+      "target_body_sha256": "a8a66fa723f13094ec86fa103789a4b879036bed928ec9dc57bf64d27862fc60",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 50369,
+        "body_sha256": "caff61cb15da3c97878a8c44f793f651378598438513a3f1964bd15b39817ad5"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          25,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2afeb00",
+      "label": "hyper 0.14 hyper::proto::h1::conn::Conn<I,B,T>::poll_read_body [callee size differs at +0x4d, +0x661] (0x2afeb00)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45083392,
+      "end": 45085395,
+      "target_body_sha256": "8bf9d201c9205bf5d993aa26833f44dc9075e66e3681e72b22f5cfcde58d86c9",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 51999,
+        "body_sha256": "57ff8abd2c30a86f570f4abb306a9ab0879c08cad8a9469bdd148571052b8eb1"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          26,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2b01010",
+      "label": "hyper 0.14 hyper::proto::h1::dispatch::Dispatcher<D,Bs,I,T>::into_inner [callee size differs at +0x57, +0x1ad] (0x2b01010)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45092880,
+      "end": 45093378,
+      "target_body_sha256": "ab8d760f3fc40f517e34c813d4705201d56d05a8a2ee2db608e0380ba16904c3",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 54002,
+        "body_sha256": "b8a4b163fbb4cdaf40c7b3ed37825f691c3abd9f5ba86d3b3f162226d204d4dc"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          27,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2b6f160",
+      "label": "h2 0.3.26 _<h2::codec::framed_read::FramedRead<T> as futures_core::stream::Stream>::poll_next [callee size differs at +0x4b3, +0x598, +0x64d] (0x2b6f160)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45543776,
+      "end": 45546821,
+      "target_body_sha256": "5c6140410b07aa24a01eb34e7a7d55956a6714cad606ee7e4eabbaccf9fd16de",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 54500,
+        "body_sha256": "603eb6f60d42ed207dea6e41abe0e82b7a35b3930041e01542cae8f099a32222"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          28,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2b6fd50",
+      "label": "h2 0.3.26 _<h2::codec::framed_read::FramedRead<T> as futures_core::stream::Stream>::poll_next [callee size differs at +0x4b3, +0x598, +0x64d] (0x2b6fd50)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45546832,
+      "end": 45549877,
+      "target_body_sha256": "309260c3eff3c62c56584c362a29b5785822583ee12514cdbdc659089fd4dba4",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 57545,
+        "body_sha256": "6eddb463bb9bb77dc55dda5998bc58c17399bfb5b324209a0276a63fdec31dd4"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          29,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2b774d0",
+      "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll (0x2b774d0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45577424,
+      "end": 45577986,
+      "target_body_sha256": "e92104d55443d6428a185cbbda1e173c9bbb9b0b1a9826495d6a626e54bc238b",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 60590,
+        "body_sha256": "3fe1f9e9d1af96c4301e30237ff181f2002f3539f831a15a443e68dfc6015f9f"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          30,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2b778f0",
+      "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll (0x2b778f0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45578480,
+      "end": 45579042,
+      "target_body_sha256": "860c6a820dbde06df7ceafdcb9fa1d95d30016559b4937bba973f5ef5a89a1dc",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 722988,
+        "length": 562,
+        "body_sha256": "ebc5ba25cefb095b3b97c03ef03a90dcc9326ed97fed299a3afa1ce1ece8186f"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          2413,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-hyper-partition-2b778f0",
+        "label": "futures-util 0.3.31 instance for hyper _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll (0x2b778f0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 45578480,
+        "end": 45579042,
+        "target_body_sha256": "860c6a820dbde06df7ceafdcb9fa1d95d30016559b4937bba973f5ef5a89a1dc",
+        "source": {
+          "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+          "encoding": "binary",
+          "offset": 60590,
+          "body_sha256": "3fe1f9e9d1af96c4301e30237ff181f2002f3539f831a15a443e68dfc6015f9f"
+        },
+        "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+          "pointer": [
+            "records",
+            31,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2bacc20",
+      "label": "h2 0.3.26 h2::codec::Codec<T,B>::with_max_recv_frame_size (0x2bacc20)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45796384,
+      "end": 45797559,
+      "target_body_sha256": "6f513c271906bd5e8f84dbfe414fb0e257119111eb00e079ed67910cfa35d4ea",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 61152,
+        "body_sha256": "6eb74f82cc27b7ace8b7e6d782096caba206a4eb096db5141f476bba20bb473b"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          32,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2ccc770",
+      "label": "hyper 0.14 hyper::client::dispatch::Sender<T,U>::try_send (0x2ccc770)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 46974832,
+      "end": 46975447,
+      "target_body_sha256": "955f8f3642e071c49bb2ca0a1c4ac426e9d4b451f42838a067a8e787714e8ea5",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 62327,
+        "body_sha256": "c5e29beff032bcb7797a3defa2d4b98f6b72d68be0a87a73092aca9a1bea388c"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          33,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2ccd620",
+      "label": "hyper 0.14 hyper::client::dispatch::UnboundedSender<T,U>::try_send (0x2ccd620)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 46978592,
+      "end": 46979160,
+      "target_body_sha256": "87acfa4c5480d88b0cff76a9983f087829fa487ef816527b01ea6ca907f0a97a",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 62942,
+        "body_sha256": "7510facf73b31c4f3b93eeaa7e49578ea54d4c0300e2375421cddb0f77d20ae3"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          34,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2d4adf0",
+      "label": "axum 0.6.20 axum::routing::method_routing::MethodRouter<S,B,E>::on_endpoint (0x2d4adf0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 47492592,
+      "end": 47492887,
+      "target_body_sha256": "5d942664861f20230f7c6719fc607a1c68811385fe90a52ee02c5391468915aa",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 63510,
+        "body_sha256": "b19307ac000a628d76ba5e52d9d2688fcbde470e38bf371dc5b26d910ec0ed8d"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          35,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2e277c0",
+      "label": "hyper 0.14 hyper::proto::h1::io::Buffered<T,B>::poll_flush (0x2e277c0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48396224,
+      "end": 48400487,
+      "target_body_sha256": "dbc02fbda98c0b302ea877bb3d8b03fea2d54ae60f5911a2b6e090367c1dd8bd",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 63805,
+        "body_sha256": "84f00225e809d8ce14fafff3332ee13c6b1493a70820d27b04d5d5a238f08043"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          36,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-hyper-partition-2e90b50",
+      "label": "hyper 0.14 hyper::body::body::Body::poll_inner [callee size differs at +0x3d9] (0x2e90b50)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48827216,
+      "end": 48828394,
+      "target_body_sha256": "fff78f86f3c9997eb5e70a14b204b4d9f7fb13f0cf8de628243ce886faedc495",
+      "source": {
+        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "encoding": "binary",
+        "offset": 68068,
+        "body_sha256": "03320db12178d27ddbdc67e2717cb0947e9afb30c1ca9f04ef3856c281c4dd32"
+      },
+      "source_kind": "published-crate rebuild (generated driver, varied codegen partition)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "pointer": [
+          "records",
+          37,
+          "relocations"
+        ]
+      }
+    }
+  ]
 }

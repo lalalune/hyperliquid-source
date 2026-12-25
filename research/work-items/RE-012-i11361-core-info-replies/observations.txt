@@ -1,0 +1,27 @@
+target: artifacts/node/115/hl-node
+target_size: 105896032
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+maxMarketOrderNtls slot rel[0x64e6d80]=0x2f16100
+0x2f16128 movabs rax, 0x746a528800 ; maxMarketOrderNtls embeds 500_000_000_000 constant
+0x2ef6871 call 0x2eb1920 ; maxMarketOrderNtls writer invokes pair-array serializer
+0x2a49736 call 0x2667140 ; spotMeta timed closure delegates to SpotMeta builder
+0x2ef5ce1 call 0x2f190f0 ; spotMeta writer serializes {universe,tokens} object
+0x296a3bb lea rdi, [rdx + 0x3f0] ; spotClearinghouseState looks up user spot state at Exchange +0x3f0
+0x296a3d4 jne 0x296ccd8 ; spotClearinghouseState checks empty SpotUserState OnceLock
+0x2a5a5b8 cmp dword ptr [rbx + 0x80], 1 ; delegatorSummary checks Exchange +0x80 native token Option
+0x2a5a5bf jne 0x2a5a86f ; delegatorSummary returns zero summary when no native token is set
+0x2a43efb mov edi, 0x13f8 ; maxBuilderFee selects builder fee map at Exchange +0x13f8
+0x2a43f12 je 0x2a441d5 ; maxBuilderFee returns 0 when user has no entry
+0x2f00077 call 0x2ee1ee0 ; maxBuilderFee writer formats bare u64 integer
+0x2a4e4c4 mov esi, 0x1348 ; approvedBuilders selects user-to-builders map at Exchange +0x1348
+0x2eb1dca je 0x2eb1e9a ; approvedBuilders array writer fast-closes empty vector
+interpreted maxMarketOrderNtls (constant_tiers): 200 [[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]]
+interpreted spotMeta (empty_no_debug): 200 {"universe":[],"tokens":[]}
+interpreted spotMeta (empty_with_debug): 200 {"universe":[],"tokens":[]}
+interpreted spotClearinghouseState (empty_user): 200 {"balances":[]}
+interpreted delegatorSummary (no_native_token): 200 {"delegated":"0.0","undelegated":"0.0","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}
+interpreted maxBuilderFee (absent_user): 200 0
+interpreted maxBuilderFee (positive_control_12): 200 12
+interpreted approvedBuilders (absent_user): 200 []
+interpreted approvedBuilders (positive_control_two): 200 ["0x0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a","0xfefefefefefefefefefefefefefefefefefefefe"]
+negative controls: 6/6 single-byte #115 instruction mutations rejected (0x2f1612e, 0x2ef5cec, 0x2f0eb90, 0x2a5a5c0, 0x2a43f13, 0x2eb1dcb)

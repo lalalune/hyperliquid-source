@@ -239,6 +239,67 @@ def main():
     respell(src, "link")
     check(clone_tree(src).tag == 7, "respelled unread link stays unread")
 
+    # Deep well-formed chains clone/count/tag iteratively: a
+    # 5000-level child chain and a 5000-node sibling chain are
+    # past the default recursion limit, where the recursive
+    # walkers died with RecursionError instead of answering.
+    depth = 5000
+    deep = TreeNode(0)
+    cursor = deep
+    for tag in range(1, depth):
+        cursor.child = TreeNode(tag)
+        cursor = cursor.child
+    cloned = clone_tree(deep)
+    walked = 0
+    cursor = cloned
+    while cursor is not None:
+        check(cursor.tag == walked, "deep clone tag in order")
+        if cursor.child is not None:
+            check(cursor.child.link is cursor,
+                  "deep clone child link is the new parent")
+        walked += 1
+        cursor = cursor.child
+    check(walked == depth, "deep child chain clones whole")
+    check(node_count(deep) == depth, "deep child chain counts")
+    check(preorder_tags(deep) == list(range(depth)),
+          "deep child chain tags in pre-order")
+    wide = TreeNode(0)
+    cursor = wide
+    for tag in range(1, depth):
+        cursor.next = TreeNode(tag)
+        cursor = cursor.next
+    check(node_count(wide) == depth, "deep sibling chain counts")
+    check(preorder_tags(wide) == list(range(depth)),
+          "deep sibling chain tags in pre-order")
+    check(node_count(clone_tree(wide)) == depth,
+          "deep sibling chain clones whole")
+
+    # Zero 64-bit pointer qwords (0 and 1<<64) are null per 0x5d4d0cb/0x5d4d0e1/0x5d4d159/0x5d4d16e.
+    for zero in (0, 1 << 64):
+        z = TreeNode(7, string_a="a", string_b="b")
+        z.child = zero
+        z.next = zero
+        zc = clone_tree(z)
+        check(zc.tag == 7 and zc.child is None and zc.next is None,
+              "zero child/next qwords treated as null in clone_tree")
+        check(node_count(z) == 1 and preorder_tags(z) == [7],
+              "zero child/next qwords treated as null in walkers")
+        check(node_count(zero) == 0 and preorder_tags(zero) == [],
+              "zero root qword treated as null in walkers")
+        try:
+            clone_tree(zero)
+            check(False, "zero root qword raises null source error")
+        except ValueError as exc:
+            check("null source" in str(exc), "zero root qword raises null source error")
+    for bad in (False, 1):
+        bnode = TreeNode(8)
+        bnode.child = bad
+        try:
+            clone_tree(bnode)
+            check(False, "non-zero/bool child qword refused")
+        except ValueError:
+            check(True, "non-zero/bool child qword refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

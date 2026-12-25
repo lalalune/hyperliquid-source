@@ -1,0 +1,37 @@
+{
+ "auto_readme": {
+  "title": "RE-010 #11390 #3929: functions of node #115 from the modify-pair-serializers harness at other codegen-unit counts",
+  "issues": "#11390, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "modify_pair-u3": {
+   "manifest": "../RE-010-node115-modify-pair-serializers/harness/Cargo.toml",
+   "package": "modify_pair",
+   "target": "modify_pair",
+   "cargo": [
+    "--bin",
+    "modify_pair",
+    "--config",
+    "profile.release.package.modify_pair.codegen-units=3",
+    "--config",
+    "profile.release.package.node115-alt-trading-action-serialize.codegen-units=3"
+   ],
+   "own_units": 3
+  }
+ },
+ "bindings": {
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_11modify_pair(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x41c7b30",
+   "build": "modify_pair-u3",
+   "symbol": "^_RNCINvNvNtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator12try_for_each4callRdINtNtBe_6result6ResultuNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENCINvXsi_B1L_QINtB1L_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB1N_6config15StructMapConfigNtB3y_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRIB2X_dEEs0_0E0Cs[0-9A-Za-z]+_11modify_pair(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::iter::traits::iterator::Iterator::try_for_each::call::<&f64, core::result::Result<(), rmp_serde::en",
+   "dependency": "rust-core"
+  }
+ ]
+}

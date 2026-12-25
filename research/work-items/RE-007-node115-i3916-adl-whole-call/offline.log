@@ -1,0 +1,53 @@
+$ python3 research/work-items/RE-007-node115-i3916-adl-whole-call/verify.py --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x446c200..0x4472001 (24065 B)
+ok   FDE 0x457c920..0x457cbeb (715 B)
+ok   FDE 0x3ec0cf0..0x3ec10a2 (946 B)
+ok   FDE 0x3c6d620..0x3c6d7a5 (389 B)
+ok   FDE 0x446b840..0x446bc30 (1008 B)
+ok   FDE 0x4472010..0x4472b92 (2946 B)
+ok   FDE 0x42020f0..0x4202455 (869 B)
+ok   FDE 0x4204b80..0x4204efa (890 B)
+ok   FDE 0x3beb700..0x3beb972 (626 B)
+ok   FDE 0x3beb980..0x3bebd62 (994 B)
+ok   slot 0x64e79d8 holds 0x446c200
+ok   0x43f3ab: self.adl_shortfall_remaining
+ok   0x7d2414: Auto-deleveragings triggered
+ok   0x7d2430: Not performing auto-deleveraging because shortfall is acceptable
+ok   342 calls equal vectors.txt: {'1 rounds': 161, '2 rounds': 137, '3 rounds': 6, 'cases with a surplus': 36, 'panic': 38, 'trades': 455}
+functions of the target interpreted: 116 (the distributor 0x4479590 is recorded, not run)
+0x446c200: 2349 of 4404 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: 212, {'another result': 102, 'none': 43, 'stopped': 67}, without effect ['0x446c563', '0x446c803', '0x446cc42', '0x446cfa8', '0x446d468', '0x446d58c', '0x446d894', '0x446dd2c', '0x446e451', '0x446e9bb', '0x446eea8', '0x446efaf', '0x446f20c', '0x446f384', '0x446f39c', '0x446f441', '0x446f44b', '0x446f481', '0x446f5e1', '0x446f602', '0x446f683', '0x446f6bc', '0x446f6d1', '0x446f722', '0x446f740', '0x446f749', '0x446fce6', '0x446fdaa', '0x446ff4b', '0x446ff6e', '0x446ffe4', '0x447011e', '0x4470176', '0x44701b7', '0x44701c0', '0x44701d7', '0x4470a94', '0x4470abf', '0x4470ad0', '0x4470b59', '0x4470c17', '0x4470c4b', '0x4470c6a']
+
+$ cargo test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --test adl_whole_call_115 --test oracle_close_emulation_115 --test backstop_takeover_115
+running 2 tests
+test every_interpreted_call_is_reproduced ... ok
+test deleveraging_conserves_balances_and_size ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+running 2 tests
+test takeovers_conserve_value_and_size ... ok
+test every_interpreted_call_is_reproduced ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+running 3 tests
+test available_margin_rejects_cross_position_when_isolated_requested ... ok
+test spot_record_side_fill_matches_node115_polarity ... ok
+test replay_all_node115_vectors_byte_for_byte ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Single edits of src/clearinghouse/src/auto_deleverage.rs, and how many of the 342 calls then differ:
+unchanged: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.23s
+equal ranks by lowest address: 5 of 342 differ
+lowest rank first: 66 of 342 differ
+allowance must be exceeded: 3 of 342 differ
+isolated-only assets count like others: 6 of 342 differ
+immediate accounts count like others: 11 of 342 differ
+holder of exactly the rest is kept: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.17s
+isolated value not kept back: 12 of 342 differ
+isolated value at the marks: 12 of 342 differ
+surplus stays: 36 of 342 differ
+holders not checked again: 27 of 342 differ
+one round: 143 of 342 differ
+trades at the marks: 86 of 342 differ
+surpluses settled in reverse: 4 of 342 differ
+restored: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.19s

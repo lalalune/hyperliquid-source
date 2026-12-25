@@ -266,11 +266,11 @@ fn all_29_node115_methods_registered_and_exercised() {
 fn adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling() {
     let mut srv = seeded_server();
 
-    // 1. Oversized HTTP body (> 1 MiB = 0x100000) -> 413
+    // 1. Oversized HTTP body (> 2 MiB = 0x200000) -> 413
     let huge = vec![b' '; EVM_RPC_MAX_BODY_BYTES + 1];
     let (status, body) = srv.handle_http_body(&huge);
     assert_eq!(status, 413);
-    assert!(body.contains(&JSONRPC_INVALID_REQUEST.to_string()));
+    assert_eq!(body, "Failed to buffer the request body: length limit exceeded");
 
     // 2. Malformed JSON -> -32700 "Parse error"
     let (status, body) = srv.handle_http_body(br#"{"jsonrpc":"2.0""#);
@@ -508,6 +508,85 @@ fn system_transaction_objects() {
         }
     }
     assert!(differences.is_empty(), "{differences:?}");
+}
+
+#[test]
+fn block_bloom_covers_only_its_own_receipts_in_both_transaction_views() {
+    fn check(srv: &mut EvmRpcServer, height: u64, hash_byte: &str, bits: &[usize]) {
+        let mut bytes = [0u8; 256];
+        for &bit in bits {
+            bytes[255 - bit / 8] |= 1 << (bit % 8);
+        }
+        let expected = format!("0x{}", bytes.iter().map(|b| format!("{b:02x}")).collect::<String>());
+        let hash = format!("0x{}", hash_byte.repeat(32));
+        for (method, selector) in [
+            ("eth_getBlockByNumber", format!("0x{height:x}")),
+            ("eth_getBlockByHash", hash),
+        ] {
+            for full in [false, true] {
+                let body = format!(
+                    r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{selector}",{full}]}}"#
+                );
+                let (status, reply) = srv.handle_http_body(body.as_bytes());
+                assert_eq!(status, 200);
+                let parsed = evm_rpc::parse_json(&reply).unwrap();
+                let result = parsed.get_field("result").unwrap();
+                assert_eq!(
+                    result.get_field("logsBloom").and_then(|v| v.as_str()),
+                    Some(expected.as_str()),
+                    "{method} full={full} height={height} bits={bits:?}"
+                );
+                let bloom_at = reply.find(r#""logsBloom":"#).unwrap();
+                assert!(reply.find(r#""parentHash":"#).unwrap() < bloom_at);
+                assert!(bloom_at < reply.find(r#""number":"#).unwrap());
+            }
+        }
+    }
+
+    // Low bit of the last byte is bit zero. These are the bits observed in
+    // the #115 scalar writer replay in RE-011-i3922-block-logs-bloom.
+    let mut srv = seeded_server();
+    let first = [260, 556, 688, 867, 958, 1092];
+    let both = [
+        236, 260, 381, 556, 688, 778, 814, 867, 958, 1030, 1092, 1546, 1822, 1936, 2009,
+    ];
+    check(&mut srv, 2, "b2", &[]);
+    check(&mut srv, 1, "b1", &first);
+
+    let mut tx = srv.backend.transactions[&[0xc1; 32]].clone();
+    let mut receipt = srv.backend.receipts[&tx.hash].clone();
+    tx.hash = [0xc2; 32];
+    tx.tx_index = 1;
+    tx.nonce += 1;
+    receipt.tx_hash = tx.hash;
+    receipt.tx_index = 1;
+    receipt.cumulative_gas_used += receipt.gas_used;
+    let log = &mut receipt.logs[0];
+    log.tx_hash = Some(tx.hash);
+    log.tx_index = 1;
+    log.log_index = 1;
+    log.address = [0x33; 20];
+    log.topics = vec![[0x55; 32], [0xf0; 32]];
+    log.data = vec![0xbe, 0xef];
+    srv.backend
+        .blocks_by_number
+        .get_mut(&1)
+        .unwrap()
+        .tx_hashes
+        .push(tx.hash);
+    srv.backend.insert_tx_and_receipt(tx, receipt);
+    check(&mut srv, 1, "b1", &both);
+    check(&mut srv, 2, "b2", &[]);
+
+    // Header bytes take precedence over the reconstructed receipt union,
+    // including the all-zero header. Exercise the two most distant bits.
+    srv.backend.header_blooms.insert([0xb1; 32], [0; 256]);
+    let mut archived = [0; 256];
+    archived[0] = 0x80;
+    archived[255] = 1;
+    srv.backend.header_blooms.insert([0xb2; 32], archived);
+    check(&mut srv, 1, "b1", &[]);
+    check(&mut srv, 2, "b2", &[0, 2047]);
 }
 
 #[test]

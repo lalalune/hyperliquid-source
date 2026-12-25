@@ -347,7 +347,9 @@ fn a_failed_peer_is_dialed_again_and_then_another_one() {
 fn a_node_that_does_not_listen_opens_no_stream() {
     let node = genesis("deaf", &cluster());
     let streams = accept(21);
-    let peer = Node::start(&genesis("deaf-peer", &cluster()), Some(22), &[]);
+    // The node keeps writing below its directory, so that must outlive it.
+    let peer_dir = genesis("deaf-peer", &cluster());
+    let peer = Node::start(&peer_dir, Some(22), &[]);
     let running = Node::start(&node, None, &[21, 22]);
     running.wait_for(&format!("loopback peer {}: in sync", ip(22)));
     assert!(streams.recv_timeout(Duration::from_secs(3)).is_err());

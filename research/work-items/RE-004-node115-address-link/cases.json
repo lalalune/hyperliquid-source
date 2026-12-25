@@ -1,0 +1,67 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Address link of the deploy action: four checked addresses, three copies",
+  "issues": "#3908",
+  "notes": "**What the function does** (offsets from the code; 0x2c51ab0 and 0x55c1110 are the same code for the shorter state layout, 0x55c1580 is the copy for\nthe longer one). `fn(out: &mut Result<(), Error>, state, request)`; the error record has 0x70 bytes, tag 0x1a2 is success. The request is a `u64`\nversion at +0x00 and four 20-byte addresses a, b, c, d at +0x08, +0x1c, +0x30, +0x44.\n\n1. Version not 0: error 0x101. `a == b`: error 0x166.\n2. `check(state, a, false)?` and `check(state, b, true)?` (0x2c57e90, 0x55cdd30 or 0x55cd8a0, pair checks that other packets compare).\n3. The first row of the token table (vector at +0xa8, that is `spot_meta.tokens`, stride 0x158) is unwrapped at `l1/src/spot_meta.rs:119:33`. Its optional\n   address at +0x12c must exist (error 0x167) and differ from d (error 0x168).\n4. The account of c in the EVM state (0x434d930; state +0x1108, long layout +0x1c78) must have no code: `code_hash.unwrap_or(KECCAK_EMPTY) == KECCAK_EMPTY`.\n   c must also be absent from the index map at +0x968 (long layout +0x14d8). Otherwise error 0x169.\n5. `links.entry(0)` in the ring-or-tree map at +0x398. Vacant: insert the 0xa0-byte record (a, b, c, d, a flag, two empty maps, a zero counter).\n   Occupied: the stored d and c must equal the new ones (errors 0x168 and 0x169), then a and b are replaced.\n\nEach copy has one caller: 0x2913750 calls 0x2c51ab0, 0x50d3f40 calls 0x55c1110 and 0x50d3530 calls 0x55c1580. RE-009-quantities-deploy-dispatch-115 describes\n0x50d3f40 as a seven-way action dispatcher whose last arm this is; RE-004-quantity-name-dispatch-115 describes 0x2913750.\n\n**Observed**: offsets, sizes, constants, error tags, order of checks, call targets. **Inferred**: all names, and the reading of step 4 as \"a fresh address\".\n\n**What closed the open difference.** [RE-006-node115-orderbook-link4](../RE-006-node115-orderbook-link4/README.md) had the three functions at full length\nwith five differing bytes each: the node's frame is 0x20 bytes larger although no instruction touches the extra slot, and the test of the map entry's\ntag has another form. Two changes in the source of step 3 give the node's code:\n\n* `let Some(contract) = &token.contract else { return Err(..) }` in place of `token.contract.as_ref().ok_or(..)?` gives `cmp byte [tag], 0; je`.\n* The comparison `d == contract` works on a copy of the token's address whose life ends before the branch. Instruction selection then forwards the copy and\n  removes its stores, but the 20-byte stack object stays reserved. The 32-byte code hash of step 4 leaves a slot of the same kind.\n\nThe rest of the source is that of the earlier packet (MIT, this repository), with the error enum and the map entry model copied from it.\n\n**Build devices**: the model is a library crate, so that public functions are called through the GOT; `#[inline(never)]` on the compared functions and on the\ncallees that the node calls out of line; one module per state layout; `registry_users` as a second user of the map lookup. The account lookup and the address\nchecks are boundaries only, their bodies are stand-ins."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_12address_link3evm7account(\\.llvm\\.\\d+)?$": "0x434d930",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_12address_link5state10check_long(\\.llvm\\.\\d+)?$": "0x55cd8a0"
+ },
+ "cases": [
+  {
+   "address": "0x2c51ab0",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_12address_link10link_short4link(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "address_link::link_short::link [probe names]",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_12address_link5state11check_short(\\.llvm\\.\\d+)?$": "0x2c57e90",
+    "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_Ayj8_E12get_index_ofBO_ECs[0-9A-Za-z]+_12address_link(\\.llvm\\.\\d+)?$": "0x2b6e200",
+    "^_RNvMs_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB4_5L1MapyNtNtB6_5state4LinkE5entryB6_(\\.llvm\\.\\d+)?$": "0x2dbc240",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_13OccupiedEntryyNtNtB7_5state4LinkE7get_mutB7_(\\.llvm\\.\\d+)?$": "0x2425490",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_11VacantEntryyNtNtB7_5state4LinkE12insert_entryB7_(\\.llvm\\.\\d+)?$": "0x2424c30",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_13OccupiedEntryyNtNtB7_5state4LinkE8into_mutB7_(\\.llvm\\.\\d+)?$": "0x24255d0"
+   }
+  },
+  {
+   "address": "0x55c1110",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_12address_link10link_short4link(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "address_link::link_short::link [probe names]",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_12address_link5state11check_short(\\.llvm\\.\\d+)?$": "0x55cdd30",
+    "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_Ayj8_E12get_index_ofBO_ECs[0-9A-Za-z]+_12address_link(\\.llvm\\.\\d+)?$": "0x4ef42f0",
+    "^_RNvMs_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB4_5L1MapyNtNtB6_5state4LinkE5entryB6_(\\.llvm\\.\\d+)?$": "0x4dc31d0",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_13OccupiedEntryyNtNtB7_5state4LinkE7get_mutB7_(\\.llvm\\.\\d+)?$": "0x4da8da0",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_11VacantEntryyNtNtB7_5state4LinkE12insert_entryB7_(\\.llvm\\.\\d+)?$": "0x4da8390",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_13OccupiedEntryyNtNtB7_5state4LinkE8into_mutB7_(\\.llvm\\.\\d+)?$": "0x4da8e10"
+   }
+  },
+  {
+   "address": "0x55c1580",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_12address_link9link_long4link(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "address_link::link_long::link [probe names]",
+   "bindings": {
+    "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_Ayj8_E12get_index_ofBO_ECs[0-9A-Za-z]+_12address_link(\\.llvm\\.\\d+)?$": "0x4ef42f0",
+    "^_RNvMs_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB4_5L1MapyNtNtB6_5state4LinkE5entryB6_(\\.llvm\\.\\d+)?$": "0x4dc31d0",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_13OccupiedEntryyNtNtB7_5state4LinkE7get_mutB7_(\\.llvm\\.\\d+)?$": "0x4da8da0",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_11VacantEntryyNtNtB7_5state4LinkE12insert_entryB7_(\\.llvm\\.\\d+)?$": "0x4da8390",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_12address_link6l1_mapINtB5_13OccupiedEntryyNtNtB7_5state4LinkE8into_mutB7_(\\.llvm\\.\\d+)?$": "0x4da8e10"
+   }
+  }
+ ]
+}

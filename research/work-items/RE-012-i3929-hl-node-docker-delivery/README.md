@@ -3,7 +3,7 @@
 - Component: `src/hl-node` image; issue #3929, release requirement 7. It also repeats the container part of RR-05 and RR-09.
 - Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source: commit `a1b7eedacf5c680457fce9e4ecc72edd1a5ed194`.
+- Source: commit `52e0d59c4936ee2545b9beb19437cdde18b7e3de`.
 - Status: delivery check of existing reconstructions, and a repair of the shipped notices. It has no new target observation and
   requests no gate. The captured node was not run.
 
@@ -19,15 +19,26 @@ Yes, with one repair to the notices. [container-acceptance.log](container-accept
 
 | Check | Result |
 | --- | --- |
-| Two builds with `--no-cache --network=none`, one after the other | same binary, SHA-256 `0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b`, and same notices |
-| Build time | 477 and 597 s, with four jobs on a shared machine |
+| Two builds with `--no-cache --network=none`, one after the other | same binary, SHA-256 `d048ac56bc12f3511588d235ae1d85929afe6eb0f0f6334817203f708404b2cb`, and same notices |
+| Build time | the second build took 1,667 s, with four jobs on a machine shared with two test suites |
 | Builder image | needs no change: `librocksdb-sys` has stored bindings for this target, so libclang is not used |
 | Shared libraries | the 7 of #115, all present in the pinned `ubuntu:24.04` |
-| Notices in `/usr/share/doc/hl-node` | 63 of 63 linked vendored packages, the MIT licence, and 7 files for the Rust standard library |
+| Notices in `/usr/share/doc/hl-node` | 64 of 64 linked vendored packages, the MIT licence, and 7 files for the Rust standard library |
 | Run as UID 10000, read-only root, no capabilities, no network | `/health`, `/info`, `/evm`; a request over 1 MiB gets 413; `POST /shutdown` exits 0 |
 | Restart from the volume, and after SIGKILL | same state root |
 | Corrupt `lt_hashes.json` | refused with exit code 4 |
 | Two containers | the follower fetches three blocks with a trade and a funding payment, and keeps root and account state after a kill |
+
+This is the second run of the packet. The first, on commit `a1b7eedacf5c`, came before `shlex` was linked and before later engine changes.
+
+- The first try of build 2 ended after 77 s, before any compilation, with "frontend grpc server closed unexpectedly" from BuildKit on
+  a loaded machine. It was started again from the same source archive (SHA-256 `8d64b340…`).
+- With the block data of the first run, the follower refused the blocks: it computed another state root for height 4 than they state.
+  Data written by `seed.rs` from this commit has the computed root, and the run passes. Roots 1 and 2 are the same in both sets, 3 and 4
+  are not. So the data must come from the same source as the image. Which engine change moved root 3 was not looked up.
+
+- `sbom.json` describes the built commit, with `src/hl-node/Cargo.lock` `227678dc…`. A later lock adds the missing `l1-shared` edge of
+  `node115-scale-zero-caller`. No image was built with it.
 
 ## Repaired: notices that only a source header states
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #![forbid(unsafe_code)]
+pub mod selector6;
 #[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn main() {

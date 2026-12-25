@@ -26,6 +26,28 @@ const CODE_DEPOSIT_GAS: u64 = 200;
 const COLD_ACCOUNT_ACCESS: u64 = 2_600;
 const COLD_SLOAD: u64 = 2_100;
 const WARM_ACCESS: u64 = 100;
+/// The part of an opcode's price that #115's loop takes before it calls the handler (`0x4340af9`, a u16 per
+/// opcode; `RE-011-i3918-transaction-execution`). Without that much gas the frame is out of gas, whatever the
+/// stack holds and even if the fork does not have the opcode. The handlers below charge the whole price.
+#[rustfmt::skip]
+const FIRST_GAS: [u16; 256] = [
+    0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5, 0, 0, 0, 0,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0,
+    30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    2, 100, 2, 2, 2, 3, 2, 3, 2, 3, 2, 100, 100, 2, 3, 100,
+    20, 2, 2, 2, 2, 2, 2, 5, 2, 3, 2, 2, 0, 0, 0, 0,
+    2, 3, 3, 3, 100, 0, 8, 10, 2, 2, 2, 1, 100, 100, 3, 2,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    375, 375, 375, 375, 375, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0,
+    0, 100, 100, 0, 100, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 5000,
+];
 const CALL_STIPEND: u64 = 2_300;
 
 /// Block-level execution context visible to opcodes.
@@ -422,7 +444,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             return Ok(CallOutcome::refused(Halt::CallTooDeep, inp.gas));
         }
         let cp = self.journal.checkpoint();
-        if inp.transfers_value && (!inp.is_static || !inp.value.is_zero()) {
+        // Without a value the target is still touched, also by STATICCALL.
+        if inp.transfers_value {
             let to = if inp.kind == CallKind::CallCode { inp.caller } else { inp.target };
             match self.journal.transfer(&inp.caller, &to, inp.value) {
                 Ok(()) => {}
@@ -544,11 +567,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                     return Ok(CallOutcome::halt(h));
                 }
                 frame.gas -= CODE_DEPOSIT_GAS * len as u64;
-                self.journal.set_code(&address, output);
+                self.journal.set_code(&address, output.clone());
                 Ok(CallOutcome {
                     kind: ExitKind::Success,
                     gas_left: frame.gas,
-                    output: Vec::new(),
+                    output,
                     created: Some(address),
                 })
             }
@@ -590,6 +613,9 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         let op = code[f.pc];
         f.pc += 1;
         let spec_cancun = self.cancun();
+        if f.gas < u64::from(FIRST_GAS[op as usize]) {
+            return Err(Halt::OutOfGas.into());
+        }
         match op {
             0x00 => return Ok(Flow::Exit(ExitKind::Success, Vec::new())),
             // ---- arithmetic ----
@@ -948,7 +974,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x80..=0x8f => {
                 f.charge(3)?;
                 let n = (op - 0x7f) as usize;
-                f.need(n)?;
+                // #115 reports a missing operand as an overflow here.
+                f.need(n).map_err(|_| Halt::StackOverflow)?;
                 let v = f.stack[f.stack.len() - n];
                 f.push(v)?;
             }
@@ -1049,6 +1076,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
     }
 
     fn op_call(&mut self, f: &mut Frame, op: u8) -> Result<(), Stop> {
+        f.charge(WARM_ACCESS)?;
         let gas_req = f.pop()?;
         let to = f.pop()?.to_address();
         let value = if op == 0xf1 || op == 0xf2 { f.pop()? } else { U256::ZERO };
@@ -1061,7 +1089,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         let (ro, rl) = f.range(r_off, r_len)?;
 
         let cold = self.journal.warm_address(&to);
-        let mut cost = if cold { COLD_ACCOUNT_ACCESS } else { WARM_ACCESS };
+        let mut cost = if cold { COLD_ACCOUNT_ACCESS - WARM_ACCESS } else { 0 };
         if has_value && (op == 0xf1 || op == 0xf2) {
             cost += 9_000;
             if op == 0xf1 && self.journal.is_empty(&to) {
@@ -1118,7 +1146,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 target: to,
                 code_address: to,
                 value: U256::ZERO,
-                transfers_value: false,
+                transfers_value: true,
                 input,
                 gas: callee_gas,
                 is_static: true,

@@ -1,13 +1,13 @@
 # RE-012-i3929-hl-node-docker-delivery acceptance run
-source_commit=a1b7eedacf5c680457fce9e4ecc72edd1a5ed194
+source_commit=52e0d59c4936ee2545b9beb19437cdde18b7e3de
 target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Docker version 29.7.0, build c1eba93
-image_1=sha256:bfa015541ccc7602732050ab8fdb16ca548059035e736ccb949f479ec1a2f995
-image_2=sha256:6d50425527ff4551efe9ab454a33daad23ef0893b89a780de80e9f58b8a7c8e9
-binary_sha256_1=0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b
-binary_sha256_2=0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b
-notices_sha256_1=9560deca41faa51ff845073d71857a5ee8852616a0b53e9212cbcc53b5173bf9
-notices_sha256_2=9560deca41faa51ff845073d71857a5ee8852616a0b53e9212cbcc53b5173bf9
+image_1=sha256:4744c5d0b9bf9f7951d386eb21c5ef93d287ea0eaf603442141585c830c2d092
+image_2=sha256:6506c5eabdcb046cfde763c915038c5ff52975caf756a64c19d4f65ceee1d2f8
+binary_sha256_1=d048ac56bc12f3511588d235ae1d85929afe6eb0f0f6334817203f708404b2cb
+binary_sha256_2=d048ac56bc12f3511588d235ae1d85929afe6eb0f0f6334817203f708404b2cb
+notices_sha256_1=128ca5936ac013c0c6615ca1fdec4f8a6d7ecdb803be6d48e29dc7413dcb06c2
+notices_sha256_2=128ca5936ac013c0c6615ca1fdec4f8a6d7ecdb803be6d48e29dc7413dcb06c2
 Reproducible binary SHA-256 MATCH!
 Reproducible notices MATCH!
 platform=linux/amd64 user=hluser
@@ -25,7 +25,7 @@ hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncom
 === 2. Notices in /usr/share/doc/hl-node ===
 notices_root_license=OK
 rust_stdlib_notices=7
-vendored_packages=63 missing=0
+vendored_packages=64 missing=0
 native notice: librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.Apache
 native notice: librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.leveldb
 native notice: librocksdb-sys-0.11.0+8.1.1/snappy/COPYING
@@ -98,6 +98,7 @@ src/node115-db/vendor/libz-sys-1.1.33
 src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0
 src/node115-db/vendor/once_cell-1.21.4
 src/node115-db/vendor/rocksdb-0.21.0
+src/node115-db/vendor/shlex-1.3.0
 src/node115-db/vendor/snap-1.1.1
 src/node115-db/vendor/tracing-core-0.1.36
 src/node115-db/vendor/twox-hash-2.1.5

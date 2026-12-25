@@ -1,0 +1,26 @@
+$ verify.py --rebuild
+0x232dff0..0x232e7c5: 2005 B, 1896 raw equal, 28 fields, 22 bindings, 10 switch arms, 112 B LSDA, call frame program equal, 0 non-relocation diffs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ variants.py
+empty input gives the zero address: 1992 B vs 2005, rejected (FDE extent)
+index starts at one: 2083 B vs 2005, rejected (FDE extent)
+base fee supplied: 2005 B vs 2005, rejected (LSDA)
+explicit sender ignored for calls: 1998 B vs 2005, rejected (FDE extent)
+lock scope cannot unwind: 2005 B vs 2005, rejected (LSDA)
+row kept whole: 1962 B vs 2005, rejected (FDE extent)
+envelope converted in the same crate: 2085 B vs 2005, rejected (FDE extent)
+0x232dff0..0x232e7c5: 2005 B, 1896 raw equal, 28 fields, 22 bindings, 10 switch arms, 112 B LSDA, call frame program equal, 0 non-relocation diffs
+corrupt opcode: rejected (difference outside relocations)
+corrupt field: rejected (difference outside relocations)
+corrupt binding: rejected (GOT binding)
+corrupt constant: rejected (pool)
+corrupt label: rejected (label)
+corrupt switch arm: rejected (switch arms)
+corrupt LSDA: rejected (LSDA)
+corrupt call frame: rejected (call frame program)
+$ cargo +1.95.0 test -p rows --offline --locked
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test tests::block_fields_and_hash ... ok
+test tests::every_type_keeps_its_payload ... ok
+test tests::no_rows ... ok
+test tests::sender_precedence ... ok

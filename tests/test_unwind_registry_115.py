@@ -68,5 +68,49 @@ class TestUnwindRegistry115(unittest.TestCase):
             ur.validate_unwind_record(base, va + 1, self.target)
 
 
+    def test_exclude_respellings_still_exclude_the_sweep(self):
+        # exclude names the file, not one spelling of it: a sweep
+        # computing its own prior excludes its results.tsv by a
+        # ./, ../, absolute or symlinked spelling and must still
+        # be left out, or it imports its own verdicts as evidence.
+        import tempfile
+
+        frame = {"range": (0, 16), "cfa": b"\x00\x00", "cie": None,
+                 "personality": None, "lsda": None, "types": ()}
+
+        class FakeTarget:
+            fdes = {0x1000: object()}
+
+            def frame(self, va):
+                return frame
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sweep_dir = (root / "research/work-items"
+                         / "RE-002-i11364-unwind-sweep-w9")
+            sweep_dir.mkdir(parents=True)
+            results = sweep_dir / "results.tsv"
+            results.write_text(
+                "start\tresult\trecord\n1000\tpadding\t"
+                + "0" * 16 + "\n")
+            rel = ("research/work-items/"
+                   "RE-002-i11364-unwind-sweep-w9/results.tsv")
+            # Control: unexcluded, the sweep row is imported.
+            self.assertIn(0x1000, ur.import_ledgers(FakeTarget(), root))
+            (root / "link").symlink_to(sweep_dir)
+            for spelling in (
+                    rel,
+                    "./" + rel,
+                    "research/work-items/../work-items/"
+                    "RE-002-i11364-unwind-sweep-w9/results.tsv",
+                    str(results),
+                    "link/results.tsv"):
+                with self.subTest(spelling=spelling):
+                    self.assertEqual(
+                        ur.import_ledgers(FakeTarget(), root,
+                                          exclude=[spelling]),
+                        {})
+
+
 if __name__ == "__main__":
     unittest.main()

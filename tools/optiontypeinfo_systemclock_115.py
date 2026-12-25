@@ -171,7 +171,8 @@ def copy_record(out, src):
     type+verification (8 bytes at +0xa8) and flags (4 bytes at
     +0xb0). The +0x04 padding dword is never written. Returns out.
     """
-    out["+0x00"] = src["+0x00"]
+    out["+0x00"] = (src["+0x00"] & 0xFFFFFFFF
+                    if isinstance(src["+0x00"], int) else src["+0x00"])
     for off in range(0x08, 0xA8, 0x20):
         m = f"+0x{off:02x}"
         out[m] = {"functor": None, "manager": None, "invoker": None}
@@ -193,9 +194,12 @@ def copy_record(out, src):
             manager(2)
             out[m]["manager"] = hook
             out[m]["invoker"] = src[f"+0x{off + 24:02x}"]
-    out["+0xa8"] = src["+0xa8"]
-    out["+0xac"] = src["+0xac"]
-    out["+0xb0"] = src["+0xb0"]
+    out["+0xa8"] = (src["+0xa8"] & 0xFFFFFFFF
+                    if isinstance(src["+0xa8"], int) else src["+0xa8"])
+    out["+0xac"] = (src["+0xac"] & 0xFFFFFFFF
+                    if isinstance(src["+0xac"], int) else src["+0xac"])
+    out["+0xb0"] = (src["+0xb0"] & 0xFFFFFFFF
+                    if isinstance(src["+0xb0"], int) else src["+0xb0"])
     return out
 
 
@@ -231,7 +235,10 @@ def status_move(dst, src):
     """
     if dst is src:
         return dst
-    dst.code, dst.subcode = src.code & 0xFF, src.subcode
+    # 0x5fcdf7d..0x5fcdf89: movzbl (%rsi),%eax; mov %al,(%rdi) and
+    # movzbl 0x1(%rsi),%eax; mov %al,0x1(%rdi) copy both code and subcode
+    # as single unsigned bytes.
+    dst.code, dst.subcode = src.code & 0xFF, src.subcode & 0xFF
     old_state = dst.state
     dst.state = src.state
     src.code = 0

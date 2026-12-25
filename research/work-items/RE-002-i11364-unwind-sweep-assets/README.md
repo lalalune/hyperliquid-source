@@ -22,9 +22,9 @@ the window they copy (label `copy of node115-... (0x...)`).
 
 | Group and verdict | Windows | FDE bytes | LSDA bytes |
 | --- | ---: | ---: | ---: |
-| open.equal (record equal) | 258 | 18,392 | 9,585 |
+| open.equal (record equal) | 263 | 18,756 | 9,585 |
 | open.padding (equal apart from end-of-object DW_CFA_nop) | 44 | 3,268 | 1,318 |
-| total rows | 302 | 21,660 | 10,903 |
+| total rows | 307 | 22,024 | 10,903 |
 
 Rerun of 2026-12-24 (last section of offline.log): Cargo harnesses of packets that landed or changed since the
 previous run were built (478 harnesses attempted, 178 with functions). Rows went from 184 to 194, and equal from 164 to 175.
@@ -50,7 +50,8 @@ ingests the objects each one leaves under work/ or TMPDIR. 47 packets have a rep
 (5 packets) added 4 equal rows (spot-twap-placement 2, spot-slot-collection 1, spot-iterator-compiled 1): 286 rows, 245 equal. With build.sh and --out-arg (each script gets a new path work/uaN) over
 open-2026-12-24c.txt, 14 packets ran and 16 rows were added, 13 equal and 3 padding (the three elf-price-readers rows):
 302 rows, 258 equal, 44 padding. Scripts that need more than one argument (state-sequence-writers) or other inputs
-exited without objects.
+exited without objects. The 14 build.sh configurations listed in the RE-002-node115-state-sequence-writers README, ingested one by one,
+made its 5 open assets windows equal: 307 rows, 263 equal, 44 padding. Its two agents configurations exit 101 and leave no objects.
 
 The first --report run in offline.log listed 3 of the 136 equal rows as improved over a worse verdict in another
 ledger. Once this packet results.tsv exists, tools/unwind_registry.py merges the best verdict per window, so the
@@ -91,4 +92,4 @@ perp-quantity-fmt 3, core-debug-partials 2). Its harness rows carry the suffix `
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
     python3 tools/run_tests.py --only tests/test_unwind_sweep_assets_3908_115.py
 
-`verify.py` without options rechecks the 302 rows and 6 negative controls (all rejected) against #115.
+`verify.py` without options rechecks the 307 rows and 6 negative controls (all rejected) against #115.

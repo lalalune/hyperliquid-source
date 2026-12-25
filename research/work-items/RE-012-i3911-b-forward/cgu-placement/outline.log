@@ -1,0 +1,104 @@
+$ bash research/work-items/RE-012-i3911-b-forward/cgu-placement/outline.sh
+closure call_once shim: 2754 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::park::drop_waker
+  calls tokio::runtime::park::wake_by_ref
+  calls tokio::runtime::scheduler::defer::Defer::defer
+  calls tokio::sync::mpsc::list::Rx<T>::pop
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: no same-size probe instance
+  #115 0x581b6b0 list::Tx<T>::push 517 B: no same-size probe instance
+  #115 0x5818e00 list::Rx<T>::pop 510 B: no same-size probe instance
+closure shim at 0x0000000000030670 size 2754
+ins 566 555 equal 209
+delete 7 ['mov    QWORD PTR [rsp+N],rdi', 'movabs r12,N'] []
+insert 13 [] ['mov    rcx,QWORD PTR [rdi+N]', 'mov    QWORD PTR [rsp+N],rcx', 'mov    rcx,QWORD PTR [rdi+N]', 'mov    QWORD PTR [rsp+N],rcx', 'mov    rdx,QWORD PTR [rdi+N]', 'mov    QWORD PTR [rsp+N],rdx']
+replace 15 ['mov    r13,N', 'nop    DWORD PTR [rax+rax*1+N]', 'movzx  eax,BYTE PTR fs:[r13+N]'] ['mov    rbp,N', 'data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]', 'movzx  eax,BYTE PTR fs:[rbp+N]']
+replace 19 ['je     5a35500'] ['je     30740']
+replace 21 ['je     5a3550c'] ['je     3074b']
+replace 25 ['mov    BYTE PTR fs:[r13+N],N', 'nop    DWORD PTR [rax+rax*1+N]', 'cmp    BYTE PTR fs:[r13+N],N', 'jne    5a35e20'] ['mov    BYTE PTR fs:[rbp+N],N', 'cs nop WORD PTR [rax+rax*1+N]', 'cmp    BYTE PTR fs:[rbp+N],N', 'jne    31008']
+replace 31 ['jne    5a35d7a'] ['jne    30f6b']
+replace 34 ['jle    5a35e7e'] ['jle    31066']
+replace 41 ['jmp    5a35572', 'data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]'] ['jmp    307c3', 'cs nop WORD PTR [rax+rax*1+N]', 'cmp    rax,N', 'jne    30fcc', 'xor    eax,eax', 'xchg   QWORD PTR [r12+N],rax']
+replace 44 ['lock cmpxchg BYTE PTR [r14],r15b', 'mov    r15,QWORD PTR [rsp+N]', 'jne    5a35a09', 'movzx  ebx,BYTE PTR fs:[r13+N]', 'cmp    ebx,N', 'je     5a355a0'] ['lock cmpxchg BYTE PTR [r15],r13b', 'mov    rbx,QWORD PTR [rsp+N]', 'jne    30aee', 'movzx  r12d,BYTE PTR fs:[rbp+N]', 'cmp    r12d,N', 'je     307f0']
+replace 53 ['jmp    5a355b6'] ['jmp    30804']
+replace 57 ['mov    BYTE PTR fs:[r13+N],N', 'xchg   ax,ax', 'movzx  ebx,BYTE PTR fs:[r13+N]', 'movzx  edx,BYTE PTR fs:[r13+N]', 'mov    WORD PTR fs:[r13+N],N'] ['mov    BYTE PTR fs:[rbp+N],N', 'movzx  r12d,BYTE PTR fs:[rbp+N]', 'movzx  edx,BYTE PTR fs:[rbp+N]', 'mov    WORD PTR fs:[rbp+N],N']
+replace 63 ['mov    BYTE PTR [rsp+N],bl'] ['mov    BYTE PTR [rsp+N],r12b']
+replace 69 ['je     5a355e1'] ['je     30830']
+replace 71 ['mov    QWORD PTR [rsp+N],r15'] ['mov    QWORD PTR [rsp+N],rbx']
+replace 73 ['jne    5a35e4a', 'mov    r15,r12'] ['jne    31032']
+replace 76 ['mov    DWORD PTR [rsp+N],ebx'] ['mov    DWORD PTR [rsp+N],r12d']
+replace 78 ['jne    5a35630', 'movzx  r12d,BYTE PTR fs:[r13+N]', 'mov    rcx,r13', 'movzx  r13d,BYTE PTR fs:[r13+N]', 'mov    eax,r13d', 'cmp    r12b,N'] ['jne    30870', 'movzx  r13d,BYTE PTR fs:[rbp+N]', 'mov    rcx,rbp', 'movzx  ebp,BYTE PTR fs:[rbp+N]', 'mov    eax,ebp', 'cmp    r13b,N']
+replace 90 ['jmp    5a35636', 'data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]'] ['jmp    30875', 'nop    DWORD PTR [rax+N]', 'xor    ebp,ebp']
+delete 93 ['xor    r12d,r12d', 'mov    BYTE PTR [rsp+N],r12b'] []
+insert 96 [] ['mov    BYTE PTR [rsp+N],bpl']
+replace 97 ['mov    rbx,QWORD PTR [rax]', 'lea    r14,[rbx+N]', 'lea    rbp,[rbx+N]'] ['mov    r12,QWORD PTR [rax]', 'lea    r15,[r12+N]', 'lea    r14,[r12+N]']
+replace 101 ['mov    rsi,r14', 'mov    rdx,rbp', 'call   5818e00', 'mov    rdx,QWORD PTR [rsp+N]'] ['mov    rsi,r15', 'mov    rdx,r14', 'call   31a70', 'mov    rbx,QWORD PTR [rsp+N]']
+replace 106 ['cmp    rdx,rax', 'je     5a35710', 'cmp    rdx,r15', 'jne    5a35720', 'lea    rdi,[rbx+N]'] ['cmp    rbx,rax', 'je     30960', 'movabs rax,N', 'cmp    rbx,rax', 'jne    30980', 'lea    rdi,[r12+N]']
+replace 114 ['mov    rsi,r14', 'mov    rdx,rbp', 'call   5818e00', 'mov    rbp,QWORD PTR [rsp+N]'] ['mov    rsi,r15', 'mov    rdx,r14', 'call   31a70', 'mov    rbx,QWORD PTR [rsp+N]']
+replace 119 ['cmp    rbp,rax', 'je     5a35793', 'cmp    rbp,r15', 'jne    5a3579a', 'cmp    BYTE PTR [rbx+N],N', 'jne    5a35863'] ['cmp    rbx,rax', 'je     30960', 'movabs rax,N', 'cmp    rbx,rax', 'jne    30980', 'cmp    BYTE PTR [r12+N],N']
+replace 127 ['jae    5a35863', 'mov    r12,r15', 'lea    rbp,[r15-N]'] ['jae    30a49', 'movabs r15,N', 'lea    rbx,[r15-N]']
+replace 132 ['jmp    5a357ee', 'cs nop WORD PTR [rax+rax*1+N]'] ['jmp    30975', 'data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]']
+replace 135 ['jmp    5a3576b'] ['mov    al,N', 'mov    DWORD PTR [rsp+N],eax', 'movabs r15,N', 'xor    r13d,r13d', 'jmp    309df']
+replace 137 ['lock sub QWORD PTR [rbx+N],N', 'jb     5a35dd5'] ['lock sub QWORD PTR [r12+N],N', 'mov    r13d,N', 'jb     30fc6']
+replace 151 ['mov    r12,r15', 'xor    r14d,r14d', 'mov    ebx,DWORD PTR [rsp+N]', 'mov    rbp,rdx', 'cmp    bl,N', 'mov    r13,N'] ['movabs r15,N', 'mov    r12d,DWORD PTR [rsp+N]', 'cmp    r12b,N', 'mov    rbp,N', 'je     30a08', 'movzx  eax,BYTE PTR fs:[rbp+N]']
+replace 175 ['mov    r12,r15', 'xor    r14d,r14d', 'mov    ebx,DWORD PTR [rsp+N]', 'cmp    bl,N', 'mov    r13,N', 'jne    5a358dc'] ['mov    rdi,QWORD PTR [rsp+N]', 'call   6e930', 'mov    rbx,r15', 'jmp    309e4', 'test   r13b,r13b', 'je     30a8f']
+replace 189 ['je     5a358ae'] ['je     30a34']
+replace 191 ['jne    5a3584a', 'lea    rax,[r12-N]'] ['jne    30acf', 'lea    rax,[r15-N]']
+replace 194 ['jae    5a35e3b'] ['jae    31023']
+replace 196 ['je     5a358ae'] ['je     30a34']
+replace 201 ['call   5cfc310', 'mov    rbp,r12', 'jmp    5a358d0', 'mov    al,N', 'mov    DWORD PTR [rsp+N],eax', 'test   r12b,r12b'] ['call   6d4c0', 'mov    rbx,r15', 'jmp    309e4', 'mov    rdi,r15', 'xor    esi,esi', 'call   QWORD PTR [rip+N]']
+replace 239 ['mov    BYTE PTR fs:[r13+N],N', 'xor    r14d,r14d'] ['mov    BYTE PTR fs:[rbp+N],N']
+replace 242 ['mov    BYTE PTR fs:[r13+N],bl'] ['mov    BYTE PTR fs:[rbp+N],r12b']
+replace 244 ['mov    BYTE PTR fs:[r13+N],al', 'cmp    rbp,r12', 'jne    5a35a60'] ['mov    BYTE PTR fs:[rbp+N],al', 'cmp    rbx,r15', 'jne    30c20']
+replace 249 ['jne    5a359d6', 'mov    rbx,QWORD PTR [rax]'] ['jne    30bc0', 'mov    r12,QWORD PTR [rax]']
+replace 252 ['lock cmpxchg QWORD PTR [rbx+N],r14', 'mov    r15,QWORD PTR [rsp+N]', 'je     5a35572', 'lea    r14,[rbx+N]'] ['lock cmpxchg QWORD PTR [r12+N],r13', 'mov    rbx,QWORD PTR [rsp+N]', 'je     307c3', 'lea    r15,[r12+N]']
+replace 258 ['lock cmpxchg BYTE PTR [rbx+N],cl', 'jne    5a359f6'] ['lock cmpxchg BYTE PTR [r12+N],cl', 'jne    30bda']
+replace 262 ['lock cmpxchg QWORD PTR [rbx+N],rcx', 'jne    5a359b0', 'lea    rbp,[rbx+N]', 'xor    r15d,r15d', 'xchg   ax,ax', 'mov    rdi,rbp'] ['lock cmpxchg QWORD PTR [r12+N],rcx', 'jne    307a0', 'lea    r14,[r12+N]', 'mov    rbx,QWORD PTR [rip+N]', 'data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]', 'mov    rdi,r14']
+replace 270 ['call   QWORD PTR [rip+N]'] ['call   rbx']
+replace 272 ['lock cmpxchg QWORD PTR [rbx+N],r15', 'jne    5a35980', 'jmp    5a35560', 'data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]', 'cmp    rax,N', 'mov    r15d,N'] ['lock cmpxchg QWORD PTR [r12+N],r13', 'jne    30ba0', 'jmp    307b1']
+replace 287 ['call   5cdf300'] ['call   6bc70']
+replace 289 ['mov    r14d,N', 'jne    5a3593c', 'jmp    5a35e59', 'mov    rdi,r14'] ['jne    30b47', 'jmp    31041', 'mov    rdi,r15']
+replace 295 ['jmp    5a35968', 'mov    rdi,r14', 'xor    esi,esi', 'call   QWORD PTR [rip+N]', 'mov    r15,QWORD PTR [rsp+N]', 'jmp    5a35572'] ['jmp    30b73']
+insert 306 [] ['mov    al,N', 'mov    DWORD PTR [rsp+N],eax']
+replace 307 ['mov    BYTE PTR fs:[rcx+N],r13b', 'mov    rbp,r12', 'cmp    bl,N', 'mov    r13,N', 'jne    5a358dc', 'jmp    5a3591f'] ['mov    BYTE PTR fs:[rcx+N],bpl', 'mov    rbx,r15', 'jmp    309e4']
+replace 323 ['call   5cfd5e0', 'lea    rax,[r12-N]', 'cmp    rbp,rax', 'je     5a35db9'] ['call   6e910', 'lea    r14,[r15-N]', 'cmp    rbx,r14', 'je     30faa', 'mov    rax,QWORD PTR [rsp+N]', 'lock dec QWORD PTR [rax+N]']
+replace 329 ['lock dec QWORD PTR [rax+N]', 'mov    QWORD PTR [rsp+N],rbp'] ['data16 data16 cs nop WORD PTR [rax+rax*1+N]', 'test   al,N', 'jne    30f10', 'cmp    rax,N', 'je     30fc6', 'lea    rcx,[rax+N]']
+replace 340 ['lea    rcx,[r12-N]', 'cmp    rbp,rcx', 'jne    5a35c20', 'mov    rax,QWORD PTR [rsp+N]', 'cmp    QWORD PTR [rax],rcx', 'jne    5a35c20'] ['mov    rdi,QWORD PTR [rsp+N]']
+replace 367 ['call   581b0c0', 'mov    rax,QWORD PTR [rbx+N]', 'nop    WORD PTR [rax+rax*1+N]'] ['call   321e0', 'mov    rdx,QWORD PTR [rsp+N]', 'mov    rax,QWORD PTR [rdx+N]', 'nop    DWORD PTR [rax]']
+replace 372 ['lock cmpxchg QWORD PTR [rbx+N],rcx', 'jne    5a35ba0'] ['lock cmpxchg QWORD PTR [rdx+N],rcx', 'jne    30eb0']
+replace 375 ['jne    5a35c20', 'mov    rax,QWORD PTR [rbx+N]', 'mov    rdi,QWORD PTR [rbx+N]', 'mov    QWORD PTR [rbx+N],N'] ['jne    30710', 'mov    rdx,QWORD PTR [rsp+N]', 'mov    rax,QWORD PTR [rdx+N]', 'mov    rdi,QWORD PTR [rdx+N]', 'mov    QWORD PTR [rdx+N],N']
+replace 380 ['xchg   QWORD PTR [rbx+N],rcx'] ['xchg   QWORD PTR [rdx+N],rcx']
+replace 382 ['je     5a35c20'] ['je     30710']
+replace 384 ['jmp    5a35c20', 'mov    QWORD PTR [rsp+N],N', 'mov    QWORD PTR [rsp+N],rcx', 'mov    QWORD PTR [rsp+N],N', 'lock dec QWORD PTR [rcx]', 'jne    5a35c17'] ['jmp    30710', 'data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]', 'cmp    rbx,r14', 'je     30710']
+replace 426 ['lea    rdi,[rbx+N]', 'lea    rsi,[rsp+N]', 'call   581b6b0', 'mov    rax,QWORD PTR [rbx+N]', 'nop', 'mov    rcx,rax'] ['mov    QWORD PTR [rsp+N],rbx', 'lea    rdi,[rsp+N]', 'call   311a0']
+replace 448 ['lea    rcx,[rsp+N]', 'mov    QWORD PTR [rcx+N],rax', 'movaps xmm0,XMMWORD PTR [rsp+N]', 'movaps xmm1,XMMWORD PTR [rsp+N]', 'movaps xmm2,XMMWORD PTR [rsp+N]', 'movups XMMWORD PTR [rcx+N],xmm2'] ['lock dec QWORD PTR [rax+N]', 'jmp    30710']
+replace 463 ['call   5cdf300'] ['call   6bc70']
+replace 465 ['jne    5a35520'] ['jne    3075f']
+replace 472 ['jmp    5a35e7e'] ['jmp    31066']
+replace 474 ['call   5a5ba50'] ['call   31360']
+replace 493 ['jmp    5a35e7e'] ['jmp    31066']
+replace 498 ['jmp    5a35e7e'] ['jmp    31066']
+replace 501 ['jmp    5a35e7e'] ['jmp    31066']
+replace 504 ['jmp    5a35e7e'] ['jmp    31066']
+replace 512 ['jmp    5a35e9d', 'mov    r15,rax'] ['jmp    31085', 'mov    r14,rax']
+replace 515 ['call   5a4c620', 'jmp    5a35f17', 'jmp    5a35efa', 'jmp    5a35efa', 'jmp    5a35ebe', 'mov    r15,rax'] ['call   311a0', 'jmp    31101', 'jmp    310e4', 'jmp    310e4', 'jmp    310a7', 'mov    r14,rax']
+replace 526 ['mov    ebx,DWORD PTR [rsp+N]', 'jmp    5a35ec1'] ['mov    r12d,DWORD PTR [rsp+N]', 'jmp    310aa']
+replace 529 ['mov    r15,rax', 'cmp    bl,N', 'je     5a35f0d'] ['mov    r14,rax', 'cmp    r12b,N', 'je     310f7']
+replace 534 ['jmp    5a35f0d'] ['jmp    310f7']
+replace 536 ['mov    r15,rax'] ['mov    r14,rax']
+replace 539 ['lock cmpxchg BYTE PTR [r14],cl', 'je     5a35f0d', 'mov    rdi,r14'] ['lock cmpxchg BYTE PTR [r15],cl', 'je     310f7', 'mov    rdi,r15']
+replace 544 ['jmp    5a35f0d'] ['jmp    310f7']
+replace 546 ['mov    r15,rax', 'jmp    5a35f17', 'mov    r15,rax'] ['mov    r14,rax', 'jmp    31101', 'mov    r14,rax']
+replace 551 ['lock cmpxchg BYTE PTR [r14],cl', 'jne    5a35f29'] ['lock cmpxchg BYTE PTR [r15],cl', 'jne    31113']
+replace 554 ['call   5cfd5e0'] ['call   6e910']
+replace 556 ['call   5a5ba50'] ['call   31360', 'mov    rdi,r14', 'call   bb650']
+delete 558 ['call   63f0a50', 'mov    rdi,r14'] []
+replace 562 ['jmp    5a35f0d'] ['jmp    310f7']

@@ -1,0 +1,16 @@
+# RE-012 #3927, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Offline; the target is never run.
+$ python3 research/work-items/RE-012-i3927-validator-home-checks/verify.py
+480 wallets through 406 instructions of 0x24b7920: {'29': 138, '45': 36, '61': 7, 'accepted': 246, 'accepted after a warning': 53}
+78 instructions carry the signer from the startup result to the node_disabler launch in the two pollers
+9 byte patches each change outcomes
+$ (cd src/node-runtime && cargo test --offline --locked --test home_validator)
+test local_has_no_main_validators - should panic ... ok
+test every_wallet_ends_as_in_115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+$ (cd src/hl-node && cargo test --offline --locked --test home_node_disabled)
+test a_wallet_without_a_validator_that_has_stake_does_not_start ... ok
+test other_nodes_go_on ... ok
+test a_disabled_validator_ends_the_node_that_signs_for_it ... ok
+test a_disabled_validator_ends_a_node_that_serves_on_ipv6_only ... ok
+test a_disabled_ip_ends_the_node ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.40s

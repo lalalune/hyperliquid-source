@@ -362,6 +362,20 @@ def serialize(options, name):
     if type_ in INTEGER_PARSERS:
         return emit_integer(type_, value)
     if type_ == 9:
+        # Kind 9 of 0x60ba600 is the backslash-escaped copy
+        # (escape_copy 0x61d0f30, modelled in serializer_115):
+        # newline, carriage return, '#', ':' and '\\' are
+        # escaped, every other byte is copied raw. Returning
+        # the stored string unchanged left e.g. a db_log_dir
+        # of "C:\\logs" or a wal_dir containing '#' unescaped,
+        # which the OPTIONS-file writer never emits.
+        if type(value) is bytes:
+            return serializer_115.escape_copy(value).decode("latin-1")
+        if type(value) is str:
+            return "".join(
+                {"\n": "\\n", "\r": "\\r", "#": "\\#",
+                 ":": "\\:", "\\": "\\\\"}.get(ch, ch)
+                for ch in value)
         return value
     if type_ == 10:
         return repr(value)

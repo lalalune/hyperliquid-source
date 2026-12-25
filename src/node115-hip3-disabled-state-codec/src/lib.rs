@@ -648,13 +648,23 @@ pub fn read_unit_magnitude(input: &str, cursor: &mut usize) -> UnitMagnitude {
     Short(value)
 }
 
-/// Failure of the initial magnitude scan, before fraction or exponent parsing.
+/// JSON number diagnostic at a byte position in the original document.
 #[derive(Debug, PartialEq, Eq)]
-pub struct MagnitudeError {
-    /// JSON error code 5 for EOF or 13 for an invalid number.
+pub struct NumberError {
+    /// JSON error code 5 for EOF, 13 for invalid syntax, or 14 for overflow.
     pub code: u8,
     pub line: usize,
     pub column: usize,
+}
+
+/// Initial magnitude failures are a subset of numeric errors.
+pub type MagnitudeError = NumberError;
+
+impl NumberError {
+    fn at(input: &str, end: usize, code: u8) -> Self {
+        let (line, column) = json_position(&input.as_bytes()[..end]);
+        Self { code, line, column }
+    }
 }
 
 /// As read_unit_magnitude, with the target's byte position on failure.
@@ -670,8 +680,7 @@ pub fn read_positioned_magnitude(
         LeadingZero => (13, *cursor + 1),
         n @ (Short(_) | Long(_)) => return Ok(n),
     };
-    let (line, column) = json_position(&input.as_bytes()[..end]);
-    Err(MagnitudeError { code, line, column })
+    Err(NumberError::at(input, end, code))
 }
 
 /// Unexpected number in the JSON unit position. Float payloads retain
@@ -756,8 +765,75 @@ fn number_suffix(
 /// Finish the numeric diagnostic, including discarded integer digits
 /// and exponent syntax. Integer and fraction lengths must fit i32.
 pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
+    let parsed = read_scaled_number(input, cursor, negative);
+    finish_exponent(input.as_bytes(), cursor, negative, parsed)
+}
+
+/// Continue from NumberStart. Ok carries an unexpected number, never a valid unit.
+/// The cursor can stop inside a UTF-8 scalar on failure.
+pub fn read_positioned_number(
+    input: &str,
+    cursor: &mut usize,
+    negative: bool,
+) -> Result<UnitNumber, NumberError> {
+    use UnitNumber::*;
+    let start = *cursor;
+    let parsed = read_scaled_number(input, cursor, negative);
+    // Before the exponent, Invalid after a valid integer means a bare
+    // decimal point. Only the position helper sees the following byte.
+    let peek = matches!(parsed, LeadingZero) || (matches!(parsed, Invalid) && *cursor - start > 1);
+    let code = match finish_exponent(input.as_bytes(), cursor, negative, parsed) {
+        Eof => 5,
+        Invalid | LeadingZero => 13,
+        OutOfRange => 14,
+        value => return Ok(value),
+    };
+    Err(NumberError::at(input, *cursor + usize::from(peek), code))
+}
+
+/// Discriminants in the unexpected-value callback, distinct from parser tags.
+#[derive(Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum UnexpectedNumberKind {
+    Unsigned = 1,
+    Signed = 2,
+    Float = 3,
+}
+
+/// Logical callback result. Line zero requests position repair.
+#[derive(Debug, PartialEq, Eq)]
+pub struct NumberDiagnostic<E> {
+    pub error: E,
+    pub line: usize,
+    pub column: usize,
+}
+
+/// Continue from NumberStart through the invalid-type callback. The callback
+/// receives the unchanged payload bits, including signed zero. Syntax and
+/// range failures bypass it and keep their original positions.
+pub fn diagnose_unit_number<E>(
+    input: &str,
+    cursor: &mut usize,
+    negative: bool,
+    invalid_type: impl FnOnce(UnexpectedNumberKind, u64) -> NumberDiagnostic<E>,
+) -> Result<NumberDiagnostic<E>, NumberError> {
+    use UnexpectedNumberKind as Kind;
+    let (kind, bits) = match read_positioned_number(input, cursor, negative)? {
+        UnitNumber::Unsigned(n) => (Kind::Unsigned, n),
+        UnitNumber::Signed(n) => (Kind::Signed, n as u64),
+        UnitNumber::Float(bits) => (Kind::Float, bits),
+        _ => unreachable!("numeric continuation returned an unfinished value"),
+    };
+    let mut result = invalid_type(kind, bits);
+    if result.line == 0 {
+        (result.line, result.column) = json_position(&input.as_bytes()[..*cursor]);
+    }
+    Ok(result)
+}
+
+fn read_scaled_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
     let bytes = input.as_bytes();
-    let parsed = match read_unit_number(input, cursor, negative) {
+    match read_unit_number(input, cursor, negative) {
         UnitNumber::LongInteger(prefix) => {
             // The rejected digit still contributes one decimal place.
             let start = *cursor;
@@ -768,7 +844,15 @@ pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool
             number_suffix(bytes, cursor, negative, prefix, places)
         }
         other => other,
-    };
+    }
+}
+
+fn finish_exponent(
+    bytes: &[u8],
+    cursor: &mut usize,
+    negative: bool,
+    parsed: UnitNumber,
+) -> UnitNumber {
     let UnitNumber::Exponent { significand, scale } = parsed else {
         return parsed;
     };
@@ -857,3 +941,58 @@ const POWERS: [f64; 309] = [
     1e293, 1e294, 1e295, 1e296, 1e297, 1e298, 1e299, 1e300, 1e301, 1e302, 1e303, 1e304, 1e305,
     1e306, 1e307, 1e308,
 ];
+
+impl UnitDiagnostic {
+    /// Unpositioned invalid-type text for complete boolean and container
+    /// diagnostics. Value syntax errors and unfinished parses have no such text.
+    pub fn invalid_type_message(&self) -> Option<&'static str> {
+        match self {
+            Self::Boolean(true) => Some("invalid type: boolean `true`, expected unit"),
+            Self::Boolean(false) => Some("invalid type: boolean `false`, expected unit"),
+            Self::Sequence => Some("invalid type: sequence, expected unit"),
+            Self::Map => Some("invalid type: map, expected unit"),
+            Self::ExpectedValue | Self::NumberStart { .. } | Self::StringStart => None,
+        }
+    }
+}
+
+impl UnexpectedNumberKind {
+    /// Format an integer callback payload without allocating. A float (including
+    /// negative zero) needs the separate floating-point diagnostic formatter.
+    pub fn integer_type_message(&self, bits: u64) -> Option<impl core::fmt::Display> {
+        let signed = match self {
+            Self::Signed => true,
+            Self::Unsigned => false,
+            Self::Float => return None,
+        };
+        Some(core::fmt::from_fn(move |out| {
+            if signed {
+                write!(
+                    out,
+                    "invalid type: integer `{}`, expected unit",
+                    bits as i64
+                )
+            } else {
+                write!(out, "invalid type: integer `{bits}`, expected unit")
+            }
+        }))
+    }
+}
+
+impl UnexpectedNumberKind {
+    /// Render the numeric invalid-type callback for a JSON unit variant.
+    /// The parser rejects nonfinite numbers, but the callback itself accepts
+    /// any binary64 payload, including signed infinities and NaNs.
+    #[cfg(feature = "float-message")]
+    pub fn unit_type_message(&self, bits: u64) -> impl core::fmt::Display {
+        let integer = self.integer_type_message(bits);
+        core::fmt::from_fn(move |out| match &integer {
+            Some(message) => core::fmt::Display::fmt(message, out),
+            None => {
+                let mut buffer = zmij::Buffer::new();
+                let text = buffer.format(f64::from_bits(bits));
+                write!(out, "invalid type: floating point `{text}`, expected unit")
+            }
+        })
+    }
+}

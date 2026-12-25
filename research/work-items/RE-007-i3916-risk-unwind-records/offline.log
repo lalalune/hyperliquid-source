@@ -153,3 +153,100 @@ control: one-bit change to the #115 call frame program of 0x1807140 is detected
 $ python3 -B unwind.py --check
 check: 466 windows, 253 records, 0 disagreements; cfa-and-table=1 equal=238 no-candidate=213 padding=14
 control: one-bit change to the #115 call frame program of 0x1807140 is detected
+
+=== second pass, 2026-12-24 (main c6e07862d1)
+$ python3 -B collect.py OUT2 --list packets-more.txt
+RE-002-node115-elf-rmp-message-readers@build.sh-OUT rc=0 51s objects=278
+RE-002-node115-elf-rmp-action-readers@build.sh-OUT rc=0 17s objects=254
+RE-002-node115-elf-json-struct-readers@build.sh-OUT rc=0 18s objects=348
+RE-009-i3923-abci-json-field-writers-115@build.sh-OUT rc=0 25s objects=364
+RE-002-node115-config-median-user-state-readers@build.sh-OUT rc=0 408s objects=850
+RE-009-node115-owned-tree-map-readers@build.sh-OUT rc=0 171s objects=254
+RE-001-p15-reference-oracle-writers@build.sh-OUT rc=0 29s objects=290
+RE-002-node115-serde-family-b@build.sh-OUT rc=101 1s objects=0
+RE-004-i3913-fees-rmp-serializers-wave2@verify.py---verify rc=0 0s objects=0
+RE-002-node115-state-sequence-writers@build.sh-OUT-state-3 rc=0 34s objects=66
+RE-002-node115-state-sequence-writers@build.sh-OUT-state-6 rc=0 32s objects=69
+RE-002-node115-state-sequence-writers@build.sh-OUT-state-10 rc=0 30s objects=73
+RE-002-node115-state-sequence-writers@build.sh-OUT-state-16 rc=0 30s objects=79
+RE-002-node115-state-sequence-writers@build.sh-OUT-exchange-3 rc=0 39s objects=66
+RE-002-node115-state-sequence-writers@build.sh-OUT-exchange-5 rc=0 34s objects=68
+RE-002-node115-state-sequence-writers@build.sh-OUT-exchange-6 rc=0 33s objects=69
+RE-002-node115-state-sequence-writers@build.sh-OUT-exchange-8 rc=0 32s objects=71
+RE-002-node115-state-sequence-writers@build.sh-OUT-exchange-10 rc=0 31s objects=73
+RE-002-node115-state-sequence-writers@build.sh-OUT-exchange-16 rc=0 32s objects=79
+RE-002-node115-state-sequence-writers@build.sh-OUT-agents-10 rc=0 23s objects=139
+RE-002-node115-state-sequence-writers@build.sh-OUT-agents-12 rc=0 22s objects=152
+RE-002-node115-state-sequence-writers@build.sh-OUT-records-10 rc=0 75s objects=315
+RE-002-node115-state-sequence-writers@build.sh-OUT-counters-16 rc=0 74s objects=363
+RE-002-node115-state-sequence-writers-b@build.sh-OUT-trade-3 rc=0 35s objects=67
+RE-002-node115-state-sequence-writers-b@build.sh-OUT-trade-4 rc=0 30s objects=68
+RE-002-node115-state-sequence-writers-b@build.sh-OUT-trade-6 rc=0 30s objects=70
+RE-002-node115-state-sequence-writers-b@build.sh-OUT-trade-9 rc=0 30s objects=73
+RE-002-node115-state-sequence-writers-b@build.sh-OUT-all-5 rc=0 31s objects=69
+RE-007-alt-serde-visitor-links@build.sh-OUT rc=101 0s objects=0
+$ python3 -B collect.py OUT3 --list packets-more2.txt
+RE-004-i3908-assets-rmp-serializers-wave4@verify.py---verify rc=0 0s objects=0
+RE-007-i3916-risk-drops-and-push-wave1@verify.py---double-build rc=0 44s objects=402
+RE-007-i3916-risk-liquidation-find-map-wave6@verify.py---double-build rc=0 6s objects=26
+RE-009-i3923-abci-rmp-serde-wave8@verify.py---rebuild rc=0 0s objects=0
+RE-009-node115-abci-diagnostic-placement rc=0 16s objects=244
+RE-001-node115-residual-guard-owned@build.sh-OUT rc=101 0s objects=0
+RE-001-node115-stream-latest@build.sh-OUT rc=0 24s objects=289
+RE-001-node115-position-map-rmp@build.sh-OUT rc=0 40s objects=254
+RE-007-i3916-risk-relocations-wave1 rc=0 5s objects=0
+RE-009-i3923-abci-relocations-wave2-115 rc=0 8s objects=0
+RE-002-node115-trading-state-encoders rc=0 1s objects=0
+RE-007-i3916-risk-serialize-relocations rc=0 6s objects=0
+RE-001-node115-p11-newtype-rmp-shims rc=0 1s objects=0
+RE-002-i11389-p12-reforacle-change-json@verify.py rc=0 3s objects=0
+RE-007-node115-risk-position-close@verify.py rc=0 3s objects=34
+RE-009-i3923-risk-oracle-mpcg-l1map-115@replay.py rc=0 4s objects=0
+RE-001-node115-l1-margin-closure rc=0 10s objects=344
+RE-007-alt-margin-table-compare rc=0 1s objects=0
+RE-007-i3916-risk-tier-content@verify.py rc=1 4s objects=46
+RE-007-i3920-dex-registry-outcome-encoders@verify.py rc=0 7s objects=0
+RE-007-node115-asset-decimals@verify.py rc=1 1s objects=0
+RE-007-risk-oracle-ema@verify.py rc=1 1s objects=0
+RE-007-risk-split-115@verify.py rc=1 0s objects=0
+RE-009-i3923-abci-rmp-serde-wave9@verify.py rc=0 0s objects=0
+RE-009-i3923-ktm-borrowed@verify.py rc=1 0s objects=0
+RE-001-i3925-vaults-third-default@verify.py rc=1 1s objects=0
+RE-001-node115-first-party-debug-wave1-census@verify.py rc=1 1s objects=0
+RE-001-node115-first-party-ws-thinlto-wave1-census@verify.py rc=1 1s objects=0
+RE-001-node115-foundation-bytes-visit-seq-cgu@replay.py rc=0 2s objects=0
+RE-007-i3916-health-entry@verify.py rc=1 0s objects=0
+RE-007-i3916-net-value-mode@verify.py rc=1 0s objects=0
+RE-007-i3916-risk-margin-reader-274f2a0@verify.py rc=0 14s objects=296
+RE-007-i3916-risk-pair632-drops-wave5@verify.py rc=0 4s objects=0
+RE-007-i3916-risk-raw-tier-2897b00@verify.py rc=1 7s objects=52
+RE-007-i3916-risk-raw-tier-content@verify.py rc=1 4s objects=71
+RE-007-node115-netting-margin@verify.py rc=1 1s objects=0
+RE-007-node115-risk-leverage-default@verify.py rc=0 9s objects=0
+RE-007-risk-fee-115@verify.py rc=1 0s objects=0
+RE-007-risk-oracle-kind-bytes@verify.py rc=1 1s objects=0
+RE-007-risk-ratio-115@replay.py rc=0 2s objects=0
+RE-009-i3923-abci-l1map-serializers-wave2@verify.py rc=0 0s objects=0
+RE-009-i3923-ktm-owned@verify.py rc=1 0s objects=0
+RE-009-i3923-ktm-upper-owned@verify.py rc=1 0s objects=0
+RE-009-i3923-risk-oracle-ror-vmb-115@replay.py rc=0 2s objects=0
+RE-009-i3923-risk-oracle-ror-vmb-owned-115@replay.py rc=0 2s objects=0
+RE-009-i3923-risk-oracle-source-display-115@replay.py rc=0 3s objects=0
+RE-009-node115-abci-high-state-maps@verify.py rc=1 53s objects=444
+RE-010-i3919-exchange-state-readers@replay.py rc=0 0s objects=0
+RE-010-node115-base-entry-ntl-identity@verify.py rc=0 49s objects=401
+RE-010-node115-system-full-balance-identity@verify.py rc=0 53s objects=401
+RE-015-node115-enum-visit-bytes@verify.py rc=0 4s objects=0
+RE-019-i3924-spot-unit-reply-record@verify.py rc=0 1s objects=0
+RE-004-i3913-fees-rmp-serializers-wave2@verify.py---verify---rebuild rc=0 1s objects=1
+$ cargo +1.95.0 fetch --locked (12 harnesses of RE-007-alt-serde-visitor-links build.sh): all exit 0
+$ python3 -B collect.py OUT4 --list packets-more3.txt
+RE-007-alt-serde-visitor-links@build.sh-OUT rc=0 517s objects=2861
+RE-007-node115-risk-average-samples@verify.py rc=0 24s objects=251
+$ python3 -B unwind.py --write OUTDIR/* OUT2/* OUT3/* OUT4/*
+summary equal=363 no-candidate=84 padding=19
+control: one-bit change to the #115 call frame program of 0x17db620 is detected
+$ python3 -B unwind.py --check
+check: 466 windows, 382 records, 0 disagreements; equal=363 no-candidate=84 padding=19
+control: one-bit change to the #115 call frame program of 0x17db620 is detected
+exit 0

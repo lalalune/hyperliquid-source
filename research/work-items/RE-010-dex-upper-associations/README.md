@@ -5,6 +5,9 @@ Dex-registry, Linux x86-64 node #115, SHA-256
 Static ELF VAs and exclusive ends. Two distinct vendored rmp-serde
 FDEs, one unplaced instruction sequence. Both compiled specializations
 are present together. No extra credit for aliases, callers, keys or helpers.
+0x52df900 is registered under dex-registry, 0x5274280 under exchange, the
+[owner](../RE-007-node115-dex-registry-outcome-owners/) of its only caller
+and of its key enum.
 
 ## Observations
 

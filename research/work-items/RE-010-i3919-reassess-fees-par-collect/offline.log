@@ -1,0 +1,38 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-i3919-reassess-fees-par-collect/verify.py --self-test --rebuild
+OK 0x231f240 913 B, 841 non-relocation bytes equal, 846 raw-equal, 18 relocations
+    offset=87 destination=0x5bbd780 registered=node115-rayon-5bbd780
+    offset=109 destination=0x64e4e70 got=0x5bbc210 registered=node115-vendor-5bbc210
+    offset=179 destination=0x29fada0 registered=None
+    offset=251 destination=0x642d728
+    offset=257 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=327 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=506 destination=0x64df508 got=memcpy registered=None
+    offset=524 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=578 destination=0x231e050 registered=node115-coll-w12-231e050
+    offset=801 destination=0x231e050 registered=node115-coll-w12-231e050
+    offset=839 destination=0x22feab0 registered=node115-rsc-22feab0
+    offset=849 destination=0x2e4ba50 registered=node115-xcopy-2e4ba50
+    offset=864 destination=0x22feab0 registered=node115-rsc-22feab0
+    offset=872 destination=0x63f0a50 registered=None
+    offset=885 destination=0x2e4ba50 registered=node115-xcopy-2e4ba50
+    offset=895 destination=0x22feab0 registered=node115-rsc-22feab0
+    offset=903 destination=0x63f0a50 registered=None
+    offset=909 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+LOCATION OK: /library/core/src/iter/traits/accum.rs:204:1
+CHECK OK: {"windows": 1, "bytes": 913, "relocations": 18}
+NEGATIVE 0x231f240 bit 0 at +0x0 rejected: FAIL: 0x231f240: non-relocation differences at [0]
+NEGATIVE 0x231f240 bit 3 at +0x11 rejected: FAIL: 0x231f240: non-relocation differences at [17]
+NEGATIVE 0x231f240 bit 1 at +0x90 rejected: FAIL: 0x231f240: non-relocation differences at [144]
+NEGATIVE 0x231f240 bit 5 at +0x150 rejected: FAIL: 0x231f240: non-relocation differences at [336]
+NEGATIVE 0x231f240 bit 7 at +0x1a8 rejected: FAIL: 0x231f240: non-relocation differences at [424]
+NEGATIVE 0x231f240 bit 2 at +0x230 rejected: FAIL: 0x231f240: non-relocation differences at [560]
+NEGATIVE 0x231f240 bit 4 at +0x2a0 rejected: FAIL: 0x231f240: non-relocation differences at [672]
+NEGATIVE 0x231f240 bit 6 at +0x305 rejected: FAIL: 0x231f240: non-relocation differences at [773]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x231f240: non-relocation differences at [87]
+NEGATIVE bridge of the 16-byte twin 0x231eb90 rejected: FAIL: _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hE.llvm.14208886281395465859 -> 44019104, expe
+SELF-TEST OK: 8 bit controls, 11 E8/E9 destinations at FDE starts
+NEGATIVE build control (no other LinkedList users) 0x231f240 rejected: FAIL: 0 compiled collectors for Vec$LT$$LP$$u5b$u8
+NEGATIVE build control (eight codegen units) 0x231f240 rejected: FAIL: 0x231f240: compiled 929 B, FDE 913 B
+REBUILD OK: two identical builds, 0 registry crates

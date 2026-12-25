@@ -1,0 +1,589 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2bb33a0",
+   "end": "0x2bb37be",
+   "label": "Spot order planned without enough balance: cancel the resting orders of the user that spend the same token, short state (0x2bb33a0)",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_29node115_spot_uncovered_orders9uncovered16cancel_uncoveredKj1a8_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 1054,
+   "raw_equal": 992,
+   "fields": [
+    {
+     "offset": 140,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta8SpotMeta19spent_token_and_wei17h9e3a7ba384422e99E",
+     "target": "0x3c479c0",
+     "slot": "0x64e4ef8"
+    },
+    {
+     "offset": 217,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta17SpotClearinghouse6covers17h3dcce7d025bfb28eE",
+     "target": "0x3bf4fa0",
+     "slot": "0x64e64a0"
+    },
+    {
+     "offset": 238,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E9user_infoB7_",
+     "target": "0x2a8a770"
+    },
+    {
+     "offset": 294,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta8SpotMeta14has_clear_flag17h5fa908d37e1a240cE",
+     "target": "0x3c4a8c0",
+     "slot": "0x64e7818"
+    },
+    {
+     "offset": 363,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2p_6filter6FilterINtNtNtB2t_5slice4iter4IterBX_ENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spending0ENCB42_s_0EE9from_iterB11_",
+     "target": "0x234c8e0"
+    },
+    {
+     "offset": 443,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2t_5slice4iter4IterjENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spendings0_0EE9from_iterB11_",
+     "target": "0x2360700"
+    },
+    {
+     "offset": 568,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjyEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2O_5SidedINtB1p_7FlattenINtNtB1v_6option8IntoIterINtNtB1r_10filter_map9FilterMapINtNtNtNtB6_11collections5btree3map8IntoIteryuENCNCNvB2O_6lookup00EEEENCNvMNtB2Q_9uncoveredINtNtB2Q_5state5StateKj1a8_E15cancel_spendings1_0EE9from_iterB2Q_",
+     "target": "0x2359710"
+    },
+    {
+     "offset": 621,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB2_9UserInfos5entry",
+     "target": "0x2b6e6b0"
+    },
+    {
+     "offset": 631,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB4_5Entry10or_default",
+     "target": "0x26f6bd0"
+    },
+    {
+     "offset": 787,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E11cancel_spotB7_",
+     "target": "0x2c31ae0"
+    },
+    {
+     "offset": 916,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsfiTR0ISkK1U_5l1err7L1ErrorECs1A2IPy1VP52_29node115_spot_uncovered_orders",
+     "place": true,
+     "target": "0x2c94f00"
+    },
+    {
+     "offset": 948,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 973,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.2b5c17d3597c0600675f5bebdace5a91.2",
+     "place": true,
+     "target": "0x64768d8",
+     "object": {
+      "kind": "location",
+      "file": "meta/src/lib.rs",
+      "line": 31,
+      "column": 32
+     },
+     "node_object": {
+      "kind": "location",
+      "file": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+     }
+    },
+    {
+     "offset": 979,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target": "0x1680c10",
+     "slot": "0x64df830"
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 1050,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ef00883078c068d058e048f03860203ae030e38410e30420e28420e20420e18420e10410e08410ef008",
+   "lsda": "ffff011800df040000df041cd7070083069501f50700980786010000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "46d116001c3dcd1953acb5f034e38aa0c4a657e93c06db8f1f1e78e5f8e7e312",
+   "body_sha256": "e31bd0c26a73807403fcf0bc8f5b213e3a92e2d6d82a3d6b66fbb358676ba021",
+   "source_offset": 0
+  },
+  {
+   "address": "0x547ddf0",
+   "end": "0x547e20e",
+   "label": "Spot order planned without enough balance: cancel the resting orders of the user that spend the same token, long state (0x547ddf0)",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_29node115_spot_uncovered_orders9uncovered16cancel_uncoveredKjd18_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 1054,
+   "raw_equal": 999,
+   "fields": [
+    {
+     "offset": 140,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta8SpotMeta19spent_token_and_wei17h9e3a7ba384422e99E",
+     "target": "0x3c479c0",
+     "slot": "0x64e4ef8"
+    },
+    {
+     "offset": 217,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta17SpotClearinghouse6covers17h3dcce7d025bfb28eE",
+     "target": "0x3bf4fa0",
+     "slot": "0x64e64a0"
+    },
+    {
+     "offset": 238,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKjd18_E9user_infoB7_",
+     "target": "0x55e8cb0"
+    },
+    {
+     "offset": 294,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta8SpotMeta14has_clear_flag17h5fa908d37e1a240cE",
+     "target": "0x3c4a8c0",
+     "slot": "0x64e7818"
+    },
+    {
+     "offset": 363,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2p_6filter6FilterINtNtNtB2t_5slice4iter4IterBX_ENCNvMNtB11_9uncoveredINtNtB11_5state5StateKjd18_E15cancel_spending0ENCB42_s_0EE9from_iterB11_",
+     "target": "0x5b85800"
+    },
+    {
+     "offset": 443,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2t_5slice4iter4IterjENCNvMNtB11_9uncoveredINtNtB11_5state5StateKjd18_E15cancel_spendings0_0EE9from_iterB11_",
+     "target": "0x5b840b0"
+    },
+    {
+     "offset": 568,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjyEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2O_5SidedINtB1p_7FlattenINtNtB1v_6option8IntoIterINtNtB1r_10filter_map9FilterMapINtNtNtNtB6_11collections5btree3map8IntoIteryuENCNCNvB2O_6lookup00EEEENCNvMNtB2Q_9uncoveredINtNtB2Q_5state5StateKjd18_E15cancel_spendings1_0EE9from_iterB2Q_",
+     "target": "0x5b838c0"
+    },
+    {
+     "offset": 621,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB2_9UserInfos5entry",
+     "target": "0x4ef49e0"
+    },
+    {
+     "offset": 631,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB4_5Entry10or_default",
+     "target": "0x582c250"
+    },
+    {
+     "offset": 787,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKjd18_E11cancel_spotB7_",
+     "target": "0x5573680"
+    },
+    {
+     "offset": 916,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsfiTR0ISkK1U_5l1err7L1ErrorECs1A2IPy1VP52_29node115_spot_uncovered_orders",
+     "place": true,
+     "target": "0x5630000"
+    },
+    {
+     "offset": 948,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 973,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.2b5c17d3597c0600675f5bebdace5a91.2",
+     "place": true,
+     "target": "0x64768d8",
+     "object": {
+      "kind": "location",
+      "file": "meta/src/lib.rs",
+      "line": 31,
+      "column": 32
+     },
+     "node_object": {
+      "kind": "location",
+      "file": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+     }
+    },
+    {
+     "offset": 979,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target": "0x1680c10",
+     "slot": "0x64df830"
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 1050,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ef00883078c068d058e048f03860203ae030e38410e30420e28420e20420e18420e10410e08410ef008",
+   "lsda": "ffff011800df040000df041cd7070083069501f50700980786010000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "5bfc2f353bd4d101a0814d64a345e4a55c6c8140f03db4fa0253f41b7fb13c87",
+   "body_sha256": "e86a552d70dc40f0c1e6bc60accd25f7b7aebb5d625b4b64c1ad4513269ea543",
+   "source_offset": 1054
+  },
+  {
+   "address": "0x547e210",
+   "end": "0x547e62e",
+   "label": "Spot order planned without enough balance: cancel the resting orders of the user that spend the same token, short state, second copy (0x547e210)",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_29node115_spot_uncovered_orders9uncovered16cancel_uncoveredKj1a8_EB4_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 1054,
+   "raw_equal": 999,
+   "fields": [
+    {
+     "offset": 140,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta8SpotMeta19spent_token_and_wei17h9e3a7ba384422e99E",
+     "target": "0x3c479c0",
+     "slot": "0x64e4ef8"
+    },
+    {
+     "offset": 217,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta17SpotClearinghouse6covers17h3dcce7d025bfb28eE",
+     "target": "0x3bf4fa0",
+     "slot": "0x64e64a0"
+    },
+    {
+     "offset": 238,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E9user_infoB7_",
+     "target": "0x55e8c30"
+    },
+    {
+     "offset": 294,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4meta8SpotMeta14has_clear_flag17h5fa908d37e1a240cE",
+     "target": "0x3c4a8c0",
+     "slot": "0x64e7818"
+    },
+    {
+     "offset": 363,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2p_6filter6FilterINtNtNtB2t_5slice4iter4IterBX_ENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spending0ENCB42_s_0EE9from_iterB11_",
+     "target": "0x5b85800"
+    },
+    {
+     "offset": 443,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2t_5slice4iter4IterjENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spendings0_0EE9from_iterB11_",
+     "target": "0x5b840b0"
+    },
+    {
+     "offset": 568,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjyEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2O_5SidedINtB1p_7FlattenINtNtB1v_6option8IntoIterINtNtB1r_10filter_map9FilterMapINtNtNtNtB6_11collections5btree3map8IntoIteryuENCNCNvB2O_6lookup00EEEENCNvMNtB2Q_9uncoveredINtNtB2Q_5state5StateKj1a8_E15cancel_spendings1_0EE9from_iterB2Q_",
+     "target": "0x5b838c0"
+    },
+    {
+     "offset": 621,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB2_9UserInfos5entry",
+     "target": "0x4ef49e0"
+    },
+    {
+     "offset": 631,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB4_5Entry10or_default",
+     "target": "0x582c250"
+    },
+    {
+     "offset": 787,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E11cancel_spotB7_",
+     "target": "0x5573bb0"
+    },
+    {
+     "offset": 916,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsfiTR0ISkK1U_5l1err7L1ErrorECs1A2IPy1VP52_29node115_spot_uncovered_orders",
+     "place": true,
+     "target": "0x5630000"
+    },
+    {
+     "offset": 948,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 973,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.2b5c17d3597c0600675f5bebdace5a91.2",
+     "place": true,
+     "target": "0x64768d8",
+     "object": {
+      "kind": "location",
+      "file": "meta/src/lib.rs",
+      "line": 31,
+      "column": 32
+     },
+     "node_object": {
+      "kind": "location",
+      "file": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+     }
+    },
+    {
+     "offset": 979,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target": "0x1680c10",
+     "slot": "0x64df830"
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 1050,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ef00883078c068d058e048f03860203ae030e38410e30420e28420e20420e18420e10410e08410ef008",
+   "lsda": "ffff011800df040000df041cd7070083069501f50700980786010000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "b520818e27f4eb0fdf4d2b9e219484852e8ab86f259110715a6f28ae3c11f998",
+   "body_sha256": "e31bd0c26a73807403fcf0bc8f5b213e3a92e2d6d82a3d6b66fbb358676ba021",
+   "source_offset": 2108
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsfiTR0ISkK1U_5l1err7L1ErrorECs1A2IPy1VP52_29node115_spot_uncovered_orders",
+   "target": "0x2c94f00",
+   "basis": "different body: 460 bytes built, 842 in the node"
+  },
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsfiTR0ISkK1U_5l1err7L1ErrorECs1A2IPy1VP52_29node115_spot_uncovered_orders",
+   "target": "0x5630000",
+   "basis": "different body: 460 bytes built, 842 in the node"
+  },
+  {
+   "symbol": "_RNvMNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB2_9UserInfos5entry",
+   "target": "0x2b6e6b0",
+   "basis": "different body: 67 bytes built, 157 in the node"
+  },
+  {
+   "symbol": "_RNvMNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB2_9UserInfos5entry",
+   "target": "0x4ef49e0",
+   "basis": "different body: 67 bytes built, 157 in the node"
+  },
+  {
+   "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E11cancel_spotB7_",
+   "target": "0x2c31ae0",
+   "basis": "different body: 39 bytes built, 392 in the node"
+  },
+  {
+   "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E11cancel_spotB7_",
+   "target": "0x5573bb0",
+   "basis": "different body: 39 bytes built, 392 in the node"
+  },
+  {
+   "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E9user_infoB7_",
+   "target": "0x2a8a770",
+   "basis": "different body: 68 bytes built, 367 in the node"
+  },
+  {
+   "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKj1a8_E9user_infoB7_",
+   "target": "0x55e8c30",
+   "basis": "different body: 68 bytes built, 117 in the node"
+  },
+  {
+   "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKjd18_E11cancel_spotB7_",
+   "target": "0x5573680",
+   "basis": "different body: 39 bytes built, 392 in the node"
+  },
+  {
+   "symbol": "_RNvMs0_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateINtB5_5StateKjd18_E9user_infoB7_",
+   "target": "0x55e8cb0",
+   "basis": "different body: 68 bytes built, 117 in the node"
+  },
+  {
+   "symbol": "_RNvMs_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB4_5Entry10or_default",
+   "target": "0x26f6bd0",
+   "basis": "different body: 66 bytes built, 1054 in the node"
+  },
+  {
+   "symbol": "_RNvMs_NtCs1A2IPy1VP52_29node115_spot_uncovered_orders5stateNtB4_5Entry10or_default",
+   "target": "0x582c250",
+   "basis": "different body: 66 bytes built, 164 in the node"
+  },
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+   "target": "0x1680c10",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2p_6filter6FilterINtNtNtB2t_5slice4iter4IterBX_ENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spending0ENCB42_s_0EE9from_iterB11_",
+   "target": "0x234c8e0",
+   "basis": "same length, 379 fixed bytes differ"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2p_6filter6FilterINtNtNtB2t_5slice4iter4IterBX_ENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spending0ENCB42_s_0EE9from_iterB11_",
+   "target": "0x5b85800",
+   "basis": "different body: 506 bytes built, 501 in the node"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2p_6filter6FilterINtNtNtB2t_5slice4iter4IterBX_ENCNvMNtB11_9uncoveredINtNtB11_5state5StateKjd18_E15cancel_spending0ENCB42_s_0EE9from_iterB11_",
+   "target": "0x5b85800",
+   "basis": "different body: 506 bytes built, 501 in the node"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2t_5slice4iter4IterjENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spendings0_0EE9from_iterB11_",
+   "target": "0x2360700",
+   "basis": "different body: 315 bytes built, 307 in the node"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2t_5slice4iter4IterjENCNvMNtB11_9uncoveredINtNtB11_5state5StateKj1a8_E15cancel_spendings0_0EE9from_iterB11_",
+   "target": "0x5b840b0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2t_5slice4iter4IterjENCNvMNtB11_9uncoveredINtNtB11_5state5StateKjd18_E15cancel_spendings0_0EE9from_iterB11_",
+   "target": "0x5b840b0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjyEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2O_5SidedINtB1p_7FlattenINtNtB1v_6option8IntoIterINtNtB1r_10filter_map9FilterMapINtNtNtNtB6_11collections5btree3map8IntoIteryuENCNCNvB2O_6lookup00EEEENCNvMNtB2Q_9uncoveredINtNtB2Q_5state5StateKj1a8_E15cancel_spendings1_0EE9from_iterB2Q_",
+   "target": "0x2359710",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjyEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2O_5SidedINtB1p_7FlattenINtNtB1v_6option8IntoIterINtNtB1r_10filter_map9FilterMapINtNtNtNtB6_11collections5btree3map8IntoIteryuENCNCNvB2O_6lookup00EEEENCNvMNtB2Q_9uncoveredINtNtB2Q_5state5StateKj1a8_E15cancel_spendings1_0EE9from_iterB2Q_",
+   "target": "0x5b838c0",
+   "basis": "different body: 601 bytes built, 654 in the node"
+  },
+  {
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTjyEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterTjRNtNtCs1A2IPy1VP52_29node115_spot_uncovered_orders5books4BookEEINtB2O_5SidedINtB1p_7FlattenINtNtB1v_6option8IntoIterINtNtB1r_10filter_map9FilterMapINtNtNtNtB6_11collections5btree3map8IntoIteryuENCNCNvB2O_6lookup00EEEENCNvMNtB2Q_9uncoveredINtNtB2Q_5state5StateKjd18_E15cancel_spendings1_0EE9from_iterB2Q_",
+   "target": "0x5b838c0",
+   "basis": "different body: 601 bytes built, 654 in the node"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN4meta17SpotClearinghouse6covers17h3dcce7d025bfb28eE",
+   "target": "0x3bf4fa0",
+   "basis": "different body: 40 bytes built, 378 in the node"
+  },
+  {
+   "symbol": "_ZN4meta8SpotMeta14has_clear_flag17h5fa908d37e1a240cE",
+   "target": "0x3c4a8c0",
+   "basis": "different body: 43 bytes built, 238 in the node"
+  },
+  {
+   "symbol": "_ZN4meta8SpotMeta19spent_token_and_wei17h9e3a7ba384422e99E",
+   "target": "0x3c479c0",
+   "basis": "different body: 297 bytes built, 277 in the node"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

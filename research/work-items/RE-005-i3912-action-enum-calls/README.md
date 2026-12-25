@@ -40,6 +40,10 @@ FDE starts. Read the nested enum definitions in
 [deploy.rs](../../../src/node115-alt-trading-action-serialize/src/deploy.rs) and
 [user.rs](../../../src/node115-alt-trading-action-serialize/src/user.rs).
 Preserve declared order, explicit serde names and camel case.
+The report uses these modules as of `11a5cc8550`, kept in [inputs](inputs/)
+because the crate has changed since. The
+[payload-link test](../../../tests/test_action_wire_payload_links_115.py)
+requires the live declarations to give the same schema.
 
 | Action index | Enum | Table slots | Struct variants |
 | ---: | --- | ---: | ---: |

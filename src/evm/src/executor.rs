@@ -16,10 +16,11 @@
 //! - the receipt row's gas (`crate::block_receipts`): `max(spent - refunded, floor)`, cumulative
 //!   and per-address totals saturating at `u64::MAX` (`0x29a812c..0x29a84a9`).
 //!
-//! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
-//! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
-//! Explicit unknowns (kept as configuration, not claims): the fee recipient of priority
-//! tips, `prevrandao`, `chain_id`, and EIP-7702 authorization lists. All 18 Ethereum
+//! Authored from the public EVM specification, not transcribed, and compared with whole transactions
+//! that #115's own code ran (`0x433e7a0`, `RE-011-i3918-transaction-execution`): validation, base-fee
+//! burn, the tip to the zero address, refunds (EIP-3529), sender checks (EIP-3607/2681), the opcode
+//! schedule in [`crate::interpreter`] and the state left behind. #115 runs Cancun, so it refuses
+//! EIP-7702 transactions and has no calldata floor. All 18 Ethereum
 //! standard precompiles — classic `0x01` (`ecrecover`), `0x02` (SHA-256), `0x03` (RIPEMD-160),
 //! `0x04` (Identity), `0x05` (MODEXP — EIP-2565 pre-Osaka, EIP-7823+EIP-7883 on Osaka+ and
 //! when scaled), `0x06` (BN254 `ecAdd`), `0x07` (BN254 `ecMul`), `0x08` (BN254 `ecPairing`),
@@ -29,13 +30,15 @@
 //! scaled-precompile dispatch entries (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`) are implemented
 //! inline.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use crate::blake2f::run_blake2f;
 use crate::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
-use crate::block_nonces::IncludedNonces;
+use crate::block_nonces::{EvmPool, EvmPools, IncludedNonces, PooledNonce};
 use crate::block_receipts::ResultGas;
+use crate::block_select::{select_block, Executed, SelectableTx};
 use crate::bls12_381::{
     run_bls12_g1_add, run_bls12_g1_msm, run_bls12_g2_add, run_bls12_g2_msm,
     run_bls12_map_fp2_to_g2, run_bls12_map_fp_to_g1, run_bls12_pairing_check,
@@ -101,7 +104,7 @@ pub struct Transaction {
     /// element the transaction's logs produce. The executor neither encodes nor signs transactions, so
     /// the caller supplies it; [`Transaction::legacy`] sets zero.
     pub hash: B256,
-    /// The rest of the signed transaction, which execution does not read.
+    /// The rest of the signed transaction. Execution reads only the chain ID.
     pub envelope: Option<TxEnvelope>,
 }
 
@@ -144,13 +147,16 @@ impl Transaction {
     }
 }
 
-/// Executor configuration that the binary evidence does not fix.
+/// Values of the block context that `0x433dc40` sets beside [`HyperEvmBlockEnv`]. The default is what #115
+/// uses on mainnet.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ExecutorConfig {
+    /// Local 996, Sandbox 997, Testnet 998, Mainnet 999.
     pub chain_id: u64,
-    /// `COINBASE` opcode value (EIP-3651 warms it).
+    /// `COINBASE` opcode value (EIP-3651 warms it); the zero address in #115.
     pub coinbase: Address,
-    /// Credit `(effective_price - base_fee) * gas_used` to `coinbase`; otherwise tips burn.
+    /// Credit `(effective_price - base_fee) * gas_used` to `coinbase`, as #115 does; otherwise the tip
+    /// disappears.
     pub credit_priority_fee: bool,
     pub prevrandao: B256,
     pub blob_base_fee: U256,
@@ -159,9 +165,9 @@ pub struct ExecutorConfig {
 impl Default for ExecutorConfig {
     fn default() -> Self {
         Self {
-            chain_id: 1,
+            chain_id: 999,
             coinbase: [0u8; 20],
-            credit_priority_fee: false,
+            credit_priority_fee: true,
             prevrandao: [0u8; 32],
             blob_base_fee: U256::ONE,
         }
@@ -178,6 +184,8 @@ pub enum TxRejection {
     /// `gas_limit` exceeds what is left in the block.
     BlockGasExhausted { gas_limit: u64, remaining: u64 },
     PriorityFeeAboveMaxFee,
+    /// The signed chain ID is not the block's. A legacy transaction without one is accepted.
+    InvalidChainId { tx: u64, chain: u64 },
     NonceTooLow { tx: u64, state: u64 },
     NonceTooHigh { tx: u64, state: u64 },
     /// EIP-2681: nonce `u64::MAX` cannot be incremented.
@@ -586,7 +594,10 @@ impl<'s> BlockExecutor<'s> {
         let spec = env.spec_id;
         let is_create = tx.kind == TxKind::Create;
 
-        // 1. Block/fork admission (0x433dc40) and remaining block gas.
+        // 1. Chain ID, block/fork admission (0x433dc40) and remaining block gas.
+        if let Some(id) = tx.envelope.and_then(|e| e.chain_id).filter(|id| *id != self.cfg.chain_id) {
+            return Err(TxRejection::InvalidChainId { tx: id, chain: self.cfg.chain_id }.into());
+        }
         let max_fee_u64 = tx.max_fee_per_gas.to_u64().unwrap_or(u64::MAX);
         env.admit_tx(tx.gas_limit, max_fee_u64).map_err(TxRejection::Admission)?;
         let remaining = env.block_gas_limit.saturating_sub(self.gas_used);
@@ -770,42 +781,150 @@ pub fn build_evm_block_and_apply_l1_effects(
     is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
     sink: &mut dyn L1EffectSink,
 ) -> Result<BlockOutput, ExecError> {
+    build_block_with(state, env, cfg, read_provider, is_core_writer_action_disabled, sink, |block| {
+        for (i, tx) in txs.iter().enumerate() {
+            block.run(i, tx);
+            if block.failure.is_some() {
+                break;
+            }
+        }
+    })
+}
+
+/// Build the next block of a lane from the two transaction pools, as `0x29a6b90` does: take the lane's pool, run
+/// the transactions that [`select_block`] picks, put back what has to wait and prune the other lane's pool.
+///
+/// Returns the output and the transactions that ran, in order; the indices in the output refer to them. If the
+/// block fails, state and pools are as before.
+pub fn build_evm_block_from_pools(
+    state: &mut EvmStateAdapter,
+    env: HyperEvmBlockEnv,
+    cfg: ExecutorConfig,
+    pools: &mut EvmPools<Transaction>,
+    read_provider: Option<&dyn ReadPrecompileProvider>,
+    is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+    sink: &mut dyn L1EffectSink,
+) -> Result<(BlockOutput, Vec<Transaction>), ExecError> {
     let kind = env.kind;
-    let snapshot = state.checkpoint();
-    let mut precompiles = HyperEvmPrecompiles { spec: env.spec_id, read_provider }
-        .with_scaled(env.scaled_precompiles_active);
-    let warm = precompiles.warm_addresses();
-    let mut exec = BlockExecutor::new(state, env, cfg);
-    let mut receipts = Vec::new();
-    let mut rejected = Vec::new();
-    let mut deposits = Vec::new();
-    let mut actions = Vec::new();
-    let mut nonce_by_sender = IncludedNonces::new();
-    let mut failure = None;
-    for (i, tx) in txs.iter().enumerate() {
-        match exec.transact(tx, &mut precompiles, &warm) {
+    let taken = pools.pool_mut(kind).clone();
+    let mut ran = Vec::new();
+    let mut leftovers = EvmPool::default();
+    let output =
+        build_block_with(state, env, cfg, read_provider, is_core_writer_action_disabled, sink, |block| {
+            let block = RefCell::new(block);
+            leftovers = select_block(
+                taken,
+                env.base_fee_wei,
+                env.block_gas_limit,
+                |sender| block.borrow().exec.state.account(sender).map_or(0, |account| account.nonce),
+                |_, tx| {
+                    let gas = block.borrow_mut().run(ran.len(), tx);
+                    ran.push(tx.clone());
+                    gas.map_or(Executed::Err, |gas| Executed::Ok { gas })
+                },
+            )
+            .leftovers;
+        })?;
+    *pools.pool_mut(kind) = leftovers;
+    pools.prune_after_block(kind, &output.nonce_by_sender);
+    Ok((output, ran))
+}
+
+impl PooledNonce for Transaction {
+    fn nonce(&self) -> u64 {
+        self.nonce
+    }
+}
+
+impl SelectableTx for Transaction {
+    fn gas_limit(&self) -> u64 {
+        self.gas_limit
+    }
+
+    fn fee_cap(&self) -> u128 {
+        self.max_fee_per_gas.to_u128().unwrap_or(u128::MAX)
+    }
+
+    /// Types 0 and 1 have the gas price here, which does not cap the tip.
+    fn priority_cap(&self) -> Option<u128> {
+        Some(self.max_priority_fee_per_gas.to_u128().unwrap_or(u128::MAX))
+    }
+}
+
+/// A block in progress: the executor and what the builder collects from each transaction.
+struct BlockBuild<'a> {
+    exec: BlockExecutor<'a>,
+    precompiles: ScaledHyperEvmPrecompiles<'a>,
+    warm: Vec<Address>,
+    is_core_writer_action_disabled: &'a dyn Fn(u8, u32) -> bool,
+    exchange: &'a dyn L1EffectSink,
+    receipts: Vec<(usize, Receipt)>,
+    rejected: Vec<(usize, TxRejection)>,
+    deposits: Vec<L1Effect>,
+    actions: Vec<L1Effect>,
+    nonce_by_sender: IncludedNonces,
+    failure: Option<ExecError>,
+}
+
+impl BlockBuild<'_> {
+    /// Runs one transaction and returns its gas, or `None` if it is not in the block. Does nothing after a failure.
+    fn run(&mut self, i: usize, tx: &Transaction) -> Option<u64> {
+        if self.failure.is_some() {
+            return None;
+        }
+        match self.exec.transact(tx, &mut self.precompiles, &self.warm) {
             Ok(receipt) => {
                 // 0x29a80a1..0x29a8127: every accepted transaction, before its receipt row.
-                nonce_by_sender.record(tx.caller, tx.nonce);
+                self.nonce_by_sender.record(tx.caller, tx.nonce);
                 let (d, a) = extract_l1_effects(
                     i,
                     &tx.hash,
                     ExecutionStatus::from(&receipt.exit),
                     &receipt.logs,
-                    is_core_writer_action_disabled,
-                    &*sink,
+                    self.is_core_writer_action_disabled,
+                    self.exchange,
                 );
-                deposits.extend(d);
-                actions.extend(a);
-                receipts.push((i, receipt));
+                self.deposits.extend(d);
+                self.actions.extend(a);
+                let gas = receipt.gas_used;
+                self.receipts.push((i, receipt));
+                return Some(gas);
             }
-            Err(ExecError::Rejected(r)) => rejected.push((i, r)),
-            Err(e) => {
-                failure = Some(e);
-                break;
-            }
+            Err(ExecError::Rejected(r)) => self.rejected.push((i, r)),
+            Err(e) => self.failure = Some(e),
         }
+        None
     }
+}
+
+fn build_block_with(
+    state: &mut EvmStateAdapter,
+    env: HyperEvmBlockEnv,
+    cfg: ExecutorConfig,
+    read_provider: Option<&dyn ReadPrecompileProvider>,
+    is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+    sink: &mut dyn L1EffectSink,
+    drive: impl FnOnce(&mut BlockBuild<'_>),
+) -> Result<BlockOutput, ExecError> {
+    let kind = env.kind;
+    let snapshot = state.checkpoint();
+    let precompiles = HyperEvmPrecompiles { spec: env.spec_id, read_provider }
+        .with_scaled(env.scaled_precompiles_active);
+    let mut block = BlockBuild {
+        warm: precompiles.warm_addresses(),
+        exec: BlockExecutor::new(state, env, cfg),
+        precompiles,
+        is_core_writer_action_disabled,
+        exchange: &*sink,
+        receipts: Vec::new(),
+        rejected: Vec::new(),
+        deposits: Vec::new(),
+        actions: Vec::new(),
+        nonce_by_sender: IncludedNonces::new(),
+        failure: None,
+    };
+    drive(&mut block);
+    let BlockBuild { exec, receipts, rejected, deposits, actions, nonce_by_sender, failure, .. } = block;
     let gas_used = exec.gas_used();
     let gas_by_address = exec.gas_by_address().clone();
     if let Some(e) = failure {

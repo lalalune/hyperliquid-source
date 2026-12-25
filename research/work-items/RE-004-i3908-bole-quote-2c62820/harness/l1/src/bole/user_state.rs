@@ -136,10 +136,14 @@ fn threshold(ltv: u64) -> u64 {
 
 #[inline(always)]
 fn to_u64(v: f64) -> u64 {
-    if !v.is_finite() {
-        return 0;
-    }
-    v.max(0.0).min(u64::MAX as f64) as u64
+    let x = if !v.is_finite() {
+        0.0
+    } else if v < 0.0 || v > u64::MAX as f64 {
+        v.max(0.0).min(u64::MAX as f64)
+    } else {
+        v
+    };
+    x as u64
 }
 
 const CONV: Refusal = Refusal::Conversion;

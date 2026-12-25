@@ -1,0 +1,283 @@
+$ inline-threshold sweep: cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-forward/cgu-placement/Cargo.toml -- -Ccodegen-units=CGU -Cllvm-args=-inline-threshold=TH -Clink-arg=-Wl,--emit-relocs; python3 -B research/work-items/RE-012-i3911-b-forward/cgu-placement/inspect_probe.py BIN
+== cgu=1 th=150
+closure call_once shim: 3418 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::context::scoped::Scoped<T>::with
+  calls tokio::runtime::park::drop_waker
+  calls tokio::runtime::park::wake_by_ref
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=1 th=225
+closure call_once shim: 3396 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::park::drop_waker
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=1 th=275
+closure call_once shim: 3922 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Delivery>
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::park::drop_waker
+  calls tokio::sync::mpsc::list::Tx<T>::find_block
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=1 th=350
+closure call_once shim: 4029 bytes (#115 0x5a35480: 2760)
+  calls <std::sys::stdio::unix::Stderr as std::io::Write>::write_fmt
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place::<core::result::Result<(), std::io::error::Error>>
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::guard::key::enable
+  calls std::sys::thread_local::native::eager::Storage<T>::initialize
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::park::drop_waker
+  calls tokio::runtime::park::wake_by_ref
+  calls tokio::runtime::scheduler::defer::Defer::defer
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=1 th=500
+closure call_once shim: 3722 bytes (#115 0x5a35480: 2760)
+  calls <std::sys::stdio::unix::Stderr as std::io::Write>::write_fmt
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place::<core::result::Result<(), std::io::error::Error>>
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::guard::key::enable
+  calls std::sys::thread_local::native::eager::Storage<T>::initialize
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::park::drop_waker
+  calls tokio::runtime::park::wake_by_ref
+  calls tokio::runtime::scheduler::defer::Defer::defer
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=3 th=150
+closure call_once shim: 450 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=3 th=225
+closure call_once shim: 358 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=3 th=275
+closure call_once shim: 686 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=3 th=350
+closure call_once shim: 904 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=3 th=500
+closure call_once shim: 358 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=4 th=150
+closure call_once shim: 580 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+== cgu=4 th=225
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=275
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=350
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=500
+closure call_once shim: 767 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+DONE
+$ import-instr-limit sweep: same with -Cllvm-args=-inline-threshold=275 -Cllvm-args=-import-instr-limit=IL
+== cgu=3 th=275 il=150
+closure call_once shim: 686 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=3 th=275 il=250
+closure call_once shim: 686 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=3 th=275 il=400
+closure call_once shim: 686 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=3 th=275 il=800
+closure call_once shim: 686 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=275 il=150
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=275 il=250
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=275 il=400
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+== cgu=4 th=275 il=800
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+DONE

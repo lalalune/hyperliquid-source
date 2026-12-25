@@ -452,18 +452,27 @@ fn check_reference(action: &NestedAction<'_>, case: usize) {
             }
         },
         NestedAction::SetGlobal {
-            pxs,
             external_perp_pxs,
             scalar_updates,
+            ..
         }
         | NestedAction::ValidatorL1UpdateReferenceOracle {
-            oracle_pxs: pxs,
             external_perp_pxs,
             scalar_updates,
+            ..
         } => {
+            let pxs: Vec<_> = match action {
+                NestedAction::SetGlobal { pxs, .. } => {
+                    pxs.iter().map(|p| (p.0.unwrap(), p.1.unwrap())).collect()
+                }
+                NestedAction::ValidatorL1UpdateReferenceOracle { oracle_pxs, .. } => {
+                    oracle_pxs.iter().map(|p| (p.0, p.1)).collect()
+                }
+                _ => unreachable!(),
+            };
             assert_eq!(pxs.len(), SIZES[case]);
             assert_eq!(external_perp_pxs.len(), SIZES[(case + 1) % 12]);
-            for (j, PricePair(name, px)) in pxs.iter().enumerate() {
+            for (j, (name, px)) in pxs.iter().enumerate() {
                 assert_eq!(*name, format!("token-{j}"));
                 assert_eq!(*px, format!("value-{case}-{j}"));
             }

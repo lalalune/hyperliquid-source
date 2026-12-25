@@ -1,0 +1,93 @@
+Offline record of research/work-items/RE-015-node115-chain-awsname-decoders. Static: the node is read as data. rustc/cargo from the box, no network.
+
+$ rustc +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ CARGO_TARGET_DIR=$T RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-015-node115-chain-awsname-decoders/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 56.29s
+
+$ sha256sum research/work-items/RE-015-node115-chain-awsname-decoders/records.json research/work-items/RE-015-node115-chain-awsname-decoders/bodies.bin; python3 research/work-items/RE-015-node115-chain-awsname-decoders/verify.py --generate $T/release/deps; sha256sum research/work-items/RE-015-node115-chain-awsname-decoders/records.json research/work-items/RE-015-node115-chain-awsname-decoders/bodies.bin
+5b6a77dfd3194e933db0026bc27e49f39cbba86bfe8dc90d8a64c23447a46465  research/work-items/RE-015-node115-chain-awsname-decoders/records.json
+8ba6bee0c4f5cad790938a0f348c06d2e37cc07f608f6473fa6ab894b661c69a  research/work-items/RE-015-node115-chain-awsname-decoders/bodies.bin
+0x14bcbe0 710 Chain serde_json StrRead, unit that also unwraps serde_json errors visitors 1/1
+0x14bceb0 3442 AwsName serde_json StrRead, unit that also unwraps serde_json errors visitors 1/1
+0x14bdc30 565 Chain rmp-serde VariantAccess visitors 2/2
+0x23c1930 643 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x23c1bc0 406 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x23c1d60 565 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x241c5b0 684 other accelerated/constitutional/ecosystem/electoral visitors 0/1
+0x2674e40 684 Chain serde_json StrRead visitors 1/1
+0x268fcc0 406 Chain serde Content, borrowed visitors 2/2
+0x268fe60 643 Chain serde Content, owned visitors 2/2
+0x26900f0 565 Chain rmp-serde VariantAccess visitors 2/2
+0x2690330 406 other borrow/supply/repay/withdraw visitors 0/2
+0x26904d0 565 other borrow/supply/repay/withdraw visitors 0/2
+0x2690710 643 other borrow/supply/repay/withdraw visitors 0/2
+0x269baf0 684 other borrow/supply/repay/withdraw visitors 0/1
+0x2878430 406 other d/v/l/a visitors 0/0
+0x28785d0 643 other d/v/l/a visitors 0/0
+0x2878860 565 other d/v/l/a visitors 0/2
+0x28dca60 684 other d/v/l/a visitors 0/0
+0x2b94dd0 565 other Na/UserDisabled/ValidatorDisabled/m visitors 0/2
+0x2bc44a0 710 other Na/UserDisabled/ValidatorDisabled/m visitors 0/1
+0x3bd70a0 643 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x3bd7330 406 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x3bd74d0 565 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x3c31740 684 other accelerated/constitutional/ecosystem/electoral visitors 0/1
+0x3d43700 406 other borrow/supply/repay/withdraw visitors 0/2
+0x3d438a0 565 other borrow/supply/repay/withdraw visitors 0/2
+0x3d43ae0 643 other borrow/supply/repay/withdraw visitors 0/2
+0x3d4f010 684 other borrow/supply/repay/withdraw visitors 0/1
+0x4440630 565 other Na/UserDisabled/ValidatorDisabled/m visitors 0/2
+0x44a0eb0 684 other Na/UserDisabled/ValidatorDisabled/m visitors 0/1
+0x467f590 684 Chain serde_json StrRead visitors 1/1
+0x467fc30 643 Chain serde Content, owned visitors 2/2
+0x467fec0 406 Chain serde Content, borrowed visitors 2/2
+0x4680060 565 Chain rmp-serde VariantAccess visitors 2/2
+0x468d150 565 other d/v/l/a visitors 0/2
+0x468d390 406 other d/v/l/a visitors 0/0
+0x468d530 643 other d/v/l/a visitors 0/0
+0x46aefe0 684 other d/v/l/a visitors 0/0
+0x4d69c50 565 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x4d69e90 643 other accelerated/constitutional/ecosystem/electoral visitors 0/2
+0x5355940 643 other d/v/l/a visitors 0/0
+0x5355bd0 565 other d/v/l/a visitors 0/2
+0x5469f60 565 other Na/UserDisabled/ValidatorDisabled/m visitors 0/2
+0x57c23c0 684 Chain serde_json StrRead visitors 1/1
+0x57c26f0 565 Chain rmp-serde VariantAccess visitors 2/2
+0x57c2930 643 Chain serde Content, owned visitors 2/2
+0x57c2bc0 565 other borrow/supply/repay/withdraw visitors 0/2
+0x57c2e00 643 other borrow/supply/repay/withdraw visitors 0/2
+49 functions share a decoder body; 14 decode Chain or AwsName, 11205 bytes
+above the adapters but not among them: 0x149ea20 0x14be160 0x14be630 0x1773070 0x17b6a40 0x2f35c20 0x478c610
+5b6a77dfd3194e933db0026bc27e49f39cbba86bfe8dc90d8a64c23447a46465  research/work-items/RE-015-node115-chain-awsname-decoders/records.json
+8ba6bee0c4f5cad790938a0f348c06d2e37cc07f608f6473fa6ab894b661c69a  research/work-items/RE-015-node115-chain-awsname-decoders/bodies.bin
+
+$ python3 research/work-items/RE-015-node115-chain-awsname-decoders/verify.py | tail -2
+49 functions share a decoder body; 14 decode Chain or AwsName, 11205 bytes
+above the adapters but not among them: 0x149ea20 0x14be160 0x14be630 0x1773070 0x17b6a40 0x2f35c20 0x478c610
+
+$ printf '{"Mainnet":"a","Local":"b"}' | $T/release/decoders | cut -c1-90 | head -8    # our harness, not the node
+Ok({Local: "b", Mainnet: "a"})
+Err("unknown variant `Mainnet`, expected one of `Ec`, `DummyTokyo`, `DummyTokyo2`, `GaOnch
+Ok({Local: "b", Mainnet: "a"})
+Err("invalid type: integer `123`, expected a map")
+Err("missing field `type` at line 1 column 27")
+Err("data did not match any variant of untagged enum Untagged")
+Err("invalid type: integer `123`, expected internally tagged enum Tagged")
+Err("data did not match any variant of untagged enum Untagged")
+
+# control: the same harness without the serde_json unwrap (json_company) in the base unit. Sizes of the two JSON decoders there:
+    Finished `release` profile [optimized] target(s) in 4.80s
+== fresh
+710 _ZN16global_constants1_81_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..Chain$GT$11de
+3442 _ZN16global_constants1_83_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..AwsName$GT$11
+684 _ZN16global_constants1_81_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..Chain$GT$11de
+== nodev
+684 _ZN16global_constants1_81_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..Chain$GT$11de
+3924 _ZN16global_constants1_83_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..AwsName$GT$11
+684 _ZN16global_constants1_81_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..Chain$GT$11de
+
+$ python3 research/work-items/RE-015-node115-constants-denominator/audit.py | head -c 900
+{"window_set": {"windows": 85, "bytes": 57466, "distinct_extents": 85, "not_complete_fde": [], "body_hash_mismatch": [], "duplicate_extents": [], "overlaps": [], "first_party": 58, "first_party_bytes": 47317, "first_party_raw_equal": 38, "first_party_normalized_only": 20, "dependency_lane": 27, "dependency_lane_bytes": 10149, "dependency_lane_raw_equal": 27, "dependency_lanes": {"rust-alloc": 2, "rust-core": 7, "rust-std": 2, "vendored-crates": 16}, "raw_equal": 65, "normalized_only": 20, "normalized_only_ids": ["0x14bcbe0", "0x14bceb0", "0x14bdc30", "0x14be160", "0x14be630", "0x14c1cb0", "0x14c2880", "0x2674e40", "0x268fcc0", "0x268fe60", "0x26900f0", "0x467f590", "0x467fc30", "0x467fec0", "0x4680060", "0x564d360", "0x57c23c0", "0x57c26f0", "0x57c2930", "0x57d15b0"], "all_relocation_qualified": true}, "cgu": {"node_fdes_in_span": 40, "inventory_plus_chain_fmt": 41, "inventory_equals_nod

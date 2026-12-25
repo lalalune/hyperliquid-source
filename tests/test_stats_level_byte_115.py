@@ -419,5 +419,31 @@ class TestNativeWidthExactness(unittest.TestCase):
             s.get_stats_level()
 
 
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x606fbf9 / 0x606ff5f / 0x6070054: delegate qword tested against 0.
+        for null_ptr in (0, 1 << 64):
+            s = m.build_statistics(delegate=null_ptr)
+            s.set_stats_level(m.K_ALL)
+            self.assertTrue(s.record_tick(1, 5))
+            self.assertEqual(s.ticks[1], 5)
+            self.assertTrue(s.record_hist(1, 42))
+            self.assertEqual(s.hists[1], [42])
+        # 0x606ca6d / 0x606ca76 (mutex) and 0x606ccdd / 0x606cce6 / 0x606cf4f / 0x606cf58 (condvar):
+        # zero 64-bit stats_ or clock_ pointers skip the timed path without reading stats.level.
+        s = m.build_statistics()
+        s.set_stats_level(m.K_ALL)
+        clk = m.FakeClock()
+        clk.now = 100
+        for null_ptr in (0, 1 << 64):
+            mu1 = m.InstrumentedMutex(stats=null_ptr, clock=clk, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(mu1.lock(25), ("plain", 0))
+            mu2 = m.InstrumentedMutex(stats=s, clock=null_ptr, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(mu2.lock(25), ("plain", 0))
+            cv1 = m.InstrumentedCondVar(stats=null_ptr, clock=clk, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(cv1.wait(25), ("plain", 0))
+            cv2 = m.InstrumentedCondVar(stats=s, clock=null_ptr, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(cv2.wait(25), ("plain", 0))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

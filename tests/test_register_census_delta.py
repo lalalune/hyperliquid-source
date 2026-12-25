@@ -23,16 +23,17 @@ class RegisterCensusDeltaTests(unittest.TestCase):
         register_census_delta.ROOT = self.root
         self.addCleanup(setattr, register_census_delta, 'ROOT', self.old_root)
 
-    def write_packet(self, windows, prefix='pkt-'):
+    def write_packet(self, windows, prefix='pkt-', evidence=None):
         (self.packet / 'census.py').write_text(
             'WINDOW_PREFIX = %r\n'
             'def build_delta(records, bodies_sha, census_sha):\n'
-            '    return {"windows": %r, "evidence_sha256": {}}\n'
-            % (prefix, windows))
+            '    return {"windows": %r, "evidence_sha256": %r}\n'
+            % (prefix, windows, evidence or {}))
 
-    def write_registry(self, windows, shards=()):
+    def write_registry(self, windows, shards=(), evidence=None):
         (self.root / 'research/byte-windows.json').write_text(json.dumps(
-            {'windows': windows, 'shards': list(shards), 'evidence_sha256': {}}))
+            {'windows': windows, 'shards': list(shards),
+             'evidence_sha256': evidence or {}}))
 
     def test_delta_windows_overlapping_each_other_are_refused(self):
         self.write_registry([{'id': 'other', 'target': 'node115',
@@ -78,6 +79,42 @@ class RegisterCensusDeltaTests(unittest.TestCase):
         sharded = json.loads((self.root / shard).read_text())
         ids = [w['id'] for w in registry['windows'] + sharded['windows']]
         self.assertEqual(sorted(ids), ['other', 'sharded-other'])
+
+
+    def test_delta_evidence_folded_duplicates_are_refused(self):
+        # Case-folded, NFC/NFD and Windows-stripped spellings name
+        # one file (census_evidence._path_key); pinning two digests
+        # for it -- or respelling a delta pin against the registry
+        # pin so the stale digest survives the merge -- must refuse
+        # whole, registry unchanged.
+        window = [{'id': 'pkt-a', 'target': 'node115',
+                   'start': 100, 'end': 200}]
+        other = [{'id': 'other', 'target': 'node115',
+                  'start': 1000, 'end': 1100}]
+        cases = [
+            ({'research/A.json': '0' * 64,
+              'research/a.json': '1' * 64}, None),
+            ({'research/caf\u00e9.json': '0' * 64,
+              'research/cafe\u0301.json': '1' * 64}, None),
+            ({'research/a.json.': '0' * 64}, None),
+            ({'research/a.json ': '0' * 64}, None),
+            ({'research/a.json:stream': '0' * 64}, None),
+            ({'research/a.json': '1' * 64},
+             {'research/A.json': '0' * 64}),
+        ]
+        for delta_evidence, registry_evidence in cases:
+            with self.subTest(delta=sorted(delta_evidence),
+                              registry=registry_evidence):
+                self.write_registry(other, evidence=registry_evidence)
+                self.write_packet(window, evidence=delta_evidence)
+                with self.assertRaisesRegex(SystemExit, 'evidence'):
+                    register_census_delta.register(self.packet)
+                registry = json.loads(
+                    (self.root / 'research/byte-windows.json').read_text())
+                self.assertEqual(
+                    [w['id'] for w in registry['windows']], ['other'])
+                self.assertEqual(registry['evidence_sha256'],
+                                 registry_evidence or {})
 
 
 if __name__ == '__main__':

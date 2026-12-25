@@ -1,0 +1,49 @@
+RE-001 #3906 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.32
+fde 0x102d4c4 58000000f0653800e41b320525080000 0x634f0b0 2085 1201fd951f77f8bed1b56cd1d41e0449000b2ba629dfc900cf6a94aa04331445
+fde 0x1037b64 40000000900c3900147b38056e010000 0x63bf680 366 a59991f998fad6e78e217ce255c0d16c7b626d80eedf5ca114fab689c4ea81f4
+634f2c4 4c8d642410 lea r12, [rsp + 0x10]
+634f2c9 31ff xor edi, edi
+634f2cb be80000000 mov esi, 0x80
+634f2d0 c705da071b0001000000 mov dword ptr [rip + 0x1b07da], 1
+634f2da 4c89e2 mov rdx, r12
+634f2dd e8ee180a00 call 0x63f0bd0
+634f2e2 4c89e6 mov rsi, r12
+634f2e5 bf80000000 mov edi, 0x80
+634f2ea e8d1270a00 call 0x63f1ac0
+634f2ef 4c8d2d8a081b00 lea r13, [rip + 0x1b088a]
+634f2f6 ba01000000 mov edx, 1
+634f2fb 83f8ff cmp eax, -1
+634f2fe 0f44c2 cmove eax, edx
+634f301 41837d0002 cmp dword ptr [r13], 2
+634f306 890524241c00 mov dword ptr [rip + 0x1c2424], eax
+63bf6a5 488d0584201500 lea rax, [rip + 0x152084]
+63bf6ac 833801 cmp dword ptr [rax], 1
+63bf6af 746f je 0x63bf720
+plt 63f0bd0 slot 64ee238 sched_getaffinity
+0x63f0bd0 sched_getaffinity
+plt 63f1ac0 slot 64ee9b0 __sched_cpucount
+0x63f1ac0 __sched_cpucount
+Rust matches 3087 inputs
+rejected 0x634f2f6 ba02000000 (-1, -1)
+rejected 0x634f2fb 83f8fe (-1, -2)
+rejected 0x634f2fe 0f45c2 (-1, -2147483648)
+rejected 0x63bf6af 756f (-1, -2147483648)
+-1 -2147483648 => 2147483648 1
+-1 -2 => 4294967294 1
+-1 -1 => 1 0
+-1 0 => 0 1
+-1 2 => 2 1
+-1 31 => 31 1
+-1 32 => 32 1
+-1 63 => 63 1
+-1 64 => 64 1
+-1 127 => 127 1
+-1 128 => 128 1
+-1 255 => 255 1
+-1 256 => 256 1
+-1 511 => 511 1
+-1 512 => 512 1
+-1 1023 => 1023 1
+-1 1024 => 1024 1
+-1 2147483647 => 2147483647 1
+Rust matches 57 inputs

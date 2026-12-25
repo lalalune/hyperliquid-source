@@ -1,0 +1,28 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x3c13960+7009 unregistered
+FDE 0x412eff0+2120 node115-l1seq-412eff0
+key 0x3c140cb -> 0x454320/16 token_to_genesis
+key 0x3c141a6 -> 0x7baa19/19 token_to_max_supply
+FDE 0x4561e80+114 node115-i3929-sw1-4561e80
+FDE 0x37c9e40+534 node115-w20-sysroot-mono-37c9e40
+outer +0x570 -> 0x412eff0 split stride=3<<5 ring=96 value=+8 tree=0x37c9e40:rdx
+FDE 0x2758bb0+760 node115-fp-i3908-assets-rmp-w3-2758bb0
+FDE 0x3bfdf80+760 node115-fp-i3908-assets-rmp-w3-3bfdf80
+SpotGenesis peer=0x41c6110 x3 selects 0x3bfdf80 of 2
+FDE 0x2759150+1083 node115-assets-tokgen-2759150
+FDE 0x3bfdb40+1083 node115-assets-tokgen-3bfdb40
+tokgen::TokenGenesis peer=0x43bd910 x7 selects 0x3bfdb40 of 2
+key 0x3bfdffc -> 0x7bb199/13 user_balances
+key 0x3bfe0f1 -> 0x7bb1a6/23 existing_token_balances
+key 0x3bfe1ed -> 0x7bb1bd/15 blacklist_users
+owned row offsets 0x08,0x28,0x48 calls 0x4131db0 0x4130820 0x4152580
+unplaced equal=2019/2120 registered=2102/2120 diff [532, 533, 534, 535, 708, 709, 710, 899, 900, 901, 902, 1061, 1062, 1063, 1292, 1293, 1294, 1295]
+rejected wrong writer 0x2758bb0
+key-call=0x41ce7d0 value=0x412f372 +0x383 PLT32 A=-4 00000000 predicted=actual=09ecacff -> 0x3bfdf80
+rejected wrong writer 0x2759150
+key-call=0x41cfc10 value=0x412f4fb +0x50c PLT32 A=-4 00000000 predicted=actual=40e6acff -> 0x3bfdb40
+peer predictions 8/8 equal, residual offsets [532, 533, 534, 535, 708, 709, 710, 1061, 1062, 1063]
+token_genesis_ser child raw=1049/1083 RELA=44 outside=1039/1039
+rejected corrupt child blacklist offset
+rejected corrupt field name
+first nonempty row on success: count>>32 zero -> borrowed, nonzero -> buffered

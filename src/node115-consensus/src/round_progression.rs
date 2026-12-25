@@ -239,6 +239,12 @@ pub enum OutboundMessageKind {
     /// Tag `0x8000000000000000`: a block the commit `0x2e157c0` committed, queued by `0x2317460`
     /// (the Arc built by `0x4faffd0`), oldest first.
     CommittedBlock([u8; 32]),
+    /// Tag `0x8000000000000007`: ask the peers for the blocks above `after_round` up to
+    /// `until_hash` (`0x2e20050`).
+    BlockRequest {
+        until_hash: [u8; 32],
+        after_round: u64,
+    },
 }
 
 /// Reconstructs the flag transition and outbound message sequence of `0x2e154e0`.

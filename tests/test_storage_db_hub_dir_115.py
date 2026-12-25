@@ -58,8 +58,11 @@ class DbHubDirTests(unittest.TestCase):
         w = hits[0]
         self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "storage"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
-        self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
-        self.assertEqual(w["relocations"], dict(path="research/work-items/RE-015-node115-db-hub-dir/records.json", pointer=["relocations"]))
+        if w.get("relocations") is None:
+            self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+        else:
+            self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
+            self.assertEqual(w["relocations"], dict(path="research/work-items/RE-015-node115-db-hub-dir/records.json", pointer=["relocations"]))
 
 
 if __name__ == "__main__":

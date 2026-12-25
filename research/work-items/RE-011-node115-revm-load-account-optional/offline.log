@@ -1,0 +1,37 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 -B research/work-items/RE-011-node115-revm-load-account-optional/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x2971760..0x2971888 296 B, 260 raw-equal, 36 relocation bytes, _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$21load_account_optional17h18e14cce1e1a7fcbE
+0x5463860..0x5463973 275 B, 241 raw-equal, 36 relocation bytes, _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$21load_account_optional17hebe481e937bfb3a8E
+symbol 0x22f39c5 _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h872bdbb8e2dbb9e6E
+symbol 0x2971760 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$21load_account_optional17h18e14cce1e1a7fcbE
+symbol 0x5463860 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$21load_account_optional17hebe481e937bfb3a8E
+symbol 0x5b084ff _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h09b761b511f83e48E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64e4fa8 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h1596ec832d0d6b13E
+symbol 0x64e6458 _ZN60_$LT$up..Db$u20$as$u20$revm_database_interface..Database$GT$12code_by_hash17hd588ddf623837a70E
+symbol 0x64e6c78 _ZN13revm_bytecode8bytecode8Bytecode11default_ref7DEFAULT17h6900d023aae3a7e2E
+symbol 0x64e6d58 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$25load_account_mut_optional17hb96f5cfe635296e3E
+constants compared: 4
+PASS: 2 FDEs, 571 B compared, 501 raw-equal, 72 relocation bytes, 0 other differences
++ echo exit 0
+exit 0
++ python3 -B research/work-items/RE-011-node115-revm-load-account-optional/control_share_generics.py
+297 B, fits none, initialize relocations ['_RINvMNtNtCsjrHSEGnQ3l9_3std4sync9once_lockINtB3_8OnceLockNtNtCszV4Ctp4slU_13revm_bytecode8bytecode8BytecodeE10initializeNCINvB2_11get_or_initNCNvMs5_BV_BT_11default_ref0E0zECsbo6c4DI0AFO_10revm_state']: _RINvMs_NtNtCs8YdrdkQsTae_12revm_context7journal5innerINtB5_12JournalInnerNtNtNtCsigfeHVV6pyp_22revm
+276 B, fits none, initialize relocations ['_RINvMNtNtCsjrHSEGnQ3l9_3std4sync9once_lockINtB3_8OnceLockNtNtCszV4Ctp4slU_13revm_bytecode8bytecode8BytecodeE10initializeNCINvB2_11get_or_initNCNvMs5_BV_BT_11default_ref0E0zECsbo6c4DI0AFO_10revm_state']: _RINvMs_NtNtCs8YdrdkQsTae_12revm_context7journal5innerINtB5_12JournalInnerNtNtNtCsigfeHVV6pyp_22revm
+control: 2 load_account_optional bodies with share-generics
++ echo exit 0
+exit 0

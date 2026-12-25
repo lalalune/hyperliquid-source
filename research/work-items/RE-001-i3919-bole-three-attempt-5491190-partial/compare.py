@@ -8,6 +8,7 @@ instructions equal after branch targets, call targets and rip-relative displacem
 call sequence of both bodies, and the node facts the README cites. Nothing here is a byte match.
 """
 import difflib
+from collections import Counter
 import os
 import re
 import struct
@@ -22,6 +23,8 @@ ROOT = HERE.parents[2]
 NODE = ROOT / "artifacts/node/115/hl-node"
 TARGET = (0x5491190, 4772)
 NEEDLE = "10user_state8simulate"
+# Build device (not a claim about the node): keeps btree IntoIter::dying_next out of line as node 0x51e06d0 is.
+RUSTFLAGS = "-Cllvm-args=-import-instr-limit=60"
 
 
 def segments(blob):
@@ -68,6 +71,16 @@ def normalized(ins_list):
             op = re.sub(r"0x[0-9a-f]+", "T", op)
         op = re.sub(r"rip [+-] 0x[0-9a-f]+", "rip+R", op)
         rows.append(ins.mnemonic + " " + op)
+    return rows
+
+
+def shape(ins_list):
+    """normalized() with registers and stack offsets also blanked: block content without allocation."""
+    regs = r"\b(r[a-d]x|r[sd]i|rbp|r\d+[dwb]?|e[a-d]x|e[sd]i|ebp|[a-d]l|[sd]il|bpl|[a-d]x)\b"
+    rows = []
+    for row in normalized(ins_list):
+        row = re.sub(r"\[rsp( \+ 0x[0-9a-f]+)?\]", "[S]", row)
+        rows.append(re.sub(regs, "R", row))
     return rows
 
 
@@ -176,8 +189,8 @@ def probe_calls(path, va, size):
 def build(out):
     cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--quiet",
            "--manifest-path", str(HERE / "probe/Cargo.toml"), "--target-dir", str(out)]
-    print("build probe: cargo +1.95.0 build --release --offline --locked (CARGO_INCREMENTAL=0)", flush=True)
-    subprocess.run(cmd, check=True, env={**os.environ, "CARGO_INCREMENTAL": "0"})
+    print(f"build probe: cargo +1.95.0 build --release --offline --locked (CARGO_INCREMENTAL=0, RUSTFLAGS={RUSTFLAGS})", flush=True)
+    subprocess.run(cmd, check=True, env={**os.environ, "CARGO_INCREMENTAL": "0", "RUSTFLAGS": RUSTFLAGS})
     return out / "release/libhl_us.so"
 
 
@@ -206,6 +219,11 @@ def main():
     mn = difflib.SequenceMatcher(None, [x.split()[0] for x in a], [x.split()[0] for x in b], autojunk=False)
     print(f"probe simulate {ssize} B {len(b)} ins | equal normalized ins {same} of {len(a)} | "
           f"mnemonic ratio {mn.ratio():.3f}")
+    sa, sb = shape(target), shape(mine)
+    sh = difflib.SequenceMatcher(None, sa, sb, autojunk=False)
+    common = sum((Counter(sa) & Counter(sb)).values())
+    print(f"probe shape: equal in order {sum(blk.size for blk in sh.get_matching_blocks())} of {len(sa)} | "
+          f"shape ratio {sh.ratio():.3f} | equal as multiset {common} of {len(sa)}")
     print("probe calls in order:", " ".join(probe_calls(so, sva, ssize)))
     if "--diff" in sys.argv:
         for tag, i1, i2, j1, j2 in sm.get_opcodes():

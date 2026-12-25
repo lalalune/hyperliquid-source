@@ -75,8 +75,13 @@ def _field(obj, name, label):
     raise ValueError("%s is missing field %s" % (label, name))
 
 
+def _is_null_qword(value):
+    # 0x5d5b3b4 / 0x5d5b452 / 0x5d5b463 / 0x5d5b474: test %rdi,%rdi treats 64-bit zero pointers as null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_member(name, value):
-    if value is not None and (type(value) is not str or not value):
+    if not _is_null_qword(value) and (type(value) is not str or not value):
         raise ValueError("%s must be a non-empty string or None" % name)
 
 
@@ -161,7 +166,7 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
         raise ValueError("mutex_result must be an integer")
     result = mutex_result & 0xFFFFFFFF
     trace = []
-    if member_160 is not None:
+    if not _is_null_qword(member_160):
         trace.append(("release", HELPER_RELEASE, "+0x160"))
     # The null branch for +0x160 rejoins at the address calculation
     # for this embedded member. Both paths call 0x60d5170 at 0x5d5b3c5.
@@ -180,7 +185,7 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     for field, member in (("+0xd0", member_d0),
                           ("+0xc0", member_c0),
                           ("+0xb0", member_b0)):
-        if member is not None:
+        if not _is_null_qword(member):
             trace.append(("release", HELPER_RELEASE, field))
     trace.append(("call", SUB_CLEAR, "+0x58"))
     if sub_buf_begin != (inline_base + 0x88) & MASK64:

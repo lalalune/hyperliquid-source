@@ -83,6 +83,11 @@ else:
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    # 0x5f0e660: test %reg,%reg on bucket slot, list head (+0x10), and node+0x00 treats 64-bit zero pointers as null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _qword(name, value):
     # Exact int only, as in the rehash sibling: an int subclass
     # masks through its own __and__, so its face value is not the
@@ -136,7 +141,7 @@ class Table(_Table):
         out = []
         seen = set()
         cur = self.head
-        while cur is not None:
+        while not _is_null_qword(cur):
             _node(cur)
             if id(cur) in seen:
                 raise ValueError("node list does not terminate")
@@ -177,7 +182,7 @@ def _reference_rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     originals = []
     seen = set()
     cur = table.head
-    while cur is not None:
+    while not _is_null_qword(cur):
         _node(cur)
         if id(cur) in seen:
             raise ValueError("node list does not terminate")
@@ -190,7 +195,7 @@ def _reference_rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
                                                node.hash_code))
     for node in originals:
         proxies[id(node)].next = (proxies[id(node.next)]
-                                  if node.next is not None else None)
+                                  if not _is_null_qword(node.next) else None)
     back = {id(proxy): node for node, proxy in
             ((node, proxies[id(node)]) for node in originals)}
 
@@ -201,7 +206,7 @@ def _reference_rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
                     for slot in table.buckets],
                    table.bucket_count,
                    proxies[id(table.head)]
-                   if table.head is not None else None,
+                   if not _is_null_qword(table.head) else None,
                    embedded=table.embedded,
                    field_0x28=table.field_0x28)
     try:
@@ -266,12 +271,12 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     count = len(table.buckets)
     bucket = hash_code % count  # no zero guard in-window
     marker = table.buckets[bucket]
-    if marker is not None:
+    if not _is_null_qword(marker):
         if marker is not HEAD:
             _node(marker)
         cur = _deref(marker, table.head)
         while True:
-            if cur is None:
+            if _is_null_qword(cur):
                 break
             _node(cur)
             if _qword("node hash_code", cur.hash_code) != hash_code:
@@ -287,7 +292,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
             else:
                 return cur, False
             nxt = cur.next
-            if nxt is None:
+            if _is_null_qword(nxt):
                 break
             _node(nxt)
             if _qword("node hash_code", nxt.hash_code) % count != bucket:
@@ -328,15 +333,17 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     # 0x5f0e7a0..0x5f0e7af: reload table.buckets and table.buckets[bucket]
     # after _M_need_rehash returns even on the non-rehash path.
     marker = table.buckets[bucket]
-    if marker is not None and marker is not HEAD:
+    if not _is_null_qword(marker) and marker is not HEAD:
         _node(marker)
     # 0x5f0e7c5: addq $0x1,0x18(%r12) increments the current element count
     # after _M_need_rehash / rehash rather than the pre-policy snapshot.
     post_size = _qword("element_count", table.size)
-    if marker is None:
+    if _is_null_qword(marker):
         old_head = table.head
-        if old_head is not None:
+        if not _is_null_qword(old_head):
             _node(old_head)
+        else:
+            old_head = None
         table.head = node
         node.next = old_head
         if old_head is not None:

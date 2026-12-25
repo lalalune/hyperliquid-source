@@ -131,6 +131,7 @@ EMBEDDED_ALIGNED_OFF = 0x810       # of the sub-object (arena+0x870)
 SMALL_INIT = 0x605E810
 HUGE_ALIGN = 0x605CFA0
 ARENA_STAT_GETTER = 0x5F04DA0      # slot 4: returns *(arena+0x870)
+COUNTER_ADD = 0x605E830            # header+0x08 += size, when armed
 
 # Vtable slot tables (offsets from the vtable address; values from
 # the RELATIVE records in relocations.txt).
@@ -376,12 +377,26 @@ def round_up_to(value, unit):
     return ((value - 1) // unit + 1) * unit
 
 
+def counter_add(mem, header, size):
+    """0x605e830: the +0x80 header's conditional add. The head is
+    *(header); when *(head) and *(head+0x20) are both zero nothing
+    is written, else header+0x08 += size (lock add %rsi,0x8(%rdi)).
+    The tail jump to 0x606a0c0 with the head is by contract only
+    and has no effect here."""
+    head = mem.read_qword(header)
+    if mem.read_qword(head) == 0 and mem.read_qword(head + 0x20) == 0:
+        return
+    mem.write_qword(header + 0x08, mem.read_qword(header + 0x08) + size)
+
+
 def arena_subinit(mem, sub, rsi, rdx, rcx):
     """0x605dd90: install the embedded Arena vtable at +0x60 and
     build the two block pairs plus the stat fields. `sub` is
     arena+0x60; rsi is the block-size input, rdx is &owner+0x80
     (kept at +0x948 of the arena), rcx is the rounding unit for
-    +0x938. Returns the sub-object address."""
+    +0x938. A non-null rdx is then charged 0x800 through
+    0x605e830 (0x605df80..0x605df8d). Returns the sub-object
+    address."""
     mem.write_qword(sub, EMBEDDED_ARENA_VTABLE)
     aligned = huge_align(rsi)
     mem.write_qword(sub + EMBEDDED_ALIGNED_OFF, aligned)
@@ -427,6 +442,8 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x8D8, rounded)
     mem.write_qword(sub + 0x8E0, ARENA_STAT_VALUE)
     mem.write_qword(sub + 0x8E8, rdx)
+    if rdx & 0xFFFFFFFFFFFFFFFF != 0:
+        counter_add(mem, rdx, ARENA_STAT_VALUE)
     return sub
 
 
@@ -495,7 +512,8 @@ def destroy_holder(mem, holder):
             frees.append((key_ptr, size))
         rec += 0x30
     if begin != 0:
-        frees.append((begin, cap - begin))
+        # 0x5f10598: sub %r15,%rsi wraps at 64 bits.
+        frees.append((begin, (cap - begin) & 0xFFFFFFFFFFFFFFFF))
     return frees
 
 
@@ -508,16 +526,17 @@ def skiplist_rep_factory(mem, factory, owner, arena_addr, rcx_arg,
     the caller supplies an allocator honouring that contract."""
     product = mem.alloc(SKIPLIST_REP_SIZE)
     count = SKIPLIST_REP_COUNT
+    # 0x6063662 loads the record `a` before either arena call.
+    record_a = mem.read_qword(factory + 0x20)
     mem.write_qword(product, SKIPLIST_REP_VTABLE)
     mem.write_qword(product + 0x08, arena_addr)
     mem.write_qword(product + 0x10, SKIPLIST_REP_QWORD10)
     mem.write_qword(product + 0x18, arena_addr)
     mem.write_qword(product + 0x20, owner)
     alloc1 = allocator.allocate_aligned(arena_addr, ALLOC1_SIZE)
-    # *(alloc1+0x58) = 12, then all 12 qwords zeroed.
+    # 0x606369f: *(alloc1+0x58) = 12; the 12 qwords are zeroed
+    # only after the second arena call.
     mem.write_u32(alloc1 + 0x58, count)
-    for i in range(count):
-        mem.write_qword(alloc1 + i * 8, 0)
     mem.write_qword(product + 0x28, alloc1 + 0x58)
     mem.write_u32(product + 0x30, 1)
     size2 = ALLOC2_HEADER + 2 * (8 + 8 * count)
@@ -526,9 +545,12 @@ def skiplist_rep_factory(mem, factory, owner, arena_addr, rcx_arg,
     mem.write_qword(alloc2 + 0x08, alloc2 + 0x18)
     mem.write_qword(alloc2 + 0x10, alloc2 + 0x18 + (8 + 8 * count))
     mem.write_qword(product + 0x38, alloc2)
+    # 0x6063710..0x606372c: zero from +0x58 down to +0x00.
+    for i in range(count):
+        mem.write_qword(alloc1 + 0x58 - i * 8, 0)
     mem.write_qword(product + 0x40, owner)
     mem.write_qword(product + 0x48, rcx_arg)
-    mem.write_qword(product + 0x50, mem.read_qword(factory + 0x20))
+    mem.write_qword(product + 0x50, record_a)
     return product
 
 

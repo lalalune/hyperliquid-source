@@ -1,0 +1,14 @@
+RE-002 #11363 jemalloc .rela.dyn forward prediction log (2026-12-25)
+Host: hl115-pr-2 (Ubuntu 24.04, GCC 13.3.0, rustc 1.95.0 / rust-lld 22.1.2, Python 3.12.3 -O -B)
+Target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+
+Anchors (zero .rela.dyn input):
+  .data.rel.ro: 0x64da480..0x64df248 (89 sections, 64 agreeing code operands)
+  .data:        0x64ffab0..0x64ffdf9 (49 sections, 129 agreeing code operands)
+  .bss:         0x6509618..0x6728920 (165 sections, 3,358 agreeing code operands)
+  merged .rodata pools: 670 fragments placed
+
+Predicted: 1,023 / 1,023 records (966 .data.rel.ro + 53 .data + 4 .got) = 24,552 B (0 unresolved, 0 mismatches)
+Double-build determinism: PASS
+predict.py --check: PASS
+predict.py --self-test: PASS (5/5 corruptions rejected, uncorrupted control accepted)

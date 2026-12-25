@@ -50,10 +50,18 @@ SLOTS = {"_rjem_sdallocx": 0x64df4a0, "_rjem_malloc": 0x64df480, "_rjem_rallocx"
          "6option13unwrap_failed": 0x64df830}
 
 
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+    info = subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith("commit-hash:"))
+    return "--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s" % (sysroot, commit)
+
+
 def build(tmp):
     """Every text body with its relocations, and every data section by symbol."""
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
-                    "--manifest-path", HERE / "Cargo.toml", "--target-dir", tmp, "--lib", "--", *FLAGS],
+                    "--manifest-path", HERE / "Cargo.toml", "--target-dir", tmp, "--lib", "--", *FLAGS, remap_std()],
                    cwd=ROOT, check=True)
     bodies, data = {}, {}
     for path in sorted((tmp / "release/deps").glob("map_removal_probe.*.rcgu.o")):

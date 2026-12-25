@@ -1,0 +1,213 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.16 5.0.7 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.849s
+
+OK
+RE-007-i3916-dex-user-switch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.16 pyelftools 0.32
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected dex_user_switch opcode +0 - difference outside relocation fields: ['0x0']
+rejected dex_user_switch target +100 - difference outside relocation fields: ['0x64']
+rejected dex_user_switch target end - difference outside relocation fields: ['0x331']
+rejected dex_user_switch short - extent
+rejected dex_user_switch missing relocation - difference outside relocation fields: ['0x87', '0x88', '0x89', '0x8a']
+rejected dex_user_switch other callee - call at +517
+rejected dex_user_switch other GOT symbol - unbound source symbol other_symbol
+rejected dex_user_switch Ok tag byte - difference outside relocation fields: ['0x30f']
+dex_user_switch object 554157415641554154534881ec880000004889fb31c0483b8678030000701d4989d648b800000000000000804c8bbe08040000488d50014939d7750a66c7039e01e9cb020000488dbe0804000084c90f84dc0000004939c748897c24180f859b010000488b86100400004885c00f84020200004889742420488b8e1804000048894c24084c8b2d00000000488d700848894424100fb780e600000048894424288d0485000000004c8d248049c7c7ffffffff66666666662e0f1f8400000000004d85e4743c488d6e14ba140000004c89f741ffd548984885c00f98c10f9fc028c849ffc74983c4ec4889ee3c0174d10fb6c085c0488b7424200f84d3010000eb0a4c8b7c2428488b742420488b4424084883e8010f825b0100004889442408488b4424104a8b84f800010000e95affffff4939c70f85e1000000488b86100400004885c00f84c2010000488b8e1804000048894c2408488d7008488da8e600000048894424180fb780e600000048894424108d0485000000004c8d3c8049c7c4ffffffff6666662e0f1f8400000000004d85ff743e4c8d6e14ba140000004c89f7ff150000000048984885c00f98c10f9fc028c84883c50249ffc44983c7ec4c89ee3c0174ca0fb6c085c00f849b000000eb054c8b642410488b4c24084883e901488b4424180f822001000048894c24084a8b84e000010000e958ffffff4989f74c89f6e8000000004c89fe4885c00f94c084c07465e9b70000004989f44c89f6e800000000a8010f85de0000004c89e1493b9424200400000f83cd0000004803911804000031c04c39fa490f43c74829c2488b8110040000488d0c92488d0c8a4801d1488d2c084883c514c6450002e99700000031c084c075574881be2004000010270000724abf0e000000ff15000000004885c00f848a00000048b96e792075736572734889480648b9746f6f206d616e7948890866c703f00048c743080e0000004889431048c743180e000000eb3f418b461089442440410f10060f294424304c8d742448488d5424304c89f7488b742418e8000000004c89f7e800000000803802750566c700000066c703a2014889d84881c4880000005b415c415d415e415f5dc3bf01000000be0e000000ff1500000000
+dex_user_switch target 554157415641554154534881ec880000004889fb31c0483b8678030000701d4989d648b800000000000000804c8bbe08040000488d50014939d7750a66c7039e01e9cb020000488dbe0804000084c90f84dc0000004939c748897c24180f859b010000488b86100400004885c00f84020200004889742420488b8e1804000048894c24084c8b2d752d0502488d700848894424100fb780e600000048894424288d0485000000004c8d248049c7c7ffffffff66666666662e0f1f8400000000004d85e4743c488d6e14ba140000004c89f741ffd548984885c00f98c10f9fc028c849ffc74983c4ec4889ee3c0174d10fb6c085c0488b7424200f84d3010000eb0a4c8b7c2428488b742420488b4424084883e8010f825b0100004889442408488b4424104a8b84f800010000e95affffff4939c70f85e1000000488b86100400004885c00f84c2010000488b8e1804000048894c2408488d7008488da8e600000048894424180fb780e600000048894424108d0485000000004c8d3c8049c7c4ffffffff6666662e0f1f8400000000004d85ff743e4c8d6e14ba140000004c89f7ff15592c050248984885c00f98c10f9fc028c84883c50249ffc44983c7ec4c89ee3c0174ca0fb6c085c00f849b000000eb054c8b642410488b4c24084883e901488b4424180f822001000048894c24084a8b84e000010000e958ffffff4989f74c89f6e847de0c004c89fe4885c00f94c084c07465e9b70000004989f44c89f6e82ade0c00a8010f85de0000004c89e1493b9424200400000f83cd0000004803911804000031c04c39fa490f43c74829c2488b8110040000488d0c92488d0c8a4801d1488d2c084883c514c6450002e99700000031c084c075574881be2004000010270000724abf0e000000ff159d2405024885c00f848a00000048b96e792075736572734889480648b9746f6f206d616e7948890866c703f00048c743080e0000004889431048c743180e000000eb3f418b461089442440410f10060f294424304c8d742448488d5424304c89f7488b742418e8464184ff4c89f7e80e9ea8ff803802750566c700000066c703a2014889d84881c4880000005b415c415d415e415f5dc3bf01000000be0e000000ff1512240502
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "dex_user_switch",
+      "component": "dex-registry",
+      "start": 71880016,
+      "end": 71880838,
+      "symbol": "dex_registry_user_switch::set_user",
+      "source_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b",
+      "target_body_sha256": "a934de54bbc4ca69b49bbc3dfe0fde9bc5bb8c1b37c52e7bf53a35cc5203d47d",
+      "raw_equal": 792,
+      "non_relocation_equal": 790,
+      "differing_offsets": [
+        135,
+        136,
+        137,
+        138,
+        419,
+        420,
+        421,
+        422,
+        517,
+        518,
+        519,
+        546,
+        547,
+        548,
+        655,
+        656,
+        657,
+        658,
+        758,
+        759,
+        760,
+        761,
+        766,
+        767,
+        768,
+        769,
+        818,
+        819,
+        820,
+        821
+      ],
+      "got_callers": [
+        46454916,
+        89885108,
+        89889156
+      ],
+      "caller_fdes": [
+        [
+          46453488,
+          46457528
+        ],
+        [
+          89883680,
+          89887720
+        ],
+        [
+          89887728,
+          89891768
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 655,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 758,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 135,
+          "source": "memcmp",
+          "target": "GOT 64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 419,
+          "source": "memcmp",
+          "target": "GOT 64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 517,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<(bool, bool)>)>>::binary_search_by::<<base::l1_map::L1Map<[u8; 20], core::option::Option<(bool, bool)>>>::contains_key::{closure#0}>",
+          "target": "direct call to FDE 455ada0..455afe1"
+        },
+        {
+          "offset": 546,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<(bool, bool)>)>>::binary_search_by::<<base::l1_map::L1Map<[u8; 20], core::option::Option<(bool, bool)>>>::get_mut::{closure#0}>",
+          "target": "direct call to FDE 455ada0..455afe1"
+        },
+        {
+          "offset": 655,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 758,
+          "source": "<base::l1_map::L1Map<[u8; 20], core::option::Option<(bool, bool)>>>::entry",
+          "target": "direct call to FDE 3cd1190..3cd15ef"
+        },
+        {
+          "offset": 766,
+          "source": "<base::l1_map::Entry<[u8; 20], core::option::Option<(bool, bool)>>>::or_default",
+          "target": "direct call to FDE 3f16e60..3f16f67"
+        },
+        {
+          "offset": 818,
+          "source": "alloc::raw_vec::handle_error",
+          "target": "GOT 64df498 -> RELATIVE 141e264 (FDE start)"
+        }
+      ]
+    }
+  ]
+}
+dex_user_switch: 792/822 raw equal; 790/790 outside 8 relocation fields

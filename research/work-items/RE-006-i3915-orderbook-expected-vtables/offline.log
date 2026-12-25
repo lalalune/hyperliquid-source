@@ -12,6 +12,7 @@ ours.elf ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9 rebuil
 0x6425470 0x25eb8e0 Expected BookOrder          words [0, 0, 1] dyn {'24': '0x25eb8e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct BookOrder']
 0x6425530 0x2d4a3a0 Expected TrailingStopOrder  words [0, 0, 1] dyn {'24': '0x2d4a3a0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TrailingStopOrder']
 0x6425550 0x2d4a2a0 Expected TwapState          words [0, 0, 1] dyn {'24': '0x2d4a2a0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapState']
+0x64255d0 0x2420900 Expected Slab               words [0, 0, 1] dyn {'24': '0x2420900'} fmt 25 masked [14, 15, 16, 17] texts ['struct Slab']
 0x64255f0 0x2420780 Expected LevelSummary       words [0, 0, 1] dyn {'24': '0x2420780'} fmt 25 masked [14, 15, 16, 17] texts ['struct LevelSummary']
 0x6425730 0x2d4a3a0 Expected TrailingStopOrder  words [0, 0, 1] dyn {'24': '0x2d4a3a0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TrailingStopOrder']
 0x6425790 0x2d4a360 Expected WaitingTwap        words [0, 0, 1] dyn {'24': '0x2d4a360'} fmt 25 masked [14, 15, 16, 17] texts ['struct WaitingTwap']
@@ -23,6 +24,7 @@ ours.elf ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9 rebuil
 0x6425f90 0x2420630 Expected Level              words [0, 0, 1] dyn {'24': '0x2420630'} fmt 25 masked [14, 15, 16, 17] texts ['struct Level']
 0x6425ff0 0x25eb740 Expected OrderCore          words [0, 0, 1] dyn {'24': '0x25eb740'} fmt 25 masked [14, 15, 16, 17] texts ['struct OrderCore']
 0x6426270 0x2420220 Expected Trigger            words [0, 0, 1] dyn {'24': '0x2420220'} fmt 25 masked [14, 15, 16, 17] texts ['struct Trigger']
+0x64265b0 0x2420900 Expected Slab               words [0, 0, 1] dyn {'24': '0x2420900'} fmt 25 masked [14, 15, 16, 17] texts ['struct Slab']
 0x6426730 0x2d4a3e0 Expected TwapTrigger        words [0, 0, 1] dyn {'24': '0x2d4a3e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTrigger']
 0x6426bf0 0x2420470 Expected TriggerOrder       words [0, 0, 1] dyn {'24': '0x2420470'} fmt 25 masked [14, 15, 16, 17] texts ['struct TriggerOrder']
 0x6426d90 0x25eb8e0 Expected BookOrder          words [0, 0, 1] dyn {'24': '0x25eb8e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct BookOrder']
@@ -212,8 +214,8 @@ ours.elf ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9 rebuil
 0x64264f0 0x24205f0 Expected Half               words [0, 0, 1] dyn {'24': '0x24205f0'} fmt 25 masked [14, 15, 16, 17] texts ['struct Half']
 0x6425e10 0x2d4a300 Expected TwapTracker        words [0, 0, 1] dyn {'24': '0x2d4a300'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTracker']
 0x6426cf0 0x2d4a300 Expected TwapTracker        words [0, 0, 1] dyn {'24': '0x2d4a300'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTracker']
-vtables 211 equal with matching slot 211 bytes 6752
-registered 204 bytes 6528 by component {'orderbook': 134, 'action-wire': 1, 'foundation': 38, 'assets': 31} library 42
+vtables 213 equal with matching slot 213 bytes 6816
+registered 206 bytes 6592 by component {'orderbook': 136, 'action-wire': 1, 'foundation': 38, 'assets': 31} library 42
 not registered 0x642d938 &Option<Oid> slot window node115-i3929-hse-22f4740 foundation
 not registered 0x642fd00 &Option<Oid> slot window node115-i3929-hse-22f4740 foundation
 not registered 0x64335f0 &Option<Oid> slot window node115-i3929-hse-22f4740 foundation

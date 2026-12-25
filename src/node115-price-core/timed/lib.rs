@@ -84,3 +84,36 @@ fn bounded(x: f64) -> f64 {
         0.0
     }
 }
+
+/// Logical fields of the gas reply at 0x2f055b0, independent of its memory layout.
+#[derive(Debug, PartialEq)]
+pub struct GasInfo {
+    pub current: Option<f64>,
+    pub end: Option<f64>,
+    pub start: f64,
+    pub start_seconds: u64,
+    pub duration_seconds: u64,
+}
+
+/// Project a canonical slot (occupied 0 or 1) with one decimals byte per token.
+/// In this caller +0x08 is the occupied value and +0x30 indexes token metadata.
+/// Invalid bucket dates and missing tokens panic even for occupied slots.
+pub fn gas_info(slot: &Auction, now: &NaiveDateTime, token_decimals: &[u8]) -> GasInfo {
+    let start = slot.guard.last_bucket_start_time();
+    let decimals = token_decimals[slot.reserved_30 as usize];
+    // Repeated binary64 multiplication first differs from decimal parsing at 25.
+    let divisor = (0..decimals).fold(1.0, |d, _| d * 10.0);
+    let scale = |word: u64| word as f64 / divisor;
+    let mut result = Quote {
+        tag: Tag::Occupied,
+        price: 0,
+    };
+    quote(&mut result, slot, now);
+    GasInfo {
+        current: (result.tag == Tag::Price).then(|| scale(result.price)),
+        end: (slot.occupied != 0).then(|| scale(slot.reserved_08)),
+        start: scale(slot.start),
+        start_seconds: start.and_utc().timestamp().max(0) as u64,
+        duration_seconds: slot.guard.bucket_millis / 1000,
+    }
+}

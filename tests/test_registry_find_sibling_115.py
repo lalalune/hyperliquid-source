@@ -616,4 +616,24 @@ st = m.entry(m.Status.ok(), v_hi, delegate,
 eq(st.code, 0, "entry has_value=0x100 (low byte 0) takes name_dispatch")
 eq(len(log), 1, "entry has_value=0x100 calls slot50")
 
+# Zero pointer qwords (0, 1 << 64) are treated as null across Value, element_scan, _resolve_node, and slots
+for _z in (0, 1 << 64):
+    _vz = m.Value(0, 0, "n", 0, 0, 0, 0, _z)
+    _vzc = _vz.copy()
+    check(_vzc.shared is None, "Value.copy treats zero shared qword %r as null" % (_z,))
+    _vz.destroy()
+    check(m.element_scan([m.TableEntry("e", table=_z)], "k", [""]) == (None, None),
+          "element_scan skips zero table qword %r" % (_z,))
+    check(m._resolve_node(m.Desc(offset=0x10), _z, {0x10: "hit"}) is None,
+          "_resolve_node treats zero base qword %r as null" % (_z,))
+    check(m._resolve_node(m.Desc(offset=0, flags=0x200), 0x1000,
+                          {0x1000: {"link": _z}, 0: "bad"}) is None,
+          "_resolve_node treats zero link qword %r as null" % (_z,))
+    _cn = m.ConfigNode(slot_0x48=_z, slot_0x40=_z, slot_0x28=_z)
+    check(m.delegate_impl(m.Status.ok(), _cn, _vzc, m.OptionsMap(), 0).is_ok(),
+          "delegate_impl treats zero slot_0x48 %r as null" % (_z,))
+    check(m.find_e70(_cn, m.Value(1 << 24, 0, "n", 0, 0, 0, 0, None), "x").is_ok(),
+          "find_e70 treats zero slot_0x40/0x28 %r as null" % (_z,))
+check(not m._is_null_qword(False), "bool False is not a null pointer qword")
+
 print("ALL %d CHECKS PASSED" % CHECKS)

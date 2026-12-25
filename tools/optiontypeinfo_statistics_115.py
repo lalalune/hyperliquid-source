@@ -36,6 +36,12 @@ TYPEINFO_NAME = 0x975620
 
 # Packed use/weak-count value meaning use == 1 and weak == 1.
 PACKED_LAST = 0x100000001
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
 
 def _exact(value, name, mask=0xFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
@@ -137,7 +143,7 @@ class Status:
     def is_empty(self):
         return (_exact(self.code, "status code") == 0
                 and _exact(self.subcode, "status subcode", 0xFFFF) == 0
-                and self.state is None)
+                and _is_null_qword(self.state))
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, state=%r)" % (
@@ -216,7 +222,7 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return self.obj is None and self.control is None
+        return _is_null_qword(self.obj) and _is_null_qword(self.control)
 
 
 def _exact_status(out):
@@ -230,14 +236,14 @@ def _exact_status(out):
 
 
 def _exact_slot(slot, allow_none=False):
-    if slot is None and allow_none:
-        return slot
+    if _is_null_qword(slot) and allow_none:
+        return None
     if type(slot) is not SharedPtr \
             or set(slot.__dict__) != {"obj", "control"} \
             or any(type(k) is not str for k in slot.__dict__):
         raise ValueError("slot must be an exact SharedPtr")
     control = slot.control
-    if control is not None:
+    if not _is_null_qword(control):
         if type(control) is not CountedBase \
                 or set(control.__dict__) != {
                     "use", "weak", "dispose", "destroy",
@@ -284,19 +290,23 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
     slot = _exact_slot(dest[0], allow_none=True)
     if (len(id_string) == 2 and id_string[:2] == b"id"
             and len(name_string) == 0):
-        if slot is not None and slot.control is not None:
+        if _is_null_qword(slot):
+            # 0x6078109 reads the control block at 0x8(%rax) with no
+            # null test on the slot pointer loaded at 0x60780be: a
+            # null slot faults here, it never yields an OK Status.
+            raise ValueError("id fast path dereferences a null slot")
+        if not _is_null_qword(slot.control):
             _exact(selector_zero, "selector byte", 0xFF)
             if dispose_fn is not None and not callable(dispose_fn):
                 raise ValueError("dispose_fn must be callable or None")
-        if slot is not None:
-            # 0x6078111 zeroes both slot qwords before 0x6078114
-            # tests the control block, so an object pointer with a
-            # null control block is cleared too.
-            control = slot.control
-            slot.obj = None
-            slot.control = None
-            if control is not None:
-                control.release(selector_zero, dispose_fn)
+        # 0x6078111 zeroes both slot qwords before 0x6078114
+        # tests the control block, so an object pointer with a
+        # null control block is cleared too.
+        control = slot.control
+        slot.obj = None
+        slot.control = None
+        if not _is_null_qword(control):
+            control.release(selector_zero, dispose_fn)
         out.code, out.subcode, out.state = 0, 0, None
         return out
     if not callable(create_host):
@@ -317,14 +327,27 @@ def create_host_contract(out, config_options, name_string, slot):
     0x61cf670 (open PR #3440). This stub reproduces only the branch
     whose outcome is fixed by that contract and marks the rest as a
     parse-path outcome the caller must resolve. slot is the
-    destination shared_ptr slot, installed in place.
+    destination shared_ptr slot, installed in place; the control block
+    it held before is released after the new pair is stored
+    (0x6077b8e..0x6077bea, RE-001-stats-level-byte-115).
     """
     out = _exact_status(out)
     slot = _exact_slot(slot)
     name_string = _bytes_like(name_string, "name string")
     if name_string in (b"", b"BasicStatistics"):
+        # 0x60778d5..0x60778ea empties the Status before the name is
+        # even tested, so it precedes the install and the release.
+        out.code, out.subcode, out.state = 0, 0, None
+        # 0x6077b8e stores the object, 0x6077b92 loads the previous
+        # control block, 0x6077ba1 stores the new one; 0x6077bac then
+        # null-tests the previous block and releases it by the same
+        # counted rule as the invoker (packed test 0x6077bc5, last-use
+        # helper 0x5d35070 at 0x6077de0). The selector byte only picks
+        # the atomic or plain decrement; the counts are the same.
+        previous = slot.control
         slot.obj = "StatisticsImpl"
         slot.control = CountedBase()
-        out.code, out.subcode, out.state = 0, 0, None
+        if not _is_null_qword(previous):
+            previous.release(1)
         return "default"
     return "parse_path"

@@ -387,6 +387,14 @@ def main():
         except ValueError:
             check("override refuses bad value %r" % (bad_v,), True)
 
+    from statistics_shard_record_115 import StatisticsImpl as _StatisticsImpl
+    for _np in (0, 1 << 64):
+        _st = _StatisticsImpl(level=3, exponent=3, delegate=_np)
+        check("record_ticker treats zero qword delegate as null",
+              _st.record_ticker(1, 7, cpu_count=2, seed=0) is True)
+        check("record_histogram treats zero qword delegate as null",
+              _st.record_histogram(1, 42, cpu_count=2, seed=0) is True)
+
     # Recount here: the checks above run after the first count.
     failed = [n for n, ok in CHECKS if not ok]
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),

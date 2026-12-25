@@ -1,0 +1,13 @@
+control	address	old	new	trace	first difference
+31 jail rows stay	0x5acffed	48837b181f	48837b1820	limits	event 2 jail_rows: 0:,1:4,2:4,3:4,4:4,5:4,6:4,7:4,8:4,9:4,10:4,11:4,12:4,13:4,14:4,15:4,16:4,17:4,18:4,19:4,20:4,21:4,22:4,23:4,24:4,25:4,26:4,27:4,28:4,29:4,30:4 for 1:4,2:4,3:4,4:4,..
+31 stake rows stay	0x5ad053e	48837b181f	48837b1820	limits	event 2 alerts: heartbeat for -
+lower execution round taken	0x2e09cde	7207	9090	heartbeats	event 8 execution_round: 1300 for 2095
+batches not sorted after a new policy	0x2e09d07	e8a45c0100	9090909090	policies	event 8 first_map: r1@100:0*1,p2d@100:0*1,p1@100:0*1,r2d@100:0*1 for p2d@100:0*1,p1@100:0*1,r2d@100:0*1
+heartbeat within ten rounds	0x2e09d3c	0f84de450000	909090909090	heartbeats	event 2 alerts: heartbeat for -
+heartbeat without stake	0x2e0a76f	0f85ab3b0000	909090909090	heartbeats	event 11 alerts: heartbeat for -
+heartbeat far behind	0x2e0aa96	0f8613030000	90e913030000	heartbeats	event 8 alerts: heartbeat for behind
+jail lookup without the lag	0x595c565	498d9638ffffff	498d9600000000	changes	event 23 alerts: - for joined:3
+stake lookup without the lag	0x595e77c	498d9638ffffff	498d9600000000	changes	event 11 timers: primary,leader for -
+validators not compared at a commit	0x2e16671	0f8669020000	90e969020000	changes	event 7 alerts: - for joined:4
+staked validators all join	0x2e17e0b	0f84aafeffff	909090909090	changes	event 7 alerts: joined:01234 for joined:4
+round of a joined validator unchanged	0x2e1810a	488928	909090	changes	event 20 signer_rounds: 0=2304,1=2305,2=2306,3=2303,4=2303 for 0=2304,1=2305,2=2306,3=2306,4=2303

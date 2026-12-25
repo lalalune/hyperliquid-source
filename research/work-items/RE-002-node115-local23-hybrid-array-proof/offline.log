@@ -1,0 +1,34 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde=0xcc5330 [0x169bd50,0x169bf23)
+fde=0xfe02f4 [0x5c5f670,0x5c5f7a4)
+fde=0xfe03e8 [0x5c63e10,0x5c63eb5)
+0x64e2150 -> update 0x169be05/2f/52 lengths=32,32,rcx
+0x64df508 -> memcpy size=224 rsp+20->120->200->20 (hex) cursor=+d0:u64
+0x169bde5 48c78424f000000000000000
+0x5c5f6c0 4929d57335
+0x5c5f717 ba010000004889df4c89fee8e9460000
+0x5c5f72f 4c89ea48c1ea074889df4989f4e8cf460000
+0x5c5f764 4c89b3d0000000
+update sha256 0bd9fd242b97dfb96539a55b22f6fa37aa5bda60d1a904d6a908edd1730027fe
+update sha256 726ac41c0eb2235c8eb6d233b280b956fa5f05705342526eb4c59761a6f394b9
+raw equal=272/308 outside fields=256/256 diff offsets 112 113 114 128 129 130 134 135 136 152 153 154 179 180 205 206 240 241 242 264 265 266 278 279 280 285 286 287 291 292 293 298 299 300 304 306
+rejected 0x5c5f6c3 ja 0x5c5f6fa expected jae 0x5c5f6fa
+rejected 0x169be39 mov edx, 0xd0 expected mov edx, 0xe0
+hybrid-array 0.4.15 block-buffer 0.12.1 sizes array/eager/lazy=128/128/129
+n=63 target=127/[] eager=127/[] lazy=127/[]
+n=64 target=0/[1, 0] eager=0/[1] lazy=128/[]
+n=65 target=1/[1, 0] eager=1/[1] lazy=1/[1]
+n=191 target=127/[1, 0] eager=127/[1] lazy=127/[1]
+n=192 target=0/[1, 1] eager=0/[1, 1] lazy=128/[1]
+n=193 target=1/[1, 1] eager=1/[1, 1] lazy=1/[1, 1]
+n=320 target=0/[1, 2] eager=0/[1, 2] lazy=128/[1, 1]
+321 lengths checked; eager omits zero count for 64..191; lazy cursor differs at 64,192,320
+hybrid-array 0.4.16 block-buffer 0.12.2 sizes array/eager/lazy=128/128/129
+n=63 target=127/[] eager=127/[] lazy=127/[]
+n=64 target=0/[1, 0] eager=0/[1] lazy=128/[]
+n=65 target=1/[1, 0] eager=1/[1] lazy=1/[1]
+n=191 target=127/[1, 0] eager=127/[1] lazy=127/[1]
+n=192 target=0/[1, 1] eager=0/[1, 1] lazy=128/[1]
+n=193 target=1/[1, 1] eager=1/[1, 1] lazy=1/[1, 1]
+n=320 target=0/[1, 2] eager=0/[1, 2] lazy=128/[1, 1]
+321 lengths checked; eager omits zero count for 64..191; lazy cursor differs at 64,192,320

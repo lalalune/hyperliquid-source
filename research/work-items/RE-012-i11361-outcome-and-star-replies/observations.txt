@@ -1,0 +1,44 @@
+target: artifacts/node/115/hl-node
+target_size: 105896032
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rodata 0x7c8acc: 'invalid venue' (len 13)
+outcome deployer call chain 0x55da6f0: 1 direct callers (0x59f7288 in 0x59f7180)
+outcome deployer call chain 0x55daa20: 1 direct callers (0x59f70a8 in 0x59f6fa0)
+outcome deployer call chain 0x59f7180: 2 direct callers (0x551a6bb in 0x551a070, 0x55fac1e in 0x55faa80)
+outcome deployer call chain 0x59f6fa0: 2 direct callers (0x54f6e3b in 0x54f67f0, 0x55f9b4e in 0x55f99b0)
+outcome deployer call chain 0x551a070: 1 direct callers (0x54a30f5 in 0x54a2f90)
+outcome deployer call chain 0x54f67f0: 1 direct callers (0x54a3b65 in 0x54a3a00)
+outcome deployer call chain 0x55faa80: 2 direct callers (0x551d1e4 in 0x551cb40, 0x55fb827 in 0x55faa80)
+outcome deployer call chain 0x55f99b0: 2 direct callers (0x5536e14 in 0x5536770, 0x55fa757 in 0x55f99b0)
+0x2a589cd mov rcx, qword ptr [rax + 0x1f8] ; outcomeTemplates reads OutcomeTracker +0x120 (Exchange +0x1f8)
+0x2a589da jno 0x2a58b20 ; outcomeTemplates branches between Ring and BTreeMap representation
+0x2a3f829 mov r12d, 0xd8 ; outcomeDeployerLimits selects OutcomeTracker at Exchange +0xd8
+0x2a3f84f cmp r13, 0x64 ; outcomeDeployerLimits enforces 100-byte venue bound
+0x2a3f853 jbe 0x2a3f99d ; outcomeDeployerLimits routes valid-length venue to lookup
+0x297bcc8 cmp rsi, qword ptr [rcx + 0x238] ; settledOutcome bounds-checks outcome against Exchange +0x238 (nou) before only_use_db
+0x297bccf jae 0x297bd08 ; settledOutcome fast-returns missing tag when outcome >= nou
+0x297bd1d mov r14d, 3 ; settledOutcome writes Option::None tag 3 at [out + 0xc0]
+0x2ef4dec cmp dword ptr [r15], 3 ; settledOutcome writer emits null on tag 3
+0x2a3a403 cmp rcx, qword ptr [rbp + 0x240] ; settledQuestion bounds-checks question against Exchange +0x240 (nqu) before only_use_db
+0x2a3a40a jae 0x2a3a44d ; settledQuestion fast-returns Poll::Ready(None) when question >= nqu
+0x29750cf lea rax, [r12 + 1] ; settledQuestion caller maps Poll::Ready(None) (I64_MIN+1) to Option::None (I64_MIN)
+0x2ef7e3e cmp rax, qword ptr [r15] ; settledQuestion writer emits null on I64_MIN sentinel
+0x2a53d30 mov rcx, qword ptr [rax + 0x1338] ; userStarState reads Exchange.perp_dexs data pointer
+0x2a53d37 imul rax, qword ptr [rax + 0x1340], 0x510 ; userStarState iterates perp_dexs with stride 0x510
+0x2f1934a cmp rax, qword ptr [rdx + 0x378] ; userStarState helper checks Main DEX sentinel at Clearinghouse +0x378
+0x2f19351 jno 0x2f19368 ; userStarState helper skips Main DEX
+0x2f193f4 cmp r15, rax ; userStarState helper skips non-Star HIP-3 DEX (I64_MIN+1)
+0x2f19422 cmp r15, r13 ; userStarState helper inspects Star DEX user map at Clearinghouse +0x408
+0x2f1942e test rsi, rsi ; userStarState helper skips Star DEX when user map root +0x410 is null
+interpreted outcomeTemplates (empty_ring): 200 []
+interpreted outcomeTemplates (empty_btree): 200 []
+interpreted outcomeDeployerLimits (absent_venue_abc): 500 null
+interpreted outcomeDeployerLimits (overlong_venue_101): 500 null
+interpreted settledOutcome (absent_outcome_0): 200 null
+interpreted settledOutcome (absent_outcome_0_only_db): 200 null
+interpreted settledQuestion (absent_question_0): 200 null
+interpreted settledQuestion (absent_question_0_only_db): 200 null
+interpreted userStarState (main_only): 200 {"dexToState":[]}
+interpreted userStarState (main_plus_empty_star_dex): 200 {"dexToState":[]}
+outcomeDeployerLimits error tags: absent_venue=0x191 ('invalid venue'), overlong_venue=0x158
+negative controls: 5/5 single-byte #115 instruction mutations rejected (0x2eb5036, 0x2a3f854, 0x297bccf, 0x2a3a40a, 0x2f19351)

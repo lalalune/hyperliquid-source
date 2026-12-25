@@ -1,0 +1,20 @@
+[package]
+name = "sender_rows"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+members = ["up"]
+
+[dependencies]
+up = { path = "up" }
+tokio = { version = "=1.53.1", features = ["sync", "rt", "time"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+panic = "unwind"

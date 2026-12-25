@@ -1,0 +1,13 @@
+control	address	old	new	trace	first difference
+peer transaction ignored	0x2e0a49d	e87efc0000	9090909090	transactions	event 1 sent: - for p1
+own transaction ignored	0x2e0a72f	e8ecf90000	9090909090	transactions	event 6 sent: - for p2
+failed request stays pending	0x2e0a925	c6403800	c6403801	sync	event 5 requests: b3/0/045/100:60000000/100:120000000/pending for b3/0/045/100:60000000/100:120000000/done
+empty reply stays pending	0x2e0b157	c6463800	c6463801	sync	event 9 requests: b3/0/045/101:120000000/101:120000000/pending for b3/0/045/101:120000000/101:120000000/done
+QC of a supplied block not recorded	0x2e0c83d	e8ee350100	9090909090	sync	event 11 certified: 0=-,3=b3 for 0=-,1=b1,2=b2,3=b3
+lowest round test inverted	0x2e0c2e6	0f86	0f87	sync	event 11 alerts: - for partial
+200 rows are not many	0x2e0c4da	4881f9c7000000	4881f9c8000000	faults	event 13 alerts: - for large
+transactions of every stored block kept	0x2e0cac8	0f8692110000	909090909090	sync	event 20 sent: p19,p20 for p20
+no commit after a reply	0x2e0ddaf	e80c7a0000	9090909090	sync	event 11 messages: - for request b2 after 0; block 102:170000000 3/2/1/b3/123
+sweep gate inverted	0x2e0f98e	0f84	0f85	expiry	event 69 requests: x100/0/5/107:500000000/-/pending,x104/0/5/107:800000000/-/pending,x108/0/5/108:100000000/-/pending,x112/0/5/108:400000000/-/pending,x116/0/5/108:700000000/-/pending,x12/0/5/1..
+commit asks with reason 2 for a batch	0x2e16fe5	41b801000000	41b802000000	sync	event 11 requests: b2/0/2/102:120000000/-/pending for b2/0/1/102:120000000/-/pending
+branch need not meet the committed round	0x2e19040	0f84	90e9	fork	event 6 messages: committed f5 for -

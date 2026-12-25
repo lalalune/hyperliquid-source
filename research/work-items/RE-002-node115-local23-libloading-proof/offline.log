@@ -1,0 +1,139 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+libloading-0.8.9/Cargo.toml 996d18a6a6670356a2ed8801ae66d4f2ceaa5f180527f83b6a2d48443d763ba7 16 34
+clang-sys-1.9.1/Cargo.toml d55d70b4f3c64f15f82df99d55b91ea61303c78e1803fb70bf705157ea9bf323 60 82
+clang-sys-1.9.1/src/link.rs 321ee5bed10a345f648a7940c9e07f834eb2e520ff6f0fa42bcab9c059a94dd6 238 18
+libloading-0.8.9/src/safe.rs c91c743162488495b28a9735c20c5b9fb6ea3f06fe936cd3d19ba4d1ddb2707c 85 149
+libloading-0.8.9/src/os/unix/consts.rs 61a73d876c19ec0542c1ca32d43eddb3b9991761d05d79351ac831dc88900b2e 93 232 133
+libloading-0.8.9/src/os/unix/mod.rs d080b693c0a235917d6fb462ff7ef39c344883b00d8f741b18dee184538e3530 135 225 238 273 284 315
+librocksdb-sys-0.11.0+8.1.1/rocksdb/env/env_posix.cc f0355487ca0466f5f49da2c750c0d4c5cd946ff11100d2c175856b52892576a5 108 113 118 251 268 279
+librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/status.h a32ee5bf6f923a40ba86ec855d863e69e5d675fe1a2b5ba0789c62c14d1ae985 77 164
+FDE 0x13f6bdc 0x5fe2040 0x5fe2202 450 8d976a27698dc7c3849f28569854c541df3ac22e3aa725b518708619fa7e0b38
+FDE 0x13f6e64 0x5fe30e0 0x5fe464f 5487 ee38a0dcc84783e7d21a27b90865595ae994285b1d6e924359efba4192bca775
+PLT 0x63f0dd0 0x64ee338 _Znwm
+PLT 0x63f14c0 0x64ee6b0 dlopen
+PLT 0x63f0c90 0x64ee298 dlsym
+PLT 0x63f1480 0x64ee690 dlerror
+PLT 0x63f1470 0x64ee688 dlclose
+0x5fe1f36 call 0x63f1470
+0x5fe1f86 call 0x63f1470
+0x5fe1fdc call 0x63f1470
+0x5fe206c call 0x63f1480
+0x5fe2079 call 0x63f0c90
+0x5fe20c0 call 0x63f1480
+0x5fe3131 call 0x63f14c0
+0x5fe363d call 0x63f1480
+0x5fe3845 call 0x63f14c0
+0x5fe3bd1 call 0x63f14c0
+0x6369d92 call 0x63f0c90
+0x6369df2 call 0x63f0c90
+0x5c87ca4 call qword ptr [rip + 0x864b96]
+0x5c87c9b lea rsi, [rip - 0x584387a]
+0x444428 '__pthread_get_minstack'
+0x5c87ca2 xor edi, edi
+0x6369d84 lea rsi, [rip - 0x5f2918a]
+0x440c01 'pthread_create'
+0x6369d8b mov rdi, 0xffffffffffffffff
+0x6369de4 lea rsi, [rip - 0x5f291ea]
+0x440c01 'pthread_create'
+0x6369deb mov rdi, 0xffffffffffffffff
+RELATIVE 0x64cea08 0x64ce888
+RELATIVE 0x64ce890 0x972c40
+0x972c40 '*N7rocksdb12_GLOBAL__N_18PosixEnvE'
+RELATIVE 0x64ce8f8 0x64ce858
+RELATIVE 0x64ce860 0x972bc0
+0x972bc0 '*N7rocksdb12_GLOBAL__N_119PosixDynamicLibraryE'
+RELATIVE 0x64cecc0 0x64ce8a0
+RELATIVE 0x64ce8a8 0x972c80
+0x972c80 '*St15_Sp_counted_ptrIPN7rocksdb12_GLOBAL__N_119PosixDynamicLibraryELN9__gnu_cxx12_Lock_policyE2EE'
+RELATIVE 0x64ce868 0x64ce838
+RELATIVE 0x64ce840 0x972b70
+0x972b70 'N7rocksdb14DynamicLibraryE'
+RELATIVE 0x64ceb78 0x5fe30e0
+RELATIVE 0x64ce900 0x5fe1f20
+RELATIVE 0x64ce908 0x5fe1f70
+RELATIVE 0x64ce910 0x5fe0fd0
+RELATIVE 0x64ce918 0x5fe2040
+RELATIVE 0x64cecd8 0x5fe1fc0
+0x5fe30f8 mov rbp, qword ptr [rdx + 8]
+0x5fe3101 mov qword ptr [rsp + 0x20], r8
+0x5fe3119 test rbp, rbp
+0x5fe311c jne 0x5fe3788
+0x5fe3127 xor edi, edi
+0x5fe3830 mov rdi, qword ptr [rsp + 0xb0]
+0x5fe3bc4 mov rdi, qword ptr [rsp + 0xf0]
+0x5fe3122 mov esi, 2
+0x5fe3131 call 0x63f14c0
+0x5fe3136 mov rbp, rax
+0x5fe3139 test rax, rax
+0x5fe313c je 0x5fe363d
+0x5fe3142 mov edi, 0x30
+0x5fe3147 call 0x63f0dd0
+0x5fe3156 lea rax, [rip + 0x4eb7a3]
+0x5fe3161 mov qword ptr [rbx], rax
+0x5fe319e mov qword ptr [rbx + 0x28], rbp
+0x5fe31a7 lea rcx, [rip + 0x4ebb1a]
+0x5fe3838 mov esi, 2
+0x5fe3845 call 0x63f14c0
+0x5fe384a mov rbp, rax
+0x5fe384d test rax, rax
+0x5fe3850 je 0x5fe361a
+0x5fe3856 mov edi, 0x30
+0x5fe385b call 0x63f0dd0
+0x5fe386b lea rax, [rip + 0x4eb08e]
+0x5fe387e mov qword ptr [rbx], rax
+0x5fe38bb mov qword ptr [rbx + 0x28], rbp
+0x5fe38c4 lea rcx, [rip + 0x4eb3fd]
+0x5fe3bcc mov esi, 2
+0x5fe3bd1 call 0x63f14c0
+0x5fe3bd6 mov r12, rax
+0x5fe3bd9 test rax, rax
+0x5fe3bdc jne 0x5fe40b1
+0x5fe40b1 mov edi, 0x30
+0x5fe40b6 call 0x63f0dd0
+0x5fe40ce lea rax, [rip + 0x4ea82b]
+0x5fe40d9 mov qword ptr [rbx], rax
+0x5fe4119 mov qword ptr [rbx + 0x28], r12
+0x5fe4137 lea rcx, [rip + 0x4eab8a]
+0x5fe31ae mov qword ptr [rax + 0x10], rbx
+0x5fe31b9 mov qword ptr [rax], rcx
+0x5fe31bc mov rcx, qword ptr [rsp + 0x20]
+0x5fe31c5 mov qword ptr [rcx], rbx
+0x5fe31cc mov qword ptr [rcx + 8], rax
+0x5fe1f24 lea rax, [rip + 0x4ec9d5]
+0x5fe1f32 mov rdi, qword ptr [rdi + 0x28]
+0x5fe1f36 call 0x63f1470
+0x5fe1f74 lea rax, [rip + 0x4ec985]
+0x5fe1f82 mov rdi, qword ptr [rdi + 0x28]
+0x5fe1f86 call 0x63f1470
+0x5fe1fc5 mov rbx, qword ptr [rdi + 0x10]
+0x5fe1fce lea rax, [rip + 0x4ec92b]
+0x5fe1fd5 mov rdi, qword ptr [rbx + 0x28]
+0x5fe1fdc call 0x63f1470
+0x5fe0fd4 mov rax, qword ptr [rdi + 8]
+0x5fe2048 mov r13, rsi
+0x5fe204d mov r12, rcx
+0x5fe2051 mov rbp, rdx
+0x5fe2055 mov rbx, rdi
+0x5fe206c call 0x63f1480
+0x5fe2071 mov rsi, qword ptr [rbp]
+0x5fe2075 mov rdi, qword ptr [r13 + 0x28]
+0x5fe2079 call 0x63f0c90
+0x5fe207e mov qword ptr [r12], rax
+0x5fe2082 test rax, rax
+0x5fe2085 je 0x5fe20c0
+0x5fe2089 mov dword ptr [rbx], 0
+0x5fe20b3 mov rax, rbx
+0x5fe20c0 call 0x63f1480
+0x5fe20c5 mov rdi, rax
+0x5fe20cf test rdi, rdi
+0x5fe20d2 je 0x5fe20d9
+0x5fe2129 mov edx, 0x16
+0x5fe2171 mov esi, 1
+0x5fe2176 mov rdi, rbx
+0x5fe2187 call 0x61cf670
+0x61cf695 mov byte ptr [rdi], sil
+0x5fe212e lea rsi, [rip - 0x5b96de0]
+0x44b355 'Error finding symbol: '
+REJECT handle 0x5fe2075 mov rdi, qword ptr [r13 + 0x20] mov rdi, qword ptr [r13 + 0x28]
+REJECT lookup slot 0x64ce918 redirected to Name 0x5fe0fd0
+PASS 3 dlopen, 4 dlsym, 3 dlerror, 3 dlclose, 2 negative controls

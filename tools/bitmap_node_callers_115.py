@@ -31,6 +31,10 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -291,8 +295,8 @@ def dtor_actions(node):
     Returns a list of ("delete_array", ptr) / ("delete_sized", ptr, size)
     / ("vtable_call", slot, obj) actions."""
     actions = []
-    if node.inner is not None:
-        if node.inner.bitmap is not None:
+    if not _is_null_qword(node.inner):
+        if not _is_null_qword(node.inner.bitmap):
             actions.append(("delete_array", "inner+0x08"))
         actions.append(("delete_sized", "inner", INNER_SIZE))
     if _qword(node.arg18, "arg18") != 0:

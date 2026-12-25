@@ -1,0 +1,48 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+context, by chain and lane; each line for 4 times and 3 block numbers
+  chain id 996, big 0: SpecId byte 11, gas limit 3000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 996, big 1: SpecId byte 11, gas limit 30000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 997, big 0: SpecId byte 11, gas limit 3000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 997, big 1: SpecId byte 11, gas limit 30000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 998, big 0: SpecId byte 11, gas limit 3000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 998, big 1: SpecId byte 11, gas limit 30000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 999, big 0: SpecId byte 11, gas limit 3000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+  chain id 999, big 1: SpecId byte 11, gas limit 30000000, base fee 100000000, beneficiary zero, prevrandao zero (12)
+
+price before the handler, by opcode
+  00: 0 3 5 3 5 5 5 5 8 8 10 5 0 0 0 0
+  10: 3 3 3 3 3 3 3 3 3 3 3 3 3 3 5 0
+  20: 30 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  30: 2 100 2 2 2 3 2 3 2 3 2 100 100 2 3 100
+  40: 20 2 2 2 2 2 2 5 2 3 2 2 0 0 0 0
+  50: 2 3 3 3 100 0 8 10 2 2 2 1 100 100 3 2
+  60: 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+  70: 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+  80: 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+  90: 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+  a0: 375 375 375 375 375 0 0 0 0 0 0 0 0 0 0 0
+  b0: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  c0: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  d0: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  e0: 0 0 0 0 0 0 3 3 3 0 0 0 0 0 0 0
+  f0: 0 100 100 0 100 0 0 0 0 0 100 0 0 0 0 5000
+
+single runs
+  no failed read: success, slots {2: '0x9', 3: '0x7'}
+  storage read fails: success, slots {3: '0x7'}
+  account read of the callee fails: success, slots {2: '0x9', 4: '0x1'}
+  code read of the callee fails: success, slots {2: '0x9', 3: '0x7', 4: '0x1'}
+  account read of the sender fails: refused with tag 6, slots {}
+  transaction of type 4: refused with tag 29
+
+cases.txt equal: 2165 cases, 1238 halt, 42 refused, 196 revert, 1202 success
+
+controls
+  0x433e599 base fee floor, transfer: detected
+  0x433dd35 block gas, refused-over-block-gas: detected
+  0x5be27aa price of a transaction, transfer: detected
+  0x5be2831 refund of a cleared slot, sstore-100: detected
+  0x5be270b value of a call, call-f1-3: detected
+  0x5be2748 stipend, call-f1-3: detected
+  0x5be2932 price of CREATE, create: detected

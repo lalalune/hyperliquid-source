@@ -46,6 +46,10 @@ _MURMUR_R = 47
 _MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & _MASK64) == 0)
+
+
 def _hash_bytes(data, seed):
     """libstdc++ _Hash_bytes (MurmurHash64A) over data with the given seed."""
     h = (seed ^ ((len(data) * _MURMUR_M) & _MASK64)) & _MASK64
@@ -476,15 +480,23 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
     )
     for head in rep.buckets:
         count = 0
-        node = head
-        while node is not None:
+        node = None if _is_null_qword(head) else head
+        if node is not None and node.next is node:
+            # 0x60600ec/0x60600ef: a head linked to itself is a sub-index
+            # block, so 0x6060130..0x6060169 walks level 0 of the index
+            # embedded at +0x10 instead of the +0x00 links.
+            for key in node.index.chains[0]:
+                index.insert(key, comparator)
+                count += 1
+            node = None
+        while not _is_null_qword(node):
             index.insert(node.key, comparator)
             count += 1
             node = node.next
         if report_enabled:
             hist.record(count)
     rendered = ""
-    if report_enabled and rep.logger is not None:
+    if report_enabled and not _is_null_qword(rep.logger):
         rendered = hist.render()
         gate = LogGate(rep.logger.level, rep.logger.emit)
         gate.log(LOG_FORMAT, rendered)
@@ -497,6 +509,15 @@ class ChainNode:
     def __init__(self, key, nxt=None):
         self.key = key
         self.next = nxt
+
+
+class IndexBucket:
+    """A converted bucket head: the 0x48-byte block whose +0x00 link is
+    itself (0x605fb9a) and whose +0x10 is an embedded Index38."""
+
+    def __init__(self, index):
+        self.next = self
+        self.index = index
 
 
 class FakeLogger:

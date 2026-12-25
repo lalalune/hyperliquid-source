@@ -1,0 +1,65 @@
+RE-009-node115-abci-stake-checkpoint #3923
+Private staged tree based on 3ec973d625a1aced38545d4d46000651ed099323 with Cargo.lock from 60e0874f09 and typed core support
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+d221b820f3e2c248a5d6c94f50fffb6b2e76fd6de592e425a9c1e71b93d8ab38  src/node115-abci/src/state/named_checkpoint_typed/stake.rs
+a1f8b60e348d8fb31223318f50c597f4200cbd93587193b0e08ebcd6263b8bc9  research/work-items/RE-009-node115-abci-stake-checkpoint/verify.py
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+a444bb56ad265313a84d8cc4ab31609d86d672c5bd5d282809d4eeaea1e9b157  src/node115-abci/src/state/named_checkpoint_typed/exchange.rs
+da51ba3f794d2497cf87fb5d2000fd38753ca51df1d9c9127e3b7c8d78f7f95f  src/node115-abci/src/state/named_checkpoint_typed/locus.rs
+4d29755346a1600788e6f9ed30b33b89a5d9ffcf52a5c94b4fe90eca74cd0a74  src/node115-abci/src/state/named_checkpoint_typed/wire.rs
+$ python3 -B research/work-items/RE-009-node115-abci-stake-checkpoint/verify.py
+RE-009-node115-abci-stake-checkpoint Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated 9 staking input 520 encoded 1180 f9cf88ad449aafeda46bddf003a3425bed3c148ec682bf13220389018f3814c6
+  other-active-epoch changed left 0 tag -
+  duration-zero error left 156 tag 6
+  validator-width error left 68 tag 6
+  descending-set normalize left 0 tag -
+populated 10 c_staking input 1411 encoded 3460 aa0cc98997095d362ce6dfbe92eca3342145d953336f15959f1e137fee724e81
+  two-profiles changed left 0 tag -
+  duplicate-profile error left 2673 tag 6
+  other-profile changed left 0 tag -
+  other-jail-quorum changed left 0 tag -
+  duplicate-time error left 444 tag 6
+  zero-stakes-period error left 3101 tag 6
+  zero-jail-period error left 1509 tag 6
+  bad-flag error left 2948 tag 6
+  bad-choice error left 1864 tag 6
+  bad-category error left 1775 tag 6
+  bad-quorum error left 1409 tag 6
+  hsc-row error left 1467 tag 6
+  hvs-row error left 1281 tag 6
+  bad-ip-octet error left 226 tag 6
+  negative-duration error left 13 tag 6
+  infinite-duration error left 0 tag 6
+  map32 normalize left 0 tag -
+alternate 9 staking input 36 encoded 158 beda13b36b9d7970fca67d132f49a35fa1b576e9d30a3996eec08c501e6fa9ef
+  array16 changed left 0 tag -
+  wide-zero normalize left 0 tag -
+  extra trailing left 1 tag -
+  truncated error left 0 tag 0
+alternate 10 c_staking input 530 encoded 1711 de54283080ec2df16f27c3cb42d774ff0156cd03bec3e8286dc0dab1fb26711f
+  array16 changed left 0 tag -
+  nil-hv error left 1606 tag 6
+  nan error left 0 tag 6
+  explicit-zero normalize left 0 tag -
+4 values read, emitted by both layouts, reread and emitted by both layouts again
+32 named calls, 29 controls, 4 wrong-type refusals
+$ rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/stake.rs
+rustfmt check passed
+$ CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0 cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --lib -j1 state::named_checkpoint_typed::stake::tests -- --test-threads=1
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 2.02s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-99bf031767d62ae3)
+running 5 tests
+test state::named_checkpoint_typed::stake::tests::bridge_epochs_and_validator_rows ... ok
+test state::named_checkpoint_typed::stake::tests::consensus_records_and_sparse_user_times ... ok
+test state::named_checkpoint_typed::stake::tests::interpreted_controls_and_independent_mutations ... ok
+test state::named_checkpoint_typed::stake::tests::mutated_values_outside_writer_domain ... ok
+test state::named_checkpoint_typed::stake::tests::wrong_types_and_all_strict_prefixes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.16s

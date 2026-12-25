@@ -31,6 +31,16 @@ target 0x36c93c0 fde 0x36c93c0..0x36ca5a8 size 4584
     call* at 0x53446c3 in fde 0x53445f0
     call* at 0x53448d3 in fde 0x5344800
   locations ['library/std/src/sync/once.rs:219:20']
+target 0x4224b30 fde 0x4224b30..0x42258c8 size 3480
+  got slot 0x64e8d08
+    call* at 0x369196d in fde 0x3691520
+    call* at 0x3c3b302 in fde 0x3c3b2b0
+    call* at 0x3c3c585 in fde 0x3c3c260
+    call* at 0x4224150 in fde 0x4224130
+    call* at 0x422c3c0 in fde 0x422c320
+    call* at 0x4dff9a1 in fde 0x4dff980
+    call* at 0x5b2aaa5 in fde 0x5b2aa70
+  locations ['library/alloc/src/collections/btree/navigate.rs:161:36', 'library/alloc/src/collections/btree/navigate.rs:534:47', 'library/std/src/sync/once.rs:219:20']
 receivers
   0x36c8780 call at 0x239912c rdi=r12 set by lea r12, [r14 + 0x3f08]; previous call qword ptr [rip + 0x414bfcf]
   0x36c8780 call at 0x2bdf977 rdi=rbx set by lea rbx, [r14 + 0x3f08]; previous call 0x36cab90

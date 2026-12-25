@@ -11,8 +11,9 @@ use node_runtime::{
 };
 use node115_db::{
     db_home::DbHome,
-    rocks_db::{DbWriteBatchOp, PersistentShardKvStore, RocksDbShard},
+    rocks_db::{DbWriteBatchOp, RocksDbShard, ShardKvStore},
 };
+use node115_rocksdb_checkpoint::NativeShardKvStore;
 use std::{
     fs,
     net::{Ipv4Addr, TcpStream},
@@ -69,7 +70,7 @@ impl Drop for Fixture {
 }
 
 impl EvmCheckpointStore for Fixture {
-    type Database = PersistentShardKvStore;
+    type Database = NativeShardKvStore;
     fn is_dir(&mut self, path: &str) -> bool {
         assert_eq!(Path::new(path), self.directory);
         self.directory.is_dir()
@@ -82,7 +83,8 @@ impl EvmCheckpointStore for Fixture {
     fn open_evm(&mut self, path: &str) -> Result<Self::Database, String> {
         assert_eq!(Path::new(path), self.directory.join("EvmState"));
         assert!(!self.directory.exists());
-        PersistentShardKvStore::open(&self.directory, RocksDbShard::EvmState)
+        fs::create_dir_all(&self.directory).map_err(|e| e.to_string())?;
+        NativeShardKvStore::open(&self.directory, RocksDbShard::EvmState)
             .map_err(|e| e.to_string())
     }
     fn submit(
@@ -220,9 +222,9 @@ fn same_connection_snapshot_replaces_existing_height_and_is_discoverable() {
     assert_eq!(fs::read(storage.marker()).unwrap(), b"");
     let found = storage.home.find_checkpoint_at(37).unwrap();
     assert_eq!(found.path, storage.directory);
-    let db = PersistentShardKvStore::open(&found.path, RocksDbShard::EvmState).unwrap();
-    assert_eq!(db.get("default", b""), Some(&[1][..]));
-    assert_eq!(db.get("default", &[255]), Some(&[2, 3][..]));
+    let db = NativeShardKvStore::open(&found.path, RocksDbShard::EvmState).unwrap();
+    assert_eq!(db.get("default", b"").unwrap(), Some(vec![1]));
+    assert_eq!(db.get("default", &[255]).unwrap(), Some(vec![2, 3]));
 }
 
 #[test]
@@ -498,8 +500,8 @@ impl GossipStateRestore for Restore {
                 .checkpoint_complete_marker_path(&self.directory)
                 .is_file()
         );
-        let db = PersistentShardKvStore::open(&self.directory, RocksDbShard::EvmState).unwrap();
-        assert_eq!(db.get("default", b"state"), Some(&[decoded][..]));
+        let db = NativeShardKvStore::open(&self.directory, RocksDbShard::EvmState).unwrap();
+        assert_eq!(db.get("default", b"state").unwrap(), Some(vec![decoded]));
         (self.chain, (height, decoded))
     }
 

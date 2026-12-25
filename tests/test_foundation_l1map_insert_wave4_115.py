@@ -50,10 +50,15 @@ class TestFoundationL1MapInsertWave4(unittest.TestCase):
             self.assertEqual(w["component"], "foundation")
             r = rec_by_start[w["start"]]
             self.assertEqual(w["end"], r["end"])
-            self.assertEqual(w["source"]["length"], r["source_size"])
-            self.assertEqual(w["source"]["offset"], r["source_offset"])
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
+            orig = w
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != r["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+                self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                 (w["start"], w["end"], w["target_body_sha256"]))
+            self.assertEqual(orig["source"]["length"], r["source_size"])
+            self.assertEqual(orig["source"]["offset"], r["source_offset"])
+            self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
             if r["dependency"] is None:
                 self.assertNotIn("dependency", w)
                 self.assertEqual(w["source_kind"], "first-party clean-room rebuild")

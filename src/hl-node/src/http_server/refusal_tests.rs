@@ -22,8 +22,6 @@ fn fixture(name: &str) -> ServerState {
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: MethodRouter::new(),
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::new(10_000, 60_000)),
-        started_at: Instant::now(),
     }
 }
 
@@ -32,7 +30,7 @@ fn post(state: &ServerState, peer: &str, body: Value) -> Response {
         method: "POST".into(),
         path: INFO_HTTP_PATH.into(),
         content_type: Some("application/json".into()),
-        body: serde_json::to_vec(&body).unwrap(),
+        body: Some(serde_json::to_vec(&body).unwrap()),
     };
     dispatch_request(&req, peer.parse().unwrap(), state).unwrap()
 }

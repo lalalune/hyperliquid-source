@@ -321,7 +321,7 @@ fn connection_cap_saturation_503_and_permit_recovery_across_all_exit_paths() {
     // 4. Exercise error exit paths (400 malformed, 400 transfer-encoding, 400 early EOF,
     //    413 oversized body, 431 oversized header) while near capacity; no slot may leak.
     let over_body = format!(
-        "POST /info HTTP/1.1\r\nContent-Length: {}\r\n\r\n",
+        "POST /info HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
         MAX_HTTP_BODY_BYTES + 1
     );
     let over_head = format!(
