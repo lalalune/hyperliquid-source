@@ -434,6 +434,10 @@ class Control:
         self.destroyed = True
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def _double_from_u64(value):
     if type(value) is not int:
         raise ValueError('_double_from_u64 requires exact int value')
@@ -729,7 +733,7 @@ def install_table(mem, owner, table, log_k, entries):
         old = entries.get(i)
         mem.write_qword(entry_addr, big_addr + 0x10)
         mem.write_qword(entry_addr + 0x08, small_addr)
-        if old is not None:
+        if not _is_null_qword(old):
             releases.append(old.release())
         else:
             releases.append(None)
