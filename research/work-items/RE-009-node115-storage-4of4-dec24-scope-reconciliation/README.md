@@ -19,6 +19,26 @@ FDE.
 
 | Functions | Bytes | Reason |
 | ---: | ---: | --- |
+| 91 | 72,992 | in both |
+| 54 | 42,781 | counted only: registered to storage |
+| 72 | 48,296 | mapped only: registered to another component |
+| 13 | 6,669 | mapped only: registered as library code |
+
+**The denominator is 145 and it closes.** The function inventory, the first-party `storage` windows of the registry and the
+rows of [the identity ledger](../RE-009-node115-storage-4of4-dec24-identity-ledger/) are the same 145 functions, 115,773
+bytes, and `total_function_windows` in `research/progress.json` is 145. No mapped function is unregistered any more.
+`scope.py` checks the first two against each other for every function, the test the third and the fourth.
+
+It is a lower bound, as the inventory says: 0x51eb190 (1,625 bytes) is in neither inventory and has no owner yet.
+
+This is a statement about the count. Whether each owner is right is decided by the packets that assigned it.
+
+## Earlier reading
+
+The rest of this section is the original reading at fd0f068803, when the count was 135.
+
+| Functions | Bytes | Reason |
+| ---: | ---: | --- |
 | 84 | 66,607 | in both |
 | 49 | 40,272 | counted only: registered to storage |
 | 2 | 1,586 | counted only: an inventory rule, not registered |

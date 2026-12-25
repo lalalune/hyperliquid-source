@@ -19,9 +19,11 @@
 
 ## What stays open
 
-- **The denominator is 145 here, not 147.** The registry has 145 first-party `storage` functions. 0x3d48680 is now
-  registered under `evm` and 0x5a2ee00 under `consensus`. That these two explain the difference is an inference.
-  0x51eb190 (1,625 bytes) is registered nowhere and matched by nothing; if it is storage, the total is 146.
+- **The denominator is 145, not 147.** The registry, the function inventory and `research/progress.json` give the same 145
+  functions ([scope reconciliation](../RE-009-node115-storage-4of4-dec24-scope-reconciliation/)). 0x3d48680 is now
+  registered under `evm` and 0x5a2ee00 under `consensus`; that these two explain the difference is an inference.
+- **It is a lower bound.** 0x51eb190 (1,625 bytes) is registered nowhere and in neither inventory. If it is storage, the
+  total is 146 and one function is not matched.
 - **Four addresses have no data window** ([unregistered.txt](unregistered.txt)): 0x6408c50, 0x6479df0, 0x648c7d0 and
   0x64b1038. Each table holds only pointers, and `compare_data` of `tools/byte_progress.py` rejects a window without
   other bytes. They are not claimed equal here.

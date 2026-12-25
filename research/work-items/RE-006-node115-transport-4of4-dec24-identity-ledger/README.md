@@ -24,6 +24,8 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 - **Unwind.** 0x2d4e520, 0x476f4a0, 0x476f710, 0x476f920 and 0x476fb90 have no equal record. 0x477dea0 and 0x4784130 are
   called equal in the README of their own packets, but in no table, so they are not counted.
 - **Data.** [unregistered.txt](unregistered.txt) lists the 33 addresses. No harness built so far gives them.
+- The denominator is not open: registry, function inventory and `research/progress.json` give the same 245 functions
+  ([scope reconciliation](../RE-006-node115-transport-4of4-dec24-scope-reconciliation/)).
 - The ledger checks where a direct branch goes, not that the function there is the right one. Indirect calls are not
   followed.
 
