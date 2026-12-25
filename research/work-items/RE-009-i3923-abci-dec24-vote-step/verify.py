@@ -28,6 +28,9 @@ need, sha, ROOT = base.need, base.sha, base.ROOT
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/fp-abci-3923-dec24-vote-step.json"
 START, SIZE = 0x54CAE80, 1990
+PROBE, FEATURES = HERE / "probe", []  # RE-009-i3923-abci-dec25-vote-step-recording sets its own
+VALIDATORS = b"\xb8\x0d\x00\x00"  # offset of the validators in the state
+WINDOW_ID = "node115-abci-3923-dec24-vote-step-%x"
 LABEL = ("Vote tracker step (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply "
          "what became ready (0x54cae80)")
 TABLES = [(0x926A70, 4), (0x926A80, 7)]  # start and cells: the step, the vote kind of the inlined clone
@@ -59,7 +62,7 @@ def build(out):
     env.setdefault("RUSTUP_HOME", subprocess.run(["rustup", "show", "home"], capture_output=True, text=True,
                                                 check=True).stdout.strip())
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "-q", "--lib", "--manifest-path",
-                    str(HERE / "probe/Cargo.toml"), "--", "-C", "save-temps", "-C", "relocation-model=pie"],
+                    str(PROBE / "Cargo.toml"), *FEATURES, "--", "-C", "save-temps", "-C", "relocation-model=pie"],
                    env=env, check=True, capture_output=True)
     need(not list(home.glob("registry/cache/*/*.crate")) and not list(home.glob("registry/src/*/*")), "registry used")
     return extract(sorted((out / "target/release/deps").glob("vote_step-*.rcgu.o")))
@@ -143,7 +146,8 @@ def destination(node, windows, row, value, seen):
     return {**out, "function": reached}
 
 
-def compare(node, windows, body, start=START):
+def compare(node, windows, body, start=None):
+    start = START if start is None else start
     end, lsda = node.fde(start)
     need(end == start + SIZE, "FDE extent")
     need(len(body["code"]) == SIZE, "object extent")
@@ -170,7 +174,7 @@ def assemble(node, windows, body):
               "lsda": body["lsda"].hex(), "raw_equal_bytes": result["raw_equal_bytes"],
               "equal_non_relocation_bytes": result["equal_non_relocation_bytes"],
               "non_relocation_bytes": result["non_relocation_bytes"]}
-    window = {"id": "node115-abci-3923-dec24-vote-step-%x" % START, "target": "node115",
+    window = {"id": WINDOW_ID % START, "target": "node115",
               "component": "abci", "label": LABEL, "source_kind": "first-party clean-room rebuild",
               "start": START, "end": START + SIZE, "target_body_sha256": sha(target), "evidence": REL + "/records.json",
               "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
@@ -187,7 +191,7 @@ def stored():
 
 
 def controls(node, windows, original):
-    def rejects(name, reason, change=lambda b: None, start=START):
+    def rejects(name, reason, change=lambda b: None, start=None):
         body = copy.deepcopy(original)
         change(body)
         try:
@@ -220,7 +224,7 @@ def controls(node, windows, original):
 
     code = original["code"]
     rejects("one bit of the result tag 0x1a2", "bytes differ", flip(code.index(b"\xa2\x01")))
-    rejects("one bit of the offset of the validators", "bytes differ", flip(code.index(b"\xb8\x0d\x00\x00")))
+    rejects("one bit of the offset of the validators", "bytes differ", flip(code.index(VALIDATORS)))
     rejects("one bit of the frame size", "bytes differ", flip(code.index(b"\xb8\x03\x00\x00")))
     rejects("one relocated bit", "nonzero RELA", flip(original["relocations"][0]["offset"]))
     rejects("one exception table bit", "exception table", flip(8, "lsda"))

@@ -38,12 +38,15 @@ pub struct Votes { state: [u64; 14], expiry: Time, done: bool }
 #[repr(C)]
 pub struct L1Votes { map: Map<ValidatorL1VoteAction, Votes>, unread: [u64; 4], enabled: bool }
 
-/// The fields this function reads, at the node's offsets.
+/// The recording copy of the state holds 0xb70 more bytes before the bridge.
+const GAP: usize = if cfg!(feature = "recording") { 0xb70 } else { 0 };
+
+/// The fields this function reads, at the offsets of the timed copy.
 #[repr(C)]
 pub struct State {
     unread0: [u64; 12],
     time: Time,                    // 0x60
-    unread1: [u8; 0xbb8 - 0x6c],
+    unread1: [u8; 0xbb8 - 0x6c + GAP],
     bridge: Bridge,                // 0xbb8
     validators: BTreeSet<Address>, // 0xdb8
     unread2: [u8; 0x3d98 - 0xdd0],

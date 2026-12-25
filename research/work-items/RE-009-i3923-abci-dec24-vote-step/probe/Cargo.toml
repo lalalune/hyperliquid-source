@@ -16,6 +16,9 @@ members = [".", "jem"]
 [dependencies]
 jem = { path = "jem" }
 
+[features]
+recording = []
+
 [profile.release]
 opt-level = 3
 overflow-checks = true
