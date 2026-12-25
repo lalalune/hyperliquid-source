@@ -9,11 +9,6 @@ Bounded question: can the complete FDE `0x369f730..0x369f950` be rebuilt from in
 One first-party FDE, 544 B, no difference outside relocation fields (498 B raw-equal). All 12 relocation
 fields refer to the expected destination. No other FDE of the node has this body.
 
-## Registration
-
-Not registered. `research/byte-windows/re-010-node115-exchange-decimal-votes.json` registered this function first, so its
-window counts the bytes. This packet stays as a second, independent rebuild and adds nothing to the coverage.
-
 ## Observed
 
 - Arguments: token index, metadata pointer, two floats. The result is one word in `rax`.

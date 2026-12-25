@@ -1,5 +1,6 @@
 """RE-004 (#3908): node #115 `assets` total value of a user's spot balances, 0x3bf4cb0."""
 import copy
+import hashlib
 import importlib.util
 import json
 import unittest
@@ -7,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-i3908-user-spot-total'
+WINDOW = 'node115-i3908-user-spot-total-3bf4cb0'
 
 
 class UserSpotTotalTest(unittest.TestCase):
@@ -47,12 +49,13 @@ class UserSpotTotalTest(unittest.TestCase):
             with self.subTest(i), self.assertRaises((ValueError, KeyError)):
                 self.census.check_fields(self.target, rows)
 
-    def test_window_is_registered_by_the_other_packet_only(self):
-        window = self.doc['windows'][0]
-        own = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
-        self.assertNotIn(window['start'], [w['start'] for w in own['windows']])
-        other = json.loads((ROOT / 'research/byte-windows/re-004-node115-fees-spot-value.json').read_text(encoding='utf-8'))
-        self.assertIn((window['start'], window['end']), [(w['start'], w['end']) for w in other['windows']])
+    def test_registered_window(self):
+        shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
+        self.assertEqual([w for w in shard['windows'] if w['id'] == WINDOW], self.doc['windows'])
+        pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
+        for name in ('bodies.bin', 'windows.json'):
+            path = PACKET / name
+            self.assertEqual(pins[path.relative_to(ROOT).as_posix()], hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 if __name__ == '__main__':

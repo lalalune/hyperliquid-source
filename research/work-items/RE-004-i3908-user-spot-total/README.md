@@ -9,11 +9,6 @@ Bounded question: can the complete FDE `0x3bf4cb0..0x3bf4f9f` be rebuilt from in
 One first-party FDE, 751 B, no difference outside relocation fields (692 B raw-equal). All 15 relocation fields
 refer to the expected destination.
 
-## Registration
-
-Not registered. `research/byte-windows/re-004-node115-fees-spot-value.json` registered this function first, so its
-window counts the bytes. This packet stays as a second, independent rebuild and adds nothing to the coverage.
-
 ## Observed
 
 - Arguments: a ledger, a 20-byte user, prices. The user's balances come from the map at ledger `+0x370`
