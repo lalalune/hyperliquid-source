@@ -678,6 +678,24 @@ class Machine:
             return
         if key == 0x90 or key == (0x0f, 0x1f):
             return
+        if key == 0x98:  # cbw/cwde/cdqe: sign-extend accumulator from half width
+            src = bits // 2
+            value = self.get(RAX, src)
+            if value is None or value.a:
+                self.put(RAX, bits, None)
+            else:
+                res = value.v & ((1 << src) - 1)
+                if res >> (src - 1):
+                    res -= 1 << src
+                self.put(RAX, bits, const(res & ((1 << bits) - 1)))
+            return
+        if key == 0x99:  # cwd/cdq/cqo: sign-fill rdx from the accumulator sign bit
+            value = self.get(RAX, bits)
+            if value is None or value.a:
+                self.put(RDX, bits, None)
+            else:
+                self.put(RDX, bits, const((1 << bits) - 1 if value.v >> (bits - 1) & 1 else 0))
+            return
         if isinstance(key, tuple):
             self.two_byte(insn, key, bits, rexr, here)
             return
