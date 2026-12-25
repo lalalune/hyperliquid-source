@@ -543,9 +543,15 @@ def decode(read, va):
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
-        if two == 0xA3:
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("bt", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xAB: "bts", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
+        if two == 0xBA:
+            reg, rm = modrm()
+            if reg & 7 not in (4, 5, 6, 7):
+                raise EvidenceError("unsupported bit test at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({4: "bt", 5: "bts", 6: "btr", 7: "btc"}[reg & 7], rm, ("i", value), width)
         if two == 0xB8 and rep and not repne:
             reg, rm = modrm()
             return finish("popcnt", ("r", reg), rm, width)
@@ -885,8 +891,35 @@ class Machine:
             if not self.jump_low <= target < self.jump_high:
                 raise Halt("indirect jump out of the function at %#x" % row.va)
             return target
-        elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
+        elif op in ("bt", "bts", "btr", "btc"):
+            if row.b[0] == "r" and row.a[0] == "m":
+                # Memory bit base: the register is a signed bit offset,
+                # not reduced modulo the operand width.
+                index = self.get(row.b, width)
+                index -= (index >> (8 * width - 1)) << (8 * width)
+                addr = self.address(row.a) + (index >> 3)
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (index & 7) & 1)
+                if op == "bts":
+                    byte |= 1 << (index & 7)
+                elif op == "btr":
+                    byte &= ~(1 << (index & 7))
+                elif op == "btc":
+                    byte ^= 1 << (index & 7)
+                if op != "bt":
+                    self.memory.write(addr, 1, byte)
+            else:
+                index = (self.regs[row.b[1]] if row.b[0] == "r" else row.b[1]) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> index & 1)
+                if op == "bts":
+                    value |= 1 << index
+                elif op == "btr":
+                    value &= ~(1 << index)
+                elif op == "btc":
+                    value ^= 1 << index
+                if op != "bt":
+                    self.put(row.a, width, value)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
