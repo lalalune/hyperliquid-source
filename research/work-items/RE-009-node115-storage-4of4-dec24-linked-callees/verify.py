@@ -1,9 +1,10 @@
-"""Seven storage windows of node #115 with their reconstructed callees (#115 is read as data, never executed).
+"""Eight storage windows of node #115 with their reconstructed callees (#115 is read as data, never executed).
 
   verify.py               check records.json, no compiler needed
   verify.py --self-test   also run the damaged-record controls
   verify.py --rebuild     build both programs twice, offline with an empty CARGO_HOME, and compare with records.json
-  verify.py --controls    --rebuild, and build the tables program with the row type upstream; four callees must differ
+  verify.py --controls    --rebuild, and build the tables program with the row type upstream; five calls must reach
+                          other code
   verify.py --write       --rebuild, then write records.json
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -23,11 +24,11 @@ import refs  # noqa: E402
 closure, require = refs.raw_equal.closure, refs.require
 RECORDS = HERE / 'records.json'
 SAVE, READERS = 0x38c2e00, 0x232e7d0
-ELEMENTS, ACCOUNT, BATCH = (0x3c29090, 0x3c29210, 0x3c29370), 0x3d4c310, 0x3d4c440
-WINDOWS = {SAVE: 'save', READERS: 'save', **{a: 'tables' for a in (*ELEMENTS, ACCOUNT, BATCH)}}
+ELEMENTS, ACCOUNT, BATCH, SLOT = (0x3c29090, 0x3c29210, 0x3c29370), 0x3d4c310, 0x3d4c440, 0x3d4c6a0
+WINDOWS = {SAVE: 'save', READERS: 'save', **{a: 'tables' for a in (*ELEMENTS, ACCOUNT, BATCH, SLOT)}}
 UNITS, STATEMENTS = 7, 20
 # With the row type in an upstream crate and three units these fields call functions with other code.
-UPSTREAM = {ACCOUNT: [0xcb], BATCH: [0x1b4, 0x1d4, 0x23e]}
+UPSTREAM = {ACCOUNT: [0xcb], BATCH: [0x1b4, 0x1d4, 0x23e], SLOT: [0xb8]}
 
 
 def slot_batch_sources(out, env):
@@ -122,7 +123,8 @@ def rebuild(target, folder, controls):
         rows = compare(target, library, folders['tables', 'upstream'], 'tables')
         have = {int(r['start'], 16): [f['offset'] for f in r['fields'] if f['class'] not in refs.SAME] for r in rows}
         require({a: v for a, v in have.items() if v} == UPSTREAM, f'row type upstream: {have}')
-        print('control: with the row type upstream four calls of', ' and '.join(map(hex, UPSTREAM)), 'reach other code')
+        print('control: with the row type upstream', sum(map(len, UPSTREAM.values())), 'calls of',
+              ', '.join(map(hex, UPSTREAM)), 'reach other code')
     return first
 
 

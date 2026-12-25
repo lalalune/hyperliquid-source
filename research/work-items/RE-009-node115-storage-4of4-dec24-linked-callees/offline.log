@@ -1,8 +1,8 @@
-$ verify.py --rebuild --controls --self-test
-control: with the row type upstream four calls of 0x3d4c310 and 0x3d4c440 reach other code
+$ verify.py --write --controls --self-test
+control: with the row type upstream 5 calls of 0x3d4c310, 0x3d4c440, 0x3d4c6a0 reach other code
 2 programs built twice, registry-free, empty CARGO_HOME: records identical
 rebuilt records equal records.json
-PASS 7 windows, 3559 B, 104 fields: 39 code, 7 data, 0 table, 53 symbol, 2 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 2486 B
+PASS 8 windows, 3841 B, 119 fields: 43 code, 7 data, 0 table, 64 symbol, 2 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 7 windows, 2768 B
 control rejected: one bit of the code digest
 control rejected: one bit of a callee digest
 control rejected: one bit of a call destination

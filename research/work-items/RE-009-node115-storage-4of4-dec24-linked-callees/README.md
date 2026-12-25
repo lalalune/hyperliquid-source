@@ -1,15 +1,15 @@
-# RE-009 #3910 · Seven storage windows compiled with their reconstructed callees
+# RE-009 #3910 · Eight storage windows compiled with their reconstructed callees
 
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and
 never run. Addresses are ELF virtual addresses. The programs are compiled only, never run.
 
 Question: seven registered storage windows had no harness record in the
 [closing table](../RE-009-i3910-storage-closing-table/README.md). Their code was equal to #115, but nothing recorded
-what the compiled code calls. Does one build with the reconstructed callees name the same things as #115?
+what the compiled code calls. An eighth, 0x3d4c6a0, had one differing callee. Does one build with the reconstructed callees name the same things as #115?
 
 ## Result
 
-Yes. All 7 windows (3,559 B) have the code of #115 outside relocation fields, and every one of their 104 references is
+Yes. All 8 windows (3,841 B) have the code of #115 outside relocation fields, and every one of their 119 references is
 equal, except 3 operands in `save` that address a writable static, whose content cannot be compared.
 
 | Window | Bytes | Fields | Program |
@@ -21,6 +21,7 @@ equal, except 3 operands in `save` that address a writable static, whose content
 | 0x3c29370 storage element | 312 | 10 | tables |
 | 0x3d4c310 account delete | 301 | 15 | tables |
 | 0x3d4c440 slot batch delete | 601 | 17 | tables |
+| 0x3d4c6a0 slot delete | 282 | 15 | tables |
 
 Classes and rules are those of [RE-009-i3910-storage-reference-check](../RE-009-i3910-storage-reference-check/README.md):
 a callee is equal when its own code is equal outside its fields. This is one level deep; it does not compare what the
@@ -37,7 +38,7 @@ callees refer to. No window, credit or gate changes.
   units, and `checkpoint_evm` grows from 560 to 2,309 B.
 - **0x3d4c440** and **0x3d4c310** came from
   [RE-009-i3923-abci-slot-batch](../RE-009-i3923-abci-slot-batch/README.md), whose README left two callees open: the row
-  iterator (302 B, #115 has 288) and `DBCommon::write` (368 B, #115 has 365). The iterator calls the drop of the row
+  iterator (302 B, #115 has 288) and `DBCommon::write` (368 B, #115 has 365; the slot delete 0x3d4c6a0 calls it too). The iterator calls the drop of the row
   error through the GOT when the row type is in an upstream crate, and directly, as #115 does, when it is in the same
   crate. With seven units and one unused function all of them have the code of #115 in one build.
 
@@ -47,7 +48,7 @@ callees refer to. No window, credit or gate changes.
   borders and say nothing about the original source.
 - `write`, called by the helper 0x38c2580 of `save`, is a stand-in for the evm function 0x422f030 (740 B). 0x38c2580
   itself has the code of #115; its call of the writer and one source position differ. It is no storage window.
-- 18 operands name `malloc` or `sdallocx`: the probe allocator of the slot batch declares them without the `_rjem_`
+- 21 operands name `malloc` or `sdallocx`: the probe allocator of the slot batch declares them without the `_rjem_`
   prefix. They are compared by name with the jemalloc entry that #115 calls. All other operands except the static follow
   from the content of the compiled referent. This is a comparison with #115, not a blind placement.
 - Names are inferred.
@@ -60,5 +61,5 @@ python3 -B research/work-items/RE-009-node115-storage-4of4-dec24-linked-callees/
 ```
 
 The second command needs rustc 1.95.0 and libclang 18. It builds both programs twice from the crates of this repository,
-offline and with an empty `CARGO_HOME`, and once with the row type upstream, where four calls must reach other code.
+offline and with an empty `CARGO_HOME`, and once with the row type upstream, where five calls must reach other code.
 Output: [offline.log](offline.log).

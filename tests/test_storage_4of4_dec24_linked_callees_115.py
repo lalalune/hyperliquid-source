@@ -23,7 +23,7 @@ class LinkedCallees(unittest.TestCase):
 
     def test_every_reference_is_equal(self):
         records = json.loads((PACKET / 'records.json').read_text())
-        self.assertEqual((len(records), sum(r['bytes'] for r in records)), (7, 3559))
+        self.assertEqual((len(records), sum(r['bytes'] for r in records)), (8, 3841))
         other = {(r['start'], f['class']) for r in records for f in r['fields']} - {
             (r['start'], c) for r in records for c in ('code', 'data', 'table', 'symbol', 'location')}
         self.assertEqual(other, {('0x38c2e00', 'cell')})
