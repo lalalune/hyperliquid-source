@@ -34,16 +34,23 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 180 | 223,509 | 178 (13 raw-equal) |
-| B own-location | 7 | 53,978 | 0 |
+| A registered | 188 | 249,976 | 188 (13 raw-equal), 249,976 B |
+| B own-location | 3 | 33,656 | 0 |
 | B closure-body | 2 | 15,472 | 0 |
 | C private callee | 1 | 1,174 | 0 |
-| C typed callee | 2 | 3,681 | 0 |
-| **Counted** | **192** | **297,814** | **178** |
-| library, only evm-rpc callers | 5 | 30,720 | not counted |
+| C typed callee | 0 | 0 | 0 |
+| **Counted** | **194** | **300,278** | **188** |
+| library, only evm-rpc callers | 3 | 27,852 | not counted |
 | open | 1 | 640 | not counted |
 
-`total_function_windows` for evm-rpc is 192. 178 are compared (219,126 B): 13 raw-equal and 165 equal
+`total_function_windows` for evm-rpc is 194: 13 raw-equal, 175 equal only outside relocation
+fields, 0 differing and 6 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 192. New counted rows: `0x2a35190`, `0x2a4dc20`. No counted row left.
+Registered since the last run, already counted or listed before: `0x232dff0`, `0x2a1fd20`, `0x2a2a0e0`, `0x2a39b80`, `0x2a3e430`, `0x2e375a0`.
+Both typed callees are registered now, so `verify.py` runs that rule's controls on the listed functions, not on a C row,
+and has a control that the listed function is accepted.
+
+The earlier runs, newest first. The previous count was 192. 178 are compared (219,126 B): 13 raw-equal and 165 equal
 outside relocation fields; 2 more are registered but not yet in the catalogue (0x29e8830 log-scan drop, 0x2e38640
 router lookup). 14 counted functions (78,688 B, incl. those 2) are not compared. The seventh rerun (main `ad09483ebf`) follows main's
 registrations of 24 Dec: 10 B/C rows and one new row became registered evm-rpc windows (0x16eeaa0, 0x2502450, 0x29e8830,

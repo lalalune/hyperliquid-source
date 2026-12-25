@@ -1,0 +1,10 @@
+start	bytes	owner in the registry	callers	what it is
+0x3c1ba40	789	none	0x465f420:fees/vendored-crates	in the fees unit 0x3c154d0..0x3c1fd80; third copy of the DayRates JSON writer (twins 0x5497eb0, 0x28b6160)
+0x44896f0	3186	none	0x2419810:none 0x593a7a0:none 0x593b2f0:none	perpetual fill: volume and fee ledger writer
+0x3c10000	4750	none	0x241a3c0:none 0x593be40:none 0x593cad0:none	spot fill: volume and fee ledger writer
+0x44859a0	3565	none	0x23ebea0:none 0x447adf0:none 0x5901dd0:orderbook 0x5909b30:orderbook	perpetual fill: fee pass, calls the quote
+0x3c0e500	4205	none	0x241a3c0:none 0x593be40:none 0x593cad0:none	spot fill: fee pass
+0x54c6f10	3067	none	0x5397b50:none 0x54a9c70:none 0x552f1f0:action-dispatch 0x55faa80:action-dispatch	daily rate refresh (first exchange type)
+0x54c7b10	3067	none	0x538cd30:none 0x54b66b0:none 0x5528ee0:action-dispatch 0x55f99b0:action-dispatch	daily rate refresh (second exchange type)
+0x297b000	1880	none	0x2a41e60:none	userFees reader
+0x2c59480	1243	none	0x2962880:action-dispatch 0x2c44c50:none 0x2c46270:none 0x2c4fa30:exchange 0x2c52d30:none 0x2c57e90:assets 0x2c5f370:action-dispatch	uses the 14-day fold 0x2a8ae60; listed by the mapped inventory

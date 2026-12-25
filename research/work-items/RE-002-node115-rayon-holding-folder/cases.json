@@ -1,0 +1,50 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": [
+    "--cfg=d9",
+    "--cfg=d11",
+    "--cfg=d12",
+    "--cfg=d14",
+    "--cfg=d16",
+    "--cfg=d17",
+    "--cfg=f0",
+    "--cfg=f1",
+    "--cfg=f3",
+    "--cfg=f7",
+    "--cfg=g0",
+    "--cfg=g1",
+    "--cfg=w3"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "node #115: folder of the per-user dex holdings collect (rayon filter_map)",
+  "issues": "#11389",
+  "notes": "`0x24e57b0` is `FilterMapFolder<ListVecFolder<(User, Vec<(usize, u64)>)>, F>::consume_iter` of rayon 1.10.0 over the 96-byte buckets of an\nIndexMap: 20-byte key at +0x48, 64-byte value at +0x08 with a mode byte at +0x44 of the bucket.\n\nObserved in the node code, per bucket:\n\n- The filter closure holds one reference. It leads to three references: a block of switches (bytes at +0x148 and +0x149), a `Vec` with\n  0x510-byte rows and one more value that is only passed on.\n- The user is copied first. For mode 4 the byte at +0x148 decides; for the other modes the row is skipped if the byte at +0x149 is set or the mode is below 2.\n- `0x235b080` then collects `(usize, u64)` pairs over the 0x510-byte rows. An empty list is freed and the user is left out; otherwise\n  `(user, list)` (48 bytes) is pushed, growing through the shared `RawVec::grow_one`.\n\nWhat the source needed: `self.standard || mode < C` in this order (the other order gives two branches where the node has `setb; or`), the two\nreferences bound before the iterator is built, `then_some` for the non-empty list, and the pair made in a second `map` from the original key.\n\nInferred: all names, the meaning of the mode and of the two switches. `holding` is a stand-in with an opaque body for the first argument of the inner iterator;\nthe inner collect is compared only through its address. The other functions of the harness, the `--cfg` parts (weights, fillers, further users of the list\nhelpers) and the unit count are build devices that steer inlining. They say nothing about the node.\n"
+ },
+ "bindings": {
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTjyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtNtB1J_5slice4iter4IterNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows3DexENCNvMs3_B35_NtB35_6Reader4list0EE9from_iterB37_(\\.llvm\\.\\d+)?$": "0x235b080",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962540",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x24e57b0",
+   "build": "main",
+   "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB8_6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTjyEEEENCNvNtCs[0-9A-Za-z]+_15rayon_user_rows4rows8holdings0EINtNtB8_8plumbing6FolderTRB1x_RNtB2M_9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB4J_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB1x_B44_EERNvMs0_B5S_B5P_4refsEEB2O_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::User, alloc::vec::Vec<(usize, u64)>)>, rayon_user_rows::rows::holdings::{closure [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5rayon4iter6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTjyEEEEECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": [
+     "0x2305510",
+     "0x24af170"
+    ]
+   }
+  }
+ ]
+}

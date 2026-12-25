@@ -30,6 +30,24 @@ fn solo(b: &[u8]) {
     walk_set::<Perp>(black_box(BTreeSet::new()));
     #[cfg(wday)]
     walk::<p05_json::exch::Date, p05_json::book::AddCrossScaledVlm>(black_box(BTreeMap::new()));
+    #[cfg(wor)]
+    {
+        use p05_json::{oracle_hip3 as o, small, trackers, CValidator, Px, Time, User, exch::Spot};
+        walk::<Perp, o::PxEmaTracker>(black_box(BTreeMap::new()));
+        walk::<Perp, small::DeterministicEma>(black_box(BTreeMap::new()));
+        walk::<Perp, Px>(black_box(BTreeMap::new()));
+        walk::<Perp, Spot>(black_box(BTreeMap::new()));
+        walk::<o::ReferenceOracleKey, small::ErrDurGuard>(black_box(BTreeMap::new()));
+        walk::<o::ReferenceOracleKey, trackers::ReferenceOracleConfigChange>(black_box(BTreeMap::new()));
+        walk::<o::ReferenceOracleKey, o::MedianStreamTracker<Px>>(black_box(BTreeMap::new()));
+        walk::<CValidator, small::LatestValue<Px>>(black_box(BTreeMap::new()));
+        walk::<User, Time>(black_box(BTreeMap::new()));
+    }
+    #[cfg(wus)]
+    {
+        walk_set::<p05_json::User>(black_box(BTreeSet::new()));
+        walk::<Perp, p05_json::Szi>(black_box(BTreeMap::new()));
+    }
     #[cfg(wmap)]
     walk::<Perp, f64>(black_box(BTreeMap::new()));
 }

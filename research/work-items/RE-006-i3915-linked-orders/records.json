@@ -1,0 +1,77 @@
+{
+ "activations": 187,
+ "activations_refused": 40,
+ "cancels": 89,
+ "changes": [
+  {
+   "at": "0x54952bf",
+   "new": "9090",
+   "old": "7547",
+   "result": "differs",
+   "scenario": "cap_9000",
+   "what": "capacity: count the activated order against the cap as any other"
+  },
+  {
+   "at": "0x58f391e",
+   "new": "0f1f440000",
+   "old": "e83d30ffff",
+   "result": "differs",
+   "scenario": "peer_flat",
+   "what": "refused activation: leave the peer linked to the order that is gone"
+  },
+  {
+   "at": "0x58f6498",
+   "new": "41b902000000",
+   "old": "41b90b000000",
+   "result": "differs",
+   "scenario": "peer_stop",
+   "what": "fill: cancel the peer with code 2, not 11"
+  },
+  {
+   "at": "0x58f649e",
+   "new": "0f1f440000",
+   "old": "e8dd9dfeff",
+   "result": "differs",
+   "scenario": "peer_stop",
+   "what": "fill: do not cancel the peer"
+  },
+  {
+   "at": "0x58f3c41",
+   "new": "9090",
+   "old": "7435",
+   "result": "differs",
+   "scenario": "peer_client",
+   "what": "activation: drop the client-ID entry also when the order rests"
+  },
+  {
+   "at": "0x58f3c7c",
+   "new": "9090",
+   "old": "743c",
+   "result": "differs",
+   "scenario": "parent_own_maker_rests",
+   "what": "activation: take the order off the count again after its parent took it"
+  }
+ ],
+ "closed_by_code": {
+  "1": 267,
+  "10": 18,
+  "11": 41,
+  "2": 79,
+  "3": 123,
+  "5": 1,
+  "9": 118
+ },
+ "fills": 183,
+ "functions": 347,
+ "instructions": 14620748,
+ "link_lines": 6126,
+ "modifies": 122,
+ "operations": 2530,
+ "placements": 1334,
+ "records_with_children": 54,
+ "scenarios": 149,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "twin_instructions": 14623861,
+ "twin_sequences_equal": 149,
+ "vectors": "953fb11947579c87adeddf131a9e64ecfde81d2c747055544d46dfe3d4bfd2a5"
+}

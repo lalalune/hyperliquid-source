@@ -3,11 +3,14 @@ import json
 from pathlib import Path
 import runpy
 import struct
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / 'research/work-items/RE-012-i3911-b-blocking-recv'
 V = runpy.run_path(str(P / 'verify.py'))
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import ReplacedRows  # noqa: E402
 BP = V['bp']
 
 
@@ -34,6 +37,9 @@ class BlockingReceive(unittest.TestCase):
         self.assertTrue(r['comparison']['relocation_qualified'])
         shard = ROOT / 'research/byte-windows/transport-b-blocking-recv.json'
         row, = json.loads(shard.read_text())['windows']
+        # RE-012-i3911-transport-relocations-final filled the fields and kept this row as prior_candidate.
+        chain = ReplacedRows(ROOT, json.loads((ROOT / 'research/byte-windows.json').read_text()))
+        row = chain.pinned(row, lambda old: old['source']['body_sha256'] == BP.digest(self.obj))
         self.assertEqual(row['source']['body_sha256'], BP.digest(self.obj))
         self.assertEqual(row['target_body_sha256'], BP.digest(self.native))
         self.assertEqual((row['start'], row['end']), (V['START'], V['END']))

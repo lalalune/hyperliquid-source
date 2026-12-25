@@ -1,0 +1,42 @@
+target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base block 0x14c2a40..0x15ed290: 83 functions with first-party Locations, all base/
+order rule, leave one out, neighbours at most 50 functions away: 118 of 121 same module; misses 0x2c62820 (l1::bole, bracket l1::exchange), 0x5a6c8f0 (l1::exchange, bracket node), 0x5a6db30 (l1::exchange, bracket node)
+order rule, leave one out, neighbours at most 300 functions away: 131 of 136 same module; misses 0x2c62820 (l1::bole, bracket l1::exchange), 0x3d5dca0 (l1::abci, bracket l1::spot_clearinghouse), 0x5a6c8f0 (l1::exchange, bracket node), 0x5a6db30 (l1::exchange, bracket node), 0x5b9c890 (l1::exchange, bracket node)
+assets      convention  assets                   16 functions   20,646 bytes
+assets      convention  info-api                  2 functions    4,437 bytes
+assets      lead        assets                   55 functions  118,212 bytes
+assets      registered  as registered            11 functions   17,801 bytes
+assets      strong      assets                    1 functions    2,446 bytes
+assets      strong      crate:revm                2 functions   28,507 bytes
+assets      strong      evm                       1 functions    5,034 bytes
+assets      strong      exchange                 70 functions  325,232 bytes
+assets      strong      foundation                1 functions      344 bytes
+assets      strong      info-api                  2 functions   13,150 bytes
+assets      strong      l1-shared                 4 functions   11,679 bytes
+assets      strong      orderbook                 3 functions    4,976 bytes
+assets      strong      risk                     26 functions   45,365 bytes
+assets      strong      sysroot:alloc             6 functions    4,874 bytes
+assets      strong      sysroot:core              2 functions    1,031 bytes
+assets      undecided   undecided                35 functions   54,900 bytes
+foundation  convention  consensus                 1 functions    1,121 bytes
+foundation  convention  info-api                  1 functions    2,871 bytes
+foundation  convention  node-runtime              1 functions    1,279 bytes
+foundation  lead        foundation                2 functions   15,978 bytes
+foundation  proof       foundation               10 functions   40,621 bytes
+foundation  proof       node-runtime              2 functions    4,708 bytes
+foundation  registered  as registered             8 functions   12,835 bytes
+foundation  strong      assets                    1 functions    2,241 bytes
+foundation  strong      consensus                 6 functions   20,268 bytes
+foundation  strong      crate:hashbrown           1 functions      414 bytes
+foundation  strong      crate:tokio-metrics       1 functions    1,528 bytes
+foundation  strong      foundation               28 functions   73,737 bytes
+foundation  strong      info-api                  1 functions    3,172 bytes
+foundation  strong      node-runtime              1 functions    1,704 bytes
+foundation  strong      orderbook                 3 functions    9,904 bytes
+foundation  strong      risk                      4 functions   32,631 bytes
+foundation  strong      staking                   2 functions   11,046 bytes
+foundation  strong      sysroot:alloc             7 functions    7,104 bytes
+foundation  strong      sysroot:core              3 functions    2,464 bytes
+foundation  undecided   undecided                13 functions   26,267 bytes
+333 rows, 10 registered variants, by basis: {'base-block': 17, 'cited-neighbours': 5, 'crate-location': 2, 'library-calls-first-party': 9, 'library-closure': 25, 'library-generic': 20, 'lock-hop': 4, 'masked-copy': 1, 'order-bracket': 93, 'own-location': 4, 'own-string': 5, 'registered': 19, 'reviewed': 125, 'type-bracket': 4}
+result: all cited facts hold

@@ -597,6 +597,10 @@
     "dependency_requirement"
    ],
    "binary_excluded": {
+    "1.7.0": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
+    "1.7.1": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
+    "1.7.2": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
+    "1.7.3": "binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled",
     "1.8.0": "binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap",
     "1.8.1": "binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap"
    },
@@ -604,10 +608,17 @@
    "directory": "alloy-primitives",
    "evidence": {
     "binary_witness": {
+     "b256_ipnsort_memcmp_va": "0x144c253",
+     "b256_ipnsort_va": "0x144c230..0x144c3b8",
+     "b256_quicksort_memcmp_va": "0x144c50a",
+     "b256_quicksort_va": "0x144c3c0..0x144ca99",
      "content_seq_call_va": "0x3b54ba0",
      "expecting_str_va": "0x45a698",
      "expecting_va": "0x3f14790",
-     "meaning": "BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 directly to __rust_alloc (0x64df480) with no MAX_PREALLOC = 1024*1024 clamp, excluding 1.8.0 and 1.8.1",
+     "meaning": "BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 to __rust_alloc (excluding 1.8.0/1.8.1), and alloy_trie::root::storage_root_unhashed B256 sort calls memcmp(..., 32) at 0x144c253/0x144c50a (excluding 1.7.0..1.7.3 cmp_bytes_unrolled), proving alloy-primitives 1.6.1 exact",
+     "memcmp_got_va": "0x64dfb50",
+     "storage_root_unhashed_sha256": "a4117a0c3acc89ec22026e4eaf543701f4877c415ea5b9365f985a5748bf1099",
+     "storage_root_unhashed_va": "0x144b500..0x144bc38",
      "visit_seq_alloc_va": "0x3efa2de..0x3efa307"
     },
     "descriptors": 3,
@@ -686,10 +697,7 @@
     "index_sha256": "762dd68daf630bc6645da4bc5d0d36a6ce4805888deef2aa7e50bf431cf93cf5",
     "tested": 82
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.8.0/1.8.1 excluded by #115 BytesVisitor::visit_seq at 0x3efa2de..0x3efa307 (called from ContentDeserializer 0x3b54ba0 -> vtable 0x647af20 -> 0x3f14790 -> 0x45a698) passing unbounded (end - ptr) >> 5 directly to __rust_alloc without 1.8.0 MAX_PREALLOC = 1024*1024 clamp; 1.6.1..1.7.3 fit all 3 Locations"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
     "0.8.15",
     "0.8.16",
@@ -724,6 +732,10 @@
     "1.5.6",
     "1.5.7",
     "1.6.0",
+    "1.7.0",
+    "1.7.1",
+    "1.7.2",
+    "1.7.3",
     "1.8.0",
     "1.8.1"
    ],
@@ -843,37 +855,17 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
    "typeid_build": null,
    "version_provenance": {
     "1.6.1": {
      "archive_sha256": "f007e257069855bdf21d27762fd3f3705a613f805c9a08309bf353503f081d71",
      "vcs_sha1": "ae40cc4c51224aff4547da492c137dce12ccbcd8"
-    },
-    "1.7.0": {
-     "archive_sha256": "7d851d57d6c8a93053eef468864a4f8a777bf6649cd2f833e073942c0d58274b",
-     "vcs_sha1": "35d5089fc24bf9d536ddf99d43c2a68b4536538d"
-    },
-    "1.7.1": {
-     "archive_sha256": "9c902f0ca3f8353c41e3e1ec3cf26be49412525bc48ab9d3c4710d7be4f01832",
-     "vcs_sha1": "0021401a527965b876fdbd998fc324332e131346"
-    },
-    "1.7.2": {
-     "archive_sha256": "ce7b00f0cb42c66ec353076ded1dff1fbf818f6e0e26c40c8a8456c04483fca4",
-     "vcs_sha1": "6c23fe34ed8e03a2d0160e7d1d2faf6188af7168"
-    },
-    "1.7.3": {
-     "archive_sha256": "d5e9dbd49258ac3ab893a481d46be29b58be7f734dcac46cd80b6b13ee36566c",
-     "vcs_sha1": "87080853083c909b34f8c8cff3622570c114985d"
     }
    },
    "versions": [
-    "1.6.1",
-    "1.7.0",
-    "1.7.1",
-    "1.7.2",
-    "1.7.3"
+    "1.6.1"
    ]
   },
   {
@@ -12840,9 +12832,9 @@
  "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line); scored exhaustively across all crates.io releases (7,269 total) and narrowed by offline-verified binary code/data witnesses and sparse-index dependency requirements",
  "schema_version": 2,
  "summary": {
-  "exact": 100,
-  "range": 31,
-  "range_open_code_diff": 2,
+  "exact": 101,
+  "range": 30,
+  "range_open_code_diff": 1,
   "range_proven_indistinguishable": 29,
   "total_published_releases_scored": 7269,
   "unknown": 0,

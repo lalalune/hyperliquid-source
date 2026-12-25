@@ -1,0 +1,23 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 101 all equal model()
+panics 6
+moves 93
+steps 70
+distinct instructions reached 445
+reached 0x2c380bd True
+reached 0x2c386bd True
+reached 0x2c3872e True
+reached 0x2c387b2 True
+reached 0x2c38220 True
+reached 0x2c38290 True
+reached 0x2c38a0c True
+reached 0x22b4e56 True
+mutant 0x2c381d5=0x01 mode 3/4 test of the pass: detected in 24 cases
+mutant 0x2c3820d=0x03 mode 4 selects the reserve step: detected in 52 cases
+mutant 0x2c38704=0x00 perpetual flag of the move: detected in 31 cases
+mutant 0x2c38700=0x50 token offset in the move loop: detected in 29 cases
+mutant 0x2c38262=0x50 token offset in the step loop: detected in 19 cases
+mutant 0x2c3873e=0x85 move success test: detected in 31 cases
+mutant 0x22b4d93=0x01 iterator mode 3/4 test: detected in 21 cases
+mutant 0x22b4d87=0x04 iterator lower mode bound: detected in 31 cases
+mutant 0x2c380c4=0x00 record stride of the selection: detected in 97 cases

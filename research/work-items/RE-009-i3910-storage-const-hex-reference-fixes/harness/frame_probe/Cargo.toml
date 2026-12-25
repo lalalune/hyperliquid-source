@@ -1,0 +1,19 @@
+[package]
+name = "frame_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+neg_line_stub = ["base/neg_line_stub"]
+
+[dependencies]
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["std", "serde"] }
+base = { path = "../base" }
+bytes = "=1.11.1"
+chrono = { version = "=0.4.38", default-features = false }
+const-hex = "=1.14.0"
+revm-bytecode = { version = "=41.0.0", default-features = false, features = ["std"] }
+serde = "=1.0.229"
+serde_json = "=1.0.154"
+tikv-jemallocator = "=0.6.0"

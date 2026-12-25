@@ -151,22 +151,50 @@
       "end": 67436457,
       "target_body_sha256": "d297f7a82175382012ccf69969b5347640b05598430143a8f16c6cf2ff3d0725",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/bodies.bin",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 22101,
+        "offset": 230315,
         "length": 5385,
-        "body_sha256": "cba387366e847500e00f17f71f20f015c2ecaface6bdfbee9411c586f7fe3cfa"
+        "body_sha256": "d897e3cb1d941e0073c281a36d05064f21b2980cae44093b8a03297053585405"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          5,
+          "records",
+          96,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p07-json2-404eaa0",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record PendingWithdrawals (0x404eaa0)",
+        "component": "staking",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 67431072,
+        "end": 67436457,
+        "target_body_sha256": "d297f7a82175382012ccf69969b5347640b05598430143a8f16c6cf2ff3d0725",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/bodies.bin",
+          "encoding": "binary",
+          "offset": 22101,
+          "length": 5385,
+          "body_sha256": "cba387366e847500e00f17f71f20f015c2ecaface6bdfbee9411c586f7fe3cfa"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+          "pointer": [
+            "windows",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -430,22 +458,49 @@
       "end": 68131139,
       "target_body_sha256": "cd404ab8eabbd42d72b5f0887cefc016a185b4c589d5892976c878ec1a65c299",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/bodies.bin",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 62665,
+        "offset": 157237,
         "length": 4195,
-        "body_sha256": "30dfe87221e6c432789aae371b2c0c47d66c904e46e1b62d0ee6ab067b0f3db5"
+        "body_sha256": "a9501410a9ec8bfb74d5b133e7caa2a7d8a31ca44ae9b17d70e3219f86de28cd"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+      "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          14,
+          "records",
+          65,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p07-json2-40f88e0",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record VoteTrackerInner<ColdHardQuorumPolicy, UserNonce, Hash32, Validator, NoVoter, ()> / VoteTrackerInner<ColdHardQuorumPolicy, UserNonce, Hash32, Validator, NoVoter, Signature> (0x40f88e0)",
+        "component": "l1-shared",
+        "target": "node115",
+        "start": 68126944,
+        "end": 68131139,
+        "target_body_sha256": "cd404ab8eabbd42d72b5f0887cefc016a185b4c589d5892976c878ec1a65c299",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/bodies.bin",
+          "encoding": "binary",
+          "offset": 62665,
+          "length": 4195,
+          "body_sha256": "30dfe87221e6c432789aae371b2c0c47d66c904e46e1b62d0ee6ab067b0f3db5"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band/census.json",
+          "pointer": [
+            "windows",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -10,22 +10,41 @@
       "end": 74991992,
       "target_body_sha256": "e0cea99ce8ebd689cc033fbbd4380bafd18a569199d08229aa6c914547f0fbcc",
       "source": {
-        "path": "research/work-items/RE-012-i3911-b-write-sampling/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 49291,
         "length": 552,
-        "body_sha256": "332760be35cf7ed45c85e14244703280b819447bcc474efbd505125935afa052"
+        "body_sha256": "e0cea99ce8ebd689cc033fbbd4380bafd18a569199d08229aa6c914547f0fbcc"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC with equal LSDA call sites. Rebuild link relocations, factory vtable and empty table checked by verify.py.",
-      "evidence": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-b-write-sampling-4784750",
+        "label": "Write profile sampling conversion (0x4784750)",
+        "component": "transport",
+        "target": "node115",
+        "start": 74991440,
+        "end": 74991992,
+        "target_body_sha256": "e0cea99ce8ebd689cc033fbbd4380bafd18a569199d08229aa6c914547f0fbcc",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-b-write-sampling/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 552,
+          "body_sha256": "332760be35cf7ed45c85e14244703280b819447bcc474efbd505125935afa052"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC with equal LSDA call sites. Rebuild link relocations, factory vtable and empty table checked by verify.py.",
+        "evidence": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

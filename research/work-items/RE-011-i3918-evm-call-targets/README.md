@@ -9,6 +9,14 @@
 - Claim status: observation (edges decoded from the ELF; registry and generated catalogue lookups). No window,
   gate or denominator changes.
 
+## Rerun of 2026-12-25 (#3929)
+
+On main `e5338508fc` the inventory counts 648 functions (646 in the previous run). They reach 2,257 distinct
+targets: 333 counted, 1,905 registered elsewhere or as library code, and **19 without a window**
+(112,097 B; 19 with 96,354 B before). capstone and GNU objdump agree on all of them
+(edges 5813, targets 2257, got slots 215 (imports bcmp,memcmp,memcpy,memmove,memset), disagreements 0), and the three controls are detected. Referenced data: data.rel.ro destinations 356, covered by a data window 214, gaps 142.
+[offline.log](offline.log) and the tables are from this run. The numbers in the sections below are from the earlier run.
+
 ## Method
 
 The counted set is every row of the [evm function inventory](../RE-011-i3918-evm-function-inventory-115/README.md)

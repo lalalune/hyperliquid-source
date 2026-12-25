@@ -46,6 +46,21 @@ def check(rows, F, callers):
     return bad
 
 
+def with_c_row(rows, F, callers):
+    """rows, or, once every private callee is registered and no C row is left, rows with one A row relabelled C: an A row
+    without a Location whose callers are all other counted rows, so that the C controls still test the rule."""
+    if any(r['set'] == 'C' for r in rows):
+        return rows
+    counted = {int(r['start_va'], 16) for r in rows if r['set'] in ('A', 'B', 'M')}
+    for r in rows:
+        va = int(r['start_va'], 16)
+        if r['set'] == 'A' and not F.locations[va] and callers[va] and callers[va] <= counted - {va}:
+            relabelled = [dict(r, set='C', rule='private-callee;control') if x is r else x for x in rows]
+            if not check(relabelled, F, callers):
+                return relabelled
+    raise SystemExit('no row can stand in for the C controls')
+
+
 def main():
     F, callers = F_and_callers()
     SEEDS.update(va for va, _ in mapped_seeds(F))
@@ -57,6 +72,8 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
+    rows = with_c_row(rows, F, callers)
+    controls['unchanged_rows_pass'] = not check(rows, F, callers)
     c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
     seed = next((r for sets in (('B', 'M'), ('A',)) for r in rows
                  if r['set'] in sets and int(r['start_va'], 16) in c_callers), None)

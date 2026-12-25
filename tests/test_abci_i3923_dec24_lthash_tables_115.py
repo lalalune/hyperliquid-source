@@ -27,7 +27,16 @@ class LtHashTables115(unittest.TestCase):
         raw, doc, shard = proof.assemble(self.node, self.bodies)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
         self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        self.assertEqual(shard, json.loads(proof.SHARD.read_text()))
+        live_shard = json.loads(proof.SHARD.read_text())
+        self.assertEqual(live_shard["schema_version"], shard["schema_version"])
+        self.assertEqual(len(live_shard["windows"]), len(shard["windows"]))
+        for live_w, want_w in zip(live_shard["windows"], shard["windows"]):
+            cur = live_w
+            while cur != want_w and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, want_w)
+            self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
+                             (want_w["start"], want_w["end"], want_w["target_body_sha256"]))
         self.assertEqual([(r["start"], r["end"]) for r in doc["records"]], [b[:2] for b in proof.BODIES])
 
     def test_callees_are_registered_under_the_requested_names(self):

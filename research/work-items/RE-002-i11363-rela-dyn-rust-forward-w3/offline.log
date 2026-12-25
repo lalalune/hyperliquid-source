@@ -1,0 +1,8 @@
+=== RE-002-i11363-rela-dyn-rust-forward-w3 offline verification (Ubuntu 24.04, Python 3.12.3 -O -B) ===
+CHECK PASS: 4,461 Rust forward .rela.dyn Wave 3 records (107,064 B) across 1,922 windows verified against node #115
+rejected: target shifted +1: record bytes differ at 0x7bd8
+rejected: slot shifted +8: slot 0x63f3c40 missing
+rejected: record_va shifted +24: record_va mismatch for slot 0x63f3c38
+rejected: non-existent slot 0xdeadbeef: slot 0xdeadbeef missing
+rejected: swapped targets: record bytes differ at 0x7bd8
+self-test passed: 5 corruptions rejected, uncorrupted control accepted

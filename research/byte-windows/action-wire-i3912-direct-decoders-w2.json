@@ -1932,21 +1932,48 @@
       "end": 91873846,
       "target_body_sha256": "f94db741d75688144c4b467c429b97ade243218fbce3c1a2e5cc92701cb930fe",
       "source": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 12803,
-        "body_sha256": "985c8fa9f08ffa9f02f003bc32152810d1aa182f4a0a205e623e6c626a89d894"
+        "offset": 2548699,
+        "length": 1158,
+        "body_sha256": "ec993574e4fe80e55ddc6ebbb3abd4c52ac449ac86550b657a837114207406b1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
-          "sources",
-          37,
+          "records",
+          1331,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3912-direct-de-w2-579ddb0",
+        "label": "Direct Action payload decoder (0$as$u20$serde_core..de..Visitor$GT$20visit_newtype_struct)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 91872688,
+        "end": 91873846,
+        "target_body_sha256": "f94db741d75688144c4b467c429b97ade243218fbce3c1a2e5cc92701cb930fe",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 12803,
+          "body_sha256": "985c8fa9f08ffa9f02f003bc32152810d1aa182f4a0a205e623e6c626a89d894"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "pointer": [
+            "sources",
+            37,
+            "relocations"
+          ]
+        }
       }
     },
     {

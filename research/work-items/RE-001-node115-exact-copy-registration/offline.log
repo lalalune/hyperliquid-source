@@ -101,3 +101,18 @@ differing wrong owner rejected 0x277eab0
 differing no recorded move rejected 0x277eab0
 --check strict as a whole stops at 0x1768680, as it does on the base: RE-009-i3910-storage-relocations-wave5 re-sourced that
 window with a body that is not equal to the target in every byte.
+
+Copies that another packet refreshed in place with open fields, base origin/main 1bcb6dba76:
+$ python3 search.py --check strict
+strict records 1469 replaced 0 bytes 694567 raw-equal bytes 669221 controls rejected 3819
+$ python3 search.py --check differing
+differing records 1750 replaced 0 bytes 1065625 raw-equal bytes 1013337 controls rejected 4444
+Dry run of the rerun step on a copy of the records: the old fill() puts 9 of them back to the compiled body (8 strict,
+1 differing; 0x1768680 from 1004 to 939 equal bytes), although the archived rows name the filled ones. The new one
+changes none.
+Rows of the differing shard that 1d2b848e30 had put back to an older state, taken from their records again (equal to
+de3c047b3a):
+0x23cb230 label
+0x4d74af0 label
+0x55883a0 action-dispatch -> dex-registry, label
+0x5588670 action-dispatch -> dex-registry, label
