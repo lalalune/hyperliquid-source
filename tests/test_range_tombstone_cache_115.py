@@ -670,6 +670,19 @@ def main():
                TombstoneCache([(b"a", (1 << 64) - 1),
                                (b"b", 3)]).total_size_e0 == 2)
 
+    # Deep child/sibling chains release in full: the recursive
+    # walk raised RecursionError a few hundred nodes in.
+    _deep = None
+    for _i in range(2000):
+        _deep = TreeNode(_i, child=_deep)
+    n += check("release_tree deep child chain",
+               release_tree(_deep) == list(range(2000)))
+    _deep = None
+    for _i in reversed(range(2000)):
+        _deep = TreeNode(_i, sibling=_deep)
+    n += check("release_tree deep sibling chain",
+               release_tree(_deep) == list(range(2000)))
+
     print("all %d tests passed" % n)
     return 0
 

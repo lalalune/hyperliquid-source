@@ -1,0 +1,10 @@
+[package]
+name = "state_json"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+fam_a_decode = { path = "../l", default-features = false, features = ["json", "queue", "book", "exchange"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }

@@ -6,7 +6,7 @@
 //!
 //! Grounded directly in node #115 `.text` and `.rodata`:
 //! - `0x2e3cb60..0x2e3ed03` (`8,611 B`, `evm_rpc/src/method_router.rs`):
-//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) HTTP JSON-RPC request body limit.
+//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) limit of the replies of a batch.
 //!   - `0x616787`: `"Parse error"` (`-32700`), `0x616792`: `"Invalid request"` (`-32600`),
 //!     `0x453cf0`: `"Method not found"` (`-32601`), `0x6167a1`: `"Invalid params"` (`-32602`).
 //!   - `0x617e88` / `0x453040`: `Content-Type: application/json`.
@@ -60,8 +60,8 @@ use crate::method_router::{
     JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, JSONRPC_SERVER_ERROR,
 };
 
-/// Maximum HTTP request body length enforced by `0x2e3da67` (`mov $0x100000, %esi` = 1 MiB).
-pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x10_0000;
+/// Bytes a request body may have: `0x200000` (`0x2a5f03b`), as no code sets another limit.
+pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x20_0000;
 
 /// Exact JSON-RPC 2.0 error strings observed in node #115 `.rodata`.
 pub const MSG_PARSE_ERROR: &str = "Parse error";
@@ -611,13 +611,14 @@ impl EvmRpcServer {
     }
 
     /// Process raw HTTP POST body bytes and return `(http_status_code, json_response_body)`.
-    /// Enforces the node #115 `0x100000` (1 MiB) body cap (`0x2e3da67`), JSON-RPC 2.0
-    /// single & batch semantics, and exact node #115 error envelopes.
+    /// Enforces the node #115 body cap `EVM_RPC_MAX_BODY_BYTES`, JSON-RPC 2.0
+    /// single & batch semantics, and exact node #115 error envelopes. The limit of the replies of a batch is only in
+    /// `hl-node`.
     pub fn handle_http_body(&mut self, body: &[u8]) -> (u16, String) {
         if body.len() > EVM_RPC_MAX_BODY_BYTES {
             return (
                 413,
-                error_envelope("null", JSONRPC_INVALID_REQUEST, "Request body too large"),
+                "Failed to buffer the request body: length limit exceeded".to_owned(),
             );
         }
         let Ok(text) = std::str::from_utf8(body) else {
@@ -2191,16 +2192,32 @@ impl EvmRpcServer {
             .excess_blob_gas
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
+        // The constant header fields of the #115 block object
+        // (`block_view::BlockHeader::block_json`, the serializer the hl-node
+        // block replies use): a zero beneficiary and state root, zero
+        // difficulty, no extra data, a zero mix hash and nonce, the empty
+        // withdrawals root, a zero parent beacon root and no withdrawals.
+        // Omitting them here made `eth_getBlockByNumber`/`ByHash` through
+        // this server disagree with the hl-node reply for the same block,
+        // and strict Ethereum JSON-RPC clients reject a block object
+        // without `miner`/`stateRoot`/`difficulty`/`extraData`/`mixHash`/
+        // `nonce`. Quantities stay minimal hex; fixed data stays full width.
         format!(
-            r#"{{"hash":"{}","parentHash":"{}","logsBloom":"{}","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
+            r#"{{"hash":"{}","parentHash":"{}","miner":"{}","stateRoot":"{}","logsBloom":"{}","difficulty":"0x0","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","extraData":"0x","mixHash":"{}","nonce":"{}","baseFeePerGas":"{:#x}","withdrawalsRoot":"{}"{blob_gas}{excess},"parentBeaconBlockRoot":"{}","uncles":[],"transactions":{},"withdrawals":[]}}"#,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
+            encode_0x_bytes(&[0u8; 20]),
+            encode_0x_bytes(&[0u8; 32]),
             encode_0x_bytes(&bloom),
             b.number,
             b.gas_limit,
             b.gas_used,
             b.timestamp,
+            encode_0x_bytes(&[0u8; 32]),
+            encode_0x_bytes(&[0u8; 8]),
             b.base_fee_per_gas,
+            encode_0x_bytes(&crate::block_view::EMPTY_ROOT),
+            encode_0x_bytes(&[0u8; 32]),
             txs_json
         )
     }

@@ -463,9 +463,18 @@ def extract_all(img: NodeImage) -> tuple:
     return bytes(blob), records
 
 
+# Registered identically in research/data-windows/elf-data-core-dec24-w1.json
+# (elf-data-core-dec24-w1-section-7cb39e, 6 B .rodata, sha256 4a47de18...);
+# stays verified in records.json / verify.py --check but omitted from this shard
+# to keep data-windows strictly disjoint.
+SHARD_DEDUPED_ADDRS = {0x7CB39E}
+
+
 def make_shard(records: list) -> dict:
     windows = []
     for idx, r in enumerate(records):
+        if r["address"] in SHARD_DEDUPED_ADDRS:
+            continue
         rels = r.get("relocations")
         if r["section"] == ".data.rel.ro":
             check(bool(rels), f"{r['id']} missing relocations list")

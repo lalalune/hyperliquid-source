@@ -22,9 +22,9 @@
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **82** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **20** | — |
-| Range — open code diff | **29** | — |
+| Exact across all published releases | **84** | 101 (included cache-only false exacts) |
+| Range — proven indistinguishable on Linux x86-64 | **27** | — |
+| Range — open code diff | **20** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -71,6 +71,19 @@ All 10 are now exhaustively verified across every published crates.io release:
 - **Binary witness #12 — `smallvec` (`1.13.1`/`1.13.2`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole non-test diff between `1.13.1` and `1.13.2` is reordering `panic!("index exceeds length")` inside `SmallVec::insert`; that panic string is absent from `#115` `.rodata`, proving `SmallVec::insert` is uninstantiated.
 - **`iana-time-zone` (`0.1.57..0.1.65`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole Linux x86-64 source diff (`src/tz_linux.rs:92` `ok_or_else` -> `ok_or` in `0.1.62`) compiles to byte-identical `12,616 B` `.text` under `rustc 1.95.0 -C opt-level=3` (SHA-256 `0a2b4f67…c6f8f3`).
 
+### Additional refinements (v2.3)
+
+- **Binary witness #13 — `alloy-sol-types` pinned to exact `1.6.1` and `alloy-primitives` narrowed to `1.6.1..1.8.1`**: In `#115`, both the 3-topic `Transfer(address,address,uint256)` decoder (`0x3897340`) and the 2-topic decoder (`0x38bf120`) enforce exact topic count (`0x389734e` `cmp $3, %rdx; jb; jne`; `0x38bf17e` `cmp $2, %r10; jb; jne`, added in `1.6.1`'s `TopicList::detokenize`), store tag `0xb` for `Error::Other("topic list length mismatch")` (`0x38973f8`, shifted from `0xa` in `1.6.0`), and store tag `0x7` for `Error::InvalidEventSignatureHash` (`0x389753d`, added in `1.6.1`). `alloy-sol-types 1.6.1` requires `alloy-primitives ^1.6.1`, excluding `alloy-primitives 1.6.0`.
+- **Binary witness #14 — `futures-core` pinned to exact `0.3.31`**: `#115` emits `lock andq $-3` (`self.state.fetch_and(!WAKING, Release)`) at 3 inlined `AtomicWaker::wake` sites (`0x14fbd14`, `0x2e717a4`, `0x2e72f34`). `0.3.32..0.3.34` replaced it with `swap(WAITING, Release)` (`xor; xchg`), excluding `0.3.32..0.3.34`.
+- **Binary witness #15 — `serde_path_to_error` narrowed to `0.1.16..0.1.19` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `Path::fmt` (`0x5c5f3e0`) calls standalone `Segment::fmt` (`0x5c5f130`, 168 B, SHA-256 `b731b036…0990ea`) and writes separator `"."` / `"?"` (`0x946f3c`). That refactor was added in `0.1.16` (excluding `0.1.12..0.1.15`), and `0.1.16..0.1.19` differ only in `#![doc(html_root_url)]` and `#![allow(clippy::...)]`.
+- **Binary witnesses #16–#20 & `crossbeam-epoch` -> `proven_indistinguishable_on_linux_x86_64`**:
+  - `secp256k1` (`0.31.0`/`0.31.1`): all 4 diffed `cfg(feature = "serde")` visitor strings absent from `#115`; remaining diffs are `#[deprecated]` notes and tests.
+  - `openssl` (`0.10.70..0.10.73`): all 7 diffed OpenSSL C symbols (`EVP_rc2_cbc`, `EVP_rc2_40_cbc`, `PKCS12_create`, `EVP_MD_fetch`, `EVP_CIPHER_fetch`, `EVP_PKEY_get_base_id`/`EVP_PKEY_base_id`) and all 9 `pkey::Id::Debug` strings absent from `#115`; remaining diffs are `cfg(awslc)`/`cfg(boringssl)`/docs/tests.
+  - `httpdate` (`1.0.2..1.0.4`): all 7 RFC 850 weekday prefixes `"Monday, "`..`"Sunday, "` absent from `#115` (only `HttpDate::fmt` buffer at `0x61a79d` is linked), proving `parse_rfc850_date` (`1.0.3->1.0.4`) is unlinked; `1.0.2->1.0.3` only removes redundant `as u8` casts.
+  - `memchr` (`2.7.3..2.8.2`): `memmem`/`packedpair` absent from `#115`, `arch::all::memchr` is `cfg(not(target_feature = "sse2"))` on `x86_64`, `vector.rs` diff is big-endian NEON only; all 7 reproduce the same 6 `#115` FDEs.
+  - `primitive-types` (`0.12.1`/`0.12.2`): `0xPrefixedHexString` (`json-schema`) absent from `#115`, `2^128` f64 (`0x47f0000000000000`) absent from `.rodata`, and `1277 - leading_zeroes` absent from `.text`, proving `U256::to_f64_lossy` is unlinked.
+  - `crossbeam-epoch` (`0.9.19`/`0.9.20`): sole diff (`fmt::Pointer` for `Owned`/`Shared`) compiles byte-identically under `rustc 1.95.0 -C opt-level=3` for all `Sized` `T` (`#115` links only `crossbeam-deque 0.8.5`, zero DST `Pointable` impls).
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -83,9 +96,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 9 binary witnesses directly on `#115`, runs 20 fail-closed corruption controls (including in-memory byte flip of `0x2e2f00c` from `ChunkedState::Size` to `Start`), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 20 binary witnesses directly on `#115`, runs 31 fail-closed corruption controls (including 8 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- 29 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
+- 20 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
 - `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.

@@ -54,10 +54,14 @@ class StorageShardRouterTest(unittest.TestCase):
                     self.assertEqual(prior[key], row[key])
                 self.assertEqual((row["end"] - row["start"], row["component"]), (1056, "storage"))
                 original = self.bound_record(prior, PACKET / "records.json", records)
-                current = self.bound_record(row, wave / "comparison.json", placed)
+                if row.get("relocations") is None:
+                    self.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"])
+                    current = next(r for r in placed["records"] if r["id"] == row["id"])
+                else:
+                    current = self.bound_record(row, wave / "comparison.json", placed)
+                    self.assertEqual(ROOT / row["source"]["path"], wave / "placed.bin")
                 self.assertEqual(current["id"], row["id"])
                 self.assertEqual(ROOT / prior["source"]["path"], PACKET / "rebuilt.hex")
-                self.assertEqual(ROOT / row["source"]["path"], wave / "placed.bin")
                 for field in ("path", "offset", "body_sha256"):
                     self.assertEqual(current["prior_source_" + field], prior["source"][field])
 

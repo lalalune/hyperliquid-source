@@ -31,7 +31,8 @@ the four-byte field. The comparison checks every byte including the fields.
 ### Field evidence
 
 The source inventory covers 80 braced Rust payload structs. Read the field
-order, types and camelCase keys from the Serialize declarations. For the
+order, types and camelCase keys from the Serialize declarations of the
+[modules at `11a5cc8550`](../RE-005-i3912-action-enum-calls/inputs/). For the
 six string writers and their six tagged struct helpers, scan direct callers
 in complete FDEs. E8 byte hits are only a prefilter. Decode from each FDE
 start before taking an edge. The predictions include 130 direct tag
