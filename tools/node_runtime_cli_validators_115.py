@@ -248,13 +248,13 @@ class Emu:
             self.step()
         return self.regs[0]
 
-    def push(self, v):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.wr(self.regs[4], 8, v)
+    def push(self, v, size=8):
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.wr(self.regs[4], size, v)
 
-    def pop(self):
-        v = self.rd(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, size=8):
+        v = self.rd(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return v
 
     def call(self, target):
@@ -391,11 +391,19 @@ class Emu:
                 return
         if 0x50 <= op <= 0x57:
             self.ip = p
-            self.push(R[(op & 7) | ((rex & 1) << 3)])
+            reg = (op & 7) | ((rex & 1) << 3)
+            if w == 2:  # 66h without REX.W is push r16 (2-byte stack slot)
+                self.push(R[reg] & 0xFFFF, 2)
+            else:
+                self.push(R[reg])
             return
         if 0x58 <= op <= 0x5f:
             self.ip = p
-            R[(op & 7) | ((rex & 1) << 3)] = self.pop()
+            reg = (op & 7) | ((rex & 1) << 3)
+            if w == 2:  # pop r16 preserves bits 63:16
+                R[reg] = (R[reg] & ~0xFFFF) | self.pop(2)
+            else:
+                R[reg] = self.pop()
             return
         if 0x70 <= op <= 0x7f:
             rel = struct.unpack('<b', self.fetch(p, 1))[0]
