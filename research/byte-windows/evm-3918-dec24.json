@@ -431,6 +431,62 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-block-clone-inline-header-2a1ec90",
+      "label": "Clone of a sealed block with the header clone inlined (0x2a1ec90)",
+      "component": "evm",
+      "target": "node115",
+      "start": 44166288,
+      "end": 44168104,
+      "target_body_sha256": "f5acb6e3722b0f2061e39627e49c5fa328af520aa8a5e113e96ade5b4e38506c",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-clone-inline-header/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1816,
+        "body_sha256": "65e3c0f5e42772794bc57124defbcf2ae45fd9734ed289f4f2353c478caf0449"
+      },
+      "source_kind": "alloy Header derive with an independent model of the reth sealed block",
+      "boundary_basis": "Complete #115 .eh_frame FDE; vendored alloy-consensus and once_cell rebuilt with rustc 1.95.0 ThinLTO",
+      "evidence": "research/work-items/RE-011-node115-evm-block-clone-inline-header/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-clone-inline-header/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-evm-block-clone-inline-header-430aad0",
+      "label": "Clone of a sealed block with the header clone inlined late (0x430aad0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 70298320,
+      "end": 70300295,
+      "target_body_sha256": "cf7230cf28a3e6551df06283264a0ebb1b2a6147717ad30f611251ee6741280e",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-clone-inline-header/body.bin",
+        "encoding": "binary",
+        "offset": 1816,
+        "length": 1975,
+        "body_sha256": "ee33936e5846a33475f89628bac398d52d289b6687a633e952cadb12379675ea"
+      },
+      "source_kind": "alloy Header derive with an independent model of the reth sealed block",
+      "boundary_basis": "Complete #115 .eh_frame FDE; vendored alloy-consensus and once_cell rebuilt with rustc 1.95.0 ThinLTO",
+      "evidence": "research/work-items/RE-011-node115-evm-block-clone-inline-header/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-clone-inline-header/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
     }
   ]
 }
