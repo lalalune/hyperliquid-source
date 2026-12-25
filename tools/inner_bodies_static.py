@@ -620,7 +620,7 @@ def _section_bytes(data, secs, start, end):
     if end < start:
         raise ValueError(f'section range end {end:#x} < start {start:#x}')
     for sec in secs:
-        if sec['type'] != 8 and sec['address'] <= start \
+        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= start \
                 and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
             if off + (end - start) > len(data):
