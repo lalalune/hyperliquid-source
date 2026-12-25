@@ -7,11 +7,12 @@
 - Claim status: observation, re-derived from the target bytes by `verify.py`, except where marked
 - Scope included: `0x24b7920..0x24b8a7f` (`node/src/consensus/config.rs`), which checks the validator wallet
   against the state, and the way of its address to the `node_disabler` launch in both startup pollers
-- Scope excluded: the callees listed under Limits, and what the process does after a panic here
+- Scope excluded: the callees listed under Limits
 
 ## Reproduce
 
     python3 research/work-items/RE-012-i3927-validator-home-checks/verify.py
+    python3 research/work-items/RE-012-i3927-validator-home-checks/startup_panic.py
     (cd src/node-runtime && cargo test --offline --locked --test home_validator)
     (cd src/hl-node && cargo test --offline --locked --test home_node_disabled)
 
@@ -44,6 +45,21 @@ Both pollers move these 21 bytes to `+0x9d0`, which the launch reads. So the lau
 none in `run-non-validator`. This was an inference in
 [RE-012-i3927-node-disabler-votes](../RE-012-i3927-node-disabler-votes/README.md).
 
+**The end of the process after such a panic.** `startup_panic.py` checks the way out, in instructions, relocated slots
+and exception tables. It adds the runtime to
+[RE-008-node115-panic-exit-paths](../RE-008-node115-panic-exit-paths/README.md), which has the frames above
+`0x2af0660` and left the drops open.
+
+1. No frame catches the panic: `0x24b7920`, `0x2af0660`, `0x2aeaef0`, `0x2ae41e0`, `0x2ae1690`, main `0x2cd8370`.
+2. The runtime is multi-threaded (`0x2ae16cc`). All ways through the cleanup of `0x2ae1690` drop it (`0x2ae277c`)
+   before the unwinding goes on.
+3. That drop tells the workers to stop (`0x5cfadf0`), then shuts the blocking pool down with no timeout
+   (`0x2abbaf8`), so main waits until each worker has left its poll and each running blocking closure has returned.
+   The tasks end there, and with them the 20 s of `tokio_spawn_forever`. Threads outside of the runtime are not awaited.
+4. The runtime start of std then makes the exit status 101 (inferred in that packet). The process has no panic hook of
+   its own ([RE-008-node115-link-staking-second-write-exits](../RE-008-node115-link-staking-second-write-exits/README.md)),
+   so stderr gets the usual report of std.
+
 ## Implementation and comparison
 
 `src/node-runtime/src/home_validator.rs` is the rule. `hl-node` applies it in `run-validator` between the restore and the
@@ -74,5 +90,6 @@ error of the verifier: it first read the profile IP eight bytes off, and the Rus
   not apply the address replacements of `0x64fdf90` in `node_ips`; only the presence of an entry matters here.
 - A `--dry-run`, which has no counterpart in #115, does not apply the rule.
 - No byte window is added, and no gate of `node-runtime` changes.
-
-Next: how the #115 process ends after one of these panics, which happen in the startup future.
+- Whether a blocking closure or a poll of another task can keep the process alive after such a panic is open: that takes
+  the closures that run at that time.
+- `hl-node` has no task or blocking closure when it checks the wallet, so it ends with 101 at once.
