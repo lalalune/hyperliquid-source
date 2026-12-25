@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use global_constants::ChainName;
 use hl_node::engine::{NodeBlock, NodeEngine};
@@ -134,12 +134,18 @@ fn child_writer() {
         return;
     };
     let mut engine = open(Path::new(&dir));
+    let mut report_ready = true;
     loop {
         let height = engine.latest_height() + 1;
         engine.apply_block(block(height)).unwrap();
         engine.persist_checkpoint().unwrap();
         engine.apply_evm_kvs_pairs([(b"late".to_vec(), height.to_le_bytes().to_vec())]).unwrap();
         engine.persist_checkpoint().unwrap();
+        // Report one complete replacement, then keep writing until killed.
+        if report_ready {
+            fs::write(Path::new(&dir).join("writer-ready"), []).unwrap();
+            report_ready = false;
+        }
     }
 }
 
@@ -148,22 +154,73 @@ fn killed_writer_always_reopens_and_never_loses_a_height() {
     let dir = Dir::new("sigkill");
     let mut last = 0;
     let mut base_us = 15_000u64;
+    let mut last_replacement = 0;
     for attempt in 0..40u64 {
+        let ready = dir.0.join("writer-ready");
+        if ready.exists() {
+            fs::remove_file(&ready).unwrap();
+        }
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "child_writer"])
             .env(CHILD_DIR, &dir.0)
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
             .spawn()
             .unwrap();
+        // Preserve early startup kills. For the other attempts, do not
+        // spend the whole kill interval waiting for a loaded host to
+        // schedule and initialize the writer.
+        let after_replacement = attempt % 4 != 0;
+        if after_replacement {
+            let deadline = Instant::now() + Duration::from_secs(30);
+            while !ready.is_file() {
+                if let Some(status) = child.try_wait().unwrap() {
+                    panic!("attempt {attempt}: writer exited before replacement ({status})");
+                }
+                if Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    panic!("attempt {attempt}: no completed replacement");
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        }
         let delay_us = base_us + (attempt % 10) * 1_337;
         thread::sleep(Duration::from_micros(delay_us));
         child.kill().unwrap();
-        child.wait().unwrap();
+        let status = child.wait().unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::ExitStatusExt;
+            assert_eq!(status.signal(), Some(9), "attempt {attempt}: {status}");
+        }
+        #[cfg(not(unix))]
+        assert!(!status.success(), "attempt {attempt}: writer returned");
         let engine = NodeEngine::open_or_restore(ChainName::Local, &dir.0)
             .unwrap_or_else(|error| panic!("attempt {attempt}: {error}"));
         let height = engine.latest_height();
         assert!(height >= last, "attempt {attempt}: {height} < {last}");
+        // The first save of each height contains only the new "latest"
+        // value. Its replacement advances "late" to the same height.
+        let replacement = engine.persistent_evm_storage_get(b"late")
+            .map(|bytes| u64::from_le_bytes(bytes.try_into().unwrap()))
+            .unwrap_or(0);
+        // An early kill can land just after the first save on successive
+        // restarts. In that case "late" retains its prior value, however
+        // many earlier writers were interrupted at the same boundary.
+        let prior = (last, last_replacement);
+        let current = (height, replacement);
+        if replacement == last_replacement {
+            assert!(!after_replacement, "attempt {attempt}: lost acknowledged write {prior:?} -> {current:?}");
+            assert!(height - last <= 1, "attempt {attempt}: skipped replacement {prior:?} -> {current:?}");
+        } else {
+            // A new replacement belongs to this writer. The only later
+            // recoverable state is its next height's first save.
+            assert!(
+                last < replacement && replacement <= height && height - replacement <= 1,
+                "attempt {attempt}: invalid replacement {prior:?} -> {current:?}"
+            );
+        }
+        last_replacement = replacement;
         if height > 0 {
             assert_eq!(
                 engine.persistent_evm_storage_get(b"latest"),
@@ -181,5 +238,5 @@ fn killed_writer_always_reopens_and_never_loses_a_height() {
         }
         last = height;
     }
-    assert!(last > 0, "the writer made too little progress: {last}");
+    assert!(last >= 30, "the writer made too little progress: {last}");
 }

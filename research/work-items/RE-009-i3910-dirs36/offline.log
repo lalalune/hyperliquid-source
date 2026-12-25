@@ -1,0 +1,30 @@
+Static object extraction and #115 replay
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS fresh ET_REL 26 functions 12ce29f8a1247e488c3d6865870197c3122fa52f0cc851df5c2760ca81e3a271
+PASS hidden 0x0 plan 3b4b6d03f1f4f8f80212ef1919aaabba771ecb5973dc1c8900cd49389f74f5dc
+PASS hidden 0xcc plan 3b4b6d03f1f4f8f80212ef1919aaabba771ecb5973dc1c8900cd49389f74f5dc
+PASS predictions.json 30849 3b4b6d03f1f4f8f80212ef1919aaabba771ecb5973dc1c8900cd49389f74f5dc
+PASS 0x5c8f4c0 create 3615 4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2 fields 63 FDE 0x13ccc08 LSDA 0x3ff498 prior masks 19 prior raw 3544
+PASS 0x141ed40 nul 57 cf4ec7260e35aad8954c35fb62cb9f21946174c41a154dc516c6434ba73df2fa fields 3 FDE 0xca7408 LSDA None prior masks 3 prior raw 45
+PASS 0x1500960 display 23 ed8b8418699b90c67974ad5fb97b33897485aba9c54cc33b8f26da4475b80876 fields 1 FDE 0xcb12a8 LSDA None prior masks 1 prior raw 19
+PASS 18 Storage references, 67 predicted fields, 3695/3695 raw, no masks
+PASS 12 switch labels, changed descriptor kind and literal rejected
+PASS 6 wrong bindings, changed 12-cell table, 70 isolated byte flips, short metadata
+LIMIT allocator and external calls verified only through the boundary
+PASS comparison.json 54954 22baa28ea9a14edf83397dd7a63c1b81e15adc0d435cda9abce5a07e0c5e9921
+PASS placed.bin 3695 c6cc328e4a06d9ea6e7414991fdbbe0f4536adfdc7eca83aad04a83dea805fe0
+Optimized replay of compiler export
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS saved ET_REL 26 functions 12ce29f8a1247e488c3d6865870197c3122fa52f0cc851df5c2760ca81e3a271
+PASS hidden 0x0 plan 3b4b6d03f1f4f8f80212ef1919aaabba771ecb5973dc1c8900cd49389f74f5dc
+PASS hidden 0xcc plan 3b4b6d03f1f4f8f80212ef1919aaabba771ecb5973dc1c8900cd49389f74f5dc
+PASS predictions.json 30849 3b4b6d03f1f4f8f80212ef1919aaabba771ecb5973dc1c8900cd49389f74f5dc
+PASS 0x5c8f4c0 create 3615 4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2 fields 63 FDE 0x13ccc08 LSDA 0x3ff498 prior masks 19 prior raw 3544
+PASS 0x141ed40 nul 57 cf4ec7260e35aad8954c35fb62cb9f21946174c41a154dc516c6434ba73df2fa fields 3 FDE 0xca7408 LSDA None prior masks 3 prior raw 45
+PASS 0x1500960 display 23 ed8b8418699b90c67974ad5fb97b33897485aba9c54cc33b8f26da4475b80876 fields 1 FDE 0xcb12a8 LSDA None prior masks 1 prior raw 19
+PASS 18 Storage references, 67 predicted fields, 3695/3695 raw, no masks
+PASS 12 switch labels, changed descriptor kind and literal rejected
+PASS 6 wrong bindings, changed 12-cell table, 70 isolated byte flips, short metadata
+LIMIT allocator and external calls verified only through the boundary
+PASS comparison.json 54954 22baa28ea9a14edf83397dd7a63c1b81e15adc0d435cda9abce5a07e0c5e9921
+PASS placed.bin 3695 c6cc328e4a06d9ea6e7414991fdbbe0f4536adfdc7eca83aad04a83dea805fe0

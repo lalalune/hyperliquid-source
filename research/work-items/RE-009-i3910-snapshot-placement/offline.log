@@ -1,0 +1,67 @@
+$ uname -sm
+Linux x86_64
+$ sha256sum artifacts/node/115/hl-node research/work-items/RE-009-i3910-snapshot-placement/{rows.rs,replay.py,records.json,placed.bin}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1ca290cfe328d8cfde5339cc18b7ac12eb25f90b1f04aca7c815af37952de2e6  research/work-items/RE-009-i3910-snapshot-placement/rows.rs
+cab794ae6bd91c3890a840e25f49ab755588fd3a4718dd8cbb592d0e299fe905  research/work-items/RE-009-i3910-snapshot-placement/replay.py
+95b91fe1d2083057e3623088a6a3c1a1cef534b2840fd5590ff749a49122728d  research/work-items/RE-009-i3910-snapshot-placement/records.json
+2604c3adb0b6a8cdb1c4d7d714c6567637fcc3ba445bc6d2aaa56c336fedbe39  research/work-items/RE-009-i3910-snapshot-placement/placed.bin
+$ python3 -B research/work-items/RE-009-i3910-snapshot-placement/replay.py
+RE-009 #3910 snapshot placement | Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42 Python 3.12.3
+Two serial builds agree on 12 ET_REL objects
+tag=False,levels_first=False {'rows200': (989, None), 'rows208': (972, None), 'vec200': (244, None), 'vec208': (243, None)}
+tag=True,levels_first=False {'rows200': (952, 22), 'rows208': (952, 22), 'vec200': (202, 0), 'vec208': (202, 0)}
+tag=False,levels_first=True {'rows200': (989, None), 'rows208': (972, None), 'vec200': (244, None), 'vec208': (243, None)}
+placed.bin sha256 2604c3adb0b6a8cdb1c4d7d714c6567637fcc3ba445bc6d2aaa56c336fedbe39
+records.json sha256 95b91fe1d2083057e3623088a6a3c1a1cef534b2840fd5590ff749a49122728d
+Outside witness transfers 81 alternate traversal fixed byte differences 770
+0x1c539b0 rows208 raw 863 placed 952 fields 26 FDE 108 LSDA rows 13
+0x1c53d70 rows200 raw 862 placed 952 fields 26 FDE 108 LSDA rows 13
+0x1c546d0 vec208 raw 180 placed 202 fields 6 FDE 84 LSDA rows 3
+0x1c54880 vec200 raw 181 placed 202 fields 6 FDE 84 LSDA rows 3
+0x22f9a90 short208 raw 159 placed 187 fields 10 FDE 64 LSDA rows 7
+0x22fa360 short200 raw 159 placed 187 fields 10 FDE 64 LSDA rows 7
+0x22fd4f0 vec208 raw 182 placed 202 fields 6 FDE 84 LSDA rows 3
+0x22fd800 vec200 raw 182 placed 202 fields 6 FDE 84 LSDA rows 3
+0x230af10 record raw 253 placed 297 fields 11 FDE 104 LSDA rows 3
+0x2428410 rows208 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x2428930 rows200 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x242a5b0 vec208 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x242a760 vec200 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x2435200 guard208 raw 159 placed 171 fields 4 FDE 64 LSDA rows 0
+0x2435320 guard200 raw 159 placed 171 fields 4 FDE 64 LSDA rows 0
+0x2442070 dying_next raw 906 placed 938 fields 8 FDE 80 LSDA rows 3
+0x2480b30 map208 raw 166 placed 194 fields 7 FDE 72 LSDA rows 5
+0x24832e0 map200 raw 166 placed 194 fields 7 FDE 72 LSDA rows 5
+0x24a9b70 rows208 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x24aa210 rows200 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x24ab0b0 vec208 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x24ab350 vec200 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x26a7c50 rows208 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x26a8140 rows200 raw 855 placed 952 fields 26 FDE 108 LSDA rows 13
+0x26a9f30 vec208 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x26aa2c0 vec200 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x2774b90 rows208 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x2775200 rows200 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x2776a70 vec208 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x2776d40 vec200 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x2dd7600 rows208 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x2dd80f0 rows200 raw 854 placed 952 fields 26 FDE 108 LSDA rows 13
+0x2ddb3a0 vec208 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x2ddb800 vec200 raw 178 placed 202 fields 6 FDE 84 LSDA rows 3
+0x5b0a170 short208 raw 163 placed 187 fields 10 FDE 64 LSDA rows 7
+0x5b0a760 short200 raw 163 placed 187 fields 10 FDE 64 LSDA rows 7
+0x5b0d3b0 vec208 raw 184 placed 202 fields 6 FDE 84 LSDA rows 3
+0x5b0db60 vec200 raw 184 placed 202 fields 6 FDE 84 LSDA rows 3
+0x5b1e430 record raw 262 placed 297 fields 11 FDE 104 LSDA rows 3
+{"all": {"count": 39, "fde_bytes": 3456, "fields": 500, "lsda_bytes": 1844, "lsda_rows": 251, "lsda_tables": 37, "placed_equal": 17666, "raw_equal": 15854, "residual_masks": []}, "callees": {"count": 20, "fde_bytes": 1656, "fields": 123, "lsda_bytes": 496, "lsda_rows": 54, "lsda_tables": 18, "placed_equal": 4809, "raw_equal": 4359, "residual_masks": []}, "common_cie_bytes": 56, "primary": {"count": 19, "fde_bytes": 1800, "fields": 377, "lsda_bytes": 1348, "lsda_rows": 197, "lsda_tables": 19, "placed_equal": 12857, "raw_equal": 11495, "residual_masks": []}}
+PASS blinded predictions, byte flips, destination shifts, truncations, sibling swaps, alternate body and exception table controls
+exit 0

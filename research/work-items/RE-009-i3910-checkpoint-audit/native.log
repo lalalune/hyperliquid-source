@@ -1,0 +1,81 @@
+Integrated test log SHA-256 e98fe9c7a953c267a258ba8d6d4cf8a81998f43abb8cb8ed2927354cbcdbf160
+Selected lines from the unchanged combined offline log.
+Fri Dec 25 08:50:12 AM UTC 2026
+src/hl-node/src/checkpoint_root/evm_db_lt_hashes.rs: OK
+src/hl-node/tests/checkpoint_evm_rocksdb_root_115.rs: OK
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0a99582f6332871a22da62f6c1101a1671d91435f8263a01b43a857d7ad4ba9b  src/hl-node/Cargo.lock
+6da5a83d2b12ea2a60eec8c5a6ae94467b5a7e0a7b3a1279baf4326d7d132989  src/hl-node/Cargo.toml
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_evm_rocksdb_root_115 --test native_receipt --test checkpoint_kill --test native_gossip_checkpoint -- --test-threads=1
+[4103 build lines omitted]
+    Finished `test` profile [unoptimized] target(s) in 36.70s
+     Running tests/checkpoint_evm_rocksdb_root_115.rs (work/receipt/target/debug/deps/checkpoint_evm_rocksdb_root_115-b8c00d1d56c59f8e)
+
+running 5 tests
+test evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from_rocksdb ... ok
+test evm_rocksdb_checkpoint_restore_rebuilds_lt_hashes_and_computes_59_of_59_state_root ... ok
+test evm_rocksdb_mutations_and_malformed_rows_follow_node115_semantics ... ok
+test native_receipt_reopens_before_the_complete_root_check_and_removes_a_wrong_root ... ok
+test persisted_ea_and_ec_take_different_messagepack_byte_paths ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/checkpoint_kill.rs (work/receipt/target/debug/deps/checkpoint_kill-f235ef9aeddb5f76)
+
+running 6 tests
+test child_writer ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.90s
+
+     Running tests/native_gossip_checkpoint.rs (work/receipt/target/debug/deps/native_gossip_checkpoint-3105b081d120b0aa)
+
+running 5 tests
+test bulk_load_compact_publish_reopen_and_prune ... ok
+test failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height ... ok
+test incomplete_last_wal_fragment_does_not_install_half_a_page ...
+running 1 test
+ok
+test killed_before_done_recovers_wal_without_publishing ...
+running 1 test
+ok
+test only_receiver_paths_inside_the_private_tree_are_accepted ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-36bddd24c6bb143c)
+
+running 13 tests
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test decoder_budget_and_counted_database_bytes_are_independent ... ok
+test failed_greeting_never_opens_the_height_or_consumes_a_page ... ok
+test framed_receipt_checks_wire_and_lz4_limits_and_stops_at_done ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test state_greeting_uses_its_own_budget_before_switching_to_page_limit ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
++ date -u
+Fri Dec 25 08:50:55 AM UTC 2026
++ echo 0

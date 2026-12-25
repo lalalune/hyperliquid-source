@@ -433,6 +433,11 @@ impl ShellSpec {
     }
 }
 
+/// #115 0x1531e30 checks the rendered command for a literal stderr redirect.
+pub fn has_stderr_redirect(command: &str) -> bool {
+    command.contains("2>&1")
+}
+
 /// 20-byte wallet address parser and hex formatter (`base/src/wallet.rs`).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WalletAddress(pub [u8; 20]);

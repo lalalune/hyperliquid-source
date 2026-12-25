@@ -1,0 +1,240 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "direct": {
+    "fields": 3272,
+    "kinds": {
+      "cell": 157,
+      "code": 1529,
+      "data": 366,
+      "location": 152,
+      "position": 5,
+      "symbol": 1044,
+      "table": 19
+    },
+    "bases": {
+      "assembler": 4,
+      "rebased": 23,
+      "same": 3245
+    },
+    "cells": {
+      "0x64f0190": {
+        "bytes": 32,
+        "owner": "node-runtime",
+        "image_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+        "initializer": {
+          "start": "0x15689d0",
+          "bytes": 331,
+          "owner": "node-runtime",
+          "status": "equal",
+          "raw": 331,
+          "relocation_bytes": 0
+        },
+        "uses": 4,
+        "offsets": {
+          "0": 1,
+          "8": 1,
+          "24": 2
+        }
+      },
+      "0x64f01c0": {
+        "bytes": 32,
+        "owner": "foundation",
+        "image_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+        "initializer": {
+          "start": "0x1568de0",
+          "bytes": 2364,
+          "owner": "foundation",
+          "status": "equal",
+          "raw": 2364,
+          "relocation_bytes": 0
+        },
+        "uses": 140,
+        "offsets": {
+          "0": 45,
+          "24": 95
+        }
+      },
+      "0x64f06c0": {
+        "bytes": 88,
+        "owner": "foundation",
+        "image_sha256": "f8c64120d32908c2fd13ae57584c7c96b96b812e4a8174af4674fabd4b68e077",
+        "initializer": {
+          "start": "0x17785f0",
+          "bytes": 383,
+          "owner": "constants",
+          "status": "equal",
+          "raw": 383,
+          "relocation_bytes": 0
+        },
+        "uses": 11,
+        "offsets": {
+          "0": 11
+        }
+      },
+      "0x64fdfc0": {
+        "bytes": 16,
+        "owner": "foundation/vendored-crates",
+        "image_sha256": "96fb5e4a2704b410bbf097c41e40ff8118ef0bc819ccf4344f31f694d12d536a",
+        "uses": 2,
+        "offsets": {
+          "0": 2
+        }
+      }
+    },
+    "differences": 5
+  },
+  "indirect": {
+    "storage": {
+      "sites": 181,
+      "cases": 594,
+      "classes": {
+        "bounded": 13,
+        "excluded": 7,
+        "fixed": 85,
+        "import": 41,
+        "open": 20,
+        "table": 15
+      },
+      "distinct_function_targets": {
+        "equal": 21
+      },
+      "imported_calls": {
+        "memcmp": 2,
+        "memcpy": 39
+      }
+    },
+    "dependency": {
+      "sites": 362,
+      "cases": 728,
+      "classes": {
+        "fixed": 159,
+        "import": 23,
+        "open": 151,
+        "table": 29
+      },
+      "distinct_function_targets": {
+        "equal": 15
+      },
+      "imported_calls": {
+        "memcmp": 1,
+        "memcpy": 21,
+        "memmove": 1
+      }
+    }
+  },
+  "shared": {
+    "overlaps": {
+      "proposals": 9,
+      "retained": 7,
+      "bytes": 345,
+      "alignment": 0,
+      "slots": 8
+    },
+    "wave32": {
+      "proposals": 60,
+      "retained": 60,
+      "bytes": 2228,
+      "alignment": 18,
+      "slots": 0
+    },
+    "wave33": {
+      "proposals": 21,
+      "retained": 18,
+      "bytes": 988,
+      "alignment": 0,
+      "slots": 0
+    },
+    "wave34": {
+      "proposals": 5,
+      "retained": 5,
+      "bytes": 142,
+      "alignment": 0,
+      "slots": 0
+    },
+    "wave38": {
+      "proposals": 48,
+      "retained": 48,
+      "bytes": 1589,
+      "alignment": 0,
+      "slots": 17
+    },
+    "wave45": {
+      "proposals": 23,
+      "retained": 22,
+      "bytes": 973,
+      "alignment": 0,
+      "slots": 0,
+      "upstream_only": 94
+    },
+    "wave46": {
+      "proposals": 68,
+      "retained": 68,
+      "bytes": 2850,
+      "alignment": 0,
+      "slots": 0,
+      "upstream_only": 18
+    },
+    "wave48": {
+      "proposals": 12,
+      "retained": 12,
+      "bytes": 338,
+      "alignment": 0,
+      "slots": 0,
+      "upstream_only": 3
+    }
+  },
+  "mapped": {
+    "functions": 176,
+    "shared_storage": 88,
+    "equal": 176,
+    "bytes": 127957,
+    "raw_equal_bytes": 127957,
+    "relocation_bytes": 0
+  },
+  "controls": [
+    "missing field",
+    "referent delta",
+    "referent offset",
+    "referent kind",
+    "compiler disp32",
+    "compiler kind",
+    "compiler addend",
+    "compiler size",
+    "different loader",
+    "false RELA",
+    "initializer 0x64f0190",
+    "initializer 0x64f01c0",
+    "initializer 0x64f06c0",
+    "overlap position",
+    "overlap digest",
+    "dropped pointer",
+    "unwind extent",
+    "unwind label",
+    "unwind trailer",
+    "unwind owner",
+    "split record offset",
+    "combined extent",
+    "constant owner",
+    "swapped attributions",
+    "discarded former owner",
+    "dropped corroborated pointer",
+    "owner override in old wave",
+    "index neighbour",
+    "FDE neighbour",
+    "LSDA alignment",
+    "omitted local byte",
+    "changed unwind extent",
+    "changed unwind owner",
+    "missing parity",
+    "substituted decoder drop",
+    "unconstrained clone",
+    "storage arm",
+    "storage owner",
+    "storage GOT",
+    "storage open set",
+    "dependency arm",
+    "dependency owner",
+    "dependency GOT",
+    "dependency open set"
+  ]
+}

@@ -1,0 +1,164 @@
+--- src/node115-db/src/db_home/publish.rs
++++ src/node115-db/src/db_home/publish.rs
+@@ -202,62 +201,0 @@
+-    spawn_and_wait(&wrapped)
+-}
+-
+-/// Output tags of the runner 0x1535fd0 (byte at input `+0x18`, read at
+-/// 0x1535fe9). Tag 0 discards output (template 0x44e478). Tags 1 and 2 keep
+-/// it in the runner's `shell_rs_out` file until the command succeeds
+-/// (template 0x466ac0). Tag 2 also forces the base `build_mode` LazyLock
+-/// (Once 0x64f01d8, cell 0x64f01c0, initializer 0x1568de0) at
+-/// 0x1536208..0x15364f0, after the argument list is allocated and before
+-/// `Command::new("/bin/sh")`. The value is not read. The directory copy
+-/// 0x15028f0 passes tag 2 at 0x1502a75. The LZ4 preflight stores 2 at
+-/// 0x1506280 and replaces it with 0 when its flag byte (`rsp+0x5c`) is set
+-/// (0x15062a8..0x15062af) before calling the runner at 0x15062bf.
+-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+-pub enum OutputTag {
+-    Discard = 0,
+-    Capture = 1,
+-    CaptureForcingBuildMode = 2,
+-}
+-
+-/// The shell text 0x1535fd0 builds for tags 1 and 2. The `2>&1` search and
+-/// the `invalid cmd` checks precede the tag test, exactly as for tag 0.
+-/// Otherwise template 0x466ac0 (`(` {0} `) > ` {1} ` 2>&1 && rm ` {1})
+-/// names the output path twice. The path goes through str Display
+-/// (0x1531e10), so it is not shell-quoted.
+-pub fn capture_wrapped(text: &str, output: &str) -> Result<String, String> {
+-    if text.contains("2>&1") {
+-        return Ok(text.to_owned());
+-    }
+-    if text.starts_with('(') || text.ends_with(')') {
+-        return Err(format!("invalid cmd: {text}"));
+-    }
+-    Ok(format!("({text}) > {output} 2>&1 && rm {output}"))
+-}
+-
+-/// 0x1535fd0 for a prepared output path. `output` is the
+-/// `shell_rs_out/{name}` path the runner made with 0x1502f90 and checked
+-/// with 0x15020f0 (see [`Staging::run_tagged`]). For tag 2 `build_mode`
+-/// is called once the text is wrapped and before the shell is spawned.
+-/// Errors name the wrapped text, as in [`run_discarding`]. A failing
+-/// command skips the `rm`, so its output stays in `output`.
+-pub fn run_with_output(
+-    command: Command,
+-    output: &str,
+-    tag: OutputTag,
+-    build_mode: impl FnOnce(),
+-) -> io::Result<()> {
+-    let Some(text) = rendered_text(&command) else {
+-        return execute(command);
+-    };
+-    let wrapped = match tag {
+-        OutputTag::Discard => discard_wrapped(&text),
+-        OutputTag::Capture | OutputTag::CaptureForcingBuildMode => capture_wrapped(&text, output),
+-    }
+-    .map_err(io::Error::other)?;
+-    if tag == OutputTag::CaptureForcingBuildMode {
+-        build_mode();
+-    }
+-    spawn_and_wait(&wrapped)
+-}
+-
+-fn spawn_and_wait(wrapped: &str) -> io::Result<()> {
+@@ -345,16 +282,0 @@
+-    /// 0x1535fd0 as a whole: draw a name (0x64e0978 at 0x1535ff8), choose
+-    /// `{base}/tmp/shell_rs_out/{name}` or its `/tmp/` fallback (0x1502f90
+-    /// at 0x153604c), check its parent again (0x15020f0 at 0x1536072, whose
+-    /// `ensure_dirs` error is returned as is) and run `command` with `tag`.
+-    /// The output path is drawn and prepared for tag 0 as well.
+-    pub fn run_tagged(&mut self, command: Command, tag: OutputTag) -> io::Result<()> {
+-        let output = staging_path(&self.base, &format!("shell_rs_out/{}", (self.name)()));
+-        ensure_dirs(Path::new(&output))?;
+-        run_with_output(
+-            command,
+-            &output,
+-            tag,
+-            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+-        )
+-    }
+-
+--- src/node115-db/src/db_home/restore.rs
++++ src/node115-db/src/db_home/restore.rs
+@@ -2 +2 @@
+-use super::publish::{self, OutputTag, Staging};
++use super::publish::{self, Staging};
+@@ -171,34 +170,0 @@
+-    }
+-
+-    /// Run the restore with the #115 runner 0x1535fd0 for every command.
+-    /// Each `cp -al` from 0x15028f0 uses output tag 2 (stored at 0x1502a75),
+-    /// so its output goes to `{base}/tmp/shell_rs_out/{name}` and is removed
+-    /// only when the copy succeeds, and `build_mode` is forced before the
+-    /// spawn. Each `mv` from 0x1502da0 uses tag 0 (stored at 0x1502e81) and
+-    /// discards output. Names come from `staging` in call order: one per
+-    /// copy, then two per staged write (the staged file and the move's
+-    /// output path). A failed copy keeps its output file and stops the
+-    /// sequence with the runner's error text.
+-    pub fn run_evm_checkpoint_restore<N: FnMut() -> String>(
+-        &self,
+-        selected: &CheckpointCandidate,
+-        mode: CheckpointMode,
+-        staging: &mut Staging<N>,
+-        sleep: impl FnMut(Duration),
+-    ) -> Result<RestoreWrites, RestoreFailure> {
+-        let staging = std::cell::RefCell::new(staging);
+-        self.restore_using(
+-            selected,
+-            mode,
+-            |command| {
+-                staging
+-                    .borrow_mut()
+-                    .run_tagged(command, OutputTag::CaptureForcingBuildMode)
+-            },
+-            sleep,
+-            |_, path, data| {
+-                staging
+-                    .borrow_mut()
+-                    .write_bytes_to_file(data, path, &mut publish::run_discarding)
+-            },
+-        )
+--- src/node115-db/rocksdb-checkpoint/kv.rs
++++ src/node115-db/rocksdb-checkpoint/kv.rs
+@@ -30,39 +29,0 @@
+-    /// INFERRED #115 RE-012-peer-ingress. Scan a completed, private
+-    /// receipt without opening a writer or creating a missing shard.
+-    /// The consumer checks every visible row, including unexpected keys.
+-    pub fn visit_evm_receipt(
+-        home: &DbHome,
+-        height: u64,
+-        mut visit: impl FnMut(&[u8], &[u8]) -> io::Result<()>,
+-    ) -> io::Result<()> {
+-        let shard = RocksDbShard::EvmState;
+-        let dir = home.checkpoint_dir_for_height(height);
+-        let path = dir.join(shard.dir_name());
+-        shard.check_home(&dir)?;
+-        // The Rust RocksDB binding calls create_dir_all even on a
+-        // read-only open. Require the existing path and CURRENT first.
+-        for entry in [home.checkpoint_subdir(), dir.clone(), path.clone()] {
+-            if !entry.symlink_metadata()?.is_dir() {
+-                return Err(io::ErrorKind::InvalidInput.into());
+-            }
+-        }
+-        let marker = shard.checkpoint_complete_marker_path(&dir);
+-        if !marker.symlink_metadata()?.is_file()
+-            || !path.join("CURRENT").symlink_metadata()?.is_file()
+-        {
+-            return Err(io::ErrorKind::InvalidData.into());
+-        }
+-        for entry in std::fs::read_dir(&path)? {
+-            if entry?.file_type()?.is_symlink() {
+-                return Err(io::ErrorKind::InvalidInput.into());
+-            }
+-        }
+-        let db =
+-            DB::open_for_read_only(&Options::default(), path, false).map_err(io::Error::other)?;
+-        for item in db.iterator(IteratorMode::Start) {
+-            let (key, value) = item.map_err(io::Error::other)?;
+-            visit(&key, &value)?;
+-        }
+-        Ok(())
+-    }
+-

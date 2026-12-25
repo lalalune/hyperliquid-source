@@ -1,0 +1,54 @@
+
+[1/4] test_audit_i3929_harness_same_extent_census_115.py
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_named_peer_evidence_preserves_failed_candidates (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_named_peer_evidence_preserves_failed_candidates) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_verify_and_manifest) ... VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 39 superseded by same-extent windows
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 85.924s
+
+OK
+
+[2/4] test_btree_layout_census_115.py
+test_external_symbols_are_registered_jemalloc (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_generated_harness_is_current (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_generated_harness_is_current) ... ok
+test_manifest (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_manifest) ... ok
+test_referenced_locations_are_rustc_library (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_referenced_locations_are_rustc_library)
+Every panic Location a matched #115 function takes the address of is a rustc 1.95.0 library path. ... ok
+test_residual_classes_cover_scan (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_residual_classes_cover_scan) ... ok
+test_windows_do_not_overlap (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.141s
+
+OK
+
+[3/4] test_first_party_wave4_consolidation_115.py
+test_io_error_imports_match_the_constants_body (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_io_error_imports_match_the_constants_body) ... ok
+test_negative_control_byte_mutation (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_negative_control_byte_mutation) ... ok
+test_packet_verifies_and_manifest (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_packet_verifies_and_manifest) ... VERIFIED RE-001-node115-first-party-wave4-consolidation: 511 windows, 116,064 bytes across 19 components
+ok
+test_registry_rows_keep_crate_attribution_and_are_disjoint (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_registry_rows_keep_crate_attribution_and_are_disjoint) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 59.776s
+
+OK
+
+[4/4] test_foundation_build_mode_arguments_115.py
+test_manifest (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_manifest) ... ok
+test_original_extent_and_replacement (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_original_extent_and_replacement) ... ok
+test_records_reproduce (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_records_reproduce) ... ok
+test_stated_numbers (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_stated_numbers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.237s
+
+OK
+
+Isolated unittest discovery: 4 files attempted; 0 failed.

@@ -1,0 +1,53 @@
+fresh source stage work/alt39.sncAKuii
+patching file probe.rs
+patching file Cargo.toml
+probe.rs: OK
+Cargo.toml: OK
+Cargo.lock: OK
+tags.rs: OK
+admission.rs: OK
+driver.rs: OK
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+PASS all five bodies withheld 0x0 initial 96357cc2ca38fecd1877074fa8412b169560e7578ba6e1a501f224a95bc51899 corrected 0da905368b9c3e00c7ee26294d6d1661fd44c395da79cfe85ea85b53d79e2c90
+PASS all five bodies withheld 0xcc initial 96357cc2ca38fecd1877074fa8412b169560e7578ba6e1a501f224a95bc51899 corrected 0da905368b9c3e00c7ee26294d6d1661fd44c395da79cfe85ea85b53d79e2c90
+REJECT one bad entry after split - complete .rodata switch got []
+REJECT one of 56 discordant deallocations - drop release slot got ['0x64df4a0', '0x64df4a8']
+REJECT missing numeric slot - live GOT target
+REJECT signed instead of system vector sibling - system error formatter family
+REJECT missing SystemTxWire Expected - system error formatter family
+REJECT remove only other Bytes map use - distinct live map entries
+PASS initial.json 96357cc2ca38fecd1877074fa8412b169560e7578ba6e1a501f224a95bc51899
+PASS prediction.json 0da905368b9c3e00c7ee26294d6d1661fd44c395da79cfe85ea85b53d79e2c90
+PASS 0x1b772a0 1929 => 2055 exact, 33 fields f2a7e61ad93983bd2386f7e60b94f37ddcf266b87cc825cef930600283f0dcf4
+PASS 0x22a59a0 257 => 265 exact, 2 fields 73bd79bc3216f3b9c6f54214d30dae4385cb3fea8048df362823203d324886d3
+PASS 0x31a0a10 2012 => 2137 exact, 33 fields 39bf25a2f73a1bc1c5e9dec0c3cacf891b5dd93453992d78f49bddf3339d37ff
+REJECT initial signed type [39, 40, 41] prior mask would pass
+PASS 0x2d23580 114 => 133 exact, 5 fields a1e7d2607cad9f37ab12ac8d537ce1f34e9ffb13bf4cdf6c40695b93554868c5
+PASS 0x5b1ccc0 612 => 637 exact, 8 fields fbe1338f8b6e7f619262bf122cef48cb1f8078984b4c2028c53ab5f153381e47
+PASS {"alternatives_rejected": 23, "byte_flips_rejected": 5227, "compiler_frames": 5, "exact_bytes": 5227, "field_shifts_hidden_by_old_masks": 81, "fields": 81, "prior_mask_bytes": 324, "prior_raw_equal_bytes": 4924, "windows": 5}
+PASS placed.bin e49404b3c6ece7e74071c43db0f29924d9fcb073ede3e8cb7678716b5170bc7c
+PASS comparison.json e26f51b23beb7b39cb762ca747e649d6daee268ded1571f50b6ede98740ec695
+PASS proposed five existing owners with complete priors 3bc8c146de7db7fcd6f1eb494874f5e4c6746fa41ebe8a51c9920239d1be3cd5
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+PASS all five bodies withheld 0x0 initial 96357cc2ca38fecd1877074fa8412b169560e7578ba6e1a501f224a95bc51899 corrected 0da905368b9c3e00c7ee26294d6d1661fd44c395da79cfe85ea85b53d79e2c90
+PASS all five bodies withheld 0xcc initial 96357cc2ca38fecd1877074fa8412b169560e7578ba6e1a501f224a95bc51899 corrected 0da905368b9c3e00c7ee26294d6d1661fd44c395da79cfe85ea85b53d79e2c90
+REJECT one bad entry after split - complete .rodata switch got []
+REJECT one of 56 discordant deallocations - drop release slot got ['0x64df4a0', '0x64df4a8']
+REJECT missing numeric slot - live GOT target
+REJECT signed instead of system vector sibling - system error formatter family
+REJECT missing SystemTxWire Expected - system error formatter family
+REJECT remove only other Bytes map use - distinct live map entries
+EXPORT initial.json 96357cc2ca38fecd1877074fa8412b169560e7578ba6e1a501f224a95bc51899
+EXPORT prediction.json 0da905368b9c3e00c7ee26294d6d1661fd44c395da79cfe85ea85b53d79e2c90
+PASS 0x1b772a0 1929 => 2055 exact, 33 fields f2a7e61ad93983bd2386f7e60b94f37ddcf266b87cc825cef930600283f0dcf4
+PASS 0x22a59a0 257 => 265 exact, 2 fields 73bd79bc3216f3b9c6f54214d30dae4385cb3fea8048df362823203d324886d3
+PASS 0x31a0a10 2012 => 2137 exact, 33 fields 39bf25a2f73a1bc1c5e9dec0c3cacf891b5dd93453992d78f49bddf3339d37ff
+REJECT initial signed type [39, 40, 41] prior mask would pass
+PASS 0x2d23580 114 => 133 exact, 5 fields a1e7d2607cad9f37ab12ac8d537ce1f34e9ffb13bf4cdf6c40695b93554868c5
+PASS 0x5b1ccc0 612 => 637 exact, 8 fields fbe1338f8b6e7f619262bf122cef48cb1f8078984b4c2028c53ab5f153381e47
+PASS {"alternatives_rejected": 23, "byte_flips_rejected": 5227, "compiler_frames": 5, "exact_bytes": 5227, "field_shifts_hidden_by_old_masks": 81, "fields": 81, "prior_mask_bytes": 324, "prior_raw_equal_bytes": 4924, "windows": 5}
+EXPORT placed.bin e49404b3c6ece7e74071c43db0f29924d9fcb073ede3e8cb7678716b5170bc7c
+EXPORT comparison.json e26f51b23beb7b39cb762ca747e649d6daee268ded1571f50b6ede98740ec695
+PASS proposed five existing owners with complete priors 3bc8c146de7db7fcd6f1eb494874f5e4c6746fa41ebe8a51c9920239d1be3cd5
+3bc8c146de7db7fcd6f1eb494874f5e4c6746fa41ebe8a51c9920239d1be3cd5  replacements-final.json
+3bc8c146de7db7fcd6f1eb494874f5e4c6746fa41ebe8a51c9920239d1be3cd5  optimized-final.json

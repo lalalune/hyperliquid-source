@@ -1,0 +1,85 @@
+{
+  "revision": "2dcdda41af4ee4f4c55ef76c163a98081b025f36",
+  "witnesses": [
+    {
+      "start": 71100944,
+      "end": 71101852,
+      "id": "node115-fp-i3912-eip712-type-builder-43cea10",
+      "evidence": "research/work-items/RE-005-i3912-eip712-type-builders/records.json",
+      "target_body_sha256": "f11435dd811bba7e5c37275732c21bbf4f2c185ce60cbc2b85e57bcf63cf4670",
+      "label": "action-wire EIP-712 type hash builder HyperliquidTransaction:CWithdraw (5 fields, 0x43cea10)"
+    },
+    {
+      "start": 71099424,
+      "end": 71100942,
+      "id": "node115-fp-i3912-eip712-struct-hash-43ce420",
+      "evidence": "research/work-items/RE-005-i3912-eip712-struct-hashes/records.json",
+      "target_body_sha256": "850fe916ba43118d8c09cb569b8a681efed2618e23ad8ed4b230583f161e1582",
+      "label": "action-wire EIP-712 struct hash HyperliquidTransaction:CWithdraw (0x43ce420, type builder 0x43cea10)"
+    },
+    {
+      "start": 23596223,
+      "end": 23596284,
+      "id": "node115-std-1680cbf",
+      "evidence": "research/work-items/RE-002-node115-std-assert-link/linked-comparison.json",
+      "target_body_sha256": "227002bf18fe9ea4b27d659dabdfb57c2955b49007936198510e40007033c84d",
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+    },
+    {
+      "start": 23592848,
+      "end": 23594228,
+      "id": "node115-std-167ff90",
+      "evidence": "research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json",
+      "target_body_sha256": "24d6e20b0e17480e3c9d1f2475b35e631fb699446bf751202730f22a5209131f",
+      "label": "rustc 1.95.0 _RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new"
+    },
+    {
+      "start": 23594688,
+      "end": 23594698,
+      "id": "node115-float-core-16806c0",
+      "evidence": "research/work-items/RE-002-node115-std-float-link/linked-comparison.json",
+      "target_body_sha256": "b16febcbeff5502bbafa1c8f1745828241d8e1513ba2521a452d85636b062618",
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail"
+    },
+    {
+      "start": 71094928,
+      "end": 71095682,
+      "id": "node115-rsc-43cd290",
+      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+      "target_body_sha256": "d2b39ad6db4cb37ff8c8ed85af58cdc9ebcabd4eb0b4eae6973107ece404661b",
+      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match _RNvXs_NtNtCsgEmfK2I1SDS_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match"
+    },
+    {
+      "start": 94227824,
+      "end": 94228016,
+      "id": "node115-dcopy-59dcd70",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "target_body_sha256": "3fcfaca1f9a55acc440af00b98350f573866f608a3bae9280925d25e0c55ba66",
+      "label": "same compiled body as node115-fp-elf-root-visit-37c27c0 (0x37c27c0), but 4 of 4 callee/data referents differ: +0x19 0x646a9e8->0x64b6fe0, +0x3b 0x646aa10->0x64b7008, +0x53 0x646aa38->0x64b7030, +0xb4 0x41ad9a0->0x4e1aea0. Owner from this copy's own callers. Concrete type not established"
+    },
+    {
+      "start": 71735744,
+      "end": 71736280,
+      "id": "node115-fp-w6-storage-44699c0",
+      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json",
+      "target_body_sha256": "63f582b722a398c320ae980dacbeb7038ea94b2f1413aab247f6852e8d96fa7b",
+      "label": "storage db_home_check_evm_bundle_guard_44699c0 (RE-009-node115-db-cgu-logic-byte-matches)"
+    },
+    {
+      "start": 94373824,
+      "end": 94374649,
+      "id": "node115-fp-w6-storage-5a007c0",
+      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json",
+      "target_body_sha256": "8ac995416f7f0ddad669d8c30f815bde564089fab67f5d6a2ebc73c43aaf90e3",
+      "label": "storage db_home_check_core_bundle_guard_5a007c0 (RE-009-node115-db-cgu-logic-byte-matches)"
+    },
+    {
+      "start": 94222736,
+      "end": 94223389,
+      "id": "node115-fp-rate-59db990",
+      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json",
+      "target_body_sha256": "5d3506a86664fe53a12d16371a1b2cf21c0b012122d677ae7249b39e7ecab8a1",
+      "label": "IP rate-bucket reset (0x59db990)"
+    }
+  ]
+}

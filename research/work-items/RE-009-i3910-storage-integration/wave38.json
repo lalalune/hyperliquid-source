@@ -1,0 +1,1995 @@
+[
+  {
+    "address": "0x270900",
+    "size": 36,
+    "sha256": "3982e6e5e3cdba1ab9714cf7ab22f0192f0f64143354eb7bafec1d7a0164a33d",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-point-data-270900",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive .gcc_except_table for 0x2c7f720",
+      "address": 2558208,
+      "size": 36,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "3982e6e5e3cdba1ab9714cf7ab22f0192f0f64143354eb7bafec1d7a0164a33d",
+      "evidence": "research/work-items/RE-009-i3910-point-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-point-placement/unwind.hex",
+        "encoding": "hex",
+        "offset": 356,
+        "length": 36,
+        "body_sha256": "3982e6e5e3cdba1ab9714cf7ab22f0192f0f64143354eb7bafec1d7a0164a33d"
+      },
+      "source_kind": "Rust compiler object with placed references",
+      "boundary_basis": "Complete compiler data record with disjoint consumers or unwind references checked in the point-placement replay"
+    },
+    "kept": "node115-unwind-sweep-lsda-270900",
+    "kept_offset": 0,
+    "kept_size": 36
+  },
+  {
+    "address": "0x4311d4",
+    "size": 15,
+    "sha256": "e5eb426a3c932a2984f8cee358843dd763e9e8471a084106ee90b973e1afe8d9",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4395476,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-4311d4",
+      "label": "Status::ToString subcodes /  (overwritten)",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 15,
+      "source": {
+        "body_sha256": "e5eb426a3c932a2984f8cee358843dd763e9e8471a084106ee90b973e1afe8d9",
+        "encoding": "binary",
+        "length": 15,
+        "offset": 240,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "e5eb426a3c932a2984f8cee358843dd763e9e8471a084106ee90b973e1afe8d9"
+    },
+    "kept": "node115-dobj4-4311d4",
+    "kept_offset": 0,
+    "kept_size": 15
+  },
+  {
+    "address": "0x433381",
+    "size": 14,
+    "sha256": "39514b406b380039f8b2202fe2734a421ee416214933e64829eef38c19b39868",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4404097,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-433381",
+      "label": "Status::ToString subcodes / IO fenced off",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 14,
+      "source": {
+        "body_sha256": "39514b406b380039f8b2202fe2734a421ee416214933e64829eef38c19b39868",
+        "encoding": "binary",
+        "length": 14,
+        "offset": 255,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "39514b406b380039f8b2202fe2734a421ee416214933e64829eef38c19b39868"
+    },
+    "kept": "node115-dobj4-433381",
+    "kept_offset": 0,
+    "kept_size": 14
+  },
+  {
+    "address": "0x433a33",
+    "size": 65,
+    "sha256": "77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "vendored-crates"
+      ],
+      [
+        "evm-rpc",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "address": 4405811,
+      "boundary_basis": "Whole .rodata.str1.1 element including compiler NUL and a separate Location length",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-fp-paths/records.json",
+      "id": "node115-storage-fp-path-433a33",
+      "label": "ruint serialization file name",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 65,
+      "source": {
+        "body_sha256": "77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3",
+        "encoding": "binary",
+        "length": 65,
+        "offset": 15,
+        "path": "research/work-items/RE-009-i3910-fp-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 Linux x86-64 object selected by Rust data relocation",
+      "target": "node115",
+      "target_body_sha256": "77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3"
+    },
+    "kept": "node115-dobj4-433a33",
+    "kept_offset": 0,
+    "kept_size": 65
+  },
+  {
+    "address": "0x4342d1",
+    "size": 13,
+    "sha256": "5eb63798df75cc8fd5b640e4e86f5fdf755079f263bcb7d4dd7e0045de38b699",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4408017,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-4342d1",
+      "label": "DBOptions host ID keyword / __hostname__",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 13,
+      "source": {
+        "body_sha256": "5eb63798df75cc8fd5b640e4e86f5fdf755079f263bcb7d4dd7e0045de38b699",
+        "encoding": "binary",
+        "length": 13,
+        "offset": 269,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "5eb63798df75cc8fd5b640e4e86f5fdf755079f263bcb7d4dd7e0045de38b699"
+    },
+    "kept": "node115-dobj4-4342d1",
+    "kept_offset": 0,
+    "kept_size": 13
+  },
+  {
+    "address": "0x43539f",
+    "size": 24,
+    "sha256": "8998547925d750efdf52da8ead2d1cc0ebbaa8e726ed91f1920836f3b09d8a3a",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4412319,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-43539f",
+      "label": "Status::ToString subcodes / No space left on device",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 24,
+      "source": {
+        "body_sha256": "8998547925d750efdf52da8ead2d1cc0ebbaa8e726ed91f1920836f3b09d8a3a",
+        "encoding": "binary",
+        "length": 24,
+        "offset": 282,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "8998547925d750efdf52da8ead2d1cc0ebbaa8e726ed91f1920836f3b09d8a3a"
+    },
+    "kept": "node115-dobj4-43539f",
+    "kept_offset": 0,
+    "kept_size": 24
+  },
+  {
+    "address": "0x4358c8",
+    "size": 72,
+    "sha256": "63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "foundation",
+        "rust-std"
+      ]
+    ],
+    "corroboration": {
+      "address": 4413640,
+      "boundary_basis": "Whole .rodata.str1.1 element including compiler NUL and a separate Location length",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-fp-paths/records.json",
+      "id": "node115-storage-fp-path-4358c8",
+      "label": "revm-bytecode original slice file name",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 72,
+      "source": {
+        "body_sha256": "63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64",
+        "encoding": "binary",
+        "length": 72,
+        "offset": 80,
+        "path": "research/work-items/RE-009-i3910-fp-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 Linux x86-64 object selected by Rust data relocation",
+      "target": "node115",
+      "target_body_sha256": "63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64"
+    },
+    "kept": "node115-dobj4-4358c8",
+    "kept_offset": 0,
+    "kept_size": 72
+  },
+  {
+    "address": "0x439c57",
+    "size": 66,
+    "sha256": "8ff08b1a22cf8f4bab856924e9bb37e804f7d6b2c18d8aa3603529eeb0c58056",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "foundation",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "address": 4430935,
+      "boundary_basis": "Complete rustc SHF_STRINGS input section including NUL, Location length and RELATIVE pointer",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-paths/records.json",
+      "id": "node115-storage-dep-paths-439c57",
+      "label": "base64 encode.rs Location path",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 66,
+      "source": {
+        "body_sha256": "8ff08b1a22cf8f4bab856924e9bb37e804f7d6b2c18d8aa3603529eeb0c58056",
+        "encoding": "binary",
+        "length": 66,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-dep-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 unrelocated input section",
+      "target": "node115",
+      "target_body_sha256": "8ff08b1a22cf8f4bab856924e9bb37e804f7d6b2c18d8aa3603529eeb0c58056"
+    },
+    "kept": "node115-dobj4-439c57",
+    "kept_offset": 0,
+    "kept_size": 66
+  },
+  {
+    "address": "0x43d90a",
+    "size": 28,
+    "sha256": "0629a8c94ca10015f6e03b84c0ac0d801978a271cbe649dd8e8c41881dbb91d0",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4446474,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-43d90a",
+      "label": "Status::ToString subcodes / Timeout waiting to lock key",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 28,
+      "source": {
+        "body_sha256": "0629a8c94ca10015f6e03b84c0ac0d801978a271cbe649dd8e8c41881dbb91d0",
+        "encoding": "binary",
+        "length": 28,
+        "offset": 306,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "0629a8c94ca10015f6e03b84c0ac0d801978a271cbe649dd8e8c41881dbb91d0"
+    },
+    "kept": "node115-dobj4-43d90a",
+    "kept_offset": 0,
+    "kept_size": 28
+  },
+  {
+    "address": "0x43e97b",
+    "size": 26,
+    "sha256": "58ebd0dae484a267e88fac6a08ad10e825b6b33b83352a4acaecbefabe0406b4",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4450683,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-43e97b",
+      "label": "Status::ToString subcodes / No such file or directory",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 26,
+      "source": {
+        "body_sha256": "58ebd0dae484a267e88fac6a08ad10e825b6b33b83352a4acaecbefabe0406b4",
+        "encoding": "binary",
+        "length": 26,
+        "offset": 334,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "58ebd0dae484a267e88fac6a08ad10e825b6b33b83352a4acaecbefabe0406b4"
+    },
+    "kept": "node115-dobj4-43e97b",
+    "kept_offset": 0,
+    "kept_size": 26
+  },
+  {
+    "address": "0x43f20f",
+    "size": 61,
+    "sha256": "0e5e22956408e915c00d9ef59327a55a6dc99f119662722699570f39161b7524",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "foundation",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "address": 4452879,
+      "boundary_basis": "Complete rustc SHF_STRINGS input section including NUL, Location length and RELATIVE pointer",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-paths/records.json",
+      "id": "node115-storage-dep-paths-43f20f",
+      "label": "Rayon slice/mod.rs Location path",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 61,
+      "source": {
+        "body_sha256": "0e5e22956408e915c00d9ef59327a55a6dc99f119662722699570f39161b7524",
+        "encoding": "binary",
+        "length": 61,
+        "offset": 66,
+        "path": "research/work-items/RE-009-i3910-dep-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 unrelocated input section",
+      "target": "node115",
+      "target_body_sha256": "0e5e22956408e915c00d9ef59327a55a6dc99f119662722699570f39161b7524"
+    },
+    "kept": "node115-dobj4-43f20f",
+    "kept_offset": 0,
+    "kept_size": 61
+  },
+  {
+    "address": "0x43fa23",
+    "size": 6,
+    "sha256": "f70eb819acdedad1211ceda96d116ee4df203058b23a1b08fb5496c0c96a43b1",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4454947,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-43fa23",
+      "label": "Logger::Logv names / ERROR",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 6,
+      "source": {
+        "body_sha256": "f70eb819acdedad1211ceda96d116ee4df203058b23a1b08fb5496c0c96a43b1",
+        "encoding": "binary",
+        "length": 6,
+        "offset": 360,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "f70eb819acdedad1211ceda96d116ee4df203058b23a1b08fb5496c0c96a43b1"
+    },
+    "kept": "node115-dobj4-43fa23",
+    "kept_offset": 0,
+    "kept_size": 6
+  },
+  {
+    "address": "0x441d09",
+    "size": 18,
+    "sha256": "bbd4b2f40b27bcecbaf6abf61cc915e54c6dd09c224b3fa663ecf2133661c32a",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4463881,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-441d09",
+      "label": "Status::ToString subcodes / Stale file handle",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 18,
+      "source": {
+        "body_sha256": "bbd4b2f40b27bcecbaf6abf61cc915e54c6dd09c224b3fa663ecf2133661c32a",
+        "encoding": "binary",
+        "length": 18,
+        "offset": 366,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "bbd4b2f40b27bcecbaf6abf61cc915e54c6dd09c224b3fa663ecf2133661c32a"
+    },
+    "kept": "node115-dobj4-441d09",
+    "kept_offset": 0,
+    "kept_size": 18
+  },
+  {
+    "address": "0x44539c",
+    "size": 5,
+    "sha256": "8be49db140bfb3b5541732005e3f7374a9526c6cd66a6e09ee64bf7785ba5a80",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4477852,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44539c",
+      "label": "Logger::Logv names / INFO",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 5,
+      "source": {
+        "body_sha256": "8be49db140bfb3b5541732005e3f7374a9526c6cd66a6e09ee64bf7785ba5a80",
+        "encoding": "binary",
+        "length": 5,
+        "offset": 384,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "8be49db140bfb3b5541732005e3f7374a9526c6cd66a6e09ee64bf7785ba5a80"
+    },
+    "kept": "node115-dobj4-44539c",
+    "kept_offset": 0,
+    "kept_size": 5
+  },
+  {
+    "address": "0x4455d1",
+    "size": 9,
+    "sha256": "c3c36ba282fe709571a72a27394b9fef20c138d0cebbfa6525cc366cb1e5839d",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4478417,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-4455d1",
+      "label": "Status::ToString subcodes / Deadlock",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 9,
+      "source": {
+        "body_sha256": "c3c36ba282fe709571a72a27394b9fef20c138d0cebbfa6525cc366cb1e5839d",
+        "encoding": "binary",
+        "length": 9,
+        "offset": 389,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "c3c36ba282fe709571a72a27394b9fef20c138d0cebbfa6525cc366cb1e5839d"
+    },
+    "kept": "node115-dobj4-4455d1",
+    "kept_offset": 0,
+    "kept_size": 9
+  },
+  {
+    "address": "0x446560",
+    "size": 6,
+    "sha256": "c6dc95275e590f3931fe533923c05744cbeece38abc04eec3b0c977abff7121c",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4482400,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-446560",
+      "label": "Logger::Logv names / DEBUG",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 6,
+      "source": {
+        "body_sha256": "c6dc95275e590f3931fe533923c05744cbeece38abc04eec3b0c977abff7121c",
+        "encoding": "binary",
+        "length": 6,
+        "offset": 398,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "c6dc95275e590f3931fe533923c05744cbeece38abc04eec3b0c977abff7121c"
+    },
+    "kept": "node115-dobj4-446560",
+    "kept_offset": 0,
+    "kept_size": 6
+  },
+  {
+    "address": "0x446566",
+    "size": 6,
+    "sha256": "a67755545855584e793db96269cad937a52d6e8cca0fb3cb9ae66cef52f43fb8",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4482406,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-446566",
+      "label": "Logger::Logv names / FATAL",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 6,
+      "source": {
+        "body_sha256": "a67755545855584e793db96269cad937a52d6e8cca0fb3cb9ae66cef52f43fb8",
+        "encoding": "binary",
+        "length": 6,
+        "offset": 404,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "a67755545855584e793db96269cad937a52d6e8cca0fb3cb9ae66cef52f43fb8"
+    },
+    "kept": "node115-dobj4-446566",
+    "kept_offset": 0,
+    "kept_size": 6
+  },
+  {
+    "address": "0x44a603",
+    "size": 20,
+    "sha256": "3aeb206e7bb9687d04c436c33d6383e65f85f7622e6bf9d2bd81c9ed876619c1",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4498947,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44a603",
+      "label": "Status::ToString subcodes / Space limit reached",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 20,
+      "source": {
+        "body_sha256": "3aeb206e7bb9687d04c436c33d6383e65f85f7622e6bf9d2bd81c9ed876619c1",
+        "encoding": "binary",
+        "length": 20,
+        "offset": 410,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "3aeb206e7bb9687d04c436c33d6383e65f85f7622e6bf9d2bd81c9ed876619c1"
+    },
+    "kept": "node115-dobj4-44a603",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0x44a617",
+    "size": 25,
+    "sha256": "faf7c84679257e127774a60a4b2728f7effec5c414207b7bd6188a84cfebb3e3",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4498967,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44a617",
+      "label": "Status::ToString subcodes / Manual compaction paused",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 25,
+      "source": {
+        "body_sha256": "faf7c84679257e127774a60a4b2728f7effec5c414207b7bd6188a84cfebb3e3",
+        "encoding": "binary",
+        "length": 25,
+        "offset": 430,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "faf7c84679257e127774a60a4b2728f7effec5c414207b7bd6188a84cfebb3e3"
+    },
+    "kept": "node115-dobj4-44a617",
+    "kept_offset": 0,
+    "kept_size": 25
+  },
+  {
+    "address": "0x44a630",
+    "size": 22,
+    "sha256": "e0150465fa18189c250a61bdd1e1769b9fcab7ff0e8eae844bc78cc24398fed0",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4498992,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44a630",
+      "label": "Status::ToString subcodes / Merge operator failed",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 22,
+      "source": {
+        "body_sha256": "e0150465fa18189c250a61bdd1e1769b9fcab7ff0e8eae844bc78cc24398fed0",
+        "encoding": "binary",
+        "length": 22,
+        "offset": 455,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "e0150465fa18189c250a61bdd1e1769b9fcab7ff0e8eae844bc78cc24398fed0"
+    },
+    "kept": "node115-dobj4-44a630",
+    "kept_offset": 0,
+    "kept_size": 22
+  },
+  {
+    "address": "0x44d241",
+    "size": 17,
+    "sha256": "286f014dc0a23c0cfcc1e0cb31aba00ef576b6c17d07e77efbe90e5a2a3cfb7d",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4510273,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44d241",
+      "label": "Status::ToString subcodes / Txn not prepared",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 17,
+      "source": {
+        "body_sha256": "286f014dc0a23c0cfcc1e0cb31aba00ef576b6c17d07e77efbe90e5a2a3cfb7d",
+        "encoding": "binary",
+        "length": 17,
+        "offset": 477,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "286f014dc0a23c0cfcc1e0cb31aba00ef576b6c17d07e77efbe90e5a2a3cfb7d"
+    },
+    "kept": "node115-dobj4-44d241",
+    "kept_offset": 0,
+    "kept_size": 17
+  },
+  {
+    "address": "0x44e119",
+    "size": 24,
+    "sha256": "9f71d511dc841127929a756b629573375145f72706922d9b09217c6b9b81d455",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4514073,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44e119",
+      "label": "Status::ToString subcodes / Timeout Acquiring Mutex",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 24,
+      "source": {
+        "body_sha256": "9f71d511dc841127929a756b629573375145f72706922d9b09217c6b9b81d455",
+        "encoding": "binary",
+        "length": 24,
+        "offset": 494,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "9f71d511dc841127929a756b629573375145f72706922d9b09217c6b9b81d455"
+    },
+    "kept": "node115-dobj4-44e119",
+    "kept_offset": 0,
+    "kept_size": 24
+  },
+  {
+    "address": "0x44e131",
+    "size": 21,
+    "sha256": "a216592ffb85b28a3867e19f7d74cd392343b13c87f2075295abd8a4aac369d2",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4514097,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44e131",
+      "label": "Status::ToString subcodes / Memory limit reached",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 21,
+      "source": {
+        "body_sha256": "a216592ffb85b28a3867e19f7d74cd392343b13c87f2075295abd8a4aac369d2",
+        "encoding": "binary",
+        "length": 21,
+        "offset": 518,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "a216592ffb85b28a3867e19f7d74cd392343b13c87f2075295abd8a4aac369d2"
+    },
+    "kept": "node115-dobj4-44e131",
+    "kept_offset": 0,
+    "kept_size": 21
+  },
+  {
+    "address": "0x44fd37",
+    "size": 5,
+    "sha256": "ba680ea5c05f397d4269e23f9fd3b427eb8696448009543b81e70d872b08ba4d",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 4521271,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-44fd37",
+      "label": "Logger::Logv names / WARN",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 5,
+      "source": {
+        "body_sha256": "ba680ea5c05f397d4269e23f9fd3b427eb8696448009543b81e70d872b08ba4d",
+        "encoding": "binary",
+        "length": 5,
+        "offset": 539,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "ba680ea5c05f397d4269e23f9fd3b427eb8696448009543b81e70d872b08ba4d"
+    },
+    "kept": "node115-dobj4-44fd37",
+    "kept_offset": 0,
+    "kept_size": 5
+  },
+  {
+    "address": "0x481370",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 4723568,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-481370",
+      "label": "std futex Once invalid state diagnostic for 0x1768680",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 19,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-481370",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x48156c",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 4724076,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-48156c",
+      "label": "std futex Once invalid state diagnostic for 0x176fa90",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 79,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-48156c",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x5eae72",
+    "size": 33,
+    "sha256": "d8400259fcc25e4ad044497837752557ef1b87defafa48fffc1813ac7c3ad0ed",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "foundation",
+        "rust-std"
+      ]
+    ],
+    "corroboration": {
+      "address": 6205042,
+      "boundary_basis": "Complete 33-byte libstd input section, SimpleMessage length and RELATIVE pointer",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-paths/records.json",
+      "id": "node115-storage-dep-paths-5eae72",
+      "label": "Rust buffered writer error reached by 0x23378b0",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 33,
+      "source": {
+        "body_sha256": "d8400259fcc25e4ad044497837752557ef1b87defafa48fffc1813ac7c3ad0ed",
+        "encoding": "binary",
+        "length": 33,
+        "offset": 190,
+        "path": "research/work-items/RE-009-i3910-dep-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 unrelocated input section",
+      "target": "node115",
+      "target_body_sha256": "d8400259fcc25e4ad044497837752557ef1b87defafa48fffc1813ac7c3ad0ed"
+    },
+    "kept": "node115-dobj4-5eae72",
+    "kept_offset": 0,
+    "kept_size": 33
+  },
+  {
+    "address": "0x5f73fb",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 6255611,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-5f73fb",
+      "label": "std futex Once invalid state diagnostic for 0x27785d0",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 474,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-5f73fb",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x7bd823",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 8116259,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-7bd823",
+      "label": "std futex Once invalid state diagnostic for 0x3d59810",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 907,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-7bd823",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x919b18",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 9542424,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-919b18",
+      "label": "std futex Once invalid state diagnostic for 0x4f30850",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 967,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-919b18",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x92ae0c",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 9612812,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-92ae0c",
+      "label": "std futex Once invalid state diagnostic for 0x5626f50",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 1027,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-92ae0c",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x938571",
+    "size": 60,
+    "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-std"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "address": 9667953,
+      "boundary_basis": "Whole compiler input section, disjoint layout prediction and PC32 uses",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-rodata/records.json",
+      "id": "node115-storage-dep-rodata-938571",
+      "label": "std futex Once invalid state diagnostic for 0x594a500",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 60,
+      "source": {
+        "body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+        "encoding": "binary",
+        "length": 60,
+        "offset": 1087,
+        "path": "research/work-items/RE-009-i3910-dep-rodata/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 relocation-free constant",
+      "target": "node115",
+      "target_body_sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075"
+    },
+    "kept": "node115-dobj4-938571",
+    "kept_offset": 0,
+    "kept_size": 60
+  },
+  {
+    "address": "0x95d5a8",
+    "size": 50,
+    "sha256": "8e334b05601c242fa0c334af3ca5f065c8e6a11b81b59c7ba44d8df4c7aec275",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 9819560,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-95d5a8",
+      "label": "Status::ToString subcodes / Failed to acquire lock due to max_num_locks limit",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 50,
+      "source": {
+        "body_sha256": "8e334b05601c242fa0c334af3ca5f065c8e6a11b81b59c7ba44d8df4c7aec275",
+        "encoding": "binary",
+        "length": 50,
+        "offset": 563,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "8e334b05601c242fa0c334af3ca5f065c8e6a11b81b59c7ba44d8df4c7aec275"
+    },
+    "kept": "node115-dobj4-95d5a8",
+    "kept_offset": 0,
+    "kept_size": 50
+  },
+  {
+    "address": "0x96b2d0",
+    "size": 41,
+    "sha256": "27b5a7313ed730797a18a1518449afbf5970be44e4d7ec23cbeab45e1dc97201",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 9876176,
+      "boundary_basis": "Complete NUL-terminated SHF_MERGE string reached by a GCC data relocation",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-96b2d0",
+      "label": "Status::ToString subcodes / Insufficient capacity for merge operands",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 41,
+      "source": {
+        "body_sha256": "27b5a7313ed730797a18a1518449afbf5970be44e4d7ec23cbeab45e1dc97201",
+        "encoding": "binary",
+        "length": 41,
+        "offset": 613,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 GCC 13.3 string. Unique in its source-linked merge class.",
+      "target": "node115",
+      "target_body_sha256": "27b5a7313ed730797a18a1518449afbf5970be44e4d7ec23cbeab45e1dc97201"
+    },
+    "kept": "node115-dobj4-96b2d0",
+    "kept_offset": 0,
+    "kept_size": 41
+  },
+  {
+    "address": "0xb9eacc",
+    "size": 8,
+    "sha256": "8cfb3d79d45cb8e7efd6b2933c539ee551e7ff1b4fc581a938c33654c5efaaa9",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-b9eacc",
+      "address": 12184268,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-a-leaf-buffer-141ad30 (0x141ad30)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 5424,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "8cfb3d79d45cb8e7efd6b2933c539ee551e7ff1b4fc581a938c33654c5efaaa9"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x141ad30. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "8cfb3d79d45cb8e7efd6b2933c539ee551e7ff1b4fc581a938c33654c5efaaa9",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-unwind-sweep-hdr-b9eacc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xbe967c",
+    "size": 8,
+    "sha256": "442fca72cf7b87e6288709558cccde8293c0d8ee5b2ad1b6bc8e8ab4c793ad0a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-be967c",
+      "address": 12490364,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-xcopy-2c7f720 (0x2c7f720)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6088,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "442fca72cf7b87e6288709558cccde8293c0d8ee5b2ad1b6bc8e8ab4c793ad0a"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x2c7f720. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "442fca72cf7b87e6288709558cccde8293c0d8ee5b2ad1b6bc8e8ab4c793ad0a"
+    },
+    "kept": "node115-unwind-sweep-hdr-be967c",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xca6ed8",
+    "size": 24,
+    "sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-shared-rust-cie-ca6ed8",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Shared zR CIE from Rust 1.95.0 unwind records at 0xca6ed8",
+      "address": 13266648,
+      "section": ".eh_frame",
+      "size": 24,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-option-audit/common.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 24,
+        "body_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f"
+      },
+      "target_body_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+      "evidence": "research/work-items/RE-009-i3910-option-audit/records.json",
+      "source_kind": "Rust 1.95.0 common information entry with disjoint FDE and ELF evidence",
+      "boundary_basis": "Complete CIE. Both adjacent FDEs independently resolve the same link address"
+    },
+    "kept": "node115-unwind-section-ca6ed8",
+    "kept_offset": 0,
+    "kept_size": 24
+  },
+  {
+    "address": "0xca6f04",
+    "size": 48,
+    "sha256": "5cbace922ee0897009ac010d44f88974a76b46ae604f6d9ff5063b4e304d1edb",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-ca6f04",
+      "address": 13266692,
+      "section": ".eh_frame",
+      "size": 48,
+      "label": "FDE for node115-storage-a-leaf-buffer-141ad30 (0x141ad30)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 7032,
+        "length": 48,
+        "encoding": "binary",
+        "body_sha256": "5cbace922ee0897009ac010d44f88974a76b46ae604f6d9ff5063b4e304d1edb"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x141ad30. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "5cbace922ee0897009ac010d44f88974a76b46ae604f6d9ff5063b4e304d1edb",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-unwind-sweep-fde-ca6f04",
+    "kept_offset": 0,
+    "kept_size": 48
+  },
+  {
+    "address": "0x103d604",
+    "size": 32,
+    "sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-shared-rust-cie-103d604",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Shared zPLR CIE from Rust 1.95.0 unwind records at 0x103d604",
+      "address": 17028612,
+      "section": ".eh_frame",
+      "size": 32,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-option-audit/common.bin",
+        "encoding": "binary",
+        "offset": 24,
+        "length": 32,
+        "body_sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386"
+      },
+      "target_body_sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386",
+      "evidence": "research/work-items/RE-009-i3910-option-audit/records.json",
+      "source_kind": "Rust 1.95.0 common information entry with disjoint FDE and ELF evidence",
+      "boundary_basis": "Complete CIE. Both adjacent FDEs independently resolve the same link address"
+    },
+    "kept": "node115-unwind-section-103d604",
+    "kept_offset": 0,
+    "kept_size": 32
+  },
+  {
+    "address": "0x118e4c4",
+    "size": 56,
+    "sha256": "b7dfcf99a6d1c8c8ad1593da1a7ea295c1a8d889fc3f361b87fe7f7b34a61918",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-point-data-118e4c4",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive .eh_frame for 0x2c7f720",
+      "address": 18408644,
+      "size": 56,
+      "section": ".eh_frame",
+      "target_body_sha256": "b7dfcf99a6d1c8c8ad1593da1a7ea295c1a8d889fc3f361b87fe7f7b34a61918",
+      "evidence": "research/work-items/RE-009-i3910-point-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-point-placement/unwind.hex",
+        "encoding": "hex",
+        "offset": 300,
+        "length": 56,
+        "body_sha256": "b7dfcf99a6d1c8c8ad1593da1a7ea295c1a8d889fc3f361b87fe7f7b34a61918"
+      },
+      "source_kind": "Rust compiler object with placed references",
+      "boundary_basis": "Complete compiler data record with disjoint consumers or unwind references checked in the point-placement replay"
+    },
+    "kept": "node115-unwind-sweep-fde-118e4c4",
+    "kept_offset": 0,
+    "kept_size": 56
+  },
+  {
+    "address": "0x63f9f40",
+    "size": 32,
+    "sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+    "slots": 2,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "address": 104832832,
+      "boundary_basis": "Entire Display object via Error +40 and disjoint method evidence",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-indirect-data/records.json",
+      "id": "node115-storage-dep-indirect-data-63f9f40",
+      "label": "Display supertrait of anyhow ErrorImpl<shlex::QuoteError>",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-indirect-data/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "section": ".data.rel.ro",
+      "size": 32,
+      "source": {
+        "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-dep-indirect-data/data.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO object from vendored sources",
+      "target": "node115",
+      "target_body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
+    },
+    "kept": "node115-dobj4-63f9f40",
+    "kept_offset": 0,
+    "kept_size": 32
+  },
+  {
+    "address": "0x63f9f60",
+    "size": 88,
+    "sha256": "0e5b8639a34a95934d0e7bd74f027225d000f086a1b2194da8e5e43595ea4504",
+    "slots": 9,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-3910-dep-relro-63f9f60",
+      "label": "anyhow ErrorImpl boxed Error object for shlex QuoteError",
+      "component": "storage",
+      "target": "node115",
+      "address": 104832864,
+      "size": 88,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "0e5b8639a34a95934d0e7bd74f027225d000f086a1b2194da8e5e43595ea4504",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 88,
+        "length": 88,
+        "body_sha256": "0e5b8639a34a95934d0e7bd74f027225d000f086a1b2194da8e5e43595ea4504"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    "kept": "node115-dobj4-63f9f60",
+    "kept_offset": 0,
+    "kept_size": 88
+  },
+  {
+    "address": "0x64375c0",
+    "size": 32,
+    "sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e",
+    "slots": 2,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-3910-dep-relro-64375c0",
+      "label": "FromUtf8Error Debug vtable",
+      "component": "storage",
+      "target": "node115",
+      "address": 105084352,
+      "size": 32,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "rust-alloc",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 208,
+        "length": 32,
+        "body_sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    "kept": "node115-dobj4-64375c0",
+    "kept_offset": 0,
+    "kept_size": 32
+  },
+  {
+    "address": "0x6487598",
+    "size": 40,
+    "sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+    "slots": 2,
+    "owners": [
+      [
+        "foundation",
+        "rust-std"
+      ],
+      [
+        "foundation",
+        "rust-std"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-default-once-6487598",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "label": "OnceLock<Bytecode> forced initializer vtable used by persisted code decoding",
+      "section": ".data.rel.ro",
+      "address": 105411992,
+      "size": 40,
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "evidence": "research/work-items/RE-009-i3910-default34/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-default34/compiler.bin",
+        "encoding": "binary",
+        "offset": 1664,
+        "length": 40,
+        "body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO compiled .o vtable and independently predicted RELATIVE entries",
+      "boundary_basis": "One complete compiler section with two absolute relocations. The decoder selects the adapter. Text alone places both method addends.",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-default34/records.json",
+        "pointer": [
+          "outer",
+          "relocations"
+        ]
+      }
+    },
+    "kept": "node115-dobj4-6487598",
+    "kept_offset": 0,
+    "kept_size": 40
+  },
+  {
+    "address": "0x64f0190",
+    "size": 32,
+    "sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+    "slots": 1,
+    "owners": [
+      [
+        "node-runtime",
+        null
+      ],
+      [
+        "node-runtime",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-static-64f0190",
+      "label": "current executable label",
+      "component": "node-runtime",
+      "target": "node115",
+      "address": 105841040,
+      "size": 32,
+      "section": ".data",
+      "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+      "evidence": "research/work-items/RE-009-i3910-static-data/records.json",
+      "source_kind": "Rust 1.95.0 ThinLTO compiler inputs before dynamic relocation",
+      "boundary_basis": "ThinLTO LazyLock<String>, two Rust consumer offsets",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-static-data/cells.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-static-data/records.json",
+        "pointer": [
+          0,
+          "relocations"
+        ]
+      }
+    },
+    "kept": "node115-transport-named-data-64f0190",
+    "kept_offset": 0,
+    "kept_size": 32
+  },
+  {
+    "address": "0x64f01c0",
+    "size": 32,
+    "sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+    "slots": 1,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-static-64f01c0",
+      "label": "cached command line",
+      "component": "foundation",
+      "target": "node115",
+      "address": 105841088,
+      "size": 32,
+      "section": ".data",
+      "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+      "evidence": "research/work-items/RE-009-i3910-static-data/records.json",
+      "source_kind": "Rust 1.95.0 ThinLTO compiler inputs before dynamic relocation",
+      "boundary_basis": "ThinLTO LazyLock<String>, args_os callback and two Rust consumer offsets",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-static-data/cells.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 32,
+        "body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-static-data/records.json",
+        "pointer": [
+          1,
+          "relocations"
+        ]
+      }
+    },
+    "kept": "node115-fees-dataobj-64f01c0",
+    "kept_offset": 0,
+    "kept_size": 32
+  },
+  {
+    "address": "0x64fee70",
+    "size": 8,
+    "sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 105901680,
+      "boundary_basis": "Whole STT_OBJECT input section bound by GCC PC-relative operand",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-64fee70",
+      "label": "CacheKey process counter",
+      "relocations": null,
+      "section": ".data",
+      "size": 8,
+      "source": {
+        "body_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
+        "encoding": "binary",
+        "length": 8,
+        "offset": 718,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 compiled by GCC 13.3",
+      "target": "node115",
+      "target_body_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca"
+    },
+    "kept": "node115-dobj4-64fee70",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0x64fee80",
+    "size": 1,
+    "sha256": "148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        "native-libraries"
+      ],
+      [
+        "foundation",
+        "native-libraries"
+      ]
+    ],
+    "corroboration": {
+      "address": 105901696,
+      "boundary_basis": "Whole STT_OBJECT input section bound by GCC PC-relative operand",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-009-i3910-descriptor-proof/records.json",
+      "id": "node115-storage-descriptor-64fee80",
+      "label": "Block cache compatibility marker",
+      "relocations": null,
+      "section": ".data",
+      "size": 1,
+      "source": {
+        "body_sha256": "148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940",
+        "encoding": "binary",
+        "length": 1,
+        "offset": 726,
+        "path": "research/work-items/RE-009-i3910-descriptor-proof/compiled.bin"
+      },
+      "source_kind": "RocksDB 8.1.1 compiled by GCC 13.3",
+      "target": "node115",
+      "target_body_sha256": "148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940"
+    },
+    "kept": "node115-dobj4-64fee80",
+    "kept_offset": 0,
+    "kept_size": 1
+  }
+]

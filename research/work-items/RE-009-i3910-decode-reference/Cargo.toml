@@ -1,0 +1,157 @@
+[package]
+name = "decode-reference"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "decode-reference"
+path = "driver.rs"
+
+[lib]
+name = "admission"
+path = "probe.rs"
+
+[dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+rmp-serde = "=1.3.0"
+alloy-consensus = { version = "=2.1.1", default-features = false, features = ["serde", "std"] }
+alloy-eips = { version = "=2.1.1", default-features = false, features = ["serde"] }
+once_cell = "=1.21.4"
+bytes = "=1.11.1"
+serde_json = "=1.0.157"
+anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }
+
+node115-archive-block = { path = "../../../src/node115-db/archive-block" }
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["serde"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+alloy-consensus = { path = "../../../src/../src/node115-db/vendor/alloy-consensus-2.1.1" }
+alloy-eip2124 = { path = "../../../src/../src/node115-db/vendor/alloy-eip2124-0.2.0" }
+alloy-eip2930 = { path = "../../../src/../src/node115-db/vendor/alloy-eip2930-0.2.4" }
+alloy-eip7702 = { path = "../../../src/../src/node115-db/vendor/alloy-eip7702-0.6.4" }
+alloy-eip7928 = { path = "../../../src/../src/node115-db/vendor/alloy-eip7928-0.4.13" }
+alloy-eips = { path = "../../../src/../src/node115-db/vendor/alloy-eips-2.1.1" }
+alloy-primitives = { path = "../../../src/../src/node115-db/vendor/alloy-primitives-1.7.3" }
+alloy-rlp = { path = "../../../src/../src/node115-db/vendor/alloy-rlp-0.3.17" }
+alloy-rlp-derive = { path = "../../../src/../src/node115-db/vendor/alloy-rlp-derive-0.3.17" }
+alloy-serde = { path = "../../../src/../src/node115-db/vendor/alloy-serde-2.6.1" }
+alloy-trie = { path = "../../../src/../src/node115-db/vendor/alloy-trie-0.9.9" }
+alloy-tx-macros = { path = "../../../src/../src/node115-db/vendor/alloy-tx-macros-2.6.1" }
+arrayvec = { path = "../../../src/hl-node/vendor/arrayvec-0.7.9" }
+auto_impl = { path = "../../../src/../src/node115-db/vendor/auto_impl-1.4.0" }
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+base64 = { path = "../../../src/../src/node115-db/vendor/base64-0.20.0" }
+bindgen = { path = "../../../src/../src/node115-db/vendor/bindgen-0.65.1" }
+bitflags = { path = "../../../src/../src/node115-db/vendor/bitflags-1.3.2" }
+block-buffer-0-10-4 = { package = "block-buffer", path = "../../../src/../src/node115-db/vendor/block-buffer-0.10.4" }
+block-buffer-0-12-1 = { package = "block-buffer", path = "../../../src/../src/node115-db/vendor/block-buffer-0.12.1" }
+byteorder = { path = "../../../src/../src/node115-db/vendor/byteorder-1.5.1" }
+bytes = { path = "../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+bzip2-sys = { path = "../../../src/../src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8" }
+cc = { path = "../../../src/../src/node115-db/vendor/cc-1.13.0" }
+cexpr = { path = "../../../src/../src/node115-db/vendor/cexpr-0.6.0" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+clang-sys = { path = "../../../src/../src/node115-db/vendor/clang-sys-1.9.1" }
+const-hex = { path = "../../../src/../src/node115-db/vendor/const-hex-1.20.0" }
+convert_case = { path = "../../../src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0" }
+cpufeatures-0-2-17 = { package = "cpufeatures", path = "../../../src/../src/node115-db/vendor/cpufeatures-0.2.17" }
+cpufeatures-0-3-1 = { package = "cpufeatures", path = "../../../src/../src/node115-db/vendor/cpufeatures-0.3.1" }
+crc = { path = "../../../src/../src/node115-db/vendor/crc-3.4.0" }
+crc-catalog = { path = "../../../src/../src/node115-db/vendor/crc-catalog-2.5.0" }
+crypto-common-0-1-6 = { package = "crypto-common", path = "../../../src/../src/node115-db/vendor/crypto-common-0.1.6" }
+crypto-common-0-2-2 = { package = "crypto-common", path = "../../../src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2" }
+darling-0-23-0 = { package = "darling", path = "../../../src/../src/node115-db/vendor/darling-0.23.0" }
+darling-0-24-1 = { package = "darling", path = "../../../src/../src/node115-db/vendor/darling-0.24.1" }
+darling_core-0-23-0 = { package = "darling_core", path = "../../../src/../src/node115-db/vendor/darling_core-0.23.0" }
+darling_core-0-24-1 = { package = "darling_core", path = "../../../src/../src/node115-db/vendor/darling_core-0.24.1" }
+darling_macro-0-23-0 = { package = "darling_macro", path = "../../../src/../src/node115-db/vendor/darling_macro-0.23.0" }
+darling_macro-0-24-1 = { package = "darling_macro", path = "../../../src/../src/node115-db/vendor/darling_macro-0.24.1" }
+derive_more = { path = "../../../src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1" }
+derive_more-impl = { path = "../../../src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1" }
+digest-0-10-7 = { package = "digest", path = "../../../src/../src/node115-db/vendor/digest-0.10.7" }
+digest-0-11-3 = { package = "digest", path = "../../../src/node115-l1-block-number-precompile/vendor/digest-0.11.3" }
+either = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+find-msvc-tools = { path = "../../../src/../src/node115-db/vendor/find-msvc-tools-0.1.17" }
+foldhash = { path = "../../../src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }
+generic-array = { path = "../../../src/../src/node115-db/vendor/generic-array-0.14.9" }
+glob = { path = "../../../src/../src/node115-db/vendor/glob-0.3.4" }
+hashbrown = { path = "../../../src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2" }
+hybrid-array = { path = "../../../src/../src/node115-db/vendor/hybrid-array-0.4.15" }
+ident_case = { path = "../../../src/../src/node115-db/vendor/ident_case-1.0.1" }
+indexmap = { path = "../../../src/../src/node115-db/vendor/indexmap-2.14.2" }
+itoa = { path = "../../../src/node-runtime/vendor/itoa-1.0.19" }
+jobserver = { path = "../../../src/../src/node115-db/vendor/jobserver-0.1.35" }
+keccak = { path = "../../../src/../src/node115-db/vendor/keccak-0.2.2" }
+lazy_static = { path = "../../../src/../src/node115-db/vendor/lazy_static-1.5.1" }
+lazycell = { path = "../../../src/../src/node115-db/vendor/lazycell-1.3.0" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+libloading = { path = "../../../src/../src/node115-db/vendor/libloading-0.8.9" }
+librocksdb-sys = { path = "../../../src/../src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1" }
+libz-sys = { path = "../../../src/../src/node115-db/vendor/libz-sys-1.1.33" }
+lz4-sys = { path = "../../../src/../src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0" }
+memchr = { path = "../../../src/../src/node115-db/vendor/memchr-2.8.4" }
+minimal-lexical = { path = "../../../src/../src/node115-db/vendor/minimal-lexical-0.2.1" }
+nom = { path = "../../../src/../src/node115-db/vendor/nom-7.1.3" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+nybbles = { path = "../../../src/../src/node115-db/vendor/nybbles-0.4.9" }
+once_cell = { path = "../../../src/../src/node115-db/vendor/once_cell-1.21.4" }
+paste = { path = "../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+peeking_take_while = { path = "../../../src/../src/node115-db/vendor/peeking_take_while-0.1.2" }
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+pkg-config = { path = "../../../src/../src/node115-db/vendor/pkg-config-0.3.34" }
+prettyplease = { path = "../../../src/../src/node115-db/vendor/prettyplease-0.2.37" }
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+regex = { path = "../../../src/../src/node115-db/vendor/regex-1.13.2" }
+regex-automata = { path = "../../../src/../src/node115-db/vendor/regex-automata-0.4.19" }
+regex-syntax = { path = "../../../src/../src/node115-db/vendor/regex-syntax-0.8.12" }
+rmp = { path = "../../../src/../src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rocksdb = { path = "../../../src/../src/node115-db/vendor/rocksdb-0.21.0" }
+ruint = { path = "../../../src/../src/node115-db/vendor/ruint-1.21.1" }
+ruint-macro = { path = "../../../src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
+rustc-hash = { path = "../../../src/../src/node115-db/vendor/rustc-hash-1.1.0" }
+rustc_version = { path = "../../../src/node115-l1-block-number-precompile/vendor/rustc_version-0.4.1" }
+semver = { path = "../../../src/node115-l1-block-number-precompile/vendor/semver-1.0.28" }
+serde = { path = "../../../src/../src/node115-db/vendor/serde-1.0.228" }
+serde_core = { path = "../../../src/../src/node115-db/vendor/serde_core-1.0.228" }
+serde_derive = { path = "../../../src/../src/node115-db/vendor/serde_derive-1.0.228" }
+serde_json = { path = "../../../src/../src/node115-db/vendor/serde_json-1.0.157" }
+serde_with = { path = "../../../src/../src/node115-db/vendor/serde_with-3.25.0" }
+serde_with_macros = { path = "../../../src/../src/node115-db/vendor/serde_with_macros-3.25.0" }
+sha2 = { path = "../../../src/../src/node115-db/vendor/sha2-0.10.9" }
+sha3 = { path = "../../../src/node115-l1-block-number-precompile/vendor/sha3-0.11.0" }
+shlex-1-3-0 = { package = "shlex", path = "../../../src/../src/node115-db/vendor/shlex-1.3.0" }
+shlex-2-0-1 = { package = "shlex", path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+smallvec = { path = "../../../src/net-utils/vendor/smallvec-1.16.6" }
+strsim = { path = "../../../src/../src/node115-db/vendor/strsim-0.11.1" }
+syn-2-0-119 = { package = "syn", path = "../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+syn-3-0-10 = { package = "syn", path = "../../../src/node-runtime/vendor/syn-3.0.10" }
+thiserror = { path = "../../../src/../src/node115-db/vendor/thiserror-2.0.21" }
+thiserror-impl = { path = "../../../src/../src/node115-db/vendor/thiserror-impl-2.0.21" }
+tokio = { path = "../../../src/../src/node115-db/vendor/tokio-1.52.3" }
+tracing = { path = "../../../src/../src/node115-db/vendor/tracing-0.1.44" }
+tracing-core = { path = "../../../src/../src/node115-db/vendor/tracing-core-0.1.36" }
+typenum = { path = "../../../src/node115-l1-block-number-precompile/vendor/typenum-1.20.1" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+unicode-segmentation = { path = "../../../src/../src/node115-db/vendor/unicode-segmentation-1.13.3" }
+unicode-xid = { path = "../../../src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }
+vcpkg = { path = "../../../src/../src/node115-db/vendor/vcpkg-0.2.15" }
+version_check = { path = "../../../src/../src/node115-db/vendor/version_check-0.9.5" }
+zmij = { path = "../../../src/node-runtime/vendor/zmij-1.0.23" }
+zstd-sys = { path = "../../../src/../src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+
+[profile.release.package.decode-reference]
+codegen-units = 2

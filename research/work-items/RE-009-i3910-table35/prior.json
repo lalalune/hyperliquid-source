@@ -1,0 +1,328 @@
+{
+  "windows": [
+    {
+      "id": "node115-evm-table-slot-key-3d47d20",
+      "label": "evm state table Table<SlotKey>::key: prefix ++ address (20 B) ++ slot big-endian (32 B) (0x3d47d20)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64257312,
+      "end": 64257723,
+      "target_body_sha256": "f0e2fe83e9d6268d41a2c15c6423e09fbfcfa6ab5441e0008d0804e992409d91",
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 38861,
+        "length": 411,
+        "body_sha256": "1be27b9547e8009ff5d583b548e54694bc913ed4d8b39d2ebdc7caa4a7ea51b3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (411 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 358/411 B raw-equal, every other byte inside the 14 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          37,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-table-slot-key-3d47d20",
+        "label": "evm state table Table<SlotKey>::key: prefix ++ address (20 B) ++ slot big-endian (32 B) (0x3d47d20)",
+        "component": "evm",
+        "target": "node115",
+        "start": 64257312,
+        "end": 64257723,
+        "target_body_sha256": "f0e2fe83e9d6268d41a2c15c6423e09fbfcfa6ab5441e0008d0804e992409d91",
+        "source": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/ours.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 411,
+          "body_sha256": "df6915b8c0ac6f736a7596044ad2c756264cfb2b25540d0bcf895f9ffe43b596"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (411 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 358/411 B raw-equal, every other byte inside the 14 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+        "evidence": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+          "pointer": [
+            "functions",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-evm-table-b256-key-3d47ec0",
+      "label": "evm state table Table<B256>::key: [prefix, key bytes].concat() (0x3d47ec0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64257728,
+      "end": 64258073,
+      "target_body_sha256": "d2bfa73045704f8fa7a90377eeb0f5cebad495df85a45b4a12e4f8b1ea63ab21",
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 39272,
+        "length": 345,
+        "body_sha256": "0d950a582c1d00926cb89f69b9258112b540d64e806e28687bb398b2d4b85b1c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (345 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 288/345 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          38,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-table-b256-key-3d47ec0",
+        "label": "evm state table Table<B256>::key: [prefix, key bytes].concat() (0x3d47ec0)",
+        "component": "evm",
+        "target": "node115",
+        "start": 64257728,
+        "end": 64258073,
+        "target_body_sha256": "d2bfa73045704f8fa7a90377eeb0f5cebad495df85a45b4a12e4f8b1ea63ab21",
+        "source": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/ours.bin",
+          "encoding": "binary",
+          "offset": 411,
+          "length": 345,
+          "body_sha256": "da9cce1399c0cf248c662b64b058a44441708e7dfd47e82f2c1aabd9919f8e49"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (345 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 288/345 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+        "evidence": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+          "pointer": [
+            "functions",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-evm-table-address-key-3d48020",
+      "label": "evm state table Table<Address>::key: [prefix, key bytes].concat() (0x3d48020)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64258080,
+      "end": 64258427,
+      "target_body_sha256": "8749c2c735a855a69f81fd686d39216c2ae88374e40450e042115eeda0574189",
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 39617,
+        "length": 347,
+        "body_sha256": "3b0b67edb26b13eada56ba704dd8f0f0be59dd1646308babc7bc852e5addfc4d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (347 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 290/347 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          39,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-table-address-key-3d48020",
+        "label": "evm state table Table<Address>::key: [prefix, key bytes].concat() (0x3d48020)",
+        "component": "evm",
+        "target": "node115",
+        "start": 64258080,
+        "end": 64258427,
+        "target_body_sha256": "8749c2c735a855a69f81fd686d39216c2ae88374e40450e042115eeda0574189",
+        "source": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/ours.bin",
+          "encoding": "binary",
+          "offset": 756,
+          "length": 347,
+          "body_sha256": "60b499fc98b81c4ec9c058882ac78ab2b5b42c2ff602713e7db933a0a45e64fd"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (347 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 290/347 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+        "evidence": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+          "pointer": [
+            "functions",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-evm-table-decode-u256-3d48180",
+      "label": "evm state table decode::<U256>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d48180)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64258432,
+      "end": 64258849,
+      "target_body_sha256": "d249c2e61ec519adb9fef2ca1faecaa91a93a15c0e59e971d6d79073f57efbac",
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 39964,
+        "length": 417,
+        "body_sha256": "42998d135294e44672632a4d2843e95a34e0d4ddb52f05bc25f71f000ae2ab3d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (417 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 366/417 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          40,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-table-decode-u256-3d48180",
+        "label": "evm state table decode::<U256>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d48180)",
+        "component": "evm",
+        "target": "node115",
+        "start": 64258432,
+        "end": 64258849,
+        "target_body_sha256": "d249c2e61ec519adb9fef2ca1faecaa91a93a15c0e59e971d6d79073f57efbac",
+        "source": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/ours.bin",
+          "encoding": "binary",
+          "offset": 1103,
+          "length": 417,
+          "body_sha256": "da225f9018d71ef94e61ca011c8c11c9b2b6038d8843c1b30ef62c106a6442c3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (417 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 366/417 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+        "evidence": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+          "pointer": [
+            "functions",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-evm-table-decode-account-3d48330",
+      "label": "evm state table decode::<account>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d48330)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64258864,
+      "end": 64259301,
+      "target_body_sha256": "ffaf615ce32fa29e2332130d5e5157eabc3f2f1a135185fe5d24ddd2c55a9670",
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 40381,
+        "length": 437,
+        "body_sha256": "4491ca88557830786746ca0f769a51813d05fa9cd2a1e7724cf8a2b5c92bd47b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (437 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 386/437 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          41,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-table-decode-account-3d48330",
+        "label": "evm state table decode::<account>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d48330)",
+        "component": "evm",
+        "target": "node115",
+        "start": 64258864,
+        "end": 64259301,
+        "target_body_sha256": "ffaf615ce32fa29e2332130d5e5157eabc3f2f1a135185fe5d24ddd2c55a9670",
+        "source": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/ours.bin",
+          "encoding": "binary",
+          "offset": 1520,
+          "length": 437,
+          "body_sha256": "bf15ebd36c70b27c9620de41710414c33b5fe5a31fdd2ad7f667644203ddaacd"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (437 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 386/437 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+        "evidence": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+          "pointer": [
+            "functions",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-evm-table-decode-bytecode-3d484f0",
+      "label": "evm state table decode::<bytecode>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d484f0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64259312,
+      "end": 64259705,
+      "target_body_sha256": "e235c8efff5a4130fcfb3bb17a63f8e1ed609f0e2db47a0fc6358c9c7330dbeb",
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 40818,
+        "length": 393,
+        "body_sha256": "fcfc4d8719fd28542d9971c5d35984c9a7835096105bb76445de5aae154090b5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (393 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 341/393 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          42,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-evm-table-decode-bytecode-3d484f0",
+        "label": "evm state table decode::<bytecode>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d484f0)",
+        "component": "evm",
+        "target": "node115",
+        "start": 64259312,
+        "end": 64259705,
+        "target_body_sha256": "e235c8efff5a4130fcfb3bb17a63f8e1ed609f0e2db47a0fc6358c9c7330dbeb",
+        "source": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/ours.bin",
+          "encoding": "binary",
+          "offset": 1957,
+          "length": 393,
+          "body_sha256": "336e79136ac207edef22701efb7919151ec23562cf71cf1cba6ab9945e9fb694"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (393 B; rmp-serde 1.3.0, base64 0.20.0, alloy-primitives 1.7.3), linked with --emit-relocs: 341/393 B raw-equal, every other byte inside the 15 linker-emitted .rela.text fields; differing operands are callees only (jemalloc build; deserialize and error drop callees of the decoders)",
+        "evidence": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-evm-db-table-helpers/records.json",
+          "pointer": [
+            "functions",
+            5,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

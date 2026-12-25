@@ -1,0 +1,176 @@
+{
+  "controls": {
+    "changed_byte": 257,
+    "changed_cfa": 1,
+    "changed_cie": 1,
+    "changed_displacement_bit": 32,
+    "changed_lsda": 1,
+    "other_destination": 561
+  },
+  "forecast_sha256": "6eb290fd3e8560484d3d38e56f68aa63a843db1de6e6f50fd374eb33efe6652a",
+  "placed_sha256": "958e51a29e8f9684e6c76aee3b8c42f336051f2265475e2c8618882ed99a70eb",
+  "post_reveal": true,
+  "records": [
+    {
+      "accepted": true,
+      "comparison": {
+        "bytes": 257,
+        "equal_non_relocation_bytes": 257,
+        "non_relocation_bytes": 257,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 257,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "end": 72254897,
+      "family": "enums",
+      "fields": [
+        {
+          "addend": -4,
+          "kind": 2,
+          "match": true,
+          "observed": 105433872,
+          "observed_bytes": "3146fa01",
+          "offset": 43,
+          "predicted": 105433872,
+          "predicted_bytes": "3146fa01",
+          "proof": [
+            "shared Bridge2 quantity with empty second child"
+          ],
+          "role": "leaf0"
+        }
+      ],
+      "frame": {
+        "comparison": "equal",
+        "compiler": {
+          "cfa": "0400000000410e10440e60830202730e10410e08410e60026c0e10410e08410e60000000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "filters": {},
+          "lsda": "ffff011000bd010000bd0108e80100c5013c0000",
+          "personality": "rust_eh_personality",
+          "range": 257,
+          "sites": [
+            [
+              0,
+              189,
+              0,
+              0
+            ],
+            [
+              189,
+              8,
+              232,
+              0
+            ],
+            [
+              197,
+              60,
+              0,
+              0
+            ]
+          ],
+          "start": 72254640,
+          "types": []
+        },
+        "differences": [],
+        "native": {
+          "cfa": "0400000000410e10440e60830202730e10410e08410e60026c0e10410e08410e60000000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "cie_va": 17028612,
+          "fde": 19564684,
+          "filters": {},
+          "lsda": "ffff011000bd010000bd0108e80100c5013c0000",
+          "lsda_va": 3394824,
+          "personality": "rust_eh_personality",
+          "range": 257,
+          "sites": [
+            [
+              0,
+              189,
+              0,
+              0
+            ],
+            [
+              189,
+              8,
+              232,
+              0
+            ],
+            [
+              197,
+              60,
+              0,
+              0
+            ]
+          ],
+          "start": 72254640,
+          "types": []
+        }
+      },
+      "id": "node115-fp-elf-root-enum-44e84b0",
+      "predecessor": {
+        "bytes": 257,
+        "equal_non_relocation_bytes": 253,
+        "non_relocation_bytes": 253,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          43,
+          44,
+          45,
+          46
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 253,
+        "relocation_bytes": 4,
+        "relocation_qualified": true
+      },
+      "prior_sha256": "3195f4eea6e72e15b5afbc0f3fa81f5464cd9b58a8563cc292f6fa2eba643df0",
+      "raw_equal_bytes": 257,
+      "relocations": [],
+      "size": 257,
+      "source_body_sha256": "958e51a29e8f9684e6c76aee3b8c42f336051f2265475e2c8618882ed99a70eb",
+      "source_length": 257,
+      "source_offset": 0,
+      "start": 72254640,
+      "target_body_sha256": "958e51a29e8f9684e6c76aee3b8c42f336051f2265475e2c8618882ed99a70eb",
+      "trial": {
+        "comparison": {
+          "bytes": 257,
+          "equal_non_relocation_bytes": 257,
+          "non_relocation_bytes": 257,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 257,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "differences": [],
+        "masks": [],
+        "sha256": "958e51a29e8f9684e6c76aee3b8c42f336051f2265475e2c8618882ed99a70eb"
+      }
+    }
+  ],
+  "stage": "reserve",
+  "summary": {
+    "attempts": 1,
+    "bytes": 257,
+    "complete": 1,
+    "frame_equal": 1,
+    "frame_padding": 0,
+    "open": 0,
+    "prior": 253,
+    "proposed": 1,
+    "proposed_bytes": 257,
+    "proposed_prior": 253,
+    "proposed_raw": 257,
+    "raw": 257,
+    "sites": 3,
+    "subjects": 1,
+    "successes": 1,
+    "unmasked": 1
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
