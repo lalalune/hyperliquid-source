@@ -115,22 +115,50 @@
       "end": 66276009,
       "target_body_sha256": "d642b01f89d367eabd253009014c1bbb1eaa65a44dd495d1b96b903e7f3718ca",
       "source": {
-        "path": "research/work-items/RE-001-node115-p06-rayon-jobresult-drop/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3015891,
         "length": 233,
-        "body_sha256": "e8a41f382d8581f0c181c1650876f3f38dd8543ac0683e4be2a17fd5bfe95f40"
+        "body_sha256": "39280517d74fc6b6f4a7c17200ac7fc362d455b9bdf78bba8ea5ad9b8b582db3"
       },
       "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a layout-equivalent probe type",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-001-node115-p06-rayon-jobresult-drop/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-rayon-jobresult-drop/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          3,
+          2256,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p06-rayon-jobresult-drop-3f349c0",
+        "label": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>) (0x3f349c0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 66275776,
+        "end": 66276009,
+        "target_body_sha256": "d642b01f89d367eabd253009014c1bbb1eaa65a44dd495d1b96b903e7f3718ca",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-rayon-jobresult-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 233,
+          "body_sha256": "e8a41f382d8581f0c181c1650876f3f38dd8543ac0683e4be2a17fd5bfe95f40"
+        },
+        "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a layout-equivalent probe type",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-001-node115-p06-rayon-jobresult-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-rayon-jobresult-drop/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     }
   ]

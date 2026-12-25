@@ -427,22 +427,50 @@
       "end": 37074351,
       "target_body_sha256": "00e0f5600f24dad3ec500bf3b4e19c31c3199d1fe47acff90de63c019b744c53",
       "source": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3746,
+        "offset": 511109,
         "length": 831,
-        "body_sha256": "05c7d00fce26a459388fcece36df08640c7af9630ba77091ab2031095dd5450b"
+        "body_sha256": "a461986eff968cbe932fd2845175d239b4416c066d094376806bdd0317228dc8"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          12,
+          467,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-alloc-unit-split-235b270",
+        "label": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter for 64-byte rows, stand-in element ([u8; 20], [u64; 5]), probe program ao (0x235b270)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37073520,
+        "end": 37074351,
+        "target_body_sha256": "00e0f5600f24dad3ec500bf3b4e19c31c3199d1fe47acff90de63c019b744c53",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+          "encoding": "binary",
+          "offset": 3746,
+          "length": 831,
+          "body_sha256": "05c7d00fce26a459388fcece36df08640c7af9630ba77091ab2031095dd5450b"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -655,22 +683,50 @@
       "end": 37165251,
       "target_body_sha256": "1aa6a68f21465f8b8d50077f1d3d948cb35bad275745e20a394d03a5338867ec",
       "source": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 6741,
+        "offset": 515825,
         "length": 995,
-        "body_sha256": "7e3ee0e8a7755d3fd11026612e0acfe16cb67931f12a57e7866073d09d4f09e9"
+        "body_sha256": "ed1a4b557428210d853503ad4ab730e9fa2d68cb8f0e3cb0d3fd0cc05c45a763"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          18,
+          472,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-alloc-unit-split-23714e0",
+        "label": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter for 96-byte rows, stand-in element ([u8; 20], [u64; 9]), probe program ao (0x23714e0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37164256,
+        "end": 37165251,
+        "target_body_sha256": "1aa6a68f21465f8b8d50077f1d3d948cb35bad275745e20a394d03a5338867ec",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+          "encoding": "binary",
+          "offset": 6741,
+          "length": 995,
+          "body_sha256": "7e3ee0e8a7755d3fd11026612e0acfe16cb67931f12a57e7866073d09d4f09e9"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -827,22 +883,50 @@
       "end": 37188116,
       "target_body_sha256": "86f5927bb188c1ee59f219ea925f93df6391ac00bf370feb091f27d891af9f34",
       "source": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 4577,
+        "offset": 516820,
         "length": 644,
-        "body_sha256": "1ef8dac00bbef474b965e7c125d65e16687a104d256e1bded24bd41a97c8225b"
+        "body_sha256": "bfef9aa7c51012049408579a2ac04acb7dc6d9e03342a7c99c7c5e2e0a5b6248"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          22,
+          473,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-alloc-unit-split-2376f90",
+        "label": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter for 32-byte rows, stand-in element ([u8; 20], [u64; 1]), probe program ao (0x2376f90)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37187472,
+        "end": 37188116,
+        "target_body_sha256": "86f5927bb188c1ee59f219ea925f93df6391ac00bf370feb091f27d891af9f34",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+          "encoding": "binary",
+          "offset": 4577,
+          "length": 644,
+          "body_sha256": "1ef8dac00bbef474b965e7c125d65e16687a104d256e1bded24bd41a97c8225b"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+          "pointer": [
+            "records",
+            22,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -855,22 +939,50 @@
       "end": 37192841,
       "target_body_sha256": "d9b3cbe64b1bbed401cd1296ce657fa08ca9f0193c98660980f64b2103652d3d",
       "source": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2022,
+        "offset": 517464,
         "length": 617,
-        "body_sha256": "676450987b3cf06706cfef61bd0f0dcd168039afb20195f079a712b86c471c9d"
+        "body_sha256": "9f9af61a24b8c6e055b57cbff781c993416394c1e1e469cc5d8bd3c9392f8824"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          23,
+          474,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-alloc-unit-split-2378220",
+        "label": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter for 24-byte rows, stand-in element (u64, [u64; 2]), probe program wo (0x2378220)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37192224,
+        "end": 37192841,
+        "target_body_sha256": "d9b3cbe64b1bbed401cd1296ce657fa08ca9f0193c98660980f64b2103652d3d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+          "encoding": "binary",
+          "offset": 2022,
+          "length": 617,
+          "body_sha256": "676450987b3cf06706cfef61bd0f0dcd168039afb20195f079a712b86c471c9d"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -883,22 +995,50 @@
       "end": 37207757,
       "target_body_sha256": "06b2a467cdfc57a3868ff5740e898841e061c87b8965e58f2fdfcecb928898e7",
       "source": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 5221,
+        "offset": 518081,
         "length": 797,
-        "body_sha256": "935fb292280e9a891c11c8ce045b29a4ab7022640fc7210cc14ae79fade965eb"
+        "body_sha256": "31256626a03b4744b1d3eb6f5c3a7cc1c332392d49b12f670b2c1e69e856c9f8"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          24,
+          475,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-alloc-unit-split-237bbb0",
+        "label": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter for 56-byte rows, stand-in element ([u8; 20], [u64; 4]), probe program ao (0x237bbb0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37206960,
+        "end": 37207757,
+        "target_body_sha256": "06b2a467cdfc57a3868ff5740e898841e061c87b8965e58f2fdfcecb928898e7",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+          "encoding": "binary",
+          "offset": 5221,
+          "length": 797,
+          "body_sha256": "935fb292280e9a891c11c8ce045b29a4ab7022640fc7210cc14ae79fade965eb"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+          "pointer": [
+            "records",
+            24,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -987,22 +1127,50 @@
       "end": 37236631,
       "target_body_sha256": "d54896a08fa6548de14d05b4c7472bc7030cf52aa7dcab64262ad029c274ea15",
       "source": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1311,
+        "offset": 518878,
         "length": 711,
-        "body_sha256": "ca7b57bf284bebc37aa37dea5c86e9b2f20c48c236a4140fa5c4d746cc1c3a56"
+        "body_sha256": "aa150c30ac361da16f14b5758644d9f1a57c2573e461644057b32cb2d7384576"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          27,
+          476,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-alloc-unit-split-2382cd0",
+        "label": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter for 40-byte rows, stand-in element ([u8; 20], [u64; 2]), probe program ao (0x2382cd0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37235920,
+        "end": 37236631,
+        "target_body_sha256": "d54896a08fa6548de14d05b4c7472bc7030cf52aa7dcab64262ad029c274ea15",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/bodies.bin",
+          "encoding": "binary",
+          "offset": 1311,
+          "length": 711,
+          "body_sha256": "ca7b57bf284bebc37aa37dea5c86e9b2f20c48c236a4140fa5c4d746cc1c3a56"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the unit-split probe (codegen-units 2, callers in the largest unit) outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-unit-split/records.json",
+          "pointer": [
+            "records",
+            27,
+            "relocations"
+          ]
+        }
       }
     },
     {

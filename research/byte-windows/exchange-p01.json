@@ -1604,24 +1604,52 @@
       "end": 80664066,
       "target_body_sha256": "5ac1a21e6205e932d5fba2d797b5e0070aa18c04baa8596d97dc0ee3559ef6fd",
       "source": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4105418,
         "length": 2050,
-        "body_sha256": "af975c5a3bb91c2ec8a6640ff09ec0b75a95a262224f525ae4a2d825b4559fdb"
+        "body_sha256": "1da0fa9753e362c0342dbbdd1bdef8cdcdc0d0e5378f0638b30867e5135043c6"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          18,
+          3193,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-foundation-l1map-bulk-push-4cece00",
+        "label": "BTreeMap bulk_push for L1Map pairs (layout representative) (0x4cece00)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 80662016,
+        "end": 80664066,
+        "target_body_sha256": "5ac1a21e6205e932d5fba2d797b5e0070aa18c04baa8596d97dc0ee3559ef6fd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2050,
+          "body_sha256": "af975c5a3bb91c2ec8a6640ff09ec0b75a95a262224f525ae4a2d825b4559fdb"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-foundation-l1map-from-iter-4d541f0",
@@ -1821,22 +1849,49 @@
       "end": 81089052,
       "target_body_sha256": "671bb93958933d8e3b88e45e03a676689efd3d2bfc6657d5b9e4cbbe6f46d56f",
       "source": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2629,
+        "offset": 4155243,
         "length": 476,
-        "body_sha256": "9855deea87ffc4bcbe40dc7dcdae45e210f75ba4bc4a59b0bfa2aeed1b421592"
+        "body_sha256": "6bcaa04e015a7346df8727386e0c5d5fad7f2e0e557e8da102ded9c2ed05b49a"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          23,
+          3219,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-l1map-from-iter-4d55040",
+        "label": "L1Map::from_iter, u64 key, 8-byte value, 32-byte iterator (layout representative) (0x4d55040)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81088576,
+        "end": 81089052,
+        "target_body_sha256": "671bb93958933d8e3b88e45e03a676689efd3d2bfc6657d5b9e4cbbe6f46d56f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+          "encoding": "binary",
+          "offset": 2629,
+          "length": 476,
+          "body_sha256": "9855deea87ffc4bcbe40dc7dcdae45e210f75ba4bc4a59b0bfa2aeed1b421592"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        }
       }
     },
     {
