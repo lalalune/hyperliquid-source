@@ -142,6 +142,9 @@ def extra_decode(image, va):
     elif op == 0x0f42:
         kw.update(op='cmovb')
     elif op in (0x0f95, 0x0f92, 0x0f96, 0x0f97):
+        if reg & 7:
+            # SETcc is 0F 90-9F /0: a non-zero ModRM reg field is reserved.
+            raise Reject('setcc with a non-zero reg field at 0x%x' % va)
         kw.update(op={0x0f95: 'setne', 0x0f92: 'setb', 0x0f96: 'setbe', 0x0f97: 'seta'}[op], size=1)
     elif op == 0x0f10:
         kw.update(op='movsd_load', size=8)
