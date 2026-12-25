@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 import unittest
@@ -68,6 +69,11 @@ class PayloadLinks(unittest.TestCase):
                 return text
 
             self.assertNotEqual(old, read(analyze, damaged)[0])
+
+        # The signer enum is found by its three labels alone.
+        for source in (frozen, current):
+            body = source('user').split('pub enum CSignerAction {', 1)[1].split('\n    }', 1)[0]
+            self.assertEqual(re.findall(r'#\[serde\(rename = "(\w+)"\)\]', body), ['unjailSelf', 'jailSelf', 'voteJail'])
 
     def test_peer_ordinals_and_live_records(self):
         live = json.loads((data.ALT/'comparison.json').read_bytes())['records']

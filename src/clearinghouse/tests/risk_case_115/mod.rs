@@ -1,7 +1,12 @@
 //! The text form of a clearinghouse in the `RE-007-node115-i3916-*` vectors.
 
+// Each test uses a part of this.
+#![allow(dead_code)]
+
+use std::collections::BTreeSet;
 use std::fmt::Display;
 
+use clearinghouse::auto_deleverage::AdlOutcome;
 use clearinghouse::backstop_takeover::BackstopPlan;
 use clearinghouse::oracle_close::{
     OpenOrderAssetRow, OpenOrderUserLedger, OraclePriceRow, PerpAssetMeta, PerpClearinghouseState,
@@ -150,4 +155,28 @@ pub fn push_state(out: &mut String, c: &Case, saturated: bool) {
         users.iter().for_each(|user| push(out, user[0]));
     }
     push(out, format_args!("adl-shortfall-remaining {} next {}", c.adl_shortfall_remaining, c.next_id));
+}
+
+/// The result of `0x446c200` up to its counter; the clearinghouse follows with `push_state`.
+pub fn push_deleveraging(out: &mut String, done: &AdlOutcome, collected: &[i64], case: &Case, checked: &BTreeSet<Address>) {
+    let trades: Vec<_> = done.trades.iter().flat_map(|(side, made)| made.iter().map(move |t| (side, t))).collect();
+    push(out, format_args!("rounds {} trades {}", done.rounds, trades.len()));
+    for ((asset, short), t) in trades {
+        push(out, format_args!("{asset} {} {}", u8::from(*short), t.id));
+        push(out, format_args!("{} {} {} {}", t.buyer[0], t.buyer_szi, t.seller[0], t.seller_szi));
+        push(out, format_args!("{} {} {}", t.px, t.size, t.ntl));
+        push(out, t.isolated.map_or(-1, i128::from));
+    }
+    push(out, format_args!("closed {}", done.closed.len()));
+    for (asset, users) in &done.closed {
+        push(out, format_args!("{asset} {}", users.len()));
+        users.iter().for_each(|user| push(out, user[0]));
+    }
+    push(out, format_args!("collected {}", collected.len()));
+    collected.iter().for_each(|v| push(out, v));
+    push(out, format_args!("recent {}", case.ch.recent_oi.len()));
+    case.ch.recent_oi.iter().for_each(|(asset, v)| push(out, format_args!("{asset} {v}")));
+    push(out, format_args!("checked {}", checked.len()));
+    checked.iter().for_each(|user| push(out, user[0]));
+    push(out, format_args!("id {}", case.next_id));
 }

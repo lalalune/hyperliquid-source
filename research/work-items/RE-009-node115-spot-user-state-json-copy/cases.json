@@ -1,0 +1,41 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Third pretty JSON writer of the spot user state",
+  "issues": "#3923, #11389",
+  "notes": "`0x2759eb0` writes the spot state of one user as pretty JSON into a byte vector: `b` (balances per token), `D` (volumes per day) and `S` (volume sums), each left\nout when it equals its default. It is the third copy of `0x4d78240` and `0x3bff710` (RE-002-node115-state-sequence-writers) and differs in the field `D`: the entry\nis written in place and the map is written by a call of `0x2d56d70`, where the other copies call one entry function.\n\nWhat decides this is the distance between the codegen units. ThinLTO imports a function into the unit of its caller only up to a size limit, and the limit shrinks\nwith every further step. When the volume type is compiled in the unit of the record, its map writer is one step away, is imported and makes the entry function so\nlarge that it stays a call. When the volume type is in another unit, the map writer is a step further and stays a call, and the small entry is written in place.\n\nControl: the harness reproduces both forms. With the record in a module of its own (as committed) the function equals `0x2759eb0`, at 8, 12 and 16 units. With the\npart `m0`, which uses the definition beside the volume types, it equals `0x4d78240` and `0x3bff710`. The inference for the node is that the record and the volume\ntype are in different codegen units in the first of the three crates that write this state, and in the same one in the other two.\n\nObserved: bytes, keys, offsets (`D` at +0x20, `S` at +0x40), the default tests, call targets, and the panic locations of serde_json 1.0.154. Inferred: names. The\ntypes come from RE-002-node115-trading-state-encoders, whose modules are used from their place; `main.rs` is its `body.rs` with other roots.\n\nBuild device: `Shared`, a second record with the balance type, and the list of roots in `main`.\n"
+ },
+ "bindings": {
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_20spot_user_state_json6l1_mapINtB5_5L1MapNtB7_5TokenNtNtB7_4exch11UserBalanceENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3b590",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_20spot_user_state_json6l1_mapINtB5_5L1MapNtNtB7_4exch4DateNtNtB7_4book17AddCrossScaledVlmENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3aa40",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_20spot_user_state_json6l1_map5L1MapNtB2R_5TokenNtNtB2R_4exch11UserBalanceEEB2R_(\\.llvm\\.\\d+)?$": "0x259ffc0",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_20spot_user_state_json(\\.llvm\\.\\d+)?$": "0x26077c0",
+  "^_RINvXs3_NtCs[0-9A-Za-z]+_20spot_user_state_json6l1_mapINtB6_5L1MapNtNtB8_4exch4DateNtNtB8_4book17AddCrossScaledVlmENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2K_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$": "0x2d56d70",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_20spot_user_state_json4booksu_1__NtB5_15ScaledAndRawVlmNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2a_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x27586c0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_20spot_user_state_json(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_20spot_user_state_json4book15DailyScaledVlmsEBK_(\\.llvm\\.\\d+)?$": "0x26b1d10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_20spot_user_state_json6l1_map5L1MapNtBL_5TokenNtNtBL_4exch11UserBalanceEEBL_(\\.llvm\\.\\d+)?$": "0x26aa170",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2759eb0",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_20spot_user_state_json5state1__NtB5_13SpotUserStateNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB26_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "<spot_user_state_json::state::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::Pretty [probe names]"
+  }
+ ]
+}
