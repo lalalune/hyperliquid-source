@@ -10,22 +10,42 @@
       "label": "Clocked JSON line for child_peers status (0x50e7c90)",
       "target_body_sha256": "eb56923669adfb5eac17a7568896de6fd75b3bd9ad10b670861ba8c95f4af049",
       "source": {
-        "path": "research/work-items/RE-012-i3927-child-peer-status-line/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4257178,
         "length": 1168,
-        "body_sha256": "c4f45559dc83f3abba2a8dee75053e397b0278d3d8b907c5bb8b297486d25080"
+        "body_sha256": "eb56923669adfb5eac17a7568896de6fd75b3bd9ad10b670861ba8c95f4af049"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested child snapshot reporter",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, borrowed peer map, ring and tree calls, typed key and value, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-child-peer-status-50e7c90",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84835472,
+        "end": 84836640,
+        "label": "Clocked JSON line for child_peers status (0x50e7c90)",
+        "target_body_sha256": "eb56923669adfb5eac17a7568896de6fd75b3bd9ad10b670861ba8c95f4af049",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-child-peer-status-line/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1168,
+          "body_sha256": "c4f45559dc83f3abba2a8dee75053e397b0278d3d8b907c5bb8b297486d25080"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested child snapshot reporter",
+        "boundary_basis": "Full #115 .text FDE, borrowed peer map, ring and tree calls, typed key and value, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

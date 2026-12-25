@@ -809,22 +809,42 @@
       "end": 21411935,
       "target_body_sha256": "f86f35f9c07f0ba612990fef55bde4eb733df2427412f597877a9f62f3462b79",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-core-logic-wave2/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 682,
+        "offset": 0,
         "length": 63,
-        "body_sha256": "74cd26945d87accd6d82d59fdef27cdc9d9997c8be33d08d9fe5e5117b636cbd"
+        "body_sha256": "f86f35f9c07f0ba612990fef55bde4eb733df2427412f597877a9f62f3462b79"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          20,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-146b820",
+        "label": "base/src/lu.rs drop_in_place::<TwoExtPtrs> (0x15d8860) [FDE twin of 0x15d8860; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21411872,
+        "end": 21411935,
+        "target_body_sha256": "f86f35f9c07f0ba612990fef55bde4eb733df2427412f597877a9f62f3462b79",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-core-logic-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 682,
+          "length": 63,
+          "body_sha256": "74cd26945d87accd6d82d59fdef27cdc9d9997c8be33d08d9fe5e5117b636cbd"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            20,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1592,21 +1612,41 @@
       "end": 21816920,
       "target_body_sha256": "7bb939567007dfa7735222fc459735526ed3b7a922c66a4161fb012f1e845409",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 33195,
+        "length": 120,
+        "body_sha256": "7bb939567007dfa7735222fc459735526ed3b7a922c66a4161fb012f1e845409"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          41,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-14ce5e0",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21816800,
+        "end": 21816920,
+        "target_body_sha256": "7bb939567007dfa7735222fc459735526ed3b7a922c66a4161fb012f1e845409",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            41,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1618,21 +1658,41 @@
       "end": 21817048,
       "target_body_sha256": "f83ca90aaa9b16fcc65c1d918d590fbaab26df96a31ec847d0793adf5a5a96a2",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 33315,
+        "length": 120,
+        "body_sha256": "f83ca90aaa9b16fcc65c1d918d590fbaab26df96a31ec847d0793adf5a5a96a2"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          42,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-14ce660",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21816928,
+        "end": 21817048,
+        "target_body_sha256": "f83ca90aaa9b16fcc65c1d918d590fbaab26df96a31ec847d0793adf5a5a96a2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            42,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1644,21 +1704,41 @@
       "end": 21817176,
       "target_body_sha256": "567f9eed42efd1405fedce7d2783ec1afdef75fdd84f06e9d6fd04c0e30841ff",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 33435,
+        "length": 120,
+        "body_sha256": "567f9eed42efd1405fedce7d2783ec1afdef75fdd84f06e9d6fd04c0e30841ff"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          43,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-14ce6e0",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21817056,
+        "end": 21817176,
+        "target_body_sha256": "567f9eed42efd1405fedce7d2783ec1afdef75fdd84f06e9d6fd04c0e30841ff",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            43,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1670,21 +1750,41 @@
       "end": 21817560,
       "target_body_sha256": "486980cf428c1a26c03d52f9dc7a222f2f6be6ce1c9eb0c2fd5ed281352d2544",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 33675,
+        "length": 120,
+        "body_sha256": "486980cf428c1a26c03d52f9dc7a222f2f6be6ce1c9eb0c2fd5ed281352d2544"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          44,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-14ce860",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21817440,
+        "end": 21817560,
+        "target_body_sha256": "486980cf428c1a26c03d52f9dc7a222f2f6be6ce1c9eb0c2fd5ed281352d2544",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            44,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1696,21 +1796,41 @@
       "end": 21817688,
       "target_body_sha256": "4a6ffa90f95f60b58679e8f8b1db66da2adc3a5b6a91204250bfe013371f0b54",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 33795,
+        "length": 120,
+        "body_sha256": "4a6ffa90f95f60b58679e8f8b1db66da2adc3a5b6a91204250bfe013371f0b54"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          45,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-14ce8e0",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 21817568,
+        "end": 21817688,
+        "target_body_sha256": "4a6ffa90f95f60b58679e8f8b1db66da2adc3a5b6a91204250bfe013371f0b54",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            45,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1777,57 +1897,24 @@
       "end": 22029075,
       "target_body_sha256": "6f1ec1e23afe22443695ba741401da9d567611aed6ca8ea2b87e348493b05de0",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
-      },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
-      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          47,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-fde-twin-1502420",
-      "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
-      "component": "foundation",
-      "target": "node115",
-      "start": 22029344,
-      "end": 22029459,
-      "target_body_sha256": "03d6dce9515e067f5bdd60828fa1511868cc09bfa343c9ecd222bfcc173d2e33",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 540,
+        "offset": 37055,
         "length": 115,
-        "body_sha256": "6fac1827216f3825f8621b2a635469ebf855efdffa3638d01683dc0ef590ae72"
+        "body_sha256": "6f1ec1e23afe22443695ba741401da9d567611aed6ca8ea2b87e348493b05de0"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-fde-twin-1502420",
+        "id": "node115-fde-twin-15022a0",
         "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
         "component": "foundation",
         "target": "node115",
-        "start": 22029344,
-        "end": 22029459,
-        "target_body_sha256": "03d6dce9515e067f5bdd60828fa1511868cc09bfa343c9ecd222bfcc173d2e33",
+        "start": 22028960,
+        "end": 22029075,
+        "target_body_sha256": "6f1ec1e23afe22443695ba741401da9d567611aed6ca8ea2b87e348493b05de0",
         "source": {
           "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
           "encoding": "hex",
@@ -1841,9 +1928,82 @@
           "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
           "pointer": [
             "records",
-            48,
+            47,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-fde-twin-1502420",
+      "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22029344,
+      "end": 22029459,
+      "target_body_sha256": "03d6dce9515e067f5bdd60828fa1511868cc09bfa343c9ecd222bfcc173d2e33",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 37422,
+        "length": 115,
+        "body_sha256": "03d6dce9515e067f5bdd60828fa1511868cc09bfa343c9ecd222bfcc173d2e33"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-1502420",
+        "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22029344,
+        "end": 22029459,
+        "target_body_sha256": "03d6dce9515e067f5bdd60828fa1511868cc09bfa343c9ecd222bfcc173d2e33",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 540,
+          "length": 115,
+          "body_sha256": "6fac1827216f3825f8621b2a635469ebf855efdffa3638d01683dc0ef590ae72"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-1502420",
+          "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22029344,
+          "end": 22029459,
+          "target_body_sha256": "03d6dce9515e067f5bdd60828fa1511868cc09bfa343c9ecd222bfcc173d2e33",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              48,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1856,23 +2016,16 @@
       "end": 22036771,
       "target_body_sha256": "29f2ad4862365767feb794851b18bf810e9304f2f9fe79c29da340473ac5bf71",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 655,
+        "offset": 41325,
         "length": 115,
-        "body_sha256": "083a7ced81e67b6ff33dd172643475caf803cc1233ca4b434edaec43188869c4"
+        "body_sha256": "29f2ad4862365767feb794851b18bf810e9304f2f9fe79c29da340473ac5bf71"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-15040b0",
         "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
@@ -1882,21 +2035,48 @@
         "end": 22036771,
         "target_body_sha256": "29f2ad4862365767feb794851b18bf810e9304f2f9fe79c29da340473ac5bf71",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
-          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 655,
+          "length": 115,
+          "body_sha256": "083a7ced81e67b6ff33dd172643475caf803cc1233ca4b434edaec43188869c4"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            49,
+            5,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-15040b0",
+          "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22036656,
+          "end": 22036771,
+          "target_body_sha256": "29f2ad4862365767feb794851b18bf810e9304f2f9fe79c29da340473ac5bf71",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              49,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1909,23 +2089,16 @@
       "end": 22036899,
       "target_body_sha256": "e3e93322314a432ece2391752d3a91d3ac560b163d826aa99f75e771514a0dce",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 770,
+        "offset": 41440,
         "length": 115,
-        "body_sha256": "befc2d84856a4e11a88f6d96e1325c4a3171af4aa199237db6e329acdc514d04"
+        "body_sha256": "e3e93322314a432ece2391752d3a91d3ac560b163d826aa99f75e771514a0dce"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          6,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-1504130",
         "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
@@ -1935,21 +2108,48 @@
         "end": 22036899,
         "target_body_sha256": "e3e93322314a432ece2391752d3a91d3ac560b163d826aa99f75e771514a0dce",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
-          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 770,
+          "length": 115,
+          "body_sha256": "befc2d84856a4e11a88f6d96e1325c4a3171af4aa199237db6e329acdc514d04"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            50,
+            6,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-1504130",
+          "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22036784,
+          "end": 22036899,
+          "target_body_sha256": "e3e93322314a432ece2391752d3a91d3ac560b163d826aa99f75e771514a0dce",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              50,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1962,23 +2162,16 @@
       "end": 22191823,
       "target_body_sha256": "575380064166678785c2def7c66eaa0f8f280bc79d5a3d05e14f7beaa85abdf3",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 943,
+        "offset": 69518,
         "length": 63,
-        "body_sha256": "c503c4b92d915290ffb4834724452cc2756944a10056f7e78c33a6385c5615ad"
+        "body_sha256": "575380064166678785c2def7c66eaa0f8f280bc79d5a3d05e14f7beaa85abdf3"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-1529e90",
         "label": "base/src/lu.rs drop_in_place::<TwoExtPtrs> (0x15d8860) [FDE twin of 0x15d8860; relocation destinations unverified]",
@@ -1988,22 +2181,49 @@
         "end": 22191823,
         "target_body_sha256": "575380064166678785c2def7c66eaa0f8f280bc79d5a3d05e14f7beaa85abdf3",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-core-logic-wave2/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 682,
+          "offset": 943,
           "length": 63,
-          "body_sha256": "74cd26945d87accd6d82d59fdef27cdc9d9997c8be33d08d9fe5e5117b636cbd"
+          "body_sha256": "c503c4b92d915290ffb4834724452cc2756944a10056f7e78c33a6385c5615ad"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            51,
+            8,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-1529e90",
+          "label": "base/src/lu.rs drop_in_place::<TwoExtPtrs> (0x15d8860) [FDE twin of 0x15d8860; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22191760,
+          "end": 22191823,
+          "target_body_sha256": "575380064166678785c2def7c66eaa0f8f280bc79d5a3d05e14f7beaa85abdf3",
+          "source": {
+            "path": "research/work-items/RE-001-i3906-foundation-core-logic-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 682,
+            "length": 63,
+            "body_sha256": "74cd26945d87accd6d82d59fdef27cdc9d9997c8be33d08d9fe5e5117b636cbd"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              51,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2343,21 +2563,41 @@
       "end": 22415931,
       "target_body_sha256": "ee091988805354f2dbe2fbb29da60fe9e158d2234fd4cf0bebebac3f969d05d6",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-build-mode/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "c79fb1c2a442a7316c074966a9407fb3402565cf03f23f024d2f4003e419ce7a"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 119373,
+        "length": 107,
+        "body_sha256": "ee091988805354f2dbe2fbb29da60fe9e158d2234fd4cf0bebebac3f969d05d6"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          60,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-15609d0",
+        "label": "foundation cached argument summary (0x1560a40) [FDE twin of 0x1560a40; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22415824,
+        "end": 22415931,
+        "target_body_sha256": "ee091988805354f2dbe2fbb29da60fe9e158d2234fd4cf0bebebac3f969d05d6",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-build-mode/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "c79fb1c2a442a7316c074966a9407fb3402565cf03f23f024d2f4003e419ce7a"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            60,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2881,21 +3121,41 @@
       "end": 22982143,
       "target_body_sha256": "4e4d3a1a67401cbceb6f4bdb72d100eca0676a13fa66f9c82f73f1a6d8d8aec3",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 193294,
+        "length": 47,
+        "body_sha256": "4e4d3a1a67401cbceb6f4bdb72d100eca0676a13fa66f9c82f73f1a6d8d8aec3"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          76,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-15eadd0",
+        "label": "base <&LogLevel as Debug>::fmt (Error, Warn, Info, Debug) [FDE twin of 0x1534270; its data operands select other names]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22982096,
+        "end": 22982143,
+        "target_body_sha256": "4e4d3a1a67401cbceb6f4bdb72d100eca0676a13fa66f9c82f73f1a6d8d8aec3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            76,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2907,21 +3167,41 @@
       "end": 22982191,
       "target_body_sha256": "cd433970a06604a0bdeeb693a9c0703a95aa4dc7cca2ed1a12a4320451b7ad6f",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 193341,
+        "length": 47,
+        "body_sha256": "cd433970a06604a0bdeeb693a9c0703a95aa4dc7cca2ed1a12a4320451b7ad6f"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          77,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-15eae00",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22982144,
+        "end": 22982191,
+        "target_body_sha256": "cd433970a06604a0bdeeb693a9c0703a95aa4dc7cca2ed1a12a4320451b7ad6f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            77,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3531,21 +3811,41 @@
       "end": 23728863,
       "target_body_sha256": "e0d672930b38172acc5c55635bfcdadb8d7dd1149f452c79529c8577c25726a8",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 200546,
+        "length": 47,
+        "body_sha256": "e0d672930b38172acc5c55635bfcdadb8d7dd1149f452c79529c8577c25726a8"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          91,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-16a12b0",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 23728816,
+        "end": 23728863,
+        "target_body_sha256": "e0d672930b38172acc5c55635bfcdadb8d7dd1149f452c79529c8577c25726a8",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            91,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4718,21 +5018,41 @@
       "end": 24003080,
       "target_body_sha256": "148651a05e63e72118f3892605996bf05d85826bf9f181007ce702a2a6a185b5",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 426,
-        "body_sha256": "ba490f6e68a620b9a62866d725fbd648f98724806ad43efbd5621cd5180a9c4b"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 200593,
+        "length": 120,
+        "body_sha256": "148651a05e63e72118f3892605996bf05d85826bf9f181007ce702a2a6a185b5"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          119,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-16e4190",
+        "label": "Foundation bucket timestamp limited_display [FDE twin of 0x14ce760; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 24002960,
+        "end": 24003080,
+        "target_body_sha256": "148651a05e63e72118f3892605996bf05d85826bf9f181007ce702a2a6a185b5",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 426,
+          "body_sha256": "ba490f6e68a620b9a62866d725fbd648f98724806ad43efbd5621cd5180a9c4b"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            119,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5182,23 +5502,16 @@
       "end": 24380483,
       "target_body_sha256": "a20454d9857ace3d7df59a1fb79d5c90b8b36d1d2c3dc60c2be6044a4404bc3a",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 6251,
+        "offset": 202194,
         "length": 115,
-        "body_sha256": "af9a16adfaca932fe11c6f170e07eba6d36ed04d275f9056530b64fba65df402"
+        "body_sha256": "a20454d9857ace3d7df59a1fb79d5c90b8b36d1d2c3dc60c2be6044a4404bc3a"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          69,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-17403d0",
         "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
@@ -5208,21 +5521,48 @@
         "end": 24380483,
         "target_body_sha256": "a20454d9857ace3d7df59a1fb79d5c90b8b36d1d2c3dc60c2be6044a4404bc3a",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
-          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 6251,
+          "length": 115,
+          "body_sha256": "af9a16adfaca932fe11c6f170e07eba6d36ed04d275f9056530b64fba65df402"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            131,
+            69,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-17403d0",
+          "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 24380368,
+          "end": 24380483,
+          "target_body_sha256": "a20454d9857ace3d7df59a1fb79d5c90b8b36d1d2c3dc60c2be6044a4404bc3a",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              131,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -5235,23 +5575,16 @@
       "end": 24380611,
       "target_body_sha256": "fe7c26669f2fc262c198fdd22a76b66b6ed3ff9388d65d0816de37d6b355d9b4",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 6366,
+        "offset": 202309,
         "length": 115,
-        "body_sha256": "dab9e0fd756c2cbebd71ea5010ae8ecf01f1e74c66bc8451efe3876b6a32cb18"
+        "body_sha256": "fe7c26669f2fc262c198fdd22a76b66b6ed3ff9388d65d0816de37d6b355d9b4"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          70,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-1740450",
         "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
@@ -5261,21 +5594,48 @@
         "end": 24380611,
         "target_body_sha256": "fe7c26669f2fc262c198fdd22a76b66b6ed3ff9388d65d0816de37d6b355d9b4",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
-          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 6366,
+          "length": 115,
+          "body_sha256": "dab9e0fd756c2cbebd71ea5010ae8ecf01f1e74c66bc8451efe3876b6a32cb18"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            132,
+            70,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-1740450",
+          "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 24380496,
+          "end": 24380611,
+          "target_body_sha256": "fe7c26669f2fc262c198fdd22a76b66b6ed3ff9388d65d0816de37d6b355d9b4",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              132,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -5525,21 +5885,41 @@
       "end": 24781327,
       "target_body_sha256": "4c11824d37d0367c86100fe9d42af7a96c4c96fd6b6287838110d667034ec0e0",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 203313,
+        "length": 47,
+        "body_sha256": "4c11824d37d0367c86100fe9d42af7a96c4c96fd6b6287838110d667034ec0e0"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          140,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-17a21e0",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 24781280,
+        "end": 24781327,
+        "target_body_sha256": "4c11824d37d0367c86100fe9d42af7a96c4c96fd6b6287838110d667034ec0e0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            140,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5551,21 +5931,41 @@
       "end": 24816799,
       "target_body_sha256": "6706cdbfaedd481aceb2399e3d9138ff1d5e551221175e50ea5a797b581aee1e",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 203360,
+        "length": 47,
+        "body_sha256": "6706cdbfaedd481aceb2399e3d9138ff1d5e551221175e50ea5a797b581aee1e"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          141,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-17aac70",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 24816752,
+        "end": 24816799,
+        "target_body_sha256": "6706cdbfaedd481aceb2399e3d9138ff1d5e551221175e50ea5a797b581aee1e",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            141,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25294,21 +25694,41 @@
       "end": 39845128,
       "target_body_sha256": "70824126ab7ea088934d54502e16388f7cdb0c49c5950b138d108b94b41794e5",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 485965,
+        "length": 120,
+        "body_sha256": "70824126ab7ea088934d54502e16388f7cdb0c49c5950b138d108b94b41794e5"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          565,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-25ffc90",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845008,
+        "end": 39845128,
+        "target_body_sha256": "70824126ab7ea088934d54502e16388f7cdb0c49c5950b138d108b94b41794e5",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            565,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25320,21 +25740,41 @@
       "end": 39845256,
       "target_body_sha256": "66b7bb63dd2384a1dcfb442914422f826f9c8b4686e07aefd69d3b10cd7b9217",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486085,
+        "length": 120,
+        "body_sha256": "66b7bb63dd2384a1dcfb442914422f826f9c8b4686e07aefd69d3b10cd7b9217"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          566,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-25ffd10",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845136,
+        "end": 39845256,
+        "target_body_sha256": "66b7bb63dd2384a1dcfb442914422f826f9c8b4686e07aefd69d3b10cd7b9217",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            566,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25346,21 +25786,41 @@
       "end": 39845384,
       "target_body_sha256": "df082c31efc0cee350a0cb3b00610fd0878f8ed5116fb9480266d29ef5daf9ce",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486205,
+        "length": 120,
+        "body_sha256": "df082c31efc0cee350a0cb3b00610fd0878f8ed5116fb9480266d29ef5daf9ce"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          567,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-25ffd90",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845264,
+        "end": 39845384,
+        "target_body_sha256": "df082c31efc0cee350a0cb3b00610fd0878f8ed5116fb9480266d29ef5daf9ce",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            567,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25372,21 +25832,41 @@
       "end": 39845512,
       "target_body_sha256": "199dc5e00ad0727c5cedb5a86dbc2c919be45d7a7fa7dcd5a4fbb3835025a0ef",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486325,
+        "length": 120,
+        "body_sha256": "199dc5e00ad0727c5cedb5a86dbc2c919be45d7a7fa7dcd5a4fbb3835025a0ef"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          568,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-25ffe10",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845392,
+        "end": 39845512,
+        "target_body_sha256": "199dc5e00ad0727c5cedb5a86dbc2c919be45d7a7fa7dcd5a4fbb3835025a0ef",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            568,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25398,21 +25878,41 @@
       "end": 39845640,
       "target_body_sha256": "4cc93de1587983732bc4c1c86b58dc6bf7e447f2d8707d96c89301b19ccecedf",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486445,
+        "length": 120,
+        "body_sha256": "4cc93de1587983732bc4c1c86b58dc6bf7e447f2d8707d96c89301b19ccecedf"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          569,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-25ffe90",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845520,
+        "end": 39845640,
+        "target_body_sha256": "4cc93de1587983732bc4c1c86b58dc6bf7e447f2d8707d96c89301b19ccecedf",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            569,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25424,21 +25924,41 @@
       "end": 39845896,
       "target_body_sha256": "30859ec70f7d495efa96b4947f42c943f8f1f73e04d4bbe1a544a840a6f1049c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486685,
+        "length": 120,
+        "body_sha256": "30859ec70f7d495efa96b4947f42c943f8f1f73e04d4bbe1a544a840a6f1049c"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          570,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-25fff90",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845776,
+        "end": 39845896,
+        "target_body_sha256": "30859ec70f7d495efa96b4947f42c943f8f1f73e04d4bbe1a544a840a6f1049c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            570,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25450,21 +25970,41 @@
       "end": 39846024,
       "target_body_sha256": "3240ed7bd3b700d8cff776b3d342155544042943cdf24d25f3bc503488d98d76",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486805,
+        "length": 120,
+        "body_sha256": "3240ed7bd3b700d8cff776b3d342155544042943cdf24d25f3bc503488d98d76"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          571,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600010",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39845904,
+        "end": 39846024,
+        "target_body_sha256": "3240ed7bd3b700d8cff776b3d342155544042943cdf24d25f3bc503488d98d76",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            571,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25476,21 +26016,41 @@
       "end": 39846280,
       "target_body_sha256": "c0497d2f8bde2873532e4426982354acc1435df14ed87fe8a6af8ca37d75ecae",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 486925,
+        "length": 120,
+        "body_sha256": "c0497d2f8bde2873532e4426982354acc1435df14ed87fe8a6af8ca37d75ecae"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          572,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600110",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39846160,
+        "end": 39846280,
+        "target_body_sha256": "c0497d2f8bde2873532e4426982354acc1435df14ed87fe8a6af8ca37d75ecae",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            572,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25502,21 +26062,41 @@
       "end": 39846408,
       "target_body_sha256": "aa2f26bb02a4f949405b8685319bee251f9436dcf0d64563e127973b8a9fe770",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 487045,
+        "length": 120,
+        "body_sha256": "aa2f26bb02a4f949405b8685319bee251f9436dcf0d64563e127973b8a9fe770"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          573,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600190",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39846288,
+        "end": 39846408,
+        "target_body_sha256": "aa2f26bb02a4f949405b8685319bee251f9436dcf0d64563e127973b8a9fe770",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            573,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25528,21 +26108,41 @@
       "end": 39846792,
       "target_body_sha256": "4464c62ed2b0d0a1ffb1c4730fe553ac47252b66a8ce654705d77413936ce90c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 487285,
+        "length": 120,
+        "body_sha256": "4464c62ed2b0d0a1ffb1c4730fe553ac47252b66a8ce654705d77413936ce90c"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          574,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600310",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39846672,
+        "end": 39846792,
+        "target_body_sha256": "4464c62ed2b0d0a1ffb1c4730fe553ac47252b66a8ce654705d77413936ce90c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            574,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25554,21 +26154,41 @@
       "end": 39846920,
       "target_body_sha256": "2e8bc5fd647e4f50bca1067de337f67b158e9d1b31d173e284aebd0d280527a0",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 487405,
+        "length": 120,
+        "body_sha256": "2e8bc5fd647e4f50bca1067de337f67b158e9d1b31d173e284aebd0d280527a0"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          575,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600390",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39846800,
+        "end": 39846920,
+        "target_body_sha256": "2e8bc5fd647e4f50bca1067de337f67b158e9d1b31d173e284aebd0d280527a0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            575,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25580,21 +26200,41 @@
       "end": 39847048,
       "target_body_sha256": "962b15dc4c4a78470507d3f24e097fbbecdf39c7aa07f4804d7a32431914a60c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 487525,
+        "length": 120,
+        "body_sha256": "962b15dc4c4a78470507d3f24e097fbbecdf39c7aa07f4804d7a32431914a60c"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          576,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600410",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39846928,
+        "end": 39847048,
+        "target_body_sha256": "962b15dc4c4a78470507d3f24e097fbbecdf39c7aa07f4804d7a32431914a60c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            576,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25606,21 +26246,41 @@
       "end": 39847432,
       "target_body_sha256": "9aad76f063f79cb7bea237e0e1f5bb850c45996be635d19a3712f363bca06f4f",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 487765,
+        "length": 120,
+        "body_sha256": "9aad76f063f79cb7bea237e0e1f5bb850c45996be635d19a3712f363bca06f4f"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          577,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600590",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39847312,
+        "end": 39847432,
+        "target_body_sha256": "9aad76f063f79cb7bea237e0e1f5bb850c45996be635d19a3712f363bca06f4f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            577,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25632,21 +26292,41 @@
       "end": 39847816,
       "target_body_sha256": "46c796c8421f6dacc424636961f15696c6ab46e5e55ab74fac8f7f6650c91f3e",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 487885,
+        "length": 120,
+        "body_sha256": "46c796c8421f6dacc424636961f15696c6ab46e5e55ab74fac8f7f6650c91f3e"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          578,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600710",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39847696,
+        "end": 39847816,
+        "target_body_sha256": "46c796c8421f6dacc424636961f15696c6ab46e5e55ab74fac8f7f6650c91f3e",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            578,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25658,21 +26338,41 @@
       "end": 39848072,
       "target_body_sha256": "d9715b2402f1b60fc78b06e9ca2996c37d347faa671c945b73915676343e9885",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 488005,
+        "length": 120,
+        "body_sha256": "d9715b2402f1b60fc78b06e9ca2996c37d347faa671c945b73915676343e9885"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          579,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600810",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39847952,
+        "end": 39848072,
+        "target_body_sha256": "d9715b2402f1b60fc78b06e9ca2996c37d347faa671c945b73915676343e9885",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            579,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25684,21 +26384,41 @@
       "end": 39848328,
       "target_body_sha256": "05f675ce58ceebb500f7001c88b96c3618273d06f916ba339c3506479eb778fe",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 488125,
+        "length": 120,
+        "body_sha256": "05f675ce58ceebb500f7001c88b96c3618273d06f916ba339c3506479eb778fe"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          580,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600910",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39848208,
+        "end": 39848328,
+        "target_body_sha256": "05f675ce58ceebb500f7001c88b96c3618273d06f916ba339c3506479eb778fe",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            580,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25710,21 +26430,41 @@
       "end": 39848456,
       "target_body_sha256": "16897fc6315808329e84cc200f38a9528b381fc27260c06fca9dc47f03f812d3",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 488245,
+        "length": 120,
+        "body_sha256": "16897fc6315808329e84cc200f38a9528b381fc27260c06fca9dc47f03f812d3"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          581,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600990",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39848336,
+        "end": 39848456,
+        "target_body_sha256": "16897fc6315808329e84cc200f38a9528b381fc27260c06fca9dc47f03f812d3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            581,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25736,21 +26476,41 @@
       "end": 39848584,
       "target_body_sha256": "3086c4dc4f4b1b14ebea2593fac8ce850abcb4901ddba9d1ee18207f81e6196b",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 488365,
+        "length": 120,
+        "body_sha256": "3086c4dc4f4b1b14ebea2593fac8ce850abcb4901ddba9d1ee18207f81e6196b"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          582,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2600a10",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39848464,
+        "end": 39848584,
+        "target_body_sha256": "3086c4dc4f4b1b14ebea2593fac8ce850abcb4901ddba9d1ee18207f81e6196b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            582,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -27065,23 +27825,16 @@
       "end": 41378242,
       "target_body_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 694341,
+        "offset": 514754,
         "length": 226,
-        "body_sha256": "6b6a8dcb288b146b9ace0d2f0d63f16ac81d35fff162038df5290d854e34beae"
+        "body_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE matching the archived compiler body at 0x22fc7f0 and all six of its PC-relative destinations",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          633,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-27760e0",
         "label": "FDE twin of 0x22fc7f0 at 0x27760e0 (six equal destinations)",
@@ -27091,22 +27844,49 @@
         "end": 41378242,
         "target_body_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 1235,
+          "offset": 694341,
           "length": 226,
-          "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+          "body_sha256": "6b6a8dcb288b146b9ace0d2f0d63f16ac81d35fff162038df5290d854e34beae"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE matching the archived compiler body at 0x22fc7f0 and all six of its PC-relative destinations",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
             "records",
-            612,
+            633,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-27760e0",
+          "label": "FDE twin of 0x22fc7f0 at 0x27760e0 (six equal destinations)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 41378016,
+          "end": 41378242,
+          "target_body_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/bodies.bin",
+            "encoding": "binary",
+            "offset": 1235,
+            "length": 226,
+            "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE matching the archived compiler body at 0x22fc7f0 and all six of its PC-relative destinations",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              612,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -33467,23 +34247,16 @@
       "end": 44819557,
       "target_body_sha256": "24d8568feb3887a1038f2394fd4f2452cc89858988d77f4639a0fd05c3069a11",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 141929,
+        "offset": 1351660,
         "length": 53,
-        "body_sha256": "313e01ae8d579991d091c773e40653fd8b1a97e70877dc987d2f2d9821120b7a"
+        "body_sha256": "24d8568feb3887a1038f2394fd4f2452cc89858988d77f4639a0fd05c3069a11"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          458,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fde-twin-2abe430",
         "label": "base/src/lu.rs drop_in_place::<OuterZstInnerLocal> (0x15df8e0) [FDE twin of 0x15df8e0; relocation destinations unverified]",
@@ -33493,22 +34266,49 @@
         "end": 44819557,
         "target_body_sha256": "24d8568feb3887a1038f2394fd4f2452cc89858988d77f4639a0fd05c3069a11",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-core-logic-wave2/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 745,
+          "offset": 141929,
           "length": 53,
-          "body_sha256": "4e9849a6bd3b05840c64272ebaa568b9cba9566bcf7d4215e858070af2773436"
+          "body_sha256": "313e01ae8d579991d091c773e40653fd8b1a97e70877dc987d2f2d9821120b7a"
         },
         "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
         "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            741,
+            458,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fde-twin-2abe430",
+          "label": "base/src/lu.rs drop_in_place::<OuterZstInnerLocal> (0x15df8e0) [FDE twin of 0x15df8e0; relocation destinations unverified]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 44819504,
+          "end": 44819557,
+          "target_body_sha256": "24d8568feb3887a1038f2394fd4f2452cc89858988d77f4639a0fd05c3069a11",
+          "source": {
+            "path": "research/work-items/RE-001-i3906-foundation-core-logic-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 745,
+            "length": 53,
+            "body_sha256": "4e9849a6bd3b05840c64272ebaa568b9cba9566bcf7d4215e858070af2773436"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+          "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+          "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+            "pointer": [
+              "records",
+              741,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -33854,21 +34654,41 @@
       "end": 46648207,
       "target_body_sha256": "5920cc76c05c65a552783326884cd4f7a8d6e5c83055e53990e8755454323ea6",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 1453343,
+        "length": 47,
+        "body_sha256": "5920cc76c05c65a552783326884cd4f7a8d6e5c83055e53990e8755454323ea6"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          749,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2c7cb60",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 46648160,
+        "end": 46648207,
+        "target_body_sha256": "5920cc76c05c65a552783326884cd4f7a8d6e5c83055e53990e8755454323ea6",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            749,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -36474,21 +37294,41 @@
       "end": 47511713,
       "target_body_sha256": "f4528bc17401df811f820f79d7e00b91c438404bce00296f16b9cf7f127c12f4",
       "source": {
-        "path": "research/work-items/RE-012-node115-listen-bind/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "6a8b0abe228d1f53eb92349503898c8bdf3f199b14704c0b28ccaeb8beef2bf6"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1494852,
+        "length": 273,
+        "body_sha256": "f4528bc17401df811f820f79d7e00b91c438404bce00296f16b9cf7f127c12f4"
       },
-      "source_kind": "first-party rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          801,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2d4f790",
+        "label": "Listener retry delay poll (0x5a2f550) [FDE twin of 0x5a2f550; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47511440,
+        "end": 47511713,
+        "target_body_sha256": "f4528bc17401df811f820f79d7e00b91c438404bce00296f16b9cf7f127c12f4",
+        "source": {
+          "path": "research/work-items/RE-012-node115-listen-bind/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "6a8b0abe228d1f53eb92349503898c8bdf3f199b14704c0b28ccaeb8beef2bf6"
+        },
+        "source_kind": "first-party rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            801,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -36500,21 +37340,41 @@
       "end": 47883880,
       "target_body_sha256": "99459f827eecab77bd4c7b479d81bed3ab90d3af4c8c9811dabd567b8be43861",
       "source": {
-        "body_sha256": "407e11d375081810b153b889049f3e52ac507e1d4a9c937ffd2706f4ecb8803d",
-        "encoding": "hex",
-        "offset": 3806,
-        "path": "research/work-items/RE-001-node115-foundation-map-bulk/rebuilt.hex"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1823195,
+        "length": 408,
+        "body_sha256": "99459f827eecab77bd4c7b479d81bed3ab90d3af4c8c9811dabd567b8be43861"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          802,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2daa4d0",
+        "label": "foundation from_unique_rows (0x2da2170) [FDE twin of 0x2da2170; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47883472,
+        "end": 47883880,
+        "target_body_sha256": "99459f827eecab77bd4c7b479d81bed3ab90d3af4c8c9811dabd567b8be43861",
+        "source": {
+          "body_sha256": "407e11d375081810b153b889049f3e52ac507e1d4a9c937ffd2706f4ecb8803d",
+          "encoding": "hex",
+          "offset": 3806,
+          "path": "research/work-items/RE-001-node115-foundation-map-bulk/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            802,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -40860,21 +41720,41 @@
       "end": 48687839,
       "target_body_sha256": "c3d5e09c92829114afb683dec456bede5222973962b877462ad454ae7864e939",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 2014019,
+        "length": 47,
+        "body_sha256": "c3d5e09c92829114afb683dec456bede5222973962b877462ad454ae7864e939"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          886,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2e6eab0",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48687792,
+        "end": 48687839,
+        "target_body_sha256": "c3d5e09c92829114afb683dec456bede5222973962b877462ad454ae7864e939",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            886,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -40886,21 +41766,41 @@
       "end": 48687903,
       "target_body_sha256": "4d9e7e75dddc40a860e9b210447a745163f36f0027ca71ad7dbc7736b88330ee",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 2014066,
+        "length": 47,
+        "body_sha256": "4d9e7e75dddc40a860e9b210447a745163f36f0027ca71ad7dbc7736b88330ee"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          887,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2e6eaf0",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48687856,
+        "end": 48687903,
+        "target_body_sha256": "4d9e7e75dddc40a860e9b210447a745163f36f0027ca71ad7dbc7736b88330ee",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            887,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -40912,21 +41812,41 @@
       "end": 48699055,
       "target_body_sha256": "0d3d66d7001bf5546aa442e9b82fa688a3cbad60579531df01230b39d3903fe1",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 2014113,
+        "length": 47,
+        "body_sha256": "0d3d66d7001bf5546aa442e9b82fa688a3cbad60579531df01230b39d3903fe1"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          888,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2e71680",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48699008,
+        "end": 48699055,
+        "target_body_sha256": "0d3d66d7001bf5546aa442e9b82fa688a3cbad60579531df01230b39d3903fe1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            888,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -41213,21 +42133,41 @@
       "end": 48779871,
       "target_body_sha256": "97073e7a4adb72db714f72a45b6e2871744770ae157632b63012e7a7d3aac553",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 2014160,
+        "length": 47,
+        "body_sha256": "97073e7a4adb72db714f72a45b6e2871744770ae157632b63012e7a7d3aac553"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          894,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2e85230",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48779824,
+        "end": 48779871,
+        "target_body_sha256": "97073e7a4adb72db714f72a45b6e2871744770ae157632b63012e7a7d3aac553",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            894,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -41239,21 +42179,41 @@
       "end": 48831087,
       "target_body_sha256": "6ba29613bd197026a6a5d69f58fba86ae3f5d41213eae6f7e010d7de7315dd36",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 2014207,
+        "length": 47,
+        "body_sha256": "6ba29613bd197026a6a5d69f58fba86ae3f5d41213eae6f7e010d7de7315dd36"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          895,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2e91a40",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48831040,
+        "end": 48831087,
+        "target_body_sha256": "6ba29613bd197026a6a5d69f58fba86ae3f5d41213eae6f7e010d7de7315dd36",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            895,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -41265,21 +42225,41 @@
       "end": 48831135,
       "target_body_sha256": "65928e4ceb654320fb5c5b4aeb985d21b578a2f50c9e399d8c5bec4a2601af9a",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 2014254,
+        "length": 47,
+        "body_sha256": "65928e4ceb654320fb5c5b4aeb985d21b578a2f50c9e399d8c5bec4a2601af9a"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          896,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-2e91a70",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 48831088,
+        "end": 48831135,
+        "target_body_sha256": "65928e4ceb654320fb5c5b4aeb985d21b578a2f50c9e399d8c5bec4a2601af9a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            896,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -49320,21 +50300,41 @@
       "end": 64381726,
       "target_body_sha256": "b49ca4e290c30b07d31cdf8beaff20aa12a184950700a381b527a88e96676fed",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-observer/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "a856d76449aa249bf5bfe9ed90c8452e38a32570982667698a1431ff09ba4e31"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3290919,
+        "length": 286,
+        "body_sha256": "b49ca4e290c30b07d31cdf8beaff20aa12a184950700a381b527a88e96676fed"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          1059,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-3d66200",
+        "label": "foundation observer deadline (0x1570f30) [FDE twin of 0x1570f30; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 64381440,
+        "end": 64381726,
+        "target_body_sha256": "b49ca4e290c30b07d31cdf8beaff20aa12a184950700a381b527a88e96676fed",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-observer/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "a856d76449aa249bf5bfe9ed90c8452e38a32570982667698a1431ff09ba4e31"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1059,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -50627,21 +51627,41 @@
       "end": 72201567,
       "target_body_sha256": "5bc9756c15b38cc83f1da8a3a2cbf26cc591c94ab53a5aaafce621178335157a",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 3458997,
+        "length": 47,
+        "body_sha256": "5bc9756c15b38cc83f1da8a3a2cbf26cc591c94ab53a5aaafce621178335157a"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          1087,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-44db530",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72201520,
+        "end": 72201567,
+        "target_body_sha256": "5bc9756c15b38cc83f1da8a3a2cbf26cc591c94ab53a5aaafce621178335157a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1087,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -55388,21 +56408,41 @@
       "end": 74882920,
       "target_body_sha256": "ba2331be150d64ef581555313b69fde170ad78c647c37ad7468cbb9f92d095e2",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2846,
-        "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3575379,
+        "length": 120,
+        "body_sha256": "ba2331be150d64ef581555313b69fde170ad78c647c37ad7468cbb9f92d095e2"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          1179,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-4769ef0",
+        "label": "foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 74882800,
+        "end": 74882920,
+        "target_body_sha256": "ba2331be150d64ef581555313b69fde170ad78c647c37ad7468cbb9f92d095e2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2846,
+          "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1179,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -55414,21 +56454,41 @@
       "end": 74922755,
       "target_body_sha256": "9724b219de41a7f42d881201494dd5b317e1953059998d77ffd1a63882481ac9",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3577567,
+        "length": 115,
+        "body_sha256": "9724b219de41a7f42d881201494dd5b317e1953059998d77ffd1a63882481ac9"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          1180,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-4773a90",
+        "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 74922640,
+        "end": 74922755,
+        "target_body_sha256": "9724b219de41a7f42d881201494dd5b317e1953059998d77ffd1a63882481ac9",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1180,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -60245,21 +61305,41 @@
       "end": 94560783,
       "target_body_sha256": "a2d4a58a396f407d627f6338fe2517681d202e7dff10897640cd5fcf8eaad480",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 4706956,
+        "length": 47,
+        "body_sha256": "a2d4a58a396f407d627f6338fe2517681d202e7dff10897640cd5fcf8eaad480"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          1282,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-5a2e1e0",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94560736,
+        "end": 94560783,
+        "target_body_sha256": "a2d4a58a396f407d627f6338fe2517681d202e7dff10897640cd5fcf8eaad480",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1282,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -61369,21 +62449,41 @@
       "end": 96699423,
       "target_body_sha256": "1f7d97d0017e7938ec3d903c7e3174ee299c430ee2ef3d11b823e14ddcd1030b",
       "source": {
-        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 780,
-        "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        "offset": 4718657,
+        "length": 47,
+        "body_sha256": "1f7d97d0017e7938ec3d903c7e3174ee299c430ee2ef3d11b823e14ddcd1030b"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
-      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
-        "pointer": [
-          "records",
-          1305,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fde-twin-5c383f0",
+        "label": "base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270) [FDE twin of 0x1534270; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 96699376,
+        "end": 96699423,
+        "target_body_sha256": "1f7d97d0017e7938ec3d903c7e3174ee299c430ee2ef3d11b823e14ddcd1030b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 780,
+          "body_sha256": "f2738457e9b049719e01f74a2887da12a044b7ffb0710f3ffcaa1eb55850f50d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1305,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -10,22 +10,42 @@
       "label": "RPC store statistics JSON line writer (0x50e3570)",
       "target_body_sha256": "97e1129d5c971dbb6dc5690d80995b4bc8b2b948b4b4d96caca0ed113b959d59",
       "source": {
-        "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4240609,
         "length": 1129,
-        "body_sha256": "0198de54ce5f24c3f6476da9fba3d755f50dd17902555320ab978dd9e2cf0c9f"
+        "body_sha256": "97e1129d5c971dbb6dc5690d80995b4bc8b2b948b4b4d96caca0ed113b959d59"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested RPC store statistics writer",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, clocked caller and nested pair edges, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-rpc-store-statistics-50e3570",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84817264,
+        "end": 84818393,
+        "label": "RPC store statistics JSON line writer (0x50e3570)",
+        "target_body_sha256": "97e1129d5c971dbb6dc5690d80995b4bc8b2b948b4b4d96caca0ed113b959d59",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1129,
+          "body_sha256": "0198de54ce5f24c3f6476da9fba3d755f50dd17902555320ab978dd9e2cf0c9f"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested RPC store statistics writer",
+        "boundary_basis": "Full #115 .text FDE, clocked caller and nested pair edges, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

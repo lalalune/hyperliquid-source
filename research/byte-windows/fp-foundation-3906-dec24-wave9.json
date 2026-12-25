@@ -1,113 +1,193 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w9-1506840",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base/src/log/state.rs: enable_log (0x1506840)",
-   "start": 22046784,
-   "end": 22047218,
-   "target_body_sha256": "34189b04fb9454d33dbe002156516ed83a2d63ae8e98c63b88a6d87119287c71",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 434,
-    "body_sha256": "f7b4861e716e0f094e5be4e4fa339a0e15343d89c6f29e258ba5d38b59dab984"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w9-2ad5280",
-   "component": "foundation",
-   "target": "node115",
-   "label": "launch of the \"gossip connection listener\" worker (0x2ad5280)",
-   "start": 44913280,
-   "end": 44914170,
-   "target_body_sha256": "dca2d69be6e5238284ba989c9a87794e563eb841a5a2ba39f1c42a2ff0f2f362",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 434,
-    "length": 890,
-    "body_sha256": "f67526891014690d56b53066b513efb8c93149355d765f5930774ace39078913"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w9-2ad5600",
-   "component": "foundation",
-   "target": "node115",
-   "label": "launch of the \"validator connection listener\" worker (0x2ad5600)",
-   "start": 44914176,
-   "end": 44915059,
-   "target_body_sha256": "84515f0d3d2d933de3b7f818a685549aab5f605dacfbc656b9a96dd8d4a839ba",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 1324,
-    "length": 883,
-    "body_sha256": "5d1e55b9067ca07a4656cf4039b09e6ac434c9cafd9f8c0ed33c8212f283d040"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w9-15ebfa0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base/src/lu.rs: watcher that reports a supervised worker, waits 20 s and exits (0x15ebfa0)",
-   "start": 22986656,
-   "end": 22987602,
-   "target_body_sha256": "c3adc9f9a5f38fcdcb8acee743cec81a7156130bdbb63c585a96266312e1ad04",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 2207,
-    "length": 946,
-    "body_sha256": "45cb5115e3029dc2feea900247dbb37c5bc723dd1818bccf375f4e97af040ac9"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w9-1506840",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base/src/log/state.rs: enable_log (0x1506840)",
+      "start": 22046784,
+      "end": 22047218,
+      "target_body_sha256": "34189b04fb9454d33dbe002156516ed83a2d63ae8e98c63b88a6d87119287c71",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 49488,
+        "length": 434,
+        "body_sha256": "34189b04fb9454d33dbe002156516ed83a2d63ae8e98c63b88a6d87119287c71"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w9-1506840",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base/src/log/state.rs: enable_log (0x1506840)",
+        "start": 22046784,
+        "end": 22047218,
+        "target_body_sha256": "34189b04fb9454d33dbe002156516ed83a2d63ae8e98c63b88a6d87119287c71",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 434,
+          "body_sha256": "f7b4861e716e0f094e5be4e4fa339a0e15343d89c6f29e258ba5d38b59dab984"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w9-2ad5280",
+      "component": "foundation",
+      "target": "node115",
+      "label": "launch of the \"gossip connection listener\" worker (0x2ad5280)",
+      "start": 44913280,
+      "end": 44914170,
+      "target_body_sha256": "dca2d69be6e5238284ba989c9a87794e563eb841a5a2ba39f1c42a2ff0f2f362",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1351998,
+        "length": 890,
+        "body_sha256": "dca2d69be6e5238284ba989c9a87794e563eb841a5a2ba39f1c42a2ff0f2f362"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w9-2ad5280",
+        "component": "foundation",
+        "target": "node115",
+        "label": "launch of the \"gossip connection listener\" worker (0x2ad5280)",
+        "start": 44913280,
+        "end": 44914170,
+        "target_body_sha256": "dca2d69be6e5238284ba989c9a87794e563eb841a5a2ba39f1c42a2ff0f2f362",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 434,
+          "length": 890,
+          "body_sha256": "f67526891014690d56b53066b513efb8c93149355d765f5930774ace39078913"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w9-2ad5600",
+      "component": "foundation",
+      "target": "node115",
+      "label": "launch of the \"validator connection listener\" worker (0x2ad5600)",
+      "start": 44914176,
+      "end": 44915059,
+      "target_body_sha256": "84515f0d3d2d933de3b7f818a685549aab5f605dacfbc656b9a96dd8d4a839ba",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1352888,
+        "length": 883,
+        "body_sha256": "84515f0d3d2d933de3b7f818a685549aab5f605dacfbc656b9a96dd8d4a839ba"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w9-2ad5600",
+        "component": "foundation",
+        "target": "node115",
+        "label": "launch of the \"validator connection listener\" worker (0x2ad5600)",
+        "start": 44914176,
+        "end": 44915059,
+        "target_body_sha256": "84515f0d3d2d933de3b7f818a685549aab5f605dacfbc656b9a96dd8d4a839ba",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 1324,
+          "length": 883,
+          "body_sha256": "5d1e55b9067ca07a4656cf4039b09e6ac434c9cafd9f8c0ed33c8212f283d040"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w9-15ebfa0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base/src/lu.rs: watcher that reports a supervised worker, waits 20 s and exits (0x15ebfa0)",
+      "start": 22986656,
+      "end": 22987602,
+      "target_body_sha256": "c3adc9f9a5f38fcdcb8acee743cec81a7156130bdbb63c585a96266312e1ad04",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 193388,
+        "length": 946,
+        "body_sha256": "c3adc9f9a5f38fcdcb8acee743cec81a7156130bdbb63c585a96266312e1ad04"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w9-15ebfa0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base/src/lu.rs: watcher that reports a supervised worker, waits 20 s and exits (0x15ebfa0)",
+        "start": 22986656,
+        "end": 22987602,
+        "target_body_sha256": "c3adc9f9a5f38fcdcb8acee743cec81a7156130bdbb63c585a96266312e1ad04",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 2207,
+          "length": 946,
+          "body_sha256": "45cb5115e3029dc2feea900247dbb37c5bc723dd1818bccf375f4e97af040ac9"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -38,85 +38,24 @@
       "end": 47838976,
       "target_body_sha256": "56d68eb4ab0d7e91e0bdafb2c2d9472e536ebabc8ef2138f020c1d21a44d31dd",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 275,
+        "offset": 1779174,
         "length": 256,
-        "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+        "body_sha256": "56d68eb4ab0d7e91e0bdafb2c2d9472e536ebabc8ef2138f020c1d21a44d31dd"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-alloc-p03-rows-2da5720",
-      "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da5720)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 47863584,
-      "end": 47864107,
-      "target_body_sha256": "d432baca2902c38b8ce969644ea61fe66b94c8ac3b4f150ab47db17d8c13e999",
-      "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
-        "encoding": "binary",
-        "offset": 531,
-        "length": 523,
-        "body_sha256": "b0821c0f78f980a1a9f8772e7cd5f2f0010d840874de7671af64b7929764c8d7"
-      },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-alloc-p03-rows-2da8cc0",
-      "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da8cc0)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 47877312,
-      "end": 47877568,
-      "target_body_sha256": "bf271c03f900a04bae775dd661f40b59745c7de75955020bb39e4bdbe339a59d",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 308328,
-        "length": 256,
-        "body_sha256": "8539d51f9d93c4bb5fda41c2589fb893f6dabcba82f5eb62eebde4c5dda1f43b"
-      },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          579,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-alloc-p03-rows-2da8cc0",
-        "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da8cc0)",
+        "id": "node115-alloc-p03-rows-2d9f600",
+        "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2d9f600)",
         "component": "foundation",
         "target": "node115",
-        "start": 47877312,
-        "end": 47877568,
-        "target_body_sha256": "bf271c03f900a04bae775dd661f40b59745c7de75955020bb39e4bdbe339a59d",
+        "start": 47838720,
+        "end": 47838976,
+        "target_body_sha256": "56d68eb4ab0d7e91e0bdafb2c2d9472e536ebabc8ef2138f020c1d21a44d31dd",
         "source": {
           "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
           "encoding": "binary",
@@ -131,9 +70,130 @@
           "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
           "pointer": [
             "records",
-            3,
+            1,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-alloc-p03-rows-2da5720",
+      "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da5720)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47863584,
+      "end": 47864107,
+      "target_body_sha256": "d432baca2902c38b8ce969644ea61fe66b94c8ac3b4f150ab47db17d8c13e999",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1803629,
+        "length": 523,
+        "body_sha256": "d432baca2902c38b8ce969644ea61fe66b94c8ac3b4f150ab47db17d8c13e999"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alloc-p03-rows-2da5720",
+        "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da5720)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47863584,
+        "end": 47864107,
+        "target_body_sha256": "d432baca2902c38b8ce969644ea61fe66b94c8ac3b4f150ab47db17d8c13e999",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "encoding": "binary",
+          "offset": 531,
+          "length": 523,
+          "body_sha256": "b0821c0f78f980a1a9f8772e7cd5f2f0010d840874de7671af64b7929764c8d7"
+        },
+        "source_kind": "Rust 1.95.0 L1Map source rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alloc-p03-rows-2da8cc0",
+      "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da8cc0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47877312,
+      "end": 47877568,
+      "target_body_sha256": "bf271c03f900a04bae775dd661f40b59745c7de75955020bb39e4bdbe339a59d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1817131,
+        "length": 256,
+        "body_sha256": "bf271c03f900a04bae775dd661f40b59745c7de75955020bb39e4bdbe339a59d"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alloc-p03-rows-2da8cc0",
+        "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da8cc0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47877312,
+        "end": 47877568,
+        "target_body_sha256": "bf271c03f900a04bae775dd661f40b59745c7de75955020bb39e4bdbe339a59d",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 308328,
+          "length": 256,
+          "body_sha256": "8539d51f9d93c4bb5fda41c2589fb893f6dabcba82f5eb62eebde4c5dda1f43b"
+        },
+        "source_kind": "Rust 1.95.0 L1Map source rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            579,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-2da8cc0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da8cc0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 47877312,
+          "end": 47877568,
+          "target_body_sha256": "bf271c03f900a04bae775dd661f40b59745c7de75955020bb39e4bdbe339a59d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -146,23 +206,16 @@
       "end": 47883472,
       "target_body_sha256": "5bc12d8338026763111225cc57cbc581800c8f30ec67836a2743eccfde639c4e",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 309928,
+        "offset": 1822939,
         "length": 256,
-        "body_sha256": "f0723b31bdd1000dffe71bb4b473722a266b9ddbbf1011674bf5f196c9a1da2b"
+        "body_sha256": "5bc12d8338026763111225cc57cbc581800c8f30ec67836a2743eccfde639c4e"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          583,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-2daa3d0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2daa3d0)",
@@ -172,22 +225,49 @@
         "end": 47883472,
         "target_body_sha256": "5bc12d8338026763111225cc57cbc581800c8f30ec67836a2743eccfde639c4e",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 309928,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "f0723b31bdd1000dffe71bb4b473722a266b9ddbbf1011674bf5f196c9a1da2b"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            4,
+            583,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-2daa3d0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2daa3d0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 47883216,
+          "end": 47883472,
+          "target_body_sha256": "5bc12d8338026763111225cc57cbc581800c8f30ec67836a2743eccfde639c4e",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              4,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -200,23 +280,16 @@
       "end": 47898832,
       "target_body_sha256": "f6df00ea02bb6bb84019b742674d7637863eedada5cb7f04e98a49405774d13b",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 314118,
+        "offset": 1837572,
         "length": 256,
-        "body_sha256": "b093dd20c9b98deec501650062717f2ff051351688be928326377e8374fe5d3a"
+        "body_sha256": "f6df00ea02bb6bb84019b742674d7637863eedada5cb7f04e98a49405774d13b"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          592,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-2dadfd0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2dadfd0)",
@@ -226,22 +299,49 @@
         "end": 47898832,
         "target_body_sha256": "f6df00ea02bb6bb84019b742674d7637863eedada5cb7f04e98a49405774d13b",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 314118,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "b093dd20c9b98deec501650062717f2ff051351688be928326377e8374fe5d3a"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            5,
+            592,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-2dadfd0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2dadfd0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 47898576,
+          "end": 47898832,
+          "target_body_sha256": "f6df00ea02bb6bb84019b742674d7637863eedada5cb7f04e98a49405774d13b",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              5,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1290,23 +1390,16 @@
       "end": 63651840,
       "target_body_sha256": "d88843fe1558bf9f062e1186eff3e61bc1cbfb902c5fe9dfe31b6cbe549631ef",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 983534,
+        "offset": 3033110,
         "length": 256,
-        "body_sha256": "560ff86404ef61c0ae6ac848770d0fb71b1ee175a1491733b60afbed97733e49"
+        "body_sha256": "d88843fe1558bf9f062e1186eff3e61bc1cbfb902c5fe9dfe31b6cbe549631ef"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1432,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-3cb3f00",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb3f00)",
@@ -1316,22 +1409,49 @@
         "end": 63651840,
         "target_body_sha256": "d88843fe1558bf9f062e1186eff3e61bc1cbfb902c5fe9dfe31b6cbe549631ef",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 983534,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "560ff86404ef61c0ae6ac848770d0fb71b1ee175a1491733b60afbed97733e49"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            41,
+            1432,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-3cb3f00",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb3f00)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 63651584,
+          "end": 63651840,
+          "target_body_sha256": "d88843fe1558bf9f062e1186eff3e61bc1cbfb902c5fe9dfe31b6cbe549631ef",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              41,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1344,23 +1464,16 @@
       "end": 63664395,
       "target_body_sha256": "862d1a3916b3caf993e3c6640a7ee6757159e2fe905fb7b8396154e2649e3e86",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 989398,
+        "offset": 3045203,
         "length": 523,
-        "body_sha256": "2e087f92c458713d625d550763f6cee46fd13aa0f1b5cba942e532cba350a868"
+        "body_sha256": "862d1a3916b3caf993e3c6640a7ee6757159e2fe905fb7b8396154e2649e3e86"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1445,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-3cb6f00",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb6f00)",
@@ -1370,22 +1483,49 @@
         "end": 63664395,
         "target_body_sha256": "862d1a3916b3caf993e3c6640a7ee6757159e2fe905fb7b8396154e2649e3e86",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 531,
+          "offset": 989398,
           "length": 523,
-          "body_sha256": "b0821c0f78f980a1a9f8772e7cd5f2f0010d840874de7671af64b7929764c8d7"
+          "body_sha256": "2e087f92c458713d625d550763f6cee46fd13aa0f1b5cba942e532cba350a868"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            42,
+            1445,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-3cb6f00",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb6f00)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 63663872,
+          "end": 63664395,
+          "target_body_sha256": "862d1a3916b3caf993e3c6640a7ee6757159e2fe905fb7b8396154e2649e3e86",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 531,
+            "length": 523,
+            "body_sha256": "b0821c0f78f980a1a9f8772e7cd5f2f0010d840874de7671af64b7929764c8d7"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              42,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1398,23 +1538,16 @@
       "end": 63666544,
       "target_body_sha256": "68c993c43072a939ff83e89b857e99dbd14b508013a9d889f26c5c4fd3a260ed",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 991769,
+        "offset": 3047574,
         "length": 256,
-        "body_sha256": "f72e3b62e1e08513c2af6325bd79c7aa638d07b6d6bc100841b1fe3aeb884d78"
+        "body_sha256": "68c993c43072a939ff83e89b857e99dbd14b508013a9d889f26c5c4fd3a260ed"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1450,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-3cb7870",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb7870)",
@@ -1424,22 +1557,49 @@
         "end": 63666544,
         "target_body_sha256": "68c993c43072a939ff83e89b857e99dbd14b508013a9d889f26c5c4fd3a260ed",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 991769,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "f72e3b62e1e08513c2af6325bd79c7aa638d07b6d6bc100841b1fe3aeb884d78"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            43,
+            1450,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-3cb7870",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb7870)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 63666288,
+          "end": 63666544,
+          "target_body_sha256": "68c993c43072a939ff83e89b857e99dbd14b508013a9d889f26c5c4fd3a260ed",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              43,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1452,23 +1612,16 @@
       "end": 63668672,
       "target_body_sha256": "f4e33bfef9c690ea7dc772c3276339d5f297b1f69825860d12d4f9e050a4aabe",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 993462,
+        "offset": 3049677,
         "length": 256,
-        "body_sha256": "480093166f5e7fbb31eb03f4ea60de4bafef0405f68510036d71ad42135ffa3d"
+        "body_sha256": "f4e33bfef9c690ea7dc772c3276339d5f297b1f69825860d12d4f9e050a4aabe"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1454,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-3cb80c0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb80c0)",
@@ -1478,22 +1631,49 @@
         "end": 63668672,
         "target_body_sha256": "f4e33bfef9c690ea7dc772c3276339d5f297b1f69825860d12d4f9e050a4aabe",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 993462,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "480093166f5e7fbb31eb03f4ea60de4bafef0405f68510036d71ad42135ffa3d"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            44,
+            1454,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-3cb80c0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cb80c0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 63668416,
+          "end": 63668672,
+          "target_body_sha256": "f4e33bfef9c690ea7dc772c3276339d5f297b1f69825860d12d4f9e050a4aabe",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              44,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1506,23 +1686,16 @@
       "end": 63695792,
       "target_body_sha256": "19f70257f34241a1c97a18d065ebf0f52fb5e3581c364c46e6778e9618217037",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1010948,
+        "offset": 3076344,
         "length": 256,
-        "body_sha256": "c8c6afcca69dd42f867531151ba034245dc1b2b218f125404cf008a7de7ea7f9"
+        "body_sha256": "19f70257f34241a1c97a18d065ebf0f52fb5e3581c364c46e6778e9618217037"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1491,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-3cbeab0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cbeab0)",
@@ -1532,22 +1705,49 @@
         "end": 63695792,
         "target_body_sha256": "19f70257f34241a1c97a18d065ebf0f52fb5e3581c364c46e6778e9618217037",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 1010948,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "c8c6afcca69dd42f867531151ba034245dc1b2b218f125404cf008a7de7ea7f9"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            45,
+            1491,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-3cbeab0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cbeab0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 63695536,
+          "end": 63695792,
+          "target_body_sha256": "19f70257f34241a1c97a18d065ebf0f52fb5e3581c364c46e6778e9618217037",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              45,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1560,22 +1760,42 @@
       "end": 63858464,
       "target_body_sha256": "0c31a29e5e0d74d67e48d967318ad2475496f2ff93a52c896031bdce5d04ed69",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 40810,
+        "offset": 3219574,
         "length": 880,
-        "body_sha256": "c584f00abcd1522107996cfeb8be498f6a13aa36384c2936fe7086c645096971"
+        "body_sha256": "0c31a29e5e0d74d67e48d967318ad2475496f2ff93a52c896031bdce5d04ed69"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
-        "pointer": [
-          "records",
-          46,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alloc-p03-rows-3ce63b0",
+        "label": "L1Map remove for a row layout read from the node [stand-in types] (0x3ce63b0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 63857584,
+        "end": 63858464,
+        "target_body_sha256": "0c31a29e5e0d74d67e48d967318ad2475496f2ff93a52c896031bdce5d04ed69",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "encoding": "binary",
+          "offset": 40810,
+          "length": 880,
+          "body_sha256": "c584f00abcd1522107996cfeb8be498f6a13aa36384c2936fe7086c645096971"
+        },
+        "source_kind": "Rust 1.95.0 L1Map source rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "pointer": [
+            "records",
+            46,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2263,23 +2483,16 @@
       "end": 81445568,
       "target_body_sha256": "9806b2ba206e494e7e5853c20a97220bc7fd96536e0840bc0ec7eb539a2b448c",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1193700,
+        "offset": 3746253,
         "length": 256,
-        "body_sha256": "10fbfc069ba5baf90fef2b952825f37afa45ad806aa83e6aedfe188040282234"
+        "body_sha256": "9806b2ba206e494e7e5853c20a97220bc7fd96536e0840bc0ec7eb539a2b448c"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1918,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-4dac1c0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4dac1c0)",
@@ -2289,22 +2502,49 @@
         "end": 81445568,
         "target_body_sha256": "9806b2ba206e494e7e5853c20a97220bc7fd96536e0840bc0ec7eb539a2b448c",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 1193700,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "10fbfc069ba5baf90fef2b952825f37afa45ad806aa83e6aedfe188040282234"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            66,
+            1918,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-4dac1c0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4dac1c0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 81445312,
+          "end": 81445568,
+          "target_body_sha256": "9806b2ba206e494e7e5853c20a97220bc7fd96536e0840bc0ec7eb539a2b448c",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              66,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2317,23 +2557,16 @@
       "end": 81457616,
       "target_body_sha256": "c16a4cf967e7952c41797c1ca462f4d3086b8497b8d517eca07b989a48b9d0ce",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1201253,
+        "offset": 3758112,
         "length": 256,
-        "body_sha256": "ad1da32cd821c81f1daa5cebccdc4eddbd99618c3c460d61584ac89b7c2c7221"
+        "body_sha256": "c16a4cf967e7952c41797c1ca462f4d3086b8497b8d517eca07b989a48b9d0ce"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1935,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-4daf0d0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4daf0d0)",
@@ -2343,22 +2576,49 @@
         "end": 81457616,
         "target_body_sha256": "c16a4cf967e7952c41797c1ca462f4d3086b8497b8d517eca07b989a48b9d0ce",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 1201253,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "ad1da32cd821c81f1daa5cebccdc4eddbd99618c3c460d61584ac89b7c2c7221"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            67,
+            1935,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-4daf0d0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4daf0d0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 81457360,
+          "end": 81457616,
+          "target_body_sha256": "c16a4cf967e7952c41797c1ca462f4d3086b8497b8d517eca07b989a48b9d0ce",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              67,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2371,23 +2631,16 @@
       "end": 81465803,
       "target_body_sha256": "2e779c72693ea30e7ac68e66f89d810752cdcc848b3e102a2216da5c15c70671",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4173721,
+        "offset": 3765901,
         "length": 523,
-        "body_sha256": "44635bf3e9be6acaf3db1467a91410aad8c3befafc73fc8c3e0ea145ab55a2a9"
+        "body_sha256": "2e779c72693ea30e7ac68e66f89d810752cdcc848b3e102a2216da5c15c70671"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          3245,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-4db0fc0",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db0fc0)",
@@ -2397,22 +2650,49 @@
         "end": 81465803,
         "target_body_sha256": "2e779c72693ea30e7ac68e66f89d810752cdcc848b3e102a2216da5c15c70671",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 531,
+          "offset": 4173721,
           "length": 523,
-          "body_sha256": "b0821c0f78f980a1a9f8772e7cd5f2f0010d840874de7671af64b7929764c8d7"
+          "body_sha256": "44635bf3e9be6acaf3db1467a91410aad8c3befafc73fc8c3e0ea145ab55a2a9"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
             "records",
-            68,
+            3245,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-4db0fc0",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db0fc0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 81465280,
+          "end": 81465803,
+          "target_body_sha256": "2e779c72693ea30e7ac68e66f89d810752cdcc848b3e102a2216da5c15c70671",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 531,
+            "length": 523,
+            "body_sha256": "b0821c0f78f980a1a9f8772e7cd5f2f0010d840874de7671af64b7929764c8d7"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              68,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2425,23 +2705,16 @@
       "end": 81466512,
       "target_body_sha256": "26b6f667cecba3c9393f7d03ffac081b7bf509e134d8d52a56aee4572cab17a8",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1205552,
+        "offset": 3766871,
         "length": 256,
-        "body_sha256": "47fc411804e12efbde3fad9b4d01b8b853ed8d93e29650326b1cfe430e048ef4"
+        "body_sha256": "26b6f667cecba3c9393f7d03ffac081b7bf509e134d8d52a56aee4572cab17a8"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1944,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-4db1390",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db1390)",
@@ -2451,22 +2724,49 @@
         "end": 81466512,
         "target_body_sha256": "26b6f667cecba3c9393f7d03ffac081b7bf509e134d8d52a56aee4572cab17a8",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 1205552,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "47fc411804e12efbde3fad9b4d01b8b853ed8d93e29650326b1cfe430e048ef4"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            69,
+            1944,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-4db1390",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db1390)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 81466256,
+          "end": 81466512,
+          "target_body_sha256": "26b6f667cecba3c9393f7d03ffac081b7bf509e134d8d52a56aee4572cab17a8",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              69,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2479,23 +2779,16 @@
       "end": 81467744,
       "target_body_sha256": "ac3f51d2cf1e6d9d82eca221c745cf8be93eec0afb65fe1cd39199d4ce6bb297",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2068975,
+        "offset": 3768083,
         "length": 256,
-        "body_sha256": "26ce730f5f5c0c33c46b3c098953979935c9bc9507eb2909a15909570859c55e"
+        "body_sha256": "ac3f51d2cf1e6d9d82eca221c745cf8be93eec0afb65fe1cd39199d4ce6bb297"
       },
-      "source_kind": "Rust 1.95.0 L1Map source rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          5487,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-alloc-p03-rows-4db1860",
         "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db1860)",
@@ -2505,22 +2798,49 @@
         "end": 81467744,
         "target_body_sha256": "ac3f51d2cf1e6d9d82eca221c745cf8be93eec0afb65fe1cd39199d4ce6bb297",
         "source": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 275,
+          "offset": 2068975,
           "length": 256,
-          "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          "body_sha256": "26ce730f5f5c0c33c46b3c098953979935c9bc9507eb2909a15909570859c55e"
         },
         "source_kind": "Rust 1.95.0 L1Map source rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-        "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            70,
+            5487,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alloc-p03-rows-4db1860",
+          "label": "L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db1860)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 81467488,
+          "end": 81467744,
+          "target_body_sha256": "ac3f51d2cf1e6d9d82eca221c745cf8be93eec0afb65fe1cd39199d4ce6bb297",
+          "source": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+            "encoding": "binary",
+            "offset": 275,
+            "length": 256,
+            "body_sha256": "78b00be004bfeeff30209b977cdd988f5a25372171f6c7bbd2cc773f66b9cd81"
+          },
+          "source_kind": "Rust 1.95.0 L1Map source rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+          "evidence": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/records.json",
+            "pointer": [
+              "records",
+              70,
+              "relocations"
+            ]
+          }
         }
       }
     },

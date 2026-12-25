@@ -24,7 +24,7 @@ class FoundationSleepRetryIpv4115(base.AbciObjectPackets115):
 
     def test_registered(self):
         w = self.windows[0x26A1F70]
-        self.assertEqual(w["evidence"], "research/work-items/" + NAME + "/records.json")
+        self.assertEqual((w.get("prior_candidate") or w)["evidence"], "research/work-items/" + NAME + "/records.json")
         self.assertEqual(w["component"], "foundation")
 
 

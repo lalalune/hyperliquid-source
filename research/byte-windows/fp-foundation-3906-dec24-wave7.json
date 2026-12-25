@@ -1,268 +1,428 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w7-15016f0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, optional file reader: None for a missing file, else read_typed::<ApiSecrets> (0x15016f0)",
-   "start": 22025968,
-   "end": 22026987,
-   "target_body_sha256": "9d1c696feae761e9270cb282abb9b05f2c9b7bf6d8066b8814bf6844e7786e8e",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1019,
-    "body_sha256": "68ff957dfeb32195398192233338843c7daad4b575932c186d7f96820a08d76d"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-1501b80",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, file reader for a usize: zero on any error (0x1501b80)",
-   "start": 22027136,
-   "end": 22028086,
-   "target_body_sha256": "6a5a13f8a678fd63761e50af230f421ed8926b24b8e5ea459f18e70136c3470b",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 1019,
-    "length": 950,
-    "body_sha256": "841fb613e81feaba09f7eda7dcda7f6e61419e2a0b2d454686567c4680ec4a66"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-1504330",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, typed file writer for BugAlertAcks (0x1504330)",
-   "start": 22037296,
-   "end": 22038423,
-   "target_body_sha256": "0270e9243aa1beedc4e3ae9bd48db2cff1133092ed69674ff5c87ddcd50f6024",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 1969,
-    "length": 1127,
-    "body_sha256": "ce662268b61f9f720d0735005f984b59d9115e2afa4632c2de6c5be9fe2f3812"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-1504c10",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, typed file writer for CritMsgIgnores (0x1504c10)",
-   "start": 22039568,
-   "end": 22040695,
-   "target_body_sha256": "00c990b760a1b41714e48acb5128bcbe13d95f361330b5c3f2c6dfc4fe0184da",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 3096,
-    "length": 1127,
-    "body_sha256": "45f1dab9b786ec03f14339a1b26af1f1b5d2a643b56faa466f5925e8d9821932"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-15047a0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, typed file writer for a String (0x15047a0)",
-   "start": 22038432,
-   "end": 22039559,
-   "target_body_sha256": "bce585ee3df1c4de2114f57306cd9b1f45190972f8111c892e094494ea27b948",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 4223,
-    "length": 1127,
-    "body_sha256": "d312af56febd3040ac0997e7f0f9be8da8f6e422ed0879407b045511dd73eacd"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-1505080",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, typed file writer for the unit value (0x1505080)",
-   "start": 22040704,
-   "end": 22041583,
-   "target_body_sha256": "daff45bcee975d74be46d0423cf00a1045049099ab7eb4cd1f80ed90e2c84574",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 5350,
-    "length": 879,
-    "body_sha256": "5a7b16da9a9500b4366000f50e7b23767736d520df5d89465e79e9d04e38110f"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     5,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-15053f0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, typed file writer for the lrch/vs/hb/hbm enum (0x15053f0)",
-   "start": 22041584,
-   "end": 22042809,
-   "target_body_sha256": "6f2607aa49f7441794d46773ba4bba47b940fdfeb67160585f9af7a66c5b879f",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 6229,
-    "length": 1225,
-    "body_sha256": "41a5f740927f2666d6134896d0e88d3483a9a7c49aedf8fd316b917236dabc58"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     6,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-15a3ac0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, JSON serializer of the lrch/vs/hb/hbm enum (serde_derive expansion) (0x15a3ac0)",
-   "start": 22690496,
-   "end": 22690700,
-   "target_body_sha256": "21a236c717eddda818e563f2ec2273066d35bc4044541d038da2ee836cee169d",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 7454,
-    "length": 204,
-    "body_sha256": "9612e2049f69226343921c4ddd1306789e3883b73d8885c81e889099044380ed"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     7,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w7-1502f90",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base file helpers, temporary path with its directory, falling back to /tmp (0x1502f90)",
-   "start": 22032272,
-   "end": 22033187,
-   "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
-   "source": {
-    "path": "research/work-items/RE-009-i3910-db-publish/placed.bin",
-    "encoding": "binary",
-    "offset": 1209,
-    "length": 915,
-    "body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b"
-   },
-   "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-009-i3910-db-publish/records.json",
-   "relocations": null,
-   "prior_candidate": {
-    "id": "node115-i3906-dec24-w7-1502f90",
-    "component": "foundation",
-    "target": "node115",
-    "label": "base file helpers, temporary path with its directory, falling back to /tmp (0x1502f90)",
-    "start": 22032272,
-    "end": 22033187,
-    "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
-    "source": {
-     "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
-     "encoding": "binary",
-     "offset": 7658,
-     "length": 915,
-     "body_sha256": "e467280238a43296f6361c9ef07b4ee363f370d72a404aa5d8a57fe2c73478e5"
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w7-15016f0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, optional file reader: None for a missing file, else read_typed::<ApiSecrets> (0x15016f0)",
+      "start": 22025968,
+      "end": 22026987,
+      "target_body_sha256": "9d1c696feae761e9270cb282abb9b05f2c9b7bf6d8066b8814bf6844e7786e8e",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 34522,
+        "length": 1019,
+        "body_sha256": "9d1c696feae761e9270cb282abb9b05f2c9b7bf6d8066b8814bf6844e7786e8e"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-15016f0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, optional file reader: None for a missing file, else read_typed::<ApiSecrets> (0x15016f0)",
+        "start": 22025968,
+        "end": 22026987,
+        "target_body_sha256": "9d1c696feae761e9270cb282abb9b05f2c9b7bf6d8066b8814bf6844e7786e8e",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1019,
+          "body_sha256": "68ff957dfeb32195398192233338843c7daad4b575932c186d7f96820a08d76d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-    "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-     "pointer": [
-      "records",
-      8,
-      "relocations"
-     ]
+    {
+      "id": "node115-i3906-dec24-w7-1501b80",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, file reader for a usize: zero on any error (0x1501b80)",
+      "start": 22027136,
+      "end": 22028086,
+      "target_body_sha256": "6a5a13f8a678fd63761e50af230f421ed8926b24b8e5ea459f18e70136c3470b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 35673,
+        "length": 950,
+        "body_sha256": "6a5a13f8a678fd63761e50af230f421ed8926b24b8e5ea459f18e70136c3470b"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-1501b80",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, file reader for a usize: zero on any error (0x1501b80)",
+        "start": 22027136,
+        "end": 22028086,
+        "target_body_sha256": "6a5a13f8a678fd63761e50af230f421ed8926b24b8e5ea459f18e70136c3470b",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 1019,
+          "length": 950,
+          "body_sha256": "841fb613e81feaba09f7eda7dcda7f6e61419e2a0b2d454686567c4680ec4a66"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-1504330",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, typed file writer for BugAlertAcks (0x1504330)",
+      "start": 22037296,
+      "end": 22038423,
+      "target_body_sha256": "0270e9243aa1beedc4e3ae9bd48db2cff1133092ed69674ff5c87ddcd50f6024",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 41555,
+        "length": 1127,
+        "body_sha256": "0270e9243aa1beedc4e3ae9bd48db2cff1133092ed69674ff5c87ddcd50f6024"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-1504330",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, typed file writer for BugAlertAcks (0x1504330)",
+        "start": 22037296,
+        "end": 22038423,
+        "target_body_sha256": "0270e9243aa1beedc4e3ae9bd48db2cff1133092ed69674ff5c87ddcd50f6024",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 1969,
+          "length": 1127,
+          "body_sha256": "ce662268b61f9f720d0735005f984b59d9115e2afa4632c2de6c5be9fe2f3812"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-1504c10",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, typed file writer for CritMsgIgnores (0x1504c10)",
+      "start": 22039568,
+      "end": 22040695,
+      "target_body_sha256": "00c990b760a1b41714e48acb5128bcbe13d95f361330b5c3f2c6dfc4fe0184da",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 43809,
+        "length": 1127,
+        "body_sha256": "00c990b760a1b41714e48acb5128bcbe13d95f361330b5c3f2c6dfc4fe0184da"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-1504c10",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, typed file writer for CritMsgIgnores (0x1504c10)",
+        "start": 22039568,
+        "end": 22040695,
+        "target_body_sha256": "00c990b760a1b41714e48acb5128bcbe13d95f361330b5c3f2c6dfc4fe0184da",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 3096,
+          "length": 1127,
+          "body_sha256": "45f1dab9b786ec03f14339a1b26af1f1b5d2a643b56faa466f5925e8d9821932"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-15047a0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, typed file writer for a String (0x15047a0)",
+      "start": 22038432,
+      "end": 22039559,
+      "target_body_sha256": "bce585ee3df1c4de2114f57306cd9b1f45190972f8111c892e094494ea27b948",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 42682,
+        "length": 1127,
+        "body_sha256": "bce585ee3df1c4de2114f57306cd9b1f45190972f8111c892e094494ea27b948"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-15047a0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, typed file writer for a String (0x15047a0)",
+        "start": 22038432,
+        "end": 22039559,
+        "target_body_sha256": "bce585ee3df1c4de2114f57306cd9b1f45190972f8111c892e094494ea27b948",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 4223,
+          "length": 1127,
+          "body_sha256": "d312af56febd3040ac0997e7f0f9be8da8f6e422ed0879407b045511dd73eacd"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-1505080",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, typed file writer for the unit value (0x1505080)",
+      "start": 22040704,
+      "end": 22041583,
+      "target_body_sha256": "daff45bcee975d74be46d0423cf00a1045049099ab7eb4cd1f80ed90e2c84574",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 44936,
+        "length": 879,
+        "body_sha256": "daff45bcee975d74be46d0423cf00a1045049099ab7eb4cd1f80ed90e2c84574"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-1505080",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, typed file writer for the unit value (0x1505080)",
+        "start": 22040704,
+        "end": 22041583,
+        "target_body_sha256": "daff45bcee975d74be46d0423cf00a1045049099ab7eb4cd1f80ed90e2c84574",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 5350,
+          "length": 879,
+          "body_sha256": "5a7b16da9a9500b4366000f50e7b23767736d520df5d89465e79e9d04e38110f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-15053f0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, typed file writer for the lrch/vs/hb/hbm enum (0x15053f0)",
+      "start": 22041584,
+      "end": 22042809,
+      "target_body_sha256": "6f2607aa49f7441794d46773ba4bba47b940fdfeb67160585f9af7a66c5b879f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 45815,
+        "length": 1225,
+        "body_sha256": "6f2607aa49f7441794d46773ba4bba47b940fdfeb67160585f9af7a66c5b879f"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-15053f0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, typed file writer for the lrch/vs/hb/hbm enum (0x15053f0)",
+        "start": 22041584,
+        "end": 22042809,
+        "target_body_sha256": "6f2607aa49f7441794d46773ba4bba47b940fdfeb67160585f9af7a66c5b879f",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 6229,
+          "length": 1225,
+          "body_sha256": "41a5f740927f2666d6134896d0e88d3483a9a7c49aedf8fd316b917236dabc58"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-15a3ac0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, JSON serializer of the lrch/vs/hb/hbm enum (serde_derive expansion) (0x15a3ac0)",
+      "start": 22690496,
+      "end": 22690700,
+      "target_body_sha256": "21a236c717eddda818e563f2ec2273066d35bc4044541d038da2ee836cee169d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 180825,
+        "length": 204,
+        "body_sha256": "21a236c717eddda818e563f2ec2273066d35bc4044541d038da2ee836cee169d"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-15a3ac0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, JSON serializer of the lrch/vs/hb/hbm enum (serde_derive expansion) (0x15a3ac0)",
+        "start": 22690496,
+        "end": 22690700,
+        "target_body_sha256": "21a236c717eddda818e563f2ec2273066d35bc4044541d038da2ee836cee169d",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 7454,
+          "length": 204,
+          "body_sha256": "9612e2049f69226343921c4ddd1306789e3883b73d8885c81e889099044380ed"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w7-1502f90",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base file helpers, temporary path with its directory, falling back to /tmp (0x1502f90)",
+      "start": 22032272,
+      "end": 22033187,
+      "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-db-publish/placed.bin",
+        "encoding": "binary",
+        "offset": 1209,
+        "length": 915,
+        "body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b"
+      },
+      "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-009-i3910-db-publish/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w7-1502f90",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base file helpers, temporary path with its directory, falling back to /tmp (0x1502f90)",
+        "start": 22032272,
+        "end": 22033187,
+        "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 7658,
+          "length": 915,
+          "body_sha256": "e467280238a43296f6361c9ef07b4ee363f370d72a404aa5d8a57fe2c73478e5"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
+      }
     }
-   }
-  }
- ]
+  ]
 }

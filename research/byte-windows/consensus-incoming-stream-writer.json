@@ -10,22 +10,42 @@
       "label": "Incoming TCP stream diagnostic JSON writer (0x50e5ae0)",
       "target_body_sha256": "e1974559fe70ba8bd73a856ca913b467d2098d927067030cb396cc9bc783d75b",
       "source": {
-        "path": "research/work-items/RE-008-i3926-incoming-stream-writer/row.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4248707,
         "length": 1243,
-        "body_sha256": "2a81459a65a959d34afb5b50c5f6bfeb1f9056288ee2cab013ba5ed95ca47add"
+        "body_sha256": "e1974559fe70ba8bd73a856ca913b467d2098d927067030cb396cc9bc783d75b"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested incoming stream writer",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, clocked caller and address formatter edges, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-incoming-stream-writer/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-incoming-stream-writer/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-incoming-stream-50e5ae0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84826848,
+        "end": 84828091,
+        "label": "Incoming TCP stream diagnostic JSON writer (0x50e5ae0)",
+        "target_body_sha256": "e1974559fe70ba8bd73a856ca913b467d2098d927067030cb396cc9bc783d75b",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-incoming-stream-writer/row.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1243,
+          "body_sha256": "2a81459a65a959d34afb5b50c5f6bfeb1f9056288ee2cab013ba5ed95ca47add"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested incoming stream writer",
+        "boundary_basis": "Full #115 .text FDE, clocked caller and address formatter edges, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-incoming-stream-writer/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-incoming-stream-writer/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]
