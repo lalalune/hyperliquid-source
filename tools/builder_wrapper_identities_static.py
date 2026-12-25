@@ -337,18 +337,28 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
-    require(sym is not None, 'missing.dynsym section')
-    strs = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
-    require(strs is not None, 'missing.dynstr section')
-    noff = struct.unpack_from('<I', data,
-                              sym['offset'] + index * 24)[0]
-    o = strs['offset'] + noff
-    try:
-        return data[o:data.index(b'\0', o)].decode()
-    except UnicodeDecodeError:
-        raise ValueError('dynamic symbol name is not valid UTF-8') from None
-
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    ds = secs[ds_idx]
+    if index < 0 or (index + 1) * 24 > ds['size']:
+        raise ValueError(f'dynsym index {index} out of range')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize, count = struct.unpack_from('<HH', data, 58)
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    st = secs[sh_link]
+    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    if name_off >= st['size']:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
+    start = st['offset'] + name_off
+    limit = st['offset'] + st['size']
+    end = data.find(b'\0', start, limit)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
+    return data[start:end].decode('utf-8')
 
 def relative_at(by_offset, va):
     """Value a .data.rel.ro / .got cell holds after RELATIVE fixups."""

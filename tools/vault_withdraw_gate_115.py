@@ -928,7 +928,7 @@ class Machine:
                             self.of = False
                     self.put(row.a, width, result)
             else:  # flags stay; a 32-bit register's upper half clears
-                self.put(row.a, width, value)
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)

@@ -611,13 +611,242 @@ def rela_entries(data):
 
 
 def dynsym_name(data, index):
-    dynsym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    dynstr = next(s for s in sections(data) if s['name'] == '.dynstr')
-    name_off = struct.unpack_from(
-        '<I', data, dynsym['offset'] + index * 24)[0]
-    start = dynstr['offset'] + name_off
-    end = data.index(b'\0', start)
-    return data[start:end].decode('ascii')
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    ds = secs[ds_idx]
+    if index < 0 or (index + 1) * 24 > ds['size']:
+        raise ValueError(f'dynsym index {index} out of range')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize, count = struct.unpack_from('<HH', data, 58)
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    st = secs[sh_link]
+    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    if name_off >= st['size']:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
+    start = st['offset'] + name_off
+    limit = st['offset'] + st['size']
+    end = data.find(b'\0', start, limit)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
+    return data[start:end].decode('utf-8')
+
+def slot_census(data):
+    entries = rela_entries(data)
+    records = {}
+    for name, (slot, rtype, addend) in SLOT_TABLE.items():
+        got = entries.get(slot)
+        check(got is not None and got[0] == rtype and
+              got[2] == addend, f'slot {slot:#x} mismatch')
+        records[name] = {'slot': hex(slot),
+                         'relocation': 'R_X86_64_RELATIVE',
+                         'callee': hex(addend)}
+    got = entries.get(COPY_SLOT)
+    check(got is not None and got[0] == 6 and got[2] == 0,
+          'copy slot relocation mismatch')
+    symbol = dynsym_name(data, got[1])
+    check(symbol == 'memcpy', f'copy slot symbol: {symbol}')
+    records['copy_slot'] = {'slot': hex(COPY_SLOT),
+                            'relocation': 'R_X86_64_GLOB_DAT',
+                            'symbol': symbol}
+    got = entries.get(STATE_SLOT)
+    check(got is not None, 'state slot missing')
+    records['state_slot'] = {
+        'slot': hex(STATE_SLOT),
+        'relocation_type': got[0],
+        'addend': hex(got[2])}
+    return records
+
+
+def tables_census(data):
+    records = {}
+    for role, spec in TABLES_SPEC.items():
+        lo = int(OWNERS[role][0], 16)
+        hi = int(OWNERS[role][1], 16)
+        per = {}
+        for name, ts in spec.items():
+            raw = read(ts['base'], data, ts['count'] * 4)[1]
+            entries = {}
+            for i in range(ts['count']):
+                disp = struct.unpack_from('<i', raw, i * 4)[0]
+                target = ts['base'] + disp
+                check(lo <= target < hi,
+                      f'{role} {name} entry {i} escapes body')
+                entries[hex(i)] = hex(target)
+            per[name] = {'base': hex(ts['base']),
+                         'byte': ts['byte'],
+                         'entries': entries}
+        records[role] = per
+    return records
+
+
+def funnel_census(data, role):
+    lo_e, ret = EPILOGUES[role]
+    text = objdump_text(data, role)
+    jumps = []
+    rets = []
+    for ln in text.splitlines():
+        m = _LINE.match(ln)
+        if not m:
+            continue
+        va, ins = int(m.group(1), 16), m.group(2).strip()
+        if ins == 'ret':
+            rets.append(va)
+            continue
+        jm = _JUMP.match(ins)
+        if jm:
+            target = int(jm.group(2), 16)
+            if lo_e <= target <= ret:
+                jumps.append({'site': hex(va),
+                              'target': hex(target),
+                              'kind': jm.group(1)})
+    check(rets == [ret], f'{role} ret census: {rets}')
+    records = {'ret': hex(ret), 'entries': jumps}
+    tail = SHARED_TAIL.get(role)
+    if tail is not None:
+        extra = []
+        for ln in text.splitlines():
+            m = _LINE.match(ln)
+            if not m:
+                continue
+            va, ins = int(m.group(1), 16), m.group(2).strip()
+            jm = _JUMP.match(ins)
+            if jm and int(jm.group(2), 16) == tail:
+                extra.append({'site': hex(va),
+                              'target': hex(tail),
+                              'kind': jm.group(1)})
+        records['shared_tail_entries'] = extra
+    return records
+
+
+def pins_census(data):
+    records = {}
+    for role, sites in PIN_SITES.items():
+        per = {}
+        for va, size in sites:
+            _, body = read(va, data, size)
+            per[hex(va)] = body.hex()
+        records[role] = per
+    return records
+
+
+def small_maps(data):
+    records = {}
+    for role in EXPORTED:
+        rip, direct = rip_map(data, role)
+        records[role] = {
+            'rip_targets': {site: {'kind': kind, 'target': target}
+                            for site, (kind, target)
+                            in sorted(rip.items())},
+            'direct_calls': direct}
+    return records
+
+
+def postcheck_calls(data):
+    records = {}
+    for role, want in POSTCHECK_CALLS.items():
+        _, direct = rip_map(data, role)
+        got = {site: direct.get(site) for site in want}
+        check(got == want,
+              f'{role} postcheck calls mismatch: {got}')
+        records[role] = want
+    return records
+
+
+def gate_census(data, role):
+    return full_census(objdump_text(data, role), {'rbx'})
+
+
+def strings_census(data):
+    records = {}
+    for name, (va, size, want) in STRINGS.items():
+        got = read_string(va, data, size)
+        check(got == want, f'string mismatch {name}: {got!r}')
+        records[name] = {'va': hex(va),
+                         'section': section_name(va, data),
+                         'bytes': size, 'value': got}
+    return records
+
+
+def derive(data):
+    return {
+        'artifact': {'size': len(data), 'sha256': sha(data)},
+        'work_item': WORK_ITEM,
+        'owners': owners(data),
+        'exported_bodies': list(EXPORTED),
+        'slots': slot_census(data),
+        'gate_census': {
+            'gate_c': gate_census(data, 'gate_c'),
+            'gate_a': gate_census(data, 'gate_a'),
+        },
+        'tables': tables_census(data),
+        'funnel': {
+            'gate_c': funnel_census(data, 'gate_c'),
+            'gate_a': funnel_census(data, 'gate_a'),
+        },
+        'postcheck_calls': postcheck_calls(data),
+        'small_maps': small_maps(data),
+        'pins': pins_census(data),
+        'strings': strings_census(data),
+        'phase_map': PHASE_MAP,
+        'findings': FINDINGS,
+    }
+
+
+def analyze(data):
+    records = derive(data)
+    check(GENERATED is not None, 'generated constants missing')
+    check(records['slots']['state_slot'] ==
+          GENERATED['state_slot'], 'state slot census mismatch')
+    check(records['tables'] == GENERATED['tables'],
+          'tables mismatch')
+    check(records['funnel'] == GENERATED['funnel'],
+          'funnel mismatch')
+    check(records['pins'] == GENERATED['pins'],
+          'pin bytes mismatch')
+    check(records['small_maps'] == GENERATED['small_maps'],
+          'small body map mismatch')
+    check(records['gate_census'] == GENERATED['census'],
+          'gate census mismatch')
+    return records
+
+
+def generate(data):
+    OUT.mkdir(parents=True, exist_ok=True)
+    records = analyze(data)
+    (OUT / 'records.json').write_text(
+        json.dumps(records, indent=1, sort_keys=True) + '\n')
+    (OUT / 'frames.txt').write_text(''.join(frame_lines(data)))
+    for role in EXPORTED:
+        (OUT / f'{role}.objdump.txt').write_text(exports(data, role))
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--generate', action='store_true')
+    args = parser.parse_args()
+    data = TARGET.read_bytes()
+    if args.generate:
+        generate(data)
+        return
+    records = analyze(data)
+    expected = json.loads((OUT / 'records.json').read_text())
+    check(records == expected, 'records.json is stale')
+    for role in EXPORTED:
+        check((OUT / f'{role}.objdump.txt').read_text() ==
+              exports(data, role), f'{role}.objdump.txt is stale')
+    check((OUT / 'frames.txt').read_text() ==
+          ''.join(frame_lines(data)), 'frames.txt is stale')
+    print(json.dumps({'packet': WORK_ITEM, 'matches': True},
+                     sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()
 
 
 # GOT slots the post-check phases use, with the relocation

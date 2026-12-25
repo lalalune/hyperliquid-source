@@ -1787,11 +1787,6 @@ def sleb(data, p):
     return _sleb(data, p)
 
 
-ENC_SIZE = {0x01: 2, 0x02: 4, 0x03: 8, 0x04: 8, 0x05: 8, 0x06: 8,
-            0x07: 8, 0x08: 16, 0x09: 8, 0x0A: 8, 0x0B: 4, 0x0C: 4,
-            0x0D: 8, 0x0E: 8}
-
-
 def parse_eh_frame(data):
     """Sorted (start, end) FDEs from the exact .eh_frame section."""
     data = _data(data, "ELF image")
