@@ -178,7 +178,7 @@ class Machine(cpu.Machine):
             result, rdx = result
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if result is not None:
             self.set_reg(RAX, result & U64)
         if rdx is not None:
@@ -202,10 +202,10 @@ class Machine(cpu.Machine):
                 res = (value << count) & mask
                 carry = bool((value >> (bits - count)) & 1) if count <= bits else False
                 of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
-                self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+                self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # sal/shld/shrd define PF
                 return res
             if kind in (2, 3) and self.flags[0] is None:
-                self.flags = [None, self.flags[1], self.flags[2], None]
+                self.flags = [None, self.flags[1], self.flags[2], None, self.flags[4]]  # rcl/rcr leave PF unchanged
                 return None
             res, carry = value, bool(self.flags[0])
             for _ in range(count % (bits + 1) if kind in (2, 3) else count % bits):
@@ -225,7 +225,7 @@ class Machine(cpu.Machine):
             else:
                 carry = bool(res >> (bits - 1)) if kind == 1 else carry
                 of = bool(res >> (bits - 1)) ^ bool((res >> (bits - 2)) & 1) if count == 1 else None
-            self.flags = [carry, self.flags[1], self.flags[2], of]
+            self.flags = [carry, self.flags[1], self.flags[2], of, self.flags[4]]  # rotates leave PF unchanged
             return res
         res = super().shift(kind, value, count, bits)
         if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
@@ -271,7 +271,7 @@ class Machine(cpu.Machine):
             carry = bool(pair >> (count - 1) & 1)
         self.write(operand, bits, res)
         of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
-        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # sal/shld/shrd define PF
 
     def step(self):
         insn = self.image.fetch(self.pc)
