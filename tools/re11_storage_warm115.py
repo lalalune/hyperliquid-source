@@ -417,9 +417,11 @@ class Machine:
 
     def flags_add(self, a, b, size):
         res = a + b
-        self.cf, self.of = res >> size != 0, None
+        self.cf = res >> size != 0
         res &= (1 << size) - 1
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_adc(self, a, b, size):
@@ -441,9 +443,11 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
-        self.cf, self.of = a < b, None
+        self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def cond(self, code, va):
