@@ -82,9 +82,9 @@ impl<M: Market> From<BookUserState<M>> for UserStateSerde<M> {
 }
 
 /// Volume scaled by the exchange's smoothing factor, next to the raw volume.
-#[derive(Ser, Default, PartialEq)] pub struct AddCrossScaledVlm { #[serde(skip_serializing_if = "is_default")] pub a: ScaledVlm, #[serde(skip_serializing_if = "is_default")] pub c: ScaledVlm }
+#[cfg(not(volmod))] include!("volumes.rs");
+#[cfg(volmod)] pub use volumes::{AddCrossScaledVlm, DailyScaledVlms};
 #[derive(Ser, Default, PartialEq)] pub struct ScaledAndRawVlm { #[serde(skip_serializing_if = "is_default")] pub s: ScaledVlm, #[serde(skip_serializing_if = "is_default")] pub r: RawVlm }
-#[derive(Ser, Default, PartialEq)] pub struct DailyScaledVlms(pub L1Map<Date, AddCrossScaledVlm>);
 /// Volumes of the whole exchange by day: the rows have the keys `s` and `r`, those of one user `a` and `c`.
 #[derive(Ser, Default, PartialEq)] pub struct DailyScaledAndRawVlms(pub L1Map<Date, ScaledAndRawVlm>);
 pub use crate::positions::PositionMap;
