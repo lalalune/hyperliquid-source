@@ -52,7 +52,9 @@ windows with exactly the recorded symbol, so it refuted the call at 0x4704a00+17
 the same function from a build with another serde_json version; only the crate hash in its symbol differs
 (`RE-004-fees-user-json`, which also names this call). Witnesses now list such windows as `instances`. They take part in the prediction, so
 a name whose instances differ predicts no address; a field that reaches one of them is `read` with the check `instance`.
-Packets selected before this keep their witnesses and results.
+Packets selected before this keep their witnesses and results. The same holds for a derived `core` trait method of a plain type, where
+the source path names the function whatever its hash: `<Action as Clone>::clone` of action-wire is 0x3d17fc0 (5,039 bytes) and, as a
+ThinLTO copy with other code, 0x51f5970 (4,942 bytes), which 0x51f9680+219 calls.
 
 ## Limits
 

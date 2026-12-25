@@ -48,6 +48,15 @@ class Instances(unittest.TestCase):
         hit = {"symbols": {self.name: {"windows": [[OLD]], "instances": [[NEW]]}, "x": {"windows": [[3]]}}}
         self.assertEqual(engine.instance_windows(hit, [self.name, "x"]), {OLD, NEW})
 
+    def test_a_core_trait_method_of_a_plain_type_is_named_by_its_path(self):
+        mangled = "_ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17hee2859991d9fa72eE"
+        path = "<node115_action_traits::Action as core::clone::Clone>::clone"
+        self.assertEqual(engine.instance_key(mangled), path)
+        self.assertEqual(engine.instance_key(path + "::h41d3daccb34256d3"), path)
+        for name in ("_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7b28aabe39ab3ccE",  # the type is a parameter
+                     "_ZN46_$LT$a..B$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hd7b28aabe39ab3ccE"):  # the method has one
+            self.assertIsNone(engine.source_path(name), name)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-$ python3 -m unittest -v tests.test_transport_relocations_final_115.EngineRules tests.test_transport_relocations_final_115.TransportRelocations.test_recomputed_result_and_controls tests.test_transport_relocations_final_115.TransportRelocations.test_counts_and_open_fields tests.test_relocation_engine_shared_names_115
+$ python3 -m unittest -v tests.test_transport_relocations_final_115.EngineRules tests.test_transport_relocations_final_115.TransportRelocations.test_recomputed_result_and_controls tests.test_transport_relocations_final_115.TransportRelocations.test_counts_and_open_fields tests.test_relocation_engine_shared_names_115 tests.test_relocation_engine_instances_115
 test_operand_must_carry_the_type (tests.test_transport_relocations_final_115.EngineRules.test_operand_must_carry_the_type) ... ok
 test_relaxations_agree_with_the_registry_comparison (tests.test_transport_relocations_final_115.EngineRules.test_relaxations_agree_with_the_registry_comparison) ... ok
 test_symbols (tests.test_transport_relocations_final_115.EngineRules.test_symbols) ... ok
@@ -7,8 +7,14 @@ test_recomputed_result_and_controls (tests.test_transport_relocations_final_115.
 test_counts_and_open_fields (tests.test_transport_relocations_final_115.TransportRelocations.test_counts_and_open_fields) ... ok
 test_another_instance_does_not_name_a_generic_callee (tests.test_relocation_engine_shared_names_115.SharedNames.test_another_instance_does_not_name_a_generic_callee) ... ok
 test_transport_copy_keeps_the_name_that_refutes_it (tests.test_relocation_engine_shared_names_115.SharedNames.test_transport_copy_keeps_the_name_that_refutes_it) ... ok
+test_a_core_trait_method_of_a_plain_type_is_named_by_its_path (tests.test_relocation_engine_instances_115.Instances.test_a_core_trait_method_of_a_plain_type_is_named_by_its_path) ... ok
+test_instances_with_equal_code_predict_the_body (tests.test_relocation_engine_instances_115.Instances.test_instances_with_equal_code_predict_the_body) ... ok
+test_instances_with_other_code_predict_nothing (tests.test_relocation_engine_instances_115.Instances.test_instances_with_other_code_predict_nothing) ... ok
+test_one_window_predicts_its_address (tests.test_relocation_engine_instances_115.Instances.test_one_window_predicts_its_address) ... ok
+test_only_windows_of_the_named_function_support_a_read_field (tests.test_relocation_engine_instances_115.Instances.test_only_windows_of_the_named_function_support_a_read_field) ... ok
+test_the_crate_hash_does_not_separate_instances_but_the_type_does (tests.test_relocation_engine_instances_115.Instances.test_the_crate_hash_does_not_separate_instances_but_the_type_does) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 4.576s
+Ran 14 tests in 4.048s
 
 OK
