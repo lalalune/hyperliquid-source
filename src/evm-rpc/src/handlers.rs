@@ -1473,24 +1473,96 @@ impl EvmRpcServer {
         }
     }
 
-    /// `authorizationList` of a call request is a list of EIP-7702
-    /// authorization objects. `eth_estimateGas` charges 25_000 intrinsic
-    /// gas per entry and `eth_call` otherwise never reads the field, so a
-    /// non-array list or an entry that cannot be an authorization object
-    /// must be invalid params, not a successful call (or an estimate
-    /// charged for authorizations that do not exist). Absent/null stays
-    /// absent, like the sibling `accessList` handling.
+    /// #115 `Vec<SignedAuthorization>::deserialize` (`0x1e37810 -> 0x26874f0 ->
+    /// 0x1e24f80`, flattened `Authorization` at `0x26fb120`):
+    /// - Entry must be a JSON object (`0x1e24ffd: cmp esi, 0x7b`).
+    /// - Required fields: `chainId` (ruint U256, `0x1fd2600 -> 0x29fe3b0`),
+    ///   `address` (exact 20B hex or 20B array, `0x1fd60f0`), `nonce` (ruint u64,
+    ///   `0x1fe7720`), `r` & `s` (ruint U256, `0x1e254e6`/`0x1e2554f -> 0x29ff420`),
+    ///   and at least one non-null `yParity` or `v` (ruint u64, `0x22a7090 ->
+    ///   0x29fee40`; `0x268769c..0x26876ad` prefers `yParity` and errors
+    ///   `"missing yParity or v"` at `0x26877e7` if both are absent/null).
+    /// - Duplicate known fields are rejected (`0x2e31fb0` / `0x26fb6d8`);
+    ///   unknown fields are ignored (`0x26fb399 -> 0x21d8eb0` `IgnoredAny`).
     fn validate_authorization_list(obj: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-        match obj.get_field("authorizationList") {
-            None | Some(JsonVal::Null) => Ok(()),
-            Some(JsonVal::Array(items))
-                if items.iter().all(|item| matches!(item, JsonVal::Object(_))) =>
-            {
-                Ok(())
+        let items = match obj.get_field("authorizationList") {
+            None | Some(JsonVal::Null) => return Ok(()),
+            Some(JsonVal::Array(items)) => items,
+            Some(_) => return Err(invalid()),
+        };
+        for item in items {
+            let JsonVal::Object(fields) = item else {
+                return Err(invalid());
+            };
+            let mut seen: BTreeSet<&str> = BTreeSet::new();
+            let mut has_chain_id = false;
+            let mut has_address = false;
+            let mut has_nonce = false;
+            let mut has_r = false;
+            let mut has_s = false;
+            let mut has_y_parity = false;
+            let mut has_v = false;
+            for (name, value) in fields {
+                let field = name.as_str();
+                let known = matches!(
+                    field,
+                    "chainId" | "address" | "nonce" | "r" | "s" | "yParity" | "v"
+                );
+                if !known {
+                    // 0x26fb399 -> 0x21d8eb0 (IgnoredAny) skips unknown fields.
+                    continue;
+                }
+                if !seen.insert(field) {
+                    return Err(invalid());
+                }
+                match field {
+                    "chainId" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_chain_id = true;
+                    }
+                    "address" => {
+                        Self::validate_fixed(value, 20)?;
+                        has_address = true;
+                    }
+                    "nonce" => {
+                        Self::validate_quantity(value, 64)?;
+                        has_nonce = true;
+                    }
+                    "r" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_r = true;
+                    }
+                    "s" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_s = true;
+                    }
+                    "yParity" => {
+                        if !matches!(value, JsonVal::Null) {
+                            Self::validate_quantity(value, 64)?;
+                            has_y_parity = true;
+                        }
+                    }
+                    "v" => {
+                        if !matches!(value, JsonVal::Null) {
+                            Self::validate_quantity(value, 64)?;
+                            has_v = true;
+                        }
+                    }
+                    _ => unreachable!(),
+                }
             }
-            Some(_) => Err(invalid()),
+            if !(has_chain_id
+                && has_address
+                && has_nonce
+                && has_r
+                && has_s
+                && (has_y_parity || has_v))
+            {
+                return Err(invalid());
+            }
         }
+        Ok(())
     }
 
     /// The #115 simulation visitor caps `eth_call` at request, block,
