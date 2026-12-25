@@ -101,6 +101,8 @@ const LINK_VECTORS: &str = include_str!("data/linked_trades_115.tsv");
 const PRICE_VECTORS: &str = include_str!("data/perp_prices_115.tsv");
 /// Whole actions setGlobal 0x54358a0, from RE-010-i3919-set-global.
 const GLOBAL_VECTORS: &str = include_str!("data/set_global_115.tsv");
+/// The same with linked orders, from RE-010-i3919-linked-price-update.
+const LINKED_PRICE_VECTORS: &str = include_str!("data/linked_prices_115.tsv");
 /// Orders with a parent, a peer or children, a copy of
 /// `research/work-items/RE-006-i3915-linked-orders/vectors.tsv`.
 const LINKED_VECTORS: &str = include_str!("data/linked_orders_115.tsv");
@@ -1848,7 +1850,9 @@ fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>
             rust.iter_mut().for_each(count_children);
         }
         // The begin-block vectors have no lines for the operations before the block.
-        if target.is_empty() && rust.first().is_some_and(|l| l.starts_with("reply ok") || l.starts_with("reply trail ok") || l == "reply modify 0x1a2") {
+        let links = line.starts_with("> peers ") || line.starts_with("> children ");
+        let done = |l: &String| l.starts_with("reply ok") || l.starts_with("reply trail ok") || l == "reply modify 0x1a2";
+        if target.is_empty() && (links || rust.first().is_some_and(done)) {
             continue;
         }
         operations += 1;
@@ -2424,6 +2428,37 @@ fn set_global_changes_prices_and_orders_as_the_target_does() {
     let (operations, failed) = run_vectors(GLOBAL_VECTORS, "", true);
     assert_eq!(operations, 185);
     assert!(failed.is_empty(), "{} of {operations} operations differ\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn price_changes_activate_linked_orders_as_the_target_does() {
+    let (operations, failed) = run_vectors(LINKED_PRICE_VECTORS, "", true);
+    assert!(failed.is_empty(), "{} of {operations} operations differ\n{}", failed.len(), failed.join("\n"));
+    // The rows of the target, and the 122 lines about the market before them.
+    assert_eq!(operations, 162 + 3 * 40 + 2);
+}
+
+#[test]
+fn edited_linked_price_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 6] = [
+        // Inputs: a link between peers, and the children of a parent.
+        ("> peers A 102 103", "peers A 102 103", "peers C 102 103"),
+        ("> children A 100 101,102", "101,102", "101"),
+        // Outputs: the peer that goes with a filled order, the peer that is
+        // gone when its turn comes, a link, and a child in the record of its parent.
+        ("status A ABC Take Profit Market 102 ", " 5 11 | ", " 5 2 | "),
+        ("activated A 103 missing 3", "3 missing", "2 missing"),
+        ("link 102 - 103 -", " 103 ", " - "),
+        ("status A ABC Take Profit Limit 100 ", "{ABC ", "{DEF "),
+    ];
+    for (line, from, to) in edits {
+        let row = LINKED_PRICE_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edit = |(i, l): (usize, &str)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() };
+        let edited: Vec<String> = LINKED_PRICE_VECTORS.lines().enumerate().map(edit).collect();
+        assert_ne!(edited[row], LINKED_PRICE_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert!(!failed.is_empty(), "{line}");
+    }
 }
 
 #[test]
