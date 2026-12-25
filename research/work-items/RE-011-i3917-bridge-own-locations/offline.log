@@ -1,0 +1,48 @@
+Build of 2026-12-25: bash build.sh OUT, rustc 1.95.0, offline, on macOS with a linker stand-in that only keeps the objects (nothing is linked or run).
+compiled.json was written from the objects of this build. Eleven bodies and unwind records are the same as in separate builds of the eight cases before it.
+Columns: function, size, symbol, differences of the unwind record, verdict, object
+## locs exit 1 69s,      630 linked objects
+  HIT 0x4526e40 696 _ZN11agent_probe12AgentRequest11build_agent17h1603bbec24d79eb2E unwind [] equal c5dfa4ad4594
+  HIT 0x154d390 5594 contract_addresses unwind [] equal 8fa5fb763d8c
+  HIT 0x155cd10 439 _RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree unwind ['cfa'] padding b527c6e8cbba
+  HIT 0x5afedf0 2509 _ZN23bridge_statistics_prune6Bridge13prune_expired17h6cfed130435b69b1E unwind [] equal bad0354058b3
+  HIT 0x5aff7c0 2509 _ZN23bridge_statistics_prune6Bridge13prune_expired17hcd2b11d17fd01361E unwind [] equal bad0354058b3
+  HIT 0x44d7f10 1234 _ZN6bridge12finalize_set28vote_finalized_validator_set17h037a0f12a4457ef5E unwind ['cfa'] padding 0d4a1a824983
+  HIT 0x44d7b10 1015 finalize_vote unwind [] equal ca913ab47854
+  HIT 0x2c3edb0 1498 _ZN7i3925wv8withdraw17ha32fe64e2a58fda1E unwind [] equal a75f42bb61ca
+  HIT 0x559e320 1498 _ZN7i3925wv8withdraw17ha32fe64e2a58fda1E unwind [] equal a75f42bb61ca
+  HIT 0x44d6680 871 finish_deposit unwind ['cfa'] padding c60ef1eab31d
+  HIT 0x44d83f0 403 withdraw unwind ['cfa'] padding 5e7569813135
+$ python3 -B verify.py --check
+0x63fdcf8 base/src/cid.rs:39:57 0x154d390+2063
+0x63fdd10 base/src/cid.rs:39:73 0x154d390+5251
+0x63fe5a0 base/src/cid.rs:28:73 0x155cd10+333
+0x644d780 l1/src/qtys/impl_ntl.rs:6:1 0x2c3edb0+899
+0x647dc70 base/src/l1_map/entry.rs:60:13 0x44d6680+189
+0x647dc88 base/src/l1_map/entry.rs:64:17 0x44d6680+722
+0x648bd40 l1/src/qtys/mod.rs:833:1 0x44d6680+840
+0x648c3d0 l1/src/bridge2.rs:177:40 0x44d7b10+811
+0x648c3e8 l1/src/bridge2.rs:178:45 0x44d7b10+888
+0x648c400 l1/src/bridge2.rs:385:43 0x44d7f10+474
+0x648c418 l1/src/bridge2.rs:145:95 0x44d83f0+264
+0x648c430 l1/src/bridge2.rs:147:68 0x44d83f0+296
+0x648f278 l1/src/bridge_request.rs:83:78 0x4526e40+623
+0x64aa4d0 l1/src/qtys/impl_ntl.rs:6:1 0x559e320+899
+0x64bc8a8 l1/src/bridge2.rs:477:60 0x5afedf0+215 0x5afedf0+2345 0x5aff7c0+215 0x5aff7c0+2345
+$ python3 -B verify.py --self-test
+self-test: 76 corrupted inputs refused
+$ python3 -B verify.py --sources
+finalized-withdrawal l1/src/bridge2.rs:177:40 discard(key);
+finalized-withdrawal l1/src/bridge2.rs:178:45 discard(key);
+finalized-set l1/src/bridge2.rs:385:43 prune(epoch);
+record-withdrawal l1/src/bridge2.rs:145:95 unwrap(); let balance = state.balance(); *balance = balance 
+record-withdrawal l1/src/bridge2.rs:147:68 expect(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG);
+agent l1/src/bridge_request.rs:83:78 unwrap();
+statistics l1/src/bridge2.rs:477:60 finish_votes(&event, active);
+deposit-finish base/src/l1_map/entry.rs:60:13 [index].1 } OccupiedEntry::Tree(entry) => entry.get(), }; fa
+deposit-finish base/src/l1_map/entry.rs:64:17 [index].1
+deposit-finish l1/src/qtys/mod.rs:833:1 quantity!(u64);
+registry base/src/cid.rs:28:73 unwrap()))).collect()))
+registry base/src/cid.rs:39:57 read_json(&fln).unwrap();
+registry base/src/cid.rs:39:73 unwrap();
+withdraw3 l1/src/qtys/impl_ntl.rs:6:1 quantity!(u64);
