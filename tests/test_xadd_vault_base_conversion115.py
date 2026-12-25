@@ -37,7 +37,7 @@ class XaddTests(unittest.TestCase):
         machine.step(target.decode(window([0x48, 0x0F, 0xC1, 0xCB]), 0x1000))
         self.assertEqual((machine.regs[target.RBX], machine.regs[target.RCX]), (12, 7))
         machine.step(target.Insn(0x1000, 4, "xadd", ("r", target.RBX), ("r", target.RBX), width=8))
-        self.assertEqual(machine.regs[target.RBX], 12)
+        self.assertEqual(machine.regs[target.RBX], 24)  # measured on x86-64: the sum is written last
     def test_high_byte_refused_without_rex(self):
         for raw in ([0x0F, 0xC0, 0xE3], [0x0F, 0xC0, 0xC4]):
             with self.assertRaises(target.EvidenceError):
