@@ -343,8 +343,8 @@ def decode(read, va):
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
-    if byte == 0x98 and wide:
-        return finish("cdqe")
+    if byte == 0x98:
+        return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -864,6 +864,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "cbw":
+            self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
+        elif op == "cwde":
+            self.regs[RAX] = (self.regs[RAX] & MASK[2]) | (MASK[4] ^ MASK[2] if self.regs[RAX] & SIGN[2] else 0)
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
