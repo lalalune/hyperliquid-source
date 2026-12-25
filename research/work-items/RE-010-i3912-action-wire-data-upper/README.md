@@ -23,16 +23,16 @@ compiled object give, at the place where a matched function names it?
 
 ## Result
 
-371 of the 417 addresses are covered: 434 compiled objects from 21 builds, named by 48 matched functions
-(70,571 bytes, all equal outside relocation fields). 365 objects, 13,887 bytes, are registered in
+376 of the 417 addresses are covered: 441 compiled objects from 24 builds, named by 51 matched functions
+(84,938 bytes, all equal outside relocation fields). 370 objects, 14,052 bytes, are registered in
 [the shard](../../data-windows/action-wire-data-upper.json); the others already lie in a window of another shard.
 
 | Section | Kind | Objects | Bytes | Pointer slots |
 | --- | --- | ---: | ---: | ---: |
-| `.data.rel.ro` | pointer table | 2 | 352 | 22 |
+| `.data.rel.ro` | pointer table | 3 | 384 | 24 |
 | `.data.rel.ro` | vtable | 11 | 352 | 13 |
-| `.rodata` | jump table | 6 | 192 | 0 |
-| `.rodata` | literal | 346 | 12,991 | 0 |
+| `.rodata` | jump table | 7 | 256 | 0 |
+| `.rodata` | literal | 349 | 13,060 | 0 |
 
 13 of the 13 function pointers in vtables lead to the start of a registered code window.
 
@@ -57,7 +57,7 @@ every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window witho
 
 Not placed by the builds of this packet so far. Their functions belong to other recipes, which are being run.
 
-Addresses: 0x7de6b6, 0x9132e8, 0x915ad4, 0x9170d7, 0x9184c4, 0x91a360, 0x91a370, 0x91c0b1, 0x91c219, 0x91d93c, 0x91daa4, 0x91dae8, 0x91f7e8, 0x91f93a, 0x920718, 0x92298c, 0x922a14, 0x922a5c, 0x9233d4, 0x9243e4, 0x925bbc, 0x9312c8, 0x9312f8, 0x931334, 0x931344, 0x931354, 0x931364, 0x9313a0, 0x9313dc, 0x931418, 0x931454, 0x9317f8, 0x63fd698, 0x6467920, 0x64780d8, 0x6479868, 0x6479890, 0x6484160, 0x648e0c8, 0x648e180, 0x648e198, 0x649b7b8, 0x64a13d8, 0x64ba770, 0x64f00a0, 0x64f00a8.
+Addresses: 0x7de6b6, 0x9132e8, 0x915ad4, 0x9184c4, 0x91a360, 0x91a370, 0x91c0b1, 0x91d93c, 0x91daa4, 0x91dae8, 0x91f93a, 0x920718, 0x92298c, 0x922a14, 0x922a5c, 0x9233d4, 0x9243e4, 0x9312c8, 0x9312f8, 0x931334, 0x931344, 0x931354, 0x931364, 0x9313a0, 0x9313dc, 0x931418, 0x931454, 0x9317f8, 0x63fd698, 0x6467920, 0x64780d8, 0x6479868, 0x6479890, 0x6484160, 0x648e0c8, 0x648e180, 0x648e198, 0x649b7b8, 0x64ba770, 0x64f00a0, 0x64f00a8.
 
 ## Reproduce
 

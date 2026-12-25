@@ -695,7 +695,7 @@ pub(crate) fn handle_info_request(
     if refused_writers::refused(request, eng.chain(), eng.perps(), eng.deployment()) {
         return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
     }
-    if let Some(json) = refused_writers::json(request) {
+    if let Some(json) = refused_writers::json(request, eng.deployment()) {
         return (200, "OK", json);
     }
 

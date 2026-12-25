@@ -1,0 +1,109 @@
+$ bash build.sh A; bash build.sh B   (compiler lines; the builds print nothing else)
+rustc 1.95.0 (59807616e 2026-04-14)
+host: aarch64-apple-darwin
+LLVM version: 22.1.2
+rustc 1.95.0 (59807616e 2026-04-14)
+host: aarch64-apple-darwin
+LLVM version: 22.1.2
+
+$ python3 -B compare.py --objects A B
+build 1: the same bodies and records
+build 2: the same bodies and records
+0x46d4190..0x46d4bfb: 2667 bytes, 2432 raw equal, 2423 of 2423 equal outside 61 relocation fields; all equal after the fields are placed at the node's addresses
+  FDE range, call frame program, CIE, personality and exception table equal
+  0x7db6ff data0: TrailingStopOrderAction
+  0x471ba50 LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$16serialize_structE: 784 bytes in the node; built 784 bytes, equal outside fields True, frame equal True
+  0x7da043 data1: asset
+  0x4713ba0 W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_keyE: 520 bytes in the node; built 520 bytes, equal outside fields True, frame equal True
+  0x46ef430 N4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u32$GT$5writeE: 321 bytes in the node; built 321 bytes, equal outside fields True, frame equal True
+  0x64df508 memcpy: memcpy
+  0x7da733 data2: isBuy
+  0x7da738 data3: sz
+  0x46708b0 _ZN10serde_json3ser27format_escaped_str_contentsE: 552 bytes in the node; built 552 bytes, equal outside fields True, frame equal True
+  0x7da73a data4: reduceOnly
+  0x7da744 data5: retracement
+  0x7da64f data6: px
+  0x4598b80 u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variantE: 977 bytes in the node; built 977 bytes, equal outside fields True, frame equal True
+  0x43bd910 ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE: 142 bytes in the node; built 142 bytes, equal outside fields True, frame equal True
+  0x7da64c data7: pct
+  0x7da74f data8: activationPx
+  0x4719120 ound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3endE: 330 bytes in the node; built 330 bytes, equal outside fields True, frame equal True
+  0x64e0b08 _ZN10serde_json5error5Error6syntaxE: 0x5c54800; built 121 bytes, equal outside fields True, frame equal True
+  0x7db8e6 data9: internal error: entered unreachable code
+  0x6493ad0 data10: ['src/ser.rs', 664, 42]
+  0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic: 0x1680e60; built 18 bytes, equal outside fields True, frame equal True
+  0x6493878 data11: ['src/ser.rs', 2022, 9]
+  0x64df520 NtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow: 0x1681da0; built 25 bytes, equal outside fields True, frame equal True
+  0x6493848 data12: ['src/ser.rs', 2032, 9]
+  0x64df848 NtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow: 0x1681e40; built 25 bytes, equal outside fields True, frame equal True
+  controls refused 2537
+0x46d84e0..0x46d896d: 1165 bytes, 1059 raw equal, 1053 of 1053 equal outside 28 relocation fields; all equal after the fields are placed at the node's addresses
+  FDE range, call frame program, CIE, personality and exception table equal
+  0x7db7b0 data0: SubAccountSpotTransferAction
+  0x471ba50 LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$16serialize_structE: 784 bytes in the node; built 784 bytes, equal outside fields True, frame equal True
+  0x7da771 data1: subAccountUser
+  0x4713ba0 W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_keyE: 520 bytes in the node; built 520 bytes, equal outside fields True, frame equal True
+  0x3ee7590 _ZN36node115_alt_trading_action_serialize3hex13serialize_rawE: 260 bytes in the node; built 260 bytes, equal outside fields True, frame equal True
+  0x7da77f data2: isDeposit
+  0x7d9ef8 data3: token
+  0x46708b0 _ZN10serde_json3ser27format_escaped_str_contentsE: 552 bytes in the node; built 552 bytes, equal outside fields True, frame equal True
+  0x7d9efd data4: amount
+  0x4719120 ound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3endE: 330 bytes in the node; built 330 bytes, equal outside fields True, frame equal True
+  0x64e0b08 _ZN10serde_json5error5Error6syntaxE: 0x5c54800; built 121 bytes, equal outside fields True, frame equal True
+  0x7db8e6 data5: internal error: entered unreachable code
+  0x6493ad0 data6: ['src/ser.rs', 664, 42]
+  0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic: 0x1680e60; built 18 bytes, equal outside fields True, frame equal True
+  0x43bd910 ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE: 142 bytes in the node; built 142 bytes, equal outside fields True, frame equal True
+  controls refused 1114
+placed.bin: 3832 bytes, the bodies with S + A - P in their fields
+negative controls: 2687 bytes from the earlier source with rustc alone, 1534 equal bytes in the replaced candidate
+
+$ python3 -B compare.py --check --registry
+0x46d4190..0x46d4bfb: 2667 bytes, 2432 raw equal, 2423 of 2423 equal outside 61 relocation fields; all equal after the fields are placed at the node's addresses
+  FDE range, call frame program, CIE, personality and exception table equal
+  0x7db6ff data0: TrailingStopOrderAction -> node115-aw-rodata-low-7db6ff
+  0x471ba50 LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$16serialize_structE: 784 bytes in the node; built 784 bytes, equal outside fields True, frame equal True -> node115-action-evm-pretty-tagged-471ba50
+  0x7da043 data1: asset -> node115-i11363-dobj-w1-7da043
+  0x4713ba0 W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_keyE: 520 bytes in the node; built 520 bytes, equal outside fields True, frame equal True -> node115-w5-thinlto-vendored-crates-4713ba0
+  0x46ef430 N4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u32$GT$5writeE: 321 bytes in the node; built 321 bytes, equal outside fields True, frame equal True -> node115-json-bytes-number-46ef430
+  0x64df508 memcpy: memcpy -> import memcpy
+  0x7da733 data2: isBuy -> node115-i11363-dobj-w1-7da733
+  0x7da738 data3: sz -> node115-i11363-dobj-w1-7da738
+  0x46708b0 _ZN10serde_json3ser27format_escaped_str_contentsE: 552 bytes in the node; built 552 bytes, equal outside fields True, frame equal True -> node115-conc-w17-46708b0
+  0x7da73a data4: reduceOnly -> node115-i11363-dobj-w1-7da73a
+  0x7da744 data5: retracement -> node115-i11363-dobj-w1-7da744
+  0x7da64f data6: px -> node115-i11363-dobj-w1-7da64f
+  0x4598b80 u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variantE: 977 bytes in the node; built 977 bytes, equal outside fields True, frame equal True -> node115-alt-action-serialize-4598b80
+  0x43bd910 ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE: 142 bytes in the node; built 142 bytes, equal outside fields True, frame equal True -> node115-coll-w12-43bd910
+  0x7da64c data7: pct -> node115-i11363-dobj-w1-7da64c
+  0x7da74f data8: activationPx -> node115-rust-literal-7da74f
+  0x4719120 ound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3endE: 330 bytes in the node; built 330 bytes, equal outside fields True, frame equal True -> node115-rmp-json-w13-4719120
+  0x64e0b08 _ZN10serde_json5error5Error6syntaxE: 0x5c54800; built 121 bytes, equal outside fields True, frame equal True -> node115-thinlto-5c54800
+  0x7db8e6 data9: internal error: entered unreachable code -> node115-rust-literal-7db8e6
+  0x6493ad0 data10: ['src/ser.rs', 664, 42] -> node115-foundation-deplocation-6493ad0
+  0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic: 0x1680e60; built 18 bytes, equal outside fields True, frame equal True -> node115-std-1680e60
+  0x6493878 data11: ['src/ser.rs', 2022, 9] -> node115-serde-json-location-6493878
+  0x64df520 NtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow: 0x1681da0; built 25 bytes, equal outside fields True, frame equal True -> node115-std-1681da0
+  0x6493848 data12: ['src/ser.rs', 2032, 9] -> node115-serde-json-location-6493848
+  0x64df848 NtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow: 0x1681e40; built 25 bytes, equal outside fields True, frame equal True -> node115-crypto-overflow-1681e40
+  controls refused 2537
+0x46d84e0..0x46d896d: 1165 bytes, 1059 raw equal, 1053 of 1053 equal outside 28 relocation fields; all equal after the fields are placed at the node's addresses
+  FDE range, call frame program, CIE, personality and exception table equal
+  0x7db7b0 data0: SubAccountSpotTransferAction -> node115-aw-ser-literal-7db7b0
+  0x471ba50 LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$16serialize_structE: 784 bytes in the node; built 784 bytes, equal outside fields True, frame equal True -> node115-action-evm-pretty-tagged-471ba50
+  0x7da771 data1: subAccountUser -> node115-rust-literal-7da771
+  0x4713ba0 W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_keyE: 520 bytes in the node; built 520 bytes, equal outside fields True, frame equal True -> node115-w5-thinlto-vendored-crates-4713ba0
+  0x3ee7590 _ZN36node115_alt_trading_action_serialize3hex13serialize_rawE: 260 bytes in the node; built 260 bytes, equal outside fields True, frame equal True -> node115-re008-hex-3ee7590
+  0x7da77f data2: isDeposit -> node115-rust-literal-7da77f
+  0x7d9ef8 data3: token -> node115-i11363-dobj-w1-7d9ef8
+  0x46708b0 _ZN10serde_json3ser27format_escaped_str_contentsE: 552 bytes in the node; built 552 bytes, equal outside fields True, frame equal True -> node115-conc-w17-46708b0
+  0x7d9efd data4: amount -> node115-i11363-dobj-w1-7d9efd
+  0x4719120 ound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3endE: 330 bytes in the node; built 330 bytes, equal outside fields True, frame equal True -> node115-rmp-json-w13-4719120
+  0x64e0b08 _ZN10serde_json5error5Error6syntaxE: 0x5c54800; built 121 bytes, equal outside fields True, frame equal True -> node115-thinlto-5c54800
+  0x7db8e6 data5: internal error: entered unreachable code -> node115-rust-literal-7db8e6
+  0x6493ad0 data6: ['src/ser.rs', 664, 42] -> node115-foundation-deplocation-6493ad0
+  0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic: 0x1680e60; built 18 bytes, equal outside fields True, frame equal True -> node115-std-1680e60
+  0x43bd910 ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE: 142 bytes in the node; built 142 bytes, equal outside fields True, frame equal True -> node115-coll-w12-43bd910
+  controls refused 1114
+placed.bin: 3832 bytes, the bodies with S + A - P in their fields
+negative controls: 2687 bytes from the earlier source with rustc alone, 1534 equal bytes in the replaced candidate

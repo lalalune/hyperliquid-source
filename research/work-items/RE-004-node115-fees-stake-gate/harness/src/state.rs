@@ -117,7 +117,16 @@ impl<const GAP: usize> State<GAP> {
     #[cfg_attr(sa, inline(always))]
     pub fn volume_from(&self, start: Ntl, user: Address) -> Ntl {
         let users = std::iter::once(user).chain(self.sub_accounts.get(&{ user }).into_iter().flatten().map(|sub| sub.address));
-        users.fold(start, |sum, user| sum + self.volumes(user).0)
+        #[cfg(not(each))]
+        let sum = users.fold(start, |sum, user| sum + self.volumes(user).0);
+        // The same sum in the spelling that gives the inlined loop of `0x2c59480`.
+        #[cfg(each)]
+        let sum = {
+            let mut sum = start;
+            users.for_each(|user| sum = sum + self.volumes(user).0);
+            sum
+        };
+        sum
     }
 
     /// The user is a sub-account with a known owner.
