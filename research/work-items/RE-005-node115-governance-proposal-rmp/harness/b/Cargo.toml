@@ -1,0 +1,14 @@
+[package]
+name = "trading_state_encoders_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+counters-module = ["trading_state_encoders/counters-module"]
+position-module = ["trading_state_encoders/position-module"]
+probes = ["trading_state_encoders/probes"]
+inline-maps = ["trading_state_encoders/inline-maps"]
+
+[dependencies]
+trading_state_encoders = { path = "../l" }
+tikv-jemallocator = "=0.6.0"
