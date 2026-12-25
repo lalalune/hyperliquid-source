@@ -328,6 +328,11 @@ pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Res
     serde_json::to_string(&reply).map_err(|e| e.to_string())
 }
 
+/// The reply for a DEX without accounts. `0x2b91f90` then reads the empty record at `0x64fda80`.
+pub fn empty_json(time_ms: u64) -> Result<String, String> {
+    json(&PerpLedger::default(), &[0; 20], "", time_ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

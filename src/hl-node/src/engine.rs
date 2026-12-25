@@ -1266,6 +1266,10 @@ impl NodeEngine {
         crate::sub_accounts::info_reply(&self.ledgers, owner, dex, self.exchange_time_ms())
     }
 
+    pub(crate) fn sub_accounts_on_empty_dex_json(&self, owner: &[u8; 20]) -> Result<String, String> {
+        crate::sub_accounts::info_reply_on_empty_dex(&self.ledgers, owner, self.exchange_time_ms())
+    }
+
     pub(crate) fn sub_accounts2_json(&self, owner: &[u8; 20]) -> Result<String, String> {
         crate::sub_accounts::info2_reply(&self.ledgers, owner, self.exchange_time_ms())
     }
