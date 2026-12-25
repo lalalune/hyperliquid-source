@@ -19,7 +19,8 @@ CONTROLS = [
     ("M2 report the TC code for a same-round QC",
      "        RoundMetricCode::SameRoundTc\n", "        RoundMetricCode::SameRoundQc\n"),
     ("M3 ask for the leader of the old round",
-     "        .proposer_for_round(new_round)", "        .proposer_for_round(cur_round)"),
+     "        .proposer_from_histories(new_round, state.history_round)",
+     "        .proposer_from_histories(cur_round, state.history_round)"),
     ("M4 keep the timeout counter",
      "    state.timeout_counter = 0;", "    state.timeout_counter = state.timeout_counter;"),
     # Review finding 1 (mutation R2): test the last voted round before the skipped round.
