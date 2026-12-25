@@ -537,10 +537,14 @@ def run_body(insns, fx, slot_roles):
             regs[a[1]] = b[1]
         elif op == 'add':
             old = read_op(a, w)
-            result = old + b[1]
-            flags['CF'] = int(result > (1 << (w * 8)) - 1)
-            flags_logic(result, w * 8)
-            flags['CF'] = int(result > (1 << (w * 8)) - 1)
+            bits = w * 8
+            mask = (1 << bits) - 1
+            rhs = b[1] & mask
+            raw = old + rhs
+            result = raw & mask
+            flags_logic(result, bits)
+            flags['CF'] = int(raw > mask)
+            flags['OF'] = int((((~(old ^ rhs)) & (old ^ result)) >> (bits - 1)) & 1)
             write_op(a, result, w)
         elif op == 'sub':
             old = read_op(a, w)
@@ -563,10 +567,13 @@ def run_body(insns, fx, slot_roles):
             write_op(a, result, w)
         elif op == 'inc':
             old = read_op(a, w)
-            result = (old + 1) & ((1 << (w * 8)) - 1)
+            bits = w * 8
+            mask = (1 << bits) - 1
+            result = (old + 1) & mask
             cf = flags['CF']
-            flags_logic(result, w * 8)
+            flags_logic(result, bits)
             flags['CF'] = cf
+            flags['OF'] = int(old == (1 << (bits - 1)) - 1)
             write_op(a, result, w)
         elif op == 'mulq':
             product = regs[RAX] * mem.u64(addr_of(a))

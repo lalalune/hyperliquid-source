@@ -10,22 +10,49 @@
       "end": 46072040,
       "target_body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 13664,
         "length": 712,
-        "body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9"
+        "body_sha256": "6fbfd5bf4b32c7b81f1ae82ad8eee8a21be2def5896055abc492c3e969f0cb2e"
       },
       "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          25,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-exchange-set-rate-noop-2befe20",
+        "target": "node115",
+        "component": "action-dispatch",
+        "label": "action-dispatch Exchange<NoopAux>::set_rate (0x2befe20, 712 B)",
+        "start": 46071328,
+        "end": 46072040,
+        "target_body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 712,
+          "body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9"
+        },
+        "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

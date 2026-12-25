@@ -1,0 +1,491 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.32
+$ bash research/work-items/RE-005-i3912-vote-gas-tuple/build.sh work/gas-a  (Cargo output, paths relative to repository)
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (work/gas-a/serde)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11 (research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling rmp v0.8.14 (work/gas-a/rmp)
+warning: struct `MarkerWriteError` is never constructed
+   --> work/gas-a/rmp/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-alt-trading-action-serialize v0.1.0 (work/gas-a/action)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rmp-serde v1.3.0 (work/gas-a/rmps)
+   Compiling alt-action-harness v0.1.0 (work/gas-a/harness)
+warning: variant `A` is never constructed
+  --> src/bin/../separate.rs:16:5
+   |
+15 | pub enum Held {
+   |          ---- variant in this enum
+16 |     A {
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Other` and `Held` are never constructed
+  --> src/bin/../separate.rs:23:5
+   |
+22 | pub enum Tagged {
+   |          ------ variants in this enum
+23 |     Other(Retain),
+   |     ^^^^^
+24 |     Held(Held),
+   |     ^^^^
+
+warning: `alt-action-harness` (bin "shared") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3m 36s
+build and diagnostic comparison exit 0
+$ bash research/work-items/RE-005-i3912-vote-gas-tuple/build.sh work/gas-b  (Cargo output, paths relative to repository)
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling serde v1.0.229 (work/gas-b/serde)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling itoa v1.0.11 (research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling rmp v0.8.14 (work/gas-b/rmp)
+warning: struct `MarkerWriteError` is never constructed
+   --> work/gas-b/rmp/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-alt-trading-action-serialize v0.1.0 (work/gas-b/action)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rmp-serde v1.3.0 (work/gas-b/rmps)
+   Compiling alt-action-harness v0.1.0 (work/gas-b/harness)
+warning: variant `A` is never constructed
+  --> src/bin/../separate.rs:16:5
+   |
+15 | pub enum Held {
+   |          ---- variant in this enum
+16 |     A {
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Other` and `Held` are never constructed
+  --> src/bin/../separate.rs:23:5
+   |
+22 | pub enum Tagged {
+   |          ------ variants in this enum
+23 |     Other(Retain),
+   |     ^^^^^
+24 |     Held(Held),
+   |     ^^^^
+
+warning: `alt-action-harness` (bin "shared") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 4m 39s
+build and diagnostic comparison exit 0
+$ python3 research/work-items/RE-005-i3912-vote-gas-tuple/verify.py --builds work/gas-a work/gas-b
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+gas-a VoteGlobalAction bytes 7870 call field 0x1060 tuple symbol suffix df4c08e8150ec866E 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+gas-a linked VA 0x1c31d0 dc7d8280d63f4b6a479021353d3a53ce7ce476161e55e6d29c006af119e4f319 1230 object/linked bytes equal raw
+gas-b VoteGlobalAction bytes 7870 call field 0x1060 tuple symbol suffix fa19613742f3cc21E 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+gas-b linked VA 0x1c2e80 523948440886f733f0e684544d5b950eb41d6571301c78f48682ac5eb4664170 1229 object/linked bytes equal raw
+Two clean builds agree on object body, fields, references, unwind and helper comparisons
+0x4675050..0x46755a0 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a 1210 / 1360 raw, 1204 / 1204 outside 39 RELAs
+8 literals, 14 direct calls, 17 GOT calls, 7 slots, CFI and 128 LSDA bytes verified
+9 / 13 non-PLT helper bodies agree outside their own RELAs
+Rejected truncation, extension, opcode mutation, first tuple field, 39 redirects, 7 GOT changes and 8 altered literals
+Integration source 1895f8c2f370a00094eb8c97e233cb339ea51498
+$ export JEMALLOC_OVERRIDE=$(realpath work/json-a/x86_64-unknown-linux-gnu/release/build/tikv-jemalloc-sys-*/out/lib/libjemalloc_pic.a)
+$ sha256sum "$JEMALLOC_OVERRIDE"
+a2ada9739f3c51f41278ad6c77d22ebfcf8338f42642788d36339501ff16ebaa  work/json-a/x86_64-unknown-linux-gnu/release/build/tikv-jemalloc-sys-f251a36fc8f34ec4/out/lib/libjemalloc_pic.a
+$ bash research/work-items/RE-005-i3912-vote-gas-tuple/build.sh work/gas-current  (Cargo output, paths relative to repository)
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (work/gas-current/serde)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling itoa v1.0.11 (research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling rmp v0.8.14 (work/gas-current/rmp)
+warning: struct `MarkerWriteError` is never constructed
+   --> work/gas-current/rmp/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-alt-trading-action-serialize v0.1.0 (work/gas-current/action)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rmp-serde v1.3.0 (work/gas-current/rmps)
+   Compiling alt-action-harness v0.1.0 (work/gas-current/harness)
+warning: variant `A` is never constructed
+  --> src/bin/../separate.rs:16:5
+   |
+15 | pub enum Held {
+   |          ---- variant in this enum
+16 |     A {
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Other` and `Held` are never constructed
+  --> src/bin/../separate.rs:23:5
+   |
+22 | pub enum Tagged {
+   |          ------ variants in this enum
+23 |     Other(Retain),
+   |     ^^^^^
+24 |     Held(Held),
+   |     ^^^^
+
+warning: `alt-action-harness` (bin "shared") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 2m 44s
+build and diagnostic comparison exit 0
+$ python3 research/work-items/RE-005-i3912-vote-gas-tuple/verify.py --builds work/gas-current ../gas-a
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+gas-current VoteGlobalAction bytes 7870 call field 0x1060 tuple symbol suffix 5d82eee641c26281E 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+gas-current linked VA 0x1c2ea0 24f9d652a289358eb38195e64f2882261852c544febeb8004bf8053771356111 1229 object/linked bytes equal raw
+gas-a VoteGlobalAction bytes 7870 call field 0x1060 tuple symbol suffix df4c08e8150ec866E 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+gas-a linked VA 0x1c31d0 dc7d8280d63f4b6a479021353d3a53ce7ce476161e55e6d29c006af119e4f319 1230 object/linked bytes equal raw
+Two clean builds agree on object body, fields, references, unwind and helper comparisons
+0x4675050..0x46755a0 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a 1210 / 1360 raw, 1204 / 1204 outside 39 RELAs
+8 literals, 14 direct calls, 17 GOT calls, 7 slots, CFI and 128 LSDA bytes verified
+9 / 13 non-PLT helper bodies agree outside their own RELAs
+Rejected truncation, extension, opcode mutation, first tuple field, 39 redirects, 7 GOT changes and 8 altered literals
+$ python3 research/work-items/RE-005-i3912-vote-gas-tuple/verify.py
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4675050..0x46755a0 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a 1210 / 1360 raw, 1204 / 1204 outside 39 RELAs
+8 literals, 14 direct calls, 17 GOT calls, 7 slots, CFI and 128 LSDA bytes verified
+9 / 13 non-PLT helper bodies agree outside their own RELAs
+Rejected truncation, extension, opcode mutation, first tuple field, 39 redirects, 7 GOT changes and 8 altered literals
+$ python3 tools/run_tests.py --only tests/test_action_wire_vote_gas_tuple_115.py
+
+[1/1] test_action_wire_vote_gas_tuple_115.py
+test_complete_function (test_action_wire_vote_gas_tuple_115.GasTuple.test_complete_function) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.311s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a  research/work-items/RE-005-i3912-vote-gas-tuple/bodies.bin
+e112baad720d86e91df9b7245a58cd1648cc38a05fe250a5465f3f49bb4e1aef  research/work-items/RE-005-i3912-vote-gas-tuple/comparison.json
+
+New source evidence at 3ec973d625a1aced38545d4d46000651ed099323. Above hashes apply before adding the tested profile.
+Source provenance changed in src/node115-alt-trading-action-serialize/src/hex.rs only.
+$ export JEMALLOC_OVERRIDE=$(realpath work/direct-b/x86_64-unknown-linux-gnu/release/build/tikv-jemalloc-sys-*/out/lib/libjemalloc_pic.a)
+$ sha256sum "$JEMALLOC_OVERRIDE"
+9307c1e5491c1e87f93cfeb810eca831de8af376c2764128c018737508769917  work/direct-b/x86_64-unknown-linux-gnu/release/build/tikv-jemalloc-sys-7dfebd5a58c23962/out/lib/libjemalloc_pic.a
+$ bash research/work-items/RE-005-i3912-vote-gas-tuple/build.sh work/gas-pin4
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling serde v1.0.229 (work/gas-pin4/serde)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling itoa v1.0.11 (research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling rmp v0.8.14 (work/gas-pin4/rmp)
+warning: struct `MarkerWriteError` is never constructed
+   --> work/gas-pin4/rmp/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-alt-trading-action-serialize v0.1.0 (work/gas-pin4/action)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rmp-serde v1.3.0 (work/gas-pin4/rmps)
+   Compiling alt-action-harness v0.1.0 (work/gas-pin4/harness)
+warning: variant `A` is never constructed
+  --> src/bin/../separate.rs:16:5
+   |
+15 | pub enum Held {
+   |          ---- variant in this enum
+16 |     A {
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Other` and `Held` are never constructed
+  --> src/bin/../separate.rs:23:5
+   |
+22 | pub enum Tagged {
+   |          ------ variants in this enum
+23 |     Other(Retain),
+   |     ^^^^^
+24 |     Held(Held),
+   |     ^^^^
+
+warning: `alt-action-harness` (bin "shared") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 16s
+$ python3 research/work-items/RE-005-i3912-vote-gas-tuple/verify.py --builds work/gas-pin4 ../uproot/work/gas-current
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+gas-pin4 VoteGlobalAction bytes 7870 call field 0x1060 tuple symbol suffix d06604e4c268681bE 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+gas-pin4 linked VA 0x1704b0 5155e7875ca9f9ca336f441a86da3b9ffba302cc3dbef0d1a42a68c8efe777bd 1232 object/linked bytes equal raw
+gas-current VoteGlobalAction bytes 7870 call field 0x1060 tuple symbol suffix 5d82eee641c26281E 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+gas-current linked VA 0x1c2ea0 24f9d652a289358eb38195e64f2882261852c544febeb8004bf8053771356111 1229 object/linked bytes equal raw
+Two clean builds agree on object body, fields, references, unwind and helper comparisons
+0x4675050..0x46755a0 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a 1210 / 1360 raw, 1204 / 1204 outside 39 RELAs
+8 literals, 14 direct calls, 17 GOT calls, 7 slots, CFI and 128 LSDA bytes verified
+9 / 13 non-PLT helper bodies agree outside their own RELAs
+Rejected truncation, extension, opcode mutation, first tuple field, 39 redirects, 7 GOT changes and 8 altered literals
+Replay using 7f21f18d2f and 1895f8c2f3 inputs
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4675050..0x46755a0 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a 1210 / 1360 raw, 1204 / 1204 outside 39 RELAs
+8 literals, 14 direct calls, 17 GOT calls, 7 slots, CFI and 128 LSDA bytes verified
+9 / 13 non-PLT helper bodies agree outside their own RELAs
+Rejected truncation, extension, opcode mutation, first tuple field, 39 redirects, 7 GOT changes and 8 altered literals
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4675050..0x46755a0 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a 1210 / 1360 raw, 1204 / 1204 outside 39 RELAs
+8 literals, 14 direct calls, 17 GOT calls, 7 slots, CFI and 128 LSDA bytes verified
+9 / 13 non-PLT helper bodies agree outside their own RELAs
+Rejected truncation, extension, opcode mutation, first tuple field, 39 redirects, 7 GOT changes and 8 altered literals
+Exhaustive controls over the three input files, two observed versions per file.
+RE-005-i3912-vote-gas-tuple 3 tested combinations accepted, all 5 untested combinations rejected
+$ python3 tools/run_tests.py --only tests/test_action_wire_vote_gas_tuple_115.py
+
+[1/1] test_action_wire_vote_gas_tuple_115.py
+test_complete_function (test_action_wire_vote_gas_tuple_115.GasTuple.test_complete_function) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.099s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a  research/work-items/RE-005-i3912-vote-gas-tuple/bodies.bin
+5023f0387e6789fd1e1d69561a7761f38fb9a8e481a0bbe7a7c89f137ff46cbf  research/work-items/RE-005-i3912-vote-gas-tuple/comparison.json

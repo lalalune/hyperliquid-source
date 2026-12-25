@@ -415,7 +415,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
@@ -526,7 +526,13 @@ class Machine:
             self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
-        elif op == 0x90 or op == 0x0f1f:
+        elif op == 0x90:
+            if f["rex"] & 1:
+                a = self.reg(0, size, f)
+                b = self.reg(8, size, f)
+                self.set_reg(0, size, b, f)
+                self.set_reg(8, size, a, f)
+        elif op == 0x0f1f:
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
             a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
@@ -645,6 +651,8 @@ class Machine:
                     if count == 1:  # OF is undefined for count > 1 (flags_logic left None)
                         self.of = (bool(res >> (size - 1)) != self.cf if kind == 4
                                    else bool(a >> (size - 1)) if kind == 5 else False)
+                    else:
+                        self.of = None
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)

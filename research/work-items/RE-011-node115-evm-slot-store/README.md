@@ -2,7 +2,7 @@
 
 - Component: evm; dependencies: none. Issues: #3918 (evm), #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `04e6cead4a`.
+- Base: `origin/main` `38248be697`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -32,16 +32,20 @@ Observed in the node:
 
 What closed the difference (inferred from the build):
 
-- The one row is written in a loop over the one-element vector, with the key borrowed. The compiler removes the loop, but first it moves the four limb
-  loads and the address of the address field in front of it. That is why the node loads the limbs before it clones the prefix and swaps their
-  bytes only after the 52-byte allocation, highest limb first and lowest limb first respectively. Without the loop no spelling of the key gave this order.
+- In this harness the one row is written in a loop over the one-element vector, with the key borrowed; without the loop this harness gives another
+  body. The loop is one sufficient form, not evidence for the original source. The loop-free source of
+  [RE-011-i3918-evm-slot-store-3d49270](../RE-011-i3918-evm-slot-store-3d49270/README.md) gives the same code, and with `std::time::Instant::now()` in
+  place of its clock stand-in the same exception table; with 20-byte and 32-byte keys added, that source also gives the account and the code store.
+- The node loads the limbs in the order 3, 2, 0, 1 before it allocates the prefix copy, and swaps them in the order 0, 1, 2, 3 after the 52-byte
+  allocation.
 - The word is converted before the key vector is allocated.
 - `ruint` 1.20.0 supplies the comparison and the big-endian conversion.
 
 Build devices: the account and code instances, `keep`, `cat` and `drops` are extra users that keep the shared helpers out of line; `COUNTED` is a constant
 condition of which the node holds no trace; the allocator shim leaves the `_rjem_*` symbols undefined. The unit count (16) is not critical: 6 to 16
-give the same body. Names, types and module placement are inferred. In this form the account and code instances differ from the node in five
-instructions of one landing pad, so the source is not claimed to be the original spelling.
+give the same body. Names, types and module placement are inferred. In this form the account and code
+instances are five bytes longer than the node (1,930 and 1,921 bytes, one instruction more): the node jumps from one landing pad into the next and
+shares its call of `0x3d54580`, this harness has a second copy of that call. So the source is not claimed to be the original spelling.
 
 ## What is compared
 
@@ -53,7 +57,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `<alloc::collections::btree::map::entry::Entry<evm_slot_store::slot::Slot, evm_slot_store::` | `0x3704210` | Row tracker entry initialiser, storage slot key (RE-009-i3910-table-entry-count) | different body: 429 bytes built, 1635 in the node |
+| `<alloc::collections::btree::map::entry::Entry<evm_slot_store::slot::Slot, evm_slot_store::` | `0x3704210` | Row tracker entry initialiser, storage slot key (RE-009-node115-agy-storage-relocation-fields) | different body: 429 bytes built, 1635 in the node |
 | `core::ptr::drop_in_place::<std::io::error::Error>` | `0x3d57fc0` | core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error (RE-002-node115-wave20-alloc-drop-link) | different body: 173 bytes built, 209 in the node |
 | `evm_slot_store::rocks::write` | `0x3d5eba0` | rocksdb 0.21.0 DBCommon::write (RE-009-i3910-account-batch) | different body: 6 bytes built, 365 in the node |
 | `<evm_slot_store::Word as evm_slot_store::Data>::ser` | `0x43c43a0` | ruint (1.21.1) _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize (RE-002-node115-ruint-msgpack-link) | different body: 6 bytes built, 283 in the node |

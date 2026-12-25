@@ -4,6 +4,7 @@
 
 use super::{CheckpointSync, NamedVerifier, dial, message};
 use hl_node::client_block_sync::client_block_round;
+use hl_node::loopback_sync::ingress::SyncFailure;
 use node_runtime::{
     Chain, NodeError, NodePort,
     gossip_rpc::{query_bootstrap_blocks_with, wire::replay_parent_projection},
@@ -83,7 +84,17 @@ pub(super) fn receive(
         };
         loop {
             let (flow, checkpoint) = match state {
-                Source::Engine(engine) => engine.step(replay, query)?,
+                Source::Engine(engine) => match engine.step(replay, query) {
+                    Ok(step) => step,
+                    Err(SyncFailure::Disconnect(reason)) if remaining.is_none() => {
+                        // Drop this peer's suspended page, retained live row
+                        // and split payloads. The next session starts at the
+                        // last batch that actually reached durable storage.
+                        eprintln!("{peer} replay disconnected: {reason}");
+                        return Ok(false);
+                    }
+                    Err(failure) => return Err(failure.into()),
+                },
                 Source::Native(native) => {
                     let (flow, batch) = native.step(replay, query)?;
                     if let Some(batch) = batch {

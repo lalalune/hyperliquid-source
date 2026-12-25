@@ -1,0 +1,126 @@
+Linux x86-64 static comparisons and local Rust fixtures
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.32
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Clean A
+rustc 1.95.0 (59807616e 2026-04-14)
+2bc96397f0985938d7c70308bec4968e893c1a02e0e4a587eca67f1f2e370876  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+4399ec5a75715051be61e8f7f144f79167640f6cf2fe29e5971fc3509b3260f9  research/work-items/RE-005-i3912-order-type-trigger/json.rs
+cce34f8c2b9c221ebddf3a2dec382a652caede7f8e89f5df5d40816537296f59  research/work-items/RE-005-i3912-order-type-trigger/order.rs
+compile research/work-items/RE-005-i3912-order-type-trigger/json.rs (13 codegen units), work/a/json
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/a/ordinary
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/a/direct
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/a/buffered
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/a/forced
+compile research/work-items/RE-005-i3912-trigger-writers/trigger.rs (8 codegen units), work/a/owned
+pass
+Clean B
+rustc 1.95.0 (59807616e 2026-04-14)
+2bc96397f0985938d7c70308bec4968e893c1a02e0e4a587eca67f1f2e370876  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+4399ec5a75715051be61e8f7f144f79167640f6cf2fe29e5971fc3509b3260f9  research/work-items/RE-005-i3912-order-type-trigger/json.rs
+cce34f8c2b9c221ebddf3a2dec382a652caede7f8e89f5df5d40816537296f59  research/work-items/RE-005-i3912-order-type-trigger/order.rs
+compile research/work-items/RE-005-i3912-order-type-trigger/json.rs (13 codegen units), work/b/json
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/b/ordinary
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/b/direct
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/b/buffered
+compile research/work-items/RE-005-i3912-order-type-trigger/order.rs (13 codegen units), work/b/forced
+compile research/work-items/RE-005-i3912-trigger-writers/trigger.rs (8 codegen units), work/b/owned
+pass
+python3 -B replay.py --builds work/a work/b
+Two independent compiler captures agree 38 bodies 19904 bytes
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Unlinked compiler archive 8d1337130c8977f61d54cdabab9e4158e4c1be77348157c95ed215bef435a186
+start      bytes raw-equal fixed-equal fields LSDA profile
+0x025120e0   686       614         610     19   52 buffered
+0x025125d0   695       623         619     19   52 buffered
+0x025b9e40  1509      1368        1357     38    0 json
+0x027634a0   691       583         583     27   40 json
+0x02762a10   362       306         306     14   20 json
+0x02940140    92        80          80      3    0 ordinary
+0x02762e40   889       825         825     16   20 owned
+Totals (bytes, raw equal, fixed equal, field bytes) 4924 4399 4380 544
+Support 27 complete comparisons
+Calls and tail jumps 31
+Rejected ordinary 0x2763760 [282, 283]
+Rejected direct 0x2940140 [14, 15]
+Rejected forced 0x25120e0 [136, 140]
+Rejected forced 0x25125d0 [142, 146]
+Destination diagnostics only, no placed bytes in the source archive
+flips_rejected 4924
+shifts_rejected 136
+bad_extents_rejected 14
+python3 -B -O replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Unlinked compiler archive 8d1337130c8977f61d54cdabab9e4158e4c1be77348157c95ed215bef435a186
+start      bytes raw-equal fixed-equal fields LSDA profile
+0x025120e0   686       614         610     19   52 buffered
+0x025125d0   695       623         619     19   52 buffered
+0x025b9e40  1509      1368        1357     38    0 json
+0x027634a0   691       583         583     27   40 json
+0x02762a10   362       306         306     14   20 json
+0x02940140    92        80          80      3    0 ordinary
+0x02762e40   889       825         825     16   20 owned
+Totals (bytes, raw equal, fixed equal, field bytes) 4924 4399 4380 544
+Support 27 complete comparisons
+Calls and tail jumps 31
+Rejected ordinary 0x2763760 [282, 283]
+Rejected direct 0x2940140 [14, 15]
+Rejected forced 0x25120e0 [136, 140]
+Rejected forced 0x25125d0 [142, 146]
+Destination diagnostics only, no placed bytes in the source archive
+flips_rejected 4924
+shifts_rejected 136
+bad_extents_rejected 14
+bash check.sh work/a
+Rust fixtures json
+
+running 4 tests
+test cases::distinct_flags_and_price_boundaries ... ok
+test cases::five_limit_variants ... ok
+test cases::input_offsets_and_error_sizes ... ok
+test cases::model_rejects_unsigned_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Rust fixtures buffered
+
+running 4 tests
+test cases::distinct_flags_and_price_boundaries ... ok
+test cases::five_limit_variants ... ok
+test cases::input_offsets_and_error_sizes ... ok
+test cases::model_rejects_unsigned_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Rust fixtures direct
+
+running 4 tests
+test cases::distinct_flags_and_price_boundaries ... ok
+test cases::five_limit_variants ... ok
+test cases::input_offsets_and_error_sizes ... ok
+test cases::model_rejects_unsigned_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Isolated byte_progress.load_coverage on seven proposals
+Isolated load_coverage 3 1942 1714 1714 3
+first-party windows=3 bytes=1942 raw_equal_bytes=1714 equal_non_relocation_bytes=1714 relocation_qualified_windows=3
+vendored-crates windows=4 bytes=2982 raw_equal_bytes=2685 equal_non_relocation_bytes=2666 relocation_qualified_windows=4
+total windows=7 bytes=4924 raw_equal_bytes=4399 equal_non_relocation_bytes=4380 relocation_qualified_windows=7
+python3 -B -O -m unittest -v tests/test_action_wire_order_type_trigger_115.py
+test_map_key_and_nested_variant (tests.test_action_wire_order_type_trigger_115.OrderTypeTrigger115.test_map_key_and_nested_variant) ... ok
+test_offline_replay (tests.test_action_wire_order_type_trigger_115.OrderTypeTrigger115.test_offline_replay) ... ok
+test_order_field_and_distinct_payloads (tests.test_action_wire_order_type_trigger_115.OrderTypeTrigger115.test_order_field_and_distinct_payloads) ... ok
+test_retained_nonmatches (tests.test_action_wire_order_type_trigger_115.OrderTypeTrigger115.test_retained_nonmatches) ... ok
+test_unmodified_compiler_fields (tests.test_action_wire_order_type_trigger_115.OrderTypeTrigger115.test_unmodified_compiler_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.362s
+
+OK

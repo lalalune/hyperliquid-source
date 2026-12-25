@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-009 node #115: storage data closure wave 4 (37 items, 1,166 B -> 241/241 = 100%).
+"""RE-009 node #115: storage data closure wave 4 (37 items, 1,167 B -> 241/241 = 100%).
 
 Pure Python stdlib (no elftools, capstone, or numpy). Zero-Cargo rustc +1.95.0 build
 of `#![forbid(unsafe_code)]` Rust probes (`harness/probe.rs` and `harness/revm_loc.rs`),
@@ -74,9 +74,9 @@ SPECS = [
     (0x459188, 8, ".rodata", "rodata_lit", None, "0x1968f20+0x1814",
      "serde field name 'receipts'",
      dict(needle=b"receipts")),
-    (0x4659E5, 2, ".rodata", "rodata_lit", None, "0x422f320+0xf8",
-     "command literal 'rm'",
-     dict(needle=b"rm")),
+    (0x4659E5, 3, ".rodata", "rodata_lit", None, "0x422f320+0xf8",
+     "file extension 'rmp' of the MessagePack branch",
+     dict(needle=b"rmp")),
     (0x47B363, 43, ".rodata", "rodata_lit", "rust-core", "0x1692ca0+0x239",
      "core Result::unwrap panic message",
      dict(needle=b"called `Result::unwrap()` on an `Err` value")),
@@ -463,11 +463,11 @@ def extract_all(img: NodeImage) -> tuple:
     return bytes(blob), records
 
 
-# Registered identically in research/data-windows/elf-data-core-dec24-w1.json
-# (elf-data-core-dec24-w1-section-7cb39e, 6 B .rodata, sha256 4a47de18...);
-# stays verified in records.json / verify.py --check but omitted from this shard
+# Both are shared with other components and registered in
+# research/data-windows/storage-small-data-items.json (RE-009-i3910-small-data-items);
+# they stay verified in records.json / verify.py --check but omitted from this shard
 # to keep data-windows strictly disjoint.
-SHARD_DEDUPED_ADDRS = {0x7CB39E}
+SHARD_DEDUPED_ADDRS = {0x4659E5, 0x7CB39E}
 
 
 def make_shard(records: list) -> dict:

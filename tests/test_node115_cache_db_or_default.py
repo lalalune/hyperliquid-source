@@ -40,7 +40,17 @@ class Node115CacheDbOrDefault(unittest.TestCase):
             self.assertEqual(len(body), row["end"] - row["start"])
             self.assertEqual(hashlib.sha256(body).hexdigest(), row["source_body_sha256"])
         shard = json.loads((ROOT / "research/byte-windows/dep-rust-std-cache-db-or-default.json").read_text())
-        got = sorted((w["id"], w["prior_candidate"]["id"]) for w in shard["windows"])
+        got = []
+        pkt_ev = (PACKET / "records.json").relative_to(ROOT).as_posix()
+        for w in shard["windows"]:
+            orig = w
+            while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["evidence"], pkt_ev)
+            self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                             (orig["start"], orig["end"], orig["target_body_sha256"]))
+            got.append((orig["id"], orig["prior_candidate"]["id"]))
+        got.sort()
         self.assertEqual(got, sorted((f"node115-cache-db-or-default-{a:x}", f"node115-i3929-hse2-{a:x}") for a in WANT))
 
     @unittest.skipUnless(NODE.is_file(), "node 115 artifact not fetched")

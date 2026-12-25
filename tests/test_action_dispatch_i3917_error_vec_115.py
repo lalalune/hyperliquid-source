@@ -28,7 +28,13 @@ class ErrorVec(unittest.TestCase):
         listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["start"], 0x420CBA0)
-        self.assertEqual(listed[rows[0]["id"]], rows[0])
+        live = listed[rows[0]["id"]]
+        orig = live
+        while orig != rows[0] and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual(orig, rows[0])
+        self.assertEqual((live["start"], live["end"], live["target_body_sha256"]),
+                         (rows[0]["start"], rows[0]["end"], rows[0]["target_body_sha256"]))
 
 
 if __name__ == "__main__":

@@ -159237,22 +159237,49 @@
       "end": 34832237,
       "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 292312,
+        "offset": 611246,
         "length": 5405,
-        "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+        "body_sha256": "78d0cfd686508cd3271bec01a430dec7b1f9b7ee7e9f68e09a0b434bb7ca447b"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          90,
+          187,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-2136a50",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 34826832,
+        "end": 34832237,
+        "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 292312,
+          "length": 5405,
+          "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            90,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -159292,22 +159319,49 @@
       "end": 34856208,
       "target_body_sha256": "6bcfa3094bd8ee3804662b166605eb4715256b7204380a573eaa93c95ae0febd",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 301237,
+        "offset": 619688,
         "length": 2944,
-        "body_sha256": "feaeaab4867902d3486315454700130ab142b1ec90b5145e28245603bb09bfc9"
+        "body_sha256": "d88db9b27971f97f8d8e113a4d39bdc511a4269b2005d21c80e7380d41e02e35"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          92,
+          189,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-213d190",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h2d2d0a4d03679e69E (node #115 instance: VoteGlobalAction::SetPerpDexDailyPxRange) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::SetPerpDexDailyPxRange with 2 elements\"; \"struct variant VoteGlobalAction::Tt_ with 2 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 34853264,
+        "end": 34856208,
+        "target_body_sha256": "6bcfa3094bd8ee3804662b166605eb4715256b7204380a573eaa93c95ae0febd",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 301237,
+          "length": 2944,
+          "body_sha256": "feaeaab4867902d3486315454700130ab142b1ec90b5145e28245603bb09bfc9"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            92,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -159431,22 +159485,49 @@
       "end": 34910298,
       "target_body_sha256": "9d7ebd7b9b3f4074663880e8bd4df7e501748e35439ac14b7236e0e987472884",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 313756,
+        "offset": 631633,
         "length": 3322,
-        "body_sha256": "5cc901cb7a4529e37a86a631a5fc8e01418553ff3d40785715da849cdffdba72"
+        "body_sha256": "0d9ddc026a4498df25aad1d3932350031c8eb54b082cadf90ef901294513c859"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          97,
+          193,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-214a360",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1d1bdae50cb3f6f4E (node #115 instance: VoteGlobalAction::SetEvmBlockDuration) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::SetEvmBlockDuration with 2 elements\"; \"struct variant VoteGlobalAction::Gg_ with 2 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 34906976,
+        "end": 34910298,
+        "target_body_sha256": "9d7ebd7b9b3f4074663880e8bd4df7e501748e35439ac14b7236e0e987472884",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 313756,
+          "length": 3322,
+          "body_sha256": "5cc901cb7a4529e37a86a631a5fc8e01418553ff3d40785715da849cdffdba72"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            97,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -159486,22 +159567,49 @@
       "end": 34920273,
       "target_body_sha256": "d8918f3d007668d034e05b2948cca12222d53af06cc50a97f235775d8f2d4b2e",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 320631,
+        "offset": 634955,
         "length": 3809,
-        "body_sha256": "0e4af6b86a1e0cbf015b1963705fb0c7606a506f4ebe6ed575148ceaa0fb4568"
+        "body_sha256": "ca08bd4e639ccfabba0ae6c5f48e39f30656b6d060e636c596a5508025d2dd31"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          99,
+          194,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-214c870",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h0e1df8234f65e1eaE (node #115 instance: VoteGlobalAction::SetPerpDexDailyPxRange) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::SetPerpDexDailyPxRange with 2 elements\"; \"struct variant VoteGlobalAction::Tt_ with 2 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 34916464,
+        "end": 34920273,
+        "target_body_sha256": "d8918f3d007668d034e05b2948cca12222d53af06cc50a97f235775d8f2d4b2e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 320631,
+          "length": 3809,
+          "body_sha256": "0e4af6b86a1e0cbf015b1963705fb0c7606a506f4ebe6ed575148ceaa0fb4568"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            99,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -159625,22 +159733,49 @@
       "end": 35031539,
       "target_body_sha256": "5526ac99db6515a6325a83f41ba42883a9e95beb8dcddac44bce86883cf1c295",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 336192,
+        "offset": 681897,
         "length": 2435,
-        "body_sha256": "02fb1e3d2980cf884c63666bcaab090c7482332b7f748ceba205f5bd6ac5581f"
+        "body_sha256": "b49ae019df9647ff34305e91f02ea9f64581cef18f3d1cd4c3969d14e86392c9"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          104,
+          206,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-2168070",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h353a64fb9c816caaE (node #115 instance: VoteGlobalAction::SetEvmBlockDuration) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::SetEvmBlockDuration with 2 elements\"; \"struct variant VoteGlobalAction::Gg_ with 2 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 35029104,
+        "end": 35031539,
+        "target_body_sha256": "5526ac99db6515a6325a83f41ba42883a9e95beb8dcddac44bce86883cf1c295",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 336192,
+          "length": 2435,
+          "body_sha256": "02fb1e3d2980cf884c63666bcaab090c7482332b7f748ceba205f5bd6ac5581f"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            104,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -159736,22 +159871,49 @@
       "end": 35128078,
       "target_body_sha256": "3ab2e4c2414eef1c695bf8c6d8fff22c7e1d7f3474f4d7e88f872b9192047851",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 353186,
+        "offset": 696109,
         "length": 2270,
-        "body_sha256": "38753e79f2069edcb70f8fe48db9f250eceb005e178751d9b9e775cccc244719"
+        "body_sha256": "1f95959f35e8d9418ff16902d0128b05a7df70764b5a3f659c6ecf5b4f0fbb93"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          108,
+          210,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-217fa30",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h6d9cec03191e5fa7E (node #115 instance: VoteGlobalAction::ModifyCStakingPeriods) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::ModifyCStakingPeriods with 2 elements\"; \"struct variant VoteGlobalAction::N with 2 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 35125808,
+        "end": 35128078,
+        "target_body_sha256": "3ab2e4c2414eef1c695bf8c6d8fff22c7e1d7f3474f4d7e88f872b9192047851",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 353186,
+          "length": 2270,
+          "body_sha256": "38753e79f2069edcb70f8fe48db9f250eceb005e178751d9b9e775cccc244719"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            108,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -159819,22 +159981,49 @@
       "end": 35229741,
       "target_body_sha256": "491989abf8bef724c987b0798a095d304294f89f17171461c14fca92ed2e0451",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 360658,
+        "offset": 727888,
         "length": 4061,
-        "body_sha256": "98b95ce81b33505e777c4747b74bf7d389c8e1862493ea3a177b8bc1d1629855"
+        "body_sha256": "9cd9b1a74bf31be0dbf01517ccdadd8c9244a296a517faf250f79e32dec3f71e"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          111,
+          219,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-2198050",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h0a307499ccfff853E (node #115 instance: SetBole::BackstopLiquidatorTokenParams) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::BackstopLiquidatorTokenParams with 4 elements\"; \"struct variant SetBole::Btp with 4 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 35225680,
+        "end": 35229741,
+        "target_body_sha256": "491989abf8bef724c987b0798a095d304294f89f17171461c14fca92ed2e0451",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 360658,
+          "length": 4061,
+          "body_sha256": "98b95ce81b33505e777c4747b74bf7d389c8e1862493ea3a177b8bc1d1629855"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            111,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -165148,22 +165337,49 @@
       "end": 91584669,
       "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 292312,
+        "offset": 2500177,
         "length": 5405,
-        "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+        "body_sha256": "663f1166fe40e72c4ad09e89eed20c851de2012387509bb6dce44f82ad1cbdfd"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          232,
+          1317,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-5756380",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 91579264,
+        "end": 91584669,
+        "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 292312,
+          "length": 5405,
+          "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            232,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -165707,22 +165923,49 @@
       "end": 91743034,
       "target_body_sha256": "dd6867e213b7df4e4c371c338793b17c7d476459bc2a72b771113d0c6e7855e0",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 313756,
+        "offset": 2526396,
         "length": 3322,
-        "body_sha256": "5cc901cb7a4529e37a86a631a5fc8e01418553ff3d40785715da849cdffdba72"
+        "body_sha256": "cfce0afa0501202e1c86e4668db6b58450677326625de2136c9dd6f805049bc6"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          243,
+          1324,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-requests-577d640",
+        "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1d1bdae50cb3f6f4E (node #115 instance: VoteGlobalAction::SetEvmBlockDuration) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::SetEvmBlockDuration with 2 elements\"; \"struct variant VoteGlobalAction::Gg_ with 2 elements\" of the labelled build is absent from the node]",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 91739712,
+        "end": 91743034,
+        "target_body_sha256": "dd6867e213b7df4e4c371c338793b17c7d476459bc2a72b771113d0c6e7855e0",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "encoding": "binary",
+          "offset": 313756,
+          "length": 3322,
+          "body_sha256": "5cc901cb7a4529e37a86a631a5fc8e01418553ff3d40785715da849cdffdba72"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "pointer": [
+            "records",
+            243,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -165930,20 +166173,20 @@
       "end": 91861649,
       "target_body_sha256": "d5a0eb9e691f45f012db197aaf18afa684720987bb99977b4b807f7cfa6b858b",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 1527191,
+        "offset": 2544890,
         "length": 3809,
-        "body_sha256": "ad72928754e250e4fe747af37d32b9025f11376906c4ed6c275ea02949b61a48"
+        "body_sha256": "b4e8b47f6b2f647f101b44f15cd52ed659ec6fde6c952dedc5ad7830c756ff28"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1491,
+          1330,
           "relocations"
         ]
       },
@@ -165956,22 +166199,49 @@
         "end": 91861649,
         "target_body_sha256": "d5a0eb9e691f45f012db197aaf18afa684720987bb99977b4b807f7cfa6b858b",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 320631,
+          "offset": 1527191,
           "length": 3809,
-          "body_sha256": "0e4af6b86a1e0cbf015b1963705fb0c7606a506f4ebe6ed575148ceaa0fb4568"
+          "body_sha256": "ad72928754e250e4fe747af37d32b9025f11376906c4ed6c275ea02949b61a48"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            248,
+            1491,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-579a3b0",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h0e1df8234f65e1eaE (node #115 instance: VoteGlobalAction::SetPerpDexDailyPxRange) [relabelled by RE-002-node115-data-objects: node has \"struct variant VoteGlobalAction::SetPerpDexDailyPxRange with 2 elements\"; \"struct variant VoteGlobalAction::Tt_ with 2 elements\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 91857840,
+          "end": 91861649,
+          "target_body_sha256": "d5a0eb9e691f45f012db197aaf18afa684720987bb99977b4b807f7cfa6b858b",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "encoding": "binary",
+            "offset": 320631,
+            "length": 3809,
+            "body_sha256": "0e4af6b86a1e0cbf015b1963705fb0c7606a506f4ebe6ed575148ceaa0fb4568"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "pointer": [
+              "records",
+              248,
+              "relocations"
+            ]
+          }
         }
       }
     },

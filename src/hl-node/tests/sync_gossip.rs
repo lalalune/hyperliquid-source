@@ -132,6 +132,14 @@ fn sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode() {
     assert!(err.contains("validator or stake history"), "{err}");
     let dir = genesis("sync-readonly", &cluster());
     configure(&dir, Ipv4Addr::LOCALHOST, false);
+    let denied = failure(
+        sync(&dir, "follow")
+            .args(["--discover-gossip", "--dry-run"])
+            .output()
+            .unwrap(),
+        2,
+    );
+    assert!(denied.contains("requires a public root"), "{denied}");
     // RocksDB is already locked. An inspection can still succeed.
     let mut engine = dir.open();
     let ok = sync(&dir, "follow").arg("--dry-run").output().unwrap();
@@ -176,8 +184,258 @@ fn start(dir: &Dir, count: &str, peer: &TcpListener, split: bool) -> (Child, Tcp
     (child, live)
 }
 
+// Linux fixtures have distinct 127/8 addresses. The other Unix tests
+// share localhost and the same two protocol ports.
+#[cfg(not(target_os = "linux"))]
+static PORTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+struct Follower(Child);
+
+impl Drop for Follower {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn follow(
+    dir: &Dir,
+    peer: &TcpListener,
+    split: bool,
+) -> (
+    Follower,
+    TcpStream,
+    std::sync::mpsc::Receiver<std::io::Result<String>>,
+) {
+    use std::io::{BufRead, BufReader};
+    let (mut child, live) = start(dir, "follow", peer, split);
+    let lines = BufReader::new(child.stdout.take().unwrap());
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in lines.lines() {
+            if tx.send(line).is_err() {
+                break;
+            }
+        }
+    });
+    (Follower(child), live, rx)
+}
+
+// Keep a deadline on the negative controls too. A mistaken reconnect
+// must fail the test instead of keeping the child alive indefinitely.
+fn stopped(mut child: Child) -> Output {
+    let end = Instant::now() + Duration::from_secs(20);
+    while child.try_wait().unwrap().is_none() {
+        if Instant::now() >= end {
+            let _ = child.kill();
+            let out = child.wait_with_output().unwrap();
+            panic!(
+                "follow did not stop: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn follow_changes_roots_and_split_group_only_after_an_accepted_session() {
+    #[cfg(not(target_os = "linux"))]
+    let _ports = PORTS.lock().unwrap();
+    let c = cluster();
+    let dir = genesis("sync-reload", &c);
+    let source = genesis("sync-reload-source", &c);
+    #[cfg(target_os = "linux")]
+    let (first, next) = (node_processes::ip(15), node_processes::ip(16));
+    #[cfg(not(target_os = "linux"))]
+    let (first, next) = (Ipv4Addr::LOCALHOST, Ipv4Addr::LOCALHOST);
+    configure(&dir, first, false);
+    let peer = TcpListener::bind((first, 4001)).unwrap();
+    let replacement = if first == next {
+        peer.try_clone().unwrap()
+    } else {
+        TcpListener::bind((next, 4001)).unwrap()
+    };
+    let (_guard, mut live, rx) = follow(&dir, &peer, false);
+
+    // The file gate compares whole seconds. An in-flight session must
+    // still deliver its next block even after the polling gate opens.
+    let file = dir.0.join("override_gossip_config.json");
+    let stamp = fs::metadata(&file).unwrap().modified().unwrap();
+    configure(&dir, next, true);
+    fs::File::options()
+        .write(true)
+        .open(file)
+        .unwrap()
+        .set_modified(stamp + Duration::from_secs(2))
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(5200));
+    let mut qc = c.genesis_qc();
+    for (height, ip) in [(1u64, first), (2, next)] {
+        if height == 2 {
+            drop(live);
+            live = accept(&replacement);
+            assert_eq!(
+                read_frame(&mut live),
+                frame(&greeting(false, BroadcastGroup::SplitClientBlocks))
+            );
+            assert_eq!(checkpoint(&dir).0, 1);
+            live.write_all(&frame(&[3])).unwrap();
+        }
+        let (root, blocks, next_qc) =
+            node_processes::extend(&source, &c, qc, vec![vec![vec![height as u8]]]);
+        qc = next_qc;
+        live.write_all(&block(&blocks[0])).unwrap();
+        let line = rx.recv_timeout(Duration::from_secs(15)).unwrap().unwrap();
+        println!("{line}");
+        let row: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(row["peer"], ip.to_string());
+        assert_eq!(row["height"], height);
+        assert_eq!(row["batch_verified"], true);
+        assert_eq!(row["network_root_verified"], false);
+        assert_eq!(row["local_abci_root"], root);
+        assert_eq!(checkpoint(&dir), (height, height, root));
+    }
+}
+
+#[test]
+fn follow_retries_failed_replay_from_the_last_persisted_page_row() {
+    #[cfg(not(target_os = "linux"))]
+    let _ports = PORTS.lock().unwrap();
+    let c = cluster();
+    let dir = genesis("sync-page-retry", &c);
+    let source = genesis("sync-page-source", &c);
+    #[cfg(target_os = "linux")]
+    let ip = node_processes::ip(13);
+    #[cfg(not(target_os = "linux"))]
+    let ip = Ipv4Addr::LOCALHOST;
+    configure(&dir, ip, true);
+    let peer = TcpListener::bind((ip, 4001)).unwrap();
+    let rpc = TcpListener::bind((ip, 4002)).unwrap();
+    let mut qc = c.genesis_qc();
+    let mut blocks = Vec::new();
+    let mut roots = Vec::new();
+    for i in 1u8..=4 {
+        let (root, rows, next) = node_processes::extend(&source, &c, qc, vec![vec![vec![i]]]);
+        qc = next;
+        blocks.extend(rows);
+        roots.push(root);
+    }
+    let (_guard, mut live, rx) = follow(&dir, &peer, true);
+    let read_checkpoint = |height: usize| {
+        let line = rx.recv_timeout(Duration::from_secs(20)).unwrap().unwrap();
+        let row: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(row["height"], height);
+        assert_eq!(row["batch_verified"], true);
+        assert_eq!(row["network_root_verified"], false);
+        assert_eq!(row["local_abci_root"], roots[height - 1]);
+        println!("{line}");
+    };
+    let reply = |first: u8, rows: &[&Client]| {
+        let mut query = accept(&rpc);
+        assert_eq!(read_frame(&mut query), frame(&[0, first, 3]));
+        query
+            .write_all(&frame(&encode_client_blocks_reply(rows).unwrap()))
+            .unwrap();
+    };
+    let reconnect = |mut previous: TcpStream| {
+        use std::io::Read;
+        // The node must drop its socket before the 20 s read timeout.
+        assert_eq!(previous.read(&mut [0]).unwrap(), 0);
+        let mut stream = accept(&peer);
+        assert_eq!(
+            read_frame(&mut stream),
+            frame(&greeting(false, BroadcastGroup::SplitClientBlocks))
+        );
+        assert_eq!(checkpoint(&dir), (2, 2, roots[1].clone()));
+        stream.write_all(&frame(&[3])).unwrap();
+        stream
+    };
+
+    // A single bootstrap page delivers two good commits and a bad
+    // third proof. The retained live block cannot advance over the gap.
+    let mut invalid = blocks[2].clone();
+    invalid
+        .block
+        .commit_proof
+        .as_mut()
+        .unwrap()
+        .quorum_certificate
+        .votes
+        .clear();
+    live.write_all(&block(&blocks[3])).unwrap();
+    reply(1, &[&blocks[0], &blocks[1], &invalid]);
+    read_checkpoint(1);
+    read_checkpoint(2);
+    // Keep each old socket open until the node itself disconnects.
+    let mut second = reconnect(live);
+    second
+        .write_all(&frame(
+            &encode_replay_payload(&ReplayPayload::Tx(vec![3])).unwrap(),
+        ))
+        .unwrap();
+    second.write_all(&block(&blocks[3])).unwrap();
+    reply(3, &[]);
+    let mut third = reconnect(second);
+    // Neither the failed page nor the previous peer's cached Tx may
+    // complete round 3. Only a fresh request for 3..=3 can fill it.
+    third
+        .write_all(&frame(
+            &encode_replay_block(&blocks[2].block, None).unwrap(),
+        ))
+        .unwrap();
+    third.write_all(&block(&blocks[3])).unwrap();
+    reply(3, &[&blocks[2]]);
+    read_checkpoint(3);
+    read_checkpoint(4);
+    assert_eq!(checkpoint(&dir), (4, 4, roots[3].clone()));
+}
+
+#[test]
+fn follow_stops_on_fork_mismatch_and_local_checkpoint_failure() {
+    #[cfg(not(target_os = "linux"))]
+    let _ports = PORTS.lock().unwrap();
+    let c = cluster();
+    let dir = genesis("sync-stop", &c);
+    #[cfg(target_os = "linux")]
+    let ip = node_processes::ip(14);
+    #[cfg(not(target_os = "linux"))]
+    let ip = Ipv4Addr::LOCALHOST;
+    let peer = TcpListener::bind((ip, 4001)).unwrap();
+    configure(&dir, ip, false);
+    let base = checkpoint(&dir);
+    let (blocks, _) = c.build_qc_chain(c.genesis_qc(), vec![vec![]], &[0, 1, 2]);
+    let mut foreign = blocks[0].clone();
+    let Parent::QuorumCertificate(qc) = &mut foreign.block.header.parent else {
+        unreachable!()
+    };
+    qc.fields[0] = 1634;
+    let (child, mut live) = start(&dir, "follow", &peer, false);
+    live.write_all(&block(&foreign)).unwrap();
+    let err = failure(stopped(child), 4);
+    assert!(err.contains("Hardfork"), "{err}");
+    assert_eq!(checkpoint(&dir), base);
+
+    let (child, mut live) = start(&dir, "follow", &peer, false);
+    // Only obstruct the temporary fixture after acquiring the writer.
+    let parent = dir.0.join("data/checkpoint");
+    let saved = dir.0.join("saved-checkpoints");
+    fs::rename(&parent, &saved).unwrap();
+    fs::write(&parent, b"unavailable").unwrap();
+    live.write_all(&block(&blocks[0])).unwrap();
+    let err = failure(stopped(child), 4);
+    assert!(err.contains("cannot store the checkpoint"), "{err}");
+    assert_eq!(fs::read(&parent).unwrap(), b"unavailable");
+    fs::remove_file(&parent).unwrap();
+    fs::rename(&saved, &parent).unwrap();
+    assert_eq!(checkpoint(&dir), base);
+}
+
 #[test]
 fn recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest() {
+    #[cfg(not(target_os = "linux"))]
+    let _ports = PORTS.lock().unwrap();
     let cluster = cluster();
     let source = genesis("sync-seed", &cluster);
     let dir = genesis("sync-reader", &cluster);
@@ -355,30 +613,12 @@ fn admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer() {
 #[cfg(target_os = "linux")]
 #[test]
 fn follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip() {
-    use std::io::{BufRead, BufReader};
     let c = cluster();
     let dir = genesis("sync-reconnect", &c);
     let ip = node_processes::ip(12);
     configure(&dir, ip, false);
     let peer = TcpListener::bind((ip, 4001)).unwrap();
-    let (mut child, mut live) = start(&dir, "follow", &peer, false);
-    let lines = BufReader::new(child.stdout.take().unwrap());
-    struct Follower(Child);
-    impl Drop for Follower {
-        fn drop(&mut self) {
-            let _ = self.0.kill();
-            let _ = self.0.wait();
-        }
-    }
-    let _guard = Follower(child);
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        for row in lines.lines() {
-            if tx.send(row).is_err() {
-                break;
-            }
-        }
-    });
+    let (_guard, mut live, rx) = follow(&dir, &peer, false);
     let (pending, _) = c.build_qc_chain(
         c.genesis_qc(),
         vec![vec![b"orphan".to_vec()], vec![]],

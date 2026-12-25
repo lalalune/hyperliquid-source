@@ -44,15 +44,20 @@ class TestActionWireVl1vPrettyJson50cee10(unittest.TestCase):
 
         rec = json.loads((PACKET / "records.json").read_text())
         bodies = (PACKET / "bodies.bin").read_bytes()
-        src = bodies[w["source"]["offset"] : w["source"]["offset"] + w["source"]["length"]]
+        pkt_bin = str((PACKET / "bodies.bin").relative_to(ROOT))
+        orig = w
+        while orig["source"]["path"] != pkt_bin and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual(orig["source"]["path"], pkt_bin)
+        src = bodies[orig["source"]["offset"] : orig["source"]["offset"] + orig["source"]["length"]]
         self.assertEqual(len(src), END - START)
-        self.assertEqual(hashlib.sha256(src).hexdigest(), w["source"]["body_sha256"])
+        self.assertEqual(hashlib.sha256(src).hexdigest(), orig["source"]["body_sha256"])
 
         off = _v2o(TARGET_ELF, START)
         tgt = elf[off : off + (END - START)]
         self.assertEqual(hashlib.sha256(tgt).hexdigest(), w["target_body_sha256"])
 
-        ptr = w["relocations"]["pointer"]
+        ptr = orig["relocations"]["pointer"]
         rels = rec[ptr[0]][ptr[1]][ptr[2]]
         self.assertEqual(len(rels), 151)
 

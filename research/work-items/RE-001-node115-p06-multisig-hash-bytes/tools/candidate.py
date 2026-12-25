@@ -63,6 +63,7 @@ def write(packet, objects):
         id=ID, start=START, end=END, probe_symbol=demangle(nm), symbol=strip(nm), source_offset=0,
         source_body_sha256=sha(body), target_body_sha256=sha(tgt), relocations=rel, resolution=res,
         differing_offsets_outside_relocations=diff)])
+    need(not any("prior_candidate" in w for w in json.loads((ROOT / SHARD).read_text())["windows"]), "row already replaced")
     (packet / "bodies.bin").write_bytes(body)
     (packet / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
     relp = packet.relative_to(ROOT).as_posix()
@@ -88,7 +89,10 @@ def check(packet):
     for f in ("bodies.bin", "records.json"):
         need(reg["evidence_sha256"][relp + "/" + f] == sha((packet / f).read_bytes()), "pin of " + f)
     n = END - START; tgt = node.at(START, n); need(sha(body) == r["source_body_sha256"] and len(body) == n, "source")
-    w = win[ID]; need((w["start"], w["end"], w["target_body_sha256"]) == (START, END, sha(tgt)), "window")
+    w = win[ID]
+    while "prior_candidate" in w:  # a later packet replaced this row and kept it
+        w = w["prior_candidate"]
+    need((w["start"], w["end"], w["target_body_sha256"]) == (START, END, sha(tgt)), "window")
     need("unmatched same-extent candidate" in w["label"], "label")
     c = compare(body, tgt, r["relocations"]); need(not c["relocation_qualified"], "candidate unexpectedly qualifies")
     m = masked(r["relocations"]); diff = [i for i in range(n) if body[i] != tgt[i] and i not in m]

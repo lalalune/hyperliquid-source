@@ -1,0 +1,10 @@
+[package]
+name = "b_fc"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+futures-util = { version = "=0.3.31", default-features = false, features = ["alloc"] }
+tracing = { version = "=0.1.41", default-features = false, features = ["std"] }
+pin-project-lite = "=0.2.19"
