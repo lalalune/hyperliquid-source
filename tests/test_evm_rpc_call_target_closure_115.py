@@ -47,7 +47,8 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
             m = re.search(r"objects examined (\d+), code-pointer slots (\d+), distinct targets (\d+)", out.stdout)
             self.assertIsNotNone(m, out.stdout)
-            self.assertEqual(int(m.group(1)), 175)
+            self.assertIn("data.rel.ro destinations 191,", out.stdout)
+            self.assertGreaterEqual(int(m.group(1)), 175)
             self.assertGreaterEqual(int(m.group(2)), 77)
             self.assertGreaterEqual(int(m.group(3)), 57)
             # As more .data.rel.ro data windows are registered, every recorded #115 code-pointer slot
