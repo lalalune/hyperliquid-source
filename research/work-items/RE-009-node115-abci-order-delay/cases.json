@@ -1,0 +1,29 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Delay of a one-order action",
+  "issues": "#3923",
+  "notes": "### What the function does\n\n0x3d29510 (641 bytes, called through a slot by the preflight delay selector 0x36c3030) returns the delay of an action that carries one order. It puts the row (asset, order type) of the action into an empty `BTreeSet`, loads the `f64` at +0x28 of the second argument, and returns\n\n* that value when the byte at +0x50 of the action is set;\n* that value when any row of the set is something else than a limit order with the first time in force (value 0);\n* `0.0` otherwise, so also for an empty set.\n\nThe set never holds more than one row here. The selector calls 0x37b9ba0 (batch modify) and 0x41d5c40 (order batch) for the other two action shapes, which suggests one shared rule over the set of an action's orders.\n\n### Observed and inferred\n\nObserved: the asset is the 32-bit word at +0x38 of the action, the order type the 16 bytes at +0x18 with its tag at +0x21 (2 = limit with the time in force at +0x18; other values = the second variant, whose payload is a word, a byte and the tag itself); rows of 24 bytes; the result tag 0x1a2 in a 16-bit word and the value at +8. The body tests the tag for 3 before the insertion: this is the end test of a one-row iterator, not an absent order type, because the row is loaded before the test. Inferred: all names, that time in force 0 is post-only, that the second variant is a trigger, and the meaning of the byte at +0x50. The unread bytes of the structures are padding here.\n\n### What the source shape shows\n\n* The row comes from a one-element iterator: `once(action).map(..)` or `extend([(asset, kind)])` give the body. An `Option<Kind>` in the action with `map` gives 641 bytes too, but loads the row after the test (36 of the instructions differ).\n* The byte at +0x50 is read before the set is built.\n\n### Build devices\n\n16 codegen units (at 1 and 4 units the insertion and the clean-up are inlined differently), `#[inline(never)]` on the entry points, `u_rows` as an extra user of the owning set iterator, stand-in types. None of this is a claim about the node.\n"
+ },
+ "bindings": {
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryTmNtNtCs[0-9A-Za-z]+_24node115_abci_order_delay5delay4KindENtNtB9_7set_val9SetValZSTE12insert_entryB1p_(\\.llvm\\.\\d+)?$": "0x370f320",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterTmNtNtCs[0-9A-Za-z]+_24node115_abci_order_delay5delay4KindENtNtB7_7set_val9SetValZSTE10dying_nextB1d_(\\.llvm\\.\\d+)?$": "0x3909c40",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapTmNtNtCs[0-9A-Za-z]+_24node115_abci_order_delay5delay4KindENtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1a_(\\.llvm\\.\\d+)?$": "0x3937140",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x3d29510",
+   "build": "main-u16",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_24node115_abci_order_delay5delay5delay(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Preflight delay of a one-order action: zero only for a post-only limit order without the +0x50 flag (0x3d29510) [probe names]"
+  }
+ ]
+}
