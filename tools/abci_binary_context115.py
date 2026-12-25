@@ -502,7 +502,8 @@ def selector(data, secs, start, end, table, minimum, count, unknown, value):
         elif op == 0x83 and get(pc, 2) == b'\x83\xf9':
             if reg is None:
                 raise ValueError('uninitialized selector register')
-            equal = reg == get(pc, 3)[2]
+            # 83 /7 sign-extends imm8 to 32 bits; ecx holds a zero-extended byte.
+            equal = reg == struct.unpack_from('<b', get(pc, 3), 2)[0] & 0xffffffff
             pc += 3
         elif op == 0xb1:
             reg = get(pc, 2)[1]
