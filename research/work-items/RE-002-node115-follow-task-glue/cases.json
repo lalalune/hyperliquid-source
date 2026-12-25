@@ -1,0 +1,52 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "profile.release.package.tasks.codegen-units=2"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Destructor of the task that follows a peer, at 0x5a5c610",
+  "issues": "#11390 #3929",
+  "notes": "The harness holds an ordinary Rust future whose destructor compiles to the bytes of the node. Names, type arguments and the purpose of each await are inferred. Offsets, sizes, call targets, drop order and state numbers are observed.\n\n* State byte at +0x1a5. The task owns a peer record at +0 (released by 0x5a4c1e0), a shared payload at +0x118 and a shared cache at +0x120.\n* State 3 collects the first state: a nested future at +0x1b0 with tag +0x1250, its innermost work at +0x250, a `Vec<u32>` and a map part that its own start state holds at other offsets.\n* From state 4 on the task also owns an index at +0x128 and a Tokio broadcast receiver at +0x178.\n* State 4 waits for the next event (`Recv`, tags +0x208 and +0x1f8): its destructor takes the channel's lock at +0x28 and unlinks the waiter.\n* State 5 awaits work at +0x1b8 (0x5a49fd0). Only this state clears the drop flags +0x1a6 to +0x1a8, which belong to the three parts of the event.\n* State 6 awaits something without a destructor. Its jump table entry goes straight to the release of the receiver at +0x193.\n* State 7 is a nested Tokio sleep (tags +0x240 and +0x238, handle at +0x1c8, timer entry at +0x1d8).\n\nWhat decided the match: the entry of state 6. The first model (`tasks/src/follow.rs` in RE-002-node115-session-task-glue) kept the parts of the event in scope during state 6, so that state also cleared the three flags. The instructions were the same, but the jump table had another target and the blocks of the states had another order. The frequencies of equal switch targets differ only by rounding in LLVM, and that rounding depends on the control flow behind them. The event is now bound in an inner block that ends before state 6.\n\nBuild devices, no claim about the node: the task is a library crate with 2 codegen units under a thin driver. `weight.rs` is filler code that keeps `tokio::sync::broadcast` in a unit of its own. The crate `base` releases the shared handles once, so that they are called there. `Work`, `Bulk` and `Single` are stand-ins with the size, niche and unwinding destructor of parts that are separate node functions. `parts` in `follow.rs` is an extra user of the nested destructors, and plain word arrays only fix offsets."
+ },
+ "bindings": {
+  "^_ZN4core3ptr84drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Bulk\\$LT\\$26_usize\\$C\\$60_u8\\$C\\$tasks\\.\\.parts\\.\\.Lead\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a4c1e0",
+  "^_ZN4core3ptr126drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$503_usize\\$C\\$63_u8\\$C\\$core\\.\\.option\\.\\.Option\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$u8\\$GT\\$\\$GT\\$\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a3c2b0",
+  "^_ZN4core3ptr76drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Work\\$LT\\$30_usize\\$C\\$64_u8\\$C\\$bool\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a49fd0",
+  "^_ZN83_\\$LT\\$tokio\\.\\.sync\\.\\.broadcast\\.\\.Receiver\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5969290",
+  "^_ZN4core3ptr68drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Bulk\\$LT\\$1_usize\\$C\\$61_u8\\$C\\$u64\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a404e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN4core3ptr54drop_in_place\\$LT\\$tasks\\.\\.parts\\.\\.Single\\$LT\\$62_u8\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5249e80",
+  "^_ZN4core3ptr70drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$tokio\\.\\.runtime\\.\\.Timer\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a52490",
+  "^_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb59d0",
+  "^_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb5650",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN4core3ptr42drop_in_place\\$LT\\$tasks\\.\\.follow\\.\\.Wanted\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a509e0",
+  "^_ZN4core3ptr72drop_in_place\\$LT\\$tokio\\.\\.sync\\.\\.broadcast\\.\\.Receiver\\$LT\\$base\\.\\.Event\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a3dad0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5a5c610",
+   "build": "main",
+   "symbol": "^_ZN4core3ptr71drop_in_place\\$LT\\$tasks\\.\\.follow\\.\\.follow\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "drop_in_place of the peer-following task, async state machine with state byte +0x1a5 [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5a8e230",
+     "0x5a8e5b0",
+     "0x5a8eef0",
+     "0x5ce86d0",
+     "0x5ce8da0"
+    ]
+   }
+  }
+ ]
+}

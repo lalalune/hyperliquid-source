@@ -57,7 +57,8 @@ the source path names the function whatever its hash: `<Action as Clone>::clone`
 ThinLTO copy with other code, 0x51f5970 (4,942 bytes), which 0x51f9680+219 calls.
 Selected windows count as such further instances too, though never as the only witness. An `instances.json` in the packet
 (`{symbol: [[start, file, pointer, pointer to the naming text, text]]}`) adds windows whose evidence names the function elsewhere;
-`--check` reads the text again.
+`--check` reads the text again and refuses one without the mangled name of the type. A text or label alone is no proof: the packet's README
+gives the comparison in #115 for every such window.
 
 ## Limits
 

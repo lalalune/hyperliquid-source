@@ -619,7 +619,8 @@ def main():
                     if s not in LABELS:
                         continue
                     old = window
-                    while old and old["id"] != pin["active"][hex(s)][0]:
+                    while old and (old["id"] != pin["active"][hex(s)][0] or
+                                   old["evidence"].endswith("-relocations-final/comparison.json")):
                         old = old.get("prior_candidate")
                     require(old and s not in prior and all(old[k] == window[k] for k in
                             ("start", "end", "target", "target_body_sha256")), f"copy history at {s:#x}")

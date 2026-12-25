@@ -697,6 +697,16 @@ def insn_multiset(body: bytes) -> dict:
     return out
 
 
+def unfilled(w: dict) -> dict:
+    """The row before a `-relocations-final` packet filled its relocation fields from node #115."""
+    while w['evidence'].endswith('-relocations-final/comparison.json'):
+        prior = w['prior_candidate']
+        require(all(prior[k] == w[k] for k in ('id', 'start', 'end', 'component', 'target', 'target_body_sha256')),
+                f'{w["id"]}: filled row identity')
+        w = prior
+    return w
+
+
 def check_reassess_layout(reassess: dict, registry: dict) -> bytes:
     """The 201 B ReassessFees body registered by RE-005-i3912-tagged-arm-reassess-fees against this packet's
     198 B stand-in body: same calls, same instructions plus one duplicated `mov [rbx], rbp` tag store."""
@@ -1052,7 +1062,7 @@ def verify(build: Path | None) -> None:
                 for u in doc['unmatched']:
                     fn = pick(funcs, next(x['symbol'] for x in UNMATCHED if hex(x['start']) == u['start_va']))
                     require(sha(fn['body']) == u['compiled_body_sha256'], f'rebuild {rep} unmatched body')
-    registry = {w['id']: w for w in byte_progress.load_registry(ROOT)['windows']}
+    registry = {w['id']: unfilled(w) for w in byte_progress.load_registry(ROOT)['windows']}
     # Rebuilds lay out each codegen unit's functions in mangled-name order; node #115 breaks that order between
     # 0x41b1ac0 and the write_str pair (README). Controls: the FDEs on either side of 0x41c5410 are not visit_u8.
     order = doc['cgu_name_order']

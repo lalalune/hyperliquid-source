@@ -2,7 +2,7 @@
 
 - Component: exchange; dependencies: none. Issues: #3919, #3908, #3927, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `03bddc8a0a`.
+- Base: `origin/main` `a441dfaf94`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -27,7 +27,7 @@ What the code does (read from the disassembly; names are descriptive, not recove
 3. For each row: a perp name longer than 100 bytes gives error 0x158; 0x421a8b0 turns the name into an asset of the dex, its error is returned.
 4. No token name: the asset is stored with `None`. Otherwise 0x4308890 checks the name (its error is returned), and the token is searched by name in the spot metadata at +0x90 (rows of 0x158 bytes, name at +0x30). Not found gives error 0xfa.
 5. The token's list of spot pairs (+0x50) is searched for the first pair (32 bytes) whose second token is 0. No such pair, or 0x3c49e70(metadata, pair) true, gives error 0x195.
-6. `insert(asset, Some(pair))` (0x2dc1c50 or 0x4dd0660) stores the pair. After the last row 0x38bbd70 applies the map to the field at +0x148 of the dex; the result is `Ok(())`, tag 0x1a2.
+6. `insert(asset, Some(pair))` (0x2dc1c50 or 0x4dd0660) stores the pair. After the last row 0x38bbd70 is called with the sub-structure at +0x148 of the dex and applies the rows to the `L1Map<u64, u64>` at +0x110 of it (dex +0x258): `Some` inserts, `None` removes; the result is `Ok(())`, tag 0x1a2.
 
 What decided the match:
 
@@ -56,7 +56,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<alloc::collections::btree::map::IntoIter<rules::Unval<alloc::string::String>, core::optio` | `0x51e0320` | rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next (RE-002-node115-wave20-mono-link) | same length, 770 fixed bytes differ |
 | `<alloc::collections::btree::map::IntoIter<usize, core::option::Option<usize>>>::dying_next` | `0x2447830` | rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next (RE-002-node115-wave20-mono-link) | different body: 958 bytes built, 938 in the node |
 | `<alloc::collections::btree::map::IntoIter<usize, core::option::Option<usize>>>::dying_next` | `0x51da3a0` | rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next (RE-002-node115-wave20-mono-link) | different body: 958 bytes built, 938 in the node |
-| `perp_spot_links::dex_links::apply` | `0x38bbd70` | assets: apply a batch of (u64, Option<u64>) diffs from an owned L1Map to the L1M (RE-010-node115-spot-meta-diff-apply) | different body: 531 bytes built, 652 in the node |
+| `perp_spot_links::dex_links::apply` | `0x38bbd70` | assets: apply a batch of (u64, Option<u64>) diffs from an owned L1Map to the L1M (RE-010-node115-spot-meta-diff-apply) | different body: 547 bytes built, 652 in the node |
 | `core::ptr::drop_in_place<err::L1Err>` | `0x3d08df0` | Action wire error_drop error drop copy (c3d08df0 copy) at (RE-010-i3912-action-wire-relocations-wave2) | different body: 730 bytes built, 842 in the node |
 | `core::ptr::drop_in_place<err::L1Err>` | `0x44e0810` | Action wire error_drop error drop copy (c44e0810 copy) at (RE-010-i3912-action-wire-relocations-wave2) | different body: 730 bytes built, 842 in the node |
 | `rules::asset_by_name` | `0x421a8b0` | perp_meta::asset_by_name (RE-004 i3908-b2 reconstruction; lead l1/src/asset/pdi. (RE-004-i3908-b2-asset-lookups) | different body: 241 bytes built, 284 in the node |

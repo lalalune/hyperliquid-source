@@ -42,13 +42,13 @@ pub mod dex_links {
     use super::*;
     pub trait ApplyLinks { fn apply_links(&mut self, diffs: Links); }
     impl ApplyLinks for PerpDex {
-        fn apply_links(&mut self, diffs: Links) { apply(&mut self.links, diffs) }
+        fn apply_links(&mut self, diffs: Links) { apply(&mut self.meta, diffs) }
     }
-    /// Stand-in for 0x38bbd70.
+    /// Stand-in for 0x38bbd70, which changes the map inside the part it gets.
     #[inline(never)]
-    pub fn apply(links: &mut [u64; 4], diffs: Links) {
+    pub fn apply(meta: &mut DexMeta, diffs: Links) {
         if black_box(1) == 2 { panic!("a") }
-        for row in diffs { black_box((&mut *links, row)); }
+        for row in diffs { black_box((&mut meta.links, row)); }
     }
 }
 pub mod action {

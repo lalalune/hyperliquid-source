@@ -305,6 +305,13 @@ def instance_key(name):
     return source_path(name) or re.sub(r"Cs[0-9A-Za-z]*_(?=\d)", "Cs_", name)
 
 
+def names_type(name, text):
+    """Whether a text quoted by hand holds the type of a `<Type as core::...>::method` symbol as a mangled identifier."""
+    path = source_path(name)
+    kind = path and re.match(r"<(?:\w+::)*(\w+) as ", path)[1]
+    return bool(kind) and re.search(r"(?<!\d)%d%s(?![a-z_])" % (len(kind), kind), text) is not None
+
+
 def field_names(files, row):
     """offset -> (symbol keys, the compiled constants) recorded for a window's fields by it and its predecessors."""
     names, constants = defaultdict(set), {}
@@ -940,8 +947,8 @@ def check_witnesses(image, files, witnesses, selected):
         for start, path, pointer, *named in hit.get("instances", []):
             node = follow(files.json(path), pointer)
             if named:  # from instances.json: another place of the evidence names the function, by hand
-                need(named[1] in follow(files.json(path), named[0]) and number(node.get("start", node.get("address"))) == start and start in image.starts,
-                     "named instance of " + name)
+                need(names_type(name, named[1]) and named[1] in follow(files.json(path), named[0])
+                     and number(node.get("start", node.get("address"))) == start and start in image.starts, "named instance of " + name)
                 continue
             need(instance_key(symbol_key(node["symbol"]) or node["symbol"]) == instance_key(name) and number(node["start"]) == start and start in image.starts,
                  "witness instance of " + name)

@@ -4,9 +4,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-005-i3912-alt-serializers-u10"
 spec = importlib.util.spec_from_file_location("alt_serializers_u10", PACKET / "rebuild.py")
 packet = importlib.util.module_from_spec(spec)
@@ -59,7 +62,9 @@ class AltSerializersU10(unittest.TestCase):
 
     def test_windows_registered(self):
         reg = R.load_registry(ROOT)
-        mine = {w["start"]: w for w in reg["windows"] if w["source"]["path"].startswith(packet.REL + "/")}
+        starts = set(self.doc["registered"])
+        rows = (unfilled(w) if w["start"] in starts else w for w in reg["windows"])
+        mine = {w["start"]: w for w in rows if w["source"]["path"].startswith(packet.REL + "/")}
         self.assertEqual(sorted(mine), sorted(self.doc["registered"]))
         for w in mine.values():
             if "dependency" in w:

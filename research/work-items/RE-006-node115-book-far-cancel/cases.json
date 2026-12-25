@@ -12,9 +12,9 @@
   }
  },
  "auto_readme": {
-  "title": "Book: cancel orders far from a reference price, second copy",
+  "title": "Perp book: cancel aggressive orders at the open interest cap, second copies (0x58f6d70, 0x58f73d0)",
   "issues": "#3915 #3929",
-  "notes": "**What the functions do.** 0x58f6d70 and 0x58f73d0 walk all users of a book (map at book+0xe8: a ring of 0x70-byte rows, or a tree when the\ntag word is i64::MIN). For each user they collect the ids of the resting orders and of the waiting orders into a `BTreeSet<u64>` (0x53483d0),\nlook each id up through the id map (0x4ef4010) and the slab at book+0x80 (0x110-byte entries, tag 2 = vacant), and compute\n`limit price / reference price - 1`, negated when the side byte at entry+0xd2 is 1. Pairs of id and user with a result above 0.01 go into a list of\n32-byte rows. A second loop cancels each of them with reason 8. The two functions differ only in the cancel function (0x58e0280, 0x58e0fa0).\n\n**What the code shows about the source.**\n\n- The id iterator is a std `Chain` of references, copied at the end: `live.map(|o| &o.oid).chain(waiting.keys())`, bound to a variable, then\n  `.copied().collect()`. Written as one expression, one load (state+0x20) stands in another place.\n- `L1Map::keys` has no `#[inline]`: it is inlined after the link step only. LLVM then lets the call write straight into the back half of the chain,\n  so the back half is stored before the front half. With `#[inline]` the stores come in the other order.\n- The user is passed to the cancel function by value (a copy on the stack, passed by pointer). With `&user` the stack slots differ.\n- `RawVec::grow_one` of the row list is compiled in the same codegen unit as this function and called through a slot, so the crate is a library crate.\n  LLVM then sees that the list does not escape and keeps its length in a register.\n\n**Build devices.** The library crate `book` has 4 codegen units and a thin driver crate links it. `users.rs` holds another user of the id map and\nthe selector as a function; `every` and `every_ref` in book.rs only shift the split into units. The body of `Book::cancel` is a placeholder with\nfiller, large enough to stay a call. The unit count and these users say nothing about the node. The markers `Perp` and `Spot` only keep the twins\napart: which of the two functions serves which kind of market is not settled here. All names are descriptive; types and fields are inferred from\noffsets and strides, `wNN` marks words whose use is unknown."
+  "notes": "**What the functions do.** 0x58f6d70 and 0x58f73d0 walk all users of a book (map at book+0xe8: a ring of 0x70-byte rows, or a tree when the\ntag word is i64::MIN). For each user they collect the ids of the resting orders and of the waiting orders into a `BTreeSet<u64>` (0x53483d0),\nlook each id up through the id map (0x4ef4010) and the slab at book+0x80 (0x110-byte entries, tag 2 = vacant), and compute\n`limit price / reference price - 1`, negated when the side byte at entry+0xd2 is 1. Pairs of id and user with a result above 0.01 go into a list of\n32-byte rows. A second loop cancels each of them with reason 8. The two functions differ only in the cancel function (0x58e0280, 0x58e0fa0).\n\n**What the code shows about the source.**\n\n- The id iterator is a std `Chain` of references, copied at the end: `live.map(|o| &o.oid).chain(waiting.keys())`, bound to a variable, then\n  `.copied().collect()`. Written as one expression, one load (state+0x20) stands in another place.\n- `L1Map::keys` has no `#[inline]`: it is inlined after the link step only. LLVM then lets the call write straight into the back half of the chain,\n  so the back half is stored before the front half. With `#[inline]` the stores come in the other order.\n- The user is passed to the cancel function by value (a copy on the stack, passed by pointer). With `&user` the stack slots differ.\n- `RawVec::grow_one` of the row list is compiled in the same codegen unit as this function and called through a slot, so the crate is a library crate.\n  LLVM then sees that the list does not escape and keeps its length in a register.\n\n**Build devices.** The library crate `book` has 4 codegen units and a thin driver crate links it. `users.rs` holds another user of the id map and\nthe selector as a function; `every` and `every_ref` in book.rs only shift the split into units. The body of `Book::cancel` is a placeholder with\nfiller, large enough to stay a call. The unit count and these users say nothing about the node. The markers `CopyA` and `CopyB` are\narbitrary names that only keep the two instances apart. All names are descriptive; types and fields are inferred from\noffsets and strides, `wNN` marks words whose use is unknown.\n\n**Where the functions belong.** Both serve perpetual books; there is one instance per compiled copy of the exchange state. Each has one caller:\n0x54b66b0 calls 0x58f6d70 (at 0x54b824f) and 0x54a9c70 calls 0x58f73d0 (at 0x54ab89f). Both callers are block start bodies. They take the price from\n0x38bb170, or from the 0x60-byte row at dex+0x150 when that gives none, and pass it as the reference price. The third instance is 0x23e4c80 (caller\n0x2bdf8f0), not matched here. The step is the one that the node calls `cancel_aggressive_orders_at_oi_cap`; see\n[RE-008-i3919-begin-block-active-run](../RE-008-i3919-begin-block-active-run/) and\n[RE-008-node115-begin-block-oi-cap-step](../RE-008-node115-begin-block-oi-cap-step/)."
  },
  "bindings": {
   "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_NtNtCs[0-9A-Za-z]+_4book4book9UserStateENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB1d_(\\.llvm\\.\\d+)?$": "0x5135280",
@@ -31,21 +31,21 @@
   {
    "address": "0x58f6d70",
    "build": "main",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book4PerpEB4_(\\.llvm\\.\\d+)?$",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book5CopyAEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
-   "label": "Book: cancel every order more than 1 % on the wrong side of a reference price, first kind of market [descriptive names]",
+   "label": "Perp book: cancel the orders more than 1 % on the aggressive side of a reference price (step cancel_aggressive_orders_at_oi_cap of the block start), copy called from 0x54b66b0 [descriptive names]",
    "bindings": {
-    "^_RNvMs2_NtCs[0-9A-Za-z]+_4book4bookINtB5_4BookNtB5_4PerpE6cancelB7_(\\.llvm\\.\\d+)?$": "0x58e0280"
+    "^_RNvMs2_NtCs[0-9A-Za-z]+_4book4bookINtB5_4BookNtB5_5CopyAE6cancelB7_(\\.llvm\\.\\d+)?$": "0x58e0280"
    }
   },
   {
    "address": "0x58f73d0",
    "build": "main",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book5CopyBEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
-   "label": "Book: cancel every order more than 1 % on the wrong side of a reference price, second kind of market [descriptive names]",
+   "label": "Perp book: cancel the orders more than 1 % on the aggressive side of a reference price (step cancel_aggressive_orders_at_oi_cap of the block start), copy called from 0x54a9c70 [descriptive names]",
    "bindings": {
-    "^_RNvMs2_NtCs[0-9A-Za-z]+_4book4bookINtB5_4BookNtB5_4SpotE6cancelB7_(\\.llvm\\.\\d+)?$": "0x58e0fa0"
+    "^_RNvMs2_NtCs[0-9A-Za-z]+_4book4bookINtB5_4BookNtB5_5CopyBE6cancelB7_(\\.llvm\\.\\d+)?$": "0x58e0fa0"
    }
   }
  ]

@@ -3,10 +3,13 @@ import importlib.util
 import json
 import struct
 from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 HERE = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows'
 spec = importlib.util.spec_from_file_location('compiler_windows', HERE/'verify.py')
 proof = importlib.util.module_from_spec(spec)
@@ -126,12 +129,13 @@ class CompilerWindows(unittest.TestCase):
             return target, self.image.exact_fde(target)[1] - target
 
         for start, (base, count) in expected.items():
-            offsets = [f['offset'] for f in proof.fields(active[base]) if f['kind'] == 4]
+            offsets = [f['offset'] for f in proof.fields(unfilled(active[base])) if f['kind'] == 4]
             self.assertEqual(len(offsets), 92)
             pairs = [(off, callee(base, off), callee(start, off)) for off in offsets]
             different = [[off, a, b] for off, (a, left), (b, right) in pairs if left != right]
             self.assertEqual(len(different), count)
             w = active.get(start)
+            w = w and unfilled(w)
             if w and w['id'] == f'node115-dcopy-{start:x}':
                 self.assertEqual(w['evidence'], evidence)
                 row, = [r for r in copies if r['start'] == start]

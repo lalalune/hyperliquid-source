@@ -41,12 +41,12 @@ impl UserState {
     pub fn every<'a>(&'a self, slab: &'a Slab<BookOrder>) -> impl Iterator<Item = u64> { self.live(slab).map(|o| o.oid).chain(self.waiting.keys().copied()) }
     pub fn every_ref<'a>(&'a self, slab: &'a Slab<BookOrder>) -> impl Iterator<Item = &'a u64> { self.live(slab).map(|o| &o.oid).chain(self.waiting.keys()) }
 }
-/// Markers for the two kinds of market.
-pub struct Perp;
-pub struct Spot;
+/// Markers for the two compiled copies of the perpetual book code; the names are arbitrary.
+pub struct CopyA;
+pub struct CopyB;
 pub trait Market { const N: u64; }
-impl Market for Perp { const N: u64 = 1; }
-impl Market for Spot { const N: u64 = 2; }
+impl Market for CopyA { const N: u64 = 1; }
+impl Market for CopyB { const N: u64 = 2; }
 #[repr(C)]
 pub struct Book<M> {
     pub m: PhantomData<M>, pub by_oid: IndexMap<u64, usize, FxBuildHasher>, pub w38: [u64; 9], pub slab: Slab<BookOrder>, pub sides: [u64; 8],
@@ -69,7 +69,7 @@ impl<M: Market> Book<M> {
 const fn same(a: usize, b: usize) { if a != b { panic!("layout") } }
 const _: () = {
     same(size_of::<(u64, Waiting)>(), 0xe0); same(size_of::<Entry<BookOrder>>(), 0x110); same(size_of::<UserState>(), 0x58);
-    same(std::mem::offset_of!(Book<Perp>, users), 0xe8); same(std::mem::offset_of!(Book<Perp>, slab), 0x80);
+    same(std::mem::offset_of!(Book<CopyA>, users), 0xe8); same(std::mem::offset_of!(Book<CopyA>, slab), 0x80);
     same(std::mem::offset_of!(BookOrder, limit_px), 0xb0); same(std::mem::offset_of!(BookOrder, reduce_only), 0xc0);
     same(std::mem::offset_of!(BookOrder, side), 0xd2); same(std::mem::offset_of!(BookOrder, oid), 0xf0);
 };

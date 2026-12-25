@@ -4,8 +4,8 @@
   {
    "address": "0x58f6d70",
    "end": "0x58f73c1",
-   "label": "Book: cancel every order more than 1 % on the wrong side of a reference price, first kind of market [descriptive names]",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book4PerpEB4_(\\.llvm\\.\\d+)?$",
+   "label": "Perp book: cancel the orders more than 1 % on the aggressive side of a reference price (step cancel_aggressive_orders_at_oi_cap of the block start), copy called from 0x54b66b0 [descriptive names]",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book5CopyAEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
    "bytes": 1617,
    "raw_equal": 1540,
@@ -52,14 +52,14 @@
      "offset": 1015,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
      "target": "0x51e1590"
     },
     {
      "offset": 1050,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RINvMs3_NtCslXjETO88dWv_8indexmap3mapINtB6_8IndexMapyjNtCsjLJaIP69h7y_10rustc_hash13FxBuildHasherE12get_index_ofyECs4UAJLsBVDWj_4book.llvm.15436152167457096651",
+     "symbol": "_RINvMs3_NtCslXjETO88dWv_8indexmap3mapINtB6_8IndexMapyjNtCsjLJaIP69h7y_10rustc_hash13FxBuildHasherE12get_index_ofyECs4UAJLsBVDWj_4book.llvm.7027049143631579833",
      "target": "0x4ef4010"
     },
     {
@@ -106,14 +106,14 @@
      "offset": 1303,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
      "target": "0x51e1590"
     },
     {
      "offset": 1433,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_4PerpE6cancelB7_",
+     "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_5CopyAE6cancelB7_",
      "target": "0x58e0280"
     },
     {
@@ -128,7 +128,7 @@
      "offset": 1490,
      "kind": 2,
      "addend": -4,
-     "symbol": "anon.58b89d1d5fdf7ae580bfb52c74608849.1.llvm.15436152167457096651",
+     "symbol": "anon.58b89d1d5fdf7ae580bfb52c74608849.1.llvm.7027049143631579833",
      "target": "0x649e918",
      "object": {
       "kind": "location",
@@ -155,7 +155,7 @@
      "offset": 1559,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
      "target": "0x51e1590"
     },
     {
@@ -192,8 +192,8 @@
   {
    "address": "0x58f73d0",
    "end": "0x58f7a21",
-   "label": "Book: cancel every order more than 1 % on the wrong side of a reference price, second kind of market [descriptive names]",
-   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book4SpotEB4_(\\.llvm\\.\\d+)?$",
+   "label": "Perp book: cancel the orders more than 1 % on the aggressive side of a reference price (step cancel_aggressive_orders_at_oi_cap of the block start), copy called from 0x54a9c70 [descriptive names]",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4book5sweep3farNtNtB4_4book5CopyBEB4_(\\.llvm\\.\\d+)?$",
    "component": "orderbook",
    "bytes": 1617,
    "raw_equal": 1540,
@@ -240,14 +240,14 @@
      "offset": 1015,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
      "target": "0x51e1590"
     },
     {
      "offset": 1050,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RINvMs3_NtCslXjETO88dWv_8indexmap3mapINtB6_8IndexMapyjNtCsjLJaIP69h7y_10rustc_hash13FxBuildHasherE12get_index_ofyECs4UAJLsBVDWj_4book.llvm.15436152167457096651",
+     "symbol": "_RINvMs3_NtCslXjETO88dWv_8indexmap3mapINtB6_8IndexMapyjNtCsjLJaIP69h7y_10rustc_hash13FxBuildHasherE12get_index_ofyECs4UAJLsBVDWj_4book.llvm.7027049143631579833",
      "target": "0x4ef4010"
     },
     {
@@ -294,14 +294,14 @@
      "offset": 1303,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
      "target": "0x51e1590"
     },
     {
      "offset": 1433,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_4SpotE6cancelB7_",
+     "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_5CopyBE6cancelB7_",
      "target": "0x58e0fa0"
     },
     {
@@ -316,7 +316,7 @@
      "offset": 1490,
      "kind": 2,
      "addend": -4,
-     "symbol": "anon.58b89d1d5fdf7ae580bfb52c74608849.1.llvm.15436152167457096651",
+     "symbol": "anon.58b89d1d5fdf7ae580bfb52c74608849.1.llvm.7027049143631579833",
      "target": "0x649e918",
      "object": {
       "kind": "location",
@@ -343,7 +343,7 @@
      "offset": 1559,
      "kind": 4,
      "addend": -4,
-     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
      "target": "0x51e1590"
     },
     {
@@ -380,7 +380,7 @@
  ],
  "referents": [
   {
-   "symbol": "_RINvMs3_NtCslXjETO88dWv_8indexmap3mapINtB6_8IndexMapyjNtCsjLJaIP69h7y_10rustc_hash13FxBuildHasherE12get_index_ofyECs4UAJLsBVDWj_4book.llvm.15436152167457096651",
+   "symbol": "_RINvMs3_NtCslXjETO88dWv_8indexmap3mapINtB6_8IndexMapyjNtCsjLJaIP69h7y_10rustc_hash13FxBuildHasherE12get_index_ofyECs4UAJLsBVDWj_4book.llvm.7027049143631579833",
    "target": "0x4ef4010",
    "basis": "different body: 290 bytes built, 319 in the node"
   },
@@ -390,12 +390,12 @@
    "basis": "different body: 335 bytes built, 468 in the node"
   },
   {
-   "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_4PerpE6cancelB7_",
+   "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_5CopyAE6cancelB7_",
    "target": "0x58e0280",
    "basis": "different body: 624 bytes built, 1120 in the node"
   },
   {
-   "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_4SpotE6cancelB7_",
+   "symbol": "_RNvMs2_NtCs4UAJLsBVDWj_4book4bookINtB5_4BookNtB5_5CopyBE6cancelB7_",
    "target": "0x58e0fa0",
    "basis": "different body: 624 bytes built, 1120 in the node"
   },
@@ -405,7 +405,7 @@
    "basis": "equal body"
   },
   {
-   "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.18305083777520757841",
+   "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCs4UAJLsBVDWj_4book.llvm.15923118357929127066",
    "target": "0x51e1590",
    "basis": "different body: 850 bytes built, 834 in the node"
   },
