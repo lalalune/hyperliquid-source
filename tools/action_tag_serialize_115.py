@@ -256,6 +256,11 @@ def step(b, va):
     hit = modrm(b, va)
     if hit:
         return hit
+    q = 1 if b[:1] == b'\x48' else 0
+    if len(b) > q + 1 and b[q] in (0x31, 0x33) and b[q + 1] >> 6 == 3:
+        reg, rm = R64[(b[q + 1] >> 3) & 7], R64[b[q + 1] & 7]
+        dest, src = (reg, rm) if b[q] == 0x33 else (rm, reg)
+        return q + 2, ('xor', dest, src, 8 if q else 4)
     if b[:4] == b'\x48\xc7\x04\x24':
         return 8, ('slotimm', 0, i32(4))
     if b[:4] == b'\x48\xc7\x44\x24':
@@ -310,6 +315,13 @@ def run_arm(img, form, va, start, end, limit=64):
             regs[eff[1]] = eff[2]
         elif kind == 'mov':
             regs[eff[1]] = regs.get(eff[2], ('undef', eff[2]))
+        elif kind == 'xor':
+            if eff[1] == eff[2]:
+                regs[eff[1]] = ('imm', 0)
+            elif regs.get(eff[1], ('',))[0] == 'imm' and regs.get(eff[2], ('',))[0] == 'imm':
+                regs[eff[1]] = ('imm', (regs[eff[1]][1] ^ regs[eff[2]][1]) & ((1 << (8 * eff[3])) - 1))
+            else:
+                raise DecodeError('xor on non-immediate registers at %#x' % va)
         elif kind == 'slot':
             slots[eff[1]] = regs.get(eff[2], ('undef', eff[2]))
         elif kind == 'slotimm':

@@ -139,6 +139,11 @@ def decode(img, va):
         if op2 == 0xb7 and not w:
             return dict(op='movzx16', reg=reg, opd=opd, len=p + n - va)
         raise Reject('0f %02x at %#x' % (op2, va))
+    if op in (0x31, 0x33):
+        mod, reg, opd, n = modrm(img, p, rex)
+        if mod != 3:
+            raise Reject('xor memory form at %#x' % va)
+        return dict(op='xor_rr', reg=reg, opd=opd, width=8 if w else 4, swap=op == 0x33, len=p + n - va)
     if op in (0x8b, 0x89, 0x8d, 0x63, 0x01) and w:
         mod, reg, opd, n = modrm(img, p, rex)
         name = {0x8b: 'mov_ld', 0x89: 'mov_st', 0x8d: 'lea', 0x63: 'movsxd', 0x01: 'add_rr'}[op]
@@ -240,6 +245,9 @@ class Machine:
                     a = ea(st, d, va)
                     total = int.from_bytes(self.read(a, 8), 'little') + r[d['reg']]
                     self.write(a, (total & M64).to_bytes(8, 'little'))
+            elif op == 'xor_rr':
+                dest, src = (d['reg'], d['opd'][1]) if d['swap'] else (d['opd'][1], d['reg'])
+                r[dest] = (r[dest] ^ r[src]) & ((1 << (8 * d['width'])) - 1)
             elif op == 'add_i':
                 r[d['opd'][1]] = (r[d['opd'][1]] + d['imm']) & M64
             elif op == 'sub_i':
@@ -348,6 +356,14 @@ def sym_arm(img, va):
                 reg[k[1]] = reg[d['reg']]
             else:
                 slot[tgt[1]] = reg[d['reg']]
+        elif op == 'xor_rr':
+            dest, src = (d['reg'], d['opd'][1]) if d['swap'] else (d['opd'][1], d['reg'])
+            if dest == src:
+                reg[dest] = ('I', 0)
+            elif reg.get(dest, ('',))[0] == 'I' and reg.get(src, ('',))[0] == 'I':
+                reg[dest] = ('I', (reg[dest][1] ^ reg[src][1]) & ((1 << (8 * d['width'])) - 1))
+            else:
+                raise Reject('unmodelled xor operands')
         elif op == 'add_i':
             v = reg[d['opd'][1]]
             reg[d['opd'][1]] = (v[0], v[1] + d['imm']) if d['opd'][1] != 4 else v
