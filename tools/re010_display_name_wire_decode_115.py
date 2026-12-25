@@ -29,7 +29,7 @@ FUNCTIONS = {
 def va_to_offset(data, secs, va, size=1):
     if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
         raise ValueError('va_to_offset requires exact bytes/bytearray data, list/tuple secs and int va/size')
-    hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    hits = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
             and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x}+{size:#x} lacks one file-backed section')
