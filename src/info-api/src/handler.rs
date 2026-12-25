@@ -1899,6 +1899,15 @@ fn extract_optional_address_field(
 /// `token`; defaulting to `""` would silently answer a query for the
 /// empty coin/venue with a 200 instead.
 fn extract_required_string_field(body: &[u8], field: &str) -> Result<String, InfoHttpResponse> {
+    // A repeated declared string field (`coin`, `venue`, `dex`,
+    // `outPath`) is a serde duplicate-field failure, not a
+    // first-value-wins query -- the same rule the numeric, address,
+    // and bool extractors already apply. Without this,
+    // `{"type":"perpDexLimits","dex":"abc","dex":"xyz"}` answered
+    // 200 for the first dex.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     extract_top_level_string_field(body, field).ok_or_else(invalid_deserialize_request)
 }
 
@@ -2546,6 +2555,37 @@ mod duplicate_bool_field_tests {
             (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true}"#[..]),
             (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"only_use_db":true,"only_use_db":false}}"#),
             (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","note":"includeDebugDetails"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_string_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_string_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":"abc","dex":"xyz"}"#[..]),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":"","d\u0065x":"abc"}"#),
+            (InfoRequestKind::Meta, br#"{"type":"meta","dex":"abc","dex":"xyz"}"#),
+            (InfoRequestKind::PerpAnnotation, br#"{"type":"perpAnnotation","coin":"BTC","coin":"ETH"}"#),
+            (InfoRequestKind::OutcomeDeployerLimits, br#"{"type":"outcomeDeployerLimits","venue":"a","venue":"b"}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Single field, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":"abc"}"#[..]),
+            (InfoRequestKind::PerpAnnotation, br#"{"type":"perpAnnotation","coin":"BTC","note":{"coin":"ETH"}}"#),
+            (InfoRequestKind::Meta, br#"{"type":"meta","note":"dex"}"#),
         ] {
             assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
         }
