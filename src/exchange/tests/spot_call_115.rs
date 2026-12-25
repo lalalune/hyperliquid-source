@@ -29,10 +29,27 @@ const FEE_VECTORS: &str = include_str!("data/spot_fees_call_115.tsv");
 /// RE-010-node115-spot-whole-call-events: the base sequences plus the
 /// records appended to the event vector, printed after the state lines.
 const EVENT_VECTORS: &str = include_str!("data/spot_events_call_115.tsv");
+/// RE-010-node115-spot-code9-writer: the same lines for sequences between
+/// the exempt addresses P and Q (status code 9 for removed makers).
+const EXEMPT_VECTORS: &str = include_str!("data/spot_code9_115.tsv");
 const ASSET: SpotAsset = SpotAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
+/// RE-010-node115-spot-code9-writer: two of the eight exempt addresses of
+/// 0x421a520 (P and Q of RE-006 replay.py).
+const EXEMPT: [(&str, &str); 2] = [
+    ("P", "010461c14e146ac35fe42271bdc1134ee31c703a"),
+    ("Q", "31ca8395cf837de08b24da3f660e77761dfb974b"),
+];
+
 fn user(name: &str) -> Address {
+    if let Some((_, text)) = EXEMPT.iter().find(|(n, _)| *n == name) {
+        let mut a = [0; 20];
+        for (i, b) in a.iter_mut().enumerate() {
+            *b = u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap();
+        }
+        return a;
+    }
     let at = "ABCDEF".find(name).expect("user");
     [[0x91, 0x23, 0x57, 0x42, 0x05, 0xe7][at]; 20]
 }
@@ -45,7 +62,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn name(who: &Address) -> String {
-    ["A", "B", "C", "D", "E", "F"]
+    ["A", "B", "C", "D", "E", "F", "P", "Q"]
         .into_iter()
         .find(|n| user(n) == *who)
         .map_or_else(|| hex(who), str::to_owned)
@@ -511,4 +528,16 @@ fn edited_spot_vectors_are_detected() {
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
     }
+}
+
+#[test]
+fn exempt_pairs_remove_the_maker_with_code_9() {
+    let (operations, failed) = differences(EXEMPT_VECTORS);
+    assert_eq!(operations, 13);
+    assert!(failed.is_empty(), "{} of {operations} differ:\n{}", failed.len(), failed.join("\n"));
+    // Each status line with code 9 changed to code 1 fails one operation.
+    let nines = EXEMPT_VECTORS.lines().filter(|l| l.starts_with("event 3 9 ")).count();
+    assert!(nines >= 3, "{nines}");
+    let edited = EXEMPT_VECTORS.replacen("\nevent 3 9 ", "\nevent 3 1 ", 1);
+    assert_eq!(differences(&edited).1.len(), 1);
 }
