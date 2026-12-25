@@ -368,6 +368,11 @@ def decode(img, va):
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
+        elif op2 == 0xd7 and opsz == 16 and not rep:
+            reg, rm = modrm()  # pmovmskb r32/r64, xmm (register source only)
+            if rm[0] != 'r':
+                raise Fault(f'pmovmskb memory source at {va:#x}')
+            ins.op, ins.a, ins.b, ins.w = 'pmovmskb', ('r', reg), rm[1], 64 if W else 32
         elif 0xc8 <= op2 <= 0xcf:
             ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
         elif op2 == 0x0b:
@@ -802,6 +807,9 @@ class World:
             if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
                 raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
+        elif op == 'pmovmskb':
+            mask = sum((byte >> 7) << i for i, byte in enumerate(self.x[ins.b]))
+            self.put(ins.a, w, mask, nxt)
         elif op in ('ud2', 'int3'):
             raise Stop(op)
         elif op == 'nop':

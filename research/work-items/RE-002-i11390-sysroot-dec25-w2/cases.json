@@ -1,0 +1,70 @@
+{
+ "builds": {
+  "flat": {
+   "manifest": "../RE-010-i3919-exchange-flat-collect-23616f0/harness/Cargo.toml",
+   "units": 4
+  },
+  "lock": {
+   "manifest": "lock/Cargo.toml"
+  },
+  "slice": {
+   "manifest": "slice/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_exchange_flat_collect(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters7flatten7FlatMapINtNtNtB4_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide6RecordEINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1O_4ItemENCNvB1O_7produce0EEB1Q_(\\.llvm\\.\\d+)?$": "0x5b1b850",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtBb_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide6RecordEINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1w_4ItemENCNvB1w_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB1y_(\\.llvm\\.\\d+)?$": "0x5acf4d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_14arc_state_read5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a8c0f0",
+  "^_RNvMsa_NtCs[0-9A-Za-z]+_4core3fmtNtB5_9Formatter3pad$": "0x167fa70",
+  "^_RNvXs0_NtNtCs[0-9A-Za-z]+_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str$": "0x1686bd0"
+ },
+ "cases": [
+  {
+   "address": "0x5b793c0",
+   "build": "flat",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide4ItemEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flatten7FlatMapINtNtNtB2C_5slice4iter4IterNtB13_6RecordEBR_NCNvB13_7produce0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<alloc::vec::Vec<wide::Item> as SpecFromIterNested<wide::Item, FlatMap<slice::Iter<wide::Record>, Vec<wide::Item>, _>>>::from_iter [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5acf4d0",
+   "build": "flat",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtBb_5slice4iter4IterNtNtCs[0-9A-Za-z]+_29node115_exchange_flat_collect4wide6RecordEINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1w_4ItemENCNvB1w_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB1y_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<FlatMap<slice::Iter<wide::Record>, Vec<wide::Item>, _> as Iterator>::next [stand-in type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fc1660",
+   "build": "lock",
+   "symbol": "^_RNCINvM.*read_whole",
+   "component": "foundation",
+   "label": "profiled read closure: clone of an Arc<AtomicU64> at +0x458 of a 0x470-byte state behind the lock"
+  },
+  {
+   "address": "0x46dd140",
+   "build": "slice",
+   "symbol": "^_ZN\\d+_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "<&core::array::TryFromSliceError as Debug>::fmt"
+  }
+ ]
+}
