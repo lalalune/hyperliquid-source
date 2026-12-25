@@ -220,15 +220,16 @@ impl Node115RootReport {
         })
     }
 
-    /// Extended named MessagePack state-file projection covering 57/59
+    /// Extended named MessagePack state-file projection covering 58/59
     /// Exchange slots (+0 `locus` when all 16 Locus children are present, +1, 2,
-    /// 3, 6, 8, 9, 10, 18, 19, 21, 22, 32, 34, 35, 36, 39, 40, 48, 49, 52, 53,
-    /// 56, 57, 58) and all 16/16 Locus children (+0.1 `cls`, 0.2 `scl`,
+    /// 3, 6, 8, 9, 10, 18, 19, 21, 22, 32, 34, 35, 36, 39, 40, 41, 48, 49, 52,
+    /// 53, 56, 57, 58) and all 16/16 Locus children (+0.1 `cls`, 0.2 `scl`,
     /// 0.3 `ftr`, 0.4 `ust`, 0.7 `uaR`, 0.8 `blp`, 0.10 `ctr`, 0.11 `uac`,
     /// 0.12 `vlt`, 0.15 `msc`). Use
     /// [`Self::from_state_file_extended_with_evm_lt_hashes`] to also include
-    /// slot 31 (`hyper_evm`, 58/59) with paired RocksDB `evm_db` `LtHashes`.
-    /// Unread slots stay missing and still prevent complete-root reduction.
+    /// slot 31 (`hyper_evm`, completing all 59/59 slots for [`Self::compute_state_root`])
+    /// with paired RocksDB `evm_db` `LtHashes`. Unread slots stay missing and
+    /// prevent complete-root reduction.
     pub fn from_state_file_extended(
         state: &node115_abci::state::state_file::StateFile<'_>,
     ) -> Result<Self, node115_abci::state::state_file_inputs::InputError> {
@@ -236,8 +237,9 @@ impl Node115RootReport {
     }
 
     /// Extended named MessagePack state-file projection that also projects
-    /// slot 31 (`hyper_evm`, 58/59 Exchange slots & 16/16 Locus children) when
-    /// paired RocksDB `evm_db` `LtHashes` are supplied.
+    /// slot 31 (`hyper_evm`, completing all 59/59 Exchange slots & 16/16 Locus
+    /// children for [`Self::compute_state_root`]) when paired RocksDB `evm_db`
+    /// `LtHashes` are supplied.
     pub fn from_state_file_extended_with_evm_lt_hashes(
         state: &node115_abci::state::state_file::StateFile<'_>,
         evm_lt_hashes: Option<&node115_abci::lt_hash::LtHashes>,

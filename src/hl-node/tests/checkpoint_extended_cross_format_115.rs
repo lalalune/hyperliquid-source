@@ -1174,6 +1174,7 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     state.exchange.fields[36] = Some(&f36);
     state.exchange.fields[39] = None;
     state.exchange.fields[40] = Some(&f40);
+    state.exchange.fields[41] = None;
     state.exchange.fields[48] = Some(&f48);
     state.exchange.fields[49] = Some(&f49);
     state.exchange.fields[52] = Some(&f52);
@@ -3096,6 +3097,7 @@ fn populated_locus_cls_scl_and_full_slot_zero_match_compact_exchange_visitors() 
     state.exchange.fields[10] = None;
     state.exchange.fields[32] = None;
     state.exchange.fields[39] = None;
+    state.exchange.fields[41] = None;
     state.locus.fields[0] = Some(&ctx_rmp);
     state.locus.fields[1] = Some(&cls_rmp);
     state.locus.fields[2] = Some(&scl_rmp);
@@ -4464,6 +4466,7 @@ fn populated_bridge2_and_c_staking_match_compact_exchange_visitors() {
     state.exchange.fields[10] = Some(&c_staking_rmp);
     state.exchange.fields[32] = None;
     state.exchange.fields[39] = None;
+    state.exchange.fields[41] = None;
 
     let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
 
@@ -5349,6 +5352,7 @@ fn populated_spot_books_and_perp_dexs_match_compact_exchange_visitors() {
     state.exchange.fields[10] = None;
     state.exchange.fields[32] = None;
     state.exchange.fields[39] = None;
+    state.exchange.fields[41] = None;
     for child in [1usize, 2, 3, 4, 7, 8, 10, 11, 12, 15] {
         state.locus.fields[child] = None;
     }
@@ -5987,6 +5991,7 @@ fn populated_validator_votes_and_hyper_evm_match_compact_exchange_visitors() {
     state.exchange.fields[31] = Some(HYPER_POP);
     state.exchange.fields[32] = None;
     state.exchange.fields[39] = Some(&v39_rmp);
+    state.exchange.fields[41] = None;
     let named_report =
         Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&state, Some(&lt_hashes))
             .unwrap();
@@ -6463,7 +6468,7 @@ fn populated_vtg_matches_compact_exchange_visitor() {
     for slot in EXTENDED_SLOTS {
         state.exchange.fields[slot] = None;
     }
-    for slot in [1usize, 2, 8, 10, 39] {
+    for slot in [1usize, 2, 8, 10, 39, 41] {
         state.exchange.fields[slot] = None;
     }
     for child in [1usize, 2, 3, 4, 7, 8, 10, 11, 12, 15] {
@@ -6638,4 +6643,998 @@ fn populated_vtg_matches_compact_exchange_visitor() {
         encode_reduction_node(c).unwrap(),
         "encoded bytes mismatch on slot 32"
     );
+}
+
+#[test]
+fn populated_action_delayer_and_complete_59_of_59_root_match_compact_exchange_visitors() {
+    use hl_node::checkpoint_root::MissingRootSlot;
+    use node115_abci::lt_hash::LtHashes;
+
+    let a1 = [0x11u8; 20];
+    let a2 = [0x22u8; 20];
+    let a3 = [0x33u8; 20];
+    let b_evm = [0xabu8; 32];
+    let cloid_bytes = [0x5au8; 16];
+    let cloid_hex = format!(
+        "0x{}",
+        cloid_bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    );
+    let mut sig_r_be = [0u8; 32];
+    sig_r_be[31] = 0x12;
+    sig_r_be[30] = 0x34;
+    let mut sig_r_le = sig_r_be;
+    sig_r_le.reverse();
+    let mut sig_s_be = [0u8; 32];
+    sig_s_be[31] = 0x56;
+    sig_s_be[30] = 0x78;
+    let mut sig_s_le = sig_s_be;
+    sig_s_le.reverse();
+    let mut chain_id_be = [0u8; 32];
+    chain_id_be[31] = 0xa4;
+    chain_id_be[30] = 0xb1;
+    let mut chain_id_le = chain_id_be;
+    chain_id_le.reverse();
+    let t1 = "2025-02-03T04:05:06.123456789";
+    let t2 = "2025-02-03T04:05:07";
+    let t3 = "2025-02-04T00:00:00";
+    let delay_scale_bits = 1.5f64.to_bits();
+
+    let mp_bin = |b: &[u8]| -> Vec<u8> {
+        let mut out = vec![0xc4, b.len() as u8];
+        out.extend_from_slice(b);
+        out
+    };
+    let wrap_delayed = |user: &[u8; 20],
+                        action: Vec<u8>,
+                        height: u64,
+                        tx_index: u64,
+                        is_frontend: bool,
+                        expires_after: Option<u64>,
+                        evm_bcast: Option<&[u8; 32]>|
+     -> Vec<u8> {
+        let bcast = match evm_bcast {
+            Some(h) => mp_map(&[(mp_str("Evm"), mp_bin(h))]),
+            None => mp_map(&[(mp_str("Broadcaster"), mp_addr(user))]),
+        };
+        mp_map(&[
+            (mp_str("user"), mp_addr(user)),
+            (mp_str("action"), action),
+            (
+                mp_str("id"),
+                mp_map(&[
+                    (mp_str("height"), mp_u64(height)),
+                    (mp_str("tx_index"), mp_u64(tx_index)),
+                ]),
+            ),
+            (mp_str("is_frontend"), mp_bool(is_frontend)),
+            (
+                mp_str("expires_after"),
+                expires_after.map(mp_u64).unwrap_or_else(mp_nil),
+            ),
+            (mp_str("broadcaster"), bcast),
+        ])
+    };
+
+    // --- 1. Build rich 17-entry multi-bucket ActionDelayer in named MessagePack ---
+    // Covers 15 distinct Action variants & sub-arms across every helper path!
+    let act_noop = mp_map(&[(mp_str("type"), mp_str("noop"))]);
+    let act_approve_agent = mp_map(&[
+        (mp_str("type"), mp_str("approveAgent")),
+        (mp_str("signatureChainId"), mp_str("0xb1a4")),
+        (mp_str("hyperliquidChain"), mp_str("Mainnet")),
+        (mp_str("agentAddress"), mp_addr(&a2)),
+        (mp_str("agentName"), mp_str("bot-1")),
+        (mp_str("nonce"), mp_u64(77)),
+    ]);
+    let act_batch_modify = mp_map(&[
+        (mp_str("type"), mp_str("batchModify")),
+        (
+            mp_str("modifies"),
+            mp_array(&[
+                mp_map(&[
+                    (mp_str("oid"), mp_u64(9001)),
+                    (
+                        mp_str("order"),
+                        mp_map(&[
+                            (mp_str("a"), mp_u64(3)),
+                            (mp_str("b"), mp_bool(true)),
+                            (mp_str("p"), mp_str("100.5")),
+                            (mp_str("s"), mp_str("2.25")),
+                            (mp_str("r"), mp_bool(false)),
+                            (
+                                mp_str("t"),
+                                mp_map(&[(mp_str("limit"), mp_map(&[(mp_str("tif"), mp_str("Alo"))]))]),
+                            ),
+                            (mp_str("c"), mp_str(&cloid_hex)),
+                        ]),
+                    ),
+                ]),
+                mp_map(&[
+                    (mp_str("oid"), mp_str(&cloid_hex)),
+                    (
+                        mp_str("order"),
+                        mp_map(&[
+                            (mp_str("a"), mp_u64(4)),
+                            (mp_str("b"), mp_bool(false)),
+                            (mp_str("p"), mp_str("50")),
+                            (mp_str("s"), mp_str("1")),
+                            (mp_str("r"), mp_bool(true)),
+                            (
+                                mp_str("t"),
+                                mp_map(&[(
+                                    mp_str("trigger"),
+                                    mp_map(&[
+                                        (mp_str("isMarket"), mp_bool(true)),
+                                        (mp_str("triggerPx"), mp_str("49.75")),
+                                        (mp_str("tpsl"), mp_str("sl")),
+                                    ]),
+                                )]),
+                            ),
+                        ]),
+                    ),
+                ]),
+            ]),
+        ),
+        (mp_str("a"), mp_bool(true)),
+    ]);
+    let act_cancel = mp_map(&[
+        (mp_str("type"), mp_str("cancel")),
+        (
+            mp_str("cancels"),
+            mp_array(&[mp_map(&[(mp_str("a"), mp_u64(5)), (mp_str("o"), mp_u64(42))])]),
+        ),
+        (mp_str("f"), mp_bool(true)),
+    ]);
+    let act_cancel_by_cloid = mp_map(&[
+        (mp_str("type"), mp_str("cancelByCloid")),
+        (
+            mp_str("cancels"),
+            mp_array(&[mp_map(&[
+                (mp_str("asset"), mp_u64(6)),
+                (mp_str("cloid"), mp_str(&cloid_hex)),
+            ])]),
+        ),
+    ]);
+    let act_liq_cross = mp_map(&[
+        (mp_str("type"), mp_str("liquidate")),
+        (mp_str("user"), mp_addr(&a1)),
+        (mp_str("defaultLiquidator"), mp_addr(&a2)),
+        (
+            mp_str("request"),
+            mp_map(&[(
+                mp_str("Cross"),
+                mp_map(&[(
+                    mp_str("liquidator_to_assets"),
+                    mp_map(&[(mp_addr(&a3), mp_array(&[mp_u64(2), mp_u64(7)]))]),
+                )]),
+            )]),
+        ),
+    ]);
+    let act_liq_iso = mp_map(&[
+        (mp_str("type"), mp_str("liquidate")),
+        (mp_str("user"), mp_addr(&a2)),
+        (mp_str("defaultLiquidator"), mp_addr(&a3)),
+        (
+            mp_str("request"),
+            mp_map(&[(mp_str("Isolated"), mp_map(&[(mp_str("asset"), mp_u64(9))]))]),
+        ),
+    ]);
+    let act_order = mp_map(&[
+        (mp_str("type"), mp_str("order")),
+        (
+            mp_str("orders"),
+            mp_array(&[mp_map(&[
+                (mp_str("a"), mp_u64(1)),
+                (mp_str("b"), mp_bool(true)),
+                (mp_str("p"), mp_str("10")),
+                (mp_str("s"), mp_str("0.5")),
+                (mp_str("r"), mp_bool(false)),
+                (
+                    mp_str("t"),
+                    mp_map(&[(mp_str("limit"), mp_map(&[(mp_str("tif"), mp_str("Gtc"))]))]),
+                ),
+            ])]),
+        ),
+        (mp_str("grouping"), mp_map(&[(mp_str("p"), mp_u64(1234))])),
+        (
+            mp_str("builder"),
+            mp_map(&[
+                (mp_str("b"), mp_addr(&a3)),
+                (mp_str("f"), mp_u64(15)),
+                (
+                    mp_str("s"),
+                    mp_array(&[mp_map(&[(mp_str("b"), mp_addr(&a2)), (mp_str("s"), mp_u64(5))])]),
+                ),
+            ]),
+        ),
+    ]);
+    let act_vote_global = mp_map(&[
+        (mp_str("type"), mp_str("VoteGlobalAction")),
+        (mp_str("b"), mp_u64(88)),
+    ]);
+    let act_spot_deploy_reg = mp_map(&[
+        (mp_str("type"), mp_str("spotDeploy")),
+        (
+            mp_str("registerToken"),
+            mp_map(&[
+                (mp_str("name"), mp_str("TOK")),
+                (mp_str("szDecimals"), mp_u64(2)),
+                (mp_str("weiDecimals"), mp_u64(8)),
+            ]),
+        ),
+    ]);
+    let act_spot_deploy_quote = mp_map(&[
+        (mp_str("type"), mp_str("spotDeploy")),
+        (mp_str("enableQuoteToken"), mp_map(&[(mp_str("token"), mp_u64(12))])),
+    ]);
+    let act_val_vote = mp_map(&[
+        (mp_str("type"), mp_str("validatorL1Vote")),
+        (mp_str("D"), mp_str("dex-1")),
+    ]);
+    let act_multisig = mp_map(&[
+        (mp_str("type"), mp_str("multiSig")),
+        (mp_str("signatureChainId"), mp_str("0xb1a4")),
+        (
+            mp_str("signatures"),
+            mp_array(&[mp_map(&[
+                (mp_str("r"), mp_str("0x3412")),
+                (mp_str("s"), mp_str("0x7856")),
+                (mp_str("v"), mp_u64(27)),
+            ])]),
+        ),
+        (
+            mp_str("payload"),
+            mp_map(&[
+                (mp_str("multiSigUser"), mp_addr(&a1)),
+                (mp_str("outerSigner"), mp_addr(&a2)),
+                (mp_str("action"), act_noop.clone()),
+            ]),
+        ),
+    ]);
+    let act_csigner_unjail = mp_map(&[
+        (mp_str("type"), mp_str("CSignerAction")),
+        (mp_str("unjailSelf"), mp_nil()),
+    ]);
+    let act_csigner_jail = mp_map(&[
+        (mp_str("type"), mp_str("CSignerAction")),
+        (mp_str("jailSelf"), mp_nil()),
+    ]);
+    let act_csigner_vote_jail = mp_map(&[
+        (mp_str("type"), mp_str("CSignerAction")),
+        (
+            mp_str("voteJail"),
+            mp_map(&[
+                (mp_str("signer"), mp_addr(&a3)),
+                (mp_str("jail_until"), mp_str(t3)),
+            ]),
+        ),
+    ]);
+    let act_perp_halt = mp_map(&[
+        (mp_str("type"), mp_str("perpDeploy")),
+        (
+            mp_str("haltTrading"),
+            mp_map(&[(mp_str("coin"), mp_str("BTC")), (mp_str("isHalted"), mp_bool(true))]),
+        ),
+    ]);
+    let act_perp_disable = mp_map(&[
+        (mp_str("type"), mp_str("perpDeploy")),
+        (mp_str("disableDex"), mp_str("hip3-dex")),
+    ]);
+    let act_outcome_split = mp_map(&[
+        (mp_str("type"), mp_str("userOutcome")),
+        (
+            mp_str("splitOutcome"),
+            mp_map(&[(mp_str("outcome"), mp_u64(5)), (mp_str("amount"), mp_str("10.5"))]),
+        ),
+    ]);
+    let act_outcome_negate = mp_map(&[
+        (mp_str("type"), mp_str("userOutcome")),
+        (
+            mp_str("negateOutcome"),
+            mp_map(&[
+                (mp_str("question"), mp_u64(9)),
+                (mp_str("outcome"), mp_u64(6)),
+                (mp_str("amount"), mp_str("3.25")),
+            ]),
+        ),
+    ]);
+    let act_activate_od = mp_map(&[
+        (mp_str("type"), mp_str("activateOutcomeDeployer")),
+        (mp_str("activate"), mp_map(&[(mp_str("venueName"), mp_str("venue-a"))])),
+    ]);
+    let act_deactivate_od = mp_map(&[
+        (mp_str("type"), mp_str("activateOutcomeDeployer")),
+        (mp_str("deactivate"), mp_nil()),
+    ]);
+
+    let bucket1_rmp = mp_array(&[
+        wrap_delayed(&a1, act_noop, 100, 0, false, None, None),
+        wrap_delayed(&a2, act_approve_agent, 100, 1, true, Some(5000), Some(&b_evm)),
+        wrap_delayed(&a1, act_batch_modify, 100, 2, false, None, None),
+        wrap_delayed(&a2, act_cancel, 100, 3, false, Some(6000), None),
+        wrap_delayed(&a3, act_cancel_by_cloid, 100, 4, true, None, Some(&b_evm)),
+        wrap_delayed(&a1, act_liq_cross, 100, 5, false, None, None),
+        wrap_delayed(&a2, act_liq_iso, 100, 6, false, None, None),
+        wrap_delayed(&a3, act_order, 100, 7, true, Some(7000), None),
+        wrap_delayed(&a1, act_vote_global, 100, 8, false, None, None),
+        wrap_delayed(&a2, act_spot_deploy_reg, 100, 9, false, None, None),
+        wrap_delayed(&a3, act_spot_deploy_quote, 100, 10, false, None, None),
+    ]);
+    let bucket2_rmp = mp_array(&[
+        wrap_delayed(&a1, act_val_vote, 101, 0, false, None, None),
+        wrap_delayed(&a2, act_multisig, 101, 1, true, Some(8000), Some(&b_evm)),
+        wrap_delayed(&a1, act_csigner_unjail, 101, 2, false, None, None),
+        wrap_delayed(&a2, act_csigner_jail, 101, 3, false, None, None),
+        wrap_delayed(&a3, act_csigner_vote_jail, 101, 4, false, None, None),
+        wrap_delayed(&a1, act_perp_halt, 101, 5, false, None, None),
+        wrap_delayed(&a2, act_perp_disable, 101, 6, false, None, None),
+        wrap_delayed(&a3, act_outcome_split, 101, 7, false, None, None),
+        wrap_delayed(&a1, act_outcome_negate, 101, 8, false, None, None),
+        wrap_delayed(&a2, act_activate_od, 101, 9, false, None, None),
+        wrap_delayed(&a3, act_deactivate_od, 101, 10, false, None, None),
+    ]);
+
+    let delayer_rmp = mp_map(&[
+        (
+            mp_str("delayed_actions"),
+            mp_array(&[
+                mp_array(&[mp_str(t1), bucket1_rmp]),
+                mp_array(&[mp_str(t2), bucket2_rmp]),
+            ]),
+        ),
+        (
+            mp_str("user_to_n_delayed_actions"),
+            mp_map(&[(mp_addr(&a1), mp_u64(8)), (mp_addr(&a2), mp_u64(7))]),
+        ),
+        (
+            mp_str("ldb"),
+            mp_map(&[(mp_addr(&a1), mp_str(t1)), (mp_addr(&a3), mp_str(t3))]),
+        ),
+        (mp_str("n_total_delayed_actions"), mp_u64(22)),
+        (mp_str("max_n_delayed_actions"), mp_u64(1000)),
+        (mp_str("delay_scale"), mp_f64_bits(delay_scale_bits)),
+    ]);
+
+    let mut state = read_state_file(NAMED_RMP).unwrap();
+    for slot in EXTENDED_SLOTS {
+        state.exchange.fields[slot] = None;
+    }
+    for slot in [1usize, 2, 8, 10, 32, 39] {
+        state.exchange.fields[slot] = None;
+    }
+    for child in [1usize, 2, 3, 4, 7, 8, 10, 11, 12, 15] {
+        state.locus.fields[child] = None;
+    }
+    state.exchange.fields[41] = Some(&delayer_rmp);
+    let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
+
+    // --- 2. Materialize EXACT SAME ActionDelayer at +0x40c0..+0x4138 in #115 compact image ---
+    let mut image = vec![0u8; 0x42c8];
+    write_word(&mut image, 0x28, HEIGHT);
+    let mut allocs = BTreeMap::new();
+    let next_id = std::cell::Cell::new(100_000u64);
+    let push_alloc = |allocs: &mut BTreeMap<u64, Vec<u8>>, buf: Vec<u8>| -> u64 {
+        let id = next_id.get();
+        next_id.set(id + 1);
+        allocs.insert(id, buf);
+        id
+    };
+    let write_vec = |buf: &mut [u8], off: usize, ptr: u64, len: u64| {
+        write_word(buf, off, len);
+        write_word(buf, off + 8, ptr);
+        write_word(buf, off + 16, len);
+    };
+    let write_str_field =
+        |buf: &mut [u8], off: usize, s: &str, allocs: &mut BTreeMap<u64, Vec<u8>>| {
+            let ptr = if s.is_empty() {
+                0
+            } else {
+                push_alloc(allocs, s.as_bytes().to_vec())
+            };
+            write_vec(buf, off, ptr, s.len() as u64);
+        };
+    let write_u32 = |buf: &mut [u8], off: usize, v: u32| {
+        buf[off..off + 4].copy_from_slice(&v.to_le_bytes());
+    };
+    let high: u64 = 1 << 63;
+
+    let pack_delayed = |user: &[u8; 20],
+                        action: &[u8; 240],
+                        height: u64,
+                        tx_index: u64,
+                        is_frontend: bool,
+                        expires_after: Option<u64>,
+                        evm_bcast: Option<&[u8; 32]>|
+     -> [u8; 328] {
+        let mut r = [0u8; 328];
+        if let Some(exp) = expires_after {
+            write_u32(&mut r, 0, 1);
+            write_word(&mut r, 8, exp);
+        }
+        r[16..256].copy_from_slice(action);
+        write_word(&mut r, 256, height);
+        write_word(&mut r, 264, tx_index);
+        r[272..292].copy_from_slice(user);
+        r[292] = u8::from(is_frontend);
+        match evm_bcast {
+            Some(h) => {
+                r[293] = 0;
+                r[294..326].copy_from_slice(h);
+            }
+            None => {
+                r[293] = 1;
+                r[294..314].copy_from_slice(user);
+            }
+        }
+        r
+    };
+
+    // Helper: build 240-byte Action buffers matching action_delayer.rs!
+    let c_noop = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86);
+        a
+    };
+    let c_approve_agent = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 1);
+        let p = &mut a[8..];
+        write_str_field(p, 0, "bot-1", &mut allocs);
+        p[24..56].copy_from_slice(&chain_id_le);
+        write_word(p, 56, 77);
+        p[64..84].copy_from_slice(&a2);
+        p[84] = 3; // Mainnet
+        a
+    };
+    let c_batch_modify = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 2);
+        let mut mods = vec![0u8; 2 * 80];
+        // mod 0: Oid(9001), asset 3, buy=true, px=100.5e8, sz=2.25e8, ro=false, Limit(Alo=0), cloid=Some
+        mods[0] = 0;
+        write_word(&mut mods, 8, 9001);
+        let o0 = &mut mods[24..80];
+        o0[0] = 0; // Alo
+        o0[9] = 2; // Limit tag
+        write_word(o0, 16, 10_050_000_000);
+        write_word(o0, 24, 225_000_000);
+        write_u32(o0, 32, 3);
+        o0[36] = 1;
+        o0[37..53].copy_from_slice(&cloid_bytes);
+        o0[53] = 1;
+        o0[54] = 0;
+        // mod 1: Cloid, asset 4, buy=false, px=50e8, sz=1e8, ro=true, Trigger(isMarket=true, 49.75e8, sl=1), cloid=None
+        mods[80] = 1;
+        mods[81..97].copy_from_slice(&cloid_bytes);
+        let o1 = &mut mods[80 + 24..160];
+        write_word(o1, 0, 4_975_000_000);
+        o1[8] = 1; // is_market
+        o1[9] = 1; // sl
+        write_word(o1, 16, 5_000_000_000);
+        write_word(o1, 24, 100_000_000);
+        write_u32(o1, 32, 4);
+        o1[36] = 0; // no cloid
+        o1[53] = 0;
+        o1[54] = 1;
+        let ptr = push_alloc(&mut allocs, mods);
+        write_vec(&mut a[8..], 0, ptr, 2);
+        a[8 + 24] = 1; // a = true
+        a
+    };
+    let c_cancel = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 3);
+        let mut items = vec![0u8; 16];
+        write_word(&mut items, 0, 42);
+        write_u32(&mut items, 8, 5);
+        let ptr = push_alloc(&mut allocs, items);
+        write_vec(&mut a[8..], 0, ptr, 1);
+        a[8 + 24] = 1; // f = true
+        a
+    };
+    let c_cancel_by_cloid = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 4);
+        let mut items = vec![0u8; 20];
+        items[0..16].copy_from_slice(&cloid_bytes);
+        write_u32(&mut items, 16, 6);
+        let ptr = push_alloc(&mut allocs, items);
+        write_vec(&mut a[8..], 0, ptr, 1);
+        a[8 + 24] = 0;
+        a
+    };
+    let c_liq_cross = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 10);
+        // Dwords BTreeSet leaf (0x38 bytes): keys 2, 7 at +8, +12; len=2 at +0x36
+        let mut dwords_leaf = vec![0u8; 0x38];
+        write_u32(&mut dwords_leaf, 8, 2);
+        write_u32(&mut dwords_leaf, 12, 7);
+        dwords_leaf[0x36..0x38].copy_from_slice(&2u16.to_le_bytes());
+        let dwords_id = push_alloc(&mut allocs, dwords_leaf);
+        // AddressDwords ring row (48 bytes): a3 at +0..+20, BTreeSet { root, height=0, len=2 } at +24..+48
+        let mut map_row = vec![0u8; 48];
+        map_row[0..20].copy_from_slice(&a3);
+        write_word(&mut map_row, 24, dwords_id);
+        write_word(&mut map_row, 32, 0);
+        write_word(&mut map_row, 40, 2);
+        let map_id = push_alloc(&mut allocs, map_row);
+        write_ring_header(&mut a[8..], 0, 1, map_id, 0, 1);
+        a[8 + 32..8 + 52].copy_from_slice(&a1);
+        a[8 + 52..8 + 72].copy_from_slice(&a2);
+        a
+    };
+    let c_liq_iso = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 10);
+        write_word(&mut a[8..], 0, high + 2);
+        write_u32(&mut a[8..], 8, 9);
+        a[8 + 32..8 + 52].copy_from_slice(&a2);
+        a[8 + 52..8 + 72].copy_from_slice(&a3);
+        a
+    };
+    let c_order = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 14);
+        let mut ord = vec![0u8; 56];
+        ord[0] = 2; // Gtc
+        ord[9] = 2; // Limit
+        write_word(&mut ord, 16, 1_000_000_000);
+        write_word(&mut ord, 24, 50_000_000);
+        write_u32(&mut ord, 32, 1);
+        ord[36] = 0;
+        ord[53] = 1;
+        ord[54] = 0;
+        let ord_ptr = push_alloc(&mut allocs, ord);
+        write_vec(&mut a[8..], 0, ord_ptr, 1);
+        // builder at +24: sub_builders Vec<32B> (s at +0, b at +8) + f at +48 + b at +56
+        let mut sub = vec![0u8; 32];
+        write_word(&mut sub, 0, 5);
+        sub[8..28].copy_from_slice(&a2);
+        let sub_ptr = push_alloc(&mut allocs, sub);
+        write_vec(&mut a[8..], 24, sub_ptr, 1);
+        write_word(&mut a[8..], 48, 15);
+        a[8 + 56..8 + 76].copy_from_slice(&a3);
+        // grouping at +80: Priority(1234) -> tag 3 + u32 1234
+        write_u32(&mut a[8..], 80, 3);
+        write_u32(&mut a[8..], 84, 1234);
+        a
+    };
+    let c_vote_global = {
+        // Variant 20: entire 240 bytes is VTG P (GlobalAction::B = P index 1 => word 0x14 + 1)
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x14 + 1);
+        write_word(&mut a, 8, 88);
+        a
+    };
+    let c_spot_deploy_reg = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 27);
+        let p = &mut a[8..];
+        write_word(p, 0, high); // arm 0
+        write_str_field(p, 8, "TOK", &mut allocs);
+        p[32] = 2;
+        p[33] = 8;
+        a
+    };
+    let c_spot_deploy_quote = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 27);
+        let p = &mut a[8..];
+        write_word(p, 0, high + 14); // arm 14
+        write_word(p, 8, 12);
+        a
+    };
+    let c_val_vote = {
+        // Variant 21 (`validatorL1Vote`, OuterVote::D("dex-1") -> high + 13 + str at +8)
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 21);
+        let p = &mut a[8..];
+        write_word(p, 0, high + 13);
+        write_str_field(p, 8, "dex-1", &mut allocs);
+        a
+    };
+    let c_multisig = {
+        // Variant 52 (`multiSig`): signatures Vec<72B> at +0, boxed Action ptr at +24,
+        // multiSigUser at +32, outerSigner at +52, signatureChainId at +72.
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 52);
+        let mut sig = vec![0u8; 72];
+        sig[0..32].copy_from_slice(&sig_r_le);
+        sig[32..64].copy_from_slice(&sig_s_le);
+        sig[64] = 27;
+        let sig_ptr = push_alloc(&mut allocs, sig);
+        let inner_ptr = push_alloc(&mut allocs, c_noop.to_vec());
+        let p = &mut a[8..];
+        write_vec(p, 0, sig_ptr, 1);
+        write_word(p, 24, inner_ptr);
+        p[32..52].copy_from_slice(&a1);
+        p[52..72].copy_from_slice(&a2);
+        p[72..104].copy_from_slice(&chain_id_le);
+        a
+    };
+    let c_csigner_unjail = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 60);
+        a[8] = 0; // UnjailSelf = 0!
+        a
+    };
+    let c_csigner_jail = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 60);
+        a[8] = 1; // JailSelf = 1!
+        a
+    };
+    let c_csigner_vote_jail = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 60);
+        a[8] = 2; // VoteJail = 2!
+        a[9..29].copy_from_slice(&a3);
+        write_time(&mut a[8..], 24, t3);
+        a
+    };
+    let c_perp_halt = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 68);
+        let p = &mut a[8..];
+        p[0] = 3; // HaltTrading = arm 3
+        p[1] = 1; // is_halted = true
+        write_str_field(p, 8, "BTC", &mut allocs);
+        a
+    };
+    let c_perp_disable = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 68);
+        let p = &mut a[8..];
+        p[0] = 14; // DisableDex = arm 14
+        write_str_field(p, 8, "hip3-dex", &mut allocs);
+        a
+    };
+    let c_outcome_split = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 79);
+        let p = &mut a[8..];
+        write_word(p, 0, high); // SplitOutcome = arm 0
+        write_str_field(p, 8, "10.5", &mut allocs);
+        write_word(p, 32, 5);
+        a
+    };
+    let c_outcome_negate = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 79);
+        let p = &mut a[8..];
+        // NegateOutcome = arm 3: amount str at +0, question at +24, outcome at +32!
+        write_str_field(p, 0, "3.25", &mut allocs);
+        write_word(p, 24, 9);
+        write_word(p, 32, 6);
+        a
+    };
+    let c_activate_od = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 88);
+        write_str_field(&mut a[8..], 0, "venue-a", &mut allocs);
+        a
+    };
+    let c_deactivate_od = {
+        let mut a = [0u8; 240];
+        write_word(&mut a, 0, 0x86 + 88);
+        write_word(&mut a[8..], 0, high); // absent = 1<<63
+        a
+    };
+
+    let b1_rows = [
+        pack_delayed(&a1, &c_noop, 100, 0, false, None, None),
+        pack_delayed(&a2, &c_approve_agent, 100, 1, true, Some(5000), Some(&b_evm)),
+        pack_delayed(&a1, &c_batch_modify, 100, 2, false, None, None),
+        pack_delayed(&a2, &c_cancel, 100, 3, false, Some(6000), None),
+        pack_delayed(&a3, &c_cancel_by_cloid, 100, 4, true, None, Some(&b_evm)),
+        pack_delayed(&a1, &c_liq_cross, 100, 5, false, None, None),
+        pack_delayed(&a2, &c_liq_iso, 100, 6, false, None, None),
+        pack_delayed(&a3, &c_order, 100, 7, true, Some(7000), None),
+        pack_delayed(&a1, &c_vote_global, 100, 8, false, None, None),
+        pack_delayed(&a2, &c_spot_deploy_reg, 100, 9, false, None, None),
+        pack_delayed(&a3, &c_spot_deploy_quote, 100, 10, false, None, None),
+    ];
+    let b2_rows = [
+        pack_delayed(&a1, &c_val_vote, 101, 0, false, None, None),
+        pack_delayed(&a2, &c_multisig, 101, 1, true, Some(8000), Some(&b_evm)),
+        pack_delayed(&a1, &c_csigner_unjail, 101, 2, false, None, None),
+        pack_delayed(&a2, &c_csigner_jail, 101, 3, false, None, None),
+        pack_delayed(&a3, &c_csigner_vote_jail, 101, 4, false, None, None),
+        pack_delayed(&a1, &c_perp_halt, 101, 5, false, None, None),
+        pack_delayed(&a2, &c_perp_disable, 101, 6, false, None, None),
+        pack_delayed(&a3, &c_outcome_split, 101, 7, false, None, None),
+        pack_delayed(&a1, &c_outcome_negate, 101, 8, false, None, None),
+        pack_delayed(&a2, &c_activate_od, 101, 9, false, None, None),
+        pack_delayed(&a3, &c_deactivate_od, 101, 10, false, None, None),
+    ];
+    let b1_ptr = push_alloc(&mut allocs, b1_rows.concat());
+    let b2_ptr = push_alloc(&mut allocs, b2_rows.concat());
+
+    // Schedule ring (stride 40: DateTime at +0..+12, Vec<DelayedAction> at +16..+40)
+    let mut sched_buf = vec![0u8; 2 * 40];
+    write_time(&mut sched_buf, 0, t1);
+    write_vec(&mut sched_buf, 16, b1_ptr, b1_rows.len() as u64);
+    write_time(&mut sched_buf, 40, t2);
+    write_vec(&mut sched_buf, 40 + 16, b2_ptr, b2_rows.len() as u64);
+    let sched_ptr = push_alloc(&mut allocs, sched_buf);
+    write_ring_header(&mut image, 0x40c0, 2, sched_ptr, 0, 2);
+
+    // user_to_n_delayed_actions (Balances: stride 32, addr at +0, u64 at +24)
+    let mut counts_buf = vec![0u8; 2 * 32];
+    counts_buf[0..20].copy_from_slice(&a1);
+    write_word(&mut counts_buf, 24, 8);
+    counts_buf[32..52].copy_from_slice(&a2);
+    write_word(&mut counts_buf, 32 + 24, 7);
+    let counts_ptr = push_alloc(&mut allocs, counts_buf);
+    write_ring_header(&mut image, 0x40c0 + 32, 2, counts_ptr, 0, 2);
+
+    // ldb (AddressTimes: stride 32, addr at +0, DateTime at +20)
+    let mut ldb_buf = vec![0u8; 2 * 32];
+    ldb_buf[0..20].copy_from_slice(&a1);
+    write_time(&mut ldb_buf, 20, t1);
+    ldb_buf[32..52].copy_from_slice(&a3);
+    write_time(&mut ldb_buf, 32 + 20, t3);
+    let ldb_ptr = push_alloc(&mut allocs, ldb_buf);
+    write_ring_header(&mut image, 0x40c0 + 64, 2, ldb_ptr, 0, 2);
+
+    write_word(&mut image, 0x40c0 + 96, 22);
+    write_word(&mut image, 0x40c0 + 104, 1000);
+    write_word(&mut image, 0x40c0 + 112, delay_scale_bits);
+
+    let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    let compact_report =
+        Node115RootReport::from_compact_exchange_with_allocations(&image, HEIGHT, &borrowed)
+            .unwrap();
+
+    let named_slot = named_report.slots().nth(41).unwrap();
+    let compact_slot = compact_report.slots().nth(41).unwrap();
+    assert_eq!(
+        named_slot.capture, compact_slot.capture,
+        "slot 41 (action_delayer) mismatch between named MessagePack and #115 compact visitor"
+    );
+    let Some(CaptureSlot::Value(n)) = named_slot.capture else {
+        panic!("named slot 41 missing");
+    };
+    let Some(CaptureSlot::Value(c)) = compact_slot.capture else {
+        panic!("compact slot 41 missing");
+    };
+    assert_eq!(
+        encode_reduction_node(n).unwrap(),
+        encode_reduction_node(c).unwrap(),
+        "encoded bytes mismatch on slot 41"
+    );
+
+    // --- 3. COMPLETE 59/59 Exchange + 16/16 Locus -> Node115RootReport::compute_state_root()! ---
+    const PERP_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-perp-checkpoint/populated-1.rmp"
+    );
+    const SPOT_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-spot-checkpoint/populated-2.rmp"
+    );
+    const BRIDGE2_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-bridge-checkpoint/populated-8.rmp"
+    );
+    const CSTAKING_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-stake-checkpoint/populated-10.rmp"
+    );
+    const HYPER_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-hyper-checkpoint/populated-31.rmp"
+    );
+    const V32_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-32.rmp"
+    );
+    const V39_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-39.rmp"
+    );
+    const DELAYER_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-timers-checkpoint/populated-41.rmp"
+    );
+    const DELAYER_ALT: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-timers-checkpoint/alternate-41.rmp"
+    );
+    const CLS_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/locus-populated-1.rmp"
+    );
+    const SCL_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-populated-2.rmp"
+    );
+    const FTR_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/populated-locus-3.rmp"
+    );
+    const BLP_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/populated-locus-8.rmp"
+    );
+    let empty_map = mp_map(&[]);
+    let empty_arr = mp_array(&[]);
+    let empty_hl = mp_map(&[(mp_str("spot_to_range"), mp_map(&[]))]);
+    let empty_ms = mp_map(&[(mp_str("user_to_multi_sig_signers"), mp_map(&[]))]);
+    let empty_v48 = mp_map(&[(
+        mp_str("risk_free_rate"),
+        mp_map(&[
+            (mp_str("v"), mp_map(&[])),
+            (mp_str("m"), mp_nil()),
+            (
+                mp_str("b"),
+                mp_map(&[
+                    (mp_str("last_bucket"), mp_u64(0)),
+                    (mp_str("bucket_millis"), mp_u64(1000)),
+                ]),
+            ),
+        ]),
+    )]);
+    let empty_agent = mp_map(&[
+        (mp_str("user_to_main_agent"), mp_array(&[])),
+        (mp_str("user_to_extra_agents"), mp_array(&[])),
+        (mp_str("agent_to_user"), mp_array(&[])),
+        (mp_str("address_to_nonce_set"), mp_array(&[])),
+        (mp_str("user_to_pending_agent_removals"), mp_array(&[])),
+    ]);
+    let empty_sub = mp_map(&[
+        (mp_str("user_to_sub_accounts"), mp_array(&[])),
+        (mp_str("sub_account_to_master"), mp_array(&[])),
+    ]);
+    let empty_staking = mp_map(&[
+        (mp_str("epoch_states"), mp_map(&[])),
+        (mp_str("active_epoch"), mp_u64(0)),
+        (
+            mp_str("cur_epoch_state"),
+            mp_map(&[
+                (mp_str("validator_states"), mp_map(&[])),
+                (mp_str("start_time"), mp_str("1970-01-01T00:00:00")),
+            ]),
+        ),
+        (mp_str("cur_epoch"), mp_u64(0)),
+        (mp_str("epoch_duration_seconds"), mp_u64(60)),
+        (mp_str("allowed_validators"), mp_array(&[])),
+    ]);
+    let empty_twap = mp_map(&[
+        (mp_str("running_heap"), mp_array(&[])),
+        (mp_str("user_to_id_to_state"), mp_map(&[])),
+        (mp_str("user_to_id_to_waiting"), mp_map(&[])),
+    ]);
+    let empty_pt = mp_map(&[
+        (mp_str("gpa"), mp_nil()),
+        (mp_str("gpc"), mp_map(&[(mp_str("gm"), mp_u64(1))])),
+        (mp_str("pgp"), mp_array(&[])),
+        (
+            mp_str("prp"),
+            mp_map(&[
+                (mp_str("d"), mp_f64_bits(0)),
+                (mp_str("D"), mp_f64_bits(0)),
+                (mp_str("r"), mp_f64_bits(0)),
+                (mp_str("b"), mp_nil()),
+                (mp_str("a"), mp_bool(false)),
+                (mp_str("A"), mp_nil()),
+            ]),
+        ),
+        (mp_str("mdb"), mp_u64(0)),
+    ]);
+    let empty_sig = mp_map(&[
+        (
+            mp_str("tracker"),
+            mp_map(&[
+                (mp_str("name"), mp_str("lhvt")),
+                (
+                    mp_str("hsc"),
+                    mp_map(&[(mp_str("q"), mp_f64_bits(0)), (mp_str("i"), mp_f64_bits(0))]),
+                ),
+                (mp_str("i"), mp_map(&[])),
+            ]),
+        ),
+        (mp_str("qrs"), mp_array(&[])),
+        (mp_str("highest_quorum_height"), mp_u64(0)),
+        (mp_str("htm"), mp_map(&[])),
+        (mp_str("adu"), mp_f64_bits(0)),
+        (
+            mp_str("h"),
+            mp_map(&[(mp_str("q"), mp_bool(false)), (mp_str("l"), mp_nil())]),
+        ),
+    ]);
+    let empty_emsc = mp_map(&[
+        (mp_str("uta"), mp_map(&[])),
+        (
+            mp_str("mou"),
+            mp_map(&[
+                (mp_str("u"), mp_array(&[mp_array(&[]), mp_array(&[]), mp_array(&[])])),
+                (mp_str("l"), mp_str("Oracle")),
+            ]),
+        ),
+    ]);
+    let empty_lmsc = mp_map(&[
+        (mp_str("apw"), mp_f64_bits(0)),
+        (mp_str("ape"), mp_bool(false)),
+        (mp_str("tse"), mp_bool(false)),
+        (mp_str("mts"), mp_u64(0)),
+        (mp_str("nts"), mp_u64(0)),
+        (mp_str("uts"), mp_map(&[])),
+        (mp_str("scri"), mp_bool(false)),
+    ]);
+
+    let mut full = read_state_file(NAMED_RMP).unwrap();
+    full.exchange.fields[1] = Some(PERP_POP);
+    full.exchange.fields[2] = Some(SPOT_POP);
+    full.exchange.fields[3] = Some(&empty_agent);
+    full.exchange.fields[6] = Some(&empty_sub);
+    full.exchange.fields[8] = Some(BRIDGE2_POP);
+    full.exchange.fields[9] = Some(&empty_staking);
+    full.exchange.fields[10] = Some(CSTAKING_POP);
+    full.exchange.fields[18] = Some(&empty_twap);
+    full.exchange.fields[19] = Some(&empty_map);
+    full.exchange.fields[21] = Some(&empty_map);
+    full.exchange.fields[22] = Some(&empty_hl);
+    full.exchange.fields[31] = Some(HYPER_POP);
+    full.exchange.fields[32] = Some(V32_POP);
+    full.exchange.fields[34] = Some(&empty_map);
+    full.exchange.fields[35] = Some(&empty_ms);
+    full.exchange.fields[36] = Some(&empty_map);
+    full.exchange.fields[39] = Some(V39_POP);
+    full.exchange.fields[40] = Some(&empty_map);
+    full.exchange.fields[41] = Some(DELAYER_POP);
+    full.exchange.fields[48] = Some(&empty_v48);
+    full.exchange.fields[49] = Some(&empty_map);
+    full.exchange.fields[52] = Some(&empty_arr);
+    full.exchange.fields[53] = Some(&empty_pt);
+    full.exchange.fields[56] = Some(&empty_sig);
+    full.exchange.fields[57] = Some(&empty_sig);
+    full.exchange.fields[58] = Some(&empty_emsc);
+    full.locus.fields[1] = Some(CLS_POP);
+    full.locus.fields[2] = Some(SCL_POP);
+    full.locus.fields[3] = Some(FTR_POP);
+    full.locus.fields[4] = Some(&empty_arr);
+    full.locus.fields[7] = Some(&empty_map);
+    full.locus.fields[8] = Some(BLP_POP);
+    full.locus.fields[10] = Some(&empty_map);
+    full.locus.fields[11] = Some(&empty_arr);
+    full.locus.fields[12] = Some(&empty_map);
+    full.locus.fields[15] = Some(&empty_lmsc);
+
+    // Without paired RocksDB LtHashes, slot 31 stays missing (fail-closed, 58/59).
+    let no_evm_report = Node115RootReport::from_state_file_extended(&full).unwrap();
+    assert_eq!(no_evm_report.missing_locus_children().count(), 0);
+    assert_eq!(no_evm_report.missing_slots().count(), 1);
+    assert_eq!(
+        no_evm_report.compute_state_root(),
+        Err(Node115RootError::MissingSlots(vec![MissingRootSlot {
+            index: 31,
+            field: "hyper_evm",
+        }]))
+    );
+
+    // With paired RocksDB LtHashes, ALL 59/59 Exchange slots & 16/16 Locus children
+    // are present and compute_state_root() produces the complete #115 BLAKE3 root!
+    let mut lt = LtHashes::default();
+    lt.accounts_hash.n_elements = 11;
+    lt.accounts_hash.n_bytes = 512;
+    lt.accounts_hash.hash[0] = 0x55;
+    let complete_report =
+        Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&full, Some(&lt)).unwrap();
+    assert_eq!(complete_report.missing_locus_children().count(), 0);
+    assert_eq!(complete_report.missing_slots().count(), 0);
+    assert!(
+        complete_report.to_string().contains("59/59 slots present"),
+        "unexpected report display: {complete_report}"
+    );
+    let root_a = complete_report
+        .compute_state_root()
+        .expect("complete 59/59 state root must succeed");
+    assert_ne!(root_a, [0u8; 32]);
+
+    // Sensitivity control 1: mutating paired RocksDB LtHashes changes the 59/59 root.
+    lt.storage_hash.n_elements = 1;
+    let root_b = Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&full, Some(&lt))
+        .unwrap()
+        .compute_state_root()
+        .unwrap();
+    assert_ne!(root_a, root_b);
+
+    // Sensitivity control 2: swapping slot 41 to alternate-41.rmp changes the 59/59 root.
+    let mut full_alt = full.clone();
+    full_alt.exchange.fields[41] = Some(DELAYER_ALT);
+    let root_c =
+        Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&full_alt, Some(&lt))
+            .unwrap()
+            .compute_state_root()
+            .unwrap();
+    assert_ne!(root_b, root_c);
 }

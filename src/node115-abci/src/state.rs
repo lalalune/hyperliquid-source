@@ -25,6 +25,7 @@ pub mod save_link;
 pub mod state_file;
 pub mod state_file_inputs;
 mod state_file_inputs_books;
+mod state_file_inputs_delayer;
 mod state_file_inputs_exchange;
 mod state_file_inputs_locus;
 mod state_file_inputs_votes;

@@ -88,6 +88,10 @@ Algorithms reused here (faithful to the sibling models):
 import math
 
 MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 U64_CEILING = 13000000000000000000  # last histogram boundary
 TICKER_COUNT = 178                 # valid ticker ids 0..0xb1
 TICKER_CAPACITY = 179             # physical ticker slots per shard
@@ -595,7 +599,7 @@ class StatisticsImpl:
         self.enabled = enabled & 0xFF  # +0x20 byte; ctor writes 3
         self.shard_bits = shard_bits  # +0x68 u8
         self.shards = [Shard() for _ in range(1 << shard_bits)]
-        self.delegate = delegate     # +0x28 shared_ptr, None if null
+        self.delegate = None if _is_null_qword(delegate) else delegate  # +0x28 shared_ptr, None if null
         self.lock_depth = 0          # model lock accounting only
         self.lock_acquisitions = 0
         self.destroyed = False
@@ -632,14 +636,14 @@ class StatisticsImpl:
         # 0x5d2e7b0..0x5d2e82d: call *0x90(%rax); test %rax,%rax; je 0;
         # strlen@plt, memcmp@plt.
         nick = self.nickname()
-        if nick is None or (type(nick) is int and (nick & MASK64) == 0):
+        if _is_null_qword(nick):
             return False
         nick_bytes = _c_string(nick)
         return len(cand_bytes) == len(nick_bytes) and cand_bytes == nick_bytes
 
     def delegate_ptr(self):
         """Slot 0x88 (0x606fa30): the delegate pointer, or None."""
-        return self.delegate
+        return None if _is_null_qword(self.delegate) else self.delegate
 
     @staticmethod
     def hist_id_valid(hist_id):
@@ -737,7 +741,7 @@ class StatisticsImpl:
         self.shards[shard].tickers[tid] = (
             self.shards[shard].tickers[tid] + (value & MASK64)
         ) & MASK64
-        if self.delegate is not None:
+        if not _is_null_qword(self.delegate):
             self.delegate.record_tick(tid, value, cpu, seed)
 
     # -- unlocked set core 0x6070ac0 ---------------------------------
@@ -764,7 +768,7 @@ class StatisticsImpl:
             self._set_core(tid, value)
         finally:
             self._unlock()
-        if self.delegate is not None and tid <= 0xB1:
+        if not _is_null_qword(self.delegate) and tid <= 0xB1:
             self.delegate.set_ticker(tid, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
@@ -780,7 +784,7 @@ class StatisticsImpl:
                 shard.tickers[tid] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and tid <= 0xB1:
+        if not _is_null_qword(self.delegate) and tid <= 0xB1:
             self.delegate.set_ticker(tid, 0)
         return total
 
@@ -803,7 +807,7 @@ class StatisticsImpl:
         hid = hist_id & 0xFFFFFFFF
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].histograms[hid].record(value)
-        if hid <= 0x33 and self.delegate is not None:
+        if hid <= 0x33 and not _is_null_qword(self.delegate):
             self.delegate.record_histogram(hid, value, cpu, seed)
 
     def record_histogram_devirt(self, hist_id, value, cpu=None,

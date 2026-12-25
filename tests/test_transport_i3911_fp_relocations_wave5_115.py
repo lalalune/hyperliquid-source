@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Tests for RE-012-i3911-transport-fp-relocations-wave5 (hl-node #115, Refs #3911)."""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKET = ROOT / "research/work-items/RE-012-i3911-transport-fp-relocations-wave5"
+TARGET = ROOT / "artifacts/node/115/hl-node"
+
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress as bp  # noqa: E402
+from elf_index import sections  # noqa: E402
+
+
+def _load_rebuild():
+    spec = importlib.util.spec_from_file_location("wave5_transport_rebuild", PACKET / "rebuild.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("failed to load rebuild.py spec")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TestTransportFpRelocationsWave5(unittest.TestCase):
+    def test_manifest_sha256(self) -> None:
+        manifest = PACKET / "MANIFEST.sha256"
+        self.assertTrue(manifest.is_file(), f"missing {manifest}")
+        lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertGreaterEqual(len(lines), 4)
+        for line in lines:
+            expected, rel = line.split(None, 1)
+            p = PACKET / rel
+            self.assertTrue(p.is_file(), f"missing manifest file {rel}")
+            actual = hashlib.sha256(p.read_bytes()).hexdigest()
+            self.assertEqual(actual, expected, f"SHA-256 mismatch for {rel}")
+
+    def test_zero_peeking_check_and_stage(self) -> None:
+        mod = _load_rebuild()
+        placed_bytes, summary = mod.check_committed(ROOT)
+        self.assertEqual(summary["target_sha256"], mod.TARGET_SHA256)
+        self.assertEqual(summary["component"], "transport")
+        self.assertEqual(summary["upgraded_windows"], 52)
+        self.assertEqual(summary["placed_relocations"], 479)
+        self.assertEqual(summary["proposed_relocations"], 479)
+        self.assertEqual(summary["rejected_relocations"], 0)
+        self.assertEqual(summary["raw_gain_bytes"], 1663)
+        self.assertEqual(len(placed_bytes), summary["placed_bin_bytes"])
+        self.assertEqual(sum(r["placed_count"] for r in summary["records"]), 479)
+        self.assertEqual(sum(summary["oracle_counts"].values()), 479)
+        # Ensure every surviving relocation carries width == 4 for byte_progress.compare
+        for rec in summary["records"]:
+            for sr in rec["surviving_relocations"]:
+                self.assertEqual(sr.get("width"), 4, f"missing width=4 at {rec['start']}")
+        st = mod.stage_check(ROOT, placed_bytes, summary)
+        self.assertEqual(st, {"patched": 52, "verified": 52})
+
+    def test_negative_control_bitflip_and_transport_witness_rejected(self) -> None:
+        mod = _load_rebuild()
+        summary = json.loads((PACKET / "comparison.json").read_text(encoding="utf-8"))
+        placed_bytes = (PACKET / "placed.bin").read_bytes()
+        blob = TARGET.read_bytes()
+        smap = {s["name"]: s for s in sections(blob)}
+
+        # 1) Mutating one placed relocation byte must fail byte_progress.compare
+        rec0 = summary["records"][0]
+        s, e = int(rec0["start"], 16), int(rec0["end"], 16)
+        tgt = mod._read_va(blob, smap, s, e - s)
+        src = bytearray(placed_bytes[rec0["source_offset"] : rec0["source_offset"] + rec0["source_length"]])
+        self.assertTrue(bp.compare(bytes(src), tgt, rec0["surviving_relocations"])["relocation_qualified"])
+        src[rec0["placed_relocations"][0]["offset"]] ^= 0x01
+        self.assertFalse(bp.compare(bytes(src), tgt, rec0["surviving_relocations"])["relocation_qualified"])
+
+        # 2) Every non-transport witness anchor must be strictly disjoint from transport
+        t_ranges = [(int(r["start"], 16), int(r["end"], 16)) for r in summary["records"]]
+        for group in ("sym", "tmpl"):
+            for key, anc in summary["witness_anchors"][group].items():
+                self.assertNotEqual(anc["component"], "transport", f"transport anchor leaked: {key}")
+                ws, we = int(anc["start"], 16), int(anc["end"], 16)
+                for ts, te in t_ranges:
+                    self.assertTrue(we <= ts or ws >= te, f"overlapping witness {key}")
+
+
+if __name__ == "__main__":
+    unittest.main()

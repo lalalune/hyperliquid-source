@@ -984,6 +984,18 @@ fn decode_elements<T: Decode, R: Reader>(
     decode_elements_with(decoder, charge, T::decode)
 }
 
+/// #115 0x5b56660: the signature (0x5821020), the header (0x59d5ea0), then the blobs. 0x5824c60 claims
+/// one pointer per blob; 0x4e05f10 reads the bytes and then allocates the shared 40-byte cell.
+impl Decode for crate::block_rows::BlobRow {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            signature: BlockSignature::decode(d)?,
+            header: BlockHeaderWire::decode(d)?,
+            blobs: decode_elements_with(d, 8, |d| crate::ByteVec::decode(d).map(std::sync::Arc::new))?,
+        })
+    }
+}
+
 fn decode_elements_with<T, R: Reader>(
     decoder: &mut DecoderImpl<R>,
     charge: usize,
