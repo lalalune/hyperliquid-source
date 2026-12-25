@@ -326,6 +326,23 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     summary_path = prefix.with_name(prefix.name + '.json')
     if binary.resolve() in (tsv.resolve(), gaps_path.resolve(), summary_path.resolve()):
         raise ValueError('FDE output would overwrite the binary')
+    # resolve() cannot see a hardlink: an output name linked to the
+    # binary (or to another output) is a different path to the same
+    # inode, and open('w') would truncate the binary -- or let the
+    # last of the three writers clobber an earlier evidence file.
+    # Compare file identity too, before anything is read or written.
+    outputs = (tsv, gaps_path, summary_path)
+    for index, output in enumerate(outputs):
+        for other in (binary,) + outputs[:index]:
+            try:
+                same = os.path.samefile(output, other)
+            except OSError:
+                same = False
+            if same:
+                raise ValueError(
+                    'FDE output would overwrite the binary'
+                    if other is binary
+                    else 'FDE outputs name the same file')
     data = binary.read_bytes()
     if expected_artifact is not None and (len(data) != expected_artifact['size']
             or hashlib.sha256(data).hexdigest() != expected_artifact['sha256']):
