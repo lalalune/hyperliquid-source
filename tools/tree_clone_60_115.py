@@ -77,13 +77,44 @@ def _clone_chain(first_src, first_link, ancestors):
     is cloned the same way, with the new node as its link.
     Ancestors are the source nodes above the current chain; seeing
     one again means a cycle, which the model refuses.
+
+    The walk is iterative, with an explicit frame stack: the
+    native routine recurses per child level, but a deep child
+    chain is a well-formed tree, and the recursive model died
+    with RecursionError on it (a few hundred levels at the
+    default limit) instead of returning the clone. Each frame is
+    one sibling chain: the current source node, the previous new
+    sibling, the link for the current new node, the chain head,
+    the source ids already seen in this chain, the new parent
+    whose child slot takes this chain's head (None at the root),
+    and the source/new pair awaiting its child subtree, whose
+    next link is read only after that subtree is cloned, exactly
+    as the recursive walk ordered the reads.
     """
-    head = None
-    prev_new = None
-    link = first_link
-    src = first_src
-    seen = set()
-    while src is not None:
+    ancestors = set(ancestors)
+    result = None
+    # Frame: [src, prev_new, link, head, seen, parent_new, pending]
+    stack = [[first_src, None, first_link, None, set(), None, None]]
+    while stack:
+        frame = stack[-1]
+        src, prev_new, link, head, seen, parent_new, pending = frame
+        if pending is not None:
+            # The child subtree is cloned; resume this chain at
+            # the pending node's next sibling.
+            pending_src, pending_new = pending
+            frame[6] = None
+            ancestors.discard(id(pending_src))
+            frame[1] = pending_new
+            frame[2] = pending_new
+            frame[0] = _field(pending_src, "next")
+            continue
+        if src is None:
+            stack.pop()
+            if parent_new is not None:
+                parent_new.child = head
+            else:
+                result = head
+            continue
         if id(src) in seen or id(src) in ancestors:
             raise ValueError("cyclic tree structure")
         seen.add(id(src))
@@ -103,15 +134,17 @@ def _clone_chain(first_src, first_link, ancestors):
         if prev_new is not None:
             prev_new.next = new
         else:
-            head = new
+            frame[3] = new
         child = _field(src, "child")
         if child is not None:
-            new.child = _clone_chain(child, first_link=new,
-                                     ancestors=ancestors | {id(src)})
-        prev_new = new
-        link = new
-        src = _field(src, "next")
-    return head
+            frame[6] = (src, new)
+            ancestors.add(id(src))
+            stack.append([child, None, new, None, set(), new, None])
+        else:
+            frame[1] = new
+            frame[2] = new
+            frame[0] = _field(src, "next")
+    return result
 
 
 def clone_tree(src, link=None):
@@ -125,35 +158,46 @@ def clone_tree(src, link=None):
     return _clone_chain(src, link, frozenset())
 
 
+def _walk(root, path):
+    """Yield (node, entering) over child subtrees and sibling chains.
+
+    Iterative enter/exit walk in the recursive walkers' order
+    (node, child subtree, next siblings): a deep child or
+    sibling chain is well-formed, and the recursive walkers
+    died with RecursionError on it instead of counting/tagging
+    it. ``path`` holds the ids on the current recursion path;
+    a node re-entered while still on the path is a cycle,
+    while a node reached again after leaving the path (a
+    shared subtree) is walked again, as before.
+    """
+    path = set(path)
+    stack = [(root, True)]
+    while stack:
+        node, entering = stack.pop()
+        if not entering:
+            path.discard(id(node))
+            continue
+        if node is None:
+            continue
+        if type(node) is not TreeNode or id(node) in path:
+            raise ValueError("cyclic or non-exact tree structure")
+        path.add(id(node))
+        yield node
+        stack.append((node, False))
+        nxt = _field(node, "next")
+        if nxt is not None:
+            stack.append((nxt, True))
+        child = _field(node, "child")
+        if child is not None:
+            stack.append((child, True))
+
+
 def node_count(root, _path=frozenset()):
     """Count nodes in a tree (child subtrees plus sibling chains)."""
-    if root is None:
-        return 0
-    if type(root) is not TreeNode or id(root) in _path:
-        raise ValueError("cyclic or non-exact tree structure")
-    _path = _path | {id(root)}
-    total = 1
-    child = _field(root, "child")
-    if child is not None:
-        total += node_count(child, _path)
-    nxt = _field(root, "next")
-    if nxt is not None:
-        total += node_count(nxt, _path)
-    return total
+    return sum(1 for _node in _walk(root, _path))
 
 
 def preorder_tags(root, _path=frozenset()):
     """Tags in pre-order: node, child subtree, then next siblings."""
-    if root is None:
-        return []
-    if type(root) is not TreeNode or id(root) in _path:
-        raise ValueError("cyclic or non-exact tree structure")
-    _path = _path | {id(root)}
-    tags = [_dword("tag", _field(root, "tag"))]
-    child = _field(root, "child")
-    if child is not None:
-        tags.extend(preorder_tags(child, _path))
-    nxt = _field(root, "next")
-    if nxt is not None:
-        tags.extend(preorder_tags(nxt, _path))
-    return tags
+    return [_dword("tag", _field(node, "tag"))
+            for node in _walk(root, _path)]

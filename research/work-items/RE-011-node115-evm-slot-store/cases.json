@@ -1,0 +1,43 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [],
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "RE-011: store one row in the EVM storage slot table (0x3d49270)",
+  "issues": "#3918 (evm), #3929",
+  "notes": "`0x3d49270` (2,021 bytes) writes one storage slot of the EVM state. It is the third instance of the table store whose account and code\ninstances (`0x3d49a60`, `0x3d48af0`) were matched in [RE-011-node115-evm-table-store](../RE-011-node115-evm-table-store/README.md); that packet left\nthis one open. The packet replaces the unequal row of `RE-009-i3923-abci-lthash-stores`.\n\nObserved in the node:\n\n- The row is 64 bytes: the word at +0 (four limbs), the 20-byte address at +32 and the reference to the value at +56. Without a value an empty\n  write batch is committed.\n- With a value and a tracked table (tag 1 at +0) the tracker map is searched (`0x35bfa90`, address first, then the word) and the progress is loaded on a\n  miss (`0x3704210`). An 8-byte allocation holds the reference to the value until after the batch insert.\n- The database key is `prefix ++ address ++ word in big-endian order` in one 52-byte allocation, joined with the prefix (+0x28, +0x30) and\n  then with an empty vector through `0x3d9e820`.\n- The recorder (+0x48) gets the row through `0x452a5c0`, the value is serialized by `0x43c43a0`, named fields for modes 23, 26, 27 and 28. A failed\n  serialization stores an empty value. The mode byte (+0x40) then decides how the progress continues, as in the other two instances.\n- The write goes through `0x3d5eba0` with the handle at +0x40 of the owner; its error is dropped.\n\nWhat closed the difference (inferred from the build):\n\n- The one row is written in a loop over the one-element vector, with the key borrowed. The compiler removes the loop, but first it moves the four limb\n  loads and the address of the address field in front of it. That is why the node loads the limbs before it clones the prefix and swaps their\n  bytes only after the 52-byte allocation, highest limb first and lowest limb first respectively. Without the loop no spelling of the key gave this order.\n- The word is converted before the key vector is allocated.\n- `ruint` 1.20.0 supplies the comparison and the big-endian conversion.\n\nBuild devices: the account and code instances, `keep`, `cat` and `drops` are extra users that keep the shared helpers out of line; `COUNTED` is a constant\ncondition of which the node holds no trace; the allocator shim leaves the `_rjem_*` symbols undefined. The unit count (16) is not critical: 6 to 16\ngive the same body. Names, types and module placement are inferred. In this form the account and code instances differ from the node in five\ninstructions of one landing pad, so the source is not claimed to be the original spelling."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^rocksdb_writebatch_create(\\.llvm\\.\\d+)?$": "0x5d34a00",
+  "^_RINvMs_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker3MutNtNtCs[0-9A-Za-z]+_14evm_slot_store4slot4SlotNtB1C_8ProgressNtB1i_14LeafOrInternalE11search_treeB1y_EB1C_(\\.llvm\\.\\d+)?$": "0x35bfa90",
+  "^_RINvMs4_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB6_5EntryNtNtCs[0-9A-Za-z]+_14evm_slot_store4slot4SlotNtB1h_8ProgressE14or_insert_withNCINvNtB1h_5track4findB1d_E0EB1h_(\\.llvm\\.\\d+)?$": "0x3704210",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvXs0_NtCs[0-9A-Za-z]+_5alloc5sliceSINtNtB7_3vec3VechEINtB5_6ConcathE6concatCs[0-9A-Za-z]+_14evm_slot_store(\\.llvm\\.\\d+)?$": "0x3d9e820",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^ext_now(\\.llvm\\.\\d+)?$": "0x1629690",
+  "^_RNvXs8_Cs[0-9A-Za-z]+_14evm_slot_storeNtNtB5_4slot4SlotNtB5_3Key6record(\\.llvm\\.\\d+)?$": "0x452a5c0",
+  "^_RNvXs7_Cs[0-9A-Za-z]+_14evm_slot_storeNtB5_4WordNtB5_4Data3ser(\\.llvm\\.\\d+)?$": "0x43c43a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_14evm_slot_store(\\.llvm\\.\\d+)?$": "0x3d57fc0",
+  "^rocksdb_writebatch_put(\\.llvm\\.\\d+)?$": "0x5d34a50",
+  "^rocksdb_writebatch_destroy(\\.llvm\\.\\d+)?$": "0x5d3a910",
+  "^_RNvNtCs[0-9A-Za-z]+_14evm_slot_store5rocks5write(\\.llvm\\.\\d+)?$": "0x3d5eba0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeAINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEj2_ECs[0-9A-Za-z]+_14evm_slot_store(\\.llvm\\.\\d+)?$": "0x3d54580",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x3d49270",
+   "build": "main-u16",
+   "symbol": "^_RNvMCs[0-9A-Za-z]+_14evm_slot_storeINtB2_5TableNtNtB2_4slot4SlotE5storeB2_(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "store one storage slot row in an EVM state table (0x3d49270)"
+  }
+ ]
+}

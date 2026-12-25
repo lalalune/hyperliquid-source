@@ -89,7 +89,7 @@ impl<K: Ord, V> L1Map<K, V> {
                 if f.tag == 1 {
                     return None;
                 }
-                Some(&*(f.node as *const V).add(f.idx))
+                Some(&*(f.node.as_ptr() as *const V).add(f.idx))
             },
         }
     }
@@ -108,12 +108,12 @@ impl<K: Ord, V> L1Map<K, V> {
     }
 }
 #[repr(C)]
-pub struct Found { pub tag: u64, pub node: *const u8, pub height: usize, pub idx: usize }
+pub struct Found { pub tag: u32, pub node: std::ptr::NonNull<u8>, pub height: usize, pub idx: usize }
 /// Build device: stands in for the out-of-line std search_tree that node 115 calls at 0x35bf460.
 #[inline(never)]
 pub fn search_tree<K, V>(node: *const u8, height: usize, key: &K) -> Found {
     black_box((node, height, key as *const K));
-    black_box(Found { tag: 0, node, height, idx: 0 })
+    black_box(Found { tag: 0, node: unsafe { std::ptr::NonNull::new_unchecked(node as *mut u8) }, height, idx: 0 })
 }
 pub enum Entry<'a, K, V> { Vacant(VacantEntry<'a, K, V>), Occupied(OccupiedEntry<'a, K, V>) }
 pub enum VacantEntry<'a, K, V> { Small { map: &'a mut VecDeque<(K, V)>, idx: usize, key: K }, Large(btree_map::VacantEntry<'a, K, V>) }
@@ -194,25 +194,23 @@ pub struct Clearinghouse { head: [u64; 2], pub inner: Inner }
 pub struct Inner(pub [u64; 4]);
 pub struct State(pub [u64; 4]);
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[repr(u8)]
-pub enum Kind { Borrow = 0, Supply = 1, Repay = 2, Withdraw = 3 }
+#[derive(Clone, Copy)]
+pub enum Op { Borrow, Supply(u64), Repay(u64), Withdraw }
 
 #[derive(Default)]
 #[repr(C)]
 pub struct Opts { pub limit: Option<u64>, pub a: bool, pub b: bool }
 
 #[inline(never)]
-pub fn max_amount(user: &UserBole, token: u64, kind: Kind, limit: u64, opts: &Opts, inner: &Inner, reserves: &Reserves) -> Result<u64, Error> {
-    black_box((user, token, kind, limit, opts, inner, reserves));
+pub fn max_amount(user: &UserBole, token: u64, op: Op, opts: &Opts, inner: &Inner, reserves: &Reserves) -> Result<u64, Error> {
+    black_box((user, token, op, opts, inner, reserves));
     black_box(Ok(token))
 }
 
 #[repr(C)]
 pub struct Req<'a> {
     pub amount: Option<u64>,
-    pub kind: Kind,
-    pub limit: u64,
+    pub op: Op,
     pub ch: &'a Clearinghouse,
     pub reserves: &'a Reserves,
     pub token: u64,
@@ -229,15 +227,15 @@ pub type Outcome = Option<(Payload, u64, bool)>;
 #[inline(always)]
 fn scale(base: u64, f: f64) -> u64 {
     let x = base as f64 * f;
-    let x = if x.is_finite() { x.clamp(0.0, u64::MAX as f64) } else { 0.0 };
+    let x = if x.is_finite() { if (0.0..=u64::MAX as f64).contains(&x) { x } else { x.clamp(0.0, u64::MAX as f64) } } else { 0.0 };
     x as u64
 }
 
 #[inline(always)]
-fn attempt(user: &UserBole, amount: Option<u64>, kind: Kind, limit: u64, ch: &Clearinghouse, reserves: &Reserves, token: u64, time: Time, address: Address, factor: Option<f64>) -> Result<Outcome, Error> {
+fn attempt(user: &UserBole, amount: Option<u64>, op: Op, ch: &Clearinghouse, reserves: &Reserves, token: u64, time: Time, address: Address, factor: Option<f64>) -> Result<Outcome, Error> {
     let mut amount = match amount {
         Some(a) => a,
-        None => max_amount(user, token, kind, limit, &Opts::default(), &ch.inner, reserves)?,
+        None => max_amount(user, token, op, &Opts::default(), &ch.inner, reserves)?,
     };
     if let Some(f) = factor {
         if !(0.0..=1.01).contains(&f) {
@@ -253,9 +251,9 @@ fn attempt(user: &UserBole, amount: Option<u64>, kind: Kind, limit: u64, ch: &Cl
     let previous = unsafe { equity(reserves.map.get(&token).ok_or(Error::E9)?, Location::caller()) }?;
     let mut after_user = user.clone();
     let legs = after_user.map.entry(token).or_default();
-    let side = kind as u8 & 1;
-    let borrow = side == 0;
-    let reduce = kind >= Kind::Repay;
+    let borrow = matches!(op, Op::Borrow | Op::Repay(_));
+    let side = !borrow as u64;
+    let reduce = matches!(op, Op::Repay(_) | Op::Withdraw);
     let held = legs.0[side as usize].shares;
     let flags = Flags { head: [0; 10], skip_user_cap: false, tail: [0; 5] };
     let mut moved = Units(amount);
@@ -281,28 +279,34 @@ fn attempt(user: &UserBole, amount: Option<u64>, kind: Kind, limit: u64, ch: &Cl
     let mut payload = Payload { pool, user: after_user, token: token, address: address };
     unsafe { accrue(&mut payload.pool, &time, reserves.rate) };
     let after = payload.pool.cash + payload.pool.lent;
-    let increased = after >= before;
-    let delta = if increased { after.0 - before.0 } else { before.0 - after.0 };
+    let delta = if after >= before { after.0 - before.0 } else { before.0 - after.0 };
     if delta != amount {
         return Err(Error::E16);
     }
-    if increased && matches!(kind, Kind::Supply | Kind::Repay) && limit < amount {
-        return Err(Error::E5);
+    if after >= before {
+        if let Op::Supply(asked) | Op::Repay(asked) = op {
+            if asked < amount {
+                return Err(Error::E5);
+            }
+        }
     }
-    Ok(Some((payload, amount, increased)))
+    Ok(Some((payload, amount, after >= before)))
 }
 
 #[inline(never)]
 pub fn simulate(state: &State, req: Req) -> Result<Outcome, Error> {
-    let Req { amount, kind, limit, ch, reserves, token, user, time, address } = req;
+    let Req { amount, op, ch, reserves, token, user, address, .. } = req;
     let user = match user {
         Some(u) => u,
         None => unsafe { user_bole(state, address) },
     };
     let mut last = None;
     for factor in [None, Some(0.99), Some(0.9)] {
-        last = Some(attempt(user, amount, kind, limit, ch, reserves, token, time, address, factor));
-        if amount.is_some() || matches!(last, Some(Ok(_))) {
+        last = Some(attempt(user, amount, op, ch, reserves, token, req.time, address, factor));
+        if let Some(Ok(_)) = last {
+            break;
+        }
+        if amount.is_some() {
             break;
         }
     }

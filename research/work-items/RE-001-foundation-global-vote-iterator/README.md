@@ -1,6 +1,6 @@
 # RE-001 #3906 · Which vote state does the sorted iterator own?
 
-Foundation allocation, rust-alloc dependency. Linux x86-64 node #115,
+Foundation allocation, rust-core dependency (core::ptr::drop_in_place glue; retagged from rust-alloc in RE-002-node115-core-owner-corrections-10). Linux x86-64 node #115,
 SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Base 176dfdc5d1. Static analysis only. One newly compared function.
 

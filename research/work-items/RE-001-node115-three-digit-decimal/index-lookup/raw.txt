@@ -1,0 +1,395 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+3.12.3 5.0.7
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x1418254 0x1418254 R   0x1000
+  LOAD           0x1418300 0x0000000001419300 0x0000000001419300 0x4fd88a0 0x4fd88a0 R E 0x1000
+  LOAD           0x63f0ba0 0x00000000063f2ba0 0x00000000063f2ba0 0x0fbe80 0x0fc460 RW  0x1000
+  LOAD           0x64eca20 0x00000000064efa20 0x00000000064efa20 0x0103e8 0x238f04 RW  0x1000
+00027984 0000000000000010 00027988 FDE cie=00000000 pc=000000000177b6c0..000000000177bafa
+003da7dc 0000000000000040 000440b4 FDE cie=0039672c pc=000000000177bb00..000000000177be83
+003daaa4 0000000000000040 0004437c FDE cie=0039672c pc=000000000177e900..000000000177eb02
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000177b6c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45ccd70>:
+ 177b6c0:	48 85 d2             	test   rdx,rdx
+ 177b6c3:	74 64                	je     177b729 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45ccd07>
+ 177b6c5:	48 83 fa 3e          	cmp    rdx,0x3e
+ 177b6c9:	73 2d                	jae    177b6f8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45ccd38>
+ 177b6cb:	48 8d 05 d6 5e c9 04 	lea    rax,[rip+0x4c95ed6]        # 64115a8 <__register_atfork@plt+0x1fa18>
+ 177b6d2:	48 ff ca             	dec    rdx
+ 177b6d5:	48 8d 0d bc 6a d0 fe 	lea    rcx,[rip+0xfffffffffed06abc]        # 482198 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c6298>
+ 177b6dc:	48 63 14 91          	movsxd rdx,DWORD PTR [rcx+rdx*4]
+ 177b6e0:	48 01 ca             	add    rdx,rcx
+ 177b6e3:	ff e2                	jmp    rdx
+ 177b6e5:	41 b1 02             	mov    r9b,0x2
+ 177b6e8:	b9 01 00 00 00       	mov    ecx,0x1
+ 177b6ed:	45 31 d2             	xor    r10d,r10d
+ 177b6f0:	49 89 c0             	mov    r8,rax
+ 177b6f3:	e9 d6 03 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b6f8:	48 83 c2 c2          	add    rdx,0xffffffffffffffc2
+ 177b6fc:	48 3b 56 18          	cmp    rdx,QWORD PTR [rsi+0x18]
+ 177b700:	73 27                	jae    177b729 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45ccd07>
+ 177b702:	48 03 56 10          	add    rdx,QWORD PTR [rsi+0x10]
+ 177b706:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 177b709:	31 c9                	xor    ecx,ecx
+ 177b70b:	48 39 c2             	cmp    rdx,rax
+ 177b70e:	48 0f 43 c8          	cmovae rcx,rax
+ 177b712:	48 29 ca             	sub    rdx,rcx
+ 177b715:	48 8d 04 d2          	lea    rax,[rdx+rdx*8]
+ 177b719:	48 c1 e0 03          	shl    rax,0x3
+ 177b71d:	48 03 46 08          	add    rax,QWORD PTR [rsi+0x8]
+ 177b721:	48 89 c6             	mov    rsi,rax
+ 177b724:	e9 d7 31 00 00       	jmp    177e900 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45c9b30>
+ 177b729:	c6 07 05             	mov    BYTE PTR [rdi],0x5
+ 177b72c:	c6 47 40 08          	mov    BYTE PTR [rdi+0x40],0x8
+ 177b730:	c3                   	ret
+ 177b731:	ba 01 00 00 00       	mov    edx,0x1
+ 177b736:	b9 37 00 00 00       	mov    ecx,0x37
+ 177b73b:	e9 83 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b740:	ba 01 00 00 00       	mov    edx,0x1
+ 177b745:	b9 2c 00 00 00       	mov    ecx,0x2c
+ 177b74a:	e9 74 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b74f:	ba 01 00 00 00       	mov    edx,0x1
+ 177b754:	b9 26 00 00 00       	mov    ecx,0x26
+ 177b759:	e9 65 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b75e:	ba 01 00 00 00       	mov    edx,0x1
+ 177b763:	b9 40 00 00 00       	mov    ecx,0x40
+ 177b768:	e9 56 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b76d:	ba 01 00 00 00       	mov    edx,0x1
+ 177b772:	b9 32 00 00 00       	mov    ecx,0x32
+ 177b777:	e9 47 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b77c:	ba 01 00 00 00       	mov    edx,0x1
+ 177b781:	b9 45 00 00 00       	mov    ecx,0x45
+ 177b786:	e9 38 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b78b:	ba 01 00 00 00       	mov    edx,0x1
+ 177b790:	b9 23 00 00 00       	mov    ecx,0x23
+ 177b795:	e9 29 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b79a:	ba 01 00 00 00       	mov    edx,0x1
+ 177b79f:	b9 25 00 00 00       	mov    ecx,0x25
+ 177b7a4:	e9 1a 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b7a9:	ba 01 00 00 00       	mov    edx,0x1
+ 177b7ae:	b9 18 00 00 00       	mov    ecx,0x18
+ 177b7b3:	e9 0b 03 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b7b8:	ba 01 00 00 00       	mov    edx,0x1
+ 177b7bd:	b9 22 00 00 00       	mov    ecx,0x22
+ 177b7c2:	e9 fc 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b7c7:	ba 01 00 00 00       	mov    edx,0x1
+ 177b7cc:	b9 03 00 00 00       	mov    ecx,0x3
+ 177b7d1:	e9 ed 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b7d6:	ba 01 00 00 00       	mov    edx,0x1
+ 177b7db:	b9 2d 00 00 00       	mov    ecx,0x2d
+ 177b7e0:	e9 de 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b7e5:	b9 01 00 00 00       	mov    ecx,0x1
+ 177b7ea:	31 f6                	xor    esi,esi
+ 177b7ec:	45 31 c0             	xor    r8d,r8d
+ 177b7ef:	45 31 d2             	xor    r10d,r10d
+ 177b7f2:	45 31 c9             	xor    r9d,r9d
+ 177b7f5:	ba 01 00 00 00       	mov    edx,0x1
+ 177b7fa:	e9 cf 02 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b7ff:	ba 01 00 00 00       	mov    edx,0x1
+ 177b804:	b9 21 00 00 00       	mov    ecx,0x21
+ 177b809:	e9 b5 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b80e:	ba 01 00 00 00       	mov    edx,0x1
+ 177b813:	b9 33 00 00 00       	mov    ecx,0x33
+ 177b818:	e9 a6 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b81d:	ba 01 00 00 00       	mov    edx,0x1
+ 177b822:	b9 49 00 00 00       	mov    ecx,0x49
+ 177b827:	e9 97 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b82c:	41 b1 07             	mov    r9b,0x7
+ 177b82f:	41 b8 90 01 00 00    	mov    r8d,0x190
+ 177b835:	e9 8a 01 00 00       	jmp    177b9c4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cca6c>
+ 177b83a:	ba 01 00 00 00       	mov    edx,0x1
+ 177b83f:	b9 36 00 00 00       	mov    ecx,0x36
+ 177b844:	e9 7a 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b849:	41 b1 05             	mov    r9b,0x5
+ 177b84c:	41 ba 0b 00 00 00    	mov    r10d,0xb
+ 177b852:	48 8d 0d 93 6b d0 fe 	lea    rcx,[rip+0xfffffffffed06b93]        # 4823ec <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c6044>
+ 177b859:	49 89 c0             	mov    r8,rax
+ 177b85c:	e9 6d 02 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b861:	ba 01 00 00 00       	mov    edx,0x1
+ 177b866:	b9 29 00 00 00       	mov    ecx,0x29
+ 177b86b:	e9 53 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b870:	ba 01 00 00 00       	mov    edx,0x1
+ 177b875:	b9 4c 00 00 00       	mov    ecx,0x4c
+ 177b87a:	e9 44 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b87f:	41 b1 07             	mov    r9b,0x7
+ 177b882:	41 b8 94 01 00 00    	mov    r8d,0x194
+ 177b888:	e9 37 01 00 00       	jmp    177b9c4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cca6c>
+ 177b88d:	41 b1 07             	mov    r9b,0x7
+ 177b890:	41 b8 ce 00 00 00    	mov    r8d,0xce
+ 177b896:	e9 29 01 00 00       	jmp    177b9c4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cca6c>
+ 177b89b:	ba 01 00 00 00       	mov    edx,0x1
+ 177b8a0:	b9 16 00 00 00       	mov    ecx,0x16
+ 177b8a5:	e9 19 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b8aa:	ba 01 00 00 00       	mov    edx,0x1
+ 177b8af:	b9 15 00 00 00       	mov    ecx,0x15
+ 177b8b4:	e9 0a 02 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b8b9:	49 b8 02 02 02 02 02 	movabs r8,0x202020202020202
+ 177b8c0:	02 02 02
+ 177b8c3:	eb 46                	jmp    177b90b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45ccb25>
+ 177b8c5:	48 8d 15 30 6b d0 fe 	lea    rdx,[rip+0xfffffffffed06b30]        # 4823fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c6034>
+ 177b8cc:	b9 02 00 00 00       	mov    ecx,0x2
+ 177b8d1:	be 0d 00 00 00       	mov    esi,0xd
+ 177b8d6:	e9 ea 01 00 00       	jmp    177bac5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96b>
+ 177b8db:	41 b1 05             	mov    r9b,0x5
+ 177b8de:	41 ba 01 00 00 00    	mov    r10d,0x1
+ 177b8e4:	48 8d 0d 00 6b d0 fe 	lea    rcx,[rip+0xfffffffffed06b00]        # 4823eb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c6045>
+ 177b8eb:	49 89 c0             	mov    r8,rax
+ 177b8ee:	e9 db 01 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b8f3:	41 b1 07             	mov    r9b,0x7
+ 177b8f6:	41 b8 c8 00 00 00    	mov    r8d,0xc8
+ 177b8fc:	e9 c3 00 00 00       	jmp    177b9c4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cca6c>
+ 177b901:	49 b8 01 01 01 01 01 	movabs r8,0x101010101010101
+ 177b908:	01 01 01
+ 177b90b:	41 b1 03             	mov    r9b,0x3
+ 177b90e:	4c 89 c1             	mov    rcx,r8
+ 177b911:	4d 89 c2             	mov    r10,r8
+ 177b914:	e9 b5 01 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b919:	ba 01 00 00 00       	mov    edx,0x1
+ 177b91e:	b9 1e 00 00 00       	mov    ecx,0x1e
+ 177b923:	e9 9b 01 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b928:	ba 01 00 00 00       	mov    edx,0x1
+ 177b92d:	b9 04 00 00 00       	mov    ecx,0x4
+ 177b932:	e9 8c 01 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b937:	ba 01 00 00 00       	mov    edx,0x1
+ 177b93c:	b9 2a 00 00 00       	mov    ecx,0x2a
+ 177b941:	e9 7d 01 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b946:	ba 01 00 00 00       	mov    edx,0x1
+ 177b94b:	b9 0d 00 00 00       	mov    ecx,0xd
+ 177b950:	e9 6e 01 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b955:	41 b1 04             	mov    r9b,0x4
+ 177b958:	41 ba 04 00 00 00    	mov    r10d,0x4
+ 177b95e:	48 8d 0d 3b e6 cd fe 	lea    rcx,[rip+0xfffffffffecde63b]        # 459fa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee490>
+ 177b965:	49 89 c0             	mov    r8,rax
+ 177b968:	e9 61 01 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b96d:	ba 01 00 00 00       	mov    edx,0x1
+ 177b972:	b9 0e 00 00 00       	mov    ecx,0xe
+ 177b977:	e9 47 01 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b97c:	41 b1 07             	mov    r9b,0x7
+ 177b97f:	41 b8 f4 01 00 00    	mov    r8d,0x1f4
+ 177b985:	eb 3d                	jmp    177b9c4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cca6c>
+ 177b987:	41 b1 04             	mov    r9b,0x4
+ 177b98a:	41 ba 05 00 00 00    	mov    r10d,0x5
+ 177b990:	48 8d 0d 60 6a d0 fe 	lea    rcx,[rip+0xfffffffffed06a60]        # 4823f7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c6039>
+ 177b997:	49 89 c0             	mov    r8,rax
+ 177b99a:	e9 2f 01 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b99f:	ba 01 00 00 00       	mov    edx,0x1
+ 177b9a4:	31 f6                	xor    esi,esi
+ 177b9a6:	45 31 c0             	xor    r8d,r8d
+ 177b9a9:	31 c9                	xor    ecx,ecx
+ 177b9ab:	e9 18 01 00 00       	jmp    177bac8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc968>
+ 177b9b0:	41 b1 07             	mov    r9b,0x7
+ 177b9b3:	41 b8 30 01 00 00    	mov    r8d,0x130
+ 177b9b9:	eb 09                	jmp    177b9c4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cca6c>
+ 177b9bb:	41 b1 07             	mov    r9b,0x7
+ 177b9be:	41 b8 cc 00 00 00    	mov    r8d,0xcc
+ 177b9c4:	e9 05 01 00 00       	jmp    177bace <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc962>
+ 177b9c9:	ba 01 00 00 00       	mov    edx,0x1
+ 177b9ce:	b9 1d 00 00 00       	mov    ecx,0x1d
+ 177b9d3:	e9 eb 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b9d8:	ba 01 00 00 00       	mov    edx,0x1
+ 177b9dd:	b9 20 00 00 00       	mov    ecx,0x20
+ 177b9e2:	e9 dc 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b9e7:	ba 01 00 00 00       	mov    edx,0x1
+ 177b9ec:	b9 2e 00 00 00       	mov    ecx,0x2e
+ 177b9f1:	e9 cd 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177b9f6:	ba 01 00 00 00       	mov    edx,0x1
+ 177b9fb:	b9 10 00 00 00       	mov    ecx,0x10
+ 177ba00:	e9 be 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba05:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba0a:	b9 28 00 00 00       	mov    ecx,0x28
+ 177ba0f:	e9 af 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba14:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba19:	b9 08 00 00 00       	mov    ecx,0x8
+ 177ba1e:	e9 a0 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba23:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba28:	b9 46 00 00 00       	mov    ecx,0x46
+ 177ba2d:	e9 91 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba32:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba37:	b9 2b 00 00 00       	mov    ecx,0x2b
+ 177ba3c:	e9 82 00 00 00       	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba41:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba46:	b9 4a 00 00 00       	mov    ecx,0x4a
+ 177ba4b:	eb 76                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba4d:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba52:	b9 11 00 00 00       	mov    ecx,0x11
+ 177ba57:	eb 6a                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba59:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba5e:	b9 19 00 00 00       	mov    ecx,0x19
+ 177ba63:	eb 5e                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba65:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba6a:	b9 1a 00 00 00       	mov    ecx,0x1a
+ 177ba6f:	eb 52                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba71:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba76:	b9 27 00 00 00       	mov    ecx,0x27
+ 177ba7b:	eb 46                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba7d:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba82:	b9 17 00 00 00       	mov    ecx,0x17
+ 177ba87:	eb 3a                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba89:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba8e:	b9 41 00 00 00       	mov    ecx,0x41
+ 177ba93:	eb 2e                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177ba95:	ba 01 00 00 00       	mov    edx,0x1
+ 177ba9a:	b9 42 00 00 00       	mov    ecx,0x42
+ 177ba9f:	eb 22                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177baa1:	ba 01 00 00 00       	mov    edx,0x1
+ 177baa6:	b9 3a 00 00 00       	mov    ecx,0x3a
+ 177baab:	eb 16                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177baad:	ba 01 00 00 00       	mov    edx,0x1
+ 177bab2:	b9 2f 00 00 00       	mov    ecx,0x2f
+ 177bab7:	eb 0a                	jmp    177bac3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc96d>
+ 177bab9:	ba 01 00 00 00       	mov    edx,0x1
+ 177babe:	b9 39 00 00 00       	mov    ecx,0x39
+ 177bac3:	31 f6                	xor    esi,esi
+ 177bac5:	45 31 c0             	xor    r8d,r8d
+ 177bac8:	45 31 d2             	xor    r10d,r10d
+ 177bacb:	45 31 c9             	xor    r9d,r9d
+ 177bace:	4c 89 07             	mov    QWORD PTR [rdi],r8
+ 177bad1:	48 89 4f 08          	mov    QWORD PTR [rdi+0x8],rcx
+ 177bad5:	4c 89 57 10          	mov    QWORD PTR [rdi+0x10],r10
+ 177bad9:	48 c7 47 18 00 00 00 	mov    QWORD PTR [rdi+0x18],0x0
+ 177bae0:	00
+ 177bae1:	48 89 47 20          	mov    QWORD PTR [rdi+0x20],rax
+ 177bae5:	48 89 57 28          	mov    QWORD PTR [rdi+0x28],rdx
+ 177bae9:	48 89 77 30          	mov    QWORD PTR [rdi+0x30],rsi
+ 177baed:	48 c7 47 38 00 00 00 	mov    QWORD PTR [rdi+0x38],0x0
+ 177baf4:	00
+ 177baf5:	44 88 4f 40          	mov    BYTE PTR [rdi+0x40],r9b
+ 177baf9:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000177bb36 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc8fa>:
+ 177bb36:	48 8b 54 24 08       	mov    rdx,QWORD PTR [rsp+0x8]
+ 177bb3b:	48 85 d2             	test   rdx,rdx
+ 177bb3e:	74 33                	je     177bb73 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc8bd>
+ 177bb40:	49 8d 77 10          	lea    rsi,[r15+0x10]
+ 177bb44:	48 89 e7             	mov    rdi,rsp
+ 177bb47:	e8 74 fb ff ff       	call   177b6c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45ccd70>
+ 177bb4c:	0f b6 04 24          	movzx  eax,BYTE PTR [rsp]
+ 177bb50:	0f b6 4c 24 40       	movzx  ecx,BYTE PTR [rsp+0x40]
+ 177bb55:	80 f9 08             	cmp    cl,0x8
+ 177bb58:	0f 85 8f 00 00 00    	jne    177bbed <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45cc843>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 482198 4d952f01 69972f01 21972f01 43972f01  M./.i./.!./.C./.
+ 4821a8 b1962f01 bd972f01 ef972f01 5b972f01  ../.../.../.[./.
+ 4821b8 23982f01 f5962f01 18982f01 94962f01  #./.../.../.../.
+ 4821c8 e7962f01 e4972f01 4d962f01 2d972f01  ../.../.M./.-./.
+ 4821d8 2f962f01 90972f01 07982f01 7c982f01  /./.../.../.|./.
+ 4821e8 ae972f01 d5972f01 5e982f01 b5982f01  ../.../.^./.../.
+ 4821f8 12972f01 03972f01 e5982f01 11962f01  ../.../.../.../.
+ 482208 c1982f01 cd982f01 31982f01 81972f01  ../.../.1./.../.
+ 482218 40982f01 67962f01 20962f01 f3952f01  @./.g./. ./.../.
+ 482228 02962f01 b7952f01 d9982f01 6d982f01  ../.../.../.m./.
+ 482238 c9962f01 9f972f01 9a982f01 a8952f01  ../.../.../.../.
+ 482248 3e962f01 4f982f01 15992f01 d5952f01  >./.O./.../.../.
+ 482258 76962f01 a2962f01 99952f01 21992f01  v./.../.../.!./.
+ 482268 09992f01 c6952f01 f1982f01 fd982f01  ../.../.../.../.
+ 482278 e4952f01 8b982f01 85962f01 a9982f01  ../.../.../.../.
+ 482288 d8962f01 94a42f01 76a42f01 c9a42f01  ../.../.v./.../.
+ 482298 76a42f01 76a42f01 76a42f01 b1b72f01  v./.v./.v./.../.
+ 4822a8 6fb82f01 21b82f01 3db82f01 c8b72f01  o./.!./.=./.../.
+ 4822b8 88b82f01 a1b82f01 56b82f01 bab82f01  ../.../.V./.../.
+ 4822c8 e4b72f01 00bb2f01 e4ba2f01 3abb2f01  ../.../.../.:./.
+ 4822d8 e4ba2f01 e4ba2f01 e4ba2f01 4bc62f01  ../.../.../.K./.
+ 4822e8 07c72f01 b8c62f01 e6c62f01 97c62f01  ../.../.../.../.
+ 4822f8 28c72f01 46c72f01 4669656c 64536574  (./.F./.FieldSet
+ 482308 20636f72 72757074 65642028 74686973   corrupted (this
+ 482318 20697320 61206275 67296c6f 61645f68   is a bug)load_h
+ 482328 7061636b 3b206865 61646572 206c6973  pack; header lis
+ 482338 74207369 7a65206f 76657220 6d617873  t size over maxs
+ 482348 697a6520 6f766572 666c6f77 73204d41  ize overflows MA
+ 482358 585f5349 5a456c6f 61645f68 7061636b  X_SIZEload_hpack
+ 482368 3b20636f 6e6e6563 74696f6e 206c6576  ; connection lev
+ 482378 656c2068 65616465 726c6f61 645f6870  el headerload_hp
+ 482388 61636b3b 20686561 64657220 6d616c66  ack; header malf
+ 482398 6f726d65 64202d2d 20726570 65617465  ormed -- repeate
+ 4823a8 64207073 6575646f 6c6f6164 5f687061  d pseudoload_hpa
+ 4823b8 636b3b20 68656164 6572206d 616c666f  ck; header malfo
+ 4823c8 726d6564 202d2d20 70736575 646f206e  rmed -- pseudo n
+ 4823d8 6f742061 74206865 6164206f 6620626c  ot at head of bl
+ 4823e8 6f636b2f 2f696e64 65782e68 746d6c68  ock//index.htmlh
+ 4823f8 74747073 677a6970 2c206465 666c6174  ttpsgzip, deflat
+ 482408 65                                   e
+1 0x177b6e5 2 0 -
+2 0x177b901 3 1 -
+3 0x177b8b9 3 2 -
+4 0x177b8db 5 0 2f
+5 0x177b849 5 0 2f696e6465782e68746d6c
+6 0x177b955 4 0 68747470
+7 0x177b987 4 0 6874747073
+8 0x177b8f3 7 200 -
+9 0x177b9bb 7 204 -
+10 0x177b88d 7 206 -
+11 0x177b9b0 7 304 -
+12 0x177b82c 7 400 -
+13 0x177b87f 7 404 -
+14 0x177b97c 7 500 -
+15 0x177b7e5 0 1 -
+16 0x177b8c5 0 2 677a69702c206465666c617465
+17 0x177b7c7 0 3 -
+18 0x177b928 0 4 -
+19 0x177b99f 0 0 -
+20 0x177ba14 0 8 -
+21 0x177b946 0 13 -
+22 0x177b96d 0 14 -
+23 0x177b9f6 0 16 -
+24 0x177ba4d 0 17 -
+25 0x177b8aa 0 21 -
+26 0x177b89b 0 22 -
+27 0x177ba7d 0 23 -
+28 0x177b7a9 0 24 -
+29 0x177ba59 0 25 -
+30 0x177ba65 0 26 -
+31 0x177b9c9 0 29 -
+32 0x177b919 0 30 -
+33 0x177b9d8 0 32 -
+34 0x177b7ff 0 33 -
+35 0x177b7b8 0 34 -
+36 0x177b78b 0 35 -
+37 0x177b79a 0 37 -
+38 0x177b74f 0 38 -
+39 0x177ba71 0 39 -
+40 0x177ba05 0 40 -
+41 0x177b861 0 41 -
+42 0x177b937 0 42 -
+43 0x177ba32 0 43 -
+44 0x177b740 0 44 -
+45 0x177b7d6 0 45 -
+46 0x177b9e7 0 46 -
+47 0x177baad 0 47 -
+48 0x177b76d 0 50 -
+49 0x177b80e 0 51 -
+50 0x177b83a 0 54 -
+51 0x177b731 0 55 -
+52 0x177bab9 0 57 -
+53 0x177baa1 0 58 -
+54 0x177b75e 0 64 -
+55 0x177ba89 0 65 -
+56 0x177ba95 0 66 -
+57 0x177b77c 0 69 -
+58 0x177ba23 0 70 -
+59 0x177b81d 0 73 -
+60 0x177ba41 0 74 -
+61 0x177b870 0 76 -
+61 static rows and 338100 ring/error cases passed
+assertion `left == right` failed
+  left: "0"
+ right: "1"
+assertion `left == right` failed
+  left: "677a69702c206465666c617465"
+ right: "677a69702c206465666c617464"
+assertion `left == right` failed
+  left: Ok(Dynamic(18446744073709551579))
+ right: Ok(Dynamic(18446744073709551587))

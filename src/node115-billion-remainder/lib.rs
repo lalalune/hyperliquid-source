@@ -323,6 +323,30 @@ pub fn set_spin_limit(limit: &mut i64, value: &[u8]) -> bool {
     true
 }
 
+/// Read opt.mutex_max_spin (#115 0x6370d10). The output models up to
+/// eight writable bytes, independent of the caller's declared size.
+/// A write request takes precedence over all output handling.
+pub fn read_spin_limit(
+    limit: i64,
+    output: Option<&mut [u8; 8]>,
+    length: Option<&mut usize>,
+    new_present: bool,
+    new_length: usize,
+) -> i32 {
+    if new_present || new_length != 0 {
+        return 1;
+    }
+    if let (Some(dst), Some(size)) = (output, length) {
+        let copied = (*size).min(8);
+        dst[..copied].copy_from_slice(&limit.to_le_bytes()[..copied]);
+        if *size != 8 {
+            *size = copied;
+            return 22;
+        }
+    }
+    0
+}
+
 /// CPU word consumed by spin_lock, from #115 0x634f2c4..0x634f30c.
 /// Supply the initial scratch image explicitly. The affinity status is
 /// discarded even on failure, so do not assume a zero mask on that path.
