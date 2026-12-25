@@ -1,0 +1,233 @@
+//! RE-010 #3924. Signed `validatorL1Vote` actions of three validators with
+//! equal stake. The third vote decides, and only then does the state change.
+use super::*;
+use crate::epochs::EpochTracker;
+use crate::l1_votes::L1Votes;
+use crate::spot_token_deployment::SpotTokenInputs;
+use action_dispatch::l1_vote::VoteKey;
+use action_wire::user::nested::outcome::{EvmRebalance, ValidatorL1Vote as Vote};
+use node115_base::bucket_guard::BucketGuard;
+use node115_staking::delegation::ActiveValidatorStake;
+use node115_staking::jailing::JailingTime;
+use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorProfileInput};
+
+const HOUR: u64 = 3_600_000;
+const DAY: u64 = 24 * HOUR;
+
+fn action(ms: u64, bytes: &[u8]) -> SignedAction<'_> {
+    let mut signature = [1; 65];
+    signature[64] = 27;
+    SignedAction { signature, vault_address: None, action: bytes, is_frontend: false, nonce: ms, expires_after: None }
+}
+
+fn send(node: &mut NodeEngine, ms: u64, actions: &[SignedAction<'_>]) -> Result<Vec<ActionResult>, EngineError> {
+    node.refresh_state_root();
+    let block = NodeBlock {
+        height: node.latest_height() + 1,
+        round: node.latest_round() + 1,
+        proposer_id: 1,
+        tx_payload: encode_payload(ms, actions).unwrap(),
+        evm_kvs_writes: vec![],
+    };
+    node.apply_block(block)?;
+    Ok(node.last_action_results().to_vec())
+}
+
+fn vote(vote: Vote<'_>) -> Vec<u8> {
+    NestedAction::ValidatorL1Vote(vote).encode(ContainerMode::Map).unwrap()
+}
+
+/// The keys that three votes for `bytes` recover to, one in each millisecond,
+/// become the only validators.
+fn install(node: &mut NodeEngine, ms: u64, bytes: &[u8]) {
+    let curve = &verification_primitives().curve;
+    let (validators, delegations) = (&mut node.ledgers.validators, &mut node.ledgers.delegations);
+    validators.permissionless = true;
+    validators.validators.clear();
+    delegations.active_stakes.clear();
+    for i in 0..3 {
+        let key = action(ms + i, bytes).recover_named_signer(ChainSelector::Testnet, curve).unwrap();
+        let profile = ValidatorProfileInput {
+            node_ip: [8, 8, 8, i as u8],
+            name: "name".into(),
+            description: String::new(),
+            commission_bps: 500,
+            disable_delegations: false,
+            signer: key,
+        };
+        let at = JailingTime::new(739_000, 0, 0);
+        let row = RegisteredValidator { profile, registered_at: at, last_signer_or_ip_change: at, total_delegated: 100 };
+        validators.validators.insert(key, row);
+        delegations.active_stakes.insert(key, ActiveValidatorStake { epoch_min_stake: 100, current_stake: 100 });
+    }
+}
+
+/// The replies to three votes, each in its own block.
+fn poll(node: &mut NodeEngine, ms: u64, bytes: &[u8]) -> [ActionResult; 3] {
+    install(node, ms, bytes);
+    [0, 1, 2].map(|i| {
+        let [reply] = send(node, ms + i, &[action(ms + i, bytes)]).unwrap().try_into().unwrap();
+        reply
+    })
+}
+
+fn engine(home: &Home) -> NodeEngine {
+    let mut node = home.engine();
+    apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
+    apply(&mut node, OWNER, START + 1, append("xyz:TWO", "12.125", None), Applied);
+    node.ledgers.deployment.as_mut().unwrap().spot_tokens = Some(SpotTokenInputs::default());
+    node.ledgers.epochs = EpochTracker { period: 1, n_keep: 1, ..Default::default() };
+    node.ledgers.l1_votes = Some(L1Votes::new(0.0, true, BucketGuard::new(HOUR)));
+    node
+}
+
+fn market(node: &NodeEngine) -> (Vec<u64>, DisabledState) {
+    let dex = node.deployment().unwrap().dex("xyz").unwrap();
+    let DexMetadata::Hip3 { state, .. } = &dex.metadata else { unreachable!() };
+    (dex.clearinghouse.halted.iter().copied().collect(), state.disabled_state)
+}
+
+#[test]
+fn the_third_validator_halts_a_market_and_disables_a_dex() {
+    let home = Home::new("l1-halt");
+    let mut node = engine(&home);
+    let (bytes, ms) = (vote(Vote::D("xyz:NEW")), START + 10);
+    install(&mut node, ms, &bytes);
+    for i in 0..2 {
+        assert_eq!(send(&mut node, ms + i, &[action(ms + i, &bytes)]).unwrap(), [Applied]);
+        assert_eq!(market(&node), (vec![], DisabledState::Na));
+    }
+    // The open vote is part of the checkpoint.
+    let mut node = home.reopen(node);
+    let open = |node: &NodeEngine| {
+        node.ledgers.l1_votes.as_ref().unwrap().tracked().map(|(key, done)| (key.clone(), done)).collect::<Vec<_>>()
+    };
+    assert_eq!(open(&node), [(VoteKey::D(b"xyz:NEW".into()), false)]);
+    assert_eq!(send(&mut node, ms + 2, &[action(ms + 2, &bytes)]).unwrap(), [Applied]);
+    assert_eq!(open(&node), [(VoteKey::D(b"xyz:NEW".into()), true)]);
+    assert_eq!(market(&node), (vec![10_000], DisabledState::Na));
+    // The halt set the time that a halt of the deployer waits for.
+    apply(&mut node, OWNER, START + 20, halt("xyz:TWO", true), Rejected(0x7d));
+
+    assert_eq!(poll(&mut node, START + 30, &vote(Vote::P("xyz", true))), [Applied, Applied, Applied]);
+    assert_eq!(market(&node), (vec![10_000, 10_001], DisabledState::ValidatorDisabled));
+    apply(&mut node, OWNER, START + 40, halt("xyz:NEW", false), Rejected(0x178));
+    assert_eq!(poll(&mut node, START + 50, &vote(Vote::P("xyz", false))), [Applied, Applied, Applied]);
+    assert_eq!(market(&node), (vec![10_000, 10_001], DisabledState::Na));
+    home.reopen(node);
+}
+
+#[test]
+fn votes_restrict_a_user_and_keep_a_token_name() {
+    let home = Home::new("l1-user");
+    let mut node = engine(&home);
+    let user = [0x33; 20];
+    assert_eq!(poll(&mut node, START + 10, &vote(Vote::Q(user, true))), [Applied, Applied, Applied]);
+    assert!(node.ledgers.restricted.contains(&user));
+    assert_eq!(poll(&mut node, START + 20, &vote(Vote::Q(user, false))), [Applied, Applied, Applied]);
+    assert!(!node.ledgers.restricted.contains(&user));
+    for (at, owner) in [(30, OTHER), (40, user)] {
+        assert_eq!(poll(&mut node, START + at, &vote(Vote::C("ABC", owner))), [Applied, Applied, Applied]);
+        let tokens = node.deployment().unwrap().spot_tokens.as_ref().unwrap();
+        assert_eq!(tokens.reservations, [("ABC".to_owned(), owner)].into());
+    }
+    home.reopen(node);
+}
+
+#[test]
+fn a_refused_change_is_the_reply_to_the_deciding_vote() {
+    let home = Home::new("l1-refused");
+    let mut node = engine(&home);
+    let before = rows(&node);
+    let e = |token, treasury_staker| {
+        Vote::E(EvmRebalance {
+            token,
+            technical_staker: [1; 20],
+            treasury_staker,
+            treasury_evm_address: [3; 20],
+            evm_rebalance_contract: [4; 20],
+        })
+    };
+    let refused = [
+        (Vote::D("xyz:BAD"), 0x68),
+        (Vote::D("qq:NEW"), 0x156),
+        (Vote::P("", true), 0x156),
+        (Vote::P("qq", true), 0x156),
+        (Vote::G("BTC", true), 0x156),
+        (Vote::G("xyz:BAD", true), 0x68),
+        (e(99, [2; 20]), 0xfa),
+        (e(1, [2; 20]), 0x101),
+        (e(0, [1; 20]), 0x166),
+    ];
+    for (i, (choice, tag)) in refused.into_iter().enumerate() {
+        let ms = START + 10 * (i as u64 + 1);
+        assert_eq!(poll(&mut node, ms, &vote(choice)), [Applied, Applied, Rejected(tag)], "{i}");
+    }
+    // The checks before the tracker, which keeps none of these.
+    let kept = node.ledgers.l1_votes.clone();
+    for (i, (choice, tag)) in [
+        (Vote::D("xyz:45678901234567890"), 0x155),
+        (Vote::P(&"x".repeat(101), true), 0x158),
+        (Vote::C("abc", OTHER), 0xfb),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let ms = START + 200 + 10 * i as u64;
+        assert_eq!(poll(&mut node, ms, &vote(choice)), [(); 3].map(|()| Rejected(tag)));
+    }
+    // A key of no validator: without a profile, or off the list of those who may register.
+    let bytes = vote(Vote::Q(OTHER, true));
+    for (ms, permissionless, tag) in [(START + 300, true, 0x95), (START + 301, false, 0x98)] {
+        node.ledgers.validators.permissionless = permissionless;
+        assert_eq!(send(&mut node, ms, &[action(ms, &bytes)]).unwrap(), [Rejected(tag)]);
+    }
+    assert_eq!(node.ledgers.l1_votes, kept);
+    assert_eq!(rows(&node), before);
+}
+
+#[test]
+fn a_block_is_refused_where_the_change_is_not_known() {
+    let home = Home::new("l1-unknown");
+    let mut node = engine(&home);
+    let (bytes, ms) = (vote(Vote::G("xyz:NEW", true)), START + 10);
+    install(&mut node, ms, &bytes);
+    for i in 0..2 {
+        assert_eq!(send(&mut node, ms + i, &[action(ms + i, &bytes)]).unwrap(), [Applied]);
+    }
+    let before = node.ledgers.encode();
+    assert!(send(&mut node, ms + 2, &[action(ms + 2, &bytes)]).is_err());
+    assert_eq!(node.ledgers.encode(), before);
+    node.ledgers.l1_votes = None;
+    let bytes = vote(Vote::Q(OTHER, true));
+    install(&mut node, ms + 2, &bytes);
+    assert!(send(&mut node, ms + 2, &[action(ms + 2, &bytes)]).is_err());
+}
+
+#[test]
+fn old_votes_leave_in_the_first_block_of_an_hour() {
+    let home = Home::new("l1-prune");
+    let mut node = engine(&home);
+    node.ledgers.begin_block = BucketGuard::new(1);
+    let (decided, open) = (vote(Vote::Q(OTHER, true)), vote(Vote::Q(OTHER, false)));
+    poll(&mut node, START + 1_000, &decided);
+    install(&mut node, START + 1_010, &open);
+    send(&mut node, START + 1_010, &[action(START + 1_010, &open)]).unwrap();
+    let kept = |node: &NodeEngine| {
+        node.ledgers.l1_votes.as_ref().unwrap().tracked().map(|(_, done)| done).collect::<Vec<_>>()
+    };
+    // Both expire seven days after their first vote, a second into an hour.
+    for (ms, expected) in [
+        (7 * DAY, &[false, true][..]),
+        (7 * DAY + 2_000, &[false, true]),
+        (7 * DAY + HOUR, &[false]),
+        (8 * DAY, &[false]),
+        (8 * DAY + 2_000, &[false]),
+        (8 * DAY + HOUR, &[]),
+    ] {
+        send(&mut node, START + ms, &[]).unwrap();
+        assert_eq!(kept(&node), expected, "{ms}");
+    }
+    assert!(node.ledgers.restricted.contains(&OTHER));
+    home.reopen(node);
+}

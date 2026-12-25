@@ -19,6 +19,7 @@ use node115_consensus::verification_primitives;
 use std::path::PathBuf;
 
 mod info;
+mod l1_votes;
 
 const START: u64 = 1_735_689_600_000;
 const CHAIN: ChainName = ChainName::Testnet;
