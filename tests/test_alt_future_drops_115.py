@@ -29,7 +29,15 @@ class FutureDropTests(unittest.TestCase):
     def test_shard_describes_the_records(self):
         shard = json.loads((ROOT / "research/byte-windows/consensus-evm-alt-w2.json").read_text())
         rows = {(r["start"], r["end"], r["target_body_sha256"], r["source_offset"]) for r in self.doc["records"]}
-        mine = [w for w in shard["windows"] if PACKET.name in w["evidence"]]
+        mine = []
+        for w in shard["windows"]:
+            cur = w
+            while cur and PACKET.name not in cur.get("evidence", ""):
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                mine.append(cur)
         self.assertEqual(len(mine), 3)
         for w in mine:
             self.assertIn((w["start"], w["end"], w["target_body_sha256"], w["source"]["offset"]), rows)

@@ -32,6 +32,7 @@ use exchange::{
     },
     perp_activation::PerpActivation,
     perp_batch::CancelledPerpOrder,
+    perp_links::{PerpChildStatus, PerpClosings, PerpStoredClosing},
     perp_match_entry::MatchBands,
     perp_modify::{ModifyTarget, PerpModifyError},
     perp_order_ids::PerpInsertion,
@@ -93,6 +94,9 @@ const BEGIN_VECTORS: &str = include_str!("data/begin_block_active_115.tsv");
 /// Trades with linked orders, from
 /// `research/work-items/RE-010-i3919-linked-trades/verify.py`.
 const LINK_VECTORS: &str = include_str!("data/linked_trades_115.tsv");
+/// Orders with a parent, a peer or children, a copy of
+/// `research/work-items/RE-006-i3915-linked-orders/vectors.tsv`.
+const LINKED_VECTORS: &str = include_str!("data/linked_orders_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 /// The second market of `ISOLATED_VECTORS`. No order names it.
 const OTHER: PerpAsset = PerpAsset(1);
@@ -139,11 +143,41 @@ fn change(record: &Record) -> String {
     format!("change {text}")
 }
 
+/// The descriptions of an order's children, as the line of a stored order has
+/// them up to the TIF byte (vectors of RE-006-i3915-linked-orders).
+fn nested(children: &[PerpChildStatus]) -> String {
+    if children.is_empty() {
+        return String::new();
+    }
+    let rows: Vec<String> = children
+        .iter()
+        .map(|child| {
+            let (line, more) = match child {
+                PerpChildStatus::Resting(s) => {
+                    let line = status("status", &PerpOrderStatus { children: vec![], ..s.clone() });
+                    (line, &s.children)
+                }
+                PerpChildStatus::Stored(s) => {
+                    (stored_status(&PerpStoredStatus { children: vec![], ..s.clone() }), &s.children)
+                }
+            };
+            let (row, condition) = line.split_once(" | ").unwrap_or((&line, "N/A 0000000000000000"));
+            let mut f: Vec<&str> = row.split(' ').collect();
+            // Without the kind, the user, the event time and the code.
+            f.pop();
+            let clock = f.iter().position(|v| v.contains('/')).unwrap();
+            f.remove(clock);
+            format!("{} | {condition}{}", f[2..].join(" "), nested(more))
+        })
+        .collect();
+    format!(" {{{}}}", rows.join("; "))
+}
+
 /// A closed stored (trigger) order: the fields of `status`, the TIF byte 5
 /// (none), then its condition text and trigger price.
 fn stored_status(s: &PerpStoredStatus) -> String {
     format!(
-        "status {} {} {} {} {} {} {:016x} {:016x} {:016x} {} {} {} {} 5 {} | {} {:016x}",
+        "status {} {} {} {} {} {} {:016x} {:016x} {:016x} {} {} {} {} 5 {} | {} {:016x}{}",
         name(&s.user),
         s.symbol,
         s.description,
@@ -160,6 +194,7 @@ fn stored_status(s: &PerpStoredStatus) -> String {
         s.status,
         s.condition,
         s.trigger_price.to_bits(),
+        nested(&s.children),
     )
 }
 
@@ -199,10 +234,11 @@ fn status(kind: &str, s: &PerpOrderStatus) -> String {
         client(s.client_id),
         s.tif as u8,
     );
+    let more = nested(&s.children);
     if triggered {
-        format!("{line} | Triggered {:016x}", 0)
+        format!("{line} | Triggered {:016x}{more}", 0)
     } else {
-        line
+        line + &more
     }
 }
 
@@ -268,36 +304,53 @@ fn fill_lines(done: &PerpExecution) -> Vec<String> {
     out
 }
 
-/// The sweep's resizes and removals, the closed taker or the resting
-/// order, then the reconciliation of reduce-only orders. These orders
-/// may have a linked peer, which goes with code 11 before the row itself.
-fn settle_lines(done: &PerpExecution) -> Vec<String> {
+/// The records of closed orders from `from` up to `to` (lengths of `removals`
+/// and `stored`): a stored order has no book change.
+fn closing_lines(
+    removals: &[PerpRemoval],
+    statuses: &[PerpOrderStatus],
+    stored: &[PerpStoredClosing],
+) -> Vec<String> {
+    assert_eq!(removals.len(), statuses.len());
     let mut out = vec![];
-    let progress = &done.sweep.progress;
-    out.extend(progress.changes.iter().map(change));
-    let mut statuses = done.statuses.iter();
-    let mut removals = done.removals.iter().enumerate();
-    // The stored orders that went with the removal of this index.
-    let linked = |at: usize| {
-        let rows = done.linked_statuses.iter().filter(move |row| row.0 == at);
-        rows.map(|row| stored_status(&row.1))
-    };
-    for (at, removal) in removals.by_ref().take(done.swept) {
-        out.extend(linked(at));
-        out.push(change(&removal.level_change()));
-        out.push(status("status", statuses.next().unwrap()));
+    let mut stored = stored.iter().peekable();
+    for i in 0..=statuses.len() {
+        while let Some(row) = stored.next_if(|row| row.at <= i) {
+            out.push(stored_status(&row.status));
+        }
+        if i < statuses.len() {
+            out.push(change(&removals[i].level_change()));
+            out.push(status("status", &statuses[i]));
+        }
     }
+    assert!(stored.next().is_none());
+    out
+}
+
+/// The sweep's resizes and removals, the closed taker or the resting order,
+/// then the reconciliation of reduce-only orders, resting and stored.
+fn settle_lines(done: &PerpExecution) -> Vec<String> {
+    let mut out: Vec<String> = done.sweep.progress.changes.iter().map(change).collect();
+    let (resting, stored) = done.before_disposition;
+    out.extend(closing_lines(
+        &done.removals[..resting],
+        &done.statuses[..resting],
+        &done.stored[..stored],
+    ));
+    let mut next = resting;
     match &done.disposition {
         PerpDisposition::Resting(record) => out.push(change(record)),
-        PerpDisposition::Closed { .. } => out.push(status("status", statuses.next().unwrap())),
+        PerpDisposition::Closed { .. } => {
+            out.push(status("status", &done.statuses[next]));
+            next += 1;
+        }
     }
     out.extend(done.reduce_changes.iter().map(change));
-    for (at, removal) in removals {
-        out.extend(linked(at));
-        out.push(change(&removal.level_change()));
-        out.push(status("status", statuses.next().unwrap()));
-    }
-    assert!(statuses.next().is_none());
+    let later: Vec<_> = done.stored[stored..]
+        .iter()
+        .map(|row| PerpStoredClosing { at: row.at - next, ..row.clone() })
+        .collect();
+    out.extend(closing_lines(&done.removals[resting..], &done.statuses[next..], &later));
     out
 }
 
@@ -744,6 +797,16 @@ impl Replay {
                 };
                 self.place(user(f[1]), &order, int(8) as u32)
             }
+            // The calls of the order batch: 0x58e48e0 and 0x58edb20.
+            "peers" => {
+                self.ex.pair_perp_tpsl_orders(ASSET, user(f[1]), int(2), int(3));
+                vec![]
+            }
+            "children" => {
+                let ids: Vec<u64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
+                self.ex.link_perp_tpsl_children(ASSET, user(f[1]), int(2), &ids);
+                vec![]
+            }
             // Set the open-order count of a user (exchange +0x968 on #115).
             "opened" => {
                 self.ex.open_orders.counts.insert(user(f[1]), int(2));
@@ -768,36 +831,21 @@ impl Replay {
     }
 
     fn cancel(&mut self, who: Address, oid: u64) -> Vec<String> {
-        let lines = self.cancelled(who, oid);
-        match self.ex.cancel_perp_order(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}")) {
-            Ok(Some(_)) => [vec!["reply cancel 2".into()], lines].concat(),
+        let now = self.context.now;
+        match self
+            .ex
+            .cancel_perp_order_records(ASSET, &who, oid, now, &mut NoopOverflowSink, |e| panic!("{e:?}"))
+        {
             // 0x58e034d joins the missing-order exit at 0x58e055e when the
             // owner differs. Both return zero.
-            Ok(None) => vec!["reply cancel 0".into()],
+            Ok(closed) if closed == PerpClosings::default() => vec!["reply cancel 0".into()],
+            Ok(closed) => {
+                let mut out = vec!["reply cancel 2".into()];
+                out.extend(closing_lines(&closed.removals, &closed.statuses, &closed.stored));
+                out
+            }
             Err(e) => vec![format!("rust error {e:?}")],
         }
-    }
-
-    /// The records of a cancel: those of the children come first.
-    fn cancelled(&mut self, who: Address, oid: u64) -> Vec<String> {
-        let book = self.ex.perp_books.get(&ASSET);
-        let resting = book.and_then(|book| book.get_order(oid)).filter(|order| order.user == who).cloned();
-        if let Some(order) = resting {
-            let terms = self.ex.perp_books.get_mut(&ASSET).unwrap().order_terms(oid).unwrap();
-            // An activated trigger order keeps its description when cancelled.
-            let kept = self.ex.open_orders.perp_triggered.get(&(ASSET, oid)).copied();
-            let mut lines: Vec<_> = order.child_oids.iter().flat_map(|&child| self.cancelled(who, child)).collect();
-            lines.extend(self.closed(order, terms, kept, 2));
-            return lines;
-        }
-        // 0x58e0280 then looks in the owner's stored orders.
-        let stored = self.ex.open_orders.perp_stored.get(&(ASSET, who)).and_then(|orders| orders.get(&oid));
-        let Some(removed) = stored.cloned() else { return vec![] };
-        let mut lines: Vec<_> = removed.child_oids.iter().flat_map(|&child| self.cancelled(who, child)).collect();
-        let house = &self.ex.dex_registry.get(registry::Pdi(0)).unwrap().clearinghouse;
-        let closed = PerpStoredRemoval { removed, code: 2 }.describe(&house.perp_meta, ASSET, self.context.now);
-        lines.push(stored_status(&closed.unwrap()));
-        lines
     }
 
     /// The records of an order that left the book.
@@ -956,8 +1004,8 @@ impl Replay {
             out.extend(self.closed(order.unwrap(), terms, None, 15));
         }
         for oid in stored {
-            let removal = self.ex.remove_perp_stored(ASSET, &who, oid, 15).unwrap().unwrap();
             let now = self.context.now;
+            let removal = self.ex.remove_perp_stored(ASSET, &who, oid, 15).unwrap().unwrap();
             out.push(stored_status(&removal.describe(&self.house().perp_meta, ASSET, now).unwrap()));
         }
         out
@@ -1079,8 +1127,7 @@ impl Replay {
             Ok(PerpActivation::Rejected {
                 error,
                 closed,
-                removals,
-                statuses,
+                closings,
                 rejection,
             }) => {
                 let code = match error {
@@ -1089,10 +1136,7 @@ impl Replay {
                     e => format!("rust {e:?}"),
                 };
                 let mut out = vec![format!("reply activate error {code}"), stored_status(&closed)];
-                for (removal, closed) in removals.iter().zip(&statuses) {
-                    out.push(change(&removal.level_change()));
-                    out.push(status("status", closed));
-                }
+                out.extend(closing_lines(&closings.removals, &closings.statuses, &closings.stored));
                 out.push(stored_status(&rejection));
                 out
             }
@@ -1110,7 +1154,6 @@ impl Replay {
                 out.extend(fill_lines(&execution));
                 out.push(stored_status(&closed));
                 out.extend(settle_lines(&execution));
-                out.extend(execution.stored_statuses.iter().map(stored_status));
                 out
             }
             Err(e) => vec![format!("rust error {e:?}")],
@@ -1188,6 +1231,7 @@ impl Replay {
                 event,
                 removals,
                 statuses,
+                stored,
             } => {
                 let code = match error {
                     OrderError::Market { reason, .. } => (reason ^ (1 << 63)).to_string(),
@@ -1214,13 +1258,10 @@ impl Replay {
                     reduce_only: event.reduce_only,
                     client_id: event.client_id,
                     status: event.status,
+                    children: vec![],
                 };
                 let mut out = vec![format!("reply error {code}")];
-                for (removal, closed) in removals.iter().zip(&statuses) {
-                    out.push(change(&removal.level_change()));
-                    out.push(status("status", closed));
-                }
-                assert_eq!(removals.len(), statuses.len());
+                out.extend(closing_lines(&removals, &statuses, &stored));
                 out.push(status("order", &e));
                 out.push("event end".into());
                 return out;
@@ -1232,8 +1273,6 @@ impl Replay {
         let mut out = vec![format!("reply ok {} {}", pending.oid, u8::from(resting))];
         out.extend(fill_lines(&done));
         out.extend(settle_lines(&done));
-        // Stored orders the position change cancelled (code 10).
-        out.extend(done.stored_statuses.iter().map(stored_status));
         let mut original = pending.as_book_request();
         original.sz = Sz(order.lots);
         // The crate has no builder for this record. A liquidation-market
@@ -1470,23 +1509,29 @@ impl Replay {
                 out.push(format!("fee {oid} {}", builder_text(&b.recipient, b.fee, shares)));
             }
         }
+        // Orders with a parent, a peer or children, resting or stored.
+        let resting = self.ex.perp_books.get(&ASSET).map_or(vec![], |b| b.open_orders());
+        let resting = resting
+            .into_iter()
+            .map(|o| (o.oid, o.parent_oid, o.peer_oid, &o.child_oids));
+        let stored = self.ex.open_orders.perp_stored.values().flatten();
+        let stored = stored.map(|(oid, s)| (*oid, s.parent_oid, s.peer_oid, &s.child_oids));
+        let mut links: Vec<_> = resting.chain(stored).collect();
+        links.sort_by_key(|row| row.0);
+        for (oid, parent, peer, children) in links {
+            if parent.is_none() && peer.is_none() && children.is_empty() {
+                continue;
+            }
+            let id = |v: Option<u64>| v.map_or("-".into(), |v| v.to_string());
+            let kids: Vec<String> = children.iter().map(u64::to_string).collect();
+            let kids = if kids.is_empty() { "-".into() } else { kids.join(",") };
+            let word = if self.trailing { "link" } else { "links" };
+            out.push(format!("{word} {oid} {} {} {kids}", id(parent), id(peer)));
+        }
         for (who, account) in &house.funding.accounts {
             if let Some(p) = account.positions.get(&OTHER.0) {
                 let leverage = house.margin.terms[&(*who, OTHER)].leverage;
                 out.push(format!("held {} {} {leverage}", name(who), p.size));
-            }
-        }
-        let resting = self.ex.perp_books.get(&ASSET).map_or(vec![], |b| b.open_orders());
-        let mut oids: Vec<u64> = resting.iter().map(|order| order.oid).collect();
-        oids.extend(self.ex.open_orders.perp_stored.values().flat_map(|orders| orders.keys()));
-        oids.sort_unstable();
-        for oid in oids {
-            let (parent, peer, children) = self.links(oid);
-            if parent.is_some() || peer.is_some() || !children.is_empty() {
-                let option = |id: &Option<u64>| id.map_or("-".into(), |id| id.to_string());
-                let ids: Vec<String> = children.iter().map(u64::to_string).collect();
-                let ids = if ids.is_empty() { "-".into() } else { ids.join(",") };
-                out.push(format!("links {oid} {} {} {ids}", option(parent), option(peer)));
             }
         }
         out
@@ -1516,6 +1561,23 @@ fn differences(vectors: &str) -> (usize, Vec<String>) {
 /// compared with the decoded entries in place of the head.
 fn differences_with(vectors: &str, maps: &str) -> (usize, Vec<String>) {
     run_vectors(vectors, maps, false)
+}
+
+/// `LINK_VECTORS` have the number of an order's children in place of their
+/// descriptions (`nested`).
+fn count_children(row: &mut String) {
+    let Some(at) = row.find(" {") else { return };
+    let (mut depth, mut count) = (0, 1);
+    for c in row[at..].chars() {
+        match c {
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            ';' if depth == 1 => count += 1,
+            _ => {}
+        }
+    }
+    row.truncate(at);
+    write!(row, " children {count}").unwrap();
 }
 
 /// As `differences_with`; `trailing` starts each replay as the trailing world
@@ -1570,15 +1632,12 @@ fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>
                 (f.len() == 3 && f[0] == m[2] && f[2] == m[4])
                     .then(|| format!("reply activate ok {} {} {}", f[0], f[1], m[6]))
             });
-            let mut row = decoded.unwrap_or_else(|| row.to_owned());
-            // The record of a filled order has its open children, which
-            // `PerpOrderStatus` leaves out.
-            if let Some(end) = row.find(" children ") {
-                row.truncate(end);
-            }
-            target.push(row);
+            target.push(decoded.unwrap_or_else(|| row.to_owned()));
         }
-        let rust = replay.as_mut().unwrap().transact(&line[2..]);
+        let mut rust = replay.as_mut().unwrap().transact(&line[2..]);
+        if !trailing {
+            rust.iter_mut().for_each(count_children);
+        }
         // The begin-block vectors have no lines for the operations before the block.
         if target.is_empty() && rust.first().is_some_and(|l| l.starts_with("reply ok") || l == "reply modify 0x1a2") {
             continue;
@@ -1644,6 +1703,18 @@ fn edited_modify_vectors_are_detected() {
 #[test]
 fn rust_trigger_modify_matches_target_call_for_call() {
     let (operations, failed) = differences(TRIGGER_VECTORS);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
+fn rust_linked_orders_match_target_call_for_call() {
+    let (operations, failed) = run_vectors(LINKED_VECTORS, "", true);
     assert!(operations > 0);
     assert!(
         failed.is_empty(),
@@ -2070,5 +2141,41 @@ fn edited_link_vectors_are_detected() {
         assert_ne!(edited[row], LINK_VECTORS.lines().nth(row).unwrap(), "{line}");
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+/// Each edit of a committed line about linked orders must be detected.
+#[test]
+fn edited_linked_vectors_are_detected() {
+    let row = |start: &str, has: &str| {
+        LINKED_VECTORS
+            .lines()
+            .position(|l| l.starts_with(start) && l.contains(has))
+            .unwrap_or_else(|| panic!("{start} .. {has}"))
+    };
+    let edits: [(usize, &str, &str); 7] = [
+        // The peer of a filled order goes with code 11.
+        (row("status A ABC", " 5 11 | "), " 5 11 | ", " 5 2 | "),
+        // The peer link that a resting order keeps.
+        (row("link 102 - 103 -", ""), " 103 ", " - "),
+        // A stored parent's child list names the consumed order still.
+        (row("link 100 - - 101,102", ""), "101,102", "102"),
+        // A child of a closing order inside its record.
+        (row("status A ABC", " {ABC "), " {ABC ", " {DEF "),
+        (row("status A ABC", "; ABC "), "; ABC ", "; DEF "),
+        // The activated order that its cancelled parent took along.
+        (row("reply activate error 19", ""), "19", "8"),
+        // The open-order cap does not hold back an activated order.
+        (row("user A 100000000 0 0 9000", ""), "9000", "8999"),
+    ];
+    for (row, from, to) in edits {
+        let edited: Vec<String> = LINKED_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], LINKED_VECTORS.lines().nth(row).unwrap(), "{from}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert_eq!(failed.len(), 1, "{from}: {failed:?}");
     }
 }

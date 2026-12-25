@@ -1,0 +1,93 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg=r0",
+    "--cfg=r1",
+    "--cfg=r3",
+    "--cfg=u1",
+    "--cfg=u2",
+    "--cfg=u3",
+    "--cfg=u4",
+    "--cfg=u5",
+    "--cfg=u6",
+    "--cfg=u7",
+    "--cfg=u8",
+    "--cfg=u9",
+    "--cfg=u10"
+   ]
+  },
+  "out": {
+   "manifest": "harness/Cargo.toml",
+   "units": 12,
+   "flags": [
+    "--cfg=a1",
+    "--cfg=r1",
+    "--cfg=r2",
+    "--cfg=r3",
+    "--cfg=r4",
+    "--cfg=u1",
+    "--cfg=u2",
+    "--cfg=u3",
+    "--cfg=u4",
+    "--cfg=u5",
+    "--cfg=u6",
+    "--cfg=u8",
+    "--cfg=u9",
+    "--cfg=u10",
+    "--cfg=u11"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Sub-deployer changes of an outcome deployer",
+  "issues": "#3919, #3906",
+  "notes": "Two functions behind the outcome operation that edits the sub-deployers of a deployer. They complete the chain of 0x3ce91a0 (RE-001-node115-outcome-sub-deployer-retain).\n\nObserved in the node code\n\n- 0x3c06ca0 looks up a 20-byte key in the hybrid map at +0x140 of its first argument (rows of 0x68 bytes, value of 0x50 bytes at +0x18 of the row) and returns the bare tag 0xef when it is\n  absent. It copies the table at +0x18 of the value, calls 0x469eb80 with that copy and the list, and passes an error on. After success it looks the key up a second time and replaces the table.\n  The list (22-byte rows, alignment 1) is released at the end in every case. Tag 0x1a2 stands for `Ok`.\n- 0x469eb80 copies the table once more and keeps a set of the pairs (action, user) that it has seen. List row: +0 allow, +1 action, +2 user. A pair that occurs twice gives \"duplicate sub-deployer\",\n  also when the flag differs. Otherwise the user is inserted into or removed from the set of the action. Then empty sets are taken out (0x3ce91a0), and more than three users in one of the\n  sets give \"too many sub-deployers\". Both errors have tag 0x191 with a pointer and the length 0x16 at +8 and +0x10: a `&'static str`, no allocation.\n- 0x469eb80 is the twin of 0x469e2e0 (RE-007-node115-dex-registry-sub-deployers-changed) without the deployer check and with a key of five values.\n- The three callers of 0x3c06ca0 (0x2c59960, 0x55cfe90, 0x55d1ff0) reach it through a pointer slot.\n\nInferred: all names, and the meaning of the other fields of the deployer record and of the first argument, which are plain words here.\n\nSpelling: the node stages the copy through a temporary. `get(..).map(|d| d.table.clone())` and `Some(old).cloned()` give that; `let Some(d) = get(..) else ..; d.table.clone()` gives 2,053 bytes for 0x3c06ca0.\n\nBuild devices: one crate built twice, with 5 units for 0x469eb80 and 12 for 0x3c06ca0; extra users of B-tree operations (`take_user` to `reset_table`, module `many`) and filler functions (`root_0` to\n`root_19`) behind the `--cfg` names in cases.json, found by a search over such sets; `a1` adds the caller. The first build exports `changed` under its plain name. They decide how rustc merges the units\nand say nothing about the node's own calls. The map and the harness layout come from RE-007-node115-dex-registry-sub-deployers-changed."
+ },
+ "bindings": {
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_NtNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes7outcome8DeployerEE16binary_search_byNCNvMs_NtB1h_6l1_mapINtB2H_5L1MapB17_B1d_E3get0EB1h_(\\.llvm\\.\\d+)?$": "0x4554ae0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionINtNtNtB4_5btree3set8BTreeSetAhj14_EEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB15_(\\.llvm\\.\\d+)?$": "0x4583c50",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionINtNtBa_3set8BTreeSetAhj14_ENtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x3924e00",
+  "^_RNvCs[0-9A-Za-z]+_28node115_sub_deployer_changes7changed(\\.llvm\\.\\d+)?$": "0x469eb80",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_NtNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes7outcome8DeployerEE16binary_search_byNCNvMs_NtB1h_6l1_mapINtB2H_5L1MapB17_B1d_E7get_mut0EB1h_(\\.llvm\\.\\d+)?$": "0x4554ae0",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionINtNtNtB6_5btree3set8BTreeSetAhj14_EEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB17_(\\.llvm\\.\\d+)?$": "0x4590c70",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionINtNtB7_3set8BTreeSetAhj14_EENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB19_(\\.llvm\\.\\d+)?$": "0x393fa50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryTNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionAhj14_ENtNtB9_7set_val9SetValZSTE12insert_entryB1m_(\\.llvm\\.\\d+)?$": "0x37058d0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6l1_mapINtB4_5L1MapNtB6_6ActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetAhj14_EE5entryB6_(\\.llvm\\.\\d+)?$": "0x3cd15f0",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6l1_mapINtB5_5EntryNtB7_6ActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetAhj14_EE10or_defaultB7_(\\.llvm\\.\\d+)?$": "0x3f19760",
+  "^_RINvMsi_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapAhj14_NtNtB8_7set_val9SetValZSTE6removeB18_ECs[0-9A-Za-z]+_28node115_sub_deployer_changes(\\.llvm\\.\\d+)?$": "0x3903190",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj14_NtNtB9_7set_val9SetValZSTE12insert_entryCs[0-9A-Za-z]+_28node115_sub_deployer_changes(\\.llvm\\.\\d+)?$": "0x3708fc0",
+  "^_RINvMCs[0-9A-Za-z]+_28node115_sub_deployer_changesINtNtB3_6l1_map5L1MapNtB3_6ActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetAhj14_EE6retainNCNvB3_7changed0EB3_(\\.llvm\\.\\d+)?$": "0x3ce91a0",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionINtNtB7_3set8BTreeSetAhj14_EENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x37cd990",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapTNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6ActionAhj14_ENtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB17_(\\.llvm\\.\\d+)?$": "0x3930870"
+ },
+ "cases": [
+  {
+   "address": "0x3c06ca0",
+   "build": "out",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes7outcomeNtB2_8Outcomes17set_sub_deployers(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Change the sub-deployers of one outcome deployer; nothing is stored when a change fails",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6l1_map5L1MapNtBL_6ActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetAhj14_EEEBL_(\\.llvm\\.\\d+)?$": "0x3cf3290"
+   }
+  },
+  {
+   "address": "0x469eb80",
+   "build": "main",
+   "symbol": "^changed(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Apply a list of sub-deployer changes to a copy of the outcome table: repeat and limit checks",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_28node115_sub_deployer_changes6l1_map5L1MapNtBL_6ActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetAhj14_EEEBL_(\\.llvm\\.\\d+)?$": "0x46ea6f0"
+   }
+  }
+ ]
+}

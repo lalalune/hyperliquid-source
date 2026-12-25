@@ -1,7 +1,7 @@
 //! Secondary-map type-3 descriptions, node #115 at 0x23cf34c.
 //! See RE-010-node115-exchange-perp-stored-description.
 use crate::{
-    clock::ExchangeTime, perp_trigger_cleanup::PerpStoredRemoval, trading::OrderError, Address,
+    clock::ExchangeTime, perp_links::PerpChildStatus, perp_trigger_cleanup::PerpStoredRemoval, trading::OrderError, Address,
 };
 use node115_assets::{PerpAsset, PerpMeta, Px, Side};
 use node115_orderbook::{OrderDescription, Tpsl, TriggerCondition};
@@ -25,6 +25,15 @@ pub enum PerpTriggerRule {
         best: Px,
         description: OrderDescription,
     },
+}
+
+impl PerpTriggerRule {
+    pub fn description(&self) -> OrderDescription {
+        match self {
+            Self::Fixed { condition, .. } => condition.description(),
+            Self::Trailing { description, .. } => *description,
+        }
+    }
 }
 
 impl Retracement {
@@ -122,10 +131,12 @@ pub struct PerpStoredStatus {
     pub reduce_only: bool,
     pub client_id: Option<[u8; 16]>,
     pub status: u8,
+    /// Orders its child list still names (RE-006-i3915-linked-orders).
+    pub children: Vec<PerpChildStatus>,
 }
 
 impl PerpStoredRemoval {
-    /// Childless finalization after recursive cancellation. Both size
+    /// The order alone; the caller adds the children, if any. Both size
     /// fields use the same number, and the TIF byte is always 5 (absent).
     pub fn describe(
         &self,
@@ -214,6 +225,7 @@ impl PerpStoredRemoval {
             reduce_only: order.reduce_only,
             client_id: order.cloid,
             status: self.code,
+            children: vec![],
         })
     }
 }

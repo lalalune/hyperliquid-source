@@ -221,8 +221,8 @@ def decode(image, va):
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(size)
+        kw.update(op='movimm', reg=r, imm=v, size=size)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -397,7 +397,7 @@ class Machine:
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
-                self.put(('reg', ins.reg), ins.imm, max(size, 4) if size != 1 else 1)
+                self.put(('reg', ins.reg), ins.imm, size)
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':

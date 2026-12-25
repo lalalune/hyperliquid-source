@@ -81,10 +81,10 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     };
     if cmd.subcommand != Subcommand::RunNonValidator
         || cmd.key.is_some()
-        || cmd
-            .flags
-            .iter()
-            .any(|flag| flag != "dry-run" && flag != "discover-gossip")
+        || cmd.flags.iter().any(|flag| {
+            !matches!(flag.as_str(), "dry-run" | "discover-gossip")
+                && !(flag == "verify-first-batch" && output.is_some())
+        })
         || cmd.values.keys().any(|key| {
             key != option
                 && key != "gossip-bind"
@@ -185,7 +185,11 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     let dry = cmd.flags.contains("dry-run");
     let selection = cmd.values.get("gossip-release").map(String::as_str);
     if let Some(output) = output {
-        return match bootstrap::run(config, bind, Path::new(output), dry, selection) {
+        let first = cmd
+            .flags
+            .contains("verify-first-batch")
+            .then_some(cmd.chain);
+        return match bootstrap::run(config, bind, Path::new(output), dry, selection, first) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("gossip bootstrap failed: {error}");

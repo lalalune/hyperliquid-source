@@ -1,0 +1,21 @@
+[package]
+name = "node115_force_increase_epoch"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tiny-keccak = { version = "=2.0.2", features = ["keccak"] }
+chrono = { version = "=0.4.38", default-features = false, features = ["alloc", "std"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.tiny-keccak]
+codegen-units = 1
+
+[workspace]

@@ -15,7 +15,7 @@ class MapWriters(unittest.TestCase):
     def test_replay_and_controls(self):
         r = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py"), "--controls"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("verified 9 functions 11312 bytes", r.stdout)
+        self.assertIn("verified 12 functions 18040 bytes", r.stdout)
         self.assertIn("controls rejected:", r.stdout)
 
     def test_locks_have_no_external_source(self):
