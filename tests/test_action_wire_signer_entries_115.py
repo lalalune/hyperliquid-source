@@ -84,14 +84,17 @@ class SignerEntries(unittest.TestCase):
             bodies = str((packet/'rebuilt.hex').relative_to(ROOT))
             group = {STRUCT: 'struct', ENTRY: 'entry', PUBLIC: 'public'}[packet]
             live, = [w for w in registry['windows'] if w['start'] == start]
+            orig = live
+            while isinstance(orig, dict) and orig.get('evidence') != records and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
             self.assertEqual(live['id'], f'node115-fp-action-wire-{group}-{start:x}')
-            self.assertEqual((live['component'], live['target'], live['evidence']),
+            self.assertEqual((live['component'], live['target'], orig['evidence']),
                              ('action-wire', 'node115', records))
             self.assertEqual(live['end'], r['end'])
             self.assertEqual(live['target_body_sha256'], r['target_body_sha256'])
-            self.assertEqual(live['source'], dict(path=bodies, encoding='hex', offset=r['source_offset'],
+            self.assertEqual(orig['source'], dict(path=bodies, encoding='hex', offset=r['source_offset'],
                                                   body_sha256=r['source_body_sha256']))
-            self.assertEqual(live['relocations'], dict(path=records, pointer=['records', index, 'relocations']))
+            self.assertEqual(orig['relocations'], dict(path=records, pointer=['records', index, 'relocations']))
             raw, target = self.body(r)
             fields = r['relocations']
             self.assertEqual(compare(raw, target, fields), r['comparison'])
