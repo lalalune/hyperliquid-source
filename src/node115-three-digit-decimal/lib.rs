@@ -636,6 +636,15 @@ pub enum LiteralInput<'a> {
     },
 }
 
+fn string_prefix(input: &[u8], cursor: &mut usize) -> Result<(usize, bool), u8> {
+    let first = *input.get(*cursor).ok_or(0u8)?;
+    let length = header_integer(input, cursor, HeaderPrefix::Seven)? as usize;
+    if length > input.len() - *cursor {
+        return Err(2);
+    }
+    Ok((length, first & 128 != 0))
+}
+
 /// Follow 0x177bb00 through the two unencoded string reads. Errors
 /// carry the byte stored at output +0 with tag 8 at +64. This projects
 /// the scan offset before the rewind at 0x177bd51 and descriptor construction.
@@ -651,12 +660,8 @@ pub fn literal_input<'a>(
     }
     let mut name = None;
     loop {
-        let first = *input.get(*cursor).ok_or(0u8)?;
-        let length = header_integer(input, cursor, Seven)? as usize;
-        if length > input.len() - *cursor {
-            return Err(2);
-        }
-        if first & 128 != 0 {
+        let (length, encoded) = string_prefix(input, cursor)?;
+        if encoded {
             return Ok(LiteralInput::Encoded { name, length });
         }
         let bytes = &input[*cursor..*cursor + length];
@@ -829,5 +834,76 @@ impl HeaderRing {
                 Dynamic(self.base.wrapping_add(slot.wrapping_mul(72)))
             }
         })
+    }
+}
+
+/// Indexed-name path of 0x177bb00. Error denotes output tag 8.
+/// Dynamic and encoded cases stop before cloning or decoding respectively.
+#[derive(Debug, Eq, PartialEq)]
+pub enum IndexedValue {
+    Error(u8),
+    CloneAt(u64),
+    Encoded {
+        header: HeaderLookup,
+        length: usize,
+    },
+    Dispatch {
+        header: HeaderLookup,
+        selector: u8,
+        value: RawSplit,
+    },
+}
+
+impl LiteralBuffer {
+    /// Project up to the call at 0x177bd0b. A scan error retains its
+    /// consumed prefix. None excludes zero index, inconsistent buffer
+    /// inputs and unsupported split failures without committing changes.
+    pub fn indexed_value(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+    ) -> Option<IndexedValue> {
+        use HeaderLookup::*;
+        use IndexedValue::*;
+        if input.len() as u64 != self.length || self.cursor > self.length {
+            return None;
+        }
+        let mut scan = self.cursor as usize;
+        let prefix = if incremental { HeaderPrefix::Six } else { HeaderPrefix::Four };
+        let mut read = || {
+            let index = header_integer(input, &mut scan, prefix)?;
+            if index == 0 {
+                return Ok(None);
+            }
+            let header = ring.lookup(index)?;
+            let selector = match header {
+                Dynamic(address) => return Ok(Some(CloneAt(address))),
+                Ordinary { .. } => 0,
+                Authority => 1,
+                Method(_) => 2,
+                Scheme(_) => 3,
+                Path(_) => 4,
+                Status(_) => 6,
+            };
+            let saved = scan;
+            let (length, encoded) = string_prefix(input, &mut scan)?;
+            if encoded {
+                return Ok(Some(Encoded { header, length }));
+            }
+            let mut buffer = *self;
+            buffer.cursor = saved as u64;
+            let Some(value) = buffer.split_raw((scan - saved) as u64, length as u64, control) else {
+                return Ok(None);
+            };
+            *self = buffer;
+            Ok(Some(Dispatch { header, selector, value }))
+        };
+        let result = read().unwrap_or_else(|code| Some(Error(code)));
+        if matches!(result, Some(Error(_) | CloneAt(_) | Encoded { .. })) {
+            self.cursor = scan as u64;
+        }
+        result
     }
 }
