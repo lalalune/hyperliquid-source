@@ -345,6 +345,13 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
+    if byte == 0x8F:
+        # POP r/m: only /0 is defined. The stack operand is 64-bit, or
+        # 16-bit under 66 (REX.W wins); there is no 32-bit stack form.
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("pop r/m group reg field at %#x" % va)
+        return finish("poprm", rm, w=2 if opsize and not wide else 8)
     if byte == 0x90:
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
@@ -844,6 +851,13 @@ class Machine:
             return target
         elif op == "jmpi":
             return self.get(row.a, width)
+        elif op == "poprm":
+            # The popped value is read and rsp moves before the
+            # destination is written, so pop [rsp] addresses the slot
+            # above the popped one and pop rsp ends at the popped value.
+            value = self.memory.read(self.regs[RSP], width)
+            self.regs[RSP] += width
+            self.put(row.a, width, value)
         elif op in ("pushimm", "pushrm"):
             value = row.target if op == "pushimm" else self.get(row.a, width)
             if width == 2:
