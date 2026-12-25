@@ -1,0 +1,32 @@
+{
+ "windows": [
+  {
+   "id": "node115-exchange-mark-negative-55a1de0",
+   "start": "0x55a1de0",
+   "end": "0x55a2044",
+   "probe": "probe",
+   "symbol": "13mark_negative"
+  },
+  {
+   "id": "node115-exchange-mark-negative-55a2050",
+   "start": "0x55a2050",
+   "end": "0x55a22b4",
+   "probe": "probe",
+   "symbol": "13mark_negative"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg inline_net"
+  ],
+  [
+   "probe",
+   "--cfg and_sentinel"
+  ],
+  [
+   "probe",
+   "-C codegen-units=16"
+  ]
+ ]
+}
