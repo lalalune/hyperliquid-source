@@ -398,6 +398,14 @@ class Machine:
         else:
             p = 1
         w = 8 if rex & 8 else 4
+        # xchg rAX, reg (90-97); 90 without REX.B is nop and leaves rax
+        # untouched, flags unchanged, 32-bit form zero-extends both sides
+        if 0x90 <= b <= 0x97:
+            r = (b - 0x90) | ((rex & 1) << 3)
+            if r:
+                m = (1 << (8 * w)) - 1
+                self.regs[0], self.regs[r] = self.regs[r] & m, self.regs[0] & m
+            return rip + p
         # push / pop
         if 0x50 <= b <= 0x57:
             self.push(self.regs[(b - 0x50) | ((rex & 1) << 3)])
