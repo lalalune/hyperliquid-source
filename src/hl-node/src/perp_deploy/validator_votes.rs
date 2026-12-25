@@ -56,14 +56,23 @@ impl Deployment {
         }
     }
 
-    /// `G`, which has no market on the main DEX.
-    pub(crate) fn fee_mode_by_vote(&self, coin: &str, perps: &PerpLedger) -> Result<Result<(), u16>, String> {
-        if registry::dex_name_from_symbol(coin).is_empty() {
+    /// `G`: `lift` takes the block of the growth mode away again.
+    pub(crate) fn fee_mode_by_vote(
+        &mut self,
+        coin: &str,
+        lift: bool,
+        perps: &PerpLedger,
+    ) -> Result<Result<(), u16>, String> {
+        let (pdi, index) = match self.find_coin(coin, perps) {
+            Ok(found) => found,
+            Err(tag) => return Ok(Err(tag)),
+        };
+        if pdi.is_main() {
             return Ok(Err(TAG_UNKNOWN_DEX));
         }
-        match self.find_coin(coin, perps) {
-            Err(tag) => Ok(Err(tag)),
-            Ok(_) => Err(format!("a vote sets the fee of {coin}, which is not implemented")),
+        match self.registry.block_growth_mode(pdi, index, lift) {
+            Ok(()) => Ok(Ok(())),
+            Err(error) => error.tag().map(Err).ok_or_else(|| format!("{error:?}")),
         }
     }
 }

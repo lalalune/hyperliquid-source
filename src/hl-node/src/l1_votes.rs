@@ -306,7 +306,7 @@ impl Targets<'_> {
             }
             VoteKey::D(coin) => deployment?.halt_by_vote(text(coin), self.perps, self.now),
             VoteKey::P(dex, on) => deployment?.disable_by_vote(text(dex), *on, self.now),
-            VoteKey::G(coin, _) => deployment?.fee_mode_by_vote(text(coin), self.perps),
+            VoteKey::G(coin, lift) => deployment?.fee_mode_by_vote(text(coin), *lift, self.perps),
             // `+0x338`, the names that the registration at `0x3c48b40` keeps for a deployer.
             VoteKey::C(name, user) => {
                 let tokens = deployment?.spot_tokens.as_mut().ok_or("the reserved token names are not known")?;

@@ -70,6 +70,18 @@ fn install_with(node: &mut NodeEngine, ms: u64, bytes: &[u8], stakes: [u64; 3]) 
     }
 }
 
+/// Asset 0 of the main DEX.
+fn list_btc(node: &mut NodeEngine) {
+    let market = crate::perp_ledger::PerpMarket {
+        name: "BTC".into(),
+        sz_decimals: 2,
+        margin_table: 1,
+        oracle_px: 10,
+        mark_px: 10,
+    };
+    node.ledgers.perps.markets.push(market);
+}
+
 /// The replies to three votes, each in its own block.
 fn poll(node: &mut NodeEngine, ms: u64, bytes: &[u8]) -> [ActionResult; 3] {
     install(node, ms, bytes);
@@ -146,6 +158,7 @@ fn votes_restrict_a_user_and_keep_a_token_name() {
 fn a_refused_change_is_the_reply_to_the_deciding_vote() {
     let home = Home::new("l1-refused");
     let mut node = engine(&home);
+    list_btc(&mut node);
     let before = rows(&node);
     let e = |token, treasury_staker| {
         Vote::E(EvmRebalance {
@@ -162,6 +175,8 @@ fn a_refused_change_is_the_reply_to_the_deciding_vote() {
         (Vote::P("", true), 0x156),
         (Vote::P("qq", true), 0x156),
         (Vote::G("BTC", true), 0x156),
+        (Vote::G("BTC", false), 0x156),
+        (Vote::G("ETH", false), 0x68),
         (Vote::G("xyz:BAD", true), 0x68),
         (e(99, [2; 20]), 0xfa),
         (e(1, [2; 20]), 0x101),
@@ -275,10 +290,49 @@ fn a_vote_for_new_outcome_tokens_is_counted_but_not_decided() {
 }
 
 #[test]
+fn a_vote_blocks_the_growth_mode_until_the_next_one_lifts_it() {
+    use action_wire::user::nested::perp::DeployerFee;
+    use dex_registry::metadata_reader::GrowthMode::{self, Blocked, Disabled, Enabled};
+    use dex_registry::registry::deployer_fees::deployer_fees;
+    let home = Home::new("l1-growth");
+    let mut node = engine(&home);
+    let set = |scale, growth_mode| {
+        wire(PerpDeploy::SetDeployerFees([("xyz:NEW", DeployerFee { scale, growth_mode })].into_iter().collect()))
+    };
+    let fees = |node: &NodeEngine| -> Vec<(u64, f64, GrowthMode, bool)> {
+        let row = node.deployment().unwrap().dex("xyz").unwrap();
+        let states = deployer_fees(&row.metadata).unwrap();
+        states.iter().map(|(k, s)| (*k, s.fs, s.gm, s.lct.is_some())).collect()
+    };
+    let block = vote(Vote::G("xyz:NEW", false));
+    let lift = vote(Vote::G("xyz:NEW", true));
+    apply(&mut node, OWNER, START + 10, set("9.5", true), Applied);
+    assert_eq!(fees(&node), [(10_000, 9.5, Enabled, true)]);
+    // Nothing to lift.
+    assert_eq!(poll(&mut node, START + 20, &lift), [Applied, Applied, Applied]);
+    assert_eq!(fees(&node), [(10_000, 9.5, Enabled, true)]);
+    assert_eq!(poll(&mut node, START + 30, &block), [Applied, Applied, Applied]);
+    assert_eq!(fees(&node), [(10_000, 3.0, Blocked, false)]);
+    let mut node = home.reopen(node);
+    // The deployer has no wait after the vote, but gets no growth mode.
+    apply(&mut node, OWNER, START + 40, set("2", true), Rejected(0xf7));
+    apply(&mut node, OWNER, START + 41, set("2", false), Applied);
+    assert_eq!(fees(&node), [(10_000, 2.0, Blocked, true)]);
+    // One tracker entry for each choice: the decided `lift` is still kept.
+    node.ledgers.l1_votes = Some(L1Votes::new(0.0, true, BucketGuard::new(HOUR)));
+    assert_eq!(poll(&mut node, START + 50, &lift), [Applied, Applied, Applied]);
+    assert_eq!(fees(&node), [(10_000, 2.0, Disabled, false)]);
+    apply(&mut node, OWNER, START + 60, set("2", true), Applied);
+    assert_eq!(fees(&node), [(10_000, 2.0, Enabled, true)]);
+    home.reopen(node);
+}
+
+#[test]
 fn a_block_is_refused_where_the_change_is_not_known() {
     let home = Home::new("l1-unknown");
     let mut node = engine(&home);
-    let (bytes, ms) = (vote(Vote::G("xyz:NEW", true)), START + 10);
+    list_btc(&mut node);
+    let (bytes, ms) = (vote(Vote::D("BTC")), START + 10);
     install(&mut node, ms, &bytes);
     for i in 0..2 {
         assert_eq!(send(&mut node, ms + i, &[action(ms + i, &bytes)]).unwrap(), [Applied]);
