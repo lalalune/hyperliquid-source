@@ -48,7 +48,7 @@ FIRST_PARTY_PREFIXES = (
 )
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -244,6 +244,24 @@ def load_registry_intervals():
         rows.extend(json.loads((ROOT / shard).read_text())["windows"])
     return sorted((w["start"], w["end"]) for w in rows
                   if w.get("target") == "node115" and not w.get("id", "").startswith(WINDOW_PREFIX))
+
+
+def superseded_starts(records):
+    """Starts of records whose id is no longer registered because a window of exactly the same extent replaced it."""
+    registered, held = {}, set()
+    for w in load_registry(ROOT)["windows"]:
+        if w.get("target") == "node115":
+            registered[w["id"]] = (w["start"], w["end"])
+            held.add((w["start"], w["end"]))
+    out = set()
+    for r in records:
+        extent = (r["start"], r["end"])
+        if r["id"] in registered:
+            assert registered[r["id"]] == extent, f"registered extent differs at {r['start']:#x}"
+        else:
+            assert extent in held, f"record at {r['start']:#x} is neither registered nor superseded"
+            out.add(r["start"])
+    return out
 
 
 def overlaps_any(merged, s: int, e: int) -> bool:
@@ -482,6 +500,7 @@ def verify():
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
     occupied = load_registry_intervals()
+    superseded = superseded_starts(doc["records"])
     try:
         import capstone  # noqa: F401
         have_cs = True
@@ -497,7 +516,7 @@ def verify():
         assert s >= prev_end and s < TEXT_MID
         prev_end = e
         assert fde_by_start.get(s) == e, f"not an exact FDE at {s:#x}"
-        assert not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
+        assert s in superseded or not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
         assert classify_symbol(r["source_symbol"]) == (r["dependency"], r["crate"])
         assert r["crate"] not in members[r["source_build"]], (hex(s), r["crate"])
         body = bodies[r["source_offset"]:r["source_offset"] + r["bytes"]]
@@ -517,7 +536,8 @@ def verify():
     assert total == doc["total_bytes"] and raw == doc["raw_equal_bytes"]
     assert len(doc["records"]) == doc["window_count"] and rq == doc["relocation_qualified_windows"]
     n = len(doc["records"])
-    print(f"VERIFIED: {n} same-extent windows, {total:,} B, {rq} relocation-qualified, {raw:,} raw-equal B")
+    print(f"VERIFIED: {n} same-extent windows, {total:,} B, {rq} relocation-qualified, {raw:,} raw-equal B; "
+          f"{len(superseded)} superseded by same-extent windows")
 
 
 def main():
