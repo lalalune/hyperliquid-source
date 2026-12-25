@@ -18,6 +18,7 @@ program, CIE, personality, LSDA and type entries come from the source packet's o
 | `0x2a1fd20` `eth_feeHistory` handler poll | [batch 19](../RE-011-node115-evm-rpc-identity-batch-19/README.md) | padding |
 | `0x2a2a0e0` `eth_call` handler poll | [batch 20](../RE-011-node115-evm-rpc-identity-batch-20/README.md) | equal |
 | `0x2a2cb70` `eth_getLogs` handler poll | [batch 21](../RE-011-node115-evm-rpc-identity-batch-21/README.md) | equal |
+| `0x2e3cb60` JSON-RPC route poll | [batch 22](../RE-011-node115-evm-rpc-identity-batch-22/README.md) | equal |
 
 `padding` means only trailing `DW_CFA_nop` bytes differ; the LSDA, CIE, personality and types are equal.
 
