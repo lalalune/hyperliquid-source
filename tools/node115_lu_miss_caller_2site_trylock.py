@@ -425,27 +425,77 @@ def toff(va):
 
 def strict_lines(text):
     _text(text, "objdump text")
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
     out = []
-    last_addr = 0
-    for line in text.split("\n"):
-        if not line:
-            continue
-        if line.endswith(":     file format elf64-x86-64") \
-                or re.match(r"Disassembly of section \S+:\Z", line) \
-                or _LABEL_RE.match(line):
-            continue
+    stage = 0
+    label_addr = None
+    expect = None
+    prev_shown = 0
+    for line in lines:
+        if expect is None:
+            if not line:
+                continue
+            if line.endswith(":     file format elf64-x86-64") \
+                    and line[:-len(":     file format elf64-x86-64")]:
+                if stage > 0:
+                    raise ValueError(
+                        "objdump file-format banner is repeated or "
+                        "out of order: %r" % line)
+                stage = 1
+                continue
+            if re.match(r"Disassembly of section \S+:\Z", line):
+                if stage > 1:
+                    raise ValueError(
+                        "objdump section banner is repeated or "
+                        "out of order: %r" % line)
+                stage = 2
+                continue
+            if _LABEL_RE.match(line):
+                if stage > 2:
+                    raise ValueError(
+                        "objdump label line is repeated or "
+                        "out of order: %r" % line)
+                stage = 3
+                label_addr = _va(int(line.split(" ", 1)[0], 16),
+                                 "label address")
+                continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
-            if addr <= last_addr:
-                raise ValueError("objdump addresses are not increasing")
-            last_addr = addr
+            addr_text = cont.group(1)
+            if len(addr_text) > 1 and addr_text.startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
+            addr = _va(int(addr_text, 16), "continuation address")
+            size = len(line.split("\t")[1].strip().split(" "))
+            if expect is None or prev_shown != 7 or addr != expect \
+                    or size > 7:
+                raise ValueError(
+                    "objdump continuation line is not accounted "
+                    "for: %r" % line)
+            expect = addr + size
+            prev_shown = size
             continue
         addr, _mnemonic, _operands = _insn_line(line)
-        if addr <= last_addr:
-            raise ValueError("objdump addresses are not increasing")
-        last_addr = addr
+        size = len(line.split("\t")[1].strip().split(" "))
+        if size > 7:
+            raise ValueError(
+                "objdump instruction byte column overlong: %r" % line)
+        if expect is None:
+            if label_addr is not None and addr != label_addr:
+                raise ValueError(
+                    "objdump label address %#x does not match first "
+                    "instruction %#x" % (label_addr, addr))
+        elif addr != expect:
+            raise ValueError(
+                "objdump exhibit does not tile exactly: %#x after "
+                "expected %#x" % (addr, expect))
+        expect = addr + size
+        prev_shown = size
         out.append(line)
+    if not out:
+        raise ValueError("objdump exhibit has no instruction lines")
     return out
 
 
@@ -860,7 +910,12 @@ def main(argv=()):
 
     obj = _decode_text(read(os.path.join(PACKET, NAME + ".objdump.txt")),
                        "objdump exhibit")
-    lines = strict_lines(obj)
+    try:
+        lines = strict_lines(obj)
+    except ValueError as exc:
+        check("strict lines parse", False, str(exc))
+        print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+        return 1
     check("strict lines 363", len(lines) == 363, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if re.search(r"\tcall\s", l)]
