@@ -176,7 +176,7 @@ pub struct PerpMatchStep {
     pub fill: Option<(PerpFill, SettledPerpFill)>,
 }
 
-fn fill_builder(record: &OrderBuilder) -> Builder {
+pub(crate) fn fill_builder(record: &OrderBuilder) -> Builder {
     Builder {
         builder: record.recipient,
         fee: record.fee,
