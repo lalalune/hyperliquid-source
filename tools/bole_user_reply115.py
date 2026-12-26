@@ -15,6 +15,52 @@ the bytes show. Standard library only.
     python3 tools/bole_user_reply115.py --out <dir> [--vectors N] [--no-mutants]
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import hashlib
 import json
@@ -597,7 +643,7 @@ def spec(case, layout, m=frozenset()):
         if "no_guard" in m:
             tag = 1
         else:
-            tag = int(high <= E14 if "guard_le" in m else high < E14)
+            tag = strict_int(high <= E14 if "guard_le" in m else high < E14)
         word = (quotient >> 64) & TOP if "quotient_high" in m else quotient & TOP
         return tag, word
 
@@ -1625,8 +1671,8 @@ def rust_vectors(harness, vectors=250):
         reply = after[ALLOCS - HEAP_BASE:ALLOCS - HEAP_BASE + REPLY_SIZE] if outcome == "reply" else b""
         kind = "gas_reply_len" if case.reply_len != REPLY_SIZE else "vector" if case.name.startswith("vector") else case.name.split(":")[0].split(",")[0]
         result = [str(int.from_bytes(reply[i * 32:i * 32 + 32], "big")) for i in range(4)] if reply else ["-"] * 4
-        rows.append([kind.replace("\t", " "), case.input_len, case.gas, case.reply_len, int(ok), token if ok else "-", case.count, int(token_found),
-                     int(entry_found)] + list(value) + list(rec) + [outcome, words[4] if reply else "-"] + result + [reply.hex() if reply else "-"])
+        rows.append([kind.replace("\t", " "), case.input_len, case.gas, case.reply_len, strict_int(ok), token if ok else "-", case.count, strict_int(token_found),
+                     strict_int(entry_found)] + list(value) + list(rec) + [outcome, words[4] if reply else "-"] + result + [reply.hex() if reply else "-"])
     return rows
 
 
