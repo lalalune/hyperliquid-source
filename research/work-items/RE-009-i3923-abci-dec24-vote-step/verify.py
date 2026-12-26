@@ -14,6 +14,7 @@ import os
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -24,6 +25,16 @@ marks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(marks)
 base = marks.base
 need, sha, ROOT = base.need, base.sha, base.ROOT
+
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
+
+
+def compiler_shard(path, packet):
+    """Recover the original rows, checking each intervening placement against #115."""
+    live = json.loads(path.read_text())
+    return {**live, "windows": [packet_row(w, packet) for w in live["windows"]]}
+
 
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/fp-abci-3923-dec24-vote-step.json"
@@ -261,7 +272,7 @@ def main():
         compare(node, windows, first)
     raw, doc, shard = assemble(node, windows, body)
     need(raw == (HERE / "bodies.bin").read_bytes() and doc == json.loads((HERE / "records.json").read_text()), "records")
-    need(shard == json.loads(SHARD.read_text()), "shard")
+    need(shard == compiler_shard(SHARD, HERE.name), "shard")
     for r in doc["records"]:
         print("%#x..%#x %d/%d raw, %d/%d outside %d relocations" % (
             r["start"], r["end"], r["raw_equal_bytes"], SIZE, r["equal_non_relocation_bytes"],
