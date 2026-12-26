@@ -1,0 +1,6 @@
+# RE-009 node #115: abci audited relocation-field placement (wave-2, 22 windows)
+
+- Target: `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Scope: promotes all 22 remaining relocation-only first-party `abci` windows (3,795 B, 91 audited 4-byte ELF relocations, 0 TLS relaxations) across 2 shards (`exact-copies.json` 21, `small-listed-bodies-3929.json` 1) to raw-equal (`placed.bin`), preserving `prior_candidate` on every promoted window.
+- Non-relocation bytes modified: 0. New code windows added: 0. `dependency` omitted; `identity` remains `false`.
+- Verification: `python3 -B research/work-items/RE-009-node115-agy-abci-relocation-fields-w2/verify.py --self-test` (pure Python stdlib, 8/8 negative controls rejected).

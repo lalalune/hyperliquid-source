@@ -104,13 +104,19 @@ class VoteActionPrettyJson(unittest.TestCase):
                 with self.subTest(span=f'{start:x}..{end:x}', control=f'census {field}'):
                     self.assertFalse(replay(packet_dir, changed, interval, src, tgt))
 
-            for field in ('id', 'evidence'):
+            for field in ('id', 'evidence', 'component'):
                 changed = copy.deepcopy(original_windows)
                 owner = next(w for w in changed if w['id'] == pin['registry_id'])
                 owner[field] = 'broken'
                 with self.subTest(span=f'{start:x}..{end:x}', control=f'registry {field}'):
                     with patch.object(lineage, 'registry_windows', return_value=changed):
                         self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
+            changed = copy.deepcopy(original_windows)
+            owner = next(w for w in changed if w['id'] == pin['registry_id'])
+            owner['source']['offset'] += 1
+            with self.subTest(span=f'{start:x}..{end:x}', control='live offset'):
+                with patch.object(lineage, 'registry_windows', return_value=changed):
+                    self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
             changed = copy.deepcopy(original_windows)
             owner = next(w for w in changed if w['id'] == pin['registry_id'])
             owner['prior_candidate']['source']['offset'] += 1

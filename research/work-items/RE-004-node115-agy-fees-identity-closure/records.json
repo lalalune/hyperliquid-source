@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "component": "fees",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "pillars": {
+    "denominator": {
+      "counted_functions": 488,
+      "first_party_functions": 486,
+      "field_writer_dep_functions": 2,
+      "counted_bytes": 728731,
+      "open_functions": 0
+    },
+    "code_identity": {
+      "raw_equal_functions": 488,
+      "raw_equal_bytes": 728731,
+      "normalized_only_functions": 0,
+      "fde_exact_functions": 488,
+      "global_code_overlaps": 0
+    },
+    "call_and_got_closure": {
+      "direct_text_targets": 1373,
+      "got_text_targets": 70,
+      "plt_targets": [
+        "0x63f0a50"
+      ],
+      "unregistered_direct": 0,
+      "unregistered_got_text": 0
+    },
+    "data_and_vtable_closure": {
+      "distinct_data_refs": 1018,
+      "by_section": {
+        ".rodata": 769,
+        ".data.rel.ro": 241,
+        ".data": 8
+      },
+      "uncovered_data_refs": 0,
+      "vtable_text_slots": 65,
+      "unregistered_vtable_slots": 0
+    },
+    "unwind_closure": {
+      "counted_verified": 488,
+      "counted_equal": 481,
+      "counted_padding": 7,
+      "dep_verified": 84,
+      "dep_equal": 83,
+      "dep_padding": 1,
+      "missing_or_non_equal": 0
+    },
+    "progress_gate": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": true
+      },
+      "total_function_windows": 488,
+      "raw_equal_bodies": 488,
+      "normalized_only_bodies": 0
+    }
+  }
+}

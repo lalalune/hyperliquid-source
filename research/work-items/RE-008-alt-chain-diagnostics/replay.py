@@ -19,12 +19,13 @@ ELF = runpy.run_path(str(HERE.parent / "RE-008-node115-staking-state-field-visit
 compare = ELF["byte_progress"].compare
 CONSENSUS_OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
 MOVED = runpy.run_path(str(HERE.parent / "RE-001-node115-function-owners/moved.py"))["restore"]
+L1_SHARED_OWNERS = runpy.run_path(str(HERE.parent / "RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 STAKING_OWNERS = runpy.run_path(str(HERE.parent / "RE-008-i3928-staking-owner-corrections-115/corrections.py"))["restore"]
 
 
 def OWNERS(registry):
     """The registry as this packet was built: owner moves made since then are undone, newest first."""
-    return CONSENSUS_OWNERS(dict(registry, windows=MOVED(STAKING_OWNERS(registry["windows"]))))
+    return CONSENSUS_OWNERS(dict(registry, windows=MOVED(STAKING_OWNERS(L1_SHARED_OWNERS(registry["windows"])))))
 
 
 def own_rows(registry):
