@@ -2,6 +2,7 @@ import collections
 import csv
 import hashlib
 import json
+import re
 import runpy
 import sys
 import unittest
@@ -74,7 +75,17 @@ class L1SharedBinaryInventory115Test(unittest.TestCase):
         for r in rows("moves.tsv"):
             self.assertIn(r["strength"], ("strong", "probable"), r["start"])
             touches = bool({r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & peer)
-            self.assertEqual(r["scope"], "agreed" if r["start"] in agreed else "peer" if touches else "waits" if "QuorumStatus" in r["evidence"] else "now", r["start"])
+            # These two #115 visitors also touch action-wire. Publication takes priority.
+            if re.search(r"\bQuorumStatus\b", r["evidence"]):
+                expected = "waits"
+            elif r["start"] in agreed:
+                expected = "agreed"
+            else:
+                expected = "peer" if touches else "now"
+            self.assertEqual(r["scope"], expected, r["start"])
+        self.assertEqual({r["start"] for r in rows("moves.tsv")
+                          if r["scope"] == "waits" and r["owner_on_main"] == "action-wire"},
+                         {"0x3669cd0", "0x535b1f0"})
 
     def test_recorded_moves_can_be_undone(self) -> None:
         moved, log = rows("moved.tsv"), {}

@@ -68,10 +68,12 @@ A gate can not be judged before these have an owner. The binary shows none so fa
 
 ## Owner moves
 
-[moves.tsv](moves.tsv) lists every change that strong or probable evidence asks for. `now` (9) may be moved from here. `peer` (37) touches action-wire, bridge, fees or
+[moves.tsv](moves.tsv) lists every change that strong or probable evidence asks for. `now` (9) may be moved from here. `peer` (35) touches action-wire, bridge, fees or
 transport and waits for a yes of the session that works on them. `agreed` (9) has that yes, and that session moves the rows itself ([peer-yes.tsv](peer-yes.tsv)).
-`waits` (61) are bodies of `QuorumStatus`: rule T3 gives the type to l1-shared (probable), but the type table on main still says abci, so they stay where they are
-until that table is corrected. They are counted in the list above.
+`waits` (63) are bodies of `QuorumStatus`: rule T3 gives the type to l1-shared (probable), but the type table on main still says abci, so they stay where they are
+until that table is corrected. They are counted in the list above. This includes the two 508-byte action-wire readers
+at `0x3669cd0` and `0x535b1f0`. Their calls to `0x3140e50` and `0x4bdbcc0` lead to the Q/N readers listed in
+[decisions.tsv](decisions.tsv). The publication hold applies even when another component owns the window.
 
 [moved.tsv](moved.tsv) lists the 286 windows (573,411 B) whose owner this packet has changed in the registry, with the old owner, rule and evidence. Nine windows held in
 the registry index itself are still under `now`; only the owner of the index can edit them. [l1_shared_moves.py](l1_shared_moves.py) gives older packets the owners from before.
