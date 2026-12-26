@@ -12,6 +12,52 @@ Provides:
 
 Static parsing only; the captured node binary is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 from collections import Counter
 import hashlib
@@ -182,7 +228,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     if bulk_path.is_file() and bulk_path.resolve() not in excluded:
         for line in bulk_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
-            va = int(parts[0], 16)
+            va = strict_int(parts[0], 16)
             fde_b, lsda_b = frame_sizes(target.frame(va))
             put(va, {"result": parts[1], "record": parts[2], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": BULK_RESULTS})
@@ -192,7 +238,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     if bv_path.is_file() and bv_path.resolve() not in excluded:
         for line in bv_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
-            va = int(parts[0], 16)
+            va = strict_int(parts[0], 16)
             fde_b, lsda_b = frame_sizes(target.frame(va))
             put(va, {"result": parts[3], "record": parts[4], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": BV_RESULTS, "harness": parts[7], "symbol": parts[8]})
@@ -202,8 +248,8 @@ def import_ledgers(target, root=ROOT, exclude=()):
     if n7_path.is_file() and n7_path.resolve() not in excluded:
         for line in n7_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
-            va = int(parts[0], 16)
-            put(va, {"result": parts[3], "record": parts[4], "fde_bytes": int(parts[6]), "lsda_bytes": int(parts[7]),
+            va = strict_int(parts[0], 16)
+            put(va, {"result": parts[3], "record": parts[4], "fde_bytes": strict_int(parts[6]), "lsda_bytes": strict_int(parts[7]),
                      "evidence": NATIVE7_RESULTS, "harness": parts[8], "symbol": parts[9]})
 
     # 4. Settled call-site windows (records.json)
@@ -213,7 +259,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         for w in doc.get("windows", []):
             status = w.get("status", "")
             if status.startswith("settled"):
-                va = int(w["start"], 16)
+                va = strict_int(w["start"], 16)
                 fr = target.frame(va)
                 fde_b, lsda_b = frame_sizes(fr)
                 put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b, "lsda_bytes": lsda_b,
@@ -232,7 +278,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                     continue
                 res, crec = parts[i_res], parts[i_crec]
                 if res in VALID_RESULTS and HEX16.match(crec):
-                    va = int(parts[i_st], 16)
+                    va = strict_int(parts[i_st], 16)
                     if va in target.fdes:
                         fde_b, lsda_b = frame_sizes(target.frame(va))
                         put(va, {"result": res, "record": crec, "fde_bytes": fde_b, "lsda_bytes": lsda_b,
@@ -252,7 +298,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         idx_rec = hdr.index("record")
         for line in lines[1:]:
             parts = line.split("\t")
-            va = int(parts[idx_start], 16)
+            va = strict_int(parts[idx_start], 16)
             if va not in target.fdes:
                 continue
             fde_b, lsda_b = frame_sizes(target.frame(va))
@@ -268,7 +314,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             i_st, i_res, i_rec = hdr.index("start"), hdr.index("result"), hdr.index("record")
             for line in lines[1:]:
                 parts = line.split("\t")
-                va = int(parts[i_st], 16)
+                va = strict_int(parts[i_st], 16)
                 if va not in target.fdes:
                     continue
                 fde_b, lsda_b = frame_sizes(target.frame(va))
@@ -284,7 +330,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                 changed = json.loads(line[len(prefix):])
                 for hex_va, pair in changed.items():
                     if isinstance(pair, list) and len(pair) == 2 and pair[1] == "equal":
-                        va = int(hex_va, 16)
+                        va = strict_int(hex_va, 16)
                         if va in target.fdes:
                             fr = target.frame(va)
                             fde_b, lsda_b = frame_sizes(fr)
@@ -310,7 +356,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             res = parts[i_res]
             if res not in VALID_RESULTS:
                 continue
-            va = int(parts[i_st], 16)
+            va = strict_int(parts[i_st], 16)
             if va not in target.fdes:
                 continue
             fr = target.frame(va)
@@ -342,12 +388,12 @@ def import_ledgers(target, root=ROOT, exclude=()):
             parts = line.split("\t")
             if len(parts) <= max(i_sec, i_bytes, i_fn) or parts[i_sec] != ".eh_frame":
                 continue
-            va = int(parts[i_fn], 16)
+            va = strict_int(parts[i_fn], 16)
             if va not in target.fdes:
                 continue
             fr = target.frame(va)
             fde_b, lsda_b = frame_sizes(fr)
-            if int(parts[i_bytes]) != fde_b:
+            if strict_int(parts[i_bytes]) != fde_b:
                 continue
             put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
                      "lsda_bytes": lsda_b, "evidence": rel})
@@ -359,7 +405,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             continue
         if kind == "json":
             doc = json.loads(p.read_text())
-            vas = [int(r[col], 16) for r in doc.get("records", [])
+            vas = [strict_int(r[col], 16) for r in doc.get("records", [])
                    if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
                    and all(v is True for v in r["equal"].values())]
         else:
@@ -368,7 +414,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                 continue
             hdr = lines[0]
             rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
-            vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
+            vas = [strict_int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
         for va in vas:
             if va not in target.fdes:
                 continue
