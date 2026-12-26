@@ -27,6 +27,7 @@ class QuoteTokenPostEnable115(unittest.TestCase):
         return self.mod.run_case(self.m, self.state, (native, quote, mode, reserves, price), 7)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'emulate.py', 'verify.py', 'mutations.sh', 'reserves.tsv', 'cases.tsv', 'summary.json', 'offline.log'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
