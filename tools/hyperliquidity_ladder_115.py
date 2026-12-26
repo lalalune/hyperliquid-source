@@ -110,14 +110,16 @@ class Machine(cpu.Machine):
         dest = self.xmm[reg] if insn.modrm is not None else None
         mand, bad_prefix = _mandatory_prefix(data, insn)
         if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x62, 0x15, 0x54,
-                   0x56, 0x6e, 0x7e, 0x2e, 0x2c, 0x57, 0x28) and bad_prefix:
+                   0x56, 0x6e, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x5e) and bad_prefix:
             cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
         # Forms below are selected by the mandatory prefix, not by
-        # whichever of 66/F2/F3 merely appears: 66 0f 58 is addpd (not
-        # modelled here), 66 f3 0f 28 is #UD, and so on.  Refuse
+        # whichever of 66/F2/F3 merely appears: 66 0f 58 is addpd,
+        # f2 0f 58 is addsd, 66 f3 0f 28 is #UD, and so on.  Refuse
         # every mandatory-prefix form this override does not model
         # instead of executing it as the scalar/packed-double form.
-        if two in (0x58, 0x59, 0x5D, 0x5F) and mand != 0xF2:
+        if two in (0x58, 0x59, 0x5D, 0x5F) and mand != 0xF2 and not (two in (0x58, 0x59) and mand == 0x66):
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
+        if two == 0x5E and mand != 0x66:
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
         if two == 0x5C and mand not in (0xF2, 0x66):
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 5c not modelled at {here:#x}")
@@ -147,6 +149,30 @@ class Machine(cpu.Machine):
                 return
             value = self.load(self.address(operand), 8)
             self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
+            return
+        if two in (0x58, 0x59, 0x5E) and mand == 0x66:
+            # 66 0F 58/59/5E /r ADDPD/MULPD/DIVPD xmm1, xmm2/m128:
+            # each double lane is computed independently (the scalar
+            # F2 forms above touch only the low lane).  An unaligned
+            # m128 source faults in x128() before the destination
+            # moves; division by zero gives the IEEE inf/NaN lane,
+            # not a Python exception; EFLAGS are untouched.
+            src = self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+                return
+            a, b = struct.unpack("<dd", dest), struct.unpack("<dd", src)
+            def lane(x, y):
+                if two == 0x58:
+                    return x + y
+                if two == 0x59:
+                    return x * y
+                if y == 0.0:
+                    if x == 0.0 or x != x:
+                        return math.nan
+                    return math.copysign(math.inf, x) * math.copysign(1.0, y)
+                return x / y
+            self.xmm[reg] = struct.pack("<dd", lane(a[0], b[0]), lane(a[1], b[1]))
             return
         if two == 0x5C and mand == 0x66:
             a, b = struct.unpack("<dd", dest), struct.unpack("<dd", self.x128(self.operand(insn)))
