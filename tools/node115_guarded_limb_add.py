@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate a static #115 guarded four-limb addition certificate (stdlib only)."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -47,7 +54,7 @@ def decode(body):
     """Strictly decode this body's supported instruction forms and branch."""
     rows, pos = [], 0
     for code, operation in FORMS:
-        pattern = bytes.fromhex(code)
+        pattern = strict_fromhex(code)
         if body[pos:pos + len(pattern)] != pattern:
             raise ValueError('Unsupported or changed instruction at offset %#x' % pos)
         length = len(pattern)
