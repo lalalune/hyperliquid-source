@@ -214,7 +214,25 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
             raise AssertionError('accepted corrupt LSDA')
 
 
+EXPECTED_TESTS_EXACT = ['test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test scan_matches_target_rows ... ok', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s', 'test requires_exact_token_word_length_and_byte_match ... ok', 'test disabled_gate_short_circuits_and_counter_limit_refuses ... ok', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def tests_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TESTS_EXACT else 'tests.txt'
+
+EXPECTED_OFFLINE_EXACT = ['node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32', 'rustc 1.95.0 (59807616e 2026-04-14)', 'Cargo.toml 0de78fd129f032a57eb1f06b6509cfd06b09a1df1a4de90bbcc90829ee68fafc', 'src/main.rs 6a3ab07ecfab4cc506290953a9037066f7fa9b54facf9b9a1364a4b4e6365b2a', 'lock fe254682d4cddc7b07ed4960e709115ff0417c1d9be485519b4ffbe3f7021998', 'expected unresolved link 101 EXT_FLUSH_PERIOD ext_drop_failure ext_drop_pending ext_ensure_parent_dir ext_init_lock_id ext_is_held ext_make_a ext_make_b ext_sign_a ext_sign_b ext_wallet_op ext_with_tracking_a ext_with_tracking_b', "RELATIVE [('0x64dffe0', '0x154cd10'), ('0x64df4b8', '0x5c9b900'), ('0x64df4a0', '0x635de30')]", 'FDE 0xcb5f24 CIE 0xca6ed8 [0x154cd10,0x154ce3b)', 'probe 0x154cd1e cmp byte ptr [rdi + 0x20], 1', 'FDE 0x1046ca4 CIE 0x103d604 [0x14c2a40,0x14c2b4c)', 'text raw 226 / 268 outside RELA 220', 'CFI 39/39 420e10420e18410e20440e800183048e038f0202dd0e20410e18420e10420e08410e8001000000 LSDA 28/28 ffff01152631f901005795010000ec0108f90100f401180000000000', 'relative ranges (start,end,landing) [(38, 87, 249), (87, 236, 0), (236, 244, 249), (244, 268, 0)]', '14c2a69 call qword ptr [rip + 0x501d571] -> 64dffe0 ext_is_held cleanup=249', '14c2a91 call qword ptr [rip + 0x501ca21] -> 64df4b8 __eprint cleanup=249', '14c2aa5 call qword ptr [rip + 0x501c9f5] -> 64df4a0 _rjem_sdallocx cleanup=0', '14c2aba call qword ptr [rip + 0x501c9e0] -> 64df4a0 _rjem_sdallocx cleanup=0', '14c2ad1 call qword ptr [rip + 0x501c9c9] -> 64df4a0 _rjem_sdallocx cleanup=0', '14c2b1d call 0x154c2c0 -> 154c2c0 tracking_ cleanup=0', '14c2b2f call 0x15d3214 -> 15d3214 initialize cleanup=249', '14c2b3f call 0x14c5640 -> 14c5640 drop_in_place cleanup=0', '14c2b47 call 0x63f0a50 -> 63f0a50 _Unwind_Resume cleanup=0', 'FDE 0xcadefc CIE 0xca6ed8 [0x14c5640,0x14c5685)', 'text raw 57 / 69 outside RELA 57', '14c5652 call qword ptr [rip + 0x5019e48] -> 64df4a0', '14c5667 call qword ptr [rip + 0x5019e33] -> 64df4a0', '14c567d jmp qword ptr [rip + 0x5019e1d] -> 64df4a0', 'rejected LSDA pad + 1 landing inside instruction', 'rejected LSDA pad + 3 wrong cleanup edge', 'FDE 0x1046ce0 CIE 0x103d604 [0x14c2b50,0x14c2c47)', 'text raw 208 / 247 outside RELA 203', 'CFI 39/39 420e10420e18410e20440e800183048e038f0202c80e20410e18420e10420e08410e8001000000 LSDA 28/28 ffff01152631e401005780010000d70108e40100df01180000000000', 'relative ranges (start,end,landing) [(38, 87, 228), (87, 215, 0), (215, 223, 228), (223, 247, 0)]', '14c2b79 call qword ptr [rip + 0x501d461] -> 64dffe0 ext_is_held cleanup=228', '14c2ba1 call qword ptr [rip + 0x501c911] -> 64df4b8 __eprint cleanup=228', '14c2bb5 call qword ptr [rip + 0x501c8e5] -> 64df4a0 _rjem_sdallocx cleanup=0', '14c2bcc call qword ptr [rip + 0x501c8ce] -> 64df4a0 _rjem_sdallocx cleanup=0', '14c2c18 call 0x154c4e0 -> 154c4e0 tracking_ cleanup=0', '14c2c2a call 0x15d32ae -> 15d32ae initialize cleanup=228', '14c2c3a call 0x14c56b0 -> 14c56b0 drop_in_place cleanup=0', '14c2c42 call 0x63f0a50 -> 63f0a50 _Unwind_Resume cleanup=0', 'FDE 0xcadf30 CIE 0xca6ed8 [0x14c56b0,0x14c56e0)', 'text raw 40 / 48 outside RELA 40', '14c56c2 call qword ptr [rip + 0x5019dd8] -> 64df4a0', '14c56d8 jmp qword ptr [rip + 0x5019dc2] -> 64df4a0', 'rejected LSDA pad + 1 landing inside instruction', 'rejected LSDA pad + 3 wrong cleanup edge']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if tests_exact_mismatch(open(_exact_dir / 'tests.txt').read().splitlines()):
+        raise AssertionError('tests.txt exact mismatch')
+    if offline_exact_mismatch(open(_exact_dir / 'offline.txt').read().splitlines()):
+        raise AssertionError('offline.txt exact mismatch')
     assert digest(TARGET) == SHA
     print('node115', SHA, 'capstone', cs.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
