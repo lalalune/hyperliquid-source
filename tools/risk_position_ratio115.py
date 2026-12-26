@@ -336,6 +336,14 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x3A
+            and window[pos + 1] in (0x40, 0x41)):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("dpps" if two == 0x40 else "dppd", ("x", reg), rm, 16,
+                      target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -906,6 +914,24 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("dpps", "dppd"):
+            import struct as _st
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "dppd":
+                total = sum(to_float(left >> (64 * i)) * to_float(right >> (64 * i))
+                            for i in range(2) if row.target & (0x10 << i))
+                self.xmm[row.a[1]] = sum(
+                    (to_bits(total) if row.target & (1 << i) else 0) << (64 * i)
+                    for i in range(2))
+            else:
+                def f(v, i):
+                    return _st.unpack("<f", _st.pack("<I", (v >> (32 * i)) & 0xFFFFFFFF))[0]
+                total = sum(f(left, i) * f(right, i)
+                            for i in range(4) if row.target & (0x10 << i))
+                bits = _st.unpack("<I", _st.pack("<f", total))[0]
+                self.xmm[row.a[1]] = sum(
+                    (bits if row.target & (1 << i) else 0) << (32 * i)
+                    for i in range(4))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
