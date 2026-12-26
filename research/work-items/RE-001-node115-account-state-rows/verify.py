@@ -529,7 +529,25 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-node115-account-state-rows/verify.py --rebuild --controls', 'rebuilt 4 bodies equal to bodies.bin', '0x4e00f10 847 bytes 843 raw equal 1 fields 0 lsda', '0x50fc160 511 bytes 507 raw equal 1 fields 0 lsda', '0x5b431e0 551 bytes 526 raw equal 8 fields 20 lsda', '0x4fea6a0 862 bytes 815 raw equal 13 fields 48 lsda', 'verified 4 functions 2771 bytes', 'controls rejected: 19 not applicable: 17', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+EXPECTED_FORMS_LOG_EXACT = ['Best result per node function for other source and unit choices of crate rows. diff = differing disassembled lines, then our size.', 'When a function is inlined in a build, its figures only show the nearest other function.', '-- packet source', 'units unset: 0x4e00f10: diff 370 size 862; 0x50fc160: diff 225 size 419; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; ', 'units 2: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 163 size 551; 0x4fea6a0: diff 309 size 696; ', 'units 8: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 335 size 941; ', 'units 12: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 275 size 834; ', 'units 14: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; ', 'units 16: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; ', 'units 32: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; ', '-- max_leverage: u8', 'units 16: 0x4e00f10: diff 6 size 848; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; ', '-- Position repr(C)', 'units 16: 0x4e00f10: diff 202 size 831; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 64 size 532; 0x4fea6a0: diff 0 size 862; ', '-- State compared field by field with &&', 'units 16: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 8 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; ']
+
+def forms_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FORMS_LOG_EXACT else 'forms.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
+    if forms_log_exact_mismatch(open(_exact_dir / 'forms.log').read().splitlines()):
+        raise AssertionError('forms.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
