@@ -345,6 +345,27 @@ LU_RS_RECORDS = [(0x64012f8, 0x15d5b00, 159, 64),
 REGISTRATION_COUNT = 447
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def read(data, va, n):
     # A negative n passed the range test from outside the section and
     # returned no bytes; a bool va or n was read as 0 or 1.
@@ -1078,7 +1099,7 @@ def generate(binary, output):
         start = int(entry['start'], 16)
         end = int(entry['end'], 16)
         fde_line = next(l for l in readelf
-                        if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l)
+                        if _is_fde_row(l, start, end))
         cie_ref = fde_line.split('cie=')[1].split()[0]
         entry['frames'] = {'fde': record(fde_line),
                            'cie': cie_record(cie_lines[cie_ref])}
@@ -1087,7 +1108,7 @@ def generate(binary, output):
         start = int(entry['start'], 16)
         end = int(entry['end'], 16)
         frames += [l for l in readelf
-                   if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+                   if _is_fde_row(l, start, end)]
     (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
     (output / 'records.json').write_text(
         json.dumps(records, indent=1, sort_keys=True) + '\n')
