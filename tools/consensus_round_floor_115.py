@@ -3326,7 +3326,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     print(json.dumps(metrics, sort_keys=True))
     return 0 if metrics["mismatches"] == 0 and metrics["negative_detected"] == metrics["negative_controls"] else 1
 
