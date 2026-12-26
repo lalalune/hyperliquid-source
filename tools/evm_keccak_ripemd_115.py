@@ -437,6 +437,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0xD0 and opsize != repne and not rep:
+            reg, rm = modrm(True)
+            return finish("addsubpd" if opsize else "addsubps",
+                          ("x", reg), rm, 16)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1455,6 +1459,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("addsubpd", "addsubps"):
+            # ADDSUBPD (66 0F D0) subtracts the low double and adds
+            # the high one; ADDSUBPS (F2 0F D0) alternates
+            # subtract/add across the four single lanes (Intel SDM).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "addsubpd":
+                self.xmm[row.a[1]] = (
+                    sse_arith("sub", left & MASK[8], right & MASK[8])
+                    | sse_arith("add", left >> 64, right >> 64) << 64)
+            else:
+                lanes = []
+                for index in range(4):
+                    shift = 32 * index
+                    bits = [(value >> shift) & MASK[4]
+                            for value in (left, right)]
+                    nan = next((b | (1 << 22) for b in bits
+                                if (b >> 23) & 0xFF == 0xFF
+                                and b & ((1 << 23) - 1)), None)
+                    if nan is not None:
+                        lanes.append(nan)
+                        continue
+                    one, two = (struct.unpack("<f", struct.pack("<I", b))[0]
+                                for b in bits)
+                    result = one - two if index % 2 == 0 else one + two
+                    if result != result:
+                        lanes.append(0xFFC00000)
+                    else:
+                        try:
+                            lanes.append(struct.unpack(
+                                "<I", struct.pack("<f", result))[0])
+                        except OverflowError:
+                            lanes.append(0xFF800000 if result < 0
+                                         else 0x7F800000)
+                self.xmm[row.a[1]] = sum(
+                    lane << (32 * index)
+                    for index, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
