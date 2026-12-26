@@ -148,6 +148,15 @@ class Machine(cpu.Machine):
             value = self.load(self.address(operand), 8)
             self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
+        if two == 0x6d:
+            # 66 0F 6D /r PUNPCKHQDQ xmm1, xmm2/m128: interleave the
+            # high qwords, dest first. Bare MMX and F2/F3 forms are
+            # #UD; lock/address-size prefixes are unmodelled.
+            if mand != 0x66 or bad_prefix:
+                raise cpu.ToolError("mandatory-prefix %#x form of 0f 6d not modelled at %#x" % (mand, here))
+            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            self.xmm[reg] = None if dest is None or src is None else dest[8:] + src[8:]
+            return
         if two == 0x7e and mand == 0x66 and insn.rex & 8:
             # 66 REX.W 0F 7E /r MOVQ r/m64, xmm: the m64 form stores the
             # low qword of the xmm register to memory.

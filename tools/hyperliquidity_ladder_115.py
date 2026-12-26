@@ -156,6 +156,16 @@ class Machine(cpu.Machine):
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<4I", a[0], b[0], a[1], b[1])
             return
+        if two == 0x6D:
+            # 66 0F 6D /r PUNPCKHQDQ xmm1, xmm2/m128: interleave the
+            # high qwords, dest first (the 0x62 punpckldq sibling
+            # above takes the low dwords). Bare MMX and F2/F3 forms
+            # are #UD; lock/address-size prefixes are unmodelled.
+            if mand != 0x66 or bad_prefix:
+                cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 6d not modelled at {here:#x}")
+            src = self.x128(self.operand(insn))
+            self.xmm[reg] = None if dest is None or src is None else dest[8:] + src[8:]
+            return
         if two == 0x15 and mand == 0x66:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<QQ", a[1], b[1])
