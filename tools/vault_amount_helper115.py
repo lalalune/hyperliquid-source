@@ -334,6 +334,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] in (0x7C, 0x7D, 0xD0) and (opsize or repne) and not rep:
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        names = {(0x7C, True): "haddpd", (0x7D, True): "hsubpd", (0xD0, True): "addsubpd",
+                 (0x7C, False): "haddps", (0x7D, False): "hsubps", (0xD0, False): "addsubps"}
+        return finish(names[(two, opsize)], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -916,6 +923,33 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("haddps", "hsubps", "haddpd", "hsubpd", "addsubps", "addsubpd"):
+            import struct as _st
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op.endswith("pd"):
+                a = [to_float(left), to_float(left >> 64)]
+                b = [to_float(right), to_float(right >> 64)]
+                if op == "haddpd":
+                    vals = [a[0] + a[1], b[0] + b[1]]
+                elif op == "hsubpd":
+                    vals = [a[0] - a[1], b[0] - b[1]]
+                else:
+                    vals = [a[0] - b[0], a[1] + b[1]]
+                self.xmm[row.a[1]] = to_bits(vals[0]) | to_bits(vals[1]) << 64
+            else:
+                def f(v, i):
+                    return _st.unpack("<f", _st.pack("<I", (v >> (32 * i)) & 0xFFFFFFFF))[0]
+                a = [f(left, i) for i in range(4)]
+                b = [f(right, i) for i in range(4)]
+                if op == "haddps":
+                    vals = [a[0] + a[1], a[2] + a[3], b[0] + b[1], b[2] + b[3]]
+                elif op == "hsubps":
+                    vals = [a[0] - a[1], a[2] - a[3], b[0] - b[1], b[2] - b[3]]
+                else:
+                    vals = [a[0] - b[0], a[1] + b[1], a[2] - b[2], a[3] + b[3]]
+                self.xmm[row.a[1]] = sum(
+                    _st.unpack("<I", _st.pack("<f", v))[0] << (32 * i)
+                    for i, v in enumerate(vals))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
