@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_EXACT = ['0x30105d0 208 0x4590b50 0x3937ca0 0x298718 [42, 42, 136, 136, 136, 87, 87]', '0x301b6c0 208 0x458b600 0x3931890 0x298f84 [42, 42, 136, 136, 136, 87, 87]', '0x301b780 208 0x458b600 0x3931890 0x298f98 [42, 42, 136, 136, 136, 87, 87]', '0x301b950 224 0x458bc60 0x39337c0 0x298fbc [42, 42, 136, 136, 136, 87, 87]', '0x301ba10 224 0x458bc60 0x39337c0 0x298fd0 [42, 42, 136, 136, 136, 87, 87]', '0x3023460 304 0x45909b0 0x3933320 0x299928 [42, 42, 136, 136, 136, 87, 87]', 'registered 6 1062 911 894']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-rmp-ring-guard.json")
 index = Path("research/byte-windows.json")
