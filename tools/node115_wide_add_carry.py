@@ -165,7 +165,7 @@ def main():
     args = parser.parse_args()
     record = inspect(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
+    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding="utf-8", newline="\n")
 
 
 if __name__ == '__main__':
