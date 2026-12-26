@@ -1,4 +1,11 @@
 """Node115 normal-return numeric-byte policy; original stays inert."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
@@ -96,7 +103,7 @@ def evaluate(m,payload,offset=0):
 def expected(payload,p,table,offset=0):
     r=native.numeric_projection(payload,p,table)
     if 'value' in r:return [r['tag'],r['value'],0,0]
-    require(bytes.fromhex(r['copied_bytes_hex'])==payload,'Native copied payload changed')
+    require(strict_fromhex(r['copied_bytes_hex'])==payload,'Native copied payload changed')
     return [r['tag'],0,engine.BUFFER+offset,len(payload)]
 
 
