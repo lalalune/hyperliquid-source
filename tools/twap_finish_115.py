@@ -530,6 +530,15 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0x64 and not opsize and not rep and not repne:
+            # PCMPGTB mm, mm/m64 (bare 0F 64): the MMX form of the
+            # 66 0F 64 XMM instruction below. MM registers are the
+            # low 64 bits of the vector registers, so REX.R/REX.B
+            # do not extend either register field.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("x", rm[1] & 7)
+            return finish("pcmpgtbmm", ("x", reg & 7), rm, 8)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1479,25 +1488,30 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
-        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
+        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtbmm", "pcmpgtw", "pcmpgtd"):
             # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
             # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
             # handled punpcklbw/ldq and pcmpeqb/d: unpack low word
             # lanes interleaved; compares set each lane to all-ones
             # when equal (pcmpeqw) or signed greater (pcmpgt*).
-            left_vec = self.xmm[row.a[1]]
-            right_vec = self.vector(row.b)
+            # width is 16 for the XMM forms and 8 for PCMPGTB MMX,
+            # whose memory source is exactly 8 bytes and whose
+            # result clears the upper half of the register.
+            mask = (1 << (8 * row.width)) - 1
+            left_vec = self.xmm[row.a[1]] & mask
+            right_vec = (self.memory.read(self.address(row.b), row.width)
+                         if row.b[0] == "m" else self.xmm[row.b[1]]) & mask
             if op == "punpcklwd":
                 self.xmm[row.a[1]] = sum(
                     ((((left_vec >> (16 * i)) & 0xFFFF) |
                       ((right_vec >> (16 * i)) & 0xFFFF) << 16) << (32 * i))
                     for i in range(4))
             else:
-                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtw": 2,
-                         "pcmpgtd": 4}[op]
+                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtbmm": 1,
+                        "pcmpgtw": 2, "pcmpgtd": 4}[op]
                 bits = 8 * size
                 lanes = 0
-                for at in range(0, 128, bits):
+                for at in range(0, 8 * row.width, bits):
                     lv = (left_vec >> at) & MASK[size]
                     rv = (right_vec >> at) & MASK[size]
                     if op == "pcmpeqw":
