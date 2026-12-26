@@ -525,6 +525,16 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0xDF and not opsize and not rep and not repne:
+            # PANDN mm, mm/m64 (bare 0F DF): the MMX form of the
+            # 66 0F DF XMM instruction in the vector table below.
+            # MM registers are the low 64 bits of the vector
+            # registers, so REX.R/REX.B do not extend either
+            # register field; F2/F3 forms stay undecodable.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("x", rm[1] & 7)
+            return finish("pandnmm", ("x", reg & 7), rm, 8)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -1515,6 +1525,12 @@ class Machine:
             self.xmm[row.a[1]] = lanes
         elif op == "pandn":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] ^ ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "pandnmm":
+            # 64-bit MMX form: complement only the low 64 bits of
+            # the destination, AND with the 8-byte source, and
+            # clear the upper half of the register. Flags are
+            # untouched, as for the XMM form.
+            self.xmm[row.a[1]] = ((self.xmm[row.a[1]] & MASK[8]) ^ MASK[8]) & self.low(row.b)
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
