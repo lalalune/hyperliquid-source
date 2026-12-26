@@ -376,6 +376,32 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 0x7F == 0x79 and window[pos + 2] == 0x8:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundps", ("x", reg), rm, 16, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 0x7F == 0x79 and window[pos + 2] == 0x9:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundpd", ("x", reg), rm, 16, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 0x07 == 1 and window[pos + 2] == 0xa:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundss", ("x", reg), rm, 16, cc=src1, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 0x07 == 1 and window[pos + 2] == 0xb:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundsd", ("x", reg), rm, 16, cc=src1, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1471,59 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vroundps", "vroundpd", "vroundss", "vroundsd"):
+            # AVX rounding (Intel SDM): vroundps/vroundpd
+            # (VEX.128.66.0F3A.WIG 08/09 /r ib, VEX.vvvv
+            # reserved) and vroundss/vroundsd (0F3A 0A/0B,
+            # VEX.vvvv is src1, whose upper bits are copied to
+            # the destination).  imm8[1:0] selects nearest-even
+            # / floor / ceil / truncate; imm8[2] selects the
+            # MXCSR rounding mode instead (not modelled here,
+            # so the default nearest-even is used) and
+            # imm8[3] only suppresses the precision exception.
+            # Infinities pass through, NaNs are quieted and
+            # the sign of a zero result is preserved.
+            mode = 0 if row.target & 4 else row.target & 3
+
+            def rnd(value):
+                if mode == 0:
+                    result = float(round(value))
+                elif mode == 1:
+                    result = float(math.floor(value))
+                elif mode == 2:
+                    result = float(math.ceil(value))
+                else:
+                    result = float(math.trunc(value))
+                return math.copysign(0.0, value) if result == 0 else result
+
+            def rnd32(bits):
+                if (bits >> 23) & 0xFF == 0xFF:
+                    return bits | (0x400000 if bits & ((1 << 23) - 1) else 0)
+                value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                return struct.unpack("<I", struct.pack("<f", rnd(value)))[0]
+
+            def rnd64(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF:
+                    return bits | ((1 << 51) if bits & ((1 << 52) - 1) else 0)
+                return to_bits(rnd(to_float(bits)))
+
+            if op == "vroundps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    rnd32((src >> (32 * lane)) & MASK[4]) << (32 * lane)
+                    for lane in range(4))
+            elif op == "vroundpd":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = (rnd64(src & MASK[8])
+                                      | rnd64(src >> 64) << 64)
+            elif op == "vroundss":
+                src = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 4))
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[4])
+                                      | rnd32(src))
+            else:
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[8])
+                                      | rnd64(self.low(row.b)))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
