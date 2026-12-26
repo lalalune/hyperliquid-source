@@ -2004,13 +2004,13 @@ def generate(out, per_body=PER_BODY, per_chain=CHAIN_PER):
         fam, layout = BODIES[va]
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{fam}\t{layout}\t{r['hdr']:#x}\t{r['chain']:#x}\t"
                      f"{r['end_fn']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["chain_writer\tfde_end\tinstructions\tcopy_family\tlayout\tuint_writer_direct\tuint_writer_buffered\tpanic_location"]
     for va, r in sorted(crows.items()):
         fam, layout = CHAINS[va]
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{fam}\t{layout}\t{r['wu_direct']:#x}\t{r['wu_buffered']:#x}\t{r['loc']:#x}")
-    (out / "chains.tsv").write_text("\n".join(lines) + "\n")
+    (out / "chains.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tname_hex\tcap\thead\tlen\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents"]
     clines = ["chain_writer\tcase\tmode\tslice1\tslice2\tcounter\tcap\tlen\tfault_event\tout_len\tout_sha256\tresult\tcursors\tevents"]
@@ -2048,19 +2048,19 @@ def generate(out, per_body=PER_BODY, per_chain=CHAIN_PER):
                                      "-" if c["fault"] is None else str(c["fault"]), str(len(got["out"] or b"")),
                                      hashlib.sha256(got["out"] or b"").hexdigest()[:16], got["result"].hex(),
                                      ",".join(f"{x:#x}" for x in got["slices"]), short or "-"]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
-    (out / "chain-cases-sample.tsv").write_text("\n".join(clines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "chain-cases-sample.tsv").write_text("\n".join(clines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         role = "body" if va in BODIES else ("chain-writer" if va in CHAINS else "real-callee")
         lines.append(f"{va:#x}\t{role}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {
@@ -2079,9 +2079,9 @@ def generate(out, per_body=PER_BODY, per_chain=CHAIN_PER):
     if detected != len(ctrl):
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": len(results), "negative_controls": len(ctrl),
-                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n")
+                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
