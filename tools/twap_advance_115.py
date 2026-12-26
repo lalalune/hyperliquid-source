@@ -514,6 +514,16 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSSE3/SSE4.1 three-byte forms (66 0F 38 xx): only
+            # the listed xx are modelled; other 0F 38 forms
+            # (and F2/F3/no-66 prefixes) stay undecodable.
+            third = window[pos]
+            names = {0x00: "pshufb", 0x01: "phaddw", 0x02: "phaddd", 0x03: "phaddsw", 0x04: "pmaddubsw", 0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw", 0x08: "psignb", 0x09: "psignw", 0x0a: "psignd", 0x0b: "pmulhrsw", 0x1c: "pabsb", 0x1d: "pabsw", 0x1e: "pabsd", 0x28: "pmuldq", 0x29: "pcmpeqq", 0x2b: "packusdw", 0x38: "pminsb", 0x39: "pminsd", 0x3b: "pminud", 0x3c: "pmaxsb", 0x3d: "pmaxsd", 0x3f: "pmaxud", 0x40: "pmulld", 0x41: "phminposuw"}
+            if third in names:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(names[third], ("x", reg), rm, 16)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -1594,6 +1604,108 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("pshufb", "phaddw", "phaddd", "phaddsw", "pmaddubsw",
+                    "phsubw", "phsubd", "phsubsw", "psignb", "psignw",
+                    "psignd", "pmulhrsw", "pabsb", "pabsw", "pabsd",
+                    "pmuldq", "pcmpeqq", "packusdw", "pminsb", "pminsd",
+                    "pminud", "pmaxsb", "pmaxsd", "pmaxud", "pmulld",
+                    "phminposuw"):
+            # SSSE3/SSE4.1 packed forms (66 0F 38 xx). Both operands
+            # are captured before writing so a self-source is exact;
+            # flags are untouched. Horizontal add/sub pair adjacent
+            # lanes of destination (low half) then source (high
+            # half), saturating for the sw forms; pmaddubsw sums
+            # unsigned-by-signed byte products with saturation;
+            # pmulhrsw rounds the high word of signed products.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+
+            def lanes(value, bits, signed=False):
+                out = []
+                for at in range(0, 128, bits):
+                    lane = (value >> at) & ((1 << bits) - 1)
+                    if signed and lane >> (bits - 1):
+                        lane -= 1 << bits
+                    out.append(lane)
+                return out
+
+            def pack(values, bits):
+                return sum((value & ((1 << bits) - 1)) << (bits * index)
+                           for index, value in enumerate(values))
+
+            def saturate(value, bits):
+                return min((1 << (bits - 1)) - 1,
+                           max(-(1 << (bits - 1)), value))
+
+            if op == "pshufb":
+                src = lanes(left_vec, 8)
+                result = pack([0 if ctrl & 0x80 else src[ctrl & 15]
+                               for ctrl in lanes(right_vec, 8)], 8)
+            elif op in ("phaddw", "phaddd", "phaddsw", "phsubw",
+                        "phsubd", "phsubsw"):
+                bits = 32 if op.endswith("d") else 16
+                values = []
+                for vec in (left_vec, right_vec):
+                    src = lanes(vec, bits, True)
+                    for index in range(0, len(src), 2):
+                        value = (src[index] + src[index + 1]
+                                 if op[2] == "a"
+                                 else src[index] - src[index + 1])
+                        if op.endswith("sw"):
+                            value = saturate(value, 16)
+                        values.append(value)
+                result = pack(values, bits)
+            elif op == "pmaddubsw":
+                unsigned = lanes(left_vec, 8)
+                signed = lanes(right_vec, 8, True)
+                result = pack([saturate(
+                    unsigned[i] * signed[i] +
+                    unsigned[i + 1] * signed[i + 1], 16)
+                    for i in range(0, 16, 2)], 16)
+            elif op in ("psignb", "psignw", "psignd"):
+                bits = {"b": 8, "w": 16, "d": 32}[op[-1]]
+                result = pack([
+                    0 if sign == 0 else value if sign > 0 else -value
+                    for value, sign in zip(lanes(left_vec, bits, True),
+                                           lanes(right_vec, bits, True))],
+                    bits)
+            elif op == "pmulhrsw":
+                result = pack([(((a * b) >> 14) + 1) >> 1
+                               for a, b in zip(lanes(left_vec, 16, True),
+                                               lanes(right_vec, 16, True))],
+                              16)
+            elif op in ("pabsb", "pabsw", "pabsd"):
+                bits = {"b": 8, "w": 16, "d": 32}[op[-1]]
+                result = pack([abs(value)
+                               for value in lanes(right_vec, bits, True)],
+                              bits)
+            elif op == "pmuldq":
+                result = pack([lanes(left_vec, 32, True)[i] *
+                               lanes(right_vec, 32, True)[i]
+                               for i in (0, 2)], 64)
+            elif op == "pmulld":
+                result = pack([a * b for a, b in
+                               zip(lanes(left_vec, 32, True),
+                                   lanes(right_vec, 32, True))], 32)
+            elif op == "pcmpeqq":
+                result = pack([MASK[8] if a == b else 0 for a, b in
+                               zip(lanes(left_vec, 64),
+                                   lanes(right_vec, 64))], 64)
+            elif op == "packusdw":
+                result = pack([min(0xFFFF, max(0, value))
+                               for vec in (left_vec, right_vec)
+                               for value in lanes(vec, 32, True)], 16)
+            elif op == "phminposuw":
+                src = lanes(right_vec, 16)
+                result = min(src) | src.index(min(src)) << 16
+            else:
+                bits = 8 if op.endswith("b") else 32
+                signed = not op.endswith("ud")
+                pick = min if op[1:4] == "min" else max
+                result = pack([pick(a, b) for a, b in
+                               zip(lanes(left_vec, bits, signed),
+                                   lanes(right_vec, bits, signed))], bits)
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
