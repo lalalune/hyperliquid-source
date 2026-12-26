@@ -546,6 +546,10 @@ def decode(read, va):
         if two == 0x2A and last == 0xF2:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
+        if two == 0x2A and last in (None, 0x66):
+            reg, rm = modrm(True)
+            return finish("cvtpi2pd" if last == 0x66 else "cvtpi2ps",
+                          ("x", reg), rm, 8)
         if two == 0xC4 and last == 0x66:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -1415,6 +1419,21 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op in ("cvtpi2ps", "cvtpi2pd"):
+            # MMX packed int32 pair to packed float: bare 0F 2A writes
+            # two float32 lanes into the low half (upper half kept),
+            # 66 0F 2A writes two float64 lanes over the full register.
+            source = self.low(row.b)
+            lanes = [source & MASK[4], source >> 32]
+            lanes = [lane - (1 << 32) if lane & SIGN[4] else lane
+                     for lane in lanes]
+            if op == "cvtpi2ps":
+                bits = sum(struct.unpack("<I", struct.pack("<f", float(lane)))[0]
+                           << (32 * at) for at, lane in enumerate(lanes))
+                self.set_low(row.a[1], bits)
+            else:
+                self.xmm[row.a[1]] = (to_bits(float(lanes[0]))
+                                      | to_bits(float(lanes[1])) << 64)
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
