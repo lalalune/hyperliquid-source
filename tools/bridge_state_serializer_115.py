@@ -98,12 +98,17 @@ def extra_decode(image, va):
     else:
         if rm == 5 and mod == 0:
             raise Reject('unsupported addressing in extra form at 0x%x' % va)
+        index, scale = None, 1
         if rm == 4:
             sib = raw[i]
             i += 1
             if (sib >> 3) & 7 != 4 or (sib & 7) == 5:
                 raise Reject('unsupported sib in extra form at 0x%x' % va)
             base = (sib & 7) | ((rex & 1) << 3)
+            if rex & 2:
+                # SIB index=100 is no index only without REX.X;
+                # with REX.X it is r12 at the SIB scale.
+                index, scale = 12, 1 << (sib >> 6)
         else:
             base = rm | ((rex & 1) << 3)
         disp = 0
@@ -113,7 +118,7 @@ def extra_decode(image, va):
         elif mod == 2:
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
-        rmo = ('mem', base, None, 1, disp, False)
+        rmo = ('mem', base, index, scale, disp, False)
     # 66h without REX.W selects the 16-bit operand size.
     kw = dict(va=va, w=w, size=8 if w else 2 if pre == 0x66 else 4, reg=reg, rm=rmo)
     if op == 0xf6:

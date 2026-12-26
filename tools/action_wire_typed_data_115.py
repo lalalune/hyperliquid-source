@@ -284,11 +284,13 @@ class Machine:
             sib = self.fetch(rip + p, 1)[0]
             p += 1
             scale, idx, base = sib >> 6, ((sib >> 3) & 7) | ((rex & 2) << 2), (sib & 7) | ((rex & 1) << 3)
-            if idx != 4:
+            if idx not in (4, 12):
                 raise Unsupported('sib index')
             if mod == 0 and (sib & 7) == 5:
                 raise Unsupported('sib disp-only')
-            addr_base = ('r', base)
+            # SIB index=100 is no index only without REX.X; with
+            # REX.X (idx 12) it is r12 at the SIB scale.
+            addr_base = ('r', base, 12 if idx == 12 else None, 1 << scale)
         elif rm == 5 and mod == 0:
             disp = struct.unpack('<i', self.fetch(rip + p, 4))[0]
             p += 4
@@ -302,12 +304,17 @@ class Machine:
         elif mod == 2:
             disp = struct.unpack('<i', self.fetch(rip + p, 4))[0]
             p += 4
-        return reg, 'mem', ('rb', addr_base[1], disp), p
+        index = addr_base[2] if len(addr_base) > 2 else None
+        scale = addr_base[3] if len(addr_base) > 3 else 1
+        return reg, 'mem', ('rb', addr_base[1], disp, index, scale), p
 
     def ea(self, loc):
         if loc[0] == 'rip':
             return loc[1]
-        return (self.regs[loc[1]] + loc[2]) & MASK64
+        addr = self.regs[loc[1]] + loc[2]
+        if len(loc) > 3 and loc[3] is not None:
+            addr += self.regs[loc[3]] * loc[4]
+        return addr & MASK64
 
     def get_rm(self, kind, loc, size):
         if kind == 'reg':
