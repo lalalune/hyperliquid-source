@@ -1684,7 +1684,7 @@ def generate(out):
     image = Image(BINARY.read_bytes())
     out.mkdir(parents=True, exist_ok=True)
     classes, kinds = {}, {}
-    with (out / "cases.tsv").open("w") as fh:
+    with (out / "cases.tsv").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("case\tkind\tinput\toutcome\tcalls\tresult\tmatch\n")
 
         def sink(i, c, want, got, ok):
@@ -1695,9 +1695,9 @@ def generate(out):
                 fh.write(case_line(i, c, got, ok) + "\n")
         n, bad, m = evaluate(image, sink=sink)
     consts, decoded = static_evidence(image)
-    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     covered = {}
-    with (out / "decoded-instructions.tsv").open("w") as fh:
+    with (out / "decoded-instructions.tsv").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("function\taddress\tlength\tbytes\topcode\texecuted\n")
         for start, insns in sorted(decoded.items()):
             hit = total = 0
@@ -1712,14 +1712,14 @@ def generate(out):
             covered[f"{start:#x}"] = [hit, total]
     ctl = controls(image, all_cases)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "cases_by_kind": kinds, "covered_instructions": covered,
                "outcome_classes": classes, "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(
-        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, indent=2, sort_keys=True) + "\n")
+        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
