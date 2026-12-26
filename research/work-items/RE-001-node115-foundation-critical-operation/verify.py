@@ -53,7 +53,18 @@ def caller(im,b,sec):
     return dict(native=native,local=[path,line,col])
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'build a', '', 'running 2 tests', 'test tests::forwarding_and_reuse ... ok', 'test tests::unlock_on_initializer_and_handler_unwind ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', '', '435 direct calls across 150 FDEs.', '145 worker checks with matching diagnostic literal.', '354 bytes, eight bound operands, 40 raw LSDA bytes.', 'Rejected 11 instruction changes and eight redirects. Handler 166 versus 4485.', "{'bytes': 354, 'raw_equal_bytes': 322, 'relocation_bytes': 32, 'non_relocation_bytes': 322, 'equal_non_relocation_bytes': 322}", 'build b', '', 'running 2 tests', 'test tests::forwarding_and_reuse ... ok', 'test tests::unlock_on_initializer_and_handler_unwind ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', '', '435 direct calls across 150 FDEs.', '145 worker checks with matching diagnostic literal.', '354 bytes, eight bound operands, 40 raw LSDA bytes.', 'Rejected 11 instruction changes and eight redirects. Handler 166 versus 4485.', "{'bytes': 354, 'raw_equal_bytes': 322, 'relocation_bytes': 32, 'non_relocation_bytes': 322, 'equal_non_relocation_bytes': 322}"]
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if validation_exact_mismatch((_packet / 'validation.txt').read_text().splitlines()):
+        raise SystemExit('validation.txt exact mismatch')
+
 def verify(im,directory):
+    _exact_packet_check()
     worker = scope['worker']
     worker['context'](im)
     owner = entry['context'](im,entry['CRITICAL'])
