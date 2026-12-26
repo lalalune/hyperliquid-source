@@ -370,6 +370,31 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] & 7 == 5 and window[pos + 2] == 0x08 and window[pos + 3] in (0x83, 0x44):
+        # 128-bit EVEX forms (map 0F38, pp=66, L'L=00, z=0,
+        # b=0, aaa=000, V'=1): 83 W=1 vpmultishiftqb (SRC1
+        # shift counts in EVEX.vvvv, carried in cc), 44
+        # vplzcntd (W=0) / vplzcntq (W=1) with EVEX.vvvv
+        # required 1111.  Wider, masked, zeroing, broadcast
+        # and xmm16-31 forms are not modelled and fall
+        # through.
+        wide_evex = bool(window[pos + 1] & 0x80)
+        src1 = (~window[pos + 1] >> 3) & 15
+        if window[pos + 3] == 0x83:
+            if not wide_evex:
+                raise EvidenceError("vpmultishiftqb W=0 at %#x" % va)
+            op = "vpmultishiftqb"
+        else:
+            if src1 != 0:  # EVEX.vvvv field must be 1111
+                raise EvidenceError("vplzcnt vvvv at %#x" % va)
+            op = "vplzcntq" if wide_evex else "vplzcntd"
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16,
+                      cc=src1 if op == "vpmultishiftqb" else None)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1479,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmultishiftqb", "vplzcntd", "vplzcntq"):
+            # vpmultishiftqb (EVEX.128.66.0F38.W1 83): for
+            # each quadword, destination byte i is the byte
+            # at bit offset (SRC1 byte i & 63) of the SRC2
+            # quadword; SRC1 (EVEX.vvvv, row.cc) holds the
+            # shift counts and SRC2 (r/m) the data.
+            # vplzcntd/vplzcntq (EVEX.128.66.0F38 44, W=0/1)
+            # count leading zero bits in each dword/qword
+            # lane of the xmm/m128 source; a zero lane
+            # counts the full lane width (32/64).
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            if op == "vpmultishiftqb":
+                counts = self.xmm[row.cc]
+                value = 0
+                for quad in range(2):
+                    data = src >> (64 * quad) & MASK[8]
+                    for index in range(8):
+                        shift = (counts >> (8 * (8 * quad + index))
+                                 & 0x3F)
+                        value |= ((data >> shift) & 0xFF) << (
+                            8 * (8 * quad + index))
+                self.xmm[row.a[1]] = value
+            else:
+                lane_bits = 64 if op == "vplzcntq" else 32
+                value = 0
+                for lane in range(128 // lane_bits):
+                    elem = src >> (lane_bits * lane) & (
+                        (1 << lane_bits) - 1)
+                    count = (lane_bits - elem.bit_length()
+                             if elem else lane_bits)
+                    value |= count << (lane_bits * lane)
+                self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
