@@ -776,7 +776,7 @@ def generate(records, packet):
     require(hashlib.sha256(data).hexdigest() == SHA,
             'artifact digest mismatch')
     (packet / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     fdes = body_map(data)
     frames = []
     for role in sorted(BODIES):
@@ -789,9 +789,9 @@ def generate(records, packet):
             capture_output=True, text=True, check=True).stdout
         blob = read(data, start, end - start)
         decode_export(asm, start, end, blob)
-        (packet / f'{role}.objdump.txt').write_text(asm)
-    (packet / 'frames.txt').write_text('\n'.join(frames) + '\n')
-    (packet / 'README.md').write_text(README)
+        (packet / f'{role}.objdump.txt').write_text(asm, encoding="utf-8", newline="\n")
+    (packet / 'frames.txt').write_text('\n'.join(frames) + '\n', encoding="utf-8", newline="\n")
+    (packet / 'README.md').write_text(README, encoding="utf-8", newline="\n")
     names = sorted(p.name for p in packet.iterdir()
                    if p.name != 'MANIFEST.sha256')
     lines = []
@@ -800,7 +800,7 @@ def generate(records, packet):
             (packet / name).read_bytes()).hexdigest()
         lines.append(f'{digest}  {name}')
     (packet / 'MANIFEST.sha256').write_text(
-        '\n'.join(lines) + '\n')
+        '\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     return records
 
 
