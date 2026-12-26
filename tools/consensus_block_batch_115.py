@@ -311,7 +311,9 @@ def decode(read, va):
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+        # 66h makes PUSH imm8 a 16-bit push (imm8 sign-extended to
+        # 16 bits, RSP -= 2); REX.W overrides 66h back to 64 bits.
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -400,7 +402,8 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         if byte == 0xFF and kind == 6:
-            return finish("pushm", rm, w=8)
+            # Likewise FF /6: 66h pushes r/m16 (RSP -= 2), REX.W r/m64.
+            return finish("pushm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte in (0x86, 0x87):
         reg, rm = modrm()
@@ -853,9 +856,9 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
     def pop(self):
         value = self.memory.read(self.regs[RSP], 8)
@@ -988,9 +991,9 @@ class Machine:
                 return self.pop()
             return target
         elif op == "pushm":
-            self.push(self.get(row.a, 8))
+            self.push(self.get(row.a, width), width)
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[width], width)
         elif op == "btsr":
             bit = self.bit_index(row, width)
             value = self.get(row.a, width)
