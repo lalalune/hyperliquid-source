@@ -369,7 +369,25 @@ def expect_rejection(label: str, function) -> dict:
     raise AssertionError(f"corruption control escaped: {label}")
 
 
+EXPECTED_REPRODUCE_LOG_EXACT = ['python3 tools/reproduce.py', 'SHA-256 OK: artifacts/keys/pub_key.asc', 'SHA-256 OK: artifacts/node/115/hl-node', 'SHA-256 OK: artifacts/node/115/hl-node.asc', 'SHA-256 OK: artifacts/node/115/node_metadata.json', 'SHA-256 OK: artifacts/visor/captured/hl-visor', 'SHA-256 OK: artifacts/visor/captured/hl-visor.asc', 'Valid signature: artifacts/node/115/hl-node', 'Valid signature: artifacts/visor/captured/hl-visor', 'Pinned upstream binary, signature and public key match.', 'Reproduced hl-node-115 inventory.', 'Reproduced hl-visor inventory.']
+
+def reproduce_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_REPRODUCE_LOG_EXACT else 'reproduce.log'
+
+EXPECTED_REPLAY_WRITE_LOG_EXACT = ['{', '  "array_helper": {', '    "non_relocation_difference_count": 0,', '    "raw_difference_count": 12,', '    "relocation_qualified": true', '  },', '  "candidate_main_bytes": {', '    "direct_pic": 481,', '    "direct_static": 430,', '    "iterator_copied_pic": 610,', '    "opaque_temporary_static": 539,', '    "whole_element_copy_pic": 562', '  },', '  "corruption_controls_rejected": 6,', '  "main_comparison": "extent_mismatch for all candidates; no aligned-byte counts",', '  "mode": "write",', '  "new_matched_coverage_bytes": 0,', '  "target_main_bytes": 536,', '  "two_builds_byte_identical": true', '}']
+
+def replay_write_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_REPLAY_WRITE_LOG_EXACT else 'replay-write.log'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if reproduce_log_exact_mismatch(open(_exact_dir / 'reproduce.log').read().splitlines()):
+        raise AssertionError('reproduce.log exact mismatch')
+    if replay_write_log_exact_mismatch(open(_exact_dir / 'replay-write.log').read().splitlines()):
+        raise AssertionError('replay-write.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="write deterministic evidence artifacts")
     args = parser.parse_args()
