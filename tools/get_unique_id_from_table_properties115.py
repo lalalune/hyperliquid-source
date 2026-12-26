@@ -53,6 +53,52 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import hashlib
 import json
@@ -474,7 +520,7 @@ def decode_session_id_model(data):
     for byte in data:
         if _digit_value(byte) is None:
             return False, None, None, DECODE_ERRORS["digit"]
-    whole = int(data.decode("ascii"), 36)
+    whole = strict_int(data.decode("ascii"), 36)
     high, low = divmod(whole, 36 ** 12)
     session_id = high >> 2
     session_id2 = (((high & 3) << 62) | (low & MASK62)) & M64
@@ -1039,21 +1085,21 @@ def verify(binary_path):
             got = get_unique_id_from_table_properties(
                 bytes.fromhex(case["db_id_hex"]),
                 bytes.fromhex(case["session_hex"]),
-                int(case["file_number_hex"], 16))
+                strict_int(case["file_number_hex"], 16))
             want = get_unique_id_from_table_properties_model(
                 bytes.fromhex(case["db_id_hex"]),
                 bytes.fromhex(case["session_hex"]),
-                int(case["file_number_hex"], 16))
+                strict_int(case["file_number_hex"], 16))
             good = (got == want
                     and got["status_code"] == case["status_code"]
                     and got["status_message"] == case["status_message"]
                     and got["out"].hex() == case["out_hex"])
         else:
             e0, e1, _e2 = to_external(
-                int(case["w0_hex"], 16), int(case["w1_hex"], 16),
+                strict_int(case["w0_hex"], 16), strict_int(case["w1_hex"], 16),
                 0, False)
             m0, m1, _m2 = to_external_model(
-                int(case["w0_hex"], 16), int(case["w1_hex"], 16),
+                strict_int(case["w0_hex"], 16), strict_int(case["w1_hex"], 16),
                 0, False)
             out = encode_unique_id_bytes(e0, e1, 0, False)
             good = ((e0, e1) == (m0, m1)
@@ -1096,14 +1142,14 @@ def main():
                 want = get_unique_id_from_table_properties_model(
                     bytes.fromhex(case["db_id_hex"]),
                     bytes.fromhex(case["session_hex"]),
-                    int(case["file_number_hex"], 16))
+                    strict_int(case["file_number_hex"], 16))
                 good = (want["status_code"] == case["status_code"]
                         and want["status_message"]
                         == case["status_message"]
                         and want["out"].hex() == case["out_hex"])
             else:
                 m0, m1, _m2 = to_external_model(
-                    int(case["w0_hex"], 16), int(case["w1_hex"], 16),
+                    strict_int(case["w0_hex"], 16), strict_int(case["w1_hex"], 16),
                     0, False)
                 out = encode_unique_id_bytes(m0, m1, 0, False)
                 good = out.hex() == case["out_hex"]
