@@ -115,9 +115,13 @@ GOT_SLOTS = {
 class Elf:
     def __init__(self, data):
         self.data = data
+        if len(data) < 64:
+            raise ValueError('truncated ELF header')
         phoff = struct.unpack_from('<Q', data, 0x20)[0]
         phentsize, phnum = struct.unpack_from('<HH', data, 0x36)
         self.segs = []
+        if phnum and (phentsize < 56 or phoff < 0 or phoff + phnum * phentsize > len(data)):
+            raise ValueError('truncated program header table')
         for i in range(phnum):
             t, _fl, off, va, _pa, fsz, _msz, _al = struct.unpack_from(
                 '<IIQQQQQQ', data, phoff + i * phentsize)
@@ -126,6 +130,8 @@ class Elf:
         shoff = struct.unpack_from('<Q', data, 0x28)[0]
         shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
         secs = []
+        if shnum and (shentsize < 64 or shoff < 0 or shoff + shnum * shentsize > len(data)):
+            raise ValueError('truncated section header table')
         for i in range(shnum):
             secs.append(struct.unpack_from('<IIQQQQIIQQ', data,
                                            shoff + i * shentsize))
@@ -151,6 +157,8 @@ class Elf:
             if name not in self.sections:
                 continue
             _va, off, sz = self.sections[name]
+            if off < 0 or sz % 24 or off + sz > len(data):
+                raise ValueError('truncated relocation section ' + name)
             for j in range(sz // 24):
                 r_off, r_info, r_add = struct.unpack_from(
                     '<QQq', data, off + j * 24)
@@ -169,6 +177,8 @@ class Elf:
         for sva, soff, sfz in self.segs:
             if sva <= va and va + n <= sva + sfz:
                 o = soff + (va - sva)
+                if o < 0 or o + n > len(self.data):
+                    raise ValueError('truncated load segment')
                 return self.data[o:o + n]
         raise ValueError('Elf.read VA %#x+%d is outside every load segment' % (va, n))
 
@@ -177,6 +187,8 @@ class Elf:
 
     def _load_fdes(self):
         hva, hoff, hsz = self.sections['.eh_frame_hdr']
+        if hoff < 0 or hsz < 12 or hoff + hsz > len(self.data):
+            raise ValueError('truncated .eh_frame_hdr section')
         hdr = self.data[hoff:hoff + hsz]
         assert hdr[0] == 1 and hdr[1] == 0x1b and hdr[2] == 0x03 \
             and hdr[3] == 0x3b
@@ -184,6 +196,8 @@ class Elf:
         i += 4  # eh_frame_ptr
         count = struct.unpack_from('<I', hdr, i)[0]
         i += 4
+        if i + count * 8 > len(hdr):
+            raise ValueError('truncated .eh_frame_hdr table')
         fdes = []
         for _k in range(count):
             init_loc = hva + struct.unpack_from('<i', hdr, i)[0]
@@ -230,6 +244,8 @@ class Elf:
 
     def text(self):
         va, off, sz = self.sections['.text']
+        if off < 0 or sz < 0 or off + sz > len(self.data):
+            raise ValueError('truncated .text section')
         return va, self.data[off:off + sz]
 
 
