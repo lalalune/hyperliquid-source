@@ -364,7 +364,18 @@ def register(bodies, document):
     path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
 
 
+EXPECTED_PLAN_EXACT = {'target': 'artifacts/node/115/hl-node', 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'window_prefix': 'node115-i3906-dec24-w6-', 'cases': [{'name': 'advance_perp', 'symbol': 'tracker12advance_perp17', 'component': 'orderbook', 'dependency': None, 'label': 'TWAP tracker, perpetual order after a slice: next due time, catch-up, finish or requeue', 'starts': ['0x2d30830']}, {'name': 'advance_spot', 'symbol': 'tracker12advance_spot17', 'component': 'orderbook', 'dependency': None, 'label': 'TWAP tracker, spot order after a slice: next due time, catch-up, finish or requeue', 'starts': ['0x2d30eb0']}]}
+
+def plan_exact_mismatch(value):
+    return None if value == EXPECTED_PLAN_EXACT else 'plan.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if plan_exact_mismatch(__import__('json').loads((_packet / 'plan.json').read_text())):
+        raise SystemExit('plan.json exact mismatch')
+
 def main():
+    _exact_packet_check()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ('self-test', 'rebuild', 'write', 'register'):
         parser.add_argument('--' + name, action='store_true')
