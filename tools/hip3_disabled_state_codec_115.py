@@ -371,10 +371,12 @@ def decode(image, va):
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
-    elif two and op in (0x0f74, 0x0fdb, 0x0fd4) and opsize16:
+    elif two and op in (0x0f64, 0x0f65, 0x0f66, 0x0f74, 0x0fdb, 0x0fd4) and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op={0x0f74: 'pcmpeqb', 0x0fdb: 'pand',
-                      0x0fd4: 'paddq'}[op], reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f64: 'pcmpgtb', 0x0f65: 'pcmpgtw',
+                      0x0f66: 'pcmpgtd', 0x0f74: 'pcmpeqb',
+                      0x0fdb: 'pand', 0x0fd4: 'paddq'}[op],
+                  reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd7 and opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -589,6 +591,21 @@ class Machine:
                 for k in range(16):
                     if (a >> (8 * k)) & 0xff == (b >> (8 * k)) & 0xff:
                         r |= 0xff << (8 * k)
+                self.xmm[ins.reg] = r
+            elif op in ('pcmpgtb', 'pcmpgtw', 'pcmpgtd'):
+                # 66 0f 64/65/66 PCMPGTB/W/D xmm, xmm/m128: signed
+                # lane compare, all-ones where dest exceeds source,
+                # EFLAGS untouched; m128 must be 16-byte aligned.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned %s m128 source at 0x%x' % (op, pc))
+                lane = {'pcmpgtb': 1, 'pcmpgtw': 2, 'pcmpgtd': 4}[op]
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                r = 0
+                for k in range(0, 16, lane):
+                    mask = (1 << (8 * lane)) - 1
+                    if sx((a >> (8 * k)) & mask, 8 * lane) > \
+                            sx((b >> (8 * k)) & mask, 8 * lane):
+                        r |= mask << (8 * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
                 # 66 0f db PAND xmm, xmm/m128: same m128
