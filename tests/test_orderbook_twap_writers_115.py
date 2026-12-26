@@ -14,7 +14,7 @@ class TestOrderbookTwapWriters115(unittest.TestCase):
     def test_manifest_and_offline_lockfile(self):
         self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
         rows = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertGreaterEqual(len(rows), 10)
+        self.assertEqual({row.split(None, 1)[1].strip().lstrip("*") for row in rows if row.strip()}, {'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'harness/src/side.rs', 'harness/src/twap.rs', 'objects.py', 'offline.log', 'README.md', 'records.json', 'register.py', 'targets.json', 'verify.py', 'windows.json'})
         for row in rows:
             digest, rel = row.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
