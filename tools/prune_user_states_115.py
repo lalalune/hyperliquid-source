@@ -472,6 +472,18 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two in (0x7C, 0x7D, 0xD0) and not rep and (opsize != repne):
+            # SSE3 horizontal/addsub: 66 0F7C HADDPD, F2 0F7C HADDPS,
+            # F2 0F7D HSUBPS, 66 0FD0 ADDSUBPD, F2 0FD0 ADDSUBPS.
+            # Bare/F3 forms are not these instructions and stay
+            # undecodable; 66 0F7D is not claimed here.
+            if two == 0x7D and opsize:
+                raise EvidenceError("undecodable opcode 0xf at %#x" % va)
+            reg, rm = modrm(True)
+            op = {(0x7C, True): "haddpd", (0x7C, False): "haddps",
+                  (0x7D, False): "hsubps", (0xD0, True): "addsubpd",
+                  (0xD0, False): "addsubps"}[(two, opsize)]
+            return finish(op, ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd"}
@@ -1475,6 +1487,38 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op in ("haddpd", "haddps", "hsubps", "addsubpd", "addsubps"):
+            right = self.vector(row.b)
+            left = self.xmm[row.a[1]]
+            if op in ("haddpd", "addsubpd"):
+                a = [to_float(left & MASK[8]), to_float(left >> 64)]
+                b = [to_float(right & MASK[8]), to_float(right >> 64)]
+                lanes = ([a[0] + a[1], b[0] + b[1]] if op == "haddpd"
+                         else [a[0] - b[0], a[1] + b[1]])
+                self.xmm[row.a[1]] = to_bits(lanes[0]) | to_bits(lanes[1]) << 64
+            else:
+                def f32(value, at):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", (value >> (32 * at)) & MASK[4]))[0]
+                a = [f32(left, at) for at in range(4)]
+                b = [f32(right, at) for at in range(4)]
+                if op == "haddps":
+                    lanes = [a[0] + a[1], a[2] + a[3], b[0] + b[1], b[2] + b[3]]
+                elif op == "hsubps":
+                    lanes = [a[0] - a[1], a[2] - a[3], b[0] - b[1], b[2] - b[3]]
+                else:
+                    lanes = [a[0] - b[0], a[1] + b[1], a[2] - b[2], a[3] + b[3]]
+                def pack32(lane):
+                    # Lane overflow saturates to signed infinity;
+                    # struct.pack("<f", ...) would OverflowError.
+                    if lane > 3.4028235e38:
+                        return 0x7F800000
+                    if lane < -3.4028235e38:
+                        return 0xFF800000
+                    return struct.unpack("<I", struct.pack("<f", lane))[0]
+                self.xmm[row.a[1]] = sum(
+                    pack32(lane) << (32 * at)
+                    for at, lane in enumerate(lanes))
         elif op == "unpcklpd":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "movd":
