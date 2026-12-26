@@ -39,6 +39,13 @@ takes it as the 3rd argument (rdx) -- its call site in 0x36a1330
 passes the element in rdx, and caller_b2's pinned body copies 0xb0
 bytes from rdx on its miss arm.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import re
@@ -3708,7 +3715,7 @@ def _slot_calls(rows, slot):
     for addr in sorted(rows):
         raw, text = rows[addr]
         if raw.startswith('ff15') and len(raw) == 12:
-            disp = struct.unpack('<i', bytes.fromhex(raw[4:]))[0]
+            disp = struct.unpack('<i', strict_fromhex(raw[4:]))[0]
             if addr + 6 + disp == slot:
                 out.append(addr)
     return out
