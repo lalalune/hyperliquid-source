@@ -14,6 +14,52 @@ memcmp and the two panic helpers) are recorded stubs; their arguments are checke
 
 Usage: python3 tools/order_gate_checks_115.py --out <folder>
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import collections
@@ -628,7 +674,7 @@ def ring_eval(image, c, flaw=None):
     value, m = ring_actual(image, c)
     box = c.box
     wrap = box.head + len(box.keys) > box.cap
-    label = f"rows={len(box.keys) if len(box.keys) < 4 else '4+'} wrap={int(wrap)} -> {'found' if value[0] == 0 else 'absent'}"
+    label = f"rows={len(box.keys) if len(box.keys) < 4 else '4+'} wrap={strict_int(wrap)} -> {'found' if value[0] == 0 else 'absent'}"
     return value == ring_expected(c, flaw), label, f"cmp{min(len(m.log), 9)}", m
 
 
@@ -836,7 +882,7 @@ def margin_expected(c, flaw=None):
         eq_ref = byte == 2
         other = c.ref if eq_ref else first
         lt = second < other
-        v = ((c.flag & 0xff) ^ (0 if flaw == "no_flag" else int(lt))) | int(second == other)
+        v = ((c.flag & 0xff) ^ (0 if flaw == "no_flag" else strict_int(lt))) | strict_int(second == other)
         if v & 0xff:
             return "ret", (0xda if eq_ref else 0xd9), None, log
         return "ret", 0x1a2, (second, None if eq_ref else first, byte), log
