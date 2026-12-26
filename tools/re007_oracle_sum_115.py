@@ -555,6 +555,26 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xDB:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("aesimc", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xDC:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("aesenc", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xDD:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("aesenclast", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xDE:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("aesdec", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xDF:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("aesdeclast", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1429,6 +1449,90 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("aesimc", "aesenc", "aesenclast", "aesdec", "aesdeclast"):
+            # AES-NI rounds (66 0F 38 DB-DF): aesimc applies
+            # InvMixColumns to the source, aesenc/aesenclast run
+            # one encryption round on the destination with the
+            # source as round key (MixColumns skipped in the
+            # last round), aesdec/aesdeclast the inverse rounds.
+            def _sbox_table():
+                p = q = 1
+                table = [0] * 256
+                while True:
+                    p = p ^ ((p << 1) & 0xFF) ^ (0x1B if p & 0x80 else 0)
+                    q ^= q << 1
+                    q ^= q << 2
+                    q ^= q << 4
+                    q &= 0xFF
+                    if q & 0x80:
+                        q ^= 0x09
+                    q &= 0xFF
+                    x = q
+                    table[p] = (x ^ ((x << 1) | (x >> 7))
+                                ^ ((x << 2) | (x >> 6))
+                                ^ ((x << 3) | (x >> 5))
+                                ^ ((x << 4) | (x >> 4)) ^ 0x63) & 0xFF
+                    if p == 1:
+                        break
+                table[0] = 0x63
+                return table
+            _sbox = _sbox_table()
+            _inv_sbox = [0] * 256
+            for _i, _v in enumerate(_sbox):
+                _inv_sbox[_v] = _i
+            def _mul(a, b):
+                result = 0
+                while b:
+                    if b & 1:
+                        result ^= a
+                    a = ((a << 1) ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                return result
+            def _bytes(value):
+                return [(value >> (8 * i)) & 0xFF for i in range(16)]
+            def _pack(state):
+                return sum(v << (8 * i) for i, v in enumerate(state))
+            def _mix(state, matrix):
+                out = [0] * 16
+                for c in range(4):
+                    col = state[4 * c:4 * c + 4]
+                    for r in range(4):
+                        out[4 * c + r] = (
+                            _mul(matrix[r][0], col[0])
+                            ^ _mul(matrix[r][1], col[1])
+                            ^ _mul(matrix[r][2], col[2])
+                            ^ _mul(matrix[r][3], col[3]))
+                return out
+            _fwd = [[2, 3, 1, 1], [1, 2, 3, 1], [1, 1, 2, 3], [3, 1, 1, 2]]
+            _inv = [[14, 11, 13, 9], [9, 14, 11, 13],
+                    [13, 9, 14, 11], [11, 13, 9, 14]]
+            if op == "aesimc":
+                self.xmm[row.a[1]] = _pack(_mix(
+                    _bytes(self.vector(row.b)), _inv))
+            elif op in ("aesenc", "aesenclast"):
+                state = [_sbox[v] for v in _bytes(self.xmm[row.a[1]])]
+                state = [state[r + 4 * ((c + r) % 4)]
+                         for c in range(4) for r in range(4)]
+                # rebuild column-major order after ShiftRows
+                state = [state[4 * c + r] for c in range(4)
+                         for r in range(4)]
+                if op == "aesenc":
+                    state = _mix(state, _fwd)
+                key = _bytes(self.vector(row.b))
+                self.xmm[row.a[1]] = _pack(
+                    [a ^ b for a, b in zip(state, key)])
+            else:
+                state = _bytes(self.xmm[row.a[1]])
+                state = [state[r + 4 * ((c - r) % 4)]
+                         for c in range(4) for r in range(4)]
+                state = [state[4 * c + r] for c in range(4)
+                         for r in range(4)]
+                state = [_inv_sbox[v] for v in state]
+                if op == "aesdec":
+                    state = _mix(state, _inv)
+                key = _bytes(self.vector(row.b))
+                self.xmm[row.a[1]] = _pack(
+                    [a ^ b for a, b in zip(state, key)])
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
