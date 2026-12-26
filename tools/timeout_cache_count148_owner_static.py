@@ -267,9 +267,13 @@ COUNT_DISPS = (0x138, 0x140, 0x148)
 
 
 def pt_loads(data):
+    if len(data) < 0x3a:
+        raise ValueError('truncated ELF header')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
+    if phnum and (phentsize < 56 or phoff + phnum * phentsize > len(data)):
+        raise ValueError('truncated program header table')
     loads = []
     for i in range(phnum):
         off = phoff + i * phentsize
@@ -294,9 +298,13 @@ def va2off(loads, va):
 
 def rela_map(data):
     """Return ({offset: addend} for RELATIVE, {offset: name} for GLOB_DAT)."""
+    if len(data) < 0x40:
+        raise ValueError('truncated ELF header')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
+    if shnum and (shentsize < 64 or shoff + shnum * shentsize > len(data)):
+        raise ValueError('truncated section header table')
     sections = []
     for i in range(shnum):
         off = shoff + i * shentsize
@@ -318,6 +326,8 @@ def rela_map(data):
         if str_off + str_size > len(data):
             raise ValueError('dynsym string table escapes ELF image')
         str_end = str_off + str_size
+        if s_entsize != 24 or s_size % s_entsize or s_off + s_size > len(data):
+            raise ValueError('truncated .dynsym section')
         for j in range(s_size // s_entsize):
             st_name = struct.unpack_from(
                 '<I', data, s_off + j * s_entsize)[0]
@@ -332,6 +342,8 @@ def rela_map(data):
     for sh_type, sh_offset, sh_size, _link, sh_entsize in sections:
         if sh_type != 4:  # SHT_RELA
             continue
+        if sh_entsize != 24 or sh_size % sh_entsize or sh_offset + sh_size > len(data):
+            raise ValueError('truncated relocation section')
         for j in range(sh_size // sh_entsize):
             r_offset, r_info, r_addend = struct.unpack_from(
                 '<QqQ', data, sh_offset + j * sh_entsize)
@@ -416,6 +428,8 @@ def analyze(data):
     # text slice for the censuses
     text_off = va2off(loads, TEXT_VA)
     text = data[text_off:text_off + TEXT_SIZE]
+    if len(text) != TEXT_SIZE:
+        raise ValueError('truncated .text section')
 
     # (a) rip-relative references to the entry-Vec globals
     grefs = {}
