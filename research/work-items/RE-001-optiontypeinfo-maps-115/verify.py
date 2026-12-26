@@ -111,7 +111,22 @@ def insn_at(text, addr):
     return None
 
 
+EXPECTED_FRAMES_EXACT = ['FDE ranges (readelf --debug-dump=frames-interp) for every function cited in this packet.', 'address_start\taddress_end', '0x5a897e0\t0x5a8a1cc', '0x5d3f820\t0x5d3f94d', '0x5d3f950\t0x5d3f9d3', '0x5d400f0\t0x5d40477', '0x5d405b0\t0x5d40f32', '0x5e32b10\t0x5e32c65', '0x5e332c0\t0x5e3354f', '0x6099ce0\t0x6099e34', '0x609f1c0\t0x609f1ed', '0x609f1f0\t0x609f21d', '0x609f220\t0x609f24d', '0x609fb90\t0x609fc73', '0x609fd10\t0x609fd6c', '0x609fe90\t0x609ff35', '0x609ff40\t0x609ffe5', '0x609fff0\t0x60a0095', '0x60a00a0\t0x60a0145', '0x60a0180\t0x60a0237', '0x60a1d60\t0x60a1f03', '0x60a2080\t0x60a2357', '0x60a3b60\t0x60a4363', '0x60a47f0\t0x60a636b', '0x60a63d0\t0x60a6446', '0x60a6450\t0x60a64c6', '0x60a64d0\t0x60a65b4', '0x60a65c0\t0x60a66a4', '0x60a66b0\t0x60a6794', '0x60a67a0\t0x60a6884', '0x60a76c0\t0x60a7b4f', '0x60a7c90\t0x60a811f', '0x60a8260\t0x60a86ef', '0x60a8830\t0x60a8cbf', '0x60aa2b0\t0x60b1d78', '0x60b2db0\t0x60b3154', '0x60ba0b0\t0x60ba441', '0x60ba600\t0x60bb855', '0x60bb890\t0x60bb932', '0x60bedc0\t0x60bf5bc', '0x60bfda0\t0x60c057f', '0x60c0e90\t0x60c112f', '0x60c18b0\t0x60c1b7c', '0x60c2e20\t0x60c3477', '0x60c78a0\t0x60c870d']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+EXPECTED_RELOCATIONS_EXACT = ['Relocations (readelf -rW) for the GOT slots this packet cites.', 'The mid helpers load their std::function managers from these slots;', 'each is an R_X86_64_RELATIVE entry whose addend is the target function.', '', '00000000064edbc8  0000000000000008 R_X86_64_RELATIVE                         609f280', '00000000064edbd0  0000000000000008 R_X86_64_RELATIVE                         609f2a0', '00000000064edc10  0000000000000008 R_X86_64_RELATIVE                         609f460', '00000000064edc18  0000000000000008 R_X86_64_RELATIVE                         609f4a0', '00000000064edc68  0000000000000008 R_X86_64_RELATIVE                         609f9c0', '00000000064edc78  0000000000000008 R_X86_64_RELATIVE                         60a02a0']
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
 def main():
+    _exact_dir = Path(__file__).resolve().parent
+    if frames_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
+    if relocations_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     print("== 1. artifact digest ==")
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = next((f for f in prov["files"]
