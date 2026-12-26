@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x04 and opsize and not rep and not repne:
+                # SSSE3 PMADDUBSW (66 0F 38 04): signed-byte times
+                # unsigned-byte products, pairwise summed with signed
+                # saturation to words
+                reg, rm = modrm(True)
+                return finish("pmaddubsw", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pmaddubsw":
+            # the destination bytes are signed, the source bytes unsigned;
+            # adjacent products are summed and saturated into signed words
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            words = 0
+            for at in range(0, 128, 16):
+                total = 0
+                for half in (0, 8):
+                    one = (left >> (at + half)) & 0xFF
+                    two = (right >> (at + half)) & 0xFF
+                    if one & 0x80:
+                        one -= 0x100
+                    total += one * two
+                total = max(-0x8000, min(0x7FFF, total))
+                words |= (total & 0xFFFF) << at
+            self.xmm[row.a[1]] = words
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
