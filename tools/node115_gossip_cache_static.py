@@ -1,6 +1,13 @@
 """Digest-specific static cache update/storage-family observations for node115.
 No captured process, CPU interpreter, networking, or helper execution.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -101,7 +108,7 @@ def core(data, identity=True, body_hashes=True, _layout=None):
                        'file_offset': hex(image.file_offset(lo)), 'sha256': sha(raw), 'fde': matches[0]})
     anchors = []
     for label, va, raw in ANCHORS:
-        actual = data[image.file_offset(va):image.file_offset(va)+len(bytes.fromhex(raw))]
+        actual = data[image.file_offset(va):image.file_offset(va)+len(strict_fromhex(raw))]
         need(actual.hex() == raw, 'instruction obligation: ' + label)
         anchors.append({'label': label, 'va': hex(va), 'raw_hex': raw})
     raw, length, line, column = struct.unpack_from('<QQII', data, image.file_offset(LOCATION))
@@ -129,7 +136,7 @@ def observe(data):
         for line in text.splitlines():
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)', line)
             if match:
-                gnu.append((int(match[1],16), bytes.fromhex(match[2])))
+                gnu.append((int(match[1],16), strict_fromhex(match[2])))
         need(gnu == [(row.address, bytes(row.bytes)) for row in rows], 'GNU/Capstone boundary mismatch')
         exports[body['role']+'.objdump.txt'] = text
         body['instructions'] = len(rows); body['gnu_command'] = command; body['calls'] = []
@@ -168,7 +175,7 @@ def observe(data):
 def controls(data):
     image, baseline = core(data)
     _, fdes = eh_frame_records(data, sections(data))
-    mutations = [(image.file_offset(va)+len(bytes.fromhex(raw))-1,label) for label,va,raw in ANCHORS]
+    mutations = [(image.file_offset(va)+len(strict_fromhex(raw))-1,label) for label,va,raw in ANCHORS]
     mutations += [(image.file_offset(LOCATION)+8, 'Location length'), (image.file_offset(LOCATION)+16, 'Location line')]
     out=[]
     for offset,label in mutations:
