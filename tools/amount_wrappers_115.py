@@ -531,7 +531,7 @@ def run(out_dir):
     per_class = {}
     total = 0
     steps = 0
-    sample = open(out / 'wrapper-samples.tsv', 'w')
+    sample = open(out / 'wrapper-samples.tsv', 'w', encoding="utf-8")
     sample.write('wrapper\tcase\tdecimal\tinputs\ttag\tvalue\tsteps\n')
     lines = ['wrapper\tentry\tkind\tcases\tok\tpanic\terr\tzero_value\tmax_steps']
     classes = {}
