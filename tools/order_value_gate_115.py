@@ -36,6 +36,185 @@ R12, R13, R14, R15 = 12, 13, 14, 15
 CALLER_SAVED = (RAX, RCX, RDX, RSI, RDI, 8, 9, 10, 11)
 
 
+def _exact_emit_text(value):
+    if type(value) is not str or any(
+            ch in value for ch in '\t\n\r\x00'):
+        raise ValueError('emit requires plain exact text cells')
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('emit requires UTF-8 text cells') from None
+    return value
+
+
+def _exact_emit_cell(cell):
+    if type(cell) is int:
+        return cell
+    return _exact_emit_text(cell)
+
+
+def _exact_emit_header(header):
+    if type(header) not in (list, tuple) or not header:
+        raise ValueError('emit requires a non-empty exact header')
+    for cell in header:
+        _exact_emit_text(cell)
+        if not cell:
+            raise ValueError('emit requires named header cells')
+    if len(set(header)) != len(header):
+        raise ValueError('emit requires unique header cells')
+    return header
+
+
+def _exact_emit_materialise(rows):
+    if type(rows) in (str, bytes, dict):
+        raise ValueError('emit requires exact rows')
+    try:
+        return list(rows)
+    except TypeError:
+        raise ValueError('emit requires exact rows') from None
+
+
+def _exact_emit_rows(header, rows):
+    _exact_emit_header(header)
+    rows = _exact_emit_materialise(rows)
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('emit row does not match its header')
+        for cell in row:
+            _exact_emit_cell(cell)
+    return rows
+
+
+def _exact_emit_dict_rows(columns, rows, allow_none=False, skip=()):
+    _exact_emit_header(columns)
+    skip = set(skip) if type(skip) in (list, tuple) else set()
+    rows = _exact_emit_materialise(rows)
+    for row in rows:
+        if type(row) is not dict:
+            raise ValueError('emit requires exact dict rows')
+        for key in columns:
+            if key in skip or key not in row:
+                continue
+            cell = row[key]
+            if cell is None and allow_none:
+                continue
+            _exact_emit_cell(cell)
+    return rows
+
+
+def _exact_emit_dict_table(rows):
+    rows = _exact_emit_materialise(rows)
+    if not rows or type(rows[0]) is not dict:
+        raise ValueError('emit requires a non-empty exact dict table')
+    columns = list(rows[0])
+    _exact_emit_header(columns)
+    for row in rows:
+        if type(row) is not dict or set(row) != set(columns):
+            raise ValueError('emit dict row does not match its header')
+        for cell in row.values():
+            _exact_emit_cell(cell)
+    return rows
+
+
+def _exact_emit_table(rows, header_first=True):
+    rows = _exact_emit_materialise(rows)
+    if not rows:
+        if header_first:
+            raise ValueError('emit requires a non-empty exact table')
+        return rows
+    if header_first:
+        _exact_emit_header(rows[0])
+    width = len(rows[0]) if type(rows[0]) in (list, tuple) else -1
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != width:
+            raise ValueError('emit row does not match its header')
+        for cell in row:
+            _exact_emit_cell(cell)
+    return rows
+
+
+def _exact_emit_prerendered(header, rows):
+    _exact_emit_header(header)
+    rows = _exact_emit_materialise(rows)
+    for row in rows:
+        if type(row) is not str or any(
+                ch in row for ch in '\n\r\x00') \
+                or row.count('\t') != len(header) - 1:
+            raise ValueError(
+                'emit requires exact pre-rendered rows matching '
+                'the header')
+        try:
+            row.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('emit requires UTF-8 rows') from None
+    return rows
+
+
+def _exact_emit_cells(cells):
+    for cell in cells:
+        _exact_emit_cell(cell)
+    return cells
+
+
+def _exact_emit_name(name):
+    _exact_emit_text(name)
+    if not name or '/' in name or '\\' in name or name in ('.', '..'):
+        raise ValueError('emit requires a plain packet file name')
+    return name
+
+
+def _exact_emit_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_emit_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_emit_json_value(
+                item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact "
+        "JSON form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_emit_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced."""
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_emit_json_value(value), **kwargs)
+
 class ToolError(Exception):
     pass
 
@@ -1767,6 +1946,7 @@ def _exact_cell(cell):
 
 
 def tsv(header, rows):
+    rows = _exact_emit_rows(header, rows)
     if type(header) is not list or type(rows) is not list or any(type(row) is not list for row in rows):
         raise ValueError('tsv requires exact list header/rows')
     try:
@@ -1856,8 +2036,8 @@ def generate(data):
                "negative_detected": detected + len(result["damaged"]),
                "mutants_surviving": len(result["survivors"])}
     return {
-        "evidence.json": json.dumps(summary, indent=1, sort_keys=True) + "\n",
-        "measure.json": json.dumps(measure, indent=1, sort_keys=True) + "\n",
+        "evidence.json": _exact_emit_json_text(summary, indent=1, sort_keys=True) + "\n",
+        "measure.json": _exact_emit_json_text(measure, indent=1, sort_keys=True) + "\n",
         "calls.tsv": tsv(TABLE["calls.tsv"], sites),
         "layouts.tsv": tsv(TABLE["layouts.tsv"], layouts),
         "copy-diff.tsv": tsv(TABLE["copy-diff.tsv"], result["diff"]),
