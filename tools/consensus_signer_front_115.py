@@ -409,6 +409,23 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 PMOVSX/PMOVZX extending loads (66 0F 38 20-25 and
+            # 30-35): the source is only the low 2/4/8 bytes named per
+            # form (m16/m32/m64 or the low half of an XMM register),
+            # widened lane by lane into the full destination. Other
+            # 0F 38 forms and bare/F2/F3 prefixes stay undecodable.
+            names = {0x20: ("pmovsxbw", 8), 0x21: ("pmovsxbd", 4),
+                     0x22: ("pmovsxbq", 2), 0x23: ("pmovsxwd", 8),
+                     0x24: ("pmovsxwq", 4), 0x25: ("pmovsxdq", 8),
+                     0x30: ("pmovzxbw", 8), 0x31: ("pmovzxbd", 4),
+                     0x32: ("pmovzxbq", 2), 0x33: ("pmovzxwd", 8),
+                     0x34: ("pmovzxwq", 4), 0x35: ("pmovzxdq", 8)}
+            if window[pos] in names:
+                name, src_bytes = names[window[pos]]
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16, cc=src_bytes)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1604,6 +1621,25 @@ class Machine:
             pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
                     (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
             self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op.startswith(("pmovsx", "pmovzx")):
+            # Widen the low source lanes to the next lane size,
+            # sign-extending for PMOVSX and zero-extending for PMOVZX.
+            # Flags are untouched and a memory source reads only the
+            # row.cc bytes the encoding names, never a full vector.
+            src_size, dst_size = {"bw": (1, 2), "bd": (1, 4), "bq": (1, 8),
+                                  "wd": (2, 4), "wq": (2, 8),
+                                  "dq": (4, 8)}[op[-2:]]
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]] & MASK[row.cc]
+            else:
+                source = self.memory.read(self.address(row.b), row.cc)
+            lanes = []
+            for index in range(16 // dst_size):
+                lane = (source >> (8 * src_size * index)) & MASK[src_size]
+                if op.startswith("pmovsx") and lane & SIGN[src_size]:
+                    lane -= 1 << (8 * src_size)
+                lanes.append((lane & MASK[dst_size]) << (8 * dst_size * index))
+            self.xmm[row.a[1]] = sum(lanes)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
