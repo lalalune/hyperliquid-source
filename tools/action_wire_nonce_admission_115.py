@@ -361,6 +361,15 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x42:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vmpsadbw", ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1446,6 +1455,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmpsadbw":
+            # AVX vmpsadbw (VEX.128.66.0F3A 42 /r ib, Intel
+            # SDM): result word j is the sum over k=0..3 of
+            # |first-source byte ((imm8>>2)&1)*4 + j + k
+            #  - second-source byte (imm8&3)*4 + k|;
+            # imm8 bits above bit 2 are ignored. The first
+            # source is vvvv (row.cc), the second is the
+            # xmm/m128 operand.
+            first = self.xmm[row.cc]
+            if row.b[0] == "x":
+                second = self.xmm[row.b[1]]
+            else:
+                second = self.memory.read(self.address(row.b), 16)
+            imm = row.target & 7
+            result = 0
+            for j in range(8):
+                total = 0
+                for k in range(4):
+                    total += abs(
+                        ((first >> (8 * (((imm >> 2) & 1) * 4 + j + k)))
+                         & 0xFF)
+                        - ((second >> (8 * ((imm & 3) * 4 + k)))
+                           & 0xFF))
+                result |= total << (16 * j)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
