@@ -638,6 +638,21 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # 66 0F 3A 14 /r ib PEXTRB r32/m8, xmm, imm8 and
+            # 66 0F 3A 16 /r ib PEXTRD r32/m32 (PEXTRQ r64/m64 with
+            # REX.W): extract one lane of the xmm register named by
+            # the ModRM reg field (REX.R extends it) to the r/m
+            # destination; only the low imm8 bits select the lane.
+            three = window[pos]
+            pos += 1
+            if three not in (0x14, 0x16):
+                raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            if three == 0x14:
+                return finish("pextrb", rm, ("x", reg), 4 if rm[0] == "r" else 1, target=value)
+            return finish("pextrq" if wide else "pextrd", rm, ("x", reg), 8 if wide else 4, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1626,6 +1641,14 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op in ("pextrb", "pextrd", "pextrq"):
+            # Lane index is imm8[3:0]/[1:0]/[0]; the register form
+            # zero-extends (put width 4/8), the memory form stores
+            # exactly 1/4/8 bytes. Source and EFLAGS are untouched.
+            size = {"pextrb": 1, "pextrd": 4, "pextrq": 8}[op]
+            lane = row.target & (16 // size - 1)
+            self.put(row.a, row.width,
+                     (self.xmm[row.b[1]] >> (8 * size * lane)) & MASK[size])
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
