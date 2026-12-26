@@ -349,6 +349,18 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x3A
+            and window[pos + 1] in (0x17, 0x21)):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if two == 0x17:
+            if rm[0] != "x":
+                raise EvidenceError("extractps source register at %#x" % va)
+            return finish("extractps", ("r", reg), rm, 4, target=value)
+        src = rm if rm[0] == "m" else ("x", rm[1])
+        return finish("insertps", ("x", reg), src, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -998,6 +1010,18 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "extractps":
+            shift = 32 * (row.target & 3)
+            self.put(row.a, 4, (self.xmm[row.b[1]] >> shift) & 0xFFFFFFFF)
+        elif op == "insertps":
+            src = self.vector(row.b)
+            lane = (src >> (32 * ((row.target >> 6) & 3))) & 0xFFFFFFFF
+            dest = 32 * ((row.target >> 4) & 3)
+            value = self.xmm[row.a[1]] & ~(0xFFFFFFFF << dest) | lane << dest
+            for i in range(4):
+                if row.target & (1 << i):
+                    value &= ~(0xFFFFFFFF << (32 * i))
+            self.xmm[row.a[1]] = value
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
