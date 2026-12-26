@@ -5,6 +5,13 @@ Independently authored under the repository MIT license. No native target code
 is executed. The decoder intentionally accepts only the encodings used by this
 packet; it is not a general disassembler. Public input always authenticates first.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -327,7 +334,7 @@ def _analyze(data):
             continue
         visited.add(pc)
         ins = by_pc[pc]
-        successors = [] if ins['mnemonic'] == 'ret' else [pc + len(bytes.fromhex(ins['bytes']))]
+        successors = [] if ins['mnemonic'] == 'ret' else [pc + len(strict_fromhex(ins['bytes']))]
         if 'target' in ins:
             successors = ([ins['target']] if ins['mnemonic'] == 'jmp' else successors + [ins['target']])
         for nxt in successors:
@@ -405,7 +412,7 @@ def _analyze(data):
         'metrics': {'body_bytes': len(body), 'instructions': len(instructions),
                     'ret_sites': sum(r['mnemonic'] == 'ret' for r in instructions),
                     'branch_sites': sum('target' in r for r in instructions),
-                    'internal_padding_bytes': sum(len(bytes.fromhex(r['bytes'])) for r in instructions if r['mnemonic'] == 'nop'),
+                    'internal_padding_bytes': sum(len(strict_fromhex(r['bytes'])) for r in instructions if r['mnemonic'] == 'nop'),
                     'external_padding_bytes': len(padding), 'callees': 0, 'caller_sites': len(hits),
                     'caller_functions': len({r['owner_start'] for r in hits}),
                     'e8_sites': sum(r['kind'] == 'call' for r in hits),
