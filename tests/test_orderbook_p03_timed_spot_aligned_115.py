@@ -47,8 +47,14 @@ class TimedSpotAligned115(unittest.TestCase):
             w = windows[IDS[rec["start"]]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("comparison_mode", "offset-aligned")),
                              (rec["start"], rec["end"], "exchange", "offset-aligned"))
-            self.assertEqual(w["relocations"]["pointer"][:1], ["records"])
-            self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])
+            # The registry window now points at the complete match in RE-006-node115-timed-place-match; this build stays as
+            # an earlier negative result.
+            packet = "research/work-items/RE-006-node115-timed-place-match"
+            match = json.loads((REPO / packet / "records.json").read_text())["records"]
+            at = [r["start"] for r in match].index(rec["start"])
+            self.assertEqual((w["source"]["path"], w["source"]["offset"], w["source"]["length"], w["source"]["body_sha256"]),
+                             (packet + "/bodies.bin", match[at]["source_offset"], len(native), match[at]["source_body_sha256"]))
+            self.assertEqual(w["relocations"], {"path": packet + "/records.json", "pointer": ["records", at, "relocations"]})
             hits = [i for i, x in windows.items() if x.get("target") == "node115"
                     and x["start"] < rec["end"] and x["end"] > rec["start"]]
             self.assertEqual(hits, [IDS[rec["start"]]])

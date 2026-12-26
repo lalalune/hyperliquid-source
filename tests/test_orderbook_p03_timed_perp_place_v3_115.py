@@ -62,9 +62,14 @@ class TimedPerpPlaceV3115(unittest.TestCase):
         self.assertEqual((w["start"], w["end"], w["component"], w["target"], w.get("comparison_mode", "offset-aligned")),
                          (rec["start"], rec["end"], "exchange", "node115", "offset-aligned"))
         self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
-        self.assertEqual((w["source"]["path"], w["source"]["length"], w["source"]["body_sha256"]),
-                         (str((PACKET / "bodies.bin").relative_to(REPO)), len(body), rec["source_body_sha256"]))
-        self.assertEqual(w["relocations"]["pointer"], ["records", 0, "relocations"])
+        # The registry window now points at the complete match in RE-006-node115-timed-place-match; this build stays as
+        # an earlier negative result.
+        packet = "research/work-items/RE-006-node115-timed-place-match"
+        match = json.loads((REPO / packet / "records.json").read_text())["records"]
+        at = [r["start"] for r in match].index(rec["start"])
+        self.assertEqual((w["source"]["path"], w["source"]["offset"], w["source"]["length"], w["source"]["body_sha256"]),
+                         (packet + "/bodies.bin", match[at]["source_offset"], len(native), match[at]["source_body_sha256"]))
+        self.assertEqual(w["relocations"], {"path": packet + "/records.json", "pointer": ["records", at, "relocations"]})
         hits = [i for i, x in windows.items() if x.get("target") == "node115"
                 and x["start"] < rec["end"] and x["end"] > rec["start"]]
         self.assertEqual(hits, [WID])

@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-006-node115-timed-place-match/verify.py --rebuild
+Linux 7.0.12-linuxkit x86_64
+PASS rebuild: bodies.bin c892f59893031a051ed8442c898b9d45f395d9b607aa772f322a73669c980a98
+PASS 0x55f8b70 spot exl: 1813 bytes, 132 relocated, 0 other differences
+PASS 0x55f9290 spot exm: 1813 bytes, 132 relocated, 0 other differences
+PASS 0x2c6b3b0 spot exm: 1813 bytes, 132 relocated, 0 other differences
+PASS 0x55f7e00 perp exl: 1834 bytes, 140 relocated, 0 other differences
+PASS 0x55f7090 perp exm: 1834 bytes, 140 relocated, 0 other differences
+PASS 0x2c6a640 perp exm: 1834 bytes, 140 relocated, 0 other differences
+PASS 9 external symbols, one node address each
+PASS control (spot, origin in one step): 1813 bytes, 60 differences
+PASS control (perp, origin in one step): 1834 bytes, 56 differences
+PASS control (perp, order before ak): 1834 bytes, 60 differences
