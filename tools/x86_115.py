@@ -1170,10 +1170,15 @@ class Machine:
             hook = self.slots.get(target)
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
+            # Push the return address before the hook, exactly as a
+            # direct call does, so the hook sees the ABI frame:
+            # [rsp] is the return address, stack arguments at [rsp+8].
+            self.push(row.next)
             self.xmm_result = None
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+            return self.pop()
         elif op == "ret":
             target = self.pop()
             if row.target:
