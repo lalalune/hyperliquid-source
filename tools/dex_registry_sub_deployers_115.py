@@ -268,6 +268,11 @@ def decode(image, va):
     elif not two and op == 0xeb:
         rel = sx(imm(1), 8)
         kw.update(mn='jmp', target=va + i + rel)
+    elif not two and op == 0xd7 and not rep:
+        # XLAT (D7): AL := byte at RBX + zero-extended AL.  The 66h
+        # and REX prefixes are ignored for this opcode; flags are
+        # unchanged and the rest of RAX is preserved.
+        kw.update(mn='xlat', size=1)
     elif not two and op == 0xc3:
         if p66 and not w:
             # 66h C3 is RETW: it pops a 2-byte return address, not
@@ -664,6 +669,9 @@ class Machine:
                 va_a, va_b = self.get(ins.a, size), self.get(ins.b, size)
                 self.put(ins.a, va_b, size)
                 self.put(ins.b, va_a, size)
+            elif mn == 'xlat':
+                addr = (self.regs[3] + (self.regs[0] & 0xff)) & MASK
+                self.put(('r', 0), self.load(addr, 1), 1)
             elif mn == 'nop':
                 pass
             else:

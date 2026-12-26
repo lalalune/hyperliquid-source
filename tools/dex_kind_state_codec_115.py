@@ -325,6 +325,11 @@ def decode(image, va):
         # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
         # size follows 66h/REX.W (REX.W wins), flags unchanged.
         kw.update(op='cbw' if op == 0x98 else 'cwd')
+    elif not two and op == 0xd7:
+        # XLAT (D7): AL := byte at RBX + zero-extended AL.  The 66h
+        # and REX prefixes are ignored for this opcode; flags are
+        # unchanged and the rest of RAX is preserved.
+        kw.update(op='xlat', size=1)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -524,6 +529,9 @@ class Machine:
                         raise Reject('unbalanced stack at return 0x%x' % pc)
                     return
                 raise Reject('return to unexpected address at 0x%x' % pc)
+            elif op == 'xlat':
+                addr = u64(self.regs[3] + (self.regs[0] & 0xff))
+                self.put(('reg', 0), self.load(addr, 1), 1)
             elif op == 'nop':
                 pass
             else:
