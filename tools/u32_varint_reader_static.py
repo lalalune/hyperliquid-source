@@ -11,6 +11,13 @@ four remaining bytes, accepts the u16 and u32 payload markers,
 rejects the u64-width marker with raw error field2 3, and reports
 slow-path shortfalls as rawtag 0 with an additional-byte count.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -168,7 +175,7 @@ def copy_semantics(data, role, base, table_va):
      (0xde, 'be02000000', 'marker 255 error field1 2'),
      (0xe3, 'ba0c000000', 'marker 255 error field2 12')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, strict_fromhex(hexs), f'{role} {message}')
     disp = struct.unpack_from('<i', body, 0x5c)[0]
     require(base + 0x60 + disp == table_va,
             f'{role} dispatch table reference changed')
@@ -235,7 +242,7 @@ def slow_semantics(data):
      (0x110, 'be02000000', 'marker 255 error field1 2'),
      (0x115, 'ba0c000000', 'marker 255 error field2 12')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'slow {message}')
+        pin(body, rel, strict_fromhex(hexs), f'slow {message}')
     disp = struct.unpack_from('<i', body, 0x59)[0]
     require(SLOW + 0x5d + disp == SLOW_TABLE,
             'slow dispatch table reference changed')
