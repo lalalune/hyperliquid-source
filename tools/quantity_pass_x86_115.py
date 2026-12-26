@@ -423,10 +423,10 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC6 and opsize and not repne and not rep:
+        if two == 0xC6 and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("shufpd", ("x", reg), rm, 16, target=value)
+            return finish("shufpd" if opsize else "shufps", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1545,6 +1545,10 @@ class Machine:
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            sources = (left, left, right, right)
+            self.xmm[row.a[1]] = sum(((sources[index] >> (32 * ((row.target >> (2 * index)) & 3))) & MASK[4]) << (32 * index) for index in range(4))
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
