@@ -257,6 +257,16 @@ def decode(image, va):
         if rm[0] != 'reg' or rm[1] != reg:
             raise Reject('unsupported xorps form at 0x%x' % va)
         kw.update(op='xorps', reg=reg, size=16)
+    elif two and op == 0x0fc3 and not opsize16 and not rep_f2:
+        # MOVNTI m32/m64, r32/r64 (0F C3 /r): the non-temporal
+        # sibling of the modelled plain store MOV r/m, r (89 /r).
+        # The destination is memory only (mod == 3 is #UD); the
+        # 66h/F2 forms are not MOVNTI.  Execution is the same
+        # store as MOV, flags untouched.
+        reg, rm, _ = modrm()
+        if rm[0] != 'mem':
+            raise Reject('register movnti destination at 0x%x' % va)
+        kw.update(op='mov', reg=reg, rm=rm, ext='to_rm')
     elif two and op in (0x0f28, 0x0f29) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f28 else 'movups_store', reg=reg, rm=rm, size=16, ext='aligned')
