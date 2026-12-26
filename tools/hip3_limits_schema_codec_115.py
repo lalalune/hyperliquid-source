@@ -281,6 +281,18 @@ def decode(image, va):
             raise Reject('opsize16 bswap at 0x%x' % va)
         kw.update(op='bswap', reg=(op - 0x0fc8) | (rex_b << 3),
                   size=8 if w else 4)
+    elif two and op in (0x0fbe, 0x0fbf):
+        # MOVSX r16/r32/r64, r/m8 (0F BE) / r/m16 (0F BF): the
+        # sign-extending siblings of the modelled MOVZX r/m8
+        # (0F B6) and MOVSXD (63); the destination width follows
+        # 66h/REX.W exactly as for MOVZX, the source width is
+        # fixed by the opcode.  A legacy high-byte r/m8 source
+        # (AH/CH/DH/BH, no REX) stays refused, as for MOVZX.
+        reg, rm, _ = modrm()
+        if op == 0x0fbe and not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
+        kw.update(op='movsx8' if op == 0x0fbe else 'movsx16',
+                  reg=reg, rm=rm)
     elif two and op == 0x0f95:
         reg, rm, _ = modrm()
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
@@ -485,6 +497,14 @@ class Machine:
                 self.jumps.append((pc, nxt))
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+            elif op in ('movsx8', 'movsx16'):
+                # Sign-extend the 8/16-bit source to the destination
+                # width; put() preserves the upper bits for a 16-bit
+                # destination and zero-extends a 32-bit one, and
+                # EFLAGS are untouched.
+                src = 1 if op == 'movsx8' else 2
+                self.put(('reg', ins.reg),
+                         sx(self.get(ins.rm, src), 8 * src), size)
             elif op == 'shl':
                 count = ins.imm & 31
                 a = self.get(ins.rm, 1)
