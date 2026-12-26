@@ -15,7 +15,7 @@ class TestPltInitFiniGot115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = PKT / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
-        self.assertGreaterEqual(len(lines), 5)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines if line.strip()}, {'README.md', 'build_and_verify.py', 'emit.rs', 'offline.txt', 'plt_init_fini_got.bin', 'source_shards.json'})
         for ln in lines:
             expected, rel = ln.split(None, 1)
             actual = hashlib.sha256((PKT / rel).read_bytes()).hexdigest()
