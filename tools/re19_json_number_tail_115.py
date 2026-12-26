@@ -373,6 +373,28 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and (window[pos + 1] >> 3) & 15 == 15 and (window[pos + 2] == 0xB0 or (window[pos + 2] == 0x72 and window[pos + 1] & 3 == 2)):
+        # AVX-NE-CONVERT 128-bit forms (VEX.128.0F38, W=0,
+        # VEX.vvvv must be 1111): F3 72 vcvtneps2bf16
+        # (xmm dest, xmm/m128 source); B0 with pp F3/F2/66/none
+        # is vcvtneebf162ps/vcvtneobf162ps/vcvtneeph2ps/
+        # vcvtneoph2ps (xmm dest, m128 source only, so a
+        # register r/m is #UD).  L=1 (256-bit) forms are not
+        # modelled by this 128-bit emulator and fall through.
+        vex_pp = window[pos + 1] & 3
+        if window[pos + 2] == 0x72:
+            op = "vcvtneps2bf16"
+        else:
+            op = {2: "vcvtneebf162ps", 3: "vcvtneobf162ps",
+                  1: "vcvtneeph2ps", 0: "vcvtneoph2ps"}[vex_pp]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if op != "vcvtneps2bf16" and rm[0] != "m":
+            raise EvidenceError("AVX-NE-CONVERT memory source at %#x" % va)
+        return finish(op, ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1480,67 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtneps2bf16", "vcvtneebf162ps", "vcvtneobf162ps", "vcvtneeph2ps", "vcvtneoph2ps"):
+            # AVX-NE-CONVERT (128-bit): vcvtneps2bf16 converts
+            # the four FP32 lanes of the xmm/m128 source to
+            # BF16 in the low 64 bits of the destination (upper
+            # 64 bits zero), round-to-nearest-even, input
+            # denormals treated as signed zero, NaN quieted,
+            # no FP exceptions and MXCSR not consulted.  The
+            # B0 forms read eight BF16/FP16 elements from m128
+            # and convert the even (vcvtneebf162ps/
+            # vcvtneeph2ps) or odd (vcvtneobf162ps/
+            # vcvtneoph2ps) four to FP32 lanes; denormal
+            # inputs are treated as signed zero and NaNs are
+            # quieted.
+            if op == "vcvtneps2bf16":
+                src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 16))
+                value = 0
+                for lane in range(4):
+                    bits = src >> (32 * lane) & MASK[4]
+                    sign = bits & 0x80000000
+                    if bits & 0x7F800000 == 0x7F800000 and bits & 0x7FFFFF:
+                        bf = (bits >> 16) | 0x40
+                    elif not bits & 0x7F800000 and bits & 0x7FFFFF:
+                        bf = sign >> 16
+                    else:
+                        bf = ((bits + 0x7FFF + ((bits >> 16) & 1))
+                              >> 16) & 0xFFFF
+                        if not bf & 0x7F80:
+                            bf &= 0x8000
+                    value |= bf << (16 * lane)
+                self.xmm[row.a[1]] = value
+            else:
+                src = self.memory.read(self.address(row.b), 16)
+                odd = 1 if op in ("vcvtneobf162ps",
+                                  "vcvtneoph2ps") else 0
+                value = 0
+                for lane in range(4):
+                    elem = src >> (16 * (2 * lane + odd)) & 0xFFFF
+                    sign = elem & 0x8000
+                    if op in ("vcvtneebf162ps", "vcvtneobf162ps"):
+                        if not elem & 0x7F80 and elem & 0x7F:
+                            result = sign << 16
+                        else:
+                            result = elem << 16
+                            if elem & 0x7F80 == 0x7F80 and elem & 0x7F:
+                                result |= 1 << 22
+                    else:
+                        exp = elem >> 10 & 31
+                        mant = elem & 0x3FF
+                        if exp == 31:
+                            result = (sign << 16) | 0x7F800000 | (mant << 13)
+                            if mant:
+                                result |= 1 << 22
+                        elif exp == 0:
+                            result = sign << 16
+                        else:
+                            result = ((sign << 16)
+                                      | (exp - 15 + 127) << 23
+                                      | mant << 13)
+                    value |= result << (32 * lane)
+                self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
