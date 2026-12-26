@@ -2198,7 +2198,7 @@ REGIONS = (
 
 
 def write_tsv(path, header, rows):
-    with open(path, "w") as handle:
+    with open(path, "w", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(v) for v in row) + "\n")
