@@ -474,14 +474,14 @@ def canonical(records):
 
 
 def load_records():
-    return json.loads(RECORDS.read_text())
+    return json.loads(RECORDS.read_text(encoding="utf-8"))
 
 
 def generate():
     data = TARGET.read_bytes()
     records = build_records(data)
     PACKET.mkdir(parents=True, exist_ok=True)
-    RECORDS.write_text(canonical(records))
+    RECORDS.write_text(canonical(records), encoding="utf-8", newline="\n")
     print('wrote', RECORDS)
 
 
