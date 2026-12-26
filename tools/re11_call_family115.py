@@ -1735,9 +1735,9 @@ def generate(out):
             sample.append(f"{i}\t{c['fam']}/{c['tbl']}\t{c['n']}\t{after}\t{c['pend']}\t{c['host']['tag']}\t{oc}\t{ret}\t{rec}\t{evs or '-'}\t{'yes' if ok else 'NO'}")
 
     _, _, m = evaluate(image, sink=sink)
-    (out / "cases-sample.tsv").write_text("\n".join(sample) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(sample) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "family\ttable\toutcome\tcases\n" + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{classes[k]}\n" for k in sorted(classes)))
+        "family\ttable\toutcome\tcases\n" + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     lines = ["function\tinstructions\texecuted\tunexecuted_runs"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -1757,7 +1757,7 @@ def generate(out):
             runs.append(cur)
         covered[f"{start:#x}"] = [hit, len(real)]
         lines.append(f"{start:#x}\t{len(real)}\t{hit}\t" + (",".join(f"{a:#x}-{b:#x}" for a, b in runs) or "-"))
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     for start, insns in sorted(decoded.items()):
         for va, f in insns:
@@ -1765,21 +1765,21 @@ def generate(out):
                 lines.append(f"{start:#x}\t{va:#x}\t1\tcc\tpadding\t0")
             else:
                 lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(va in m.seen)}")
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
-    (out / "frame-layout.tsv").write_text("\n".join(frame_layout()) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "frame-layout.tsv").write_text("\n".join(frame_layout()) + "\n", encoding="utf-8", newline="\n")
     holes = hole_check(image)
-    (out / "hole-check.json").write_text(json.dumps(holes, indent=2, sort_keys=True) + "\n")
+    (out / "hole-check.json").write_text(json.dumps(holes, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": totals["cases"], "mismatches": totals["bad"],
                "covered_instructions": covered, "hole_check_match": holes["match"],
                "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(
-        {"cases": totals["cases"], "negative_controls": len(ctl), "negative_detected": detected}, sort_keys=True) + "\n")
+        {"cases": totals["cases"], "negative_controls": len(ctl), "negative_detected": detected}, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
