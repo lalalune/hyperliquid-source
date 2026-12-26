@@ -41,6 +41,7 @@ class AbciVecRetain(unittest.TestCase):
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'callers.py', 'negatives.py', 'offline.log', 'probe.rs', 'README.md', 'records.json', 'register.py', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
