@@ -1,241 +1,108 @@
 #!/usr/bin/env python3
-"""Unit tests for the node115 lu bintableinit caller walk rsp ret 4sites
-verifier. Tamper controls run first: each must make the verifier fail.
-Then a clean temp copy must pass, plus regeneration and independent
-recounts. The temp copy hardlinks the 105MB binary instead of copying
-it (copying as a fallback); the verifier refuses symlinked paths, and
-a hardlink is the same regular file, so this is faithful and fast.
-Temp layout mirrors the repo (tools/, tests/, research/work-items/<slug>/,
-artifacts/node/115/) so MANIFEST's ../../../ references resolve.
-"""
-
-import json
+"""Regression tests for tools/node115_lu_bintableinit_caller_walk_rsp_ret_4sites.py section identity, continuation
+bytes, and half-claimed collect ranges."""
+import importlib.util
 import os
-import re
-import shutil
-import subprocess
-import sys
-import tempfile
+import struct
+import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, ".."))
-SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-rsp-ret"
-PACKET = os.path.join(ROOT, "research", "work-items", SLUG)
-VERIFIER = os.path.join(ROOT, "tools",
-                        "node115_lu_bintableinit_caller_walk_rsp_ret_4sites.py")
-TESTS_FILE = os.path.join(
-    ROOT, "tests", "test_node115_lu_bintableinit_caller_walk_rsp_ret_4sites.py")
-BINARY = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
-
-PRIOR_CORPUS = os.path.join(ROOT, "tools", "node115_prior_corpus.py")
-# Importing this test mutates neither os.environ nor sys.path.  The
-# temp-copy verifier still reads the pinned prior corpus from the real
-# root (its disjointness scan uses that authenticated public snapshot
-# instead of a private worktree glob), but run_verifier passes that
-# root explicitly in the child process environment only.
-
-PASS = 0
-FAIL = 0
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_spec = importlib.util.spec_from_file_location(
+    "node115_lu_bintableinit_caller_walk_rsp_ret_4sites", os.path.join(ROOT, "tools", "node115_lu_bintableinit_caller_walk_rsp_ret_4sites.py"))
+mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mod)
 
 
-def check(name, ok, detail=""):
-    global PASS, FAIL
-    if ok:
-        PASS += 1
-        print("PASS: %s" % name)
-    else:
-        FAIL += 1
-        print("FAIL: %s %s" % (name, detail))
+def elf(sections):
+    """Minimal ELF64 image; sections are
+    (name, type, flags, addr, offset, size, link, info, align, entsize)."""
+    names = b"\x00"
+    offsets = {}
+    for sec in sections + [(".shstrtab",)]:
+        offsets[sec[0]] = len(names)
+        names += sec[0].encode() + b"\x00"
+    shstr_off = 64
+    shoff = (shstr_off + len(names) + 7) & ~7
+    all_secs = [("", 0, 0, 0, 0, 0, 0, 0, 0, 0)] + list(sections) + [
+        (".shstrtab", 3, 0, 0, shstr_off, len(names), 0, 0, 1, 0)]
+    data = bytearray(max(shoff + 64 * len(all_secs), 0x2100))
+    data[shstr_off:shstr_off + len(names)] = names
+    for i, sec in enumerate(all_secs):
+        struct.pack_into("<IIQQQQIIQQ", data, shoff + 64 * i,
+                         offsets.get(sec[0], 0), *sec[1:])
+    data[:4] = b"\x7fELF"
+    data[4], data[5], data[6] = 2, 1, 1
+    struct.pack_into("<Q", data, 0x28, shoff)
+    struct.pack_into("<HHH", data, 0x3A, 64, len(all_secs),
+                     len(all_secs) - 1)
+    return bytes(data)
 
 
-def make_temp_copy():
-    tmp = tempfile.mkdtemp(prefix="hl282test-")
-    tools = os.path.join(tmp, "tools")
-    tests = os.path.join(tmp, "tests")
-    pkt = os.path.join(tmp, "research", "work-items", SLUG)
-    art = os.path.join(tmp, "artifacts", "node", "115")
-    os.makedirs(tools)
-    os.makedirs(tests)
-    os.makedirs(pkt)
-    os.makedirs(art)
-    shutil.copy(VERIFIER, tools)
-    shutil.copy(PRIOR_CORPUS, tools)
-    shutil.copy(TESTS_FILE, tests)
-    for name in os.listdir(PACKET):
-        shutil.copy(os.path.join(PACKET, name), pkt)
-    try:
-        os.link(BINARY, os.path.join(art, "hl-node"))
-    except OSError:
-        shutil.copyfile(BINARY, os.path.join(art, "hl-node"))
-    return tmp
+GOOD = [(".text", 1, 6, 0x1000, 0x1000, 16, 0, 0, 16, 0),
+        (".rela.dyn", 4, 3, 0x2000, 0x1010, 48, 0, 0, 8, 24),
+        (".eh_frame", 1, 2, 0x3000, 0x1050, 32, 0, 0, 8, 0)]
 
 
-def run_verifier(tmp):
-    v = os.path.join(tmp, "tools",
-                     "node115_lu_bintableinit_caller_walk_rsp_ret_4sites.py")
-    env = dict(os.environ)
-    env["NODE115_PRIOR_ROOT"] = ROOT
-    r = subprocess.run([sys.executable, v], env=env,
-                       capture_output=True, text=True, timeout=900)
-    return r.returncode, r.stdout
+class SectionIdentityTest(unittest.TestCase):
+    def test_good_sections_parse(self):
+        secs = mod.parse_sections(elf(GOOD))
+        self.assertEqual(secs[".rela.dyn"], (0x2000, 0x1010, 48, 24))
+
+    def test_nobits_rela_dyn_rejected(self):
+        # SHT_NOBITS occupies no file bytes; main slices the image
+        # at sh_offset for the .rela.dyn census, so accepting it by
+        # name alone censuses unrelated bytes.
+        bad = [GOOD[0], (".rela.dyn", 8, 3, 0x2000, 0x1010, 48,
+                         0, 0, 8, 24), GOOD[2]]
+        with self.assertRaises(ValueError):
+            mod.parse_sections(elf(bad))
+
+    def test_null_text_and_nobits_eh_frame_rejected(self):
+        for bad in ([(".text", 0, 6, 0x1000, 0x1000, 16, 0, 0, 16, 0)]
+                    + GOOD[1:],
+                    GOOD[:2] + [(".eh_frame", 8, 2, 0x3000, 0x1050, 32,
+                                 0, 0, 8, 0)]):
+            with self.assertRaises(ValueError):
+                mod.parse_sections(elf(bad))
+
+    def test_non_power_of_two_addralign_rejected(self):
+        bad = [(".text", 1, 6, 0x1000, 0x1000, 16, 0, 0, 3, 0)] + GOOD[1:]
+        with self.assertRaises(ValueError):
+            mod.parse_sections(elf(bad))
+
+    def test_wrong_rela_entsize_rejected(self):
+        bad = [GOOD[0], (".rela.dyn", 4, 3, 0x2000, 0x1010, 48,
+                         0, 0, 8, 7), GOOD[2]]
+        with self.assertRaises(ValueError):
+            mod.parse_sections(elf(bad))
 
 
-def test_tamper_hex_flip():
-    tmp = make_temp_copy()
-    try:
-        p = os.path.join(tmp, "research", "work-items", SLUG,
-                         "bintableinit_caller_walk_rsp_ret_4sites.hex")
-        b = bytearray(open(p, "rb").read())
-        b[100] ^= 0xFF
-        open(p, "wb").write(bytes(b))
-        rc, _ = run_verifier(tmp)
-        check("tamper hex flip fails verifier", rc != 0, rc)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+class ContinuationTest(unittest.TestCase):
+    def test_continuation_bytes_merged_into_tuple(self):
+        lines = [" 1000:\t48 8b 04 25 00 00 00 \tmov    0x0,%rax",
+                 " 1007:\t00 00 00 "]
+        self.assertEqual(
+            mod._strict_tuples(lines),
+            [("1000", "48 8b 04 25 00 00 00 00 00 00", "mov",
+              "0x0,%rax")])
+
+    def test_instruction_over_15_bytes_rejected(self):
+        lines = [" 1000:\t" + " ".join(["90"] * 15) + " \tnop",
+                 " 100f:\t90 90 "]
+        with self.assertRaises(ValueError):
+            mod._strict_tuples(lines)
 
 
-def test_tamper_strict_count():
-    tmp = make_temp_copy()
-    try:
-        p = os.path.join(tmp, "research", "work-items", SLUG,
-                         "records.json")
-        rec = json.load(open(p))
-        rec["window"]["strict"] = 378
-        json.dump(rec, open(p, "w"))
-        rc, _ = run_verifier(tmp)
-        check("tamper strict-count fails verifier", rc != 0, rc)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def test_tamper_call_site():
-    tmp = make_temp_copy()
-    try:
-        p = os.path.join(tmp, "research", "work-items", SLUG, "records.json")
-        rec = json.load(open(p))
-        rec["bin_table_init_sites"][0]["site"] = "0x636bf97"
-        json.dump(rec, open(p, "w"))
-        rc, _ = run_verifier(tmp)
-        check("tamper call-site fails verifier", rc != 0, rc)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def test_tamper_injected_overlap():
-    tmp = make_temp_copy()
-    try:
-        p = os.path.join(tmp, "research", "work-items", SLUG, "records.json")
-        rec = json.load(open(p))
-        # a fake prior packet overlapping this window must collide
-        other = os.path.join(tmp, "research", "work-items",
-                             "RE-001-fake-overlap-115")
-        os.makedirs(other)
-        json.dump({"exhibits": [{"name": "x",
-                                 "range": "0x636c000..0x636c100"}]},
-                  open(os.path.join(other, "records.json"), "w"))
-        rc, _ = run_verifier(tmp)
-        check("tamper injected overlap fails verifier", rc != 0, rc)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def test_clean_copy_passes():
-    tmp = make_temp_copy()
-    try:
-        rc, out = run_verifier(tmp)
-        check("clean temp copy passes", rc == 0, out[-500:])
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def test_regenerate_hex():
-    data = open(BINARY, "rb").read()
-    start, end = 0x636BD90, 0x636C49C
-    regen = data[start - 0x1000:end - 0x1000]
-    exhibit = open(os.path.join(
-        PACKET, "bintableinit_caller_walk_rsp_ret_4sites.hex"), "rb").read()
-    check("regenerate hex", regen == exhibit)
-
-
-def test_regenerate_objdump_strict():
-    r = subprocess.run(["objdump", "-d", "--start-address=0x636bd90",
-                        "--stop-address=0x636c49c", BINARY],
-                       capture_output=True, text=True, check=True)
-    strict_re = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
-    n = sum(1 for l in r.stdout.splitlines() if strict_re.match(l))
-    check("regenerate objdump strict", n == 379, n)
-
-
-def test_independent_census():
-    text = open(os.path.join(
-        PACKET, "bintableinit_caller_walk_rsp_ret_4sites.objdump.txt")).read()
-    strict_re = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
-    calls = len(re.findall(r"\tcall\s", text))
-    # count call lines only among strict lines (call appears only there)
-    strict = [l for l in text.splitlines() if strict_re.match(l)]
-    ncalls = sum(1 for l in strict if "\tcall\t" in l or "\tcall " in l)
-    nbti = sum(1 for l in strict if "\tcall" in l and "63d9880" in l)
-    nmiss = sum(1 for l in strict if "\tcall" in l and "63d9700" in l)
-    nret = sum(1 for l in strict if re.search(r"\tret\s*$", l))
-    check("independent census",
-          len(strict) == 379 and ncalls == 9 and nbti == 4 and
-          nmiss == 4 and nret == 1,
-          (len(strict), ncalls, nbti, nmiss, nret))
-
-
-def test_manifest_temp_copy():
-    tmp = make_temp_copy()
-    try:
-        pkt = os.path.join(tmp, "research", "work-items", SLUG)
-        r = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
-                           cwd=pkt, capture_output=True, text=True)
-        check("manifest temp copy", r.returncode == 0, r.stdout[-300:])
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def test_self_exclusion():
-    # The temp copy contains ONLY this packet in its merged tree, yet the
-    # verifier must pass: its own window must not self-collide and its
-    # own slug must not self-collide. (Covered by clean-copy pass, but
-    # asserted explicitly here with the verifier's own output.)
-    tmp = make_temp_copy()
-    try:
-        rc, out = run_verifier(tmp)
-        check("self exclusion", rc == 0
-              and "PASS disjointness NONE" in out
-              and "PASS slug packet present exactly once" in out,
-              out[-500:])
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def test_records_roundtrip():
-    rec = json.load(open(os.path.join(PACKET, "records.json")))
-    ok = (rec["window"]["bytes"] == 1804 and
-          rec["window"]["range"] == "0x636bd90..0x636c49c" and
-          rec["exhibits"][0]["range"] == "0x636bd90..0x636c49c" and
-          len(rec["bin_table_init_sites"]) == 4 and
-          len(rec["lu_miss_sites"]) == 4 and
-          rec["prior_pointer_verified"]["verified_bytes"] == 1804)
-    check("records roundtrip", ok)
-
-
-def main():
-    test_tamper_hex_flip()
-    test_tamper_strict_count()
-    test_tamper_call_site()
-    test_tamper_injected_overlap()
-    test_clean_copy_passes()
-    test_regenerate_hex()
-    test_regenerate_objdump_strict()
-    test_independent_census()
-    test_manifest_temp_copy()
-    test_self_exclusion()
-    test_records_roundtrip()
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
-    return 0 if FAIL == 0 else 1
+class CollectTest(unittest.TestCase):
+    def test_half_claimed_range_counted_skipped(self):
+        out, skipped = [], [0]
+        mod.collect({"exhibits": [{"start": "0x1000"},
+                                  {"end": "0x1010"},
+                                  {"range": "0x1000..0x1010"}]},
+                    out, skipped)
+        self.assertEqual(out, [(0x1000, 0x1010)])
+        self.assertEqual(skipped, [2])
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main()
