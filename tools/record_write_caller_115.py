@@ -183,7 +183,13 @@ def strdup_into(slot, value):
     if isinstance(value, (bytes, bytearray)) \
             and type(value) not in (bytes, bytearray):
         raise ValueError("strdup value must be exact bytes/bytearray")
-    slot[0] = bytes(value) if type(value) in (bytes, bytearray) else value
+    # The helper sizes the copy with strlen: stop at the first NUL.
+    if type(value) in (bytes, bytearray):
+        slot[0] = bytes(value).split(b"\x00", 1)[0]
+    elif type(value) is str:
+        slot[0] = value.split("\x00", 1)[0]
+    else:
+        slot[0] = value
     return slot
 
 
