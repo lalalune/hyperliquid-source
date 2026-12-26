@@ -1,4 +1,50 @@
 """Qualified packed-word preparation and CAS retry. Captured code stays inert."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 from pathlib import Path
 import hashlib
 import itertools
@@ -118,7 +164,7 @@ def expected_step(parameters, word, schedule):
     while True:
         route, desired = native.attempt_projection(parameters, word)
         if route != 'eligible':
-            return [int(route == 'empty-gate'), current, attempts]
+            return [strict_int(route == 'empty-gate'), current, attempts]
         index = len(attempts)
         if index < len(schedule) and schedule[index] is not None:
             current = schedule[index]
@@ -138,14 +184,14 @@ def native_record(data):
     _, frames = eh_frame_records(data)
     decoder = Cs(CS_ARCH_X86, CS_MODE_64)
     for owner in record['owners']:
-        start = int(owner['start'], 16)
-        end = int(owner['end'], 16)
+        start = strict_int(owner['start'], 16)
+        end = strict_int(owner['end'], 16)
         matches = [f for f in frames if f['start'] == start]
         if len(matches) != 1 or matches[0]['end'] != end:
             raise ValueError('Missing or ambiguous full native extent')
         for kind, frame in owner['frames'].items():
             raw = bytes.fromhex(frame['bytes_hex'])
-            address = int(frame['va'], 16)
+            address = strict_int(frame['va'], 16)
             if matches[0][kind] != address or native.read(data, address, len(raw))[1] != raw:
                 raise ValueError('Actual native frame differs')
         body = native.read(data, start, end - start)[1]
