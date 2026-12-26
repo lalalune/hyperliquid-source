@@ -89,6 +89,13 @@ This tool authenticates the whole capture, pins those facts in
 bytes, and regenerates the packet.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -645,7 +652,7 @@ def authenticate(data):
 
 def check_spec_pins(spec, body, start):
     for site_name, (va, expected) in spec.get('exact', {}).items():
-        want = bytes.fromhex(expected)
+        want = strict_fromhex(expected)
         require(body[va - start:va - start + len(want)] == want,
                 f'Pinned instruction changed at {hx(va)}')
     for site_name, (va, target) in spec.get('calls', {}).items():
@@ -654,7 +661,7 @@ def check_spec_pins(spec, body, start):
         require(resolve_e8(body, start, va) == target,
                 f'Resolved target changed at {hx(va)}')
     for site_name, (va, expected, slot) in spec.get('slot_calls', {}).items():
-        want = bytes.fromhex(expected)
+        want = strict_fromhex(expected)
         require(body[va - start:va - start + len(want)] == want,
                 f'Pinned instruction changed at {hx(va)}')
         require(resolve_slot(body, start, va, len(want)) == slot,
