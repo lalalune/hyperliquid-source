@@ -336,6 +336,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0x0D and not opsize and not rep and not repne:
+        kind = (window[pos + 1] >> 3) & 7
+        if kind > 1:
+            raise EvidenceError("unsupported prefetch opcode at %#x" % va)
+        pos += 1
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("prefetch memory operand at %#x" % va)
+        return finish("prefetchw" if kind else "prefetch", rm, None, 1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -917,6 +926,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("prefetchw", "prefetch"):
+            pass
         elif op == "ret":
             return self.pop()
         elif op in ("paddw", "psubw", "psubd"):
