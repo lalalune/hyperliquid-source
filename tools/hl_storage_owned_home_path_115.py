@@ -533,6 +533,11 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x5C and not opsize and not rep and not repne:
+            # SUBPS (0F 5C): packed-single counterpart of SUBPD
+            # (66 0F 5C) and scalar SUBSS (F3 0F 5C) below.
+            reg, rm = modrm(True)
+            return finish("subps", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -1442,6 +1447,34 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op == "subps":
+            # Packed single precision, lane by lane, with the same
+            # NaN rule as scalar subss: the first NaN operand wins
+            # quieted, a freshly created NaN is the indefinite QNaN.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for shift in (0, 32, 64, 96):
+                lb = (left >> shift) & MASK[4]
+                rb = (right >> shift) & MASK[4]
+                nan_bits = None
+                for bits in (lb, rb):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        nan_bits = bits | (1 << 22)
+                        break
+                if nan_bits is not None:
+                    lane = nan_bits
+                else:
+                    result = (struct.unpack("<f", struct.pack("<I", lb))[0]
+                              - struct.unpack("<f", struct.pack("<I", rb))[0])
+                    if result != result:
+                        lane = 0xFFC00000
+                    else:
+                        try:
+                            lane = struct.unpack("<I", struct.pack("<f", result))[0]
+                        except OverflowError:
+                            lane = 0xFF800000 if result < 0 else 0x7F800000
+                lanes |= lane << shift
+            self.xmm[row.a[1]] = lanes
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":
