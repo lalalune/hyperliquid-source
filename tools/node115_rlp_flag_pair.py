@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Static Node115 flag/two-word evidence, never executes the capture."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -52,7 +59,7 @@ def gnu_rows(text):
         if len(parts)>=3 and re.fullmatch(r"\s*[0-9a-f]+:",parts[0]):
             if not re.fullmatch(r"(?:[0-9a-f]{2} +)+",parts[1]+" "):
                 raise ValueError("Malformed GNU byte row")
-            raw=bytes.fromhex(parts[1])
+            raw=strict_fromhex(parts[1])
             if not raw: raise ValueError("Empty GNU instruction")
             rows.append((int(parts[0].strip()[:-1],16),raw.hex()))
     return rows
