@@ -455,6 +455,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0x0B and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmulhrsw", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1329,6 +1333,17 @@ class Machine:
                     self.xmm[row.a[1]] = self.low(row.b)
             else:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
+        elif op == "pmulhrsw":
+            source = self.vector(row.b)
+            dest = self.xmm[row.a[1]]
+            def s16(value):
+                return value - 0x10000 if value & 0x8000 else value
+            result = 0
+            for i in range(8):
+                product = (s16((dest >> (16 * i)) & 0xFFFF)
+                           * s16((source >> (16 * i)) & 0xFFFF))
+                result |= ((((product >> 14) + 1) >> 1) & 0xFFFF) << (16 * i)
+            self.xmm[row.a[1]] = result
         elif op == "movq":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
