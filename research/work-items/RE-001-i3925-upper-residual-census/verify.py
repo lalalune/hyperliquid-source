@@ -34,7 +34,25 @@ def classify(s, e, windows):
              and w['comparison_mode'] != 'extent-mismatch']
     return ('exact-registration' if exact else 'overlap-only' if overlaps else 'unregistered'), overlaps
 
+EXPECTED_STALE_SNAPSHOT_NEGATIVE_LOG_EXACT = ['Traceback (most recent call last):', '  File "/workspace/workers/vaults-3925-b/research/work-items/RE-001-i3925-upper-residual-census/verify.py", line 108, in <module>', '    main()', '  File "/workspace/workers/vaults-3925-b/research/work-items/RE-001-i3925-upper-residual-census/verify.py", line 85, in main', "    assert doc == json.loads((HERE/'records.json').read_text())", '           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^', 'AssertionError']
+
+def stale_snapshot_negative_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_STALE_SNAPSHOT_NEGATIVE_LOG_EXACT else 'stale-snapshot-negative.log'
+
+EXPECTED_REPRODUCE_LOG_EXACT = ['python3 tools/reproduce.py', 'SHA-256 OK: artifacts/keys/pub_key.asc', 'SHA-256 OK: artifacts/node/115/hl-node', 'SHA-256 OK: artifacts/node/115/hl-node.asc', 'SHA-256 OK: artifacts/node/115/node_metadata.json', 'SHA-256 OK: artifacts/visor/captured/hl-visor', 'SHA-256 OK: artifacts/visor/captured/hl-visor.asc', 'Valid signature: artifacts/node/115/hl-node', 'Valid signature: artifacts/visor/captured/hl-visor', 'Pinned upstream binary, signature and public key match.', 'Reproduced hl-node-115 inventory.', 'Reproduced hl-visor inventory.']
+
+def reproduce_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_REPRODUCE_LOG_EXACT else 'reproduce.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if stale_snapshot_negative_log_exact_mismatch(open(_exact_dir / 'stale-snapshot-negative.log').read().splitlines()):
+        raise AssertionError('stale-snapshot-negative.log exact mismatch')
+    if reproduce_log_exact_mismatch(open(_exact_dir / 'reproduce.log').read().splitlines()):
+        raise AssertionError('reproduce.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--builds', action='store_true')
