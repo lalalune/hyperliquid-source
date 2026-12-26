@@ -61,8 +61,11 @@ def bdouble(v):
 
 def fdiv(a, b):
     if b == 0:
-        if a == 0 or a != a:
-            return float("nan")
+        if a != a:
+            return a + a
+        if a == 0:
+            # the CPU's default NaN is negative
+            return -float("nan")
         neg = (a < 0) != (str(b)[0] == "-")
         return float("-inf") if neg else float("inf")
     return a / b
