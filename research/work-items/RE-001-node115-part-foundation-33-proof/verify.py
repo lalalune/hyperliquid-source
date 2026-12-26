@@ -61,7 +61,25 @@ def rip(i):
     return i.address + i.size + mem.disp
 
 
+EXPECTED_BEFORE_LOG_EXACT = ['', 'running 5 tests', 'test tests::saturating_unsigned_conversion ... ok', 'test tests::nonzero_cached_word_takes_precedence ... ok', 'test tests::skip_and_zero_publication_are_different_effects ... ok', 'test tests::empty_success_mask_does_not_use_sysconf_fallback ... ok', 'test tests::separately_rounded_inputs_disagree_with_integer_ceildiv ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def before_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BEFORE_LOG_EXACT else 'before.log'
+
+EXPECTED_TESTS_LOG_EXACT = ['   Compiling node115-cpu-quota v0.1.0 (/var/tmp/hl115/part-foundation-33/tree/src/node115-cpu-quota)', '    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s', '     Running unittests src/lib.rs (work/cpu33/debug/deps/node115_cpu_quota-7cdbba5cd8ce9924)', '', 'running 7 tests', 'test tests::empty_success_mask_does_not_use_sysconf_fallback ... ok', 'test tests::saturating_unsigned_conversion ... ok', 'test tests::skip_and_zero_publication_are_different_effects ... ok', 'test tests::separately_rounded_inputs_disagree_with_integer_ceildiv ... ok', 'test tests::nonzero_cached_word_takes_precedence ... ok', 'test tests::v1_admission_precedes_rounding ... ok', 'test tests::v1_parameter_boundaries ... ok', '', 'test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '   Doc-tests node115_cpu_quota', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def tests_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TESTS_LOG_EXACT else 'tests.log'
+
+
 def static(f):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if before_log_exact_mismatch(open(_exact_dir / 'before.log').read().splitlines()):
+        raise AssertionError('before.log exact mismatch')
+    if tests_log_exact_mismatch(open(_exact_dir / 'tests.log').read().splitlines()):
+        raise AssertionError('tests.log exact mismatch')
     check(hashlib.file_digest(f, "sha256").hexdigest() == SHA, "node digest")
     print("RE-001 #3906 node #115", SHA, platform.machine(), "Capstone", cs.__version__)
     elf = ELFFile(f)
