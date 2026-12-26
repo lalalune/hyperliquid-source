@@ -382,6 +382,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x10 and not window[pos + 2] & 0x97 and window[pos + 2] & 8 and window[pos + 2] >> 5 & 3 != 3 and ((window[pos] & 3 == 2 and window[pos + 3] == 0x00 and window[pos + 1] & 0x83 == 0x01) or (window[pos] & 3 == 1 and window[pos + 3] == 0x70 and window[pos + 1] in (0x7D, 0x7E, 0x7F))) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # EVEX shuffle forms: vpshufb (EVEX.66.0F38.W0
+        # 00 /r, SRC1 in EVEX.vvvv, byte indices in
+        # r/m), vpshufd (EVEX.66.0F.W0 70 /r ib),
+        # vpshufhw (EVEX.F3.0F.W0 70 /r ib) and
+        # vpshuflw (EVEX.F2.0F.W0 70 /r ib).  The VEX
+        # encodings are a separate form and are not
+        # claimed here.  Only the unmasked form is
+        # modelled: b=0, aaa=0, z=0, V' and R' set
+        # (X set for a register r/m) so vector
+        # registers stay in xmm0-15, W=0, and for the
+        # imm8 forms the reserved vvvv=1111; anything
+        # else falls through to EvidenceError.  L'L
+        # is carried in cc (above the vpshufb SRC1
+        # index in the low nibble), imm8 in target,
+        # and a memory source uses the EVEX compressed
+        # disp8 scaled by 16<<L'L, applied below.
+        ll = window[pos + 2] >> 5 & 3
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        if window[pos] & 3 == 2:
+            op = "vpshufb"
+            cc = (~(window[pos + 1] >> 3) & 15) | ll << 4
+            pos += 4
+            reg, rm = modrm(True)
+            if mod == 1 and rm[0] == "m":
+                rm = rm[:4] + (rm[4] << (4 + ll),) + rm[5:]
+            return finish(op, ("x", reg), rm, 16, cc=cc)
+        op = {0x7D: "vpshufd", 0x7E: "vpshufhw",
+              0x7F: "vpshuflw"}[window[pos + 1]]
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] << (4 + ll),) + rm[5:]
+        value = immediate(1) & 0xFF
+        return finish(op, ("x", reg), rm, 16, cc=ll << 4,
+                      target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1484,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpshufb", "vpshufd", "vpshuflw", "vpshufhw"):
+            # EVEX shuffles, 128-bit forms: vpshufb picks
+            # bytes of SRC1 (xmm index in row.cc low
+            # nibble) by the low nibble of each index
+            # byte in r/m row.b, zeroing where the index
+            # high bit is set; vpshufd/vpshuflw/vpshufhw
+            # select dwords/words of r/m by imm8 in
+            # row.target (vpshuflw keeps the high qword,
+            # vpshufhw keeps the low qword).  Wider
+            # encodings (L'L in row.cc bits 5:4 nonzero)
+            # have a ymm/zmm destination this emulator
+            # does not model, so execution halts instead
+            # of silently pretending success.
+            if row.cc >> 4:
+                raise Halt("%s at %#x" % (op, row.va))
+            if row.b[0] == "x":
+                src = self.xmm[row.b[1]]
+            else:
+                src = self.memory.read(self.address(row.b), 16)
+            if op == "vpshufb":
+                base = self.xmm[row.cc & 15]
+                self.xmm[row.a[1]] = sum(
+                    (0 if src >> (8 * i) & 0x80 else
+                     base >> (8 * (src >> (8 * i) & 15)) & 0xFF)
+                    << (8 * i) for i in range(16))
+            elif op == "vpshufd":
+                self.xmm[row.a[1]] = sum(
+                    (src >> (32 * (row.target >> (2 * i) & 3))
+                     & 0xFFFFFFFF) << (32 * i)
+                    for i in range(4))
+            elif op == "vpshuflw":
+                self.xmm[row.a[1]] = (src & ~0xFFFFFFFFFFFFFFFF) | sum(
+                    (src >> (16 * (row.target >> (2 * i) & 3))
+                     & 0xFFFF) << (16 * i) for i in range(4))
+            else:
+                self.xmm[row.a[1]] = (src & 0xFFFFFFFFFFFFFFFF) | sum(
+                    (src >> (16 * (4 + (row.target >> (2 * i) & 3)))
+                     & 0xFFFF) << (16 * (4 + i))
+                    for i in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
