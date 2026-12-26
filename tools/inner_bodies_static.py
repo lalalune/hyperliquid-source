@@ -19,6 +19,52 @@ census of direct stores and memcpy destinations into its range before
 the call.  GOT slot references are resolved from the raw instruction
 bytes (ff15/ff25/rip-relative loads), never from objdump comments.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -140,7 +186,7 @@ def _last_writer(rows, reg, before, window=16):
         if match.group(1) == 'lea':
             found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
             if found:
-                out.update(form='lea_rsp', disp=int(found.group(1), 16))
+                out.update(form='lea_rsp', disp=strict_int(found.group(1), 16))
             else:
                 out.update(form='lea_other', src=src)
             return out
@@ -148,10 +194,10 @@ def _last_writer(rows, reg, before, window=16):
             return dict(out, form='reg', reg=src[1:])
         found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
         if found:
-            return dict(out, form='load_rsp', disp=int(found.group(1), 16))
+            return dict(out, form='load_rsp', disp=strict_int(found.group(1), 16))
         found = re.match(r'^\$(-?0x[0-9a-f]+|\d+)$', src)
         if found:
-            return dict(out, form='imm', value=int(found.group(1), 0))
+            return dict(out, form='imm', value=strict_int(found.group(1), 0))
         if match.group(1) == 'xor' and src == '%' + dst:
             return dict(out, form='imm', value=0)
         return dict(out, form='other', src=src)
@@ -200,7 +246,7 @@ def _memcpy_sites(rows):
         match = re.match(r'^call\s+\*%(\w+)$', rows[addr][1])
         if match:
             writer = _last_writer(rows, match.group(1), addr, 40)
-            if writer and int(writer['addr'], 16) in loadset:
+            if writer and strict_int(writer['addr'], 16) in loadset:
                 out.add(addr)
     return sorted(out)
 
@@ -279,7 +325,7 @@ def _inner_body(rows):
                          rows[addr][1])
         if match:
             saves['r' + match.group(1)] = {'addr': _hx(addr),
-                                           'disp': int(match.group(2), 16)}
+                                           'disp': strict_int(match.group(2), 16)}
     direct = _direct_calls(rows)
     slots = _slot_refs_all(rows)
     stores = _stores(rows)
@@ -305,7 +351,7 @@ def _inner_body(rows):
                 store = re.match(
                     r'^mov\s+%\w+,0x([0-9a-f]+)\(%' + base + r'\)$', ptext)
                 if store:
-                    found.append([_hx(prev), int(store.group(1), 16), 8])
+                    found.append([_hx(prev), strict_int(store.group(1), 16), 8])
                     continue
                 if re.match(r'^mov\s+0x[0-9a-f]+\(%rsp\),%' + base + r'$',
                             ptext):
@@ -328,10 +374,10 @@ def _inner_body(rows):
                     break
         match = re.match(r'^mov\s+\$(0x[0-9a-f]+),%cl$', text)
         if match:
-            arms[_hx(addr)] = int(match.group(1), 16)
+            arms[_hx(addr)] = strict_int(match.group(1), 16)
     search = {'cursor_next': [], 'decode': [], 'sibling': [], 'fallback': []}
     for addr, target in direct.items():
-        tval = int(target, 16)
+        tval = strict_int(target, 16)
         if tval == CURSOR_NEXT:
             search['cursor_next'].append(addr)
         elif tval == DECODE:
@@ -373,7 +419,7 @@ def _inner_sites(caller, rows):
             match = re.match(r'^mov\w*\s+(0x[0-9a-f]+)\(%rsp\),',
                              rows[addr][1])
             if match:
-                disp = int(match.group(1), 16)
+                disp = strict_int(match.group(1), 16)
                 if result_disp <= disp < result_disp + 0x38:
                     reads.append([_hx(addr), disp])
         site = {'caller': caller, 'call': _hx(call), 'target': inner,
@@ -387,14 +433,14 @@ def _inner_sites(caller, rows):
                 origins[reg] = {
                     'slot_disp': bind['disp'], 'store': store,
                     'source_row': _store_source_row(
-                        rows, int(store['addr'], 16)) if store else None}
+                        rows, strict_int(store['addr'], 16)) if store else None}
         site['origins'] = origins
         if binds['r9'] is None:
             writer = _last_writer(rows, 'r9', call, 100000)
             site['r9_last_writer_in_fde'] = writer
         if binds['rdx'] and binds['rdx']['form'] == 'reg' \
                 and binds['rdx']['reg'] == 'r10':
-            prelude = int(binds['rdi']['addr'], 16)
+            prelude = strict_int(binds['rdi']['addr'], 16)
             jumps = [_hx(a) for a in sorted(rows)
                      if a < call and f'{prelude:#x}' in rows[a][1]
                      and rows[a][1].split()[0].startswith('j')]
@@ -417,7 +463,7 @@ def _inner_sites(caller, rows):
                     other = _bindings(rows, addr)
                     if other['rsi'] and other['rsi'].get('disp') == disp \
                             and other['rsi'].get('addr'):
-                        gap = addr - int(other['rsi']['addr'], 16)
+                        gap = addr - strict_int(other['rsi']['addr'], 16)
                         if phase is None or gap < phase[0]:
                             phase = (gap, {'addr': _hx(addr),
                                            'target': _hx(_e8_target(rows, addr)),
@@ -445,7 +491,7 @@ def _helper(rows, name):
         match = load_re.match(rows[addr][1])
         if not match:
             continue
-        off = int(match.group(1) or '0', 16)
+        off = strict_int(match.group(1) or '0', 16)
         if match.group(2) in QUERY_REGS.get(name, ()):
             reads['query'].add(off)
         if match.group(2) in CONTEXT_REGS.get(name, ()):
@@ -505,7 +551,7 @@ def _producer_site(rows, caller, call, helper, record_disp):
                 site['preceding_rsi_origin'] = {
                     'slot_disp': sdisp, 'store': store,
                     'source_row': _store_source_row(
-                        rows, int(store['addr'], 16)) if store else None}
+                        rows, strict_int(store['addr'], 16)) if store else None}
             if preceding['bindings']['rdx'] and \
                     preceding['bindings']['rdx']['form'] == 'lea_rsp':
                 qdisp = preceding['bindings']['rdx']['disp']
@@ -531,7 +577,7 @@ def _producer_site(rows, caller, call, helper, record_disp):
                                     and a < call]),
                 'last_store': store,
                 'source_row': _store_source_row(
-                    rows, int(store['addr'], 16)) if store else None}
+                    rows, strict_int(store['addr'], 16)) if store else None}
         elif rsi['form'] == 'reg':
             site['ctx_production'] = {
                 'form': 'register',
@@ -548,7 +594,7 @@ def _producer_site(rows, caller, call, helper, record_disp):
     for addr in after:
         match = re.match(r'^mov\w*\s+(0x[0-9a-f]+)\(%rsp\),', rows[addr][1])
         if match:
-            disp = int(match.group(1), 16)
+            disp = strict_int(match.group(1), 16)
             if disp == out_disp and tag is None:
                 tag = _hx(addr)
             if disp == out_disp + 8 and byte is None:
@@ -656,7 +702,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if not match:
             continue
-        addr = int(match.group(1), 16)
+        addr = strict_int(match.group(1), 16)
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
@@ -868,9 +914,9 @@ def _stores(rows):
         match = _MEMFULL_RE.match(ops[-1])
         if not match:
             continue
-        disp = int(match.group(1), 16) if match.group(1) else 0
+        disp = strict_int(match.group(1), 16) if match.group(1) else 0
         if match.group(1) and match.group(1).startswith('-'):
-            disp = -int(match.group(1)[1:], 16)
+            disp = -strict_int(match.group(1)[1:], 16)
         base = _REG64.get(match.group(2), match.group(2))
         out.append((addr, disp, base,
                     _store_width(mnem, base_mnem, ops[0]), text))
@@ -937,11 +983,11 @@ def _binding_before(rows, reg, before, window=10):
         lea = _MEMFULL_RE.match(src)
         if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
                 and not lea.group(3):
-            disp = int(lea.group(1), 16) if lea.group(1) else 0
+            disp = strict_int(lea.group(1), 16) if lea.group(1) else 0
             found[dst_reg] = ('stack', disp)
         elif mnem == 'lea' and lea and not lea.group(3):
             base = _REG64.get(lea.group(2))
-            disp = int(lea.group(1), 16) if lea.group(1) else 0
+            disp = strict_int(lea.group(1), 16) if lea.group(1) else 0
             found[dst_reg] = ('lea', base, disp)
         elif src.startswith('%'):
             src_reg = _REG64.get(src[1:])
@@ -952,7 +998,7 @@ def _binding_before(rows, reg, before, window=10):
             else:
                 found[dst_reg] = ('reg', src_reg)
         elif src.startswith('$'):
-            found[dst_reg] = ('imm', int(src[1:], 16))
+            found[dst_reg] = ('imm', strict_int(src[1:], 16))
         else:
             found.pop(dst_reg, None)
     return found.get(reg)
@@ -1027,8 +1073,8 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in retained:
+        if match and (strict_int(match.group(1), 16),
+                      strict_int(match.group(2), 16)) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(
