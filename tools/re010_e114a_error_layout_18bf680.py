@@ -58,6 +58,9 @@ def read_at(data, section, address, size):
 def relocations(data, all_sections):
     section = next(s for s in all_sections if s['name'] == '.rela.dyn')
     require(section['size'] % 24 == 0, '.rela.dyn has a non-RELA64 size')
+    require(section['offset'] >= 0
+            and section['offset'] + section['size'] <= len(data),
+            '.rela.dyn section is truncated')
     found = {}
     for offset in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, offset)
