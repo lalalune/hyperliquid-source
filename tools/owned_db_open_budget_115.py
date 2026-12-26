@@ -145,7 +145,8 @@ def _relatives(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_relatives requires exact bytes data and list rows')
     section = next(row for row in rows if row["name"] == ".rela.dyn")
-    if section["size"] % 24:
+    if section["size"] % 24 or section["offset"] < 0 \
+            or section["offset"] + section["size"] > len(data):
         raise ValueError("truncated relocation section")
     found = {}
     for index in range(0, section["size"], 24):
@@ -161,7 +162,10 @@ def _text(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_text requires exact bytes data and list rows')
     section = next(row for row in rows if row["name"] == ".text")
-    return data[section["offset"]:section["offset"] + section["size"]], section["address"]
+    code = data[section["offset"]:section["offset"] + section["size"]]
+    if section["offset"] < 0 or section["size"] < 0 or len(code) != section["size"]:
+        raise ValueError("truncated .text section")
+    return code, section["address"]
 
 
 def _direct_calls(text, base, target):
