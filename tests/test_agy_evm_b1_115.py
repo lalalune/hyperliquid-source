@@ -42,7 +42,7 @@ class TestAgyEvmB1Node115(unittest.TestCase):
             for line in (WORK / "MANIFEST.sha256").read_text().splitlines()
             if line.strip()
         ]
-        self.assertEqual(len(manifest_lines), 9)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest_lines}, {'README.md', 'verify.py', 'body.bin', 'records.json', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/src/main.rs', 'harness/helper/Cargo.toml', 'harness/helper/src/lib.rs'})
         for line in manifest_lines:
             digest, rel = line.split("  ", 1)
             actual = hashlib.sha256((WORK / rel).read_bytes()).hexdigest()
