@@ -36,6 +36,52 @@ flip fails the specific check); generate() authenticates first and
 regenerates records.json, frames.txt and the callee full-body export
 byte-for-byte.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -137,7 +183,7 @@ def _decode(data, secs, start, end):
     for line in out.splitlines():
         match = _LINE_RE.match(line)
         if match:
-            rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
+            rows[strict_int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
                                              match.group(3).strip())
     return rows
 
@@ -229,7 +275,7 @@ def analyze(data):
         parts = rows[address][1].split()
         if parts and parts[0].startswith('j') and len(parts) == 2 \
                 and parts[1].startswith('0x'):
-            if not (start <= int(parts[1], 16) < end):
+            if not (start <= strict_int(parts[1], 16) < end):
                 raise AssertionError(
                     f'callee branch at {address:#x} leaves the body')
     if rows[0x36A0D8B][1] != 'mov    %rdi,%rbx':
@@ -239,7 +285,7 @@ def analyze(data):
     for address in sorted(rows):
         text = rows[address][1]
         for match in _MEM_RE.finditer(text):
-            offset = int(match.group(1), 16)
+            offset = strict_int(match.group(1), 16)
             if ',' in text and match.start() > text.rfind(','):
                 stores.append((address, offset))
             else:
@@ -273,7 +319,7 @@ def analyze(data):
     for address in sorted(rows):
         match = re.match(r'movabs\s+\$0x([0-9a-f]+),', rows[address][1])
         if match:
-            movabs.setdefault(int(match.group(1), 16), []).append(address)
+            movabs.setdefault(strict_int(match.group(1), 16), []).append(address)
     if movabs != MOVABS:
         raise AssertionError(f'callee movabs census differs: {movabs!r}')
 
@@ -442,7 +488,7 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16), int(match.group(2), 16)) in retained:
+        if match and (strict_int(match.group(1), 16), strict_int(match.group(2), 16)) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(f'frames cover {len(lines)} of {len(retained)} FDEs')
