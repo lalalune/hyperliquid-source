@@ -389,6 +389,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xC3 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("mov", rm, ("r", reg), 8 if wide else 4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
