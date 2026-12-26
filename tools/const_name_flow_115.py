@@ -284,6 +284,12 @@ def decode(read, va):
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
+    if 0x91 <= byte <= 0x97:
+        # XCHG rAX, r (0x91-0x97, Intel SDM Vol. 2): the register
+        # is encoded in the low opcode bits, REX.B extends it to
+        # r8-r15, REX.W/66 select 64/16-bit width. Only the 0x90
+        # form was decoded, so 0x91-0x97 were refused.
+        return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte in (0xF5, 0xF8, 0xF9):
@@ -2060,9 +2066,9 @@ class Lcg:
         return self.next() % count
 
 
-PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "\u0085".encode(), b" \n ",
+PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "^E".encode(), b" \n ",
        " ".encode(), b"\x0b", b"\x0c", "  ".encode())
-CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "\u0085", " ", "¡", "ᙿ", " ",
+CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "^E", " ", "¡", "ᙿ", " ",
              "ᚁ", "᠎", "῿", " ", " ", "​", "‧", " ", " ", "‪", " ", "‰",
              "⁞", " ", "⁠", "⿿", "　", "、", "﻿", "\U00010000", "\U0001f600", "\U0010ffff", "é")
 
