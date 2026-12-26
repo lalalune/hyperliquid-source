@@ -79,7 +79,7 @@ def build(args):
     inputs = b''.join(b'\t'.join(line.split(b'\t')[:4])+b'\n' for line in expected.splitlines())
     (out/'inputs.tsv').write_bytes(inputs)
     (out/'expected.tsv').write_bytes(expected)
-    (out/'driver.rs').write_text(DRIVER)
+    (out/'driver.rs').write_text(DRIVER, encoding="utf-8", newline="\n")
     commands = []
 
     def execute(label, argv, expected_failure=False):
@@ -129,11 +129,11 @@ def build(args):
         folder = out/('source-'+name)
         folder.mkdir()
         path = folder/'lib.rs'
-        path.write_text(text.replace(old, new))
+        path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
         (folder/'target-vectors.tsv').write_bytes(expected)
         if name == 'ignore-scale-cap':
             # Incorrect cap mutant must still finish normally for value comparison.
-            path.write_text(path.read_text().replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1))
+            path.write_text(path.read_text(encoding="utf-8").replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1), encoding="utf-8", newline="\n")
         mutants.append(profile('mutant-'+name, path, 0, mutant=True))
     native.need(before == {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}, 'build input changed')
     native.need(native.digest(args.binary.read_bytes()) == native.SHA, 'target input changed')
@@ -142,7 +142,7 @@ def build(args):
               'rust_mutants': mutants, 'operand_controls': controls(data), 'commands': commands,
               'captured_execution_or_emulation': False, 'abi_or_whole_function_equivalence': False,
               'component_gates_changed': False}
-    (out/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
+    (out/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n', encoding="utf-8", newline="\n")
     print(json.dumps({'status': 'PASS', 'cases': static['cases'], 'profiles': 3, 'compiled_mutants': len(mutants), 'operand_controls': 2}))
 
 if __name__ == '__main__':
