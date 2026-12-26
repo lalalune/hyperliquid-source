@@ -23,6 +23,18 @@ OWNER = {0x2931d00: 'node-runtime'}
 PC = (2, 4)
 
 
+EXPECTED_OFFLINE_EXACT = ['$ python3 verify.py --build', 'two builds equal', '0x2931d00 242 B raw equal 210 callees 0x2480960:differs 0x24b2fa0:differs 0x24b2fa0:differs 0x24b2fa0:differs 0x63f0a50:external', 'windows 1 bytes 242 raw equal 210', '$ python3 verify.py', '0x2931d00 242 B raw equal 210 callees 0x2480960:differs 0x24b2fa0:differs 0x24b2fa0:differs 0x24b2fa0:differs 0x63f0a50:external', 'windows 1 bytes 242 raw equal 210']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
+
 def build_once(out, probe=HERE):
     subprocess.run(['cargo', '+1.95.0', 'build', '--quiet', '--release', '--offline', '--locked', '--bins',
                     '--manifest-path', str(probe / 'Cargo.toml'), '--target-dir', out], check=True, cwd=ROOT,
