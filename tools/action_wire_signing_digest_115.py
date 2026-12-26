@@ -540,6 +540,14 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0xE7 and not opsize and not rep and not repne:
+            # MOVNTQ (0F E7): non-temporal 64-bit MMX store, memory
+            # only; the register form is #UD, like its MOVQ sibling.
+            # The 66 form is MOVNTDQ, a different instruction.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntq register operand at %#x" % va)
+            return finish("movntq", rm, ("x", reg), 8)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -1180,6 +1188,13 @@ class Machine:
                 self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
             else:
                 raise Halt("unmodelled vector move")
+        elif op == "movntq":
+            # MOVNTQ stores the low 64 bits; the address must be
+            # 8-byte aligned or the hardware raises #GP.
+            if self.address(row.a) % 8:
+                raise Halt("unaligned movntq at %#x" % row.va)
+            self.memory.write(self.address(row.a), 8,
+                              self.xmm[row.b[1]] & MASK[8])
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
