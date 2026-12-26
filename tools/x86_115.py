@@ -182,7 +182,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 6: "sal", 7: "sar"}
 
 
 def decode(read, va):
@@ -1236,10 +1236,10 @@ class Machine:
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf", "af"))
             self.put(row.a, width, product)
-        elif op in ("shl", "shr", "sar"):
+        elif op in ("shl", "shr", "sar", "sal"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            if op == "shl":
+            if op in ("shl", "sal"):
                 result = value << count
             elif op == "shr":
                 result = value >> count
