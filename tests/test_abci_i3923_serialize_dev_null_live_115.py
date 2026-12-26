@@ -83,6 +83,7 @@ class TestAbciI3923SerializeDevNullLive115(unittest.TestCase):
         self.assertTrue(len(dropped["non_relocation_difference_offsets"]) > 0)
 
     def test_manifest_sha256(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'compiled.json', 'offline.log', 'serialize_live.py', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base_crate/Cargo.toml', 'probe/base_crate/src/lib.rs', 'probe/l1_devnull/Cargo.toml', 'probe/l1_devnull/src/lib.rs', 'probe/app/Cargo.toml', 'probe/app/src/main.rs'})
         res = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET_DIR,
