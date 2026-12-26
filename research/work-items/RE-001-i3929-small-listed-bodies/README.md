@@ -31,3 +31,28 @@ The third row registered with this packet, `0x2330440` (5 B, abci, a jump to `0x
 `python3 -B verify.py --rebuild` compiles both functions with rustc 1.95.0 for x86_64-unknown-linux-gnu, offline, and compares them with
 `bodies.bin`, `records.json` and the node. It resolves every operand in the node and rejects one flipped bit in each compared byte.
 `offline.log` is its output.
+
+## Observer placement and independent jump check
+
+The 114-byte observer gains 16 matching bytes. The registry keeps its
+original compiler candidate. The five-byte jump at 0x2330440 was
+already placed by the ABCI relocation wave. Its registry entry remains
+unchanged. The last five bytes of placed.bin are an independent check
+of that placement. The three-byte callback is unchanged. No new
+function interval is counted.
+
+The placement replay guards reads of both function intervals until all five
+fields have been resolved. The whole image is still authenticated by digest.
+For the observer, the label occurs once in .rodata. Three independent
+[notional gate loads](../RE-004-i3908-spot-meta-and-px-diff/perp-notional-gates/README.md)
+agree on the same copy of 0.1 despite four occurrences of that value.
+Dynamic relocations identify the constructor and memcpy slots.
+
+For the jump, the parent descriptor at 0x6430200 establishes the entry point.
+Two complete 475-byte functions match the unlinked sequence outside its
+nine relocation fields. Only 0x2392310 calls the constructor at 0x2d4fbc0
+and [the map visitor](../RE-009-i3923-abci-root-maps-wave2-115/README.md)
+at 0x2d552d0 twice in the required order. The other sequence at 0x5869e80
+uses a different pair. This identifies the branch destination using earlier
+packet evidence and the rest of the image, without decoding the five-byte
+jump to obtain its own displacement. It does not recover general link order.
