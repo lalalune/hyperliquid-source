@@ -542,6 +542,17 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xF0 and window[pos + 1] >> 6 != 3:
+            pos += 1
+            reg, rm = modrm()
+            return finish("movbe_load", ("r", reg), rm, width)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xF1 and window[pos + 1] >> 6 != 3:
+            pos += 1
+            reg, rm = modrm()
+            return finish("movbe_store", ("r", reg), rm, width)
+        if two == 0xC7 and not opsize and not rep and not repne and wide and (window[pos] >> 3) & 7 == 1 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("cmpxchg16b", rm, w=8)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1481,6 +1492,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("movbe_load", "movbe_store", "cmpxchg16b"):
+            # MOVBE (NP 0F 38 F0/F1; the F2 forms are CRC32 and
+            # already handled) and CMPXCHG8B/16B (0F C7 /1,
+            # REX.W selects the 16-byte form): byte-swapped
+            # load/store at operand width, and the double-width
+            # compare-exchange against EDX:EAX / RDX:RAX storing
+            # ECX:EBX / RCX:RBX, ZF reporting the match.
+            if op in ("movbe_load", "movbe_store"):
+                addr = self.address(row.b)
+                if op == "movbe_load":
+                    raw = self.memory.read(addr, row.width)
+                    swapped = int.from_bytes(
+                        raw.to_bytes(row.width, "little"), "big")
+                    self.put(row.a, row.width, swapped)
+                else:
+                    value = self.get(row.a, row.width)
+                    swapped = int.from_bytes(
+                        value.to_bytes(row.width, "little"), "big")
+                    self.memory.write(addr, row.width, swapped)
+            elif op == "cmpxchg8b":
+                addr = self.address(row.a)
+                current = self.memory.read(addr, 8)
+                expected = ((self.regs[2] & MASK[4]) << 32
+                            | self.regs[0] & MASK[4])
+                if current == expected:
+                    self.memory.write(
+                        addr, 8, (self.regs[1] & MASK[4]) << 32
+                        | self.regs[3] & MASK[4])
+                    self.zf = True
+                else:
+                    self.regs[0] = current & MASK[4]
+                    self.regs[2] = current >> 32 & MASK[4]
+                    self.zf = False
+            else:  # cmpxchg16b
+                addr = self.address(row.a)
+                current = self.memory.read(addr, 16)
+                expected = self.regs[2] << 64 | self.regs[0]
+                if current == expected:
+                    self.memory.write(
+                        addr, 16, self.regs[1] << 64 | self.regs[3])
+                    self.zf = True
+                else:
+                    self.regs[0] = current & MASK[8]
+                    self.regs[2] = current >> 64 & MASK[8]
+                    self.zf = False
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
