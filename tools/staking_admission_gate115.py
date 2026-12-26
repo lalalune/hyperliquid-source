@@ -345,6 +345,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 0x1F == 0x11
+            and window[pos + 1] >> 3 & 15 == 15
+            and window[pos + 2] == 0x08
+            and ((window[pos + 3] in (0x78, 0x79)
+                  and window[pos + 1] & 0x03 == 0x00)
+                 or (window[pos + 3] == 0x7A
+                     and not window[pos + 1] & 0x80
+                     and window[pos + 1] & 0x03 in (0x02, 0x03)))):
+        # AVX512F/VL unsigned conversions, 128-bit
+        # (EVEX.128.0F 78/79 /r vcvtt/vcvt ps2udq W=0 /
+        # pd2udq W=1; EVEX.128.F2.0F.W0 7A vcvtudq2ps,
+        # EVEX.128.F3.0F.W0 7A vcvtudq2pd).  EVEX.vvvv
+        # must be 1111b.  Only the unmasked 128-bit form
+        # is modelled: L'L=00, b=0, aaa=0 (no writemask),
+        # z=0, and R'/V' set so the destination stays in
+        # xmm0-15; anything else falls through to
+        # EvidenceError.
+        wide = bool(window[pos + 1] & 0x80)
+        if window[pos + 3] == 0x7A:
+            op = "vcvtudq2pd" if window[pos + 1] & 0x03 == 0x02 else "vcvtudq2ps"
+        else:
+            op = ("vcvt" if window[pos + 3] == 0x79 else "vcvtt") + ("pd2udq" if wide else "ps2udq")
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 8 if op == "vcvtudq2pd" else 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1422,6 +1451,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtps2udq", "vcvtpd2udq", "vcvttps2udq", "vcvttpd2udq", "vcvtudq2ps", "vcvtudq2pd"):
+            # AVX512F/VL unsigned conversions, 128-bit
+            # (EVEX.128.0F 78/79 vcvtt/vcvt ps2udq/pd2udq,
+            # EVEX.128.F2/F3.0F 7A vcvtudq2ps/pd).  The
+            # non-truncating forms round to nearest even
+            # (the modelled MXCSR default); a result
+            # outside [0, 2**32-1], infinity or NaN gives
+            # the unsigned indefinite value 0xFFFFFFFF.
+            # pd2udq converts the two doubles into the low
+            # 64 bits and zeroes the upper half; udq2pd
+            # converts the low two dwords to doubles;
+            # udq2ps rounds each dword to single precision.
+            source = self.vector(row.b)
+            if op in ("vcvtudq2ps", "vcvtudq2pd"):
+                value = 0
+                count = 4 if op == "vcvtudq2ps" else 2
+                for index in range(count):
+                    dword = (source >> (index * 32)) & 0xFFFFFFFF
+                    if op == "vcvtudq2ps":
+                        element = struct.unpack("<I", struct.pack(
+                            "<f", float(dword)))[0]
+                        value |= element << (index * 32)
+                    else:
+                        element = struct.unpack("<Q", struct.pack(
+                            "<d", float(dword)))[0]
+                        value |= element << (index * 64)
+                self.xmm[row.a[1]] = value
+            else:
+                is64 = "pd2udq" in op
+                lane = 64 if is64 else 32
+                value = 0
+                for index in range(128 // lane):
+                    bits = (source >> (index * lane)) & ((1 << lane) - 1)
+                    if is64:
+                        number = struct.unpack("<d", struct.pack("<Q", bits))[0]
+                    else:
+                        number = struct.unpack("<f", struct.pack("<I", bits))[0]
+                    if number != number or number in (float("inf"), float("-inf")):
+                        dword = 0xFFFFFFFF
+                    else:
+                        rounded = int(number) if op.startswith("vcvtt") else round(number)
+                        dword = rounded if 0 <= rounded <= 0xFFFFFFFF else 0xFFFFFFFF
+                    value |= dword << (index * 32)
+                self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
