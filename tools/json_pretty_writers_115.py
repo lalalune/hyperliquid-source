@@ -879,7 +879,7 @@ def build(out_dir):
 
 
 def tsv(path, header, rows):
-    with open(path, "w", newline="\n") as fh:
+    with open(path, "w", newline="\n", encoding="utf-8") as fh:
         fh.write("\t".join(header) + "\n")
         for row in rows:
             fh.write("\t".join(str(c) for c in row) + "\n")
