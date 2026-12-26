@@ -1,4 +1,16 @@
 """Check the local Rayon pool constructor, its bounds and its panic paths on #115."""
+
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Offline build a', 'test worker_pool::tests::halves_before_clamping_and_accepts_reversed_bounds ... ok', 'test worker_pool::tests::nonzero_floor_applies_even_to_an_upper_bound_of_zero ... ok', 'test worker_pool::tests::reports_the_build_error - should panic ... ok', 'test local_pool ... ok', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '0x1563a60 build_worker_pool 277/337 raw', '0x1569f30 I/O error drop 189/209 raw', '0x156a9c0 pool error drop 11/15 raw', '0x156f5c0 ThreadPoolBuildError Debug 153/177 raw', '0x15006e0 pool error kind Debug 338/376 raw', '0x15eb450 I/O error Debug 5/9 raw', '0x1568980 argument cache shim 66/78 raw', '0x155fd80 argument cache callback 66/78 raw', 'Rejected 9 site changes, 8 opcodes and 45 redirects.', '3 new, 5 rechecked, 1279 bytes total.', 'Offline build b', 'test worker_pool::tests::halves_before_clamping_and_accepts_reversed_bounds ... ok', 'test worker_pool::tests::nonzero_floor_applies_even_to_an_upper_bound_of_zero ... ok', 'test worker_pool::tests::reports_the_build_error - should panic ... ok', 'test local_pool ... ok', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '0x1563a60 build_worker_pool 277/337 raw', '0x1569f30 I/O error drop 189/209 raw', '0x156a9c0 pool error drop 11/15 raw', '0x156f5c0 ThreadPoolBuildError Debug 153/177 raw', '0x15006e0 pool error kind Debug 338/376 raw', '0x15eb450 I/O error Debug 5/9 raw', '0x1568980 argument cache shim 66/78 raw', '0x155fd80 argument cache callback 66/78 raw', 'Rejected 9 site changes, 8 opcodes and 45 redirects.', '3 new, 5 rechecked, 1279 bytes total.']
+
+def validation_exact_mismatch(value):
+    return None if list(value) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if validation_exact_mismatch((_packet / 'validation.txt').read_text().splitlines()):
+        raise SystemExit('validation.txt exact mismatch')
+
+_exact_packet_check()
 import argparse
 import json
 from pathlib import Path
