@@ -658,6 +658,17 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0xF0, 0xF1) and not repne and not rep:
+                # MOVBE (0F38 F0 load / F1 store): the F2-prefixed
+                # sibling below is CRC32; without F2 the same opcode
+                # byte-swaps a 16/32/64-bit memory operand. Register
+                # operands are #UD.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbeout", rm, ("r", reg), width)
             if three in (0xF0, 0xF1) and repne and not rep:
                 # CRC32 (F2 0F38 F0/F1): the destination is always
                 # r32, or r64 with REX.W; cc carries the source width
@@ -1086,6 +1097,11 @@ class Machine:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
             return self.pop()
+        elif op in ("movbe", "movbeout"):
+            # Byte-reverse the operand; flags are not affected.
+            value = self.get(row.b, width)
+            swapped = int.from_bytes(value.to_bytes(width, "little"), "big")
+            self.put(row.a, width, swapped)
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
