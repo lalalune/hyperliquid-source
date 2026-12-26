@@ -1087,6 +1087,8 @@ def _branch_sites(data, secs, target):
         if not (sec['flags'] & 4 and sec['size']):
             continue
         body = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(body) != sec['size']:
+            raise ValueError('executable section is truncated')
         base = sec['address']
         for op, acc in ((0xE8, direct), (0xE9, tail)):
             needle = bytes((op,))
