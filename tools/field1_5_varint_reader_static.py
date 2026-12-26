@@ -16,6 +16,13 @@ family of open PR #2300; the error field1 bytes (5 on both routes,
 against 2 fast / 3 slow there) and the slow-reader wiring are what
 separate the families in these bytes.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -160,7 +167,7 @@ def copy_semantics(data, role, base, table_va):
      (0xd0, 'be05000000', 'marker 255 error field1 5'),
      (0xd5, 'ba0c000000', 'marker 255 error field2 12')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, strict_fromhex(hexs), f'{role} {message}')
     disp = struct.unpack_from('<i', body, 0x59)[0]
     require(base + 0x5d + disp == table_va,
             f'{role} dispatch table reference changed')
@@ -236,7 +243,7 @@ def slow_semantics(data):
      (0x127, 'be05000000', 'marker 255 error field1 5'),
      (0x12c, 'ba0c000000', 'marker 255 error field2 12')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'slow {message}')
+        pin(body, rel, strict_fromhex(hexs), f'slow {message}')
     disp = struct.unpack_from('<i', body, 0x59)[0]
     require(SLOW + 0x5d + disp == SLOW_TABLE,
             'slow dispatch table reference changed')
