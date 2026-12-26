@@ -559,6 +559,9 @@ def decode(read, va):
         if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+        if two == 0xF4 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmuludq", ("x", reg), rm, 16)
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
@@ -1438,6 +1441,17 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
+        elif op == "pmuludq":
+            # SSE2 pmuludq (66 0F F4): multiply the low unsigned
+            # 32 bits of each 64-bit lane of destination and
+            # source into a full 64-bit product; the high dwords
+            # are ignored and flags are untouched.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            self.xmm[row.a[1]] = (
+                ((left_vec & MASK[4]) * (right_vec & MASK[4]))
+                | (((left_vec >> 64) & MASK[4])
+                   * ((right_vec >> 64) & MASK[4])) << 64)
         elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
             # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
             # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
