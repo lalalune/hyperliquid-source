@@ -826,6 +826,8 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "div", "idiv"):
+            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
