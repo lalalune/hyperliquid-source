@@ -24,7 +24,10 @@ class TransportDataReferences115(unittest.TestCase):
 
     def test_log_states_the_summary(self):
         log = (PACKET / "offline.log").read_text()
-        self.assertIn((PACKET / "summary.tsv").read_text(), log)
+        log_lines = log.splitlines()
+        summary_lines = (PACKET / "summary.tsv").read_text().splitlines()
+        self.assertTrue(summary_lines)
+        self.assertTrue(any(log_lines[i:i + len(summary_lines)] == summary_lines for i in range(len(log_lines) - len(summary_lines) + 1)))
         self.assertIn("check OK", log)
 
 
