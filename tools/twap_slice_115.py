@@ -359,6 +359,17 @@ def decode(read, va):
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte in (0xA0, 0xA1, 0xA2, 0xA3):
+        # MOV moffs: the 64-bit absolute address follows the opcode
+        # directly (no ModRM); A0/A2 are the byte forms, A1/A3 take
+        # the operand width.  Reuse the plain "mov" executor.
+        addr = struct.unpack_from("<Q", window, pos)[0]
+        pos += 8
+        mem = ("m", None, None, 1, addr, False)
+        w = 1 if byte in (0xA0, 0xA2) else width
+        if byte in (0xA0, 0xA1):
+            return finish("mov", ("r", RAX), mem, w)
+        return finish("mov", mem, ("r", RAX), w)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
