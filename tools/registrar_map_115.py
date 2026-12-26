@@ -212,7 +212,7 @@ class StdString:
 
     def value(self):
         if self.is_local():
-            return self.mem.blobs.get(self.sso_buffer, "")
+            return self.mem.blobs.get(self.sso_buffer, "")[:self.length]
         return self.mem.blobs.get(self.ptr, "")[:self.length]
 
 
@@ -456,13 +456,14 @@ def map_destroy(mem, reg):
         node = _addr(node, "node address")
         manager = mem.get(node + NODE_VALUE, FN_MANAGER)
         nxt = mem.get(node, NODE_NXT)
-        name = StdString(mem, node + NODE_KEY).value()
         called = False
         if not _is_null_qword(manager):
             if not callable(manager):
                 raise ValueError("node manager must be callable or None")
             manager(node + NODE_VALUE, node + NODE_VALUE, 3)
             called = True
+        # Key string loads after the manager call (0x620a53d).
+        name = StdString(mem, node + NODE_KEY).value()
         string_dispose(mem, node + NODE_KEY)
         mem.free(node, NODE_SIZE)
         destroyed.append((name, called))
