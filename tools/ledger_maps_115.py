@@ -353,6 +353,11 @@ def decode_one(code, i, va):
         if b2 == 0x2c and mand == 0xf2:
             reg, rm = modrm(64, True)
             return done('cvttsd2si', (gpr(reg | rr << 3, 64 if w else 32), rm), 64 if w else 32)
+        if b2 == 0x5a and mand == 0xf2:
+            # F2 0F 5A /r CVTSD2SS xmm1, xmm2/m64: convert the source
+            # low double to a single in the destination low dword.
+            reg, rm = modrm(64, True)
+            return done('cvtsd2ss', (('x', reg | rr << 3), rm), 64)
         if b2 == 0x2e and mand == 0x66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
@@ -723,6 +728,21 @@ class Machine:
         elif op == 'cvtsi2sd':
             # No REX.W means a signed 32-bit source, sign-extended.
             self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
+        elif op == 'cvtsd2ss':
+            # Only the low dword is written; bits 127:32 of the
+            # destination are preserved. Overflow rounds to infinity,
+            # a NaN is quieted keeping its sign and top payload bits.
+            bits = self.xrd64(ops[1])
+            x = b2f(bits)
+            if math.isnan(x):
+                low = (bits >> 32 & 0x80000000) | 0x7fc00000 | ((bits & ((1 << 52) - 1)) >> 29)
+            else:
+                try:
+                    low = struct.unpack('<I', struct.pack('<f', x))[0]
+                except OverflowError:
+                    low = 0xff800000 if x < 0 else 0x7f800000
+            d = self.xmm[ops[0][1]]
+            self.xmm[ops[0][1]] = [d[0] & ~0xffffffff | low, d[1]]
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
