@@ -72,6 +72,8 @@ def grouped(data, pattern):
 def section_bytes(data, sec):
     if sec['type'] == 8:
         raise ValueError('Cannot derive file-backed facts from NOBITS section: ' + sec['name'])
+    if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('Truncated section: ' + sec['name'])
     return data[sec['offset']:sec['offset'] + sec['size']]
 
 
