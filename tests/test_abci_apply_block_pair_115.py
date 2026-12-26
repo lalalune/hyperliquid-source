@@ -148,6 +148,60 @@ class ApplyBlockPair(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stored clock"):
                 v.project(bytes(bad), "catchup", pad, fields)
 
+    def test_typed_helper_calls(self):
+        typed = json.loads((PACKET / "typed.json").read_bytes())
+        roles = {helper["symbol"]: key for key, helper in typed["helpers"].items()}
+        self.assertEqual(len(roles), 4)
+        for name, count in (("compact", 46), ("expanded", 58)):
+            va, size, _ = v.LAYOUTS[name]
+            pad = self.doc["layouts"][name]["target"]["first_pad"]
+            actual = v.project(self.target.body(va, size), name, pad, local=roles)
+            saved = typed["callers"][name]
+            self.assertEqual(saved["target"], actual["calls"])
+            self.assertEqual(saved["edges"], actual["edges"])
+            self.assertEqual(sum(map(len, saved["edges"].values())), count)
+            self.assertEqual(saved["edges"]["payload_drop"], ["apply_actions"])
+            self.assertEqual(saved["edges"]["merged_drop"], ["after_actions"])
+            for role, helper in typed["helpers"].items():
+                pc = va + actual["calls"][role]
+                call = self.target.body(pc, 5)
+                self.assertEqual(call[0], 0xe8)
+                self.assertEqual(pc + 5 + int.from_bytes(call[1:], "little", signed=True), helper["va"])
+
+    def test_typed_helper_references(self):
+        typed = json.loads((PACKET / "typed.json").read_bytes())
+        for library, records in (("RE-001-node115-foundation-zip", "records.json"),
+                                 ("RE-009-node115-abci-outcome-map-conversions", "compiled.json")):
+            prior = json.loads((PACKET.parent / library / records).read_bytes())["records"]
+            entries = {r["start"]: r for r in prior}
+            checked = 0
+            for helper in typed["helpers"].values():
+                if helper["va"] not in entries:
+                    continue
+                r = entries[helper["va"]]
+                self.assertEqual(r["source_body_sha256"], helper["sha256"])
+                self.assertEqual(r["end"] - r["start"], helper["size"])
+                self.assertEqual([[f["offset"], f["kind"], f["addend"]] for f in r["relocations"]],
+                                 helper["fields"])
+                checked += 1
+            self.assertEqual(checked, 2)
+
+    def test_typed_wrong_cleanup(self):
+        typed = json.loads((PACKET / "typed.json").read_bytes())
+        roles = {helper["symbol"]: key for key, helper in typed["helpers"].items()}
+        for name in ("compact", "expanded"):
+            va, size, _ = v.LAYOUTS[name]
+            pad = self.doc["layouts"][name]["target"]["first_pad"]
+            body = bytearray(self.target.body(va, size))
+            pc = typed["callers"][name]["target"]["payload_drop"]
+            other = typed["helpers"]["merged_drop"]["va"]
+            body[pc+1:pc+5] = (other - va - pc - 5).to_bytes(4, "little", signed=True)
+            with self.assertRaisesRegex(ValueError, "call roles"):
+                v.project(bytes(body), name, pad, local=roles)
+        va, size, _ = v.LAYOUTS["catchup"]
+        with self.assertRaisesRegex(ValueError, "typed layout"):
+            v.project(self.target.body(va, size), "catchup", 0, local=roles)
+
     def test_registry(self):
         import byte_progress
         windows = byte_progress.load_registry(ROOT)["windows"]

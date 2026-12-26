@@ -95,6 +95,50 @@ represented by a 32-byte request and a separate flag. All three
 variants were compiled together. This changes the first two compiler
 extents without changing their selected next-call sets.
 
+## Action ownership in a separate build
+
+The main model uses external joins and an opaque element. A second
+[compiler probe](typed.py) tests whether the compact and expanded
+callers can produce four known helpers together. It stages the
+[slot and outcome layouts](../RE-009-node115-abci-outcome-map-conversions/probe/)
+in scratch, retaining the original allocator. The payload iterator
+owns vectors of 112-byte optional error slots. Each result vector
+owns 64-byte outcomes. The join uses the repository's
+[zip_equal](../../../src/node115-base/src/zip_equal.rs) with an
+inline-never request. This variant uses ordinary vector iteration
+instead of explicit optional rows. It does not test the emulation
+packet's synthetic early-exit descriptors.
+
+Rust 1.95.0 builds one rlib with four codegen units, optimization level
+3, PIE and overflow checks. For both callers the verifier follows
+direct E8 relocations to definitions from this same compilation. It
+compares complete unlinked helper bodies, relocation positions, kinds
+and addends with the [join](../RE-001-node115-foundation-zip/README.md)
+and [conversion](../RE-009-node115-abci-outcome-map-conversions/README.md)
+packets. The node check compares bytes outside those fields. The two
+calls at +0x7d and +0xfd in the merged iterator drop also resolve to
+the same outcome destructor on each side.
+
+| Role | Node VA | Unlinked bytes | Relocations | Compact call offset | Expanded call offset |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Payload iterator drop | 0x59ce450 | 436 | 10 | 0x412 | 0x453 |
+| Equal-length join | 0x4e44ef0 | 224 | 7 | 0x4b2 | 0x516 |
+| Outcome drop | 0x5b232a0 | 410 | 5 | 0x5cd | 0x62d |
+| Merged iterator drop | 0x59d35b0 | 374 | 10 | 0x631 | 0x690 |
+
+The last two columns are relative to the alternate Rust sections.
+[typed.json](typed.json) records both sets of offsets. Including the
+two additional iterator calls gives 46 and 58 next-call edges, all
+matching in this projection. The alternate sections span 5,424 and
+5,547 bytes. They remain unmatched. These counts overlap the main
+comparison and must not be added to it. The helpers already have
+registry entries. No new byte credit follows.
+
+Catch-up has different join and row targets and an inline drain.
+This experiment excludes it. It also leaves the deeper drop behavior
+of the opaque error payload open. Use --rebuild to regenerate the
+typed evidence and test redirected calls with all four helpers present.
+
 ## Limits and reproduction
 
 Field names and the extern Rust signatures are projections. Payload

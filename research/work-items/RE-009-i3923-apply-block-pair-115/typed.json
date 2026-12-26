@@ -1,0 +1,524 @@
+{
+  "callers": {
+    "compact": {
+      "compiler": {
+        "after_actions": 1799,
+        "apply_actions": 1098,
+        "begin": 349,
+        "binary_search": 3478,
+        "end_block": 1831,
+        "insert": 1410,
+        "merged_drop": 1585,
+        "monotonic": 41,
+        "payload_drop": 1042,
+        "post": 3872,
+        "record": 3109,
+        "release_element": 1485,
+        "save_bad": 4561,
+        "split_digest": 3775,
+        "split_raw": 3623,
+        "tls_depth1": 266,
+        "tls_depth2": 275,
+        "tls_depth3": 1847,
+        "tls_depth4": 1856,
+        "utc_now1": 2633,
+        "utc_now2": 3056,
+        "warn": 2676,
+        "zip_results": 1202
+      },
+      "edges": {
+        "after_actions": [
+          "end_block"
+        ],
+        "apply_actions": [
+          "zip_results"
+        ],
+        "begin": [
+          "payload_drop"
+        ],
+        "binary_search": [
+          "binary_search",
+          "post",
+          "save_bad",
+          "split_digest",
+          "split_raw"
+        ],
+        "end_block": [
+          "post",
+          "split_digest",
+          "split_raw",
+          "tls_depth3",
+          "utc_now1"
+        ],
+        "entry": [
+          "monotonic"
+        ],
+        "insert": [
+          "insert",
+          "merged_drop",
+          "release_element"
+        ],
+        "merged_drop": [
+          "after_actions"
+        ],
+        "monotonic": [
+          "begin",
+          "tls_depth1"
+        ],
+        "payload_drop": [
+          "apply_actions"
+        ],
+        "post": [
+          "return"
+        ],
+        "record": [
+          "binary_search",
+          "post",
+          "save_bad",
+          "split_digest",
+          "split_raw",
+          "utc_now2"
+        ],
+        "release_element": [
+          "insert",
+          "merged_drop",
+          "release_element"
+        ],
+        "save_bad": [],
+        "split_digest": [
+          "post"
+        ],
+        "split_raw": [
+          "post",
+          "split_digest"
+        ],
+        "tls_depth1": [
+          "tls_depth2"
+        ],
+        "tls_depth2": [
+          "begin"
+        ],
+        "tls_depth3": [
+          "tls_depth4"
+        ],
+        "tls_depth4": [
+          "post",
+          "split_digest",
+          "split_raw",
+          "utc_now1"
+        ],
+        "utc_now1": [
+          "warn"
+        ],
+        "utc_now2": [
+          "record"
+        ],
+        "warn": [
+          "utc_now2"
+        ],
+        "zip_results": [
+          "insert",
+          "merged_drop"
+        ]
+      },
+      "sha256": "6bbc8c84f2b0ba7d94842394ce02ed4cc2edcd5862e20e4d42abb3483dfcc839",
+      "size": 5424,
+      "target": {
+        "after_actions": 1873,
+        "apply_actions": 1197,
+        "begin": 425,
+        "binary_search": 4022,
+        "end_block": 1904,
+        "insert": 1480,
+        "merged_drop": 1665,
+        "monotonic": 36,
+        "payload_drop": 1141,
+        "post": 4489,
+        "record": 3614,
+        "release_element": 1565,
+        "save_bad": 4880,
+        "split_digest": 4259,
+        "split_raw": 2574,
+        "tls_depth1": 345,
+        "tls_depth2": 372,
+        "tls_depth3": 1921,
+        "tls_depth4": 1942,
+        "utc_now1": 2835,
+        "utc_now2": 3571,
+        "warn": 3137,
+        "zip_results": 1283
+      }
+    },
+    "expanded": {
+      "compiler": {
+        "after_actions": 1890,
+        "apply_actions": 1158,
+        "begin": 356,
+        "binary_search": 3558,
+        "end_block": 1920,
+        "insert": 1511,
+        "merged_drop": 1680,
+        "monotonic": 41,
+        "payload_drop": 1107,
+        "post": 3943,
+        "record": 3204,
+        "release_element": 1581,
+        "save_bad": 4684,
+        "split_digest": 3848,
+        "split_raw": 3702,
+        "timing1": 416,
+        "timing2": 1205,
+        "timing3": 1999,
+        "timing4": 4046,
+        "tls_depth1": 278,
+        "tls_depth2": 287,
+        "tls_depth3": 1933,
+        "tls_depth4": 1942,
+        "utc_now1": 2729,
+        "utc_now2": 3152,
+        "warn": 2774,
+        "zip_results": 1302
+      },
+      "edges": {
+        "after_actions": [
+          "end_block"
+        ],
+        "apply_actions": [
+          "timing2",
+          "zip_results"
+        ],
+        "begin": [
+          "payload_drop",
+          "timing1"
+        ],
+        "binary_search": [
+          "binary_search",
+          "post",
+          "save_bad",
+          "split_digest",
+          "split_raw"
+        ],
+        "end_block": [
+          "post",
+          "split_digest",
+          "split_raw",
+          "timing3",
+          "tls_depth3",
+          "utc_now1"
+        ],
+        "entry": [
+          "monotonic"
+        ],
+        "insert": [
+          "insert",
+          "merged_drop",
+          "release_element"
+        ],
+        "merged_drop": [
+          "after_actions"
+        ],
+        "monotonic": [
+          "begin",
+          "tls_depth1"
+        ],
+        "payload_drop": [
+          "apply_actions"
+        ],
+        "post": [
+          "return",
+          "timing4"
+        ],
+        "record": [
+          "binary_search",
+          "post",
+          "save_bad",
+          "split_digest",
+          "split_raw",
+          "utc_now2"
+        ],
+        "release_element": [
+          "insert",
+          "merged_drop",
+          "release_element"
+        ],
+        "save_bad": [],
+        "split_digest": [
+          "post"
+        ],
+        "split_raw": [
+          "post",
+          "split_digest"
+        ],
+        "timing1": [
+          "payload_drop"
+        ],
+        "timing2": [
+          "zip_results"
+        ],
+        "timing3": [
+          "post",
+          "split_digest",
+          "split_raw",
+          "utc_now1"
+        ],
+        "timing4": [
+          "return"
+        ],
+        "tls_depth1": [
+          "tls_depth2"
+        ],
+        "tls_depth2": [
+          "begin"
+        ],
+        "tls_depth3": [
+          "tls_depth4"
+        ],
+        "tls_depth4": [
+          "post",
+          "split_digest",
+          "split_raw",
+          "timing3",
+          "utc_now1"
+        ],
+        "utc_now1": [
+          "warn"
+        ],
+        "utc_now2": [
+          "record"
+        ],
+        "warn": [
+          "utc_now2"
+        ],
+        "zip_results": [
+          "insert",
+          "merged_drop"
+        ]
+      },
+      "sha256": "67787590e23178b8f6dd80cff808d4eb79812ac7a3e8daf59f39aee29386fa1d",
+      "size": 5547,
+      "target": {
+        "after_actions": 1947,
+        "apply_actions": 1268,
+        "begin": 429,
+        "binary_search": 4118,
+        "end_block": 1974,
+        "insert": 1590,
+        "merged_drop": 1747,
+        "monotonic": 36,
+        "payload_drop": 1212,
+        "post": 4577,
+        "record": 3726,
+        "release_element": 1661,
+        "save_bad": 5029,
+        "split_digest": 4344,
+        "split_raw": 2684,
+        "timing1": 492,
+        "timing2": 1321,
+        "timing3": 2065,
+        "timing4": 4684,
+        "tls_depth1": 348,
+        "tls_depth2": 375,
+        "tls_depth3": 1991,
+        "tls_depth4": 2012,
+        "utc_now1": 2947,
+        "utc_now2": 3683,
+        "warn": 3249,
+        "zip_results": 1407
+      }
+    }
+  },
+  "helpers": {
+    "merged_drop": {
+      "fields": [
+        [
+          126,
+          4,
+          -4
+        ],
+        [
+          170,
+          9,
+          -4
+        ],
+        [
+          214,
+          9,
+          -4
+        ],
+        [
+          254,
+          4,
+          -4
+        ],
+        [
+          289,
+          9,
+          -4
+        ],
+        [
+          317,
+          4,
+          -4
+        ],
+        [
+          350,
+          9,
+          -4
+        ],
+        [
+          358,
+          4,
+          -4
+        ],
+        [
+          364,
+          9,
+          -4
+        ],
+        [
+          370,
+          9,
+          -4
+        ]
+      ],
+      "sha256": "17a8466c999d59936b816bff9c73b2f71110897e15a6e30b437ddd3ddf618d7d",
+      "size": 374,
+      "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd26468750475bc15E",
+      "va": 94188976
+    },
+    "payload_drop": {
+      "fields": [
+        [
+          186,
+          4,
+          -4
+        ],
+        [
+          212,
+          9,
+          -4
+        ],
+        [
+          260,
+          9,
+          -4
+        ],
+        [
+          307,
+          9,
+          -4
+        ],
+        [
+          333,
+          4,
+          -4
+        ],
+        [
+          374,
+          4,
+          -4
+        ],
+        [
+          412,
+          9,
+          -4
+        ],
+        [
+          420,
+          4,
+          -4
+        ],
+        [
+          426,
+          9,
+          -4
+        ],
+        [
+          432,
+          9,
+          -4
+        ]
+      ],
+      "sha256": "47a02ad1f0aa1c12664bcd57cbdf2744373f1afb9d181be514669c2b615f0515",
+      "size": 436,
+      "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb741559f3e01a982E",
+      "va": 94168144
+    },
+    "release_element": {
+      "fields": [
+        [
+          58,
+          2,
+          -4
+        ],
+        [
+          144,
+          9,
+          -4
+        ],
+        [
+          214,
+          9,
+          -4
+        ],
+        [
+          307,
+          9,
+          -4
+        ],
+        [
+          391,
+          9,
+          -4
+        ]
+      ],
+      "sha256": "f1fb6ec6222802b67c6318e6b3f9376cb888af81efdd903fa8d5a6d598a5d801",
+      "size": 410,
+      "symbol": "_ZN4core3ptr93drop_in_place$LT$core..result..Result$LT$apply..row_type..Row$C$alloc..string..String$GT$$GT$17h5982cdeaef521807E.llvm.13814542983408052535",
+      "va": 95564448
+    },
+    "zip_results": {
+      "fields": [
+        [
+          127,
+          4,
+          -4
+        ],
+        [
+          147,
+          2,
+          -4
+        ],
+        [
+          165,
+          9,
+          -4
+        ],
+        [
+          178,
+          4,
+          -4
+        ],
+        [
+          206,
+          9,
+          -4
+        ],
+        [
+          214,
+          4,
+          -4
+        ],
+        [
+          220,
+          9,
+          -4
+        ]
+      ],
+      "sha256": "d108b18394437382477aa37c68edf7b0efa476f89fa05fb9760ae5a6e48f9f9a",
+      "size": 224,
+      "symbol": "_ZN5apply9zip_equal17h9799ce520ed34575E",
+      "va": 82071280
+    }
+  }
+}

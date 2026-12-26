@@ -140,7 +140,7 @@ def catchup_checks(code, calls, base):
     return dict(queue=queue.address-base, stride=stride.address-base, thresholds=thresholds, gate=gate.address-base)
 
 
-def project(body, name, pad, fields=None):
+def project(body, name, pad, fields=None, local=None):
     va, _, shift = LAYOUTS[name]
     base = va if fields is None else 0
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -157,6 +157,10 @@ def project(body, name, pad, fields=None):
         destinations = CATCHUP
         symbols = {s: s for s in destinations.values()}
         begin, post = "start_catchup", "select_catchup"
+    if local:
+        require(name in ("compact", "expanded"), "typed layout")
+        destinations.update({0x59CE450: "payload_drop", 0x59D35B0: "merged_drop"})
+        symbols = {k: v for k, v in symbols.items() if v not in local.values()}
     refs = {off: (kind, add, sym) for off, kind, add, sym in fields or []}
     def load(i):
         if fields is None:
@@ -181,8 +185,12 @@ def project(body, name, pad, fields=None):
                 role = destinations.get(dest)
         elif pc + i.size - 4 in refs:
             kind, add, sym = refs[pc + i.size - 4]
-            role = symbols.get(sym)
-            if role:
+            if local and sym in local:
+                require((kind, add) == (4, -4) and i.bytes == b"\xe8" + bytes(4), "helper call")
+                role = local[sym]
+            else:
+                role = symbols.get(sym)
+            if role and not (local and sym in local):
                 require((kind, add) == (9, -4) and i.bytes == b"\xff\x15" + bytes(4), "call field")
         if role:
             totals[role] += 1
@@ -313,9 +321,14 @@ def main():
     compiled = compile_case() if args.rebuild else load()
     if args.rebuild:
         require(compiled == compile_case(), "non-reproducible Rust output")
-    doc = report(uc.load_target(), compiled)
+    target = uc.load_target()
+    doc = report(target, compiled)
     files = {k + ".bin": v[0] for k, v in compiled.items()}
     files["records.json"] = (json.dumps(doc, sort_keys=True, indent=2) + "\n").encode()
+    if args.rebuild:
+        import typed
+        extra = typed.rebuild(sys.modules[__name__], target)
+        files["typed.json"] = (json.dumps(extra, sort_keys=True, indent=2) + "\n").encode()
     if args.stdout:
         require(args.rebuild, "rebuild required")
         print(json.dumps({k: v.hex() for k, v in files.items()}))
