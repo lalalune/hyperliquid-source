@@ -268,3 +268,40 @@ class AbciUnwindLedger(unittest.TestCase):
             self.assertIsNotNone(original_frame["lsda"])
             changed = dict(original_frame, lsda=None, sites=None)
             self.assertEqual(ledger.writer_result(changed, self.target.frame(va)), "different")
+
+    def test_pending_objects(self):
+        expected = {0x2357040: "padding", 0x5B7A830: "equal", 0x57D3EB0: "equal",
+                    0x2759EB0: "equal", 0x37BB4F0: "equal"}
+        actual = {va: result for va, result, _ in ledger.pending_frames(self.target)}
+        self.assertEqual(actual, expected)
+        rows = json.loads((PACKET / "pending.json").read_bytes())["records"]
+        for row in rows:
+            va = row["start"]
+            source, blob = ledger.pending_source(va)
+            altered = bytearray(blob)
+            altered[source["source_offset"]] ^= 1
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_slice(self.target, row, source, altered, row["end"] - va)
+
+    def test_history_and_set_padding(self):
+        results = {va: verdict for va, verdict, _ in ledger.other_frames(self.target)}
+        self.assertEqual(results, {0x2DBE650: "padding", 0x3CDBA10: "padding", 0x450E950: "padding"})
+
+    def test_history_object_rejects_corruption_at_both_addresses(self):
+        path = ledger.ITEMS / ledger.HISTORY
+        original = json.loads((path / "matched.json").read_bytes())
+        code = (path / "matched.bin").read_bytes()
+        fields = original["unwind"]
+        for va in (0x2DBE650, 0x3CDBA10):
+            self.assertEqual(ledger.history_frame(self.target, va, original, code), "padding")
+            for part, offset in (("cie", 19), ("fde", 8), ("fde", 17), ("fde", 23), ("fde", -1)):
+                changed = bytearray.fromhex(fields[part]["source"])
+                changed[offset] ^= 1
+                updated = {**fields, part: dict(fields[part], source=changed.hex())}
+                with self.subTest(va=hex(va), part=part, offset=offset), self.assertRaises(ValueError):
+                    ledger.history_frame(self.target, va, dict(original, unwind=updated), code)
+            table = bytearray.fromhex(fields["lsda_bytes"])
+            table[-1] ^= 1
+            changed = dict(fields, lsda_bytes=table.hex())
+            with self.assertRaisesRegex(ValueError, "exception table"):
+                ledger.history_frame(self.target, va, dict(original, unwind=changed), code)

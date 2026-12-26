@@ -430,6 +430,102 @@ def verified_copies(target, imported, choices):
         yield va, "copies.tsv#" + row["start"]
 
 
+PENDING = {
+    0x37BB4F0: ("RE-009-i3923-abci-book-flags-b-37bb4f0", "flags"),
+    0x2357040: ("RE-009-i3923-signer-remap-collectors-115", "first"),
+    0x5B7A830: ("RE-009-i3923-signer-remap-collectors-115", "second"),
+    0x57D3EB0: ("RE-009-i3923-pending-ring-copy-115", "ring"),
+    0x2759EB0: ("RE-009-node115-spot-user-state-json-copy", "main"),
+}
+
+
+def pending_source(va):
+    name, variant = PENDING[va]
+    folder = ITEMS / name
+    doc = bp.loads_evidence((folder / "records.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "pending target")
+    if variant == "flags":
+        row, = doc["records"]
+        return row, (folder / "bodies.bin").read_bytes()
+    if variant == "ring":
+        fields = [dict(r, kind=r["type"], width=4) for r in doc["relocations"]]
+        return dict(doc, source_offset=0, source_body_sha256=doc["body_sha256"],
+                    relocations=fields), (folder / "body.bin").read_bytes()
+    model, = [m for m in doc["models"] if int(m["address"], 16) == va]
+    fields = [dict(r, width=4) for r in model["fields"]]
+    return dict(model, start=va, end=int(model["end"], 16), source_body_sha256=model["body_sha256"],
+                relocations=fields), (folder / "bodies.bin").read_bytes()
+
+
+def pending_frames(target):
+    doc = bp.loads_evidence((HERE / "pending.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "pending input")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va not in seen and PENDING.get(va) == (row["packet"], row["variant"]), "pending variant")
+        seen.add(va)
+        original, blob = pending_source(va)
+        yield va, check_slice(target, row, original, blob, row["end"] - va), f"pending.json#{i}"
+    require(seen == PENDING.keys(), "pending coverage")
+
+
+HISTORY = "RE-009-node115-abci-history-insert-frame"
+
+
+def history_frame(target, va, record, code):
+    """Compare the unplaced object independently at the two insert addresses."""
+    frame = target.frame(va)
+    size = len(code)
+    require(frame["range"] == size == record["source_length"] and
+            hashlib.sha256(code).hexdigest() == record["source_body_sha256"], "insert body")
+    result = bp.compare(code, target.body(va, size), record["relocations"])
+    require(result["relocation_qualified"], "insert comparison")
+    source = record["unwind"]
+    cie = bytearray.fromhex(source["cie"]["source"])
+    fde = bytearray.fromhex(source["fde"]["source"])
+    require(frame["personality"] == "rust_eh_personality" and
+            cie[19:23] == fde[8:12] == fde[17:21] == bytes(4), "insert relocation fields")
+    ca, fa, la = frame["cie_va"], frame["fde"], frame["lsda_va"]
+    struct.pack_into("<i", cie, 19, int(source["personality_slot"], 16) - ca - 19)
+    struct.pack_into("<Ii", fde, 4, fa + 4 - ca, va - fa - 8)
+    struct.pack_into("<i", fde, 17, la - fa - 17)
+    require(cie == target._record_bytes(ca), "insert CIE")
+    check_table(target, la, frame["lsda"], source["lsda_bytes"])
+    native = target._record_bytes(fa)
+    require(int.from_bytes(fde[:4], "little") + 4 == len(fde), "insert record length")
+    if fde == native:
+        return "equal"
+    require(len(fde) == len(native) + 4 and fde[4:-4] == native[4:] and
+            uc.trimmed(bytes(fde[16:])) == native[16:], "insert FDE")
+    return "padding"
+
+
+def other_frames(target):
+    path = ITEMS / HISTORY
+    record = bp.loads_evidence((path / "matched.json").read_bytes())
+    require(record["target_sha256"] == uc.SHA256 and record["start"] == 0x2DBE650, "insert input")
+    code = (path / "matched.bin").read_bytes()
+    for va in (0x2DBE650, 0x3CDBA10):
+        yield va, history_frame(target, va, record, code), HISTORY + "/matched.json#unwind"
+
+    # The original set model's object is already reproduced by rebuild.py.
+    va, origin = 0x450E950, 0x450EB50
+    name = "RE-002-node115-elf-root-sets"
+    source = bp.loads_evidence((ITEMS / name / "records.json").read_bytes())
+    original, = [r for r in source["records"] if r["start"] == origin]
+    model = source["models"][original["model"]]
+    code = bytes.fromhex(model["body"])
+    frames = bp.loads_evidence((HERE / "frames.json").read_bytes())
+    i, = [j for j, r in enumerate(frames["records"]) if r["start"] == origin and r["packet"] == name]
+    row = frames["records"][i]
+    require(hashlib.sha256(code).hexdigest() == row["source_body_sha256"] and
+            len(code) == target.frame(va)["range"], "set model body")
+    fields = [dict(f, width=4) for f in model["fields"]]
+    require(bp.compare(code, target.body(va, len(code)), fields)["relocation_qualified"], "set code")
+    yield va, classify(row["compiled"], target.frame(va)), f"frames.json#{i}"
+
+
 def reconcile(target, windows, sources):
     imported = registry.import_ledgers(target)
     choices = {}
@@ -439,7 +535,8 @@ def reconcile(target, windows, sources):
         check_placed(target, row)
         choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
-                                 *boundary_frames(target), *reader_frames(target)):
+                                 *boundary_frames(target), *reader_frames(target),
+                                 *pending_frames(target), *other_frames(target)):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()
     for row in sources:

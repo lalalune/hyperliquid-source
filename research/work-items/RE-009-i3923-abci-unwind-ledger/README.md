@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,316 | 114,312 | 29,983 |
-| Padding difference | 33 | 2,760 | 1,133 |
-| Open | 43 | 3,280 | 1,681 |
+| Equal | 2,320 | 114,636 | 30,182 |
+| Padding difference | 37 | 3,096 | 1,382 |
+| Open | 35 | 2,620 | 1,233 |
 
-The remaining 76 rows are selected by `--remaining`. A matching
+The remaining 72 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -72,6 +72,38 @@ Every selected extent must match a target FDE and the registered body digest.
 9. [readers.py](readers.py) compares five state writers, two sequence
    readers, one constructor and a list visitor. The list visitor is
    padding-only. The other eight agree exactly.
+
+10. [pending.py](pending.py) builds two signer remap collectors, a
+    pending ring copy, book flags and a spot state reader from four
+    existing probes. The checker compares their [compiler records](pending.json)
+    with the node and rechecks the original object and target body digests.
+11. Three additional comparisons below use existing compiler records at
+    the two history insert addresses and a set visitor.
+
+### Collector and remaining copy checks
+
+The [signer remap packet](../RE-009-i3923-signer-remap-collectors-115/README.md)
+uses the first and second_set profiles for 0x2357040 and 0x5b7a830.
+Only the latter frame is exact. The [pending ring](../RE-009-i3923-pending-ring-copy-115/README.md)
+uses its payload_drop build. The [book flags](../RE-009-i3923-abci-book-flags-b-37bb4f0/README.md)
+build keeps write_f64 inline in a temporary copy of the original RMP source.
+The [spot reader](../RE-009-node115-spot-user-state-json-copy/README.md)
+uses the main profile. For named model cases the symbol expression and
+the complete compiler body digest must both agree.
+
+The [history insert object](../RE-009-node115-abci-history-insert-frame/matched.json)
+has an 88-byte FDE. Both 0x2dbe650 and 0x3cdba10 have an 84-byte FDE.
+The verifier checks the unplaced code at each address and resolves the
+CIE, function, personality and exception pointers separately. All 76 bytes
+of the compiler exception section match at both locations, including
+alignment after the 73 parsed bytes. The four trailing frame padding
+bytes keep both rows out of the exact column.
+
+For 0x450e950 the checker reuses the compiled set model selected by
+0x450eb50 in [the original packet](../RE-002-node115-elf-root-sets/records.json).
+It verifies the 503-byte object against the new address and compares the
+compiler frame directly. These three rows do not inherit a verdict
+through copies.tsv.
 
 ### Sequence builds and the slow constructor
 
@@ -228,14 +260,15 @@ python3 -B "$p/writers.py"
 python3 -B "$p/waves.py"
 python3 -B "$p/boundaries.py"
 python3 -B "$p/readers.py"
+python3 -B "$p/pending.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first five commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json and readers.json. The sixth compares the live registry and evidence with the committed table.
+The first six commands compare rebuilt objects with frames.json,
+writers.json, waves.json, boundaries.json, readers.json and pending.json. The seventh compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py and readers.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py and pending.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.
