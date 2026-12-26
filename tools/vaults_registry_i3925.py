@@ -13,6 +13,22 @@ instead of being silently dropped and then rewritten over the only
 copy, and a malformed evidence map must not surface after earlier
 shards have already been rewritten.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import json
 import math
 import re
@@ -63,7 +79,7 @@ def _loads(raw, label):
         raise ValueError(f"non-JSON number: {name}")
 
     def finite_float(text):
-        value = float(text)
+        value = strict_float(text)
         if not math.isfinite(value):
             raise ValueError(f"non-finite number: {text}")
         return value
