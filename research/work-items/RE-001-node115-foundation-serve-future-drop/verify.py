@@ -109,7 +109,18 @@ def describe(x):
     return s + ":" + ("equal" if x.get("callee_equal") else ("differs" if "callee_equal" in x else "external"))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 verify.py --build --write', 'two builds equal', '0x2a98d90 33 B raw equal 27 relocation fields 2, 25 single-byte controls rejected outside them; callees +0xb:0x2ab04c0:external +0x1c:0x2aa9cd0:external', 'windows 1 bytes 33 raw equal 27', '$ python3 verify.py', '0x2a98d90 33 B raw equal 27 relocation fields 2, 25 single-byte controls rejected outside them; callees +0xb:0x2ab04c0:external +0x1c:0x2aa9cd0:external', 'windows 1 bytes 33 raw equal 27', '$ python3 verify.py --build', 'two builds equal', '0x2a98d90 33 B raw equal 27 relocation fields 2, 25 single-byte controls rejected outside them; callees +0xb:0x2ab04c0:external +0x1c:0x2aa9cd0:external', 'windows 1 bytes 33 raw equal 27']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
