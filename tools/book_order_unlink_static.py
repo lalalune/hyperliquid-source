@@ -739,7 +739,7 @@ def generate(binary, output):
     report = analyze(data)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    raw = subprocess.check_output(['readelf', '-wf', str(binary)], text=True)
+    raw = subprocess.check_output(['readelf', '-wf', str(binary)], text=True, encoding="utf-8")
     ranges = [tuple(spec['range']) for spec in list(OWNERS.values()) + list(CALLERS.values())]
     lines = [
         line.replace(str(binary), '<authenticated-node115>')
@@ -758,7 +758,7 @@ def generate(binary, output):
             'objdump', '-d', '-M', 'intel', '--insn-width=16',
             f'--start-address={start:#x}', f'--stop-address={end:#x}',
             str(binary),
-        ], text=True)
+        ], text=True, encoding="utf-8")
         _, body = read(data, section_list, start, end - start)
         rows = decode_export(asm, start, end, body)
         if name in OWNERS:
