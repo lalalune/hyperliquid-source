@@ -170,6 +170,25 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def round_to_integer(value, imm):
+    """ROUNDPS/PD/SS/SD rounding: imm[1:0] picks nearest-even, floor,
+    ceil or truncate; imm[2] selects MXCSR.RC, which this model does not
+    carry, so the architectural default (nearest-even) applies.  NaN and
+    infinities pass through, and a zero result keeps the input sign."""
+    if value != value or value in (math.inf, -math.inf):
+        return value
+    mode = 0 if imm & 4 else imm & 3
+    if mode == 0:
+        result = float(round(value))  # Python round is ties-to-even
+    elif mode == 1:
+        result = float(math.floor(value))
+    elif mode == 2:
+        result = float(math.ceil(value))
+    else:
+        result = float(math.trunc(value))
+    return math.copysign(result, value) if result == 0 else result
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -556,6 +575,16 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three not in (0x08, 0x09, 0x0A, 0x0B):
+                raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish({0x08: "roundps", 0x09: "roundpd",
+                           0x0A: "roundss", 0x0B: "roundsd"}[three],
+                          ("x", reg), rm, 16, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1788,6 +1817,33 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            if op == "roundpd":
+                source = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    to_bits(round_to_integer(to_float((source >> shift) & MASK[8]), row.target)) << shift
+                    for shift in (0, 64))
+            elif op == "roundps":
+                source = self.vector(row.b)
+                lanes = []
+                for index in range(4):
+                    bits = (source >> (32 * index)) & MASK[4]
+                    value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                    rounded = round_to_integer(value, row.target)
+                    lanes.append(struct.unpack("<I", struct.pack("<f", rounded))[0] << (32 * index))
+                self.xmm[row.a[1]] = sum(lanes)
+            elif op == "roundsd":
+                # Scalar: only the low qword is replaced, the high
+                # qword of the destination is preserved.
+                self.set_low(row.a[1], to_bits(round_to_integer(to_float(self.low(row.b)), row.target)))
+            else:
+                # Scalar single: bits [127:32] of the destination are
+                # preserved; a memory source is m32, not m128.
+                bits = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                        else self.memory.read(self.address(row.b), 4))
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                rounded = struct.unpack("<I", struct.pack("<f", round_to_integer(value, row.target)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | rounded
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
