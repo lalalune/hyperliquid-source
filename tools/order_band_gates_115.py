@@ -334,6 +334,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC8:
+        # ENTER imm16, imm8 (Intel SDM Vol. 2): frame + alloc bytes.
+        alloc = immediate(2)
+        level = immediate(1)
+        return finish("enter", cc=level & 31, target=alloc & 0xFFFF)
+    if byte == 0xC9:
+        return finish("leave")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +846,19 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "enter":
+            level = row.cc or 0
+            self.push(self.regs[RBP])
+            frame = self.regs[RSP]
+            if level:
+                for i in range(1, level):
+                    self.push(self.memory.read((self.regs[RBP] - 8 * i) & MASK[8], 8))
+                self.push(frame)
+            self.regs[RBP] = frame
+            self.regs[RSP] = (self.regs[RSP] - (row.target or 0)) & MASK[8]
+        elif op == "leave":
+            self.regs[RSP] = self.regs[RBP]
+            self.regs[RBP] = self.pop()
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
