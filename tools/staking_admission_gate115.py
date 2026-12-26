@@ -167,7 +167,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -967,25 +967,45 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op in ("rol", "ror"):
+        elif op in ("rol", "ror", "rcl", "rcr"):
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            rotate = count % bits
-            if op == "rol":
-                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
-            else:
-                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
-            self.put(row.a, width, result)
-            if count:
-                # CF is the last bit rotated; OF is defined for count 1.
-                # SF/ZF/PF are not affected by rotates.
-                self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
-                if count == 1:
-                    if op == "rol":
-                        self.of = bool(result & SIGN[width]) != self.cf
+            if op in ("rcl", "rcr"):
+                # Rotate through carry: CF is the (bits+1)-th ring bit.
+                ring = value | int(self.cf) << bits
+                rotate = count % (bits + 1)
+                if rotate:
+                    if op == "rcl":
+                        ring = ring << rotate | ring >> (bits + 1 - rotate)
                     else:
-                        self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                        ring = ring >> rotate | ring << (bits + 1 - rotate)
+                    ring &= (1 << (bits + 1)) - 1
+                result = ring & MASK[width]
+                self.put(row.a, width, result)
+                if count:
+                    # SF/ZF/PF are not affected; OF is defined for count 1.
+                    self.cf = bool(ring >> bits)
+                    if count == 1:
+                        self.of = bool(result & SIGN[width]) != (
+                            self.cf if op == "rcl"
+                            else bool(result >> (bits - 2) & 1))
+            else:
+                rotate = count % bits
+                if op == "rol":
+                    result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+                else:
+                    result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+                self.put(row.a, width, result)
+                if count:
+                    # CF is the last bit rotated; OF is defined for count 1.
+                    # SF/ZF/PF are not affected by rotates.
+                    self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+                    if count == 1:
+                        if op == "rol":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
