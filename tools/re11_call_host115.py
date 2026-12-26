@@ -623,7 +623,7 @@ def generate(out_dir, n_cases=6400, pool=300):
     cov = {}
     coverage_hosts = {}
     ctl_rows, undetected = [], []
-    cases_f = open(out_dir / "cases.tsv", "w")
+    cases_f = open(out_dir / "cases.tsv", "w", encoding="utf-8", newline="\n")
     cases_f.write("case\thost\tspec\tgas\tvalue\tnewacct\treq\tcode_kind\tresult\tgas_after\tforwarded\tflag\tevents\n")
     keccak = None
     try:
@@ -689,27 +689,27 @@ def generate(out_dir, n_cases=6400, pool=300):
     finally:
         cases_f.close()
     kept = [r for r in ctl_rows if r[2]]
-    with open(out_dir / "controls.tsv", "w") as f:
+    with open(out_dir / "controls.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("host\tcontrol\tdetected_cases\n")
         for r in kept:
             f.write("%s\t%s\t%d\n" % r)
-    with open(out_dir / "undetected-controls.tsv", "w") as f:
+    with open(out_dir / "undetected-controls.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("host\tcontrol\n")
         for r in undetected:
             f.write("%s\t%s\n" % r)
-    with open(out_dir / "branches.tsv", "w") as f:
+    with open(out_dir / "branches.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("host\tjcc_va\tfallthrough\ttaken\n")
         for which in ("alt", "ord"):
             for va, a, b in cov[which]:
                 f.write("%s\t%#x\t%d\t%d\n" % (which, va, a, b))
-    with open(out_dir / "functions.tsv", "w") as f:
+    with open(out_dir / "functions.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("host\tstart\tend\tloader\tprep\tcleanup\tinit\n")
         for which in ("alt", "ord"):
             h = HOSTS[which]
             f.write("%s\t%#x\t%#x\t%#x\t%#x\t%#x\t%#x\n" % (which, h["start"], fde[h["start"]][1], h["loader"], h["prep"], h["cleanup"], h["init"]))
     summary = dict(cases=cases_total, mismatches=mismatches, negative_controls=len(kept), negative_detected=len(kept),
                    undetected_not_counted=len(undetected), cases_per_host=n_cases)
-    (out_dir / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out_dir / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
