@@ -175,8 +175,12 @@ def merge_loss(base, parents, merged):
     return sorted(lost), sorted(reverted)
 
 
-GENERATED = ("README.md", "docs/PROGRESS.md", "docs/COMPONENTS.md", "docs/assets/research-progress.svg",
-             REG, DATA_REG)
+# Every output tools/catalogue.py generate() writes outside research/catalogue/
+# belongs here: docs/QUESTIONS.md was missing, so a merge that set that
+# generated file back to the base was reported as a lost file change while
+# its sibling generated docs were skipped.
+GENERATED = ("README.md", "docs/PROGRESS.md", "docs/COMPONENTS.md", "docs/QUESTIONS.md",
+             "docs/assets/research-progress.svg", REG, DATA_REG)
 # The registry skip covers the index files above and their shard
 # directories only: a bare "research/byte-windows" prefix also hid
 # sibling paths such as research/byte-windows-notes.md and
