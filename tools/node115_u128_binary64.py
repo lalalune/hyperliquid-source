@@ -59,7 +59,7 @@ def verify():
     data = TARGET.read_bytes()
     if digest(data) != SHA:
         raise ValueError('Node #115 digest mismatch')
-    record = json.loads((PACKET / 'records.json').read_text())
+    record = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     _validate_record(record)
     if (record['start'], record['end']) != (START, END):
         raise ValueError('Migration bounds changed')
@@ -107,13 +107,13 @@ def build(output):
             raise ValueError('Compiled Rust differs from the frozen oracle')
         runs.append({'opt_level': opt, 'cases': len(inputs.splitlines()), 'equal': True})
     controls = []
-    original = (SOURCE / 'lib.rs').read_text()
+    original = (SOURCE / 'lib.rs').read_text(encoding="utf-8")
     for name, old, new in [('exponent-bias', '+ 1023', '+ 1022'),
                            ('tie-parity', 'significand & 1 != 0', 'significand & 1 == 0')]:
         if original.count(old) != 1:
             raise ValueError('Mutation source anchor changed')
         mutant = output / f'{name}.rs'
-        mutant.write_text(original.replace(old, new))
+        mutant.write_text(original.replace(old, new), encoding="utf-8", newline="\n")
         lib, client = output / f'lib-{name}.rlib', output / f'{name}-client'
         subprocess.run([rustc, '--edition=2021', '--crate-name', 'node115_u128_binary64',
                         '--crate-type', 'rlib', '-C', 'opt-level=3', '-D', 'warnings',
@@ -129,7 +129,7 @@ def build(output):
     report = {'target_sha256': SHA, 'target_body_sha256': record['body_sha256'],
               'compiler': version, 'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False,
               'rust_source_sha256': digest((SOURCE / 'lib.rs').read_bytes())}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     return report
 
 
