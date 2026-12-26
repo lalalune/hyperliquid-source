@@ -384,6 +384,16 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if 0xA0 <= byte <= 0xA3:
+        # MOV moffs (Intel SDM Vol. 2): accumulator to/from the
+        # 64-bit absolute address in the instruction. Not decoded,
+        # so refused despite mov/memory modelling.
+        addr = immediate(8) & MASK[8]
+        mem = ("m", None, None, 1, addr, False)
+        w = 1 if not byte & 1 else width
+        if byte & 2:
+            return finish("mov", mem, ("r", RAX), w)
+        return finish("mov", ("r", RAX), mem, w)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
