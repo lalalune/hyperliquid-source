@@ -2514,7 +2514,7 @@ def write_outputs(folder, files):
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (folder / name).write_text(text)
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def main(argv=None):
