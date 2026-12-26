@@ -63,3 +63,41 @@ index at line 597 column 9. The comparison covers the code reference only.
 No independent link, full data or unwind identity, new registry credit or gate
 change is claimed here. The next step is to reconcile these rows with the owner
 and relocation evidence used for the current component denominator.
+
+## Seven record corrections
+
+The binary inventory describes two parent writers labelled CStakingPtc and five
+mode readers labelled Side in earlier builds. [typed.py](typed.py) verifies the
+following independent rebuilds, preserving the earlier records as history.
+
+| FDE starts | Rust section | Compiled size per copy | Number of fields per copy |
+| --- | --- | ---: | ---: |
+| 0x276ef80, 0x36cb530 | ParentVaultState, JSON PrettyFormatter | 573 | 14 |
+| 0x2861470, 0x44403d0, 0x4d61060 | VaultSpotMode, MessagePack visit_enum | 341 | 2 |
+| 0x28bb610, 0x44a7ec0 | VaultSpotMode, JSON StrRead | 641 | 15 |
+
+The two writers both pass mptc then ptc, with lengths four and three, and
+advance the input by eight. The [amount reader](../RE-010-i3925-vaults-ntl-json/README.md)
+supports UsdcNtl. Its transparent u64 representation here models the writer
+argument. The 573 bytes alone cannot distinguish equal-layout quantities.
+The mode visitors call the three any_inner instances identified in the inventory.
+The JSON functions call the unit and object variant readers. The verifier checks
+both references to the same D,U table per copy. A trial SliceRead build also
+emitted 641 bytes but had 0x38 and 0x39 instead of 0x48 and 0x49 at body offsets
+182, 189, 202, 323, 358, 365, 379 and 521. StrRead accounts for the extra
+16 bytes of input state with the raw_value feature.
+
+Run the two builds above, then for each n run
+
+```sh
+python3 -B "$P/typed.py" --build "work/reader-$n"
+```
+
+[typed.hex](typed.hex) stores the three unlinked Rust bodies in table order.
+[typed.json](typed.json) records offset, relocation kind, addend, symbol
+description and destination for each field. [typed.log](typed.log) records both
+clean builds. The 64 fixed bindings reproduce 3,451 bytes across seven windows,
+including the external memcpy slot and the unwind PLT stub. All 71 negative
+controls failed equality as expected. As above, these are conditional placements.
+The helper code and data are separate obligations, including the read.rs line
+difference. This comparison does not change the historical registry candidates.
