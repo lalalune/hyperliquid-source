@@ -147,6 +147,8 @@ def read_va(data, va, size):
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return data[off:off + size]
 
 
@@ -163,12 +165,19 @@ def rip_target(data, va, prefix, length):
 
 
 def relative(data, slot):
+    found = []
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 8:
-                return addend
+                found.append(addend)
+    if len(found) > 1:
+        raise ValueError(f'duplicate relative relocation at {slot:#x}')
+    if found:
+        return found[0]
     return None
 
 
