@@ -83,7 +83,25 @@ def compare(actual, predicted):
     check(actual == predicted, "full body mismatch")
 
 
+EXPECTED_TESTS_LOG_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'Python 3.12.3', '    Finished `release` profile [optimized] target(s) in 0.01s', '     Running unittests src/lib.rs (work/f19cargo/release/deps/node115_command_construction-bb476381feab9ff3)', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '     Running unittests src/probe.rs (work/f19cargo/release/deps/command_construction_probe-21d429db2868c49f)', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '     Running tests/node115.rs (work/f19cargo/release/deps/node115-cdc3a9b983e8593e)', '', 'running 1 test', 'test classification_precedes_substitution_and_argv_tracks_growth ... ok', '', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '     Running tests/target_vectors.rs (work/f19cargo/release/deps/target_vectors-88480eafdd261346)', '', 'running 2 tests', 'test classifies_program_kind_before_nul_conversion ... ok', 'test push_argument_maintains_nul_terminated_argv_and_saw_nul_sticky_flag ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '   Doc-tests node115_command_construction', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def tests_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TESTS_LOG_EXACT else 'tests.log'
+
+EXPECTED_OFFLINE_LOG_EXACT = ['node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7', 'unique R_X86_64_RELATIVE 0x64df718 -> 0x141e960', 'exact callee 0x141e960 bytes=378 _RNvXs0_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtBa_7CString3newReNtB5_11SpecNewImpl13spec_new_impl', 'exact callee 0x5c75080 bytes=221 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6common13cstring_array12CStringArrayEBS_', 'fresh +0x18 _RNvXs_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB9_7CString3newRShNtB4_11SpecNewImpl13spec_new_impl census +0x18 type=9 S=0x64df718', 'FDE 0x5c94bb0..0x5c94ca2 instructions=70 branches=8', '0x5c94bc6 ff154cab8400 call qword ptr [rip + 0x84ab4c]', 'rejected corrupt displacement 0x5c94bc6', '0x5c94bb0 239 -> 242/242 sha256=86cc8b68520fc854466a58e000e9200a69ed40bbe3543441adbc6baece0907dd', 'fresh +0x11c _RNvXs_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB9_7CString3newRShNtB4_11SpecNewImpl13spec_new_impl census +0x11c type=9 S=0x64df718', 'fresh +0x317 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6common13cstring_array12CStringArrayEBS_ census +0x33c type=4 S=0x5c75080', 'FDE 0x5c94cb0..0x5c95025 instructions=208 branches=32', '0x5c94dca ff1548a98400 call qword ptr [rip + 0x84a948]', 'rejected corrupt displacement 0x5c94dca', '0x5c94feb e89000feff call 0x5c75080', 'rejected corrupt displacement 0x5c94feb', '0x5c94cb0 879 -> 885/885 sha256=8e3ebf27ac9da91dae38ba15c371aa34742561d6a1a5702010c2617bb874460f']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if tests_log_exact_mismatch(open(_exact_dir / 'tests.log').read().splitlines()):
+        raise AssertionError('tests.log exact mismatch')
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     path = Path("artifacts/node/115/hl-node")
     node = path.read_bytes()
     check(sha(node) == TARGET, "target")
