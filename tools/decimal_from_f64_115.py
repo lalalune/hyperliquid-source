@@ -106,6 +106,39 @@ class Machine(cpu.Machine):
                 self.store(at, 8, int.from_bytes(self.xmm[reg][:8], "little"))
                 self.store(at + 8, 8, int.from_bytes(self.xmm[reg][8:], "little"))
             return
+        if len(key) == 2 and key[1] == 0xf5 and insn.wide16 and not insn.rep:
+            # pmaddwd xmm, xmm/m128 (66 0f f5): each dword lane is the
+            # sum of the two signed 16-bit products in that lane
+            # (dest[2i]*src[2i] + dest[2i+1]*src[2i+1]); the sum of two
+            # such products wraps modulo 2**32 (the (-32768, -32768)
+            # self-product lane sums to exactly 2**31), and no flags
+            # are touched.  Plain 0f f5 is the 64-bit MMX form and
+            # F2/F3 is #UD, so both fall through to the shared refusal.
+            # The m128 form faults on a misaligned operand, like the
+            # other legacy-SSE forms in this evaluator.
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            dest = struct.unpack("<8h", self.xmm[reg])
+            other = struct.unpack("<8h", src)
+            self.xmm[reg] = struct.pack(
+                "<4I",
+                *((dest[i] * other[i] + dest[i + 1] * other[i + 1])
+                  & 0xFFFFFFFF for i in (0, 2, 4, 6)),
+            )
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
