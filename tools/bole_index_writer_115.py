@@ -158,6 +158,18 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def sse_arith(op, left, right):
+    """ADDSD/SUBSD/MULSD on raw bits: the first NaN operand, quieted
+    with sign and payload kept, is the result (host float arithmetic
+    propagates the second NaN instead); otherwise compute in float,
+    which yields the indefinite QNaN for invalid operations."""
+    for bits in (left, right):
+        if bits >> 52 & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | 1 << 51
+    a, b = to_float(left), to_float(right)
+    return to_bits(a + b if op == "addsd" else a - b if op == "subsd" else a * b)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at")
 
@@ -1274,12 +1286,9 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            if op == "addsd":
-                result = left + right
-            elif op == "subsd":
-                result = left - right
-            elif op == "mulsd":
-                result = left * right
+            if op in ("addsd", "subsd", "mulsd"):
+                self.set_low(row.a[1], sse_arith(op, self.low(row.a), self.low(row.b)))
+                return row.next
             elif op == "divsd":
                 result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
             elif op == "minsd":
