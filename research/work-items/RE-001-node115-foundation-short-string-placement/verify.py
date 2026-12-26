@@ -107,7 +107,18 @@ def rebuild(target, obj, meta):
     return result, body
 
 
+EXPECTED_LINKED_EXACT = ['#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', '', 'fn main() {', '    #[cfg(wrapper)]', '    std::hint::black_box(short_string::try_pack_short_string as fn(&str) -> Option<u128>);', '    std::hint::black_box(short_string::short_string_pack_rec as fn(&[u8], usize) -> u128);', '}']
+
+def linked_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LINKED_EXACT else 'linked.rs'
+
+
 def run():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if linked_exact_mismatch(open(_exact_dir / 'linked.rs').read().splitlines()):
+        raise AssertionError('linked.rs exact mismatch')
     target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as d:
