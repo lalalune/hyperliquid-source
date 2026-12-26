@@ -619,6 +619,15 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two == 0x7C and opsize and not rep and not repne:
+            # 66 0F 7C HADDPD: horizontal add of the two double lanes of
+            # dest, then of src
+            reg, rm = modrm(True)
+            return finish("haddpd", ("x", reg), rm, 16)
+        if two == 0x7C and repne and not rep and not opsize:
+            # F2 0F 7C HADDPS: horizontal add of dword pairs, dest then src
+            reg, rm = modrm(True)
+            return finish("haddps", ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1791,6 +1800,24 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("haddpd", "haddps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "haddpd":
+                value = sse_arith("add", left & MASK[8], left >> 64)
+                value |= sse_arith("add", right & MASK[8], right >> 64) << 64
+            else:
+                value = 0
+                for index, operand in enumerate((left, right)):
+                    for lane in (0, 1):
+                        one = struct.unpack("<f", struct.pack("<I", (operand >> (64 * lane)) & MASK[4]))[0]
+                        two = struct.unpack("<f", struct.pack("<I", (operand >> (64 * lane + 32)) & MASK[4]))[0]
+                        total = one + two
+                        try:
+                            bits = struct.unpack("<I", struct.pack("<f", total))[0]
+                        except OverflowError:
+                            bits = 0x7F800000 if total > 0 else 0xFF800000
+                        value |= bits << (32 * (2 * index + lane))
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
