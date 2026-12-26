@@ -29,6 +29,7 @@ class ConsensusJsonValueSerialize115(unittest.TestCase):
         self.body = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'harness/app/build.rs', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/cons/Cargo.toml', 'harness/cons/src/lib.rs', 'harness/vendor/foldhash-0.2.0/Cargo.toml', 'harness/vendor/foldhash-0.2.0/Cargo.toml.orig', 'harness/vendor/foldhash-0.2.0/LICENSE', 'harness/vendor/foldhash-0.2.0/README.md', 'harness/vendor/foldhash-0.2.0/src/convenience.rs', 'harness/vendor/foldhash-0.2.0/src/fast.rs', 'harness/vendor/foldhash-0.2.0/src/lib.rs', 'harness/vendor/foldhash-0.2.0/src/quality.rs', 'harness/vendor/foldhash-0.2.0/src/seed.rs', 'offline.log', 'README.md', 'records.json', 'variants.py', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
