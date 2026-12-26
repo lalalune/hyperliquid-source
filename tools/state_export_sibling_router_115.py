@@ -352,6 +352,37 @@ class Rig(cpu.Machine):
             self.xmm[reg] = None if dst is None or src is None else bytes(
                 0xFF if a == b else 0x00 for a, b in zip(dst, src))
             return
+        if len(key) == 2 and key[1] == 0x5C and not insn.wide16 and not insn.rep and not any(
+                b in (0xF0, 0x67) for b in self.image.data[insn.off:insn.modrm - 2]):
+            # SUBPS xmm, xmm/m128 (0F 5C): four single-precision lanes
+            # subtract; a legacy SSE m128 source must be 16-byte
+            # aligned (#GP) and an unknown operand keeps the result
+            # unknown. The 66/F2/F3 forms are subpd/subsd/subss, not
+            # subps, and stay refused below; F0 lock is #UD and 67h
+            # truncates the effective address, which operand() does
+            # not model. EFLAGS is untouched.
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    cpu.fail(f"unaligned subps m128 at {here:#x}")
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            dst = self.xmm[reg]
+            if dst is None or src is None:
+                self.xmm[reg] = None
+            else:
+                lanes = []
+                for a, b in zip(struct.unpack("<4f", dst), struct.unpack("<4f", src)):
+                    try:
+                        lanes.append(struct.pack("<f", a - b))
+                    except OverflowError:  # finite difference past f32 range
+                        lanes.append(struct.pack("<f", float("-inf") if a < 0 else float("inf")))
+                self.xmm[reg] = b"".join(lanes)
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
     def a(self, reg):
