@@ -23,6 +23,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_EXACT = ['0x231e880 0x231ef30 3', '0x2956450 0x2959330 3', '0x29fa060 0x29fb190 1', '0x2a129f0 0x2a13dc0 1', 'registered 1 227 199 199']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 shard = Path("research/byte-windows/info-api-list-entries.json")
 index = Path("research/byte-windows.json")
 evidence = here / "records.json"
