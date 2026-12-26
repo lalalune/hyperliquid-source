@@ -535,6 +535,25 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xCF:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("gf2p8mulb", ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0xCF:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("gf2p8affineqb", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0xCE:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("gf2p8affineinvqb", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0xDF:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("aeskeygenassist", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1462,6 +1481,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("gf2p8mulb", "gf2p8affineqb", "gf2p8affineinvqb", "aeskeygenassist"):
+            # GFNI gf2p8mulb (66 0F 38 CF), gf2p8affineqb
+            # (66 0F 3A CF imm8) and gf2p8affineinvqb (66 0F
+            # 3A CE imm8), plus aeskeygenassist (66 0F 3A DF
+            # imm8). Field is GF(2^8) modulo x^8+x^4+x^3+x+1;
+            # the affine matrix row for output bit i is byte
+            # 7-i of each source quadword.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def gf_mul(a, b):
+                p = 0
+                for _ in range(8):
+                    if b & 1:
+                        p ^= a
+                    a = ((a << 1) ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                return p
+            def gf_inv(a):
+                if a == 0:
+                    return 0
+                return next(x for x in range(256)
+                            if gf_mul(a, x) == 1)
+            def affine(x, matrix, imm):
+                out = 0
+                for i in range(8):
+                    rowb = (matrix >> (8 * (7 - i))) & 0xFF
+                    out |= ((bin(rowb & x).count("1") & 1)
+                            ^ (imm >> i & 1)) << i
+                return out
+            if op == "aeskeygenassist":
+                def sbox(x):
+                    return affine(gf_inv(x),
+                                  0xF1E3C78F1F3E7CF8, 0x63)
+                def subword(w):
+                    return sum(sbox(w >> (8 * i) & 0xFF) << (8 * i)
+                               for i in range(4))
+                top = (right >> 96) & MASK[4]
+                rot = ((top << 8) | (top >> 24)) & MASK[4]
+                self.xmm[row.a[1]] = (
+                    (subword(rot) ^ (row.target & 0xFF))
+                    | subword(rot) << 32
+                    | subword(top) << 64 | subword(top) << 96)
+            else:
+                lanes = []
+                for i in range(16):
+                    a = (left >> (8 * i)) & 0xFF
+                    b = (right >> (8 * i)) & 0xFF
+                    if op == "gf2p8mulb":
+                        lanes.append(gf_mul(a, b))
+                    else:
+                        matrix = (right >> (64 * (i // 8))) & MASK[8]
+                        if op == "gf2p8affineinvqb":
+                            a = gf_inv(a)
+                        lanes.append(affine(a, matrix,
+                                            row.target & 0xFF))
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
