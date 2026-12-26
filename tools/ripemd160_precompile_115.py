@@ -566,6 +566,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x08:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("psignb", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x09:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("psignw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x0A:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("psignd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1457,6 +1469,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("psignb", "psignw", "psignd"):
+            # SSSE3 packed sign (66 0F 38 08 psignb, 09 psignw,
+            # 0A psignd): each destination lane is negated when
+            # the source lane is negative, zeroed when it is
+            # zero, and kept when it is positive.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = {"psignb": 8, "psignw": 16, "psignd": 32}[op]
+            mask = (1 << size) - 1
+            lanes = []
+            for i in range(128 // size):
+                a = (left >> (size * i)) & mask
+                b = (right >> (size * i)) & mask
+                if b & (1 << (size - 1)):
+                    b -= 1 << size
+                if a & (1 << (size - 1)):
+                    a -= 1 << size
+                lanes.append(a if b > 0 else (-a if b < 0 else 0))
+            self.xmm[row.a[1]] = sum(
+                (lane & mask) << (size * i)
+                for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
