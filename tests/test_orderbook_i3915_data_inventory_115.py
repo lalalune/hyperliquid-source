@@ -15,6 +15,7 @@ import data  # noqa: E402
 
 class OrderbookDataInventory115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'coverage.log', 'coverage.py', 'coverage.tsv', 'data.py', 'data.tsv', 'offline.log', 'README.md', 'records.json', 'slots.log', 'slots.py', 'slots.tsv'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
