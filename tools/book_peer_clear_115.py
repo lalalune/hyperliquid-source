@@ -670,6 +670,15 @@ def decode(read, va):
                 return finish("crc32", ("r", reg), rm,
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
+            if opsize and not rep and not repne and three in (
+                    0x20, 0x21, 0x22, 0x23, 0x24, 0x25):
+                # PMOVSX* (66 0F38 20-25): sign-extend the low lanes
+                # of xmm/m64/m32/m16 into a full xmm; flags untouched.
+                reg, rm = modrm(True)
+                return finish({0x20: "pmovsxbw", 0x21: "pmovsxbd",
+                               0x22: "pmovsxbq", 0x23: "pmovsxwd",
+                               0x24: "pmovsxwq", 0x25: "pmovsxdq"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
@@ -1139,6 +1148,27 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+        elif op in ("pmovsxbw", "pmovsxbd", "pmovsxbq", "pmovsxwd",
+                    "pmovsxwq", "pmovsxdq"):
+            # Sign-extend only the low source lanes (8/4/2 bytes
+            # read for the byte forms, never the full 16); read the
+            # source before writing so dest may alias it. No flags.
+            src_size, dst_size = {"bw": (1, 2), "bd": (1, 4),
+                                  "bq": (1, 8), "wd": (2, 4),
+                                  "wq": (2, 8), "dq": (4, 8)}[op[6:]]
+            lanes = 16 // dst_size
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = self.memory.read(self.address(row.b),
+                                          lanes * src_size)
+            result = 0
+            for lane in range(lanes):
+                value = (source >> (8 * src_size * lane)) & MASK[src_size]
+                if value & SIGN[src_size]:
+                    value |= MASK[dst_size] ^ MASK[src_size]
+                result |= value << (8 * dst_size * lane)
+            self.xmm[row.a[1]] = result
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
