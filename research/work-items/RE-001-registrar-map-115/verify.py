@@ -61,6 +61,37 @@ def fail(msg):
     print("FAIL:", msg)
 
 
+EXPECTED_FRAME_ROWS = (
+    '00359a28 0000000000000038 00359a2c FDE cie=00000000 pc=0000000005f204e0..0000000005f205c3',
+    '0037ae18 000000000000003c 0037ae1c FDE cie=00000000 pc=000000000620b470..000000000620b57d',
+    '0076f9ec 000000000000003c 0003f7c0 FDE cie=00730230 pc=00000000061f91b0..00000000061f9277',
+    '0076fa4c 000000000000004c 0003f820 FDE cie=00730230 pc=00000000061f92b0..00000000061f93c5',
+    '00771060 0000000000000038 00040e34 FDE cie=00730230 pc=000000000620a500..000000000620a5bd',
+)
+EXPECTED_RELOCATION_ROWS = (
+    'offset\ttype\taddend\tsymbol',
+    '0x63f3bf8\tR_X86_64_RELATIVE\t620b470\t',
+    '0x64efa20\tR_X86_64_RELATIVE\t64efa20\t',
+    '0x64fe448\tR_X86_64_RELATIVE\t64efa20\t',
+    '0x64ed5d8\tR_X86_64_GLOB_DAT\t0000000000000000\t_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev@GLIBCXX_3.4.21 + 0',
+)
+
+
+def retained_mismatch(frames_text, relocations_text):
+    """Name of the retained file that differs, or None.
+
+    verify.py checked FDE ranges and relocation records only
+    against fresh objdump/readelf output and never opened the
+    packet's frames.txt or relocations.txt, so either retained
+    file could claim different ranges/records and still verify.
+    """
+    if tuple(frames_text.splitlines()) != EXPECTED_FRAME_ROWS:
+        return "frames.txt"
+    if tuple(relocations_text.splitlines()) != EXPECTED_RELOCATION_ROWS:
+        return "relocations.txt"
+    return None
+
+
 def segments(data):
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
@@ -139,6 +170,11 @@ def main():
         actual = hashlib.sha256(open(path, "rb").read()).hexdigest()
         if actual != m.group(1):
             fail("manifest hash mismatch: " + m.group(2))
+
+    bad = retained_mismatch(open(os.path.join(HERE, "frames.txt")).read(),
+                            open(os.path.join(HERE, "relocations.txt")).read())
+    if bad:
+        fail("retained %s rows mismatch" % bad)
 
     # 3. excerpt regeneration
     for name, start, stop in WINDOWS:
