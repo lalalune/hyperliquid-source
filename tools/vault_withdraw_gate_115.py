@@ -507,6 +507,10 @@ def decode(read, va):
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
+        if two == 0x5B and not repne:
+            reg, rm = modrm(True)
+            return finish("cvttps2dq" if rep else "cvtps2dq" if opsize
+                          else "cvtdq2ps", ("x", reg), rm, 16)
         if two == 0x5A:
             reg, rm = modrm(True)
             if rep:
@@ -1299,6 +1303,27 @@ class Machine:
             else:
                 src = self.low(row.b)
                 self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            # Packed dword<->single conversions (Intel SDM): cvtdq2ps
+            # rounds each signed dword to the nearest float; cvtps2dq
+            # rounds to nearest even and cvttps2dq truncates, with
+            # NaN, infinity and overflow giving 0x80000000.
+            src = self.vector(row.b)
+            lanes = [(src >> (32 * lane)) & MASK[4] for lane in range(4)]
+            if op == "cvtdq2ps":
+                out = [struct.unpack("<I", struct.pack(
+                    "<f", float(bits - (1 << 32) if bits & 0x80000000
+                                 else bits)))[0] for bits in lanes]
+            else:
+                def to_int(bits):
+                    value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                    if value != value or value in (math.inf, -math.inf):
+                        return 0x80000000
+                    result = int(value) if op == "cvttps2dq" else round(value)
+                    return result & MASK[4] if -0x80000000 <= result < 0x80000000 else 0x80000000
+                out = [to_int(bits) for bits in lanes]
+            self.xmm[row.a[1]] = sum(bits << (32 * lane)
+                                     for lane, bits in enumerate(out))
         elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
             # Scalar compares set EFLAGS like an unsigned compare
             # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
