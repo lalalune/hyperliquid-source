@@ -1,0 +1,452 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "6f16c203644d3c66875c7a53351387265ce0951002be9e5d6fa362c4ee717568",
+  "original_shim_sha256": "b4a57ed778d6fa57398f2b1530db136956a633238fb1a5e30628b3ecd24586c4",
+  "source": {
+    "symbol": "collect_tokens",
+    "raw": "554157415641554154534883ec484889f34989ff488d7e10e800000000a8010f84b10000004989d64c897c2418bf20000000ff15000000004885c00f84d60000004989c74c893048c7042404000000488944240848c7442410010000000f10030f104b100f294c24300f294424204c8d74243041bc010000004c8d6c24204889e5eb19666666662e0f1f8400000000004b891ce749ffc44c896424104c89f74c89eee800000000a80174444889d34c3b242475dcba01000000b90800000041b8080000004889ef4c89e6e8000000004c8b7c2408ebba49c7070000000049c747080800000049c7471000000000eb16488b4424104c8b7c2418498947100f100424410f11074c89f84883c4485b415c415d415e415f5dc3bf08000000be20000000ff15000000004889c3488b34244885f67411488b7c240848c1e60331d2ff15000000004889dfe800000000",
+    "size": 332,
+    "sha256": "add3f56393b672c92866b297aec03345f7d2063d39d381d98a8346d752113934",
+    "relocations": [
+      [
+        25,
+        4,
+        "pull",
+        -4
+      ],
+      [
+        52,
+        9,
+        "_rjem_malloc",
+        -4
+      ],
+      [
+        163,
+        4,
+        "pull",
+        -4
+      ],
+      [
+        203,
+        4,
+        "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+        -4
+      ],
+      [
+        291,
+        9,
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        -4
+      ],
+      [
+        320,
+        9,
+        "_rjem_sdallocx",
+        -4
+      ],
+      [
+        328,
+        4,
+        "_Unwind_Resume",
+        -4
+      ]
+    ],
+    "frame": {
+      "range": 332,
+      "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860202fe0e38410e30420e28420e20420e18420e10410e08410e8001000000",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "personality": "rust_eh_personality",
+      "lsda": "ffff0110009c0100009c0133a70200cf017d0000",
+      "types": [],
+      "sites": [
+        [
+          0,
+          156,
+          0,
+          0
+        ],
+        [
+          156,
+          51,
+          295,
+          0
+        ],
+        [
+          207,
+          125,
+          0,
+          0
+        ]
+      ],
+      "filters": {}
+    },
+    "extra": [
+      "-Cllvm-args=-rotation-max-header-size=0",
+      "-Cllvm-args=-disable-machine-sink"
+    ],
+    "shim_sha256": "30ee4fbfabf9d291208668de788e68f0397121f9aac10bbe6fa08ad903336b27",
+    "helpers": {
+      "pull": {
+        "symbol": "pull",
+        "size": 326
+      },
+      "reserve": {
+        "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+        "size": 153
+      }
+    }
+  },
+  "controls": {
+    "pointer": {
+      "symbol": "collect_tokens",
+      "raw": "554157415641554154534883ec484889f34989ff488d7e10e800000000a8010f84b10000004989d64c897c2418bf20000000ff15000000004885c00f84d60000004989c44c893048c7042404000000488944240848c7442410010000000f10030f104b100f294c24300f294424204c8d74243041bf010000004c8d6c24204889e5eb19666666662e0f1f8400000000004b891cfc49ffc74c897c24104c89f74c89eee800000000a80174444889d34c3b3c2475dcba01000000b90800000041b8080000004889ef4c89fee8000000004c8b642408ebba49c7070000000049c747080800000049c7471000000000eb16488b4424104c8b7c2418498947100f100424410f11074c89f84883c4485b415c415d415e415f5dc3bf08000000be20000000ff15000000004889c3488b34244885f67411488b7c240848c1e60331d2ff15000000004889dfe800000000",
+      "size": 332,
+      "sha256": "037a1f78fc1bea20c2b781b5e20800a9ea3bf471697d7d16095730c68447330f",
+      "relocations": [
+        [
+          25,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          52,
+          9,
+          "_rjem_malloc",
+          -4
+        ],
+        [
+          163,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          203,
+          4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+          -4
+        ],
+        [
+          291,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          320,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          328,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "frame": {
+        "range": 332,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860202fe0e38410e30420e28420e20420e18420e10410e08410e8001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff0110009c0100009c0133a70200cf017d0000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            156,
+            0,
+            0
+          ],
+          [
+            156,
+            51,
+            295,
+            0
+          ],
+          [
+            207,
+            125,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "extra": [
+        "-Cllvm-args=-rotation-max-header-size=0",
+        "-Cllvm-args=-disable-machine-sink"
+      ],
+      "shim_sha256": "b4a57ed778d6fa57398f2b1530db136956a633238fb1a5e30628b3ecd24586c4",
+      "helpers": {
+        "pull": {
+          "symbol": "pull",
+          "size": 326
+        },
+        "reserve": {
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+          "size": 153
+        }
+      }
+    },
+    "rotate": {
+      "symbol": "collect_tokens",
+      "raw": "554157415641554154534883ec484989f44889fb488d7e10e800000000a8010f84c50000004989d6bf20000000ff15000000004885c00f84d70000004989c74c893048c744240804000000488944241048c744241801000000410f100424410f104c24100f294c24300f294424204c8d7424304c89f74c89e6e800000000a80174554889d541bc010000004c8d6c24204c3b6424087522ba01000000b90800000041b808000000488d7c24084c89e6e8000000004c8b7c24104b892ce749ffc44c896424184c89f74c89eee8000000004889d5a80175b9488b442418488943100f104424080f1103eb1748c7030000000048c743080800000048c74310000000004889d84883c4485b415c415d415e415f5dc3bf08000000be20000000ff15000000004889c3be04000000eb0d4889c3488b7424084885f67411488b7c241048c1e60331d2ff15000000004889dfe800000000",
+      "size": 339,
+      "sha256": "742f2fec8bd389911091eec3620857dfc28ee1f22ba87e1f231ea6c20af4d207",
+      "relocations": [
+        [
+          25,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          47,
+          9,
+          "_rjem_malloc",
+          -4
+        ],
+        [
+          122,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          176,
+          4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+          -4
+        ],
+        [
+          204,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          287,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          327,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          335,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "frame": {
+        "range": 339,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860202fa0e38410e30420e28420e20420e18420e10410e08410e8001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff011500730000730ba30200970139ad0200d00183010000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            115,
+            0,
+            0
+          ],
+          [
+            115,
+            11,
+            291,
+            0
+          ],
+          [
+            151,
+            57,
+            301,
+            0
+          ],
+          [
+            208,
+            131,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "extra": [
+        "-Cllvm-args=-disable-machine-sink"
+      ],
+      "shim_sha256": "30ee4fbfabf9d291208668de788e68f0397121f9aac10bbe6fa08ad903336b27",
+      "helpers": {
+        "pull": {
+          "symbol": "pull",
+          "size": 375
+        },
+        "reserve": {
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+          "size": 153
+        }
+      }
+    },
+    "sink": {
+      "symbol": "collect_tokens",
+      "raw": "554157415641554154534883ec484889f34989fe488d7e10e800000000a8010f84b10000004989d74c89742418bf20000000ff15000000004885c00f84d60000004989c64c893848c7042404000000488944240848c7442410010000000f10030f104b100f294c24300f294424204c8d7c243041bc010000004c8d6c24204889e5eb19666666662e0f1f8400000000004b891ce649ffc44c896424104c89ff4c89eee800000000a80174444889d34c3b242475dcba01000000b90800000041b8080000004889ef4c89e6e8000000004c8b742408ebba49c7060000000049c746080800000049c7461000000000eb16488b4424104c8b742418498946100f100424410f11064c89f04883c4485b415c415d415e415f5dc3bf08000000be20000000ff15000000004889c3488b34244885f67411488b7c240848c1e60331d2ff15000000004889dfe800000000",
+      "size": 332,
+      "sha256": "f7861e6e870bb7fd379b4b50e1aca415031e95bd790373a15047199e1c7057b7",
+      "relocations": [
+        [
+          25,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          52,
+          9,
+          "_rjem_malloc",
+          -4
+        ],
+        [
+          163,
+          4,
+          "pull",
+          -4
+        ],
+        [
+          203,
+          4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+          -4
+        ],
+        [
+          291,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          320,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          328,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "frame": {
+        "range": 332,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860202fe0e38410e30420e28420e20420e18420e10410e08410e8001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff0110009c0100009c0133a70200cf017d0000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            156,
+            0,
+            0
+          ],
+          [
+            156,
+            51,
+            295,
+            0
+          ],
+          [
+            207,
+            125,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "extra": [
+        "-Cllvm-args=-rotation-max-header-size=0"
+      ],
+      "shim_sha256": "30ee4fbfabf9d291208668de788e68f0397121f9aac10bbe6fa08ad903336b27",
+      "helpers": {
+        "pull": {
+          "symbol": "pull",
+          "size": 316
+        },
+        "reserve": {
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4518af50ce62853aE",
+          "size": 142
+        }
+      }
+    }
+  },
+  "bindings": {
+    "free": 105772192,
+    "malloc": 105772160,
+    "error": 105772184,
+    "resume": 104794704,
+    "pull": 58464496,
+    "reserve": 71031056
+  },
+  "references": {
+    "caller": [
+      72477408,
+      329,
+      "5379120b93fb9b6a068a54b13e0be47d07e1d14fa3fea984f500bdd9e5ea1d86"
+    ],
+    "pull": [
+      58464496,
+      257,
+      "9e62a92b2a8847db69b2cbc829ada7a28c85f0de0420d634193cb7197f03ba43"
+    ],
+    "reserve": [
+      71031056,
+      142,
+      "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503"
+    ]
+  },
+  "target_frame": {
+    "start": 64773584,
+    "range": 332,
+    "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860202fe0e38410e30420e28420e20420e18420e10410e08410e8001000000",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "rust_eh_personality",
+    "lsda": "ffff0110009c0100009c0133a70200cf017d0000",
+    "types": [],
+    "sites": [
+      [
+        0,
+        156,
+        0,
+        0
+      ],
+      [
+        156,
+        51,
+        295,
+        0
+      ],
+      [
+        207,
+        125,
+        0,
+        0
+      ]
+    ],
+    "filters": {},
+    "fde": 19321508,
+    "lsda_va": 3200900,
+    "cie_va": 17028612
+  },
+  "placed_sha256": "1ee4664df3ac112931cf3dfe54754bdd20470b6cde6b97090647720c099d2d85"
+}
