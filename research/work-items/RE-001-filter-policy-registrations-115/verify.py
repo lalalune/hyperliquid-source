@@ -50,7 +50,25 @@ def read_va(data: bytes, secs, va: int, n: int) -> bytes:
     raise ValueError(f"no section contains {va:#x}")
 
 
+EXPECTED_LITERALS_TSV_EXACT = ['address\tliteral\tlength\tnote', '0x44481b\trocksdb.BuiltinBloomFilter\t26\talso returned by the uncalled name fn 0x612d290 (lea 0x612d294)', '0x43c831\tbloomfilter\t11\t', '0x44ff67\trocksdb.BloomFilter\t19\t', '0x43e8eb\tribbonfilter\t12\t', '0x4466f4\trocksdb.RibbonFilter\t20\t', '0x442ac3\t:false\t6\toption element of registration 3 (tag 2)', '0x4384f5\t:true\t5\toption element of registration 4 (tag 2)', '0x95dea0\trocksdb.internal.LegacyBloomFilter\t34\t', '0x965bc0\trocksdb.internal.FastLocalBloomFilter\t37\t', '0x96a630\trocksdb.internal.Standard128RibbonFilter\t40\t', '0x44d20e\tFilterPolicy\t12\tthe map key for all nine registrations']
+
+def literals_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LITERALS_TSV_EXACT else 'literals.tsv'
+
+EXPECTED_FN_612D2A0_OBJDUMP_TXT_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '000000000612d2a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x3e4e70>:', ' 612d2a0:\tf3 0f 1e fa          \tendbr64', ' 612d2a4:\t85 d2                \ttest   %edx,%edx', ' 612d2a6:\t74 18                \tje     612d2c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x3e4e90>', ' 612d2a8:\t83 fa 01             \tcmp    $0x1,%edx', ' 612d2ab:\t74 03                \tje     612d2b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x3e4e80>', ' 612d2ad:\t31 c0                \txor    %eax,%eax', ' 612d2af:\tc3                   \tret', ' 612d2b0:\t48 89 37             \tmov    %rsi,(%rdi)', ' 612d2b3:\t31 c0                \txor    %eax,%eax', ' 612d2b5:\tc3                   \tret', ' 612d2b6:\t66 2e 0f 1f 84 00 00 \tcs nopw 0x0(%rax,%rax,1)', ' 612d2bd:\t00 00 00 ', ' 612d2c0:\t48 8d 05 59 77 3a 00 \tlea    0x3a7759(%rip),%rax        # 64d4a20 <__register_atfork@plt+0xe2e90>', ' 612d2c7:\t48 89 07             \tmov    %rax,(%rdi)', ' 612d2ca:\t31 c0                \txor    %eax,%eax', ' 612d2cc:\tc3                   \tret']
+
+def fn_612d2a0_objdump_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FN_612D2A0_OBJDUMP_TXT_EXACT else 'fn-612d2a0.objdump.txt'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if literals_tsv_exact_mismatch(open(_exact_dir / 'literals.tsv').read().splitlines()):
+        raise AssertionError('literals.tsv exact mismatch')
+    if fn_612d2a0_objdump_txt_exact_mismatch(open(_exact_dir / 'fn-612d2a0.objdump.txt').read().splitlines()):
+        raise AssertionError('fn-612d2a0.objdump.txt exact mismatch')
     sys.path.insert(0, str(ROOT / "tools"))
     from fde_extents import eh_frame_records
     from filter_policy_registrations_115 import REGISTRATIONS  # noqa: F401
