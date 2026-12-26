@@ -17,6 +17,7 @@ class NamedCallees(unittest.TestCase):
         cls.doc = json.loads((PACKET / "agreement.json").read_text())
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'agreement.json', 'agreement.py', 'offline.log'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
