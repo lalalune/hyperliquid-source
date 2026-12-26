@@ -215,6 +215,8 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
             n = 2 if opsize16 else 4
@@ -224,6 +226,8 @@ def decode(image, va):
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0fb7:
         reg, rm, _ = modrm()
