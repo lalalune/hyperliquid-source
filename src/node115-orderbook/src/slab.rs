@@ -170,6 +170,34 @@ impl OrderSlab {
                 return Err(SlabError::MissingNeighbour(prev_slot));
             }
         }
+        // The splice must not orphan an existing chain: appending past a
+        // tail that still has a successor, splicing after a predecessor
+        // whose `next` names a different slot, or overwriting a head
+        // that is not the splice target would drop live orders from the
+        // head->tail walk while `order_count`/`total_sz` still include
+        // them. Reject before mutating anything.
+        match (prev_idx, next_idx) {
+            (Some(prev_slot), Some(target)) => {
+                if self.get(prev_slot).unwrap().next != Some(target) {
+                    return Err(SlabError::MissingNeighbour(target));
+                }
+            }
+            (Some(prev_slot), None) => {
+                if let Some(successor) = self.get(prev_slot).unwrap().next {
+                    return Err(SlabError::MissingNeighbour(successor));
+                }
+            }
+            (None, Some(target)) => {
+                if level.head != Some(target) {
+                    return Err(SlabError::MissingNeighbour(target));
+                }
+            }
+            (None, None) => {
+                if let Some(head) = level.head {
+                    return Err(SlabError::MissingNeighbour(head));
+                }
+            }
+        }
         let new_idx = self.next_free;
         let updated_next_free = if new_idx == self.entries.len() {
             self.entries.len() + 1
