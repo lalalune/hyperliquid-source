@@ -337,6 +337,23 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        pp, mmmmm = vex3 & 3, vex2 & 0x1F
+        if vex3 & 4:
+            raise EvidenceError("unsupported VEX permute width at %#x" % va)
+        if mmmmm == 3 and pp == 1 and window[pos + 2] in (0x04, 0x05):
+            two = window[pos + 2]
+            pos += 3
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("vpermilps" if two == 0x04 else "vpermilpd",
+                          ("x", reg), rm, 16, target=value)
+        if mmmmm == 2 and pp == 1 and window[pos + 2] == 0x18:
+            pos += 3
+            reg, rm = modrm(True)
+            return finish("vbroadcastss", ("x", reg), rm, 16)
+        raise EvidenceError("unsupported VEX permute at %#x" % va)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -914,6 +931,18 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vpermilps", "vpermilpd", "vbroadcastss"):
+            src = self.vector(row.b)
+            if op == "vbroadcastss":
+                self.xmm[row.a[1]] = (src & 0xFFFFFFFF) * 0x00000001000000010000000100000001
+            elif op == "vpermilps":
+                self.xmm[row.a[1]] = sum(
+                    (src >> (32 * (row.target >> (2 * i) & 3)) & 0xFFFFFFFF) << (32 * i)
+                    for i in range(4))
+            else:
+                self.xmm[row.a[1]] = sum(
+                    (src >> (64 * (row.target >> i & 1)) & MASK[8]) << (64 * i)
+                    for i in range(2))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
