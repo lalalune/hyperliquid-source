@@ -635,6 +635,21 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three in (0x08, 0x09, 0x0A, 0x0B):
+                # ROUNDPS/ROUNDPD/ROUNDSS/ROUNDSD (66 0F3A 08-0B):
+                # imm8[1:0] picks nearest-even/floor/ceil/truncate,
+                # imm8[2] selects the MXCSR rounding mode instead.
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish({0x08: "roundps", 0x09: "roundpd",
+                               0x0A: "roundss", 0x0B: "roundsd"}[three],
+                              ("x", reg), rm,
+                              {0x08: 16, 0x09: 16, 0x0A: 4, 0x0B: 8}[three],
+                              target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1640,6 +1655,54 @@ class Machine:
             pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
                     (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
             self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            # This interpreter carries no MXCSR state, so imm8[2]
+            # (use MXCSR rounding) means the power-on default,
+            # nearest-even, like every other floating-point op here.
+            # NaNs are quieted with payload kept, infinities and
+            # signed zeros pass through, flags are untouched. The
+            # scalar forms keep the destination's upper lanes.
+            mode = 0 if row.target & 4 else row.target & 3
+
+            def rounded(bits, single):
+                fmt, quiet = ("<f", 1 << 22) if single else ("<d", 1 << 51)
+                value = struct.unpack(fmt, struct.pack(
+                    "<I" if single else "<Q", bits))[0]
+                if value != value:
+                    return bits | quiet
+                if value in (math.inf, -math.inf) or value == 0:
+                    return bits
+                if mode == 1:
+                    result = math.floor(value)
+                elif mode == 2:
+                    result = math.ceil(value)
+                elif mode == 3:
+                    result = math.trunc(value)
+                else:
+                    low = math.floor(value)
+                    result = low + (value - low > 0.5 or
+                                    (value - low == 0.5 and low % 2))
+                result = math.copysign(float(result), value) \
+                    if result == 0 else float(result)
+                return struct.unpack(
+                    "<I" if single else "<Q",
+                    struct.pack(fmt, result))[0]
+
+            if op in ("roundps", "roundpd"):
+                source, single = self.vector(row.b), op == "roundps"
+                width = 32 if single else 64
+                self.xmm[row.a[1]] = sum(
+                    rounded((source >> (width * lane))
+                            & ((1 << width) - 1), single) << (width * lane)
+                    for lane in range(128 // width))
+            else:
+                single = op == "roundss"
+                width = 32 if single else 64
+                bits = (self.xmm[row.b[1]] if row.b[0] == "x" else
+                        self.memory.read(self.address(row.b), width // 8))
+                keep = self.xmm[row.a[1]] & ~((1 << width) - 1)
+                self.xmm[row.a[1]] = keep | rounded(
+                    bits & ((1 << width) - 1), single)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
