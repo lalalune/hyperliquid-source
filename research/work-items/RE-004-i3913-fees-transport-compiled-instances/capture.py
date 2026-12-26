@@ -24,7 +24,7 @@ class Shapes:
         self.i, self.memo = image, {}
 
     def has(self, size, holes, sha):
-        key = size, sha
+        key = size, tuple(map(tuple, holes)), sha
         if key not in self.memo:
             self.memo[key] = any(digest(self.i.read(a, size), holes) == sha for a in self.i.by_size.get(size, ()))
         return self.memo[key]
