@@ -1,6 +1,52 @@
 #!/usr/bin/env python3
 """Static byte interpretation and independent model of one node #115 consensus timeout flow."""
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import bisect
 import argparse
 import collections
@@ -950,7 +996,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -1083,7 +1129,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1353,7 +1399,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             bits = 8 * row.width
@@ -1618,7 +1664,7 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -1749,7 +1795,7 @@ def initial_state(case):
     put_qword(state, 0x720, SENTINEL if case["representation"].startswith("tree") else 0)
     put_qword(state, 0x728, TREE_AT if case["representation"] == "tree" else 0)
     put_qword(state, 0x730, case["tree_parameter"])
-    put_qword(state, 0x738, int(case["representation"] in ("tree", "tree_bad")))
+    put_qword(state, 0x738, strict_int(case["representation"] in ("tree", "tree_bad")))
     for offset in range(0x740, 0x788, 8):
         put_qword(state, offset, (case["seed"] * 0x10001 + offset) & MAX_U64)
     for offset in range(0x7d8, 0x7e8, 8):
@@ -1791,7 +1837,7 @@ def independent_timeout(case):
     calls = [("clock",), ("log",)] if case["log_enabled"] else [("clock",)]
     count = min(case["count"] + 1, MAX_U64)
     put_qword(state, 0x8c8, count)
-    repeats = int(not case["voted"]) + int(count > 1)
+    repeats = strict_int(not case["voted"]) + strict_int(count > 1)
     tree_words = (0x1111222233334444, 0x5555666677778888, 0x9999aaaabbbbcccc)
     ring_words = (0x101, 0x202, 0x303, 0x404)
     messages = []
@@ -1929,7 +1975,7 @@ class TimeoutRun:
         self.case = case
         self.calls = []
         self.memory.reset(FIXTURE_USED)
-        self.memory.statics[0x64f01d8] = int(case["log_enabled"])
+        self.memory.statics[0x64f01d8] = strict_int(case["log_enabled"])
         self.memory.put_bytes(STATE_AT, initial_state(case))
         self.memory.put_bytes(DATE_AT, struct.pack("<III", *case["stamp"]))
         self.memory.write(EVENT_AT, 8, SENTINEL + 2)
@@ -2040,7 +2086,7 @@ def independent_predicate(case, state):
             frees.append((HEAP_BASE + 0x39100, case["second_size"]))
     elif case["tag"] in (0x20, 0x13) and case["first_size"]:
         frees.append((HEAP_BASE + 0x39000, case["first_size"]))
-    return int(case["tag"] == 0x2e and case["same"]), tuple(frees)
+    return strict_int(case["tag"] == 0x2e and case["same"]), tuple(frees)
 
 
 class PredicateRun:
@@ -2292,7 +2338,7 @@ class FlowRun(TimeoutRun):
         self.filter_index = 0
         self.select_calls = 0
         self.memory.reset(0x40000)
-        self.memory.statics[0x64f01d8] = int(case["log_enabled"])
+        self.memory.statics[0x64f01d8] = strict_int(case["log_enabled"])
         self.memory.put_bytes(ROOT_AT, bytes(0xca0))
         if case["fresh"]:
             self.memory.put_bytes(ROOT_AT, initial_state(case))
@@ -2313,7 +2359,7 @@ class FlowRun(TimeoutRun):
         self.memory.put_bytes(ROOT_AT + 0x1940, bytes(64))
         self.memory.write(ROOT_AT + 0x1918, 8, QUEUE_AT)
         self.memory.write(ROOT_AT + 0x1920, 8, REFS_AT)
-        self.memory.write(QUEUE_AT + 0x1c0, 8, int(case.get("closed", False)))
+        self.memory.write(QUEUE_AT + 0x1c0, 8, strict_int(case.get("closed", False)))
         self.memory.write(SELECT_BITS, 2, 0x1df)
         self.memory.write(SELECT_CONTEXT, 8, ROOT_AT + 0x1728)
         self.memory.write(ROOT_AT + 0x1740, 1, 1)
@@ -2383,7 +2429,7 @@ def independent_flow(case):
             prefix[3] = ("reset", TIMER_AT + 0x100, *timer_sum(*case["clock"], 3, 7))
         calls = tuple(prefix) + calls
         changed = bytearray(state)
-        changed[0xac0] = int(case["lookup_match"])
+        changed[0xac0] = strict_int(case["lookup_match"])
         state = bytes(changed)
         base = initial_state(case)
         routed.extend((("lookup", STATE_AT + 0x788, qword(base, 0xae0), qword(base, 0x760)),
@@ -2664,7 +2710,7 @@ def generate(out):
             if counts[kind] % 31 == 0 and case["representation"] != "tree_bad":
                 reset = next((item for item in observed[3] if item[0] == "reset"), None)
                 rust_cases.write("\t".join(str(value) for value in (
-                    case["count"], case["voted"], int(case["second"]), *case["clock"],
+                    case["count"], case["voted"], strict_int(case["second"]), *case["clock"],
                     case["delta_seconds"], case["delta_nanos"], observed[0],
                     qword(observed[1], 0x8c8), observed[1][0x8d0],
                     sum(item[0] == "sign" for item in observed[3]), len(observed[2]),
@@ -2695,7 +2741,7 @@ def generate(out):
     with (out / "controls.tsv").open("w", encoding="utf-8", newline="\n") as handle:
         handle.write("name\tentry\taddress\toriginal\tmutated\tdetected\tobservation\n")
         for name, kind, address, before, after, detected, note in mutations:
-            handle.write(f"{name}\t{kind}\t{address:#x}\t{before:02x}\t{after:02x}\t{int(detected)}\t{note}\n")
+            handle.write(f"{name}\t{kind}\t{address:#x}\t{before:02x}\t{after:02x}\t{strict_int(detected)}\t{note}\n")
     with (out / "cases.tsv").open("w", encoding="utf-8", newline="\n") as handle:
         handle.write("entry\tinput\tresult\tmask\tstate_or_calls\n")
         for row in examples:
