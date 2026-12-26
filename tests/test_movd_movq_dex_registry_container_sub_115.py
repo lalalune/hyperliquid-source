@@ -44,7 +44,11 @@ CASES = [
      (1 << 64) - 1, VAL),                                          # movd %edx,%xmm8
     ("66410f6ec2", 0x9ABCDEF0, VAL, 0, (1 << 64) - 1, VAL),        # movd %r10d,%xmm0
 ]
-REJECTS = ["0f6eca", "0f7ed0", "f30f6eca"]  # bare MMX / F3 0F 6E stays rejected
+# Bare MMX / F3 0F 6E stays rejected, and so does any F2 form: the prefix
+# loop consumes only 66/2E/F3, so 66+F2 and F3+F2 (either order) fault as
+# unsupported opcode 0xf2 rather than decoding as MOVD/MOVQ.
+REJECTS = ["0f6eca", "0f7ed0", "f30f6eca",
+           "66f20f6eca", "f2660f6eca", "f3f20f7ec1", "f2f30f7ec1"]
 
 SNIPPET = """
 import sys, types
