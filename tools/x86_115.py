@@ -667,6 +667,10 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x16 and rep and not repne and not opsize:
+            # F3 0F 16 MOVSHDUP: duplicate the high dword of each qword
+            reg, rm = modrm(True)
+            return finish("movshdup", ("x", reg), rm, 16)
         if two == 0x16 and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -677,6 +681,14 @@ def decode(read, va):
                     raise EvidenceError("movhpd register operand at %#x" % va)
                 return finish("movhps", ("x", reg), rm, 8)
             return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
+        if two == 0x12 and rep and not repne and not opsize:
+            # F3 0F 12 MOVSLDUP: duplicate the low dword of each qword
+            reg, rm = modrm(True)
+            return finish("movsldup", ("x", reg), rm, 16)
+        if two == 0x12 and repne and not rep and not opsize:
+            # F2 0F 12 MOVDDUP: duplicate the low qword; memory form is m64
+            reg, rm = modrm(True)
+            return finish("movddup", ("x", reg), rm, 8)
         if two == 0x12 and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1791,6 +1803,21 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movsldup":
+            source, value = self.vector(row.b), 0
+            for at in (0, 64):
+                lane = (source >> at) & MASK[4]
+                value |= lane << at | lane << (at + 32)
+            self.xmm[row.a[1]] = value
+        elif op == "movshdup":
+            source, value = self.vector(row.b), 0
+            for at in (0, 64):
+                lane = (source >> (at + 32)) & MASK[4]
+                value |= lane << at | lane << (at + 32)
+            self.xmm[row.a[1]] = value
+        elif op == "movddup":
+            source = self.vector(row.b) & MASK[8]
+            self.xmm[row.a[1]] = source | source << 64
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
