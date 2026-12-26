@@ -619,6 +619,11 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two in (0x59, 0x5C, 0x5D, 0x5F) and rep and not (opsize or repne):
+            reg, rm = modrm(True)
+            return finish({0x59: "mulss", 0x5C: "subss",
+                           0x5D: "minss", 0x5F: "maxss"}[two],
+                          ("x", reg), rm, 4)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1569,6 +1574,26 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
+        elif op in ("mulss", "subss", "minss", "maxss"):
+            left_bits = self.xmm[row.a[1]] & MASK[4]
+            right_bits = (self.xmm[row.b[1]] if row.b[0] == "x"
+                          else self.memory.read(self.address(row.b), 4)) & MASK[4]
+            left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+            right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+            if op in ("minss", "maxss"):
+                # The second operand wins on NaN or equality, as in
+                # MINSD/MAXSD; a signalling NaN result is quieted.
+                take_left = left < right if op == "minss" else left > right
+                result = left_bits if take_left else right_bits
+                if (result >> 23) & 0xFF == 0xFF and result & 0x7FFFFF:
+                    result |= 0x400000
+            elif left != left or right != right:
+                result = (left_bits if left != left else right_bits) | 0x400000
+            else:
+                value = left * right if op == "mulss" else left - right
+                result = (0xFFC00000 if value != value else
+                          struct.unpack("<I", struct.pack("<f", value))[0])
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
