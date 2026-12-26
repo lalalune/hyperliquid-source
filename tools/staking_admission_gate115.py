@@ -345,6 +345,81 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xc1:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddbw", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xc2:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddbd", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xc3:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddbq", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xc6:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddwd", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xc7:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddwq", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xcb:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphadddq", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xd1:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddubw", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xd2:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddubd", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xd3:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddubq", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xd6:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphadduwd", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xd7:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphadduwq", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xdb:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphaddudq", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xe1:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphsubbw", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xe2:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphsubwd", ("x", reg), rm, 16)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and window[pos + 1] == 0x78 and window[pos + 2] == 0xe3:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphsubdq", ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1422,6 +1497,44 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vphaddbw", "vphaddbd", "vphaddbq", "vphaddwd", "vphaddwq", "vphadddq", "vphaddubw", "vphaddubd", "vphaddubq", "vphadduwd", "vphadduwq", "vphaddudq", "vphsubbw", "vphsubwd", "vphsubdq"):
+            # AMD XOP horizontal add/subtract (XOP map 9,
+            # 8F .. 78 C1-C3/C6/C7/CB, D1-D3/D6/D7/DB,
+            # E1-E3): the single 128-bit source is split into
+            # lanes of src_bits; each group of dst_bits/src_bits
+            # adjacent lanes is summed (signed, or unsigned for
+            # the u forms) into one dst_bits result lane. The
+            # vphsub forms subtract the second lane of each
+            # pair from the first.
+            src_bits, dst_bits, signed, subtract = {
+                "vphaddbw": (8, 16, True, False),
+                "vphaddbd": (8, 32, True, False),
+                "vphaddbq": (8, 64, True, False),
+                "vphaddwd": (16, 32, True, False),
+                "vphaddwq": (16, 64, True, False),
+                "vphadddq": (32, 64, True, False),
+                "vphaddubw": (8, 16, False, False),
+                "vphaddubd": (8, 32, False, False),
+                "vphaddubq": (8, 64, False, False),
+                "vphadduwd": (16, 32, False, False),
+                "vphadduwq": (16, 64, False, False),
+                "vphaddudq": (32, 64, False, False),
+                "vphsubbw": (8, 16, True, True),
+                "vphsubwd": (16, 32, True, True),
+                "vphsubdq": (32, 64, True, True)}[op]
+            source = self.vector(row.b)
+            group = dst_bits // src_bits
+            result = 0
+            for lane in range(128 // dst_bits):
+                values = []
+                for index in range(group):
+                    value = (source >> (src_bits * (lane * group + index))) & ((1 << src_bits) - 1)
+                    if signed and value >> (src_bits - 1):
+                        value -= 1 << src_bits
+                    values.append(value)
+                total = values[0] - values[1] if subtract else sum(values)
+                result |= (total & ((1 << dst_bits) - 1)) << (dst_bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
