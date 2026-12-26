@@ -719,6 +719,12 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -821,6 +827,8 @@ class Machine:
             else:
                 self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("carry flag read after an instruction that leaves CF undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -986,6 +994,8 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
                     self.put(row.a, width, result)
                 elif op in ("rcl", "rcr"):
+                    if self.cf is None:
+                        raise Halt("carry flag read after an instruction that leaves CF undefined")
                     rotate = count % (bits + 1)
                     wide = value | (int(self.cf) << bits)
                     if op == "rcl":
@@ -1054,9 +1064,12 @@ class Machine:
                     "prefetcht1", "prefetcht2"):
             pass
         elif op == "bsf":
-            # BSF defines ZF (set iff the source is zero); a zero source
-            # leaves the destination unchanged, mirroring BSR in these tools.
+            # BSF defines only ZF (set iff the source is zero); CF, OF,
+            # SF and PF are undefined (Intel SDM), so poison them rather
+            # than letting a later condition read a stale value. A zero
+            # source leaves the destination unchanged.
             source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = None
             self.zf = source == 0
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
@@ -1080,8 +1093,11 @@ class Machine:
             self.put(row.b, width, first)
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
-        elif op == "bsr":
+        elif op == "bsr":  # a zero source sets ZF and keeps the destination
+            # Like BSF, BSR defines only ZF; CF, OF, SF and PF are
+            # undefined (Intel SDM) and must not stay stale.
             source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = None
             self.zf = source == 0
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
