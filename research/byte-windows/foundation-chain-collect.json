@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-chain-collect-236c710",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 37144336,
+      "end": 37145125,
+      "label": "Two-source Vec collection over 648-byte rows with split unwind cleanup (0x236c710)",
+      "source_kind": "Rust 1.95.0 ThinLTO ownership model using Vec allocation and reserve, 20 placed RELA fields",
+      "boundary_basis": "Complete x86-64 FDE and gather function, six registered direct helpers, matched CIE, CFA and nine LSDA rows",
+      "target_body_sha256": "df90e772c74d66e7410a43449d96f85eaf249cec292f4f42cfaa112098242342",
+      "evidence": "research/work-items/RE-002-i11390-chain-collect/records.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-chain-collect/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 789,
+        "body_sha256": "df90e772c74d66e7410a43449d96f85eaf249cec292f4f42cfaa112098242342"
+      }
+    }
+  ]
+}
