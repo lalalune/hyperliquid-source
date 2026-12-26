@@ -88,12 +88,16 @@ def _raw_ref_scan(data, secs, targets, slots):
                'slot_call': [], 'slot_jmp': []} for t in targets}
     for match in re.finditer(rb'\xe8', blob):
         i = match.start()
+        if i + 5 > size:
+            continue
         va = va0 + i
         tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
         if tgt in wanted:
             out[tgt]['call'].append(va)
     for match in re.finditer(rb'\xe9', blob):
         i = match.start()
+        if i + 5 > size:
+            continue
         va = va0 + i
         tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
         if tgt in wanted:
@@ -109,15 +113,15 @@ def _raw_ref_scan(data, secs, targets, slots):
             if slot in slots:
                 kind = 'slot_call' if b1 == 0x15 else 'slot_jmp'
                 out[slots[slot]][kind].append(va)
-    for i in range(size - 7):
+    for i in range(size - 5):
         va = va0 + i
         b0, b1 = blob[i], blob[i + 1]
-        if 0x48 <= b0 <= 0x4F and b1 in (0x8B, 0x8D) \
+        if i + 7 <= size and 0x48 <= b0 <= 0x4F and b1 in (0x8B, 0x8D) \
                 and (blob[i + 2] & 0xC7) == 0x05:
             tgt = va + 7 + struct.unpack_from('<i', blob, i + 3)[0]
             if tgt in wanted:
                 out[tgt]['lea' if b1 == 0x8D else 'load'].append(va)
-        elif b0 in (0x8B, 0x8D) and (b1 & 0xC7) == 0x05:
+        elif i + 6 <= size and b0 in (0x8B, 0x8D) and (b1 & 0xC7) == 0x05:
             tgt = va + 6 + struct.unpack_from('<i', blob, i + 2)[0]
             if tgt in wanted:
                 out[tgt]['lea' if b0 == 0x8D else 'load'].append(va)
