@@ -357,6 +357,15 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0F:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vpalignr", ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1482,20 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpalignr"):
+            # VPALIGNR (VEX.128.66.0F3A 0F imm8): concatenate
+            # the first source (vvvv, high half) with the
+            # second source (xmm/memory, low half), shift the
+            # 256-bit value right by imm8 bytes, and keep the
+            # low 128 bits. A count of 32 or more shifts every
+            # byte out, giving zero.
+            mask = (1 << 128) - 1
+            src1 = self.xmm[row.cc] & mask
+            src2 = (self.xmm[row.b[1]] & mask if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 16))
+            count = row.target & 0xFF
+            self.xmm[row.a[1]] = (((src1 << 128) | src2)
+                                  >> (count * 8)) & mask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
