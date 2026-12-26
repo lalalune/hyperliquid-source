@@ -369,6 +369,48 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 3 == 2 and window[pos] & 0x10 and window[pos + 1] & 0x7F == 0x7D and not window[pos + 2] & 0x97 and window[pos + 2] & 8 and (window[pos + 3], window[pos + 1] >> 7, window[pos + 2] >> 5 & 3) in ((0x18, 0, 0), (0x18, 0, 1), (0x18, 0, 2), (0x19, 1, 1), (0x19, 1, 2), (0x1a, 0, 1), (0x1a, 0, 2), (0x1a, 1, 1), (0x1a, 1, 2), (0x1b, 0, 2), (0x1b, 1, 2), (0x78, 0, 0), (0x78, 0, 1), (0x78, 0, 2), (0x79, 0, 0), (0x79, 0, 1), (0x79, 0, 2), (0x58, 0, 0), (0x58, 0, 1), (0x58, 0, 2), (0x59, 1, 0), (0x59, 1, 1), (0x59, 1, 2)) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # EVEX broadcast forms (EVEX.66.0F38: 18 W0
+        # vbroadcastss, 19 W1 vbroadcastsd, 1A W0/W1
+        # vbroadcastf32x4/vbroadcastf64x2, 1B W0/W1
+        # vbroadcastf32x8/vbroadcastf64x4, 78 W0
+        # vpbroadcastb, 79 W0 vpbroadcastw, 58 W0
+        # vpbroadcastd, 59 W1 vpbroadcastq).  The VEX
+        # encodings of vbroadcastss/vpbroadcast* are a
+        # separate form and are not claimed here.
+        # ModRM.reg is the destination and r/m is the
+        # source; L'L is carried in cc.  Only the
+        # unmasked form is modelled: b=0, aaa=0, z=0,
+        # vvvv=1111, V' and R' set (X set for a
+        # register r/m) so vector registers stay in
+        # xmm0-15; anything else falls through to
+        # EvidenceError.  A memory source uses the
+        # EVEX compressed disp8 scaled by the source
+        # size (1/2/4/8/16/32), applied below.
+        op = {(0x18, 0): "vbroadcastss", (0x19, 1): "vbroadcastsd",
+               (0x1A, 0): "vbroadcastf32x4",
+               (0x1A, 1): "vbroadcastf64x2",
+               (0x1B, 0): "vbroadcastf32x8",
+               (0x1B, 1): "vbroadcastf64x4",
+               (0x78, 0): "vpbroadcastb", (0x79, 0): "vpbroadcastw",
+               (0x58, 0): "vpbroadcastd",
+               (0x59, 1): "vpbroadcastq"}[
+                   (window[pos + 3], window[pos + 1] >> 7)]
+        scale = {"vbroadcastss": 4, "vbroadcastsd": 8,
+                  "vbroadcastf32x4": 16, "vbroadcastf64x2": 16,
+                  "vbroadcastf32x8": 32, "vbroadcastf64x4": 32,
+                  "vpbroadcastb": 1, "vpbroadcastw": 2,
+                  "vpbroadcastd": 4, "vpbroadcastq": 8}[op]
+        ll = window[pos + 2] >> 5 & 3
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * scale,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16, cc=ll)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1443,6 +1485,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vbroadcastss", "vbroadcastsd", "vbroadcastf32x4", "vbroadcastf64x2", "vbroadcastf32x8", "vbroadcastf64x4", "vpbroadcastb", "vpbroadcastw", "vpbroadcastd", "vpbroadcastq"):
+            # EVEX broadcast: the 128-bit forms replicate
+            # the low source element (1/2/4/8 bytes for
+            # vpbroadcastb/w/d/q, 4 for vbroadcastss)
+            # across xmm destination row.a; source is
+            # r/m row.b.  Wider forms (L'L in row.cc
+            # nonzero, and vbroadcastsd/f32x4/f64x2/
+            # f32x8/f64x4 whose destination is ymm/zmm)
+            # have no ymm/zmm state in this emulator, so
+            # execution halts instead of silently
+            # pretending success.
+            if row.cc or op in ("vbroadcastsd",
+                                "vbroadcastf32x4",
+                                "vbroadcastf64x2",
+                                "vbroadcastf32x8",
+                                "vbroadcastf64x4"):
+                raise Halt("%s at %#x" % (op, row.va))
+            size = {"vpbroadcastb": 1, "vpbroadcastw": 2,
+                     "vpbroadcastd": 4, "vbroadcastss": 4,
+                     "vpbroadcastq": 8}[op]
+            if row.b[0] == "x":
+                src = self.xmm[row.b[1]]
+            else:
+                src = self.memory.read(self.address(row.b),
+                                       size)
+            elem = src & ((1 << (8 * size)) - 1)
+            self.xmm[row.a[1]] = sum(
+                elem << (8 * size * i)
+                for i in range(16 // size))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
