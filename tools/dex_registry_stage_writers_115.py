@@ -263,6 +263,11 @@ def decode(image, va):
     elif not two and op == 0xeb:
         rel = sx(imm(1), 8)
         kw.update(mn='jmp', target=va + i + rel)
+    elif not two and op in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # size is osz (66h/REX.W, REX.W wins), flags unchanged.
+        kw.update(mn='cbw' if op == 0x98 else 'cwd')
     elif not two and op == 0xc3:
         if p66 and not w:
             # 66h C3 is RETW: it pops a 2-byte return address, not
@@ -520,6 +525,11 @@ class Machine:
                     self.put(ins.a, r, size)
             elif mn == 'adc':
                 raise Reject('adc is not modelled')
+            elif mn == 'cbw':
+                self.put(('r', 0), sx(self.get(('r', 0), size // 2), 4 * size), size)
+            elif mn == 'cwd':
+                sign = self.get(('r', 0), size) >> (8 * size - 1)
+                self.put(('r', 2), (1 << (8 * size)) - 1 if sign else 0, size)
             elif mn == 'mov':
                 self.put(ins.a, self.get(ins.b, size), size)
             elif mn == 'lea':
