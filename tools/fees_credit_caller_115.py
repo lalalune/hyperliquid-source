@@ -372,6 +372,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x9C:
+        # PUSHF (Intel SDM Vol. 2): pushes RFLAGS; only the
+        # modelled flag bits plus reserved bit 1 are composed.
+        return finish("pushf")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1049,6 +1053,13 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "pushf":
+            self.push(0x2 | int(self.cf) | int(self.pf) << 2
+                      | int(getattr(self, "af", False)) << 4
+                      | int(self.zf) << 6 | int(self.sf) << 7
+                      | int(getattr(self, "if_", False)) << 9
+                      | int(getattr(self, "df", False)) << 10
+                      | int(self.of) << 11)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
