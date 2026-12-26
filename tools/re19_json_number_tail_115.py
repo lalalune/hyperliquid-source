@@ -2191,7 +2191,7 @@ def patch_candidates(image, rows):
 
 
 def tsv(path, header, lines):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for line in lines:
             handle.write("\t".join(str(x) for x in line) + "\n")
