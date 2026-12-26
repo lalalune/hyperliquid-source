@@ -1231,6 +1231,8 @@ def caller_census(data):
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
     while i != -1:
+        if i + 5 > size:
+            break
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -1240,6 +1242,8 @@ def caller_census(data):
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
     while i != -1:
+        if i + 5 > size:
+            break
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -1283,17 +1287,20 @@ def rip_references(data, target):
     for rex in (0x48, 0x4C, 0x49, 0x4D, 0xFF):
         i = body.find(bytes([rex]))
         while i != -1:
-            if i + 7 <= len(body):
-                if rex != 0xFF and body[i + 1] in RIP_OPS \
+            if i + 2 <= len(body):
+                if rex != 0xFF and i + 7 <= len(body) \
+                        and body[i + 1] in RIP_OPS \
                         and (body[i + 2] & 0xC7) == 0x05:
                     disp = struct.unpack_from('<i', body, i + 3)[0]
                     if base + i + 7 + disp == target:
                         hits.append(base + i)
-                elif rex == 0xFF and body[i + 1] in (0x15, 0x25):
+                elif rex == 0xFF and i + 6 <= len(body) \
+                        and body[i + 1] in (0x15, 0x25):
                     disp = struct.unpack_from('<i', body, i + 2)[0]
                     if base + i + 6 + disp == target:
                         hits.append(base + i)
-                elif rex == 0x48 and body[i + 1] == 0xC7 \
+                elif rex == 0x48 and i + 11 <= len(body) \
+                        and body[i + 1] == 0xC7 \
                         and body[i + 2] == 0x05:
                     disp = struct.unpack_from('<i', body, i + 3)[0]
                     if base + i + 11 + disp == target:
