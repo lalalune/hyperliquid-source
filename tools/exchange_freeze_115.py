@@ -51,6 +51,30 @@ class Machine(cpu.Machine):
    dest=struct.unpack('<QQ',self.xmm[reg]);other=struct.unpack('<QQ',src)
    self.xmm[reg]=struct.pack('<QQ',(dest[0]&0xFFFFFFFF)*(other[0]&0xFFFFFFFF),(dest[1]&0xFFFFFFFF)*(other[1]&0xFFFFFFFF))
    return
+  if len(key)==2 and key[1]==0x58 and not insn.wide16 and not insn.rep:
+   # addps xmm,xmm/m128: each float32 lane of the destination
+   # adds the source lane (overflow to signed infinity); no
+   # flags are touched.  66/F2/F3 are the addpd/addsd/addss
+   # mandatory prefixes, so those fall through to the shared
+   # refusal.  Memory reads stay inside the bounds-checked
+   # prelude fields and fault when unaligned.
+   reg=((self.image.data[insn.modrm]>>3)&7)|rexr
+   operand=self.operand(insn)
+   if operand[0]=='r':src=self.xmm[operand[1]]
+   else:
+    at=self.address(operand)
+    if at%16:raise cpu.ToolError(f'unaligned 16-byte operand {at:#x}')
+    lo,hi=self.load(at,8),self.load(at+8,8)
+    src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
+   if src is None or self.xmm[reg] is None:
+    self.xmm[reg]=None;return
+   dest=struct.unpack('<4f',self.xmm[reg]);other=struct.unpack('<4f',src)
+   lanes=[]
+   for a,b in zip(dest,other):
+    try:lanes.append(struct.pack('<f',a+b))
+    except OverflowError:lanes.append(struct.pack('<f',float('inf') if a+b>0 else float('-inf')))
+   self.xmm[reg]=b''.join(lanes)
+   return
   return super().two_byte(insn,key,bits,rexr,here)
  def bounds(self,a,n,write=False):
   # Bounds are over exact native addresses/sizes and one of the
