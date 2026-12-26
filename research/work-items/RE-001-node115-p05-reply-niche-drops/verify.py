@@ -156,7 +156,18 @@ def saved():
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 research/work-items/RE-001-node115-p05-reply-niche-drops/verify.py --build', "drop_oa_2c92f40 0x2c92f40 32 bytes, 24 / 24 equal outside 2 relocations, {'instruction mismatch': 24, 'linked operand': 8, 'source symbol': 2}", "  callees [('payload', '0x2c89630', 'node115-residual-spot-cleanup-2c89630'), ('big', '0x2c94f00', 'node115-xcopy-2c94f00')]", "  direct call/jmp sites ['0x2c325f9', '0x2c74e29']", "drop_oa_562da70 0x562da70 32 bytes, 24 / 24 equal outside 2 relocations, {'instruction mismatch': 24, 'linked operand': 8, 'source symbol': 2}", "  callees [('payload', '0x5625690', 'node115-p08-row-map-drop-5625690'), ('big', '0x5630000', 'node115-xcopy-5630000')]", "  direct call/jmp sites ['0x5574675', '0x5575015', '0x5af0bab', '0x5af102b', '0x5af14ab', '0x5af192b']", "drop_wa_2c91f80 0x2c91f80 37 bytes, 29 / 29 equal outside 2 relocations, {'instruction mismatch': 29, 'linked operand': 8, 'source symbol': 2}", "  callees [('payload', '0x2c85af0', 'node115-nr-w11-2c85af0'), ('big', '0x2c94f00', 'node115-xcopy-2c94f00')]", "  direct call/jmp sites ['0x2c3a589', '0x2c3a5b7']", "drop_wa_2c92600 0x2c92600 37 bytes, 29 / 29 equal outside 2 relocations, {'instruction mismatch': 29, 'linked operand': 8, 'source symbol': 2}", "  callees [('payload', '0x2c89630', 'node115-residual-spot-cleanup-2c89630'), ('big', '0x2c94f00', 'node115-xcopy-2c94f00')]", "  direct call/jmp sites ['0x2c3bcf0', '0x2c3bd24']", "drop_wa_562c7f0 0x562c7f0 37 bytes, 29 / 29 equal outside 2 relocations, {'instruction mismatch': 29, 'linked operand': 8, 'source symbol': 2}", "  callees [('payload', '0x5622a70', 'node115-p08-row-map-drop-5622a70'), ('big', '0x5630000', 'node115-xcopy-5630000')]", "  direct call/jmp sites ['0x5591c7c', '0x5591caa', '0x5593e5c', '0x5593e8a']", "drop_wa_562d170 0x562d170 37 bytes, 29 / 29 equal outside 2 relocations, {'instruction mismatch': 29, 'linked operand': 8, 'source symbol': 2}", "  callees [('payload', '0x5625690', 'node115-p08-row-map-drop-5625690'), ('big', '0x5630000', 'node115-xcopy-5630000')]", "  direct call/jmp sites ['0x558c495', '0x558c4c9', '0x55925f5', '0x5592629']", 'ok 6 functions 212 bytes, two builds agree', '$ python3 research/work-items/RE-001-node115-p05-reply-niche-drops/verify.py', 'ok 6 functions 212 bytes, saved bodies', '$ overlaps.py (stdout must be empty)', '[end overlaps]']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--save", action="store_true")
