@@ -330,7 +330,7 @@ def record_follows(data, va):
     if type(data) is not bytes or type(va) is not int:
         raise ValueError('record follows requires exact bytes data and int va')
     _, raw = read_va(data, va + 5, 0x30)
-    for i in range(len(raw) - 6):
+    for i in range(len(raw) - 5):
         if raw[i:i + 2] == b'\xff\x15' and va + 5 + i + 6 + struct.unpack_from('<i', raw, i + 2)[0] == RECORD_SLOT:
             return va + 5 + i
     raise ValueError(f'no record call after {va:#x}')
