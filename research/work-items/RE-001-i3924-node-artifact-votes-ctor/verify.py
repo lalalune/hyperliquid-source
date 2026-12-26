@@ -520,7 +520,18 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_CASES_EXACT = {'builds': {'main': {'manifest': 'harness/artifacts/Cargo.toml', 'package': 'node_artifacts_bin'}}, 'bindings': {}, 'cases': [{'address': '0x1506c80', 'build': 'main', 'symbol': 'node_artifacts18L1Map.*16from_unique_rows', 'component': 'foundation', 'label': 'node_artifacts L1Map<Address, Address>::from_unique_rows: sort the vote rows, refuse a duplicate key, build the ring or the tree (NodeArtifact.vts)', 'bindings': {'^_rjem_sdallocx(\\.llvm\\.\\d+)?$': '0x635de30', '^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x1533450', '^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$9shrink_to17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x152e610', '^_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x14c6b40', '^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x152d870', '^_Unwind_Resume(\\.llvm\\.\\d+)?$': '0x63f0a50'}}]}
+
+def cases_exact_mismatch(value):
+    return None if value == EXPECTED_CASES_EXACT else 'cases.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if cases_exact_mismatch(__import__('json').loads((_packet / 'cases.json').read_text())):
+        raise SystemExit('cases.json exact mismatch')
+
 def main():
+    _exact_packet_check()
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
