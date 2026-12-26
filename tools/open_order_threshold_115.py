@@ -16,6 +16,22 @@ unreached.tsv and addresses.tsv.  Section and FDE parsing come from tools/elf_in
 tools/fde_extents.py.  Only the standard library is used: no disassembler or other external
 program runs, so the results cannot depend on a binutils version.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import argparse
 import bisect
 import hashlib
@@ -715,7 +731,7 @@ class Machine:
             hit = a < b if op == 'cmpltsd' else math.isnan(a) or math.isnan(b)
             self.xmm[ops[0][1]][0] = U64 if hit else 0
         elif op == 'cvtsi2sd':
-            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), ins.width)))
+            self.xmm[ops[0][1]][0] = f2b(strict_float(signed(self.rd(ops[1]), ins.width)))
         elif op == 'movq':
             if ops[0][0] == 'x':
                 self.setx(ops[0], self.rd(ops[1]) if ops[1][0] != 'x' else self.xmm[ops[1][1]][0])
