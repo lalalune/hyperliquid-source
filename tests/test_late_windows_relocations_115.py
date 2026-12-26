@@ -27,6 +27,7 @@ class LateWindowRelocations(unittest.TestCase):
 
     def test_manifests(self):
         for packet in (FILLED,):
+            self.assertEqual({line.split("  ", 1)[1] for line in (packet / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'comparison.json', 'offline.log', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'skipped.json', 'windows.json', 'witnesses.json'})
             for line in (packet / "MANIFEST.sha256").read_text().splitlines():
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
