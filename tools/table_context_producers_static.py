@@ -111,6 +111,8 @@ def _census(data, secs, fdes, starts, targets, rows_of):
     raw = {t: [] for t in targets}
     for m in re.finditer(rb"\xe8", blob):
         i = m.start()
+        if i + 5 > len(blob):
+            continue
         va = va0 + i
         tgt = va + 5 + struct.unpack_from("<i", blob, i + 1)[0]
         if tgt in raw:
