@@ -185,3 +185,34 @@ class AbciUnwindLedger(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "compiler call sites"):
                 ledger.writer_result(dict(original, sites=record["compiled"]["sites"]), frame)
         self.assertEqual(exchange, {0x269A1B0, 0x4E34320, 0x4E34CE0})
+
+    def test_consolidated_compiler_frames(self):
+        records = json.loads((PACKET / "waves.json").read_bytes())["records"]
+        self.assertEqual(len(records), 12)
+        self.assertEqual(sum(r["wave"] == 9 for r in records), 9)
+        self.assertEqual(sum(r["wave"] == 5 for r in records), 3)
+        selected = {hex(va): verdict for va, verdict, _ in ledger.wave_frames(self.target)}
+        self.assertEqual(len(selected), 12)
+        self.assertEqual(set(selected.values()), {"equal"})
+        recorded = {r["start"]: r["result"] for r in self.rows}
+        for address, verdict in selected.items():
+            self.assertEqual(recorded[address], verdict)
+
+    def test_consolidated_inputs_are_bound(self):
+        records = json.loads((PACKET / "waves.json").read_bytes())["records"]
+        for wave in (5, 9):
+            row = next(r for r in records if r["wave"] == wave)
+            folder = ledger.ITEMS / f"RE-001-node115-first-party-wave{wave}-consolidation"
+            source = json.loads((folder / "census.json").read_bytes())
+            original, = [r for r in source["records"] if r["start"] == row["start"]]
+            blob = (folder / "bodies.bin").read_bytes()
+            for key, value in (("packet", "wrong-probe"), ("end", row["end"] - 1),
+                               ("source_body_sha256", "0" * 64), ("target_body_sha256", "0" * 64)):
+                with self.subTest(wave=wave, key=key), self.assertRaises(ValueError):
+                    ledger.check_wave(self.target, {**row, key: value}, original, blob)
+            altered = bytearray(blob)
+            altered[original["source_offset"]] ^= 1
+            with self.assertRaisesRegex(ValueError, "wave compiler body"):
+                ledger.check_wave(self.target, row, original, altered)
+            bad = dict(row, compiled=dict(row["compiled"], cie="00"))
+            self.assertEqual(ledger.check_wave(self.target, bad, original, blob), "different")

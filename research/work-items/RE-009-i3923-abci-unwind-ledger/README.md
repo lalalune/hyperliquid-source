@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,288 | 112,284 | 28,524 |
+| Equal | 2,300 | 113,184 | 29,021 |
 | Padding difference | 31 | 2,604 | 1,079 |
-| Open | 73 | 5,464 | 3,194 |
+| Open | 61 | 4,564 | 2,697 |
 
-The remaining 104 rows are selected by `--remaining`. A matching
+The remaining 92 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -60,6 +60,29 @@ Every selected extent must match a target FDE and the registered body digest.
    checked originals. Seven use the compiler supplement, six the shared
    importer and two the user EVM row writer. These are comparisons through
    a verified original.
+
+7. [waves.py](waves.py) recompiles three underlying storage and ABCI
+   probes and checks 12 frames from the first-party consolidation packets.
+   [waves.json](waves.json) contains the compiler-side records.
+
+### Replaying the consolidated functions
+
+The [Wave 9 census](../RE-001-node115-first-party-wave9-consolidation/census.json)
+supplies nine starts for state loading, serialization, saving and pruning.
+The [Wave 5 census](../RE-001-node115-first-party-wave5-consolidation/census.json)
+supplies three formatter starts. Their source packets embed the Rust
+programs in verify.py. The replay calls their compile functions in a
+temporary workspace. It uses local paths for anyhow 1.0.86, tikv-jemallocator
+0.6.0 and the allocator's build dependencies. These are reproducible build
+inputs, not claims about the exact versions in the original executable.
+
+Each selected object function must have the recorded length and
+unlinked body digest. Multiple candidates with that digest must agree
+on the frame. The checker compares the code against the target outside
+the compiler's relocation fields and checks allowed linker relaxations.
+The ledger separately verifies the source slice in bodies.bin, the two
+body digests and the complete target extent before comparing unwind data.
+Sharing a compiled body never removes the per-address target check.
 
 ### Serializer builds and exchange cleanup
 
@@ -150,14 +173,15 @@ repository's Python dependencies installed, run
 p=research/work-items/RE-009-i3923-abci-unwind-ledger
 python3 -B "$p/rebuild.py"
 python3 -B "$p/writers.py"
+python3 -B "$p/waves.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first two commands compare rebuilt objects with frames.json and
-writers.json. The third compares the live registry and evidence with the committed table.
+The first three commands compare rebuilt objects with frames.json,
+writers.json and waves.json. The fourth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and `writers.py --stdout` to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py and waves.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.

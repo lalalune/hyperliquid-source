@@ -208,6 +208,48 @@ def writer_result(compiled, frame):
     return result
 
 
+def check_wave(target, row, original, blob):
+    va = row["start"]
+    size = original["bytes"]
+    require(original["component"] == "abci" and original["source_packet"] == row["packet"],
+            "wave source packet")
+    require(va == original["start"] and row["end"] == original["end"] == va + size
+            and target.fdes[va]["end"] == row["end"], "wave extent")
+    offset = original["source_offset"]
+    require(0 <= offset < offset + size <= len(blob), "wave slice")
+    body = blob[offset:offset + size]
+    require(hashlib.sha256(body).hexdigest() == original["source_body_sha256"]
+            == row["source_body_sha256"], "wave compiler body")
+    native = target.body(va, size)
+    require(hashlib.sha256(native).hexdigest() == original["target_body_sha256"]
+            == row["target_body_sha256"], "wave target body")
+    require(bp.compare(body, native, original["relocations"])["relocation_qualified"], "wave code")
+    return writer_result(row["compiled"], target.frame(va))
+
+
+def wave_frames(target):
+    doc = bp.loads_evidence((HERE / "waves.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "wave target")
+    inputs = {}
+    for wave in (5, 9):
+        folder = ITEMS / f"RE-001-node115-first-party-wave{wave}-consolidation"
+        census = bp.loads_evidence((folder / "census.json").read_bytes())
+        require(census["target"]["sha256"] == uc.SHA256, "consolidation target")
+        blob = (folder / "bodies.bin").read_bytes()
+        require(hashlib.sha256(blob).hexdigest() == census["bodies"]["sha256"], "wave bodies")
+        for entry in census["records"]:
+            key = (wave, entry["start"])
+            require(key not in inputs, "duplicate consolidated start")
+            inputs[key] = entry, blob
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va not in seen, "duplicate wave record")
+        seen.add(va)
+        original, blob = inputs[row["wave"], va]
+        yield va, check_wave(target, row, original, blob), f"waves.json#{i}"
+
+
 def writer_frames(target):
     doc = bp.loads_evidence((HERE / "writers.json").read_bytes())
     require(doc["target_sha256"] == uc.SHA256, "writer target")
@@ -333,7 +375,7 @@ def reconcile(target, windows, sources):
     for i, row in enumerate(hst["records"]):
         check_placed(target, row)
         choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
-    for va, verdict, pointer in (*rebuilt(target), *writer_frames(target)):
+    for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target)):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()
     for row in sources:
