@@ -401,7 +401,7 @@ def generate(binary, output):
         dump = executable('objdump', ['-d', '-M', 'intel', '--insn-width=16', f'--start-address={start:#x}',
                                       f'--stop-address={end:#x}', str(binary)], marker='Disassembly of section')
         (output / f'{role}.objdump.txt').write_text(dump.replace(str(binary), '<authenticated-node115>'))
-    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n')
     return result
 
 
