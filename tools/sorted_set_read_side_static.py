@@ -561,7 +561,7 @@ def decode_body(data, start, end):
     for line in output.splitlines():
         match = _LINE.match(line)
         if match:
-            texts[int(match.group(1), 16)] = match.group(2).strip()
+            texts[int(match.group(1), 16)] = match.group(2).strip(" \t\r\n")
     return rows, texts
 
 
