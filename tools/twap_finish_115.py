@@ -644,6 +644,16 @@ def decode(read, va):
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two == 0x38 and window[pos] == 0xF9 and not (opsize or rep or repne):
+            # MOVDIRI m32/m64, r32/r64: a direct (non-temporal) store of
+            # the register to memory; REX.W selects the 64-bit form and
+            # there is no 16-bit or prefixed form. The destination must
+            # be memory -- mod=3 is #UD.
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movdiri register operand at %#x" % va)
+            return finish("movdiri", rm, ("r", reg), 8 if wide else 4)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -894,7 +904,9 @@ class Machine:
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
             self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
-        if op == "mov":
+        if op in ("mov", "movdiri"):
+            # MOVDIRI stores exactly like MOV; only the cache path differs,
+            # which this single-threaded model does not represent. Flags stay.
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
