@@ -503,6 +503,9 @@ class Emu:
                 p = r[op[1]]
             else:
                 raise EmuError('ff /%d' % sub)
+        elif b == 0xd7:
+            # XLAT: AL = byte at [RBX + AL]; only AL changes, no flags.
+            r[0] = (r[0] & ~0xff & M64) | self.r8((r[3] + (r[0] & 0xff)) & M64)
         elif b in (0x98, 0x99):
             # 98 CWDE/CDQE sign-extends AX/EAX into EAX/RAX; 99 CDQ/CQO
             # fills EDX/RDX with the sign of EAX/RAX.  No flags change.
