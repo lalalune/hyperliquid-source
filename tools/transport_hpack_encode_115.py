@@ -554,6 +554,8 @@ def decode(read, va):
         if two in (0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if opsize and (rep or repne) and two in (0x14, 0x15, 0x54, 0x55, 0x56, 0x57):
+            raise EvidenceError("66h with F2/F3 prefix on a packed-double opcode at %#x" % va)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
