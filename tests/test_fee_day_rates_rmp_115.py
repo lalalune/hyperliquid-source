@@ -12,7 +12,7 @@ PACKET = ROOT / 'research/work-items/RE-004-node115-fee-day-rates-rmp'
 class FeeDayRatesRmpTests(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()]
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual({name for _, name in rows}, {'README.md', 'offline.log', 'rebuilt.hex', 'records.json', 'verify.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'harness/ftypes/Cargo.toml', 'harness/ftypes/src/lib.rs', 'harness/tracker/Cargo.toml', 'harness/tracker/src/lib.rs'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
