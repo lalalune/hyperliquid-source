@@ -358,7 +358,8 @@ def settled():
 def moves(rows, agreed=None):
     """Owner changes that strong or probable evidence asks for. 
 
-    `now`: may be moved here. `peer`: needs the yes of the session that owns the other side. `agreed`: that session has said yes and moves the row itself."""
+    `now`: may be moved here. `peer`: needs the yes of the session that owns the other side. `agreed`: that session has said yes and moves the row itself.
+    `waits`: the type table on main names another owner for the type and has not been corrected; the row stays where it is until it is."""
     agreed = settled() if agreed is None else agreed
     for r in rows:
         o, d = r['owner_on_main'], r['decision']
@@ -366,7 +367,9 @@ def moves(rows, agreed=None):
         if not o or not to or o == to or r['strength'] == 'weak' or (d != 'owned' and o != 'l1-shared'):
             continue
         peer = {o.split('/')[0], to.split('/')[0]} & spec.PEER
-        yield [r['start'], r['bytes'], o, to, 'agreed' if r['start'] in agreed else 'peer' if peer else 'now', r['rule'], r['strength'], r['evidence']]
+        waits = any(t in r['evidence'] for t in spec.UNPUBLISHED)
+        scope = 'agreed' if r['start'] in agreed else 'peer' if peer else 'waits' if waits else 'now'
+        yield [r['start'], r['bytes'], o, to, scope, r['rule'], r['strength'], r['evidence']]
 
 
 def tables(rows, agreed=None):
@@ -396,7 +399,7 @@ def summarize(rows, agreed=None):
             'owned_by_owner_on_main': tally(mine, 'owner_on_main'), 'registered_under_l1_shared': size([r for r in rows if r['owner_on_main'] == 'l1-shared']),
             'on_hold': size([r for r in rows if held(r)]), 'undecided': size([r for r in rows if r['decision'] == 'undecided' and not held(r)]),
             'undecided_by_how': tally([r for r in rows if r['decision'] == 'undecided' and not held(r)], 'found_by'),
-            'moves': {s: tally([c for c in change if c['scope'] == s], 'pair') for s in ('now', 'agreed', 'peer')}}
+            'moves': {s: tally([c for c in change if c['scope'] == s], 'pair') for s in ('now', 'waits', 'agreed', 'peer')}}
 
 
 def differences(rows):

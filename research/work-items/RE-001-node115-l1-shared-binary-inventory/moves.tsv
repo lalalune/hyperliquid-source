@@ -1,213 +1,59 @@
 start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x17fbc80	70	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x17fbdf0	63	foundation	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
 0x17fbe30	85	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x180c420	326	foundation	l1-shared	now	R1	probable	derive text names Point
-0x180c570	329	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Range
-0x1813d10	230	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of ExtraAgent: name address validUntil
-0x182a000	333	abci	l1-shared	now	R1	strong	stores or compares the field names of Hyperliquidity: spot_to_range ensure_order_bucket_guard
-0x184f030	132	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x1874830	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x1874ae0	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x1874d90	563	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x1874fd0	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x1875280	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x1875530	562	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x1875770	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x1876a50	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1876c00	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1876d50	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1876ea0	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1876ff0	370	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1877170	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x18772c0	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1877470	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1877620	370	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x18777a0	589	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x187c200	383	l1-shared	foundation/rust-core	now	R2	strong	drop glue of a Hyperliquidity result: it only releases memory (R2) [not tested]
-0x18ac2f0	1956	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
-0x18b42c0	2003	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x18b60f0	1952	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x1905f30	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1908840	4043	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1914770	5540	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1946f90	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x195d870	5534	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x198fa70	5526	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1995520	5027	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x19edcd0	5546	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1a16cb0	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1a24370	4647	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1ab4fb0	5464	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1ac2c80	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1ad2420	4043	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1b22ea0	6374	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1b57560	6374	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1b5f110	6366	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1bba6d0	5640	foundation	l1-shared	now	R1	probable	derive text names Range
-0x1be9010	5035	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Point
-0x1c1d0b0	5460	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1c2a830	5526	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1d6d100	221	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x1d6d8e0	221	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
-0x1d6d9c0	240	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x1ded290	413	foundation/vendored-crates	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x1e233c0	295	foundation/vendored-crates	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x1e466f0	3826	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1e49b20	2991	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1e5a2c0	3888	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1e68620	4309	foundation/vendored-crates	l1-shared	now	R1	strong	derive text names RawSignatureTracker
-0x1e69700	3689	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1e71600	3302	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1e73300	1841	foundation	l1-shared	now	R1	probable	derive text names Point
-0x1e9fa30	2991	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1ea6100	2991	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1eaa1c0	4190	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1ec5fb0	3689	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1ec6e20	2991	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1eed360	4175	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1efc350	1828	consensus	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x1f38bd0	3675	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1f3f220	3302	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1f45980	4154	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1f4e2d0	3399	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x1f551f0	4154	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1f74a20	4190	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x1f88db0	2381	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Range
-0x1f89dd0	4309	foundation/vendored-crates	l1-shared	now	R1	strong	derive text names RawSignatureTracker
-0x222f090	732	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x224c890	2104	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
+0x1ded290	413	foundation/vendored-crates	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
+0x1e233c0	295	foundation/vendored-crates	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
 0x22a83b0	394	foundation/vendored-crates	l1-shared	now	R1	probable	passes the type name Range
-0x22a9d50	408	foundation/vendored-crates	l1-shared	now	R1	strong	passes the type name MultiSigSigners
 0x250f620	386	action-wire/vendored-crates	l1-shared	agreed	R1	strong	builds a Content newtype with the type name Decibps around a u64; agreed with the owner of action-wire on 2026-12-25 [tested: name:Decibps]
 0x250fb40	413	action-wire/vendored-crates	l1-shared	agreed	R1	strong	builds a Content newtype with the type name Decibps around a u64; agreed with the owner of action-wire on 2026-12-25 [tested: name:Decibps]
 0x2679b10	510	foundation/vendored-crates	l1-shared	now	R1	strong	passes the type name ExtraAgent
-0x2685be0	361	foundation/vendored-crates	l1-shared	now	R1	probable	passes the type name Point
-0x27401e0	1424	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x2740770	546	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x27570c0	539	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x27572e0	323	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x2757430	685	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x27576e0	518	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigTracker: user_to_multi_sig_signers
-0x27578f0	419	abci	l1-shared	now	R1	strong	stores or compares the field names of MultiSigTracker: user_to_multi_sig_signers
-0x2757cd0	275	abci	l1-shared	now	R1	probable	writer of the hard quorum policy {q, i}, the field hsc of RawSignatureTracker (l1::hard_quorum_policy) [tested: letters:i,q]
-0x276a2d0	1129	abci	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x276a740	812	abci	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x276ab70	17	foundation	l1-shared	now	R1	strong	passes the type name SystemNonce
-0x27726a0	810	abci	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x27740d0	25	consensus	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x2787580	293	abci	l1-shared	now	R1	strong	passes the type name SystemNonce
-0x286a6b0	995	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of AgentTracker: user_to_main_agent user_to_extra_agents agent_to_user address_to_nonce_set
-0x2885cf0	187	abci	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x2885db0	64	abci	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares one letter with Q and N and accepts nothing else [tested: code:cmp_eax,_0x51$ code:cmp_eax,_0x4e$ size:64]
-0x2889930	497	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x2889b30	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x2889c60	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x2889d90	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x2889ec0	328	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x288a010	328	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x288a160	351	abci	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
-0x2897160	505	exchange	l1-shared	now	R1	strong	stores or compares the field names of AgentTracker: user_to_main_agent user_to_extra_agents agent_to_user address_to_nonce_set
-0x28992c0	1017	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x28996c0	1008	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x2899ab0	1044	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x2899ed0	1008	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x289a2c0	1012	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x289a6c0	1044	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x289aae0	820	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x289ae20	753	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x289b1a0	753	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x289b4a0	820	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x289b7e0	811	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x289bb10	648	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x289be20	931	abci	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
-0x28aa050	798	consensus	l1-shared	now	R4	probable	quorum test of a vote on the mempool path: two maps at +0 and +0x20 of its first argument, the layout of ValueState. No writer with these two row sizes exists, so probable [tested: map:0@0/96 map:0@20/96]
-0x28ac490	2619	abci	l1-shared	now	R4	strong	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It prunes: it splits the map, puts the rest back and reads the policy [tested: hands-on:1+18 at:1:18,28,40]
-0x28aced0	2619	abci	l1-shared	now	R4	strong	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It prunes: it splits the map, puts the rest back and reads the policy [tested: hands-on:1+18 at:1:18,28,40]
-0x292c770	25	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x292c9d0	25	abci	l1-shared	now	R1	probable	derive text names QuorumStatus
-0x292caf0	25	foundation	l1-shared	now	R1	probable	derive text names ValueState
+0x2885cf0	187	abci	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
+0x2885db0	64	abci	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares one letter with Q and N and accepts nothing else [tested: code:cmp_eax,_0x51$ code:cmp_eax,_0x4e$ size:64]
+0x2889930	497	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x2889b30	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x2889c60	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x2889d90	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x2889ec0	328	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x288a010	328	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x288a160	351	abci	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x195ee10, which calls 0x2885cf0 and 0x2885db0) [tested: calls:0x195ee10 called-by:0x17b30b0,0x17b3b50,0x17b44a0,0x17b7450,0x17b85c0,0x17b9020,0x17b9fd0]
+0x28992c0	1017	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x28996c0	1008	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x2899ab0	1044	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x2899ed0	1008	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x289a2c0	1012	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x289a6c0	1044	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x289aae0	820	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x289ae20	753	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x289b1a0	753	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x289b4a0	820	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x289b7e0	811	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x289bb10	648	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x289be20	931	abci	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x1ded290 and 0x1e233c0, which accept only Q and N [tested: calls:0x1ded290 calls:0x1e233c0]
+0x292c9d0	25	abci	l1-shared	waits	R1	probable	derive text names QuorumStatus
 0x2bad4a0	17	foundation	l1-shared	agreed	R1	strong	passes the type name Nonce
 0x2bad540	17	action-wire	l1-shared	peer	R1	strong	passes the type name Nonce
-0x2bdd2d0	17	foundation	l1-shared	now	R1	strong	passes the type name Decibps
-0x2bdd2f0	17	foundation	l1-shared	now	R1	strong	passes the type name Decibps
-0x2d15be0	17	foundation	l1-shared	now	R1	strong	passes the type name NRounds
-0x2d1ee60	454	orderbook	l1-shared	now	R1	probable	writer of Point, the row of the field points of Range [tested: letters:o,p]
-0x2d1f390	507	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x2d1f590	573	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x2d1f7d0	301	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x2d1f980	524	abci	l1-shared	now	R1	strong	stores or compares the field names of Hyperliquidity: spot_to_range ensure_order_bucket_guard
-0x2d4a400	25	foundation	l1-shared	now	R1	probable	derive text names Range
-0x2d4a690	25	foundation	l1-shared	now	R1	probable	derive text names Point
-0x2f19210	284	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
 0x2f80070	85	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
 0x2f801b0	70	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x2f80270	63	foundation	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
-0x2f911d0	326	foundation	l1-shared	now	R1	probable	derive text names Point
-0x2f91320	329	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Range
-0x2f98cd0	230	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of ExtraAgent: name address validUntil
-0x2fafdd0	333	abci	l1-shared	now	R1	strong	stores or compares the field names of Hyperliquidity: spot_to_range ensure_order_bucket_guard
-0x2fd5d00	132	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x2ffbfd0	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffc280	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffc530	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffc7e0	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffca90	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffcd40	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffcff0	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x2ffe2e0	370	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffe460	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffe610	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffe760	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffe8b0	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffea60	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffec10	589	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffee60	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2ffefb0	370	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x2fff130	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x3038d70	2003	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x303e850	1956	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
-0x303fec0	1952	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x30cbcf0	5464	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x30edd40	5460	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x3124800	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x3139540	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x313baf0	5526	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x3146380	5035	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Point
-0x3149740	4043	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x3187480	4043	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x31942c0	6374	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x31a2bd0	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x31bf410	6366	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x327f3a0	5027	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x3288280	5534	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x32d2730	5472	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x333a320	5464	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x3342410	5485	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x335d760	4647	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x338b0b0	5640	foundation	l1-shared	now	R1	probable	derive text names Range
-0x33bf940	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x33c68a0	6366	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x3668d70	187	abci	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x3668e30	64	abci	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares one letter with Q and N and accepts nothing else [tested: code:cmp_eax,_0x51$ code:cmp_eax,_0x4e$ size:64]
-0x3669690	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
-0x36697c0	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
-0x36698f0	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
-0x3669a20	328	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
-0x3669b70	351	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
+0x3668d70	187	abci	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
+0x3668e30	64	abci	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares one letter with Q and N and accepts nothing else [tested: code:cmp_eax,_0x51$ code:cmp_eax,_0x4e$ size:64]
+0x3669690	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
+0x36697c0	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
+0x36698f0	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
+0x3669a20	328	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
+0x3669b70	351	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
 0x3669cd0	508	action-wire	l1-shared	peer	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
-0x3669ed0	328	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
-0x3676c40	1044	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x3677060	1008	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x3677450	1008	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x3677840	1017	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x3677c40	1012	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x3678140	931	abci	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
-0x36784f0	753	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
-0x36788f0	820	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
-0x3678c30	753	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
-0x3678fb0	811	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
-0x36792e0	648	foundation	l1-shared	now	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
+0x3669ed0	328	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x3140e50, which calls 0x3668d70 and 0x3668e30) [tested: calls:0x3140e50 called-by:0x2f363b0,0x2f367f0,0x2f39b30,0x2f39db0,0x2f3b210,0x2f3cfa0,0x2f3d420]
+0x3676c40	1044	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x3677060	1008	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x3677450	1008	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x3677840	1017	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x3677c40	1012	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x3678140	931	abci	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
+0x36784f0	753	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
+0x36788f0	820	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
+0x3678c30	753	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
+0x3678fb0	811	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
+0x36792e0	648	foundation	l1-shared	waits	R1	probable	reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it reads the variant name with 0x3f7e110 and 0x3fbacb0, which accept only Q and N [tested: calls:0x3f7e110 calls:0x3fbacb0]
 0x367d400	1162	bridge	l1-shared	peer	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
 0x367d890	630	bridge	l1-shared	peer	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
 0x367db10	1062	bridge	l1-shared	peer	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
@@ -231,62 +77,11 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x36898b0	1813	bridge	l1-shared	peer	R4	probable	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It only hands the map to a map function [tested: hands-on:1+18]
 0x3689fd0	1440	bridge	l1-shared	peer	R4	probable	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It only hands the map to a map function [tested: hands-on:1+18]
 0x368a570	1884	bridge	l1-shared	peer	R4	probable	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It only hands the map to a map function [tested: hands-on:1+18]
-0x36ccef0	25	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x36ccf90	25	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x36cd050	25	abci	l1-shared	now	R1	probable	derive text names QuorumStatus
+0x36cd050	25	abci	l1-shared	waits	R1	probable	derive text names QuorumStatus
 0x38a0fb0	510	foundation/vendored-crates	l1-shared	now	R1	strong	passes the type name ExtraAgent
-0x38b0160	361	foundation/vendored-crates	l1-shared	now	R1	probable	passes the type name Point
-0x38bcbf0	589	orderbook	l1-shared	now	R1	probable	writer of Point, the row of the field points of Range [tested: letters:o,p]
-0x38bce40	272	orderbook	l1-shared	now	R1	probable	writer of Point, the row of the field points of Range [tested: letters:o,p]
-0x38bcf50	454	orderbook	l1-shared	now	R1	probable	writer of Point, the row of the field points of Range [tested: letters:o,p]
-0x38bd120	301	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x38bd250	573	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x38bd490	507	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x38bd690	524	abci	l1-shared	now	R1	strong	stores or compares the field names of Hyperliquidity: spot_to_range ensure_order_bucket_guard
-0x38dba60	25	foundation	l1-shared	now	R1	probable	derive text names Range
-0x38dbac0	25	foundation	l1-shared	now	R1	probable	derive text names Point
-0x3bd2110	995	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of AgentTracker: user_to_main_agent user_to_extra_agents agent_to_user address_to_nonce_set
-0x3be9d50	365	exchange	l1-shared	now	R1	strong	stores or compares the field names of AgentTracker: user_to_main_agent user_to_extra_agents agent_to_user address_to_nonce_set
-0x3bf1f50	685	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x3bf2200	323	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x3bf2350	539	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x3bf2570	518	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigTracker: user_to_multi_sig_signers
-0x3d31f50	469	abci	l1-shared	now	R1	strong	stores or compares the field names of MultiSigTracker: user_to_multi_sig_signers
-0x3eebc00	221	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x3eec3d0	240	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x3eec5c0	221	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
-0x3f7e110	413	foundation/vendored-crates	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x3fbacb0	295	foundation/vendored-crates	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x3fdf7c0	1903	foundation	l1-shared	now	R1	probable	derive text names Point
-0x3fea760	3782	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4008df0	3286	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x40175b0	3541	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x402b240	3286	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4035850	4216	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x403a430	3541	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x403cd20	2390	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Range
-0x4041a60	4216	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4049cb0	1969	consensus	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x404db80	3860	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x405be20	3669	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x40b2660	4216	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x40c3180	4236	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x40cc700	4167	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x40da1f0	3286	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x40ead90	3860	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4101a40	3114	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4105ad0	4183	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x411e5d0	4504	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4174db0	2104	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x41fbef0	1424	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x41fc4a0	546	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
+0x3f7e110	413	foundation/vendored-crates	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
+0x3fbacb0	295	foundation/vendored-crates	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
 0x420ccf0	312	bridge	l1-shared	peer	R1	probable	writer of the hard quorum policy {q, i}, the field hsc of RawSignatureTracker (l1::hard_quorum_policy) [tested: letters:i,q]
-0x421d2c0	1129	abci	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x421d730	812	exchange	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x421db60	17	foundation	l1-shared	now	R1	strong	passes the type name SystemNonce
-0x421e180	17	foundation	l1-shared	now	R1	strong	passes the type name Decibps
-0x421e1a0	17	foundation	l1-shared	now	R1	strong	passes the type name Decibps
-0x4229240	25	consensus	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
 0x4351f60	1134	bridge	l1-shared	peer	R2b	probable	sum over the open votes of one voter (Iterator::sum of the core library) with a closure inlined that reads a UniqueKeyState: the state qst as a tag byte behind the 32 bytes of the map vts, as in 0x4351a50 [tested: code:cmp_byte_ptr_\[r\w+_\+_0x20\],_0$]
 0x43523d0	1150	bridge	l1-shared	peer	R2b	probable	sum over the open votes of one voter (Iterator::sum of the core library) with a closure inlined that reads a UniqueKeyState: the state qst as a tag byte at +0 and the ring vts at +0x28 [tested: code:cmp_byte_ptr_\[r\w+\],_0$ code:_\+_0x28\]$ code:_\+_0x40\]$]
 0x4352850	889	bridge	l1-shared	peer	R2b	probable	sum over the open votes of one voter (Iterator::sum of the core library) with a closure inlined that reads a UniqueKeyState: the state qst as a tag byte behind the 32 bytes of the map vts, as in 0x4351a50 [tested: code:cmp_byte_ptr_\[r\w+_\+_0x20\],_0$]
@@ -294,110 +89,29 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4353290	889	bridge	l1-shared	peer	R2b	probable	sum over the open votes of one voter (Iterator::sum of the core library) with a closure inlined that reads a UniqueKeyState: the state qst as a tag byte behind the 32 bytes of the map vts, as in 0x4351a50 [tested: code:cmp_byte_ptr_\[r\w+_\+_0x20\],_0$]
 0x4469be0	17	foundation	l1-shared	agreed	R1	strong	passes the type name Nonce
 0x4469c00	17	action-wire	l1-shared	peer	R1	strong	passes the type name Nonce
-0x4516320	394	foundation/vendored-crates	l1-shared	now	R1	probable	passes the type name Range
-0x4524b80	17	foundation	l1-shared	now	R1	strong	passes the type name NRounds
 0x45a5d40	386	action-wire/vendored-crates	l1-shared	agreed	R1	strong	builds a Content newtype with the type name Decibps around a u64; agreed with the owner of action-wire on 2026-12-25 [tested: name:Decibps]
 0x45a70c0	413	action-wire/vendored-crates	l1-shared	agreed	R1	strong	builds a Content newtype with the type name Decibps around a u64; agreed with the owner of action-wire on 2026-12-25 [tested: name:Decibps]
 0x47d2f00	85	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x47d2fb0	63	foundation	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
 0x47d2ff0	70	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x47e3bd0	326	foundation	l1-shared	now	R1	probable	derive text names Point
-0x47e3d20	329	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Range
-0x47eb520	230	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of ExtraAgent: name address validUntil
-0x48034e0	333	abci	l1-shared	now	R1	strong	stores or compares the field names of Hyperliquidity: spot_to_range ensure_order_bucket_guard
-0x4826980	132	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x48494d0	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x4849780	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x4849a30	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x4849ce0	562	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x4849f20	563	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x484a160	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x484a410	688	consensus	l1-shared	now	R1	probable	derive text names ValueState
-0x484b700	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484b850	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484b9a0	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484baf0	370	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484bc70	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484be20	589	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484c070	333	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484c1c0	370	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484c340	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x484c4f0	428	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4850f00	383	l1-shared	foundation/rust-core	now	R2	strong	drop glue of a Hyperliquidity result: it only releases memory (R2) [not tested]
-0x48810e0	2003	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of RawSignatureTracker: name hsc
-0x4886400	1956	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of ValueState: vks hvs
-0x488b6a0	1952	foundation/vendored-crates	l1-shared	now	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
-0x48dcbb0	5546	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x48e07b0	5035	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names Point
-0x4912500	5027	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
-0x499c210	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x49e6630	5460	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x49eca20	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x49fe300	6366	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4a038d0	4647	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4a0c190	6374	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4a29960	4043	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4a48270	5540	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4a5f2b0	5464	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4a64490	5526	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4a68bb0	5526	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4a8e080	5534	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names ValueState
-0x4b00e60	6374	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4b1d130	4043	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4b2a3c0	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4b903c0	4851	foundation/vendored-crates	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x4bef5b0	5640	foundation	l1-shared	now	R1	probable	derive text names Range
-0x4d42480	408	foundation/vendored-crates	l1-shared	now	R1	strong	passes the type name MultiSigSigners
-0x4d61be0	1424	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x4d68ab0	995	foundation/vendored-crates	l1-shared	now	R1	strong	stores or compares the field names of AgentTracker: user_to_main_agent user_to_extra_agents agent_to_user address_to_nonce_set
 0x4d6dbd0	17	consensus	l1-shared	agreed	R1	strong	passes the type name Nonce
-0x4d6f4d0	482	foundation/vendored-crates	l1-shared	now	R1	probable	writer of ExtraAgent: exactly the keys n, v and a, the short names that the field readers of ExtraAgent accept for name, validUntil and address [tested: letters:a,n,v]
-0x4d6f6c0	767	foundation/vendored-crates	l1-shared	now	R1	probable	writer of ExtraAgent: exactly the keys n, v and a, the short names that the field readers of ExtraAgent accept for name, validUntil and address [tested: letters:a,n,v]
-0x4d6fce0	505	exchange	l1-shared	now	R1	strong	stores or compares the field names of AgentTracker: user_to_main_agent user_to_extra_agents agent_to_user address_to_nonce_set
-0x4d92d00	812	abci	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x4d93030	901	abci	l1-shared	now	R1	strong	stores or compares the field names of Context: next_oid next_lid use_system_nonce
-0x4d933c0	17	foundation	l1-shared	now	R1	strong	passes the type name SystemNonce
 0x4feeb70	386	action-wire/vendored-crates	l1-shared	agreed	R1	strong	builds a Content newtype with the type name Decibps around a u64; agreed with the owner of action-wire on 2026-12-25 [tested: name:Decibps]
 0x4ff1540	413	action-wire/vendored-crates	l1-shared	agreed	R1	strong	builds a Content newtype with the type name Decibps around a u64; agreed with the owner of action-wire on 2026-12-25 [tested: name:Decibps]
-0x51882a0	454	orderbook	l1-shared	now	R1	probable	writer of Point, the row of the field points of Range [tested: letters:o,p]
-0x5188470	573	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x51886b0	301	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x51887e0	507	orderbook	l1-shared	now	R1	probable	stores or compares the field names of Range: order_sz points
-0x5188d10	524	abci	l1-shared	now	R1	strong	stores or compares the field names of Hyperliquidity: spot_to_range ensure_order_bucket_guard
-0x518a940	323	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x518aa90	539	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x518acb0	685	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigSigners: authorizedUsers threshold
-0x518af60	419	abci	l1-shared	now	R1	strong	stores or compares the field names of MultiSigTracker: user_to_multi_sig_signers
-0x518b110	518	exchange	l1-shared	now	R1	strong	stores or compares the field names of MultiSigTracker: user_to_multi_sig_signers
-0x51ad700	25	foundation	l1-shared	now	R1	probable	derive text names Range
-0x51ad8c0	25	foundation	l1-shared	now	R1	probable	derive text names Point
-0x527f770	1405	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x5298980	1572	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x529a5d0	1631	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x52c1050	732	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x52e3ef0	1631	l1-shared	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the votes of a tracker: its only Location is rmp-serde/encode.rs and no type is named [tested: location:rmp-serde/src/encode.rs no-own-location]
-0x535a830	187	abci	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
-0x535a8f0	64	abci	l1-shared	now	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares one letter with Q and N and accepts nothing else [tested: code:cmp_eax,_0x51$ code:cmp_eax,_0x4e$ size:64]
-0x535ace0	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
-0x535ae10	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
-0x535af40	351	abci	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
-0x535b0a0	328	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
+0x535a830	187	abci	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares its input with exactly the names Q and N [tested: letters:N,Q]
+0x535a8f0	64	abci	l1-shared	waits	R1	probable	variant reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it compares one letter with Q and N and accepts nothing else [tested: code:cmp_eax,_0x51$ code:cmp_eax,_0x4e$ size:64]
+0x535ace0	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
+0x535ae10	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
+0x535af40	351	abci	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
+0x535b0a0	328	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
 0x535b1f0	508	action-wire	l1-shared	peer	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
-0x535b3f0	289	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
-0x535b520	328	foundation	l1-shared	now	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
-0x5364a00	1008	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x5364df0	1008	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x53651e0	1017	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x53655e0	1044	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
-0x5365a00	1012	foundation/vendored-crates	l1-shared	now	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x535b3f0	289	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
+0x535b520	328	foundation	l1-shared	waits	R1	probable	visit_enum of a reader of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): the library step that it calls hands the variant name to readers that accept only Q and N (0x4bdbcc0, which calls 0x535a830 and 0x535a8f0) [tested: calls:0x4bdbcc0 called-by:0x47885f0,0x47899f0,0x478d660,0x478dad0,0x478ede0,0x478f590,0x478ff50]
+0x5364a00	1008	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x5364df0	1008	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x53651e0	1017	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x53655e0	1044	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
+0x5365a00	1012	foundation/vendored-crates	l1-shared	waits	R1	probable	writer of the enum QuorumStatus {Q(value), N}, held by UniqueKeyState only (field qst): it writes exactly the variant names Q and N, and only writers of UniqueKeyState call it [tested: letters:N,Q callers-owned]
 0x536a470	710	bridge	l1-shared	peer	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
 0x536a740	1014	bridge	l1-shared	peer	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
 0x536b800	664	bridge	l1-shared	peer	R1	probable	stores or compares the field names of UniqueKeyState: qst vts
 0x53758a0	1788	bridge	l1-shared	peer	R4	strong	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It hands the map to a map function and reads the policy [tested: hands-on:1+18 at:1:40]
-0x5376540	2619	abci	l1-shared	now	R4	strong	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It prunes: it splits the map, puts the rest back and reads the policy [tested: hands-on:1+18 at:1:18,28,40]
-0x5376f80	2619	abci	l1-shared	now	R4	strong	method of RawSignatureTracker: its second argument is the tracker (name at 0, the map i at +0x18, the policy hsc at +0x38, as its writers read them). It prunes: it splits the map, puts the rest back and reads the policy [tested: hands-on:1+18 at:1:18,28,40]
-0x53d5970	25	foundation	l1-shared	now	R1	probable	derive text names ValueState
-0x53d5bb0	25	foundation	l1-shared	now	R1	probable	derive text names UniqueKeyState
-0x53d5d70	25	abci	l1-shared	now	R1	probable	derive text names QuorumStatus
-0x58dcc10	275	abci	l1-shared	now	R1	probable	writer of the hard quorum policy {q, i}, the field hsc of RawSignatureTracker (l1::hard_quorum_policy) [tested: letters:i,q]
-0x5941cf0	25	consensus	l1-shared	now	R1	probable	derive text names ValidatorHardPolicy
+0x53d5d70	25	abci	l1-shared	waits	R1	probable	derive text names QuorumStatus

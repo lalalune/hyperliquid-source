@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / "research/work-items"
 sys.path.insert(0, str(ROOT / "tools"))
 from packet_files import as_registered  # noqa: E402
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 
 
 class Shared:
@@ -46,7 +48,7 @@ class Shared:
         def test_registered_windows_are_the_records(self):
             found = {}
             for shard in {row["shard"] for row in self.rows}:
-                for w in as_registered(json.loads((ROOT / shard).read_text())["windows"], self.name):
+                for w in as_registered(l1_shared_before(json.loads((ROOT / shard).read_text())["windows"]), self.name):
                     found[w["id"]] = w
             for _, w in self.check.windows(self.rows, self.records):
                 self.assertEqual(found[w["id"]], w)

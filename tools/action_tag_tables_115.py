@@ -165,6 +165,7 @@ class Emu:
     def __init__(self, mem):
         self.mem = mem
         self.r = [0] * 16
+        self.xmm = [0] * 16
         self.cf = 0
         self.zf = 0
         self.sf = 0
@@ -189,7 +190,11 @@ class Emu:
             idx |= 8 if rex & 2 else 0
             base |= 8 if rex & 1 else 0
             if base & 7 == 5 and mod == 0:
-                raise Fault('sib disp32 base unsupported')
+                # SIB with mod=0 and base=101: no base register, a
+                # disp32 follows the SIB byte instead.
+                addr = (0 if idx == 4 else self.r[idx] * scale) + struct.unpack_from('<i', d, i)[0]
+                i += 4
+                return reg, ('m', addr & MASK), i
             addr = self.r[base] + (0 if idx == 4 else self.r[idx] * scale)
         elif rm == 5 and mod == 0:
             disp = struct.unpack_from('<i', d, i)[0]
@@ -263,7 +268,8 @@ class Emu:
         i = 0
         opsz = 4
         rex = 0
-        if d[i] == 0x66:
+        prefix66 = d[i] == 0x66
+        if prefix66:
             opsz = 2
             i += 1
         if 0x40 <= d[i] <= 0x4F:
@@ -485,6 +491,26 @@ class Emu:
         if op == 0x0F:
             op2 = d[i]
             i += 1
+            if op2 == 0xE2 and prefix66:
+                # PSRAD xmm, xmm/m128 (66 0F E2): arithmetic shift
+                # right of each packed signed dword by the count in
+                # the low 64 bits of the source; a count above 31
+                # fills each dword with its sign bit.  REX.R/B extend
+                # the xmm registers, REX.W is ignored, an unaligned
+                # m128 source is allowed and EFLAGS are untouched.
+                # Without 66h this is the MMX form, which this subset
+                # refuses (falls through to Fault).
+                reg, loc, i = self.ea(d, i, rex)
+                a = self.xmm[reg]
+                count = (self.xmm[loc[1]] if loc[0] == 'r' else self.mem.u(loc[1], 16)) & MASK
+                out = 0
+                for k in range(4):
+                    v = (a >> (32 * k)) & 0xFFFFFFFF
+                    v -= 1 << 32 if v >> 31 else 0
+                    out |= ((v >> count) & 0xFFFFFFFF) << (32 * k) if count <= 31 else \
+                        (0xFFFFFFFF if v < 0 else 0) << (32 * k)
+                self.xmm[reg] = out
+                return fin(i)
             if op2 == 0x42:
                 reg, loc, i = self.ea(d, i, rex)
                 # The destination is written either way: a 32-bit CMOVcc

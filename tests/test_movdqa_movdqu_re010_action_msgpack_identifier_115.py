@@ -111,6 +111,20 @@ class MovdqaMovdquTest(unittest.TestCase):
                     with self.assertRaises(mod.Fault):
                         mod.decode(FakeImage(bytes.fromhex(hexcode)), 0x1000)
 
+    def test_f2_refused_at_two_byte_dispatch_identifier(self):
+        # Identifier copy models no F2 form: F2 must be refused for every
+        # two-byte opcode, not only 10/11/6f/7f (F2 0F B6/C8 are #UD).
+        mod = MODULES[0]
+        for hexcode in ('f20fb6c0', 'f20fb7c0', 'f20fc8',
+                        'f20f8400000000', 'f20f0b', 'f20f1008', 'f20f1108'):
+            with self.subTest(code=hexcode):
+                with self.assertRaises(mod.Fault):
+                    mod.decode(FakeImage(bytes.fromhex(hexcode)), 0x1000)
+        # Bare forms still decode.
+        for hexcode, op in (('0fb6c0', 'movzx'), ('0fc8', 'bswap')):
+            ins = mod.decode(FakeImage(bytes.fromhex(hexcode)), 0x1000)
+            self.assertEqual(ins.op, op)
+
 
 if __name__ == '__main__':
     unittest.main()

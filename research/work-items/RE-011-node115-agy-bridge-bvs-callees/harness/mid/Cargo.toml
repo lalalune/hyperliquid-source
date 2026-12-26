@@ -1,0 +1,12 @@
+[package]
+name = "mid"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alt_u256 = { path = "../u2" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["raw_value", "unbounded_depth"] }
+rmp-serde = "=1.3.0"

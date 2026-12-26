@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "windows": [
+    {
+      "id": "node115-re006-agy-add-twap-2c2e230",
+      "target": "node115",
+      "component": "orderbook",
+      "section": ".text",
+      "start": 46326320,
+      "end": 46327762,
+      "target_body_sha256": "524be220fb1db890380a7da98dd294535d42a4a9f07226c11d37dedf05f9ce04",
+      "label": "add_twap (ExM layout, read-only spot apply) [clean-room rustc 1.95.0 reconstruction]",
+      "source_kind": "first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-006-node115-agy-orderbook-add-twap); zero non-relocation bytes modified",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1442,
+        "body_sha256": "524be220fb1db890380a7da98dd294535d42a4a9f07226c11d37dedf05f9ce04"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-agy-add-twap-2c2e230",
+        "target": "node115",
+        "component": "orderbook",
+        "section": ".text",
+        "start": 46326320,
+        "end": 46327762,
+        "target_body_sha256": "524be220fb1db890380a7da98dd294535d42a4a9f07226c11d37dedf05f9ce04",
+        "label": "add_twap (ExM layout, read-only spot apply) [clean-room rustc 1.95.0 reconstruction]",
+        "source_kind": "first-party clean-room rustc 1.95.0 rebuild",
+        "evidence": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1442,
+          "body_sha256": "17da0fc687fb1030eb96a556dc78d5947a7b66bdc341e6b021ac91c04abc6044"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-agy-add-twap-556caa0",
+      "target": "node115",
+      "component": "orderbook",
+      "section": ".text",
+      "start": 89574048,
+      "end": 89575586,
+      "target_body_sha256": "1484ee36c7ca48a4f483f54aa10cc27e96459e6fdf716e0fef4b940fb891047b",
+      "label": "add_twap (ExM layout, mutating spot apply) [clean-room rustc 1.95.0 reconstruction]",
+      "source_kind": "first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-006-node115-agy-orderbook-add-twap); zero non-relocation bytes modified",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/placed.bin",
+        "encoding": "binary",
+        "offset": 1442,
+        "length": 1538,
+        "body_sha256": "1484ee36c7ca48a4f483f54aa10cc27e96459e6fdf716e0fef4b940fb891047b"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-agy-add-twap-556caa0",
+        "target": "node115",
+        "component": "orderbook",
+        "section": ".text",
+        "start": 89574048,
+        "end": 89575586,
+        "target_body_sha256": "1484ee36c7ca48a4f483f54aa10cc27e96459e6fdf716e0fef4b940fb891047b",
+        "label": "add_twap (ExM layout, mutating spot apply) [clean-room rustc 1.95.0 reconstruction]",
+        "source_kind": "first-party clean-room rustc 1.95.0 rebuild",
+        "evidence": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 1442,
+          "length": 1538,
+          "body_sha256": "2031a533a852ac8782dec4f740b7c50d0d91f554a8f333e5e8946e0fe1336b1b"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-agy-add-twap-556d0b0",
+      "target": "node115",
+      "component": "orderbook",
+      "section": ".text",
+      "start": 89575600,
+      "end": 89577138,
+      "target_body_sha256": "fb670334cf4cb89f648c647f37dad428456de8d28ef2225310d8e01fb0f6834b",
+      "label": "add_twap (ExL layout, mutating spot apply) [clean-room rustc 1.95.0 reconstruction]",
+      "source_kind": "first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-006-node115-agy-orderbook-add-twap); zero non-relocation bytes modified",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/placed.bin",
+        "encoding": "binary",
+        "offset": 2980,
+        "length": 1538,
+        "body_sha256": "fb670334cf4cb89f648c647f37dad428456de8d28ef2225310d8e01fb0f6834b"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-agy-add-twap-556d0b0",
+        "target": "node115",
+        "component": "orderbook",
+        "section": ".text",
+        "start": 89575600,
+        "end": 89577138,
+        "target_body_sha256": "fb670334cf4cb89f648c647f37dad428456de8d28ef2225310d8e01fb0f6834b",
+        "label": "add_twap (ExL layout, mutating spot apply) [clean-room rustc 1.95.0 reconstruction]",
+        "source_kind": "first-party clean-room rustc 1.95.0 rebuild",
+        "evidence": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 2980,
+          "length": 1538,
+          "body_sha256": "2325a5b2751d97c7358b26c6cf4ffdd357fd9f44b94d7f6bf70e9cc66a09bb25"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-agy-orderbook-add-twap/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

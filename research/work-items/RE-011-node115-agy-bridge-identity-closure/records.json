@@ -1,0 +1,69 @@
+{
+  "packet": "RE-011-node115-agy-bridge-identity-closure",
+  "component": "bridge",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "pillars": {
+    "denominator": {
+      "counted_binary_inventory_windows": 424,
+      "counted_binary_inventory_bytes": 547440,
+      "first_party_windows": 388,
+      "first_party_bytes": 487350,
+      "union_distinct_functions": 425,
+      "owners_bridge_total": 417,
+      "owners_bridge_open": 0
+    },
+    "code_identity": {
+      "counted_raw_equal": 424,
+      "counted_raw_equal_bytes": 547440,
+      "first_party_raw_equal": 388,
+      "first_party_raw_equal_bytes": 487350,
+      "fde_extents_exact": 425,
+      "global_code_overlaps": 0
+    },
+    "call_and_got_closure": {
+      "code_destinations_total": 1201,
+      "code_destinations_registered": 1201,
+      "code_destinations_unregistered": 0,
+      "final_callees_closed": [
+        "0x3968880",
+        "0x396d0a0"
+      ],
+      "named_imports": [
+        "_Unwind_Resume",
+        "memcmp",
+        "memcpy"
+      ]
+    },
+    "data_and_vtable_closure": {
+      "data_refs_total": 777,
+      "data_refs_covered": 777,
+      "data_refs_uncovered": 0,
+      "by_section": {
+        ".rodata": 569,
+        ".data.rel.ro": 201,
+        ".data": 7
+      }
+    },
+    "unwind_and_exceptions": {
+      "counted_equal": 424,
+      "counted_missing": 0,
+      "first_party_equal": 388,
+      "first_party_missing": 0,
+      "dependency_equal": 113,
+      "dependency_missing": 0,
+      "final_callees_equal": 2
+    },
+    "progress_consistency": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": true
+      },
+      "total_function_windows": 424,
+      "raw_equal_bodies": 424,
+      "normalized_only_bodies": 0
+    }
+  }
+}

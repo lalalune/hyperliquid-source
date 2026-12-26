@@ -35,6 +35,57 @@ M64 = ev.M64
 ToolError, Boundary, Image, TraceMachine, Stream = ev.ToolError, ev.Boundary, ev.Image, ev.TraceMachine, ev.Stream
 fail = ev.fail
 
+# ---------------------------------------------------------------- psrlw extension
+_base_decode = ev.decode
+
+
+def decode(code, va):
+    """The base decoder plus psrlw (66 0F D1), decoded via the pxor form."""
+    p = 0
+    while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
+        p += 1
+    q = p + (1 if 0x40 <= code[p] <= 0x4f else 0)
+    if code[q] == 0x0f and code[q + 1] == 0xd1:
+        mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)),
+                         0x66 if 0x66 in code[:p] else None)
+        if mandatory != 0x66:
+            fail(f"psrlw without 66 mandatory prefix at {va:#x}")
+        c = bytearray(code)
+        c[q + 1] = 0xef
+        form = _base_decode(bytes(c), va)
+        form["op"] = 0x0fd1
+        form["bytes"] = bytes(code[:form["len"]])
+        return form
+    return _base_decode(code, va)
+
+
+ev.decode = decode
+
+
+class _PsrlwMachine(ev.TraceMachine):
+    def step(self, va):
+        f = self.fetch(va)
+        if f["op"] != 0x0fd1:
+            return super().step(va)
+        rm = f["rm"]
+        if rm[0] == "r":
+            src = self.xmm[rm[1]]
+        else:
+            at = self.ea(rm, f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            src = self.load(at, 16)
+        count = src & M64
+        dst = self.xmm[f["reg"]]
+        self.xmm[f["reg"]] = 0 if count > 15 else sum(
+            (((dst >> (16 * i)) & 0xffff) >> count) << (16 * i)
+            for i in range(8))
+        self.seen.add(va)
+        return (va + f["len"]) & M64
+
+
+TraceMachine = _PsrlwMachine
+
 # ---------------------------------------------------------------- target addresses (observed)
 ADD_RUN, MUL_RUN, PAIR_RUN = 0x5c15e20, 0x5c16080, 0x5c162b0
 SLOT_MUL, SLOT_ADD, SLOT_PAIR = 0x64eaec0, 0x64eaec8, 0x64eaed0  # RELATIVE words -> the run bodies

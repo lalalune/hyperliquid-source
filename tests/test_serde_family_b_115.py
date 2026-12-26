@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 before = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py'))['before']  # owners of that packet's rows before it moved them
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 PKT = ROOT / 'research/work-items/RE-002-node115-serde-family-b'
 
 
@@ -23,7 +24,7 @@ class SerdeFamilyB115(unittest.TestCase):
 
     def test_windows_and_shard(self):
         doc = json.loads((PKT / 'census.json').read_text())
-        shard = before(json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text())['windows'])
+        shard = before(l1_shared_before(json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text())['windows']))
         def census_entry(w):
             # A later link packet may re-point a window and keep this packet's entry as prior_candidate.
             while w and 'RE-002-node115-serde-family-b/' not in w['evidence']:

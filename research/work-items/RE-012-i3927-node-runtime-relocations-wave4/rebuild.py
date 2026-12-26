@@ -9,7 +9,8 @@ metadata.
 Pre-promotion and post-promotion idempotence:
 - Resolves live spans from `byte_progress.load_registry(REPO_ROOT)` and walks
   `ReplacedRows(REPO_ROOT, reg)` (skipping self-evidence candidates per #501)
-  until masking predicted slots to `0x00000000` matches `masked_source_sha256`.
+  until all predicted slots are declared relocations and masking them
+  to `0x00000000` matches `masked_source_sha256`.
 """
 
 from __future__ import annotations
@@ -297,7 +298,12 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
                 for po in pred_offsets:
                     buf[po : po + 4] = b"\x00\x00\x00\x00"
                 if sha256_bytes(bytes(buf)) == expected_msha:
-                    return cand, b, load_relocs(cand), replacements
+                    # A later placement can have the same masked digest
+                    # while already resolving these fields. Keep walking to
+                    # the input that actually declares every predicted slot.
+                    relocs = load_relocs(cand)
+                    if pred_offsets <= {r["offset"] for r in relocs if r["width"] == 4}:
+                        return cand, b, relocs, replacements
             replacements.append(cand)
         raise RuntimeError(f"Could not resolve base window for 0x{start:x}..0x{end:x}")
 

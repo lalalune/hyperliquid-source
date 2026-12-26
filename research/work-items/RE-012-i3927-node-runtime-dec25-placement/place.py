@@ -1,4 +1,4 @@
-"""Replay six node-runtime placements without running #115. MIT."""
+"""Replay ten node-runtime placements without running #115. MIT."""
 import importlib.util
 import json
 import struct
@@ -11,10 +11,17 @@ PACKETS = (
     "RE-009-i3910-storage-dec25-bootstrap-finish",
     "RE-012-i3927-node-runtime-dec25-wave3",
     "RE-012-i3927-node-runtime-dec25-wave4",
+    "RE-009-i3910-storage-dec25-nv-reader",
+    "RE-009-i3910-storage-dec25-gossip-rpc",
+    "RE-012-i3927-node-runtime-dec25-wave5",
 )
-# Multiple GOT slots have these addends. These choices were measured
-# against #115, not inferred from the compiled symbol alone.
-ALIASES = {0x5A8C0F0: 0x64E6EB0, 0x1689420: 0x64E0A98}
+# The three Arc calls use a slot measured against #115. The two Display
+# implementations share an address, but their symbols require different slots.
+ARC_DROP = "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE"
+DISPLAY = {
+    "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt": "u64",
+    "_RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt": "usize",
+}
 
 
 def verifier(packet):
@@ -63,16 +70,24 @@ def resolve(field, site, slots):
             raise ValueError("wrong imported slot")
         return addr
     options = slots[dest]
-    if dest in ALIASES:
-        if ALIASES[dest] not in options:
-            raise ValueError("selected slot does not refer to the recorded destination")
-        return ALIASES[dest]
-    addr, = options
+    if site["symbol"] == ARC_DROP and dest == 0x5A8C0F0:
+        addr = 0x64E6EB0
+    elif site["symbol"] in DISPLAY:
+        # Independent formatter evidence from the invalid UTF-8 path.
+        path = HERE.parent / "RE-009-i3910-link41/prediction.json"
+        display = json.loads(path.read_bytes())["display"]
+        if dest != int(display["shared_body"], 16):
+            raise ValueError("wrong Display implementation")
+        addr = int(display[DISPLAY[site["symbol"]]], 16)
+    else:
+        addr, = options
+    if addr not in options:
+        raise ValueError("selected slot does not refer to the recorded destination")
     return addr
 
 
 def place(body, start, fields):
-    """Write only the declared displacements and the two TLS relaxations."""
+    """Write only the declared displacements and the TLS relaxations."""
     out = bytearray(body)
     end = 0
     for field in fields:
@@ -110,7 +125,7 @@ def replay():
             if placed != target or first.sha(body) != r["source_body_sha256"]:
                 raise ValueError("body mismatch: " + r["id"])
             rows.append(dict(id=r["id"], start=r["start"], end=r["end"], length=len(body),
-                             source_offset=len(blob), original=packet, object_sha256=first.sha(body),
+                             source_offset=len(blob), object_offset=r["source_offset"], original=packet, object_sha256=first.sha(body),
                              source_body_sha256=first.sha(placed), target_body_sha256=first.sha(target),
                              raw_equal_before=sum(a == b for a, b in zip(body, target)),
                              raw_equal_after=len(placed), relocations=[], placements=fields))

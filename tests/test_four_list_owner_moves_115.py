@@ -4,6 +4,7 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -12,6 +13,10 @@ PACKET = ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'
 spec = importlib.util.spec_from_file_location('four_list_owner_moves', PACKET / 'owner_moves.py')
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
+sys.path.append(str(tool.OWNERS))
+from moved import TABLE, restore  # noqa: E402
+
+LATER = TABLE.with_name('agreed-vaults-moves.tsv')  # moved after the lists were counted: the lists still have 22 of them and lack 3
 
 
 class FourListOwnerMoves(unittest.TestCase):
@@ -19,7 +24,7 @@ class FourListOwnerMoves(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = tool.moves()
         cls.lists = {c: tool.counted(c) for c in tool.LISTS}
-        cls.now = {w['start']: tool.owner(w) for _, w in tool.windows()}
+        cls.now = {w['start']: tool.owner(w) for w in restore((w for _, w in tool.windows()), LATER)}
         cls.end = {w['start']: w['end'] for _, w in tool.windows()}
         cls.moved = {a: r for a, r in cls.rows.items() if r['verdict'] == 'move'}
 
