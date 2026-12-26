@@ -113,7 +113,18 @@ def shard(census):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_EXACT = ['$ git rev-parse --short HEAD', '1d2ebfad99', '', '$ python3 research/work-items/RE-001-node115-foundation-p07-dupkey-json/verify.py --rebuild $TMPDIR/pk1/objects --self-test', 'RE-001-node115-foundation-p07-dupkey-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 9 bytes 8567 raw equal 7605 ambiguous 0 controls rejected 6', '', '$ python3 research/work-items/RE-001-node115-foundation-p07-dupkey-json/verify.py --rebuild $TMPDIR/pk2/objects --self-test', 'RE-001-node115-foundation-p07-dupkey-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 9 bytes 8567 raw equal 7605 ambiguous 0 controls rejected 6', '', '$ cmp <(cat $TMPDIR/pk1/objects/*.o | sha256sum) <(cat $TMPDIR/pk2/objects/*.o | sha256sum) && echo objects-identical || echo objects-differ', 'objects-identical', '', '$ python3 research/work-items/RE-001-node115-foundation-p07-dupkey-json/near.py $TMPDIR/pk1/objects <15 open visitors>   (K=1: best body of equal-ish length, mnemonic similarity)', '0x46fefd0 780 0.885 809 _ZN175', '0x470e300 948 0.782 811 _ZN175', '0x4707bf0 1010 0.898 947 _ZN17', '0x47027b0 1060 0.922 1030 _ZN1', '0x470b2d0 1066 0.897 970 _ZN17', '0x4700820 1082 0.867 1184 _ZN1', '0x4710e90 1131 0.944 1045 _ZN1', '0x47068c0 1152 0.924 1001 _ZN1', '0x470a210 1168 0.926 1184 _ZN1', '0x46fc760 1186 0.956 1118 _ZN1', '0x4704dc0 1201 0.930 1201 _ZN1', '0x46ff2e0 1251 0.936 1187 _ZN1', '0x46fb490 1389 0.916 1456 _ZN1', '0x4701c90 1466 0.927 1424 _ZN1', '0x470f750 1498 0.926 1428 _ZN1']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", type=Path, help="objects directory written by build.sh")
     ap.add_argument("--write", action="store_true")
