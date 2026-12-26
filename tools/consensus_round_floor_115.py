@@ -366,6 +366,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x9B:
+        # WAIT/FWAIT (Intel SDM Vol. 2): no x87 state is modelled,
+        # so this is a synchronization no-op like lfence/mfence.
+        return finish("fwait")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1033,6 +1037,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "fwait":
+            pass
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
