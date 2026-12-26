@@ -456,6 +456,14 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x73 and opsize:
+            reg, rm = modrm(True)
+            if reg & 7 not in (2, 3, 6, 7):
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({2: "psrlq", 3: "psrldq", 6: "psllq", 7: "pslldq"}[reg & 7], rm, ("i", value), 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1364,6 +1372,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("psllq", "pslldq", "psrldq"):
+            # SSE2 imm8 shifts psrld (66 0F 72 /2), psllq
+            # (66 0F 73 /6), pslldq (66 0F 73 /7) and psrldq
+            # (66 0F 73 /3): lane shifts by the imm8 count,
+            # byte shifts for the dq forms; an oversized
+            # count zeroes the result.
+            count = row.b[1] if row.b[0] == "i" else \
+                min(self.vector(row.b) & MASK[8], 128)
+            value = self.xmm[row.a[1]]
+            if op == "pslldq":
+                self.xmm[row.a[1]] = 0 if count >= 16 else \
+                    (value << (8 * count)) & ((1 << 128) - 1)
+            elif op == "psrldq":
+                self.xmm[row.a[1]] = 0 if count >= 16 else value >> (8 * count)
+            else:
+                size = 32 if op == "psrld" else 64
+                mask = (1 << size) - 1
+                lanes = []
+                for i in range(128 // size):
+                    lane = (value >> (size * i)) & mask
+                    if count >= size:
+                        lane = 0
+                    elif op == "psrld":
+                        lane >>= count
+                    else:
+                        lane = (lane << count) & mask
+                    lanes.append(lane)
+                self.xmm[row.a[1]] = sum(
+                    lane << (size * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
