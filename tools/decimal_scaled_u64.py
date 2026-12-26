@@ -203,9 +203,11 @@ def decode(data, off, va):
     """Decode the length of one 64-bit instruction, or raise on an unknown form."""
     p = off
     wide16 = False
+    addr32 = False
     rep = 0
     while data[p] in PREFIXES:
         wide16 = wide16 or data[p] == 0x66
+        addr32 = addr32 or data[p] == 0x67
         if data[p] in (0xf2, 0xf3):
             rep = data[p]
         p += 1
@@ -215,7 +217,7 @@ def decode(data, off, va):
         p += 1
     op = data[p]
     p += 1
-    iz = 2 if wide16 else 4
+    iz = 2 if wide16 and not rex & 8 else 4  # REX.W overrides 66: imm32, not imm16
 
     def done(end, key, modrm=None, rel=None):
         size = end - off
@@ -288,7 +290,7 @@ def decode(data, off, va):
     if op == 0xc2:
         return done(p + 2, op)
     if op in (0xa0, 0xa1, 0xa2, 0xa3):
-        return done(p + 8, op)
+        return done(p + (4 if addr32 else 8), op)  # moffs width follows address size (67)
     fail(f"unknown opcode {op:#x} at {va:#x}")
 
 
