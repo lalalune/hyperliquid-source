@@ -1536,12 +1536,12 @@ def generate(out):
         digest = hashlib.sha256(got["out"]).hexdigest()[:16] if "out" in got else got.get("error", "-")
         lines.append(f"{i}\t{c['mode']}\t{c['cap']:#x}\t{c['ptr']:#x}\t{c['h']:#x}\t{dealloc}\t"
                      f"{len(got.get('calls', []))}\t{digest}\t{'yes' if ok else 'NO'}")
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     (out / "layout.tsv").write_text(
         "out_offset\tsource\tsource_offset\tlength\tread\tmeaning\n"
-        + "".join(f"{d:#06x}\t{s}\t{o:#05x}\t{n:#x}\t{w}\t{t}\n" for d, s, o, n, w, t in LAYOUT))
+        + "".join(f"{d:#06x}\t{s}\t{o:#05x}\t{n:#x}\t{w}\t{t}\n" for d, s, o, n, w, t in LAYOUT), encoding="utf-8", newline="\n")
     lines = ["address\tbytes\trole\texecuted"]
     hit = total = 0
     for va, f in decoded:
@@ -1552,15 +1552,15 @@ def generate(out):
             hit += run
             total += 1
         lines.append(f"{va:#x}\t{f['bytes'].hex()}\t{'body' if va < pad else 'landing-pad'}\t{run}")
-    (out / "instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image, cases)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad,
                "body_instructions_executed": [hit, total], "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
