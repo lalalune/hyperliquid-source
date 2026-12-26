@@ -17,7 +17,7 @@ class ConsensusL1MapGetP01Tests(unittest.TestCase):
         self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
         rows = (PACKET / "MANIFEST.sha256").read_text().split("\n")
         rows = [r.split("  ", 1) for r in rows if r]
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual({rel for _, rel in rows}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'placed.bin', 'records.json', 'verify.py'})
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
