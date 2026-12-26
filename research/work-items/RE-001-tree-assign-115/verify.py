@@ -272,7 +272,25 @@ def check_model_tests():
         fail("model tests did not pass: %s" % out)
 
 
+EXPECTED_FRAMES_EXACT = ['00349084 0000000000000028 00349088 FDE cie=00000000 pc=0000000005d4cfd0..0000000005d4d041', '0073284c 000000000000004c 00002620 FDE cie=00730230 pc=0000000005d4e6a0..0000000005d4ea62', '007328c0 0000000000000034 00002694 FDE cie=00730230 pc=0000000005d4ea90..0000000005d4ec32', '00733000 0000000000000050 00002dd4 FDE cie=00730230 pc=0000000005d56320..0000000005d56f45', '00735018 000000000000004c 00004dec FDE cie=00730230 pc=0000000005d80440..0000000005d81813']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+EXPECTED_RECORDS_EXACT = {'artifact_path': 'work/hl-node-115.bin', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'assign': {'address': '0x5d4ea90', 'argument': 'destination container in rdi, source container in rsi', 'fde': '0x5d4ea90..0x5d4ec32', 'rebuilder_call_site': '0x5d4eb1e', 'returns': 'void', 'self_assign': 'no effect', 'size_bytes': 426}, 'census': {'assign_direct_call_count': 4, 'assign_direct_call_sites': ['0x5d56a7f', '0x5d56a93', '0x5d80c27', '0x5d80c3b'], 'rebuilder_direct_call_count': 3, 'rebuilder_direct_call_sites': ['0x5d4e768', '0x5d4e851', '0x5d4eb1e'], 'relative_addend_count': 0, 'stored_qword_count': 0, 'tail_jump_count': 0}, 'container': {'count_offset': '0x28', 'header_offset': '0x08', 'root_offset': '0x10', 'slot18_rule': "last node of the root's +0x10 walk", 'slot20_rule': "last node of the root's +0x18 walk"}, 'leftover': {'advance': "+0x10 successor loaded before the node's own deletes", 'order': ['teardown of +0x18 child subtree', 'dispose string B', 'dispose string A', 'delete node with size 0x60'], 'start': 'pool[0]'}, 'node': {'child_offset': '0x18', 'link_offset': '0x08', 'next_offset': '0x10', 'size': '0x60', 'string_a_capacity_slot': '0x30', 'string_a_pointer': '0x20', 'string_b_capacity_slot': '0x50', 'string_b_pointer': '0x40'}, 'orphan': {'example': 'old root with three children: the pool entry is the middle child, the third child is orphaned', 'mechanism': "a simple-case pop clears the new pool head's +0x10 link and a splice-case pop clears the spliced node's +0x18 link; a node reachable only through a cleared link is neither reused nor destroyed"}, 'pool': {'entry_rule': "old +0x20 node's +0x10 successor when it exists, else the old +0x20 node itself", 'pair': ['pool[0] is the old root', 'pool[1] is the take head'], 'pop': {'empty': 'pool[1] is 0, allocate instead', 'nxt_null': 'pool[1] becomes nxt (0) and pool[0] is cleared', 'simple': "nxt's +0x10 is cleared", 'splice': "nxt's +0x18 is cleared, pool[1] walks from nxt's next down its +0x18 chain to the deepest node, then to that node's +0x10 successor when one exists", 'taken': 'head in every case'}}, 'rebuilder': {'address': '0x5d4e6a0', 'arguments': 'source node in rdi, link in rsi, pool in rdx', 'fde': '0x5d4e6a0..0x5d4ea62', 'returns': 'new root node', 'size_bytes': 962}, 'string_rule': {'builder_inline_max': 15, 'heap_delete': 'delete(ptr, capacity + 1)', 'inline_when': 'stored pointer equals the address of its own capacity/inline slot (+X+0x10)', 'rebuild_order': 'string A first, then string B', 'reuse_dispose_order': 'string B first, then string A', 'size_field_read': False}, 'task': 'RE-001', 'teardown_callee': {'address': '0x5d4cfd0', 'fde': '0x5d4cfd0..0x5d4d041', 'reference': 'open PR #2409 pins the teardown semantics; referenced, not re-claimed'}}
+
+def records_exact_mismatch(value):
+    return None if value == EXPECTED_RECORDS_EXACT else 'records.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if frames_exact_mismatch((_packet / 'frames.txt').read_text().splitlines()):
+        raise SystemExit('frames.txt exact mismatch')
+    if records_exact_mismatch(__import__('json').loads((_packet / 'records.json').read_text())):
+        raise SystemExit('records.json exact mismatch')
+
 def main():
+    _exact_packet_check()
     check_digest()
     check_manifest()
     check_excerpts()
