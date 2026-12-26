@@ -51,15 +51,29 @@ def fail(msg):
     sys.exit(1)
 
 
+def provenance_mismatch(files):
+    """None iff provenance binds DIGEST to the node #115 artifact.
+
+    The old check only required DIGEST to appear somewhere in the
+    provenance digest list, so the node #115 entry could name a
+    different digest as long as some other file kept this one.
+    """
+    entries = [f for f in files
+               if isinstance(f, dict)
+               and f.get("path") == "artifacts/node/115/hl-node"]
+    if len(entries) != 1 or entries[0].get("sha256") != DIGEST:
+        return "provenance/artifacts.json"
+    return None
+
+
 def main():
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
     prov = json.loads((ROOT / "provenance/artifacts.json").read_text())
-    digests = [f["sha256"] for f in prov["files"]]
-    if DIGEST not in digests:
-        fail("digest not present in provenance/artifacts.json")
+    if provenance_mismatch(prov["files"]):
+        fail("provenance digest not bound to artifacts/node/115/hl-node")
     # 2. manifest
     manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
     seen = {}
