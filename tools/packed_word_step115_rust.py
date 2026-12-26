@@ -153,7 +153,7 @@ def native_record(data):
         if len(instructions) != owner['instructions'] or sum(i.size for i in instructions) != len(body):
             raise ValueError('Incomplete native partition')
         owner['capstone'] = [
-            f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip()
+            f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(" \t\r\n")
             for i in instructions
         ]
     return record
