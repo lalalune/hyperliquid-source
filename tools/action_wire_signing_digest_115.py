@@ -379,6 +379,20 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x7B == 0x78 and window[pos + 1] == 0xAE:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] == "x" or reg & 7 not in (2, 3):
+            raise EvidenceError("vldmxcsr/vstmxcsr operand at %#x" % va)
+        return finish("vldmxcsr" if reg & 7 == 2 else "vstmxcsr", rm, None, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 3 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7B == 0x78 and window[pos + 2] == 0xAE:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x" or reg & 7 not in (2, 3):
+            raise EvidenceError("vldmxcsr/vstmxcsr operand at %#x" % va)
+        return finish("vldmxcsr" if reg & 7 == 2 else "vstmxcsr", rm, None, 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1477,24 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vldmxcsr", "vstmxcsr"):
+            # AVX MXCSR access (Intel SDM): vldmxcsr
+            # (VEX.LIG.0F AE /2) loads the 32-bit MXCSR from
+            # m32 and vstmxcsr (VEX.LIG.0F AE /3) stores it;
+            # VEX.vvvv is reserved, pp=00, L and W ignored.
+            # Only bits 15:0 are defined (flags, DAZ, masks,
+            # rounding control, FTZ); a load with reserved
+            # bits set faults, modelled here as Halt.  The
+            # architectural reset value is 0x1F80.
+            if op == "vldmxcsr":
+                value = self.memory.read(self.address(row.a), 4)
+                if value & ~0xFFFF:
+                    raise Halt("vldmxcsr reserved MXCSR bits %#x at %#x"
+                               % (value, row.va))
+                self.mxcsr = value
+            else:
+                self.memory.write(self.address(row.a), 4,
+                                  getattr(self, "mxcsr", 0x1F80))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
