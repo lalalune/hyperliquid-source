@@ -251,7 +251,130 @@ No original Rust type, field name, units, protocol meaning, caller argument prov
 VERIFY_SCRIPT = '#!/usr/bin/env python3\n"""Fail closed on packet file additions or changed content."""\nimport hashlib\nfrom pathlib import Path\n\nfolder = Path(__file__).resolve().parent\nexpected = {\'README.md\', \'records.json\', \'verify.py\', \'MANIFEST.sha256\'}\nif {p.name for p in folder.iterdir()} != expected:\n    raise SystemExit(\'packet whitelist mismatch\')\nlines = (folder/\'MANIFEST.sha256\').read_text().splitlines()\nexpected_files = (\'README.md\', \'records.json\', \'verify.py\')\nif len(lines) != len(expected_files):\n    raise SystemExit(\'manifest length mismatch\')\nfor line, name in zip(lines, expected_files):\n    digest, separator, filename = line.partition(\'  \')\n    if separator != \'  \' or filename != name or digest != hashlib.sha256((folder/name).read_bytes()).hexdigest():\n        raise SystemExit(\'manifest mismatch\')\nprint(\'Packet whitelist and manifest verified\')\n'
 
 
+
+def _exact_emit_text(value):
+    if type(value) is not str or any(
+            ch in value for ch in '\t\n\r\x00'):
+        raise ValueError('emit requires plain exact text cells')
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('emit requires UTF-8 text cells') from None
+    return value
+
+
+def _exact_emit_cell(cell):
+    if type(cell) is int:
+        return cell
+    return _exact_emit_text(cell)
+
+
+def _exact_emit_header(header):
+    if type(header) not in (list, tuple) or not header:
+        raise ValueError('emit requires a non-empty exact header')
+    for cell in header:
+        _exact_emit_text(cell)
+        if not cell:
+            raise ValueError('emit requires named header cells')
+    if len(set(header)) != len(header):
+        raise ValueError('emit requires unique header cells')
+    return header
+
+
+def _exact_emit_rows(header, rows):
+    _exact_emit_header(header)
+    if type(rows) in (str, bytes, dict):
+        raise ValueError('emit requires exact rows')
+    try:
+        rows = list(rows)
+    except TypeError:
+        raise ValueError('emit requires exact rows') from None
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('emit row does not match its header')
+        for cell in row:
+            _exact_emit_cell(cell)
+    return rows
+
+
+def _exact_emit_json(value, _active=()):
+    # Exact JSON evidence only: dicts with UTF-8 text keys, lists,
+    # and str/int/bool/None/finite-float leaves. Tuples, int keys,
+    # NaN/Infinity, bytes and lone-surrogate text would be silently
+    # rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        if id(value) in _active:
+            raise ValueError('emit requires acyclic JSON values')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('emit requires exact JSON text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'emit requires UTF-8 JSON text keys') from None
+            _exact_emit_json(item, _active + (id(value),))
+    elif type(value) is list:
+        if id(value) in _active:
+            raise ValueError('emit requires acyclic JSON values')
+        for item in value:
+            _exact_emit_json(item, _active + (id(value),))
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('emit requires UTF-8 JSON text') from None
+    elif type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError('emit requires finite JSON numbers')
+    elif type(value) is not int and type(value) is not bool \
+            and value is not None:
+        raise ValueError('emit requires exact JSON values')
+    return value
+
+
+def _exact_emit_name(name):
+    _exact_emit_text(name)
+    if not name or '/' in name or '\\' in name or name in ('.', '..'):
+        raise ValueError('emit requires a plain packet file name')
+    return name
+
+
+def _exact_emit_tables(tables):
+    if type(tables) is not dict or not tables:
+        raise ValueError('emit requires exact packet tables')
+    for filename, table in tables.items():
+        _exact_emit_name(filename)
+        if type(table) not in (list, tuple) or len(table) != 2:
+            raise ValueError('emit requires exact packet tables')
+        _exact_emit_rows(table[0], table[1])
+    return tables
+
+
+def _exact_emit_int(value):
+    if type(value) is not int:
+        raise ValueError('emit requires exact integer counts')
+    return value
+
+
+
+def _exact_emit_record(record):
+    _exact_emit_json(record)
+    # The README renders instruction rows into a Markdown table and
+    # caller sites into a list: a newline or pipe in a rendered text
+    # field fabricates extra table rows/cells in the packet.
+    if type(record) is dict:
+        for row in record.get('instructions') or []:
+            if type(row) is dict:
+                for field in ('bytes', 'instruction'):
+                    value = row.get(field)
+                    if type(value) is str and any(
+                            ch in value for ch in '\n\r|'):
+                        raise ValueError(
+                            'emit requires plain exact instruction text')
+    return record
 def emit(out, record):
+    _exact_emit_record(record)
     out.mkdir(parents=True, exist_ok=True)
     (out/'records.json').write_text(json.dumps(record,indent=2)+'\n')
     (out/'README.md').write_text(readme(record))
