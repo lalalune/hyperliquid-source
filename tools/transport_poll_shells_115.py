@@ -169,6 +169,8 @@ def decode(code, va):
         return v
 
     def done(*args, **kw):
+        if lock and not (args and args[0] in ("add","adc","and","or","sbb","sub","xor","inc","dec","neg","not","xchg","xadd","cmpxchg","cmpxchg8b","bts","btr","btc") and len(args)>2 and isinstance(args[2],tuple) and args[2] and args[2][0]=='m'):
+            raise ValueError('lock prefix on a non-lockable instruction at %#x' % va)
         return Insn(va, bytes(code[:p]), *args, **kw)
 
     def byte_check(operand):
