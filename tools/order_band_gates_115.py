@@ -459,12 +459,16 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
-        if two == 0x2C and repne:
-            reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
-        if two == 0x2A and repne:
-            reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, width)
+        if two in (0x2A, 0x2C, 0x2D) and (rep or repne):
+            # Scalar int<->float conversions: F2 selects the double
+            # forms, F3 the single forms. The integer operand is
+            # r/m32, or r/m64 with REX.W; a 66 prefix is ignored.
+            reg, rm = modrm(two != 0x2A)
+            op = {(0x2A, True): "cvtsi2sd", (0x2A, False): "cvtsi2ss",
+                  (0x2C, True): "cvttsd2si", (0x2C, False): "cvttss2si",
+                  (0x2D, True): "cvtsd2si", (0x2D, False): "cvtss2si"}[(two, repne)]
+            dest = ("x", reg) if two == 0x2A else ("r", reg)
+            return finish(op, dest, rm, 8 if wide else 4)
         if two == 0xC4 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -1265,16 +1269,35 @@ class Machine:
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
-        elif op == "cvttsd2si":
-            value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
-            if value != value or not -bound <= value < bound:
-                self.put(row.a, row.width, 1 << (8 * row.width - 1))
+        elif op in ("cvttsd2si", "cvttss2si", "cvtsd2si", "cvtss2si"):
+            # CVTT* truncates; CVT* rounds to nearest, ties to even
+            # (the default MXCSR mode this model assumes). NaN and
+            # out-of-range results give the indefinite integer.
+            if op.endswith("sd2si"):
+                value = to_float(self.low(row.b))
+            elif row.b[0] == "x":
+                value = struct.unpack("<f", struct.pack(
+                    "<I", self.xmm[row.b[1]] & MASK[4]))[0]
             else:
-                self.put(row.a, row.width, int(value))
-        elif op == "cvtsi2sd":
+                value = struct.unpack("<f", struct.pack(
+                    "<I", self.memory.read(self.address(row.b), 4)))[0]
+            bound = 1 << (8 * row.width - 1)
+            if value != value or value in (math.inf, -math.inf):
+                result = -bound
+            else:
+                result = int(value) if op.startswith("cvtt") else round(value)
+                if not -bound <= result < bound:
+                    result = -bound
+            self.put(row.a, row.width, result)
+        elif op in ("cvtsi2sd", "cvtsi2ss"):
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            if value & SIGN[row.width]:
+                value -= 1 << (8 * row.width)
+            if op == "cvtsi2sd":
+                self.set_low(row.a[1], to_bits(float(value)))
+            else:
+                bits = struct.unpack("<I", struct.pack("<f", float(value)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
