@@ -282,7 +282,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_RELATIONS_EXACT = {'counterfactuals': [{'mutated': ['suppressed', 11, None], 'new_byte': 116, 'original': ['proceed-first', 10, None], 'va': '0x1509d8b'}, {'mutated': ['suppressed', 11, None], 'new_byte': 133, 'original': ['proceed-second', 0, 10], 'va': '0x1509da1'}, {'mutated': ['suppressed', 9, None], 'new_byte': 201, 'original': ['suppressed', 11, None], 'va': '0x150a085'}], 'limits': 'The period helper result low bytes are inputs. No elapsed-time units, clock execution, lock semantics or full critical-message reporting behavior is inferred. The first nonzero result skips the second predicate and retains the existing count.', 'native_operands': {'first_branch': 117, 'first_period': 300.0, 'second_branch': 132, 'second_period': 1.0, 'step': 193}, 'projection_cases': 64}
+
+def relations_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_EXACT else 'relations.json'
+
+EXPECTED_SCOPE_CHECK_EXACT = {'checked_at': '2026-11-04T00:32:02.182576+00:00', 'base': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'pull_requests': 2615, 'highest_number': 2618, 'open': 593, 'merged': 1775, 'changed_file_records': 44273, 'without_patch': 5768, 'method': 'All-state paginated pulls plus title/body/changed-path/patch search. Cache reused only with unchanged head AND base. Semantic near-matches read and distinguished; final live recheck recorded before submission.', 'prior_work': [148, 1878], 'conclusion': 'No overlapping semantic claim found within stated audit limits.', 'limits': ['Unpublished or undeclared work cannot be ruled out.', 'Some file records omit patches; #1151 hits GitHub 3000-file limit.', 'Address/text matching is not an exhaustive semantic-equivalence proof.'], 'closed_unmerged': 247, 'search_pattern': '0x1509b70|0x1544990|critical.{0,40}(repeat|suppress|thrott)|crit_msg.{0,30}(timer|300|repeat)', 'matching_pull_requests': [], 'main_address_literal_matches': [], 'historical_evidence_blob_audit': 'history-audit.json', 'closest_semantic_boundary': 'See the explicit prior-work distinctions in README.md. Address-only novelty was insufficient: candidate EMA, singleton, daily-rotation, registry and firewall-cycle questions were discarded because earlier PRs covered their semantics.'}
+
+def scope_check_exact_mismatch(value):
+    return None if value == EXPECTED_SCOPE_CHECK_EXACT else 'scope-check.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relations_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
+    if scope_check_exact_mismatch(_exact_json.load(open(_exact_dir / 'scope-check.json'))):
+        raise AssertionError('scope-check.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
