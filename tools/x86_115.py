@@ -324,6 +324,11 @@ def decode(read, va):
     if byte == 0x68:
         value = immediate(2 if stack == 2 else 4)
         return finish("pushi", ("i", value), w=stack)
+    if byte in (0xC2, 0xC3, 0xC8, 0xC9) and opsize and not wide:
+        # 66h RET/ENTER/LEAVE move a 16-bit stack slot and frame
+        # pointer (REX.W overrides 66h); only the 64-bit form is
+        # modeled, so refuse instead of executing it as 64-bit.
+        raise EvidenceError("opsize16 ret/enter/leave at %#x" % va)
     if byte == 0xC2:
         return finish("ret", target=immediate(2) & 0xFFFF)
     if byte == 0xC9:
@@ -392,7 +397,7 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
-        return finish("ret")
+        return finish("ret")  # opsize16 form refused above
     if byte == 0xCC:
         return finish("int3")
     if byte in (0xC6, 0xC7):
@@ -402,6 +407,10 @@ def decode(read, va):
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
+    if byte in (0xE8, 0xE9) and opsize and not wide:
+        # 66h near CALL/JMP takes a rel16 operand, not rel32;
+        # reading 4 bytes would misstate both length and target.
+        raise EvidenceError("opsize16 near branch at %#x" % va)
     if byte == 0xE8:
         rel = immediate(4)
         return finish("call", target=va + pos + rel)
@@ -427,6 +436,10 @@ def decode(read, va):
         w = 1 if byte == 0xFE else width
         if kind in (0, 1):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
+        if byte == 0xFF and kind in (2, 4) and opsize and not wide:
+            # 66h CALL/JMP r/m16 pushes/truncates to 16 bits; only
+            # the 64-bit indirect form is modeled.
+            raise EvidenceError("opsize16 indirect branch at %#x" % va)
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         if byte == 0xFF and kind == 4:
@@ -710,6 +723,9 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
         if 0x80 <= two <= 0x8F:
+            if opsize and not wide:
+                # 66h near Jcc takes a rel16 operand, not rel32.
+                raise EvidenceError("opsize16 near branch at %#x" % va)
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
