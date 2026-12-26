@@ -449,12 +449,10 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
-        if two == 0xAB:
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
-            reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two],
+                          rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -991,23 +989,34 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op in ("btr", "btsr") and row.a[0] == "m" and row.b[0] == "r":
-            # A register index into memory is a signed bit offset from the base
-            # address; it is not masked to the operand width.
-            index = self.get(row.b, width)
-            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
-            self.cf = bool(byte & mask)
-            if op == "btsr":
-                self.memory.write(addr, 1, byte | mask)
-        elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+        elif op in ("bt", "btsr", "btr", "btc") and row.b[0] == "r":
+            if row.a[0] == "m":
+                # A register index into memory is a signed bit offset
+                # from the base address; it is not masked to the
+                # operand width.
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
+                self.cf = bool(byte & mask)
+                if op == "btsr":
+                    self.memory.write(addr, 1, byte | mask)
+                elif op == "btr":
+                    self.memory.write(addr, 1, byte & ~mask)
+                elif op == "btc":
+                    self.memory.write(addr, 1, byte ^ mask)
+            else:
+                bit = self.get(row.b, width) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                if op == "btsr":
+                    value |= 1 << bit
+                elif op == "btr":
+                    value &= ~(1 << bit)
+                elif op == "btc":
+                    value ^= 1 << bit
+                if op != "bt":
+                    self.put(row.a, width, value)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
