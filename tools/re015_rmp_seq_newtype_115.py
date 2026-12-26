@@ -2043,7 +2043,7 @@ def generate(out, per_body=PER_BODY):
         lines.append(f"{r['va']:#x}\t{r['end']:#x}\t{r['insns']}\t{fam}\t{layout}\t{stride:#x}\t{r['flag']:#x}\t"
                      f"{','.join(f'{o:#x}' for o in r['cfg_offsets']) or '-'}\t{r['hdr']:#x}\t{r['direct']:#x}\t"
                      f"{r['compound']:#x}\t{r['end_fn']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tname_hex\tlength\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents\treserves"]
     for c, got, _ in results:
@@ -2056,12 +2056,12 @@ def generate(out, per_body=PER_BODY):
                                 str(c["room"]), hexs(c["prefix"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(), short or "-",
                                 str(len(got["reserves"]))]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tfde_size\tcompound_end_family_layout\tcompound_end_calls\tstatus"]
     for va, size, fams, n, status in scan:
         lines.append(f"{va:#x}\t{size}\t{fams}\t{n}\t{status}")
-    (out / "family-scan.tsv").write_text("\n".join(lines) + "\n")
+    (out / "family-scan.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["compound_end\tlayout\tcase\tcap\tbuffer_len\tcount\tfault\tout_len\tout_sha256\tresult\tevents"]
     for c, got, _ in eresults:
@@ -2071,17 +2071,17 @@ def generate(out, per_body=PER_BODY):
                                 f"{c['count']:#x}", "-" if c["fault"] is None else str(c["fault"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(),
                                 ",".join(f"{e[0]}:{e[1]:#x}" for e in got["events"]) or "-"]))
-    (out / "end-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "end-cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{'body' if va in BODIES else 'real-callee'}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     kinds = {}
@@ -2120,7 +2120,7 @@ def generate(out, per_body=PER_BODY):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
