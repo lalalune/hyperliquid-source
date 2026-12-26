@@ -16,6 +16,25 @@ FIELDS = {27: ("9drop_slow", 0x64e4cb8, SLOW), 42: ("3pop17", POP, None),
 arc.OUT = Path("work/re001-subscriber-channel")
 
 
+EXPECTED_MAIN_EXACT = ['#[global_allocator]', 'static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'fn main() {', '    std::hint::black_box(up::release as *const ());', '    std::hint::black_box(tokio::sync::mpsc::queue_pop::<up::Message>());', '    std::hint::black_box(tokio::sync::mpsc::channel_drop::<up::Message>());', '}']
+
+def main_exact_mismatch(value):
+    return None if list(value) == EXPECTED_MAIN_EXACT else 'main.rs'
+
+EXPECTED_UP_EXACT = ['use std::sync::Arc;', 'pub type Message = (Arc<Vec<u8>>,std::time::Instant);', '#[inline(never)]', 'pub fn release(m: Arc<Vec<u8>>) { drop(m) }']
+
+def up_exact_mismatch(value):
+    return None if list(value) == EXPECTED_UP_EXACT else 'up.rs'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if main_exact_mismatch((_packet / 'main.rs').read_text().splitlines()):
+        raise SystemExit('main.rs exact mismatch')
+    if up_exact_mismatch((_packet / 'up.rs').read_text().splitlines()):
+        raise SystemExit('up.rs exact mismatch')
+
+_exact_packet_check()
+
 def locate(img):
     pc, = [pc for pc, (name, size) in img.functions.items()
            if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan" in name and "bounded..Semaphore" in name]
