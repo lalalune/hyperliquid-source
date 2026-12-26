@@ -37,6 +37,13 @@ Location count, byte pin or initial value fails
 verification rather than silently rewriting the packet.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -439,7 +446,7 @@ def analyze(data):
     pins = {}
     for name, (va, want) in BYTE_PINS.items():
         got = va_slice(data, secs, va,
-                       len(bytes.fromhex(want))).hex()
+                       len(strict_fromhex(want))).hex()
         check(got == want, 'byte pin drift: %s' % name)
         pins[name] = {'va': hex(va), 'bytes': want}
 
