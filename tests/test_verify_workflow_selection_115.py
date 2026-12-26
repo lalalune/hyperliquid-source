@@ -13,7 +13,7 @@ or the fresh-clone doc whose tests pin them against the workflow, the
 Makefile and each other, for the devcontainer inputs whose test pins the
 Dockerfile against .nvmrc, package.json and config/rea.json, for a data file
 a tool loads (config/rea.json, the catalogue inputs, the artifacts
-manifest, the research/questions records), and for a change under
+and imports/sources manifests, the research/questions records), and for a change under
 src/<crate>/, whose source tests
 read by path (ROOT / "src" / "info-api" / ...), which matched no
 rule at all either.
@@ -91,6 +91,10 @@ class VerifyWorkflowSelection(unittest.TestCase):
                 "tools/catalogue.py",
             ),
             ("provenance/artifacts.json", "tools/artifacts.py"),
+            (
+                "provenance/imports.json provenance/sources.json",
+                "tools/verify_imports.py",
+            ),
             ("'research/questions/*.json'", "tools/question_registry.py"),
         ]:
             self.assertIn(
