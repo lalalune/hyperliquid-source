@@ -212,6 +212,36 @@ class Machine(cpu.Machine):
             self.pc = here + insn.size
             self.call(target, here)
             return
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x61, 0x62) and _mandatory_prefix(insn) == 0x66:
+            # 66 0F 61/62 /r PUNPCKLWD/DQ xmm1, xmm2/m128: interleave
+            # the low four words / two dwords of destination and
+            # source, destination lane first; high halves do not
+            # participate and EFLAGS are untouched. F0 lock is #UD
+            # and 67h truncates the effective address, which
+            # operand() does not model. An unaligned m128 source
+            # faults before the destination moves.
+            i = insn.off
+            while data[i] in cpu.PREFIXES:
+                if data[i] in (0xF0, 0x67):
+                    cpu.fail(f"lock/address-size prefix on punpckl at {here:#x}")
+                i += 1
+            self.pc = here + insn.size
+            reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                other = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    cpu.fail(f"unaligned m128 source at {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                other = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            mine = self.xmm[reg]
+            lane = 1 << (key[1] - 0x60)
+            self.xmm[reg] = None if mine is None or other is None else b"".join(
+                part[j * lane:(j + 1) * lane]
+                for j in range(8 // lane) for part in (mine, other))
+            return
         if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7, 0xEB, 0xDF) and _mandatory_prefix(insn) == 0x66:
             if key[1] in (0xEB, 0xDF):
                 # F0 lock is #UD on POR/PANDN and 67h truncates the
