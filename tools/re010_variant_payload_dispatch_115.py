@@ -1468,8 +1468,8 @@ def generate(out_dir, data=None):
         'coverage.tsv': cov_lines, 'mutants.tsv': mut_lines,
     }
     for name, lines in files.items():
-        (out_dir / name).write_text('\n'.join(lines) + '\n')
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+        (out_dir / name).write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
+    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return summary
 
 
