@@ -333,6 +333,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0x9C, 0x9D):
+        # PUSHFQ/POPFQ (Intel SDM Vol. 2): push/pop RFLAGS.
+        return finish({0x9C: "pushfq", 0x9D: "popfq"}[byte])
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -898,6 +901,13 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pushfq", "popfq"):
+            if op == "pushfq":
+                self.push(0x2 | self.cf | self.pf << 2 | self.af << 4 | self.zf << 6 | self.sf << 7 | getattr(self, "df", False) << 10 | self.of << 11)
+            else:
+                value = self.pop()
+                self.cf, self.pf, self.af = bool(value & 1), bool(value >> 2 & 1), bool(value >> 4 & 1)
+                self.zf, self.sf, self.df, self.of = bool(value >> 6 & 1), bool(value >> 7 & 1), bool(value >> 10 & 1), bool(value >> 11 & 1)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
