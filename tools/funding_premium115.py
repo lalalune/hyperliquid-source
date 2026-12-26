@@ -521,6 +521,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x58 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("addps", ("x", reg), rm, 16)
+        if two == 0x5C and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("subps", ("x", reg), rm, 16)
+        if two == 0x59 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("mulps", ("x", reg), rm, 16)
+        if two == 0x5E and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("divps", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1458,6 +1470,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("addps", "subps", "mulps", "divps"):
+            # Packed/scalar float32 arithmetic: addps/subps/mulps/
+            # divps (0F 58/5C/59/5E) over four lanes and the ss
+            # forms (F3 prefix) over the low lane only, preserving
+            # the upper lanes of the destination. Each result is
+            # rounded to float32; division by zero yields the
+            # signed infinity (or NaN for 0/0) as on hardware.
+            def _f32(value):
+                try:
+                    return struct.unpack("<I", struct.pack(
+                        "<f", value))[0]
+                except OverflowError:
+                    return (0xFF800000 if value < 0 else 0x7F800000)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 1 if op.endswith("ss") else 4
+            result = left if lanes == 1 else 0
+            for lane in range(lanes):
+                a = struct.unpack("<f", struct.pack(
+                    "<I", left >> (32 * lane) & MASK[4]))[0]
+                b = struct.unpack("<f", struct.pack(
+                    "<I", right >> (32 * lane) & MASK[4]))[0]
+                if op.startswith("add"):
+                    value = a + b
+                elif op.startswith("sub"):
+                    value = a - b
+                elif op.startswith("mul"):
+                    value = a * b
+                elif b == 0:
+                    if a == 0 or a != a:
+                        value = float("nan")
+                    else:
+                        sign = (1 if a < 0 else 0) ^ (
+                            1 if struct.pack("<f", b)[3] & 0x80 else 0)
+                        value = float("-inf") if sign else float("inf")
+                else:
+                    value = a / b
+                if value != value:
+                    bits = (0xFFC00000 if (struct.pack("<f", a)[3]
+                            ^ struct.pack("<f", b)[3]) & 0x80
+                            else 0x7FC00000)
+                else:
+                    bits = _f32(value)
+                result = (result & ~(MASK[4] << (32 * lane))
+                          | bits << (32 * lane))
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
