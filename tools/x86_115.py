@@ -162,6 +162,25 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def sse_sub32(left_bits, right_bits):
+    """Single-precision subtract on raw bits, with sse_arith's NaN rules:
+    the first NaN operand wins and is quieted, a fresh NaN is indefinite.
+    The difference of two float32 values is exact in float64, so packing
+    back to float32 rounds exactly once."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | (1 << 22)
+    left = struct.unpack("<f", struct.pack("<I", left_bits & MASK[4]))[0]
+    right = struct.unpack("<f", struct.pack("<I", right_bits & MASK[4]))[0]
+    result = left - right
+    if result != result:
+        return 0xFFC00000
+    try:
+        return struct.unpack("<I", struct.pack("<f", result))[0]
+    except OverflowError:
+        return 0xFF800000 if result < 0 else 0x7F800000
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -650,6 +669,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("pshufd" if opsize else "pshufhw" if rep else "pshuflw", ("x", reg), rm, 16, target=value)
+        if two == 0x7D and repne and not (opsize or rep):
+            reg, rm = modrm(True)
+            return finish("hsubps", ("x", reg), rm, 16)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1788,6 +1810,13 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "hsubps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = [sse_sub32((value >> shift) & MASK[4],
+                               (value >> (shift + 32)) & MASK[4])
+                     for shift in (0, 64) for value in (left, right)]
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
