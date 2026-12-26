@@ -55,6 +55,20 @@ class MovsdMovssRegisterForm(unittest.TestCase):
             self.assertEqual(mach.xmm[0], DST[1] << 64 | 0x1111111133333333)
             self.assertEqual(mach.xmm[1], SRC[1] << 64 | SRC[0])
 
+    def test_f2_f3_on_movaps_opcodes_refused(self):
+        # F2/F3 0F 28/29 is #UD (MOVSD/MOVSS are only 0F 10/11),
+        # not a scalar merge or a full-width copy.
+        for code in (bytes.fromhex(h) for h in
+                     ("f30f28c1", "f30f29c8", "f20f28c1", "f20f29c8")):
+            with self.assertRaises(open_order.EvidenceError):
+                open_order.decode_one(code + b"\x90" * 8, 0, 0x1000)
+            with self.assertRaises(qty.EvidenceError):
+                qty.decode(lambda va, n, c=code: c + b"\x90" * 16, 0x1000)
+        # Unprefixed/66h MOVAPS/MOVAPD still decode.
+        for code in (bytes.fromhex("0f28c1"), bytes.fromhex("660f28c1")):
+            self.assertIn(open_order.decode_one(
+                code + b"\x90" * 8, 0, 0x1000).op, ("movaps", "movapd"))
+
 
 if __name__ == "__main__":
     unittest.main()

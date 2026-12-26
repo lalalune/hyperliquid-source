@@ -219,6 +219,11 @@ def decode_one(code, i, va):
         i += 1
         sse = {(0x10, False): 'movups', (0x10, True): 'movupd', (0x28, False): 'movaps', (0x28, True): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
+            if rep and b2 in (0x28, 0x29):
+                # MOVSS/MOVSD are only F3/F2 0F 10/11; an F2/F3
+                # prefix on the MOVAPS/MOVAPD opcodes 0F 28/29 is #UD.
+                raise EvidenceError(
+                    f'{va:#x}: {rep} prefix on 0f {b2:02x} is not movsd/movss')
             reg, rm = modrm(64 if rep else 128, True)
             # F2 is MOVSD, F3 is MOVSS: scalar forms, not MOVUPS.
             name = 'movsd' if rep == 'f2' else 'movss' if rep == 'f3' else sse[b2 & 0xfe, p66]

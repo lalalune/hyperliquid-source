@@ -529,6 +529,12 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two in (0x28, 0x29) and (rep or repne):
+            # MOVSS/MOVSD are only F3/F2 0F 10/11; an F2/F3 prefix
+            # on the MOVAPS/MOVAPD opcodes 0F 28/29 is #UD, not a
+            # full-width movx copy.
+            raise EvidenceError(
+                "f2/f3 prefix on 0f %02x at %#x is not movsd/movss" % (two, va))
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
