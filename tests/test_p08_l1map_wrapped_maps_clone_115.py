@@ -31,6 +31,7 @@ class WrappedMapsClone(unittest.TestCase):
             self.assertEqual(calls[:3], ['0x522f620', '0x5854330', '0x521b4d0'])
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (ITEM / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {'README.md', 'offline.log', 'records.json', 'bodies.bin', 'rebuild.py', 'register.py', 'controls.py', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'src/bin/l1map_copies_wrapped_maps.rs'})
         for line in (ITEM/'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), digest, name)
