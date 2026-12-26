@@ -60,6 +60,21 @@ class BitTestFamilyTests(unittest.TestCase):
         self.assertFalse(machine.cf)
         self.assertEqual(machine.regs[1], 0b1110_0000)
 
+    def test_undefined_flags_poisoned_including_zf(self):
+        # Intel: CF = selected bit; OF/SF/ZF/AF/PF are undefined after
+        # BT/BTS/BTR/BTC. A following je must refuse, not read stale ZF.
+        for opcode, _op in REG_FORMS:
+            machine = x86_115.Machine(None)
+            machine.regs[0] = 5
+            machine.regs[1] = 0b1010_0000
+            machine.zf = True
+            machine.step(x86_115.decode(window([0x48, 0x0F, opcode, 0xC1]), 0))
+            self.assertTrue(machine.cf)
+            self.assertEqual(machine.unsupported_flags,
+                             {"of", "sf", "zf", "af", "pf"})
+            with self.assertRaises(x86_115.Halt):
+                machine.condition(4)  # je
+
 
 if __name__ == "__main__":
     unittest.main()
