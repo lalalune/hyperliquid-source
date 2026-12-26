@@ -204,6 +204,8 @@ def callers(data):
         raise ValueError('expected one .text section')
     sec = text[0]
     body = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(body) != sec['size']:
+        raise ValueError('.text section is truncated')
     base = sec['address']
     found = {f: [] for f in CALLERS}
     pos = body.find(b'\xe8')
