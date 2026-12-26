@@ -22,6 +22,25 @@ IMPORTS = {105772296: (7, 'memcpy'), 105772392: (8, 'memmove')}
 INCOMING = {'builder': [105823120]}
 # Image/export helpers adapted from MIT-authored packets #2111, #2141, #2154 and #2184/#2200.
 # All target spans, constants and semantic deductions below are newly measured.
+EXPECTED_HISTORY_AUDIT_EXACT = {'base': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'paths': ['research', 'tools', 'tests', 'docs', 'src'], 'method': 'All unique reachable Git blob versions under selected contribution/evidence paths, via rev-list --objects and cat-file; lowercase exact address/literal substring search. Imported artifacts and reference trees excluded. Complements all-state PR patch audit.', 'blob_count': 27456, 'bytes': 648843620, 'hits': [{'blob': '5309c6c72371fdd9b35798b35bf9e01c64fe70ef', 'path': 'research/work-items/RE-015-role-cache-94/README.md', 'matches': ['user_role_cache']}, {'blob': '3cba68cf884df93253292fb9fd641c24b28ac23a', 'path': 'research/work-items/RE-015-role-cache-94/pools.tsv', 'matches': ['user_role_cache']}, {'blob': '00fed421761aff87fbcca0020321be31cd1a792d', 'path': 'research/work-items/consensus-server-inventory-94/RESULT.md', 'matches': ['tx_hash_to_seq_num']}, {'blob': 'bb2744d4fa51278763119b0c76b4091a4dbe724c', 'path': 'research/work-items/consensus-server-inventory-94/inventory.json', 'matches': ['tx_hash_to_seq_num']}, {'blob': '8537b101c36d30d463bf5d2a32969b44afa88d04', 'path': 'research/work-items/consensus-server-inventory-94/inventory.original.json', 'matches': ['tx_hash_to_seq_num']}, {'blob': 'ba4662f22de7e2ea390295b1af6fffd3141f368a', 'path': 'tools/config_role_cache94.py', 'matches': ['user_role_cache']}, {'blob': '570c81bceeaefb3e1ebd57a64a497164fb24c561', 'path': 'tools/consensus_server_inventory.py', 'matches': ['tx_hash_to_seq_num']}, {'blob': '3422586aa9898249a919ccdca41ff2d4a0afdd7b', 'path': 'research/work-items/consensus-server-inventory-94/inventory.json', 'matches': ['tx_hash_to_seq_num']}]}
+
+def history_audit_exact_mismatch(value):
+    return None if value == EXPECTED_HISTORY_AUDIT_EXACT else 'history-audit.json'
+
+EXPECTED_RELATIONS_EXACT = {'counterfactuals': [{'mutated': ['next', 1, 20000001], 'new_byte': 1, 'original': ['size', 0, 20000001], 'va': '0x4faf1db'}, {'mutated': ['next', 300, 0], 'new_byte': 43, 'original': ['rows', 300, 0], 'va': '0x4faf222'}, {'mutated': ['next', 2, 0], 'new_byte': 115, 'original': ['height', 1, 0], 'va': '0x4faf0e5'}], 'limits': 'Safe batch descriptors and normally returning helpers; cost and height supplied at observed call boundaries. The size helper is not proved to count encoded bytes. Tests do not run or emulate the capture. Missing-materialization and missing-next result handling are retained in native obligations, not invented helper implementations.', 'native_operands': {'height_branch': 119, 'last_old_length': 298, 'size_limit': 20000000}, 'projection_cases': 1280}
+
+def relations_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_EXACT else 'relations.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if history_audit_exact_mismatch(__import__('json').loads((_packet / 'history-audit.json').read_text())):
+        raise SystemExit('history-audit.json exact mismatch')
+    if relations_exact_mismatch(__import__('json').loads((_packet / 'relations.json').read_text())):
+        raise SystemExit('relations.json exact mismatch')
+
+_exact_packet_check()
+
 def require(value, message):
     if not value:
         raise ValueError(message)
