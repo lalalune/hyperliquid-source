@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Trace the selected #115 process-entry and checkpoint-result connection."""
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -309,7 +316,7 @@ def verify_windows(data, secs, specs=WINDOWS):
     for name, scope, va, expected in specs:
         require(name not in seen, 'duplicate window label')
         seen.add(name)
-        pattern = bytes.fromhex(expected)
+        pattern = strict_fromhex(expected)
         actual = read_va(data, secs, va, len(pattern), executable=True)
         require(actual == pattern, 'instruction pattern mismatch: ' + name)
         rows.append({'label': name, 'scope': scope, 'start_va': hex(va),
@@ -396,7 +403,7 @@ def extract_edges(data, secs, specs=EDGES):
     for label, va, kind, expected in specs:
         raw, target = decode_edge(data, secs, va, kind)
         require(target == expected, 'selected transfer mismatch: ' + label)
-        scopes = {scope for _, scope, start, pattern in WINDOWS if start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))}
+        scopes = {scope for _, scope, start, pattern in WINDOWS if start <= va and va + len(raw) <= start + len(strict_fromhex(pattern))}
         require(len(scopes) == 1, 'transfer is not covered by one pinned scope')
         rows.append({'label': label, 'scope': scopes.pop(), 'kind': kind, 'site_va': hex(va),
                      'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
@@ -405,7 +412,7 @@ def extract_edges(data, secs, specs=EDGES):
 
 
 def extract_fields(data, secs, windows=WINDOWS, fields=FIELDS):
-    spans = [(va, va + len(bytes.fromhex(raw))) for _, _, va, raw in windows]
+    spans = [(va, va + len(strict_fromhex(raw))) for _, _, va, raw in windows]
     values, rows = {}, []
     for label, site, offset, width in fields:
         require(label not in values and width in (1, 2, 4, 8), 'invalid field specification')
