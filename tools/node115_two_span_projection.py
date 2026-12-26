@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Recover an FDE-backed two-span projection from authenticated node #115."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -42,7 +49,7 @@ def decode(body):
     rows = []
     pos = 0
     for pattern, instruction in OPS:
-        op = bytes.fromhex(pattern)
+        op = strict_fromhex(pattern)
         if body[pos:pos + len(op)] != op:
             raise ValueError('Unexpected instruction at %#x' % (START + pos))
         length = len(op) + (instruction in ('je', 'ja', 'jmp'))
@@ -173,7 +180,7 @@ def readme(r):
 
 ## Evidence and procedure
 
-The original ELF VA range is `0x{w['start']:x}..0x{w['end']:x}` ({w['size']} bytes), file offset `0x{w['file_offset']:x}`. Body SHA-256 is `{w['sha256']}`. The FDE is at `.eh_frame+0x{r['fde']['section_offset']:x}` (file `0x{r['fde']['file_offset']:x}`), CIE at `.eh_frame+0x{r['fde']['cie_section_offset']:x}`; raw records and decoded endpoints are in JSON. The FDE ends at RET; the next {len(bytes.fromhex(w['padding_hex']))} bytes are `cc` padding. This establishes this window, not a whole-function census. The output buffer must be writable for 32 bytes; the accessed input words must be readable and disjoint from output. Arbitrary pointers, object invariants, aliasing, concurrency and unwinding are outside the claim.
+The original ELF VA range is `0x{w['start']:x}..0x{w['end']:x}` ({w['size']} bytes), file offset `0x{w['file_offset']:x}`. Body SHA-256 is `{w['sha256']}`. The FDE is at `.eh_frame+0x{r['fde']['section_offset']:x}` (file `0x{r['fde']['file_offset']:x}`), CIE at `.eh_frame+0x{r['fde']['cie_section_offset']:x}`; raw records and decoded endpoints are in JSON. The FDE ends at RET; the next {len(strict_fromhex(w['padding_hex']))} bytes are `cc` padding. This establishes this window, not a whole-function census. The output buffer must be writable for 32 bytes; the accessed input words must be readable and disjoint from output. Arbitrary pointers, object invariants, aliasing, concurrency and unwinding are outside the claim.
 
 The complete byte walk has {len(r['instructions'])} instructions; branch destinations are computed from signed encoded displacements. The subtract at `0x152e388` sets flags for unsigned `ja`: equality belongs to the nonwrap arm. The single conditional subtraction at `0x152e378` does not perform a general modulo. The three LEA/shift sequences multiply by 80 modulo 2^64. The zero-count arm skips loading C and H. There are {len(r['callees'])} callees, including tail transfers, and no indirect dispatch in this body.
 
