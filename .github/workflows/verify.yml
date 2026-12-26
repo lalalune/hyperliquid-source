@@ -136,7 +136,9 @@ jobs:
             # config/rea.json is read when tools/rea.py is imported,
             # research/components.json and research/progress.json when the
             # catalogue is built, provenance/artifacts.json by
-            # tools/artifacts.py, and research/questions/*.json by
+            # tools/artifacts.py, provenance/imports.json and
+            # provenance/sources.json by tools/verify_imports.py, and
+            # research/questions/*.json by
             # tools/question_registry.py (load_questions validates the
             # qcp-*.json records, schema.json and the ownership snapshot),
             # so seed the queue with the loading tool and its importers
@@ -152,6 +154,10 @@ jobs:
             if git diff --name-only HEAD^1 HEAD -- provenance/artifacts.json | grep -q .; then
               queue="$queue
             tools/artifacts.py"
+            fi
+            if git diff --name-only HEAD^1 HEAD -- provenance/imports.json provenance/sources.json | grep -q .; then
+              queue="$queue
+            tools/verify_imports.py"
             fi
             if git diff --name-only HEAD^1 HEAD -- 'research/questions/*.json' | grep -q .; then
               queue="$queue
