@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Reproduce selected node-115 state read, serialization and output evidence."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -522,7 +529,7 @@ def selected_edges(data, secs, relocations):
     _exact_relocation_rows(relocations)
     rows = []
     for label, site, expected, opcode in EDGE_PINS:
-        if read(data, secs, site, len(bytes.fromhex(opcode))).hex() != opcode:
+        if read(data, secs, site, len(strict_fromhex(opcode))).hex() != opcode:
             raise ValueError('selected transfer opcode mismatch: ' + label)
         kind, size, target = transfer(data, secs, site)
         if target != expected:
@@ -602,7 +609,7 @@ def selected_operands(data, secs):
     for label, site, prefix_hex, fmt, expected, suffix_hex in OPERAND_PINS:
         if type(fmt) is not str or type(expected) is not int:
             raise ValueError('operand instruction shape mismatch: ' + label)
-        prefix, suffix = bytes.fromhex(prefix_hex), bytes.fromhex(suffix_hex)
+        prefix, suffix = strict_fromhex(prefix_hex), strict_fromhex(suffix_hex)
         if prefix.hex() != prefix_hex or suffix.hex() != suffix_hex:
             raise ValueError('operand instruction shape mismatch: ' + label)
         try:
