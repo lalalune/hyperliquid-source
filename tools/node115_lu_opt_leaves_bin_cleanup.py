@@ -64,7 +64,7 @@ PACKET_DIR = os.path.join(ROOT, "research", "work-items", SLUG)
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SIZE = 105896032
 STRICT = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
-SKIP_KEYS = {"census", "cited", "survey", "largest_caller_fde",
+SKIP_KEYS = {"census", "cited", "cited_only_not_claimed", "cited_not_claimed", "survey", "largest_caller_fde",
              "callers", "caller_fdes", "fde"}
 EXPLICIT = [(0x63b8820, 0x63b8d85, "#232 merged FDE"),
             (0x63ec890, 0x63ec8a3, "#252 r28_wait"),
