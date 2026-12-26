@@ -208,8 +208,10 @@ class Status:
     severity bytes at +0x01..+0x05, state pointer qword at +0x08."""
 
     def __init__(self, code=0, subcode=0, state=None):
-        self.code = code
-        self.subcode = subcode
+        # Code and subcode are single bytes at +0x00/+0x01 (the
+        # status move copies them with movzbl); wide values wrap.
+        self.code = code & 0xFF
+        self.subcode = subcode & 0xFF
         self.state = state
 
     @classmethod
