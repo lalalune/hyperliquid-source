@@ -362,6 +362,27 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 4 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x39:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = immediate(1) & 0xFF
+        return finish("vextracti128", rm, ("x", reg), 16, cc=imm8)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 4 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x38:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = immediate(1) & 0xFF
+        return finish("vinserti128", ("x", reg), rm, 32, cc=vex_v | imm8 << 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 3 and window[pos + 1] & 4 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x46:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = immediate(1) & 0xFF
+        return finish("vperm2i128", ("x", reg), rm, 32, cc=vex_v | imm8 << 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1474,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vextracti128", "vinserti128", "vperm2i128"):
+            # AVX2 256-bit integer lane ops (Intel SDM):
+            # vextracti128 (VEX.256.66.0F3A.W0 39 /r ib),
+            # vinserti128 (VEX.256.66.0F3A.W0 38 /r ib) and
+            # vperm2i128 (VEX.256.66.0F3A.W0 46 /r ib). For
+            # the latter two imm8 is packed above the VEX.vvvv
+            # source index in row.cc; for vextracti128 row.cc
+            # is imm8. imm8 bit 0 selects the 128-bit half for
+            # extract/insert; vperm2i128 imm8[1:0]/[5:4] select
+            # each destination half from src1/src2 low/high,
+            # imm8 bits 3/7 zero that half instead.
+            mask128 = (1 << 128) - 1
+            mask256 = (1 << 256) - 1
+            if op == "vextracti128":
+                value = (self.xmm[row.b[1]]
+                         >> (128 if row.cc & 1 else 0)) & mask128
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = value
+                else:
+                    self.memory.write(self.address(row.a), 16, value)
+            else:
+                imm8 = row.cc >> 4
+                first = self.xmm[row.cc & 15] & mask256
+                if op == "vinserti128":
+                    second = self.vector(row.b) & mask128
+                    if imm8 & 1:
+                        value = (first & mask128) | second << 128
+                    else:
+                        value = (first & mask128 << 128) | second
+                else:
+                    if row.b[0] == "x":
+                        second = self.xmm[row.b[1]] & mask256
+                    else:
+                        second = int.from_bytes(
+                            self.memory.bytes_at(
+                                self.address(row.b), 32), "little")
+                    halves = (first & mask128, first >> 128,
+                              second & mask128, second >> 128)
+                    low = 0 if imm8 & 8 else halves[imm8 & 3]
+                    high = 0 if imm8 & 128 else halves[imm8 >> 4 & 3]
+                    value = low | high << 128
+                self.xmm[row.a[1]] = value & mask256
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
