@@ -432,6 +432,17 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0x2B and not rep and not repne:
+            # MOVNTPS (0F 2B) / MOVNTPD (66 0F 2B): non-temporal
+            # 128-bit store, the streaming counterpart of the
+            # MOVAPS/MOVAPD store (0F 29) handled as movx below.
+            # The destination must be memory (register form #UD);
+            # F2/F3 0F 2B are MOVNTSD/MOVNTSS and stay undecodable.
+            # Like movx, no alignment fault is modelled.
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("movnt register operand at %#x" % va)
+            return finish("movntpd" if opsize else "movntps", rm, ("x", reg), 16)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -952,7 +963,7 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
-        elif op == "movx":
+        elif op in ("movx", "movntps", "movntpd"):
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
