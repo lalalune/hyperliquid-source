@@ -279,6 +279,33 @@ VECTORS = [
 ]
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Reading the pc= range out of a line without validating the rest
+    of the row also accepts garbage/CIE/non-FDE lines carrying pc=
+    text and rows whose offset/length/id/cie fields are garbage, so
+    a malformed frame line could enter the extent table or be
+    retained as native frame evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def va_bytes(data, secs, va, size):
     if (type(data) is not bytes or type(secs) not in (list, tuple)
             or type(va) is not int or type(size) is not int
@@ -331,8 +358,10 @@ def fde_extents(data):
                          capture_output=True, text=True).stdout
     extents = []
     import re
-    for m in re.finditer(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', out):
-        extents.append((int(m.group(1), 16), int(m.group(2), 16)))
+    for line in out.splitlines():
+        rng = _fde_range(line)
+        if rng is not None:
+            extents.append(rng)
     return sorted(set(extents))
 
 
@@ -623,9 +652,8 @@ def frames(payload):
     lines = []
     import re
     for line in out.splitlines():
-        m = re.search(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', line)
-        if m and (hex(int(m.group(1), 16)),
-                  hex(int(m.group(2), 16))) in wanted:
+        rng = _fde_range(line)
+        if rng is not None and (hex(rng[0]), hex(rng[1])) in wanted:
             lines.append(line)
     return '\n'.join(lines) + '\n'
 
