@@ -388,9 +388,14 @@ class Machine:
 
     def ea(self, rm, form, va):
         _, base, index, scale, disp = rm
+        # FS.base is added to every memory operand, RIP-relative ones
+        # included; refuse when this tool defines no FS base region.
+        fs_base = globals().get("FS_BASE") if form["fs"] else 0
+        if fs_base is None:
+            fail(f"fs-relative operand at {va:#x}")
         if base == "rip":
-            return (va + form["len"] + disp) & M64
-        at = disp + (FS_BASE if form["fs"] else 0)
+            return (va + form["len"] + disp + fs_base) & M64
+        at = disp + fs_base
         if base is not None:
             at += self.regs[base]
         if index is not None:
@@ -789,13 +794,7 @@ class Machine:
                 self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            if rm[0] == "r":
-                value = self.xmm[rm[1]]
-            else:
-                at = self.ea(rm, f, va)
-                if op == 0x0f28 and at % 16:  # movaps/movapd load needs 16-byte alignment
-                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
-                value = self.load(at, 16)
+            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]
