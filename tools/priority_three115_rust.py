@@ -1,4 +1,11 @@
 """Node115 defined three-byte normal projection, not original ABI or decoder."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
@@ -101,7 +108,7 @@ def native_projection(prefix,cursor,count,values):
     # its keys and a set crashes raw on values[0] indexing.
     require(type(values)in(list,tuple) and len(values)==3 and all(type(v)is int and 0<=v<256 for v in values),'Three raw u8 values required')
     for at,h in [(0xdb,'498d46'),(0xf1,'4d8d67'),(0x102,'b9'),(0x10e,'41be'),(0x114,'4c0f45f1'),(0x12d,'b8'),(0x136,'31c9'),(0x13c,'480f45c8'),(0x140,'4c8937'),(0x148,'48894f10'),(0x151,'f20f115720'),(0x156,'f20f115f28'),(0x15b,'f20f114f30'),(0x160,'44887f38')]:
-        b=bytes.fromhex(h);require(prefix[at:at+len(b)]==b,'Qualified dataflow opcode changed')
+        b=strict_fromhex(h);require(prefix[at:at+len(b)]==b,'Qualified dataflow opcode changed')
     gates=native.numeric_certificate(prefix)
     if values[0] not in gates[0]['accepted_u8'] or values[1] not in gates[1]['accepted_u8']:return dict(selected_path=False,reason='numeric-gate')
     cursor_step=prefix[0xde];count_step=prefix[0xf4]
