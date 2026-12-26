@@ -345,6 +345,51 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xf6:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("mulx", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 2 and window[pos + 2] == 0xf7:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("sarx", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xf7:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("shlx", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xf7:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("shrx", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xf0 and window[pos + 1] >> 3 & 15 == 15:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("rorx", ("r", reg), rm, 8 if vex_w else 4, cc=immediate(1))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1537,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("mulx", "sarx", "shlx", "shrx", "rorx"):
+            # BMI2 (VEX.0F38 F6/F7, VEX.0F3A F0): mulx writes the
+            # unsigned RDX * src product to the reg (high) and vvvv
+            # (low) destinations; sarx/shlx/shrx shift src by the
+            # vvvv count (masked to 5/6 bits); rorx rotates by its
+            # imm8. None of these touch EFLAGS (Intel SDM).
+            width = row.width
+            source = self.get(row.b, width)
+            if op == "mulx":
+                product = (self.regs[RDX] & MASK[width]) * source
+                self.put(("r", row.cc), width, product & MASK[width])
+                self.put(row.a, width,
+                         (product >> (8 * width)) & MASK[width])
+            else:
+                count = row.cc if op == "rorx" else self.regs[row.cc]
+                count &= 63 if width == 8 else 31
+                if op == "sarx":
+                    signed = source - (1 << (8 * width))                         if source & SIGN[width] else source
+                    value = (signed >> count) & MASK[width]
+                elif op == "shlx":
+                    value = (source << count) & MASK[width]
+                elif op == "shrx":
+                    value = source >> count
+                else:  # rorx
+                    bits = 8 * width
+                    value = ((source >> count)
+                             | (source << (bits - count) & MASK[width])
+                             ) & MASK[width] if count else source
+                self.put(row.a, width, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
