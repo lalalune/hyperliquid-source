@@ -199,7 +199,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -1053,6 +1053,40 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op in ("ror", "rcl", "rcr"):
+            # ROR/RCL/RCR (shift group /1-/3): the count is masked to
+            # 31 (63 for 64-bit operands). RCL/RCR rotate through CF,
+            # so their effective rotation is modulo bits+1 and a count
+            # of bits+1 is the identity, CF included. CF is the last
+            # bit rotated out; OF is defined only for a masked count
+            # of 1 (RCL: MSB xor CF; ROR/RCR: MSB xor next bit).
+            # SF/ZF/PF are not affected, and a masked count of 0
+            # leaves the operand and every flag untouched.
+            bits = 8 * width
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
+            value = self.get(row.a, width)
+            if count:
+                if op == "ror":
+                    rotate = count % bits
+                    result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+                    self.cf = bool(result & SIGN[width])
+                    if count == 1:
+                        self.of = self.cf != bool(result >> (bits - 2) & 1)
+                else:
+                    rotate = count % (bits + 1)
+                    wide = value | int(self.cf) << bits
+                    if rotate:
+                        if op == "rcl":
+                            wide = (wide << rotate | wide >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                        else:
+                            wide = (wide >> rotate | wide << (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                    result, self.cf = wide & MASK[width], bool(wide >> bits)
+                    if count == 1:
+                        if op == "rcl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                self.put(row.a, width, result)
         elif op in ("rol", "ror"):
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
