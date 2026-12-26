@@ -978,6 +978,60 @@ def aligned_frames(target, doc):
     require(seen == ALIGNED.keys(), "alignment coverage")
 
 
+DRAIN = "RE-009-node115-abci-ready-drain"
+LIVE = "RE-009-node115-abci-live-record"
+ENUMS = "RE-002-node115-elf-root-enums"
+ADDRESS_MAP = "RE-008-node115-staking-address-map-writer"
+FINAL_INPUTS = {
+    0x275FE30: (DRAIN, "drain"), 0x2760030: (DRAIN, "drain"),
+    0x27606D0: (LIVE, "l1"), 0x2760BC0: (LIVE, "abci"),
+    0x3D37A50: (ENUMS, "root_word"), 0x4718810: (ENUMS, "root_word"),
+    0x3D66060: (ENUMS, "root_plain4"), 0x45049C0: (ENUMS, "root_plain7"),
+    0x415A7E0: (ADDRESS_MAP, "collect_seq"),
+}
+
+
+def final_source(va):
+    packet, variant = FINAL_INPUTS[va]
+    folder = ITEMS / packet
+    if packet == ADDRESS_MAP:
+        entry = copy_index()["strict.json", va]
+        source = entry["compiled_source"]
+        name = "research/work-items/RE-008-node115-staking-address-set-writers/bodies.bin"
+        require(entry["origin_start"] == entry["twin_start"] == 0x41730D0 and source["path"] == name,
+                "address set origin")
+        return dict(entry, source_offset=source["offset"], source_body_sha256=source["body_sha256"]), (ROOT / name).read_bytes()
+    name = {DRAIN: "compiled.json", LIVE: "census.json", ENUMS: "records.json"}[packet]
+    doc = bp.loads_evidence((folder / name).read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "final source target")
+    record, = [r for r in doc["records"] if r["start"] == va]
+    if packet == ENUMS:
+        model = doc["models"][record["model"]]
+        body = bytes.fromhex(model["body"])
+        fields = [dict(r, width=4) for r in model["fields"]]
+        return dict(record, source_offset=0, source_body_sha256=hashlib.sha256(body).hexdigest(),
+                    target_body_sha256=record["sha256"], relocations=fields), body
+    if packet == DRAIN:
+        body = (folder / "body.bin").read_bytes()
+        require(bytes.fromhex(record["body"]) == body, "drain body")
+        return dict(record, source_offset=0), body
+    return record, (folder / "bodies.bin").read_bytes()
+
+
+def final_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "final target")
+    seen, builds = set(), {}
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in FINAL_INPUTS and va not in seen and FINAL_INPUTS[va] == (row["packet"], row["variant"]),
+                "final address or variant")
+        seen.add(va)
+        source, blob = final_source(va)
+        require(builds.setdefault(row["variant"], row["compiled"]) == row["compiled"], "final copy frame")
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"remaining.json#{i}"
+    require(seen == FINAL_INPUTS.keys(), "final coverage")
+
+
 def reconcile(target, windows, sources):
     check_blocking(target, bp.loads_evidence((HERE / "blocking.json").read_bytes()))
     imported = registry.import_ledgers(target)
@@ -990,6 +1044,7 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *final_frames(target, bp.loads_evidence((HERE / "remaining.json").read_bytes())),
                                  *aligned_frames(target, bp.loads_evidence((HERE / "alignment.json").read_bytes())),
                                  checkpoint_frame(target, bp.loads_evidence((HERE / "checkpoint.json").read_bytes()),
                                                   (HERE / "checkpoint.bin").read_bytes(), (HERE / "placed.bin").read_bytes()),

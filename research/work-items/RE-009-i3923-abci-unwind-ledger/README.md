@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,353 | 117,096 | 31,302 |
-| Padding difference | 39 | 3,256 | 1,495 |
+| Equal | 2,361 | 117,800 | 31,647 |
+| Padding difference | 31 | 2,552 | 1,150 |
 | Open | 0 | 0 | 0 |
 
-The remaining 39 rows are selected by `--remaining`. A matching
+The remaining 31 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -175,18 +175,18 @@ Both periodic comparisons differ only in trailing frame padding.
 
 ### Unwind data coverage
 
-[placement.py](placement.py) reconstructs 174 previously uncovered
-data windows for 97 registered ABCI functions. The [placement index](placements.json)
+[placement.py](placement.py) reconstructs 188 previously uncovered
+data windows for 104 registered ABCI functions. The [placement index](placements.json)
 identifies each compiler record, section, address, extent and offset in
 [unwind.bin](unwind.bin). The data registry pins both files.
 
 | New coverage | Windows | Bytes |
 | --- | ---: | ---: |
-| Complete frame records | 19 | 2,356 |
-| Exception table pointers at FDE + 17 | 47 | 188 |
-| Parsed exception tables | 89 | 4,957 |
-| Frame search table entries | 19 | 152 |
-| Total | 174 | 7,653 |
+| Complete frame records | 21 | 2,660 |
+| Exception table pointers at FDE + 17 | 51 | 204 |
+| Parsed exception tables | 95 | 5,187 |
+| Frame search table entries | 21 | 168 |
+| Total | 188 | 8,219 |
 
 The replay checks the ledger, subtracts prior registrations in both
 registries and takes payloads only from compiler evidence. A verdict
@@ -204,6 +204,31 @@ and unsupported partial records. This does not change code coverage
 or unwind verdicts. To refresh just this data registration in a
 scratch checkout, run `python3 -B "$p/placement.py" --write` and
 regenerate the packet manifest.
+
+### Completing the registered intervals
+
+[remaining.py](remaining.py) rebuilds the compiler records needed for
+the last data gaps. The live tracker and the drain use a neighboring
+height function. The live tracker keeps the two source configurations
+and uses jem_abi. The enum builds retain either the full visitor group
+or a single visitor with the height helper. Selecting a single visitor
+lets the compiler emit it last. The address-map build recovers the
+address-set writer at 0x415a7e0 and checks its object digest against
+the shared source of the copy at 0x41730d0. The original ledger hash
+alone could not supply the exception bytes.
+
+The [nine records](remaining.json) reproduce each original compiler
+body hash and compare every target independently. Eight supersede
+padding differences. The ninth gives direct evidence for a copy
+already marked equal. No frame padding is changed by the checker.
+
+The union of old and new data windows covers every selected interval
+in this registry snapshot. This includes 2,392 frame records
+(120,352 bytes), 686 parsed exception tables (32,797 bytes) and
+2,392 search entries (19,136 bytes). These totals describe covered
+intervals, not bytes newly added by this PR. They exclude the shared
+CIEs and unregistered functions. The 31 remaining padding differences
+still count separately from exact compiler matches.
 
 ### Four alternative object layouts
 
@@ -500,6 +525,7 @@ python3 -B "$p/digest.py"
 python3 -B "$p/blocking.py"
 python3 -B "$p/checkpoint.py"
 python3 -B "$p/alignment.py"
+python3 -B "$p/remaining.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B "$p/placement.py"
@@ -507,7 +533,7 @@ python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
 The first fifteen commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth compares the live registry and evidence with the committed table.
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth verifies the nine remaining compiler records. The twentieth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
 For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new

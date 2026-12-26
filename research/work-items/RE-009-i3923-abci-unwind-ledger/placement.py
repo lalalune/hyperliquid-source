@@ -174,6 +174,27 @@ def generate(target, records, spans):
     return selected
 
 
+def complete_coverage(target, records, spans, selected):
+    """Require the union of previous and new windows to cover each selected interval."""
+    combined = sorted([*spans, *((a, b) for a, b, *_ in selected)])
+    require(all(x[1] <= y[0] for x, y in zip(combined, combined[1:])), "data overlap")
+    starts = {va: i for i, va in enumerate(sorted(target.fdes))}
+    header = target.secs[HEADER]["address"]
+    totals = {FRAME: [0, 0], TABLE: [0, 0], HEADER: [0, 0]}
+    for row in records:
+        va = int(row["start"], 16)
+        native = target.frame(va)
+        n, m = ledger.registry.frame_sizes(native)
+        require(n == int(row["fde_bytes"]) and m == int(row["lsda_bytes"]), "ledger extents")
+        for section, addr, size in ((FRAME, native["fde"], n), (TABLE, native["lsda_va"], m),
+                                    (HEADER, header + 12 + starts[va] * 8, 8)):
+            if size:
+                require(not list(gaps(combined, addr, size)), f"uncovered {section} for {va:#x}")
+                totals[section][0] += 1
+                totals[section][1] += size
+    return totals
+
+
 def encode(obj):
     return (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode()
 
@@ -219,7 +240,9 @@ def main():
     target = uc.load_target()
     records = ledger.reconcile(target, ledger.scope(), ledger.rows(HERE / "supplement.tsv"))
     require(ledger.render(ledger.FIELDS, records) == (HERE / "ledger.tsv").read_text(), "live ledger differs")
-    selected = generate(target, records, occupied())
+    spans = occupied()
+    selected = generate(target, records, spans)
+    print("Covered intervals and bytes by section", complete_coverage(target, records, spans, selected))
     files = outputs(selected)
     path = ROOT / "research/data-windows.json"
     index = load(path)

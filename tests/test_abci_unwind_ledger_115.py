@@ -631,14 +631,22 @@ class AbciUnwindLedger(unittest.TestCase):
 
     def test_unwind_data_placement(self):
         data = self.placement_module()
-        items = data.generate(self.target, self.rows, data.occupied())
-        self.assertEqual((len(items), len({r[3] for r in items})), (174, 97))
+        spans = data.occupied()
+        items = data.generate(self.target, self.rows, spans)
+        counts = data.complete_coverage(self.target, self.rows, spans, items)
+        self.assertEqual(counts, {data.FRAME: [2392, 120352], data.TABLE: [686, 32797],
+                                  data.HEADER: [2392, 19136]})
+        with self.assertRaisesRegex(ValueError, "uncovered"):
+            data.complete_coverage(self.target, self.rows, spans, items[1:])
+        with self.assertRaisesRegex(ValueError, "data overlap"):
+            data.complete_coverage(self.target, self.rows, spans, items + items[:1])
+        self.assertEqual((len(items), len({r[3] for r in items})), (188, 104))
         self.assertTrue(all(x[1] <= y[0] for x, y in zip(items, items[1:])))
-        for section, count, total in [(data.FRAME, 66, 2544), (data.TABLE, 89, 4957), (data.HEADER, 19, 152)]:
+        for section, count, total in [(data.FRAME, 72, 2864), (data.TABLE, 95, 5187), (data.HEADER, 21, 168)]:
             lengths = [len(r[-1]) for r in items if r[2] == section]
             self.assertEqual((len(lengths), sum(lengths)), (count, total))
         pointers = [r for r in items if r[2] == data.FRAME and len(r[-1]) == 4]
-        self.assertEqual(len(pointers), 47)
+        self.assertEqual(len(pointers), 51)
         for address, _, _, va, _, value in pointers:
             frame = self.target.frame(va)
             self.assertEqual(address, frame["fde"] + 17)
@@ -665,3 +673,27 @@ class AbciUnwindLedger(unittest.TestCase):
         self.assertIsNone(data.compiler(0x415A7E0, "copies.tsv#0x415a7e0"))
         with self.assertRaisesRegex(ValueError, "local frame origin"):
             data.compiler(0x275FE30, "frames.json#0")
+
+    def test_remaining_objects(self):
+        doc = json.loads((PACKET / "remaining.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.final_frames(self.target, doc)}
+        self.assertEqual(results, dict.fromkeys(
+            [0x275FE30, 0x2760030, 0x27606D0, 0x2760BC0, 0x3D37A50, 0x4718810,
+             0x3D66060, 0x45049C0, 0x415A7E0], "equal"))
+
+    def test_remaining_controls(self):
+        doc = json.loads((PACKET / "remaining.json").read_bytes())
+        rows = doc["records"]
+        first, second = rows[:2]
+        conflict = dict(second, compiled=dict(second["compiled"], cfa="ff"))
+        for edited, msg in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                            ([dict(first, variant="l1")], "variant"), ([first, conflict], "copy frame")]:
+            with self.assertRaisesRegex(ValueError, msg):
+                list(ledger.final_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            va = row["start"]
+            source, blob = ledger.final_source(va)
+            changed = bytearray(blob)
+            changed[source["source_offset"]] ^= 1
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_slice(self.target, row, source, changed, row["end"] - va)
