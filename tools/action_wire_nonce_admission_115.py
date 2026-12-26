@@ -531,7 +531,8 @@ def decode(read, va):
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x64, True): "pcmpgtb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
-                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd"}
+                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x5D, True): "minpd",
+                  (0x5F, False): "maxps", (0x5D, False): "minps", (0x55, True): "andnpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1530,16 +1531,29 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
-        elif op in ("addpd", "divpd", "mulpd", "maxpd"):
+        elif op in ("addpd", "divpd", "mulpd", "maxpd", "minpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
             for shift in (0, 64):
                 one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
-                if op == "maxpd":
-                    lanes.append(to_bits(one if one > two else two))
+                if op in ("maxpd", "minpd"):
+                    lanes.append(to_bits(one if (one > two if op == "maxpd" else one < two) else two))
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+        elif op in ("maxps", "minps"):
+            # Packed-single counterparts of maxpd/minpd: each lane
+            # keeps the destination only when it strictly wins, so
+            # an unordered (NaN) or equal lane yields the source,
+            # matching the scalar maxss/minss selection.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for shift in (0, 32, 64, 96):
+                one = struct.unpack("<f", struct.pack("<I", (left >> shift) & MASK[4]))[0]
+                two = struct.unpack("<f", struct.pack("<I", (right >> shift) & MASK[4]))[0]
+                winner = one if (one > two if op == "maxps" else one < two) else two
+                lanes |= struct.unpack("<I", struct.pack("<f", winner))[0] << shift
+            self.xmm[row.a[1]] = lanes
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
