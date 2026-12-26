@@ -535,6 +535,43 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 2 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("ldmxcsr register operand at %#x" % va)
+            return finish("ldmxcsr", rm, w=4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 3 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("stmxcsr register operand at %#x" % va)
+            return finish("stmxcsr", rm, w=4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 7 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("clflush register operand at %#x" % va)
+            return finish("clflush", rm, w=4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 7 and opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("clflushopt register operand at %#x" % va)
+            return finish("clflushopt", rm, w=4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 6 and opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("clwb register operand at %#x" % va)
+            return finish("clwb", rm, w=4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 0 and rep and not opsize and not repne:
+            reg, rm = modrm()
+            return finish("rdfsbase", rm, w=8 if wide else 4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 1 and rep and not opsize and not repne:
+            reg, rm = modrm()
+            return finish("wrfsbase", rm, w=8 if wide else 4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 2 and rep and not opsize and not repne:
+            reg, rm = modrm()
+            return finish("rdgsbase", rm, w=8 if wide else 4)
+        if two == 0xAE and (window[pos] >> 3 & 7) == 3 and rep and not opsize and not repne:
+            reg, rm = modrm()
+            return finish("wrgsbase", rm, w=8 if wide else 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1462,6 +1499,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("ldmxcsr", "stmxcsr", "clflush", "clflushopt", "clwb", "rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase"):
+            # 0F AE group: ldmxcsr/stmxcsr move the MXCSR state
+            # (reset value 0x1F80) to and from memory, the cache
+            # flush forms have no interpreter state, and the
+            # FS/GS base forms move the modelled segment bases
+            # to and from a GPR or memory operand.
+            if op == "ldmxcsr":
+                self.mxcsr = self.memory.read(
+                    self.address(row.a), 4) & 0xFFFF
+            elif op == "stmxcsr":
+                self.memory.write(self.address(row.a), 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+            elif op in ("clflush", "clflushopt", "clwb"):
+                pass
+            elif op in ("rdfsbase", "rdgsbase"):
+                base = getattr(self, "fs_base" if op == "rdfsbase"
+                               else "gs_base", 0)
+                self.put(row.a, row.width, base)
+            else:
+                value = self.get(row.a, row.width)
+                if op == "wrfsbase":
+                    self.fs_base = value
+                else:
+                    self.gs_base = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
