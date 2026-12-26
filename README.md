@@ -75,11 +75,11 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **100%** | 130 of 130 | 112 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **100%** | 238 of 238 | 149 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **98%** | 388 of 389 | 500 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,554 | 4,940 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,509 of 6,551 | 4,946 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 272 of 276 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
@@ -172,9 +172,9 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
 | Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
 
-The bridge gate and the progress table use different function lists. The table also counts
-[the 12,480-byte block finalizer at `0x5486720`](research/work-items/RE-011-node115-bridge-mapped-inventory/inventory.tsv).
-It calls the event recorder. [ABCI and exchange ownership is still open](research/work-items/RE-009-node115-abci-call-target-closure/).
+The [bridge inventory](research/work-items/RE-011-node115-bridge-owned-inventory/) tracks
+the 12,480-byte block finalizer at `0x5486720` as a caller of the recorder.
+Its body is still unmatched, and [ownership between ABCI and exchange remains open](research/work-items/RE-009-node115-abci-call-target-closure/).
 The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
 [amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
 [quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
