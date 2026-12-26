@@ -344,6 +344,23 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F != 2 or vex3 & 3 != 1 or vex3 & 4:
+            raise EvidenceError("unsupported VEX maskmov at %#x" % va)
+        if window[pos + 2] not in (0x2C, 0x2D, 0x2E, 0x2F):
+            raise EvidenceError("unsupported VEX maskmov opcode at %#x" % va)
+        two = window[pos + 2]
+        src1 = (~(vex3 >> 3)) & 15
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] != "m":
+            raise EvidenceError("vmaskmov memory operand at %#x" % va)
+        name = {0x2C: "vmaskmovps", 0x2D: "vmaskmovps", 0x2E: "vmaskmovpd",
+                0x2F: "vmaskmovpd"}[two]
+        if two in (0x2C, 0x2E):
+            return finish(name, ("x", reg), rm, 16, cc=src1)
+        return finish(name, rm, ("x", reg), 16, cc=src1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -990,6 +1007,22 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vmaskmovps", "vmaskmovpd"):
+            size = 4 if op == "vmaskmovps" else 8
+            mask = self.xmm[row.cc]
+            if row.a[0] == "x":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    (src >> (8 * size * i) & MASK[size]) << (8 * size * i)
+                    for i in range(16 // size)
+                    if mask >> (8 * size * i + 8 * size - 1) & 1)
+            else:
+                value = self.xmm[row.b[1]]
+                for i in range(16 // size):
+                    if mask >> (8 * size * i + 8 * size - 1) & 1:
+                        self.memory.write(
+                            (self.address(row.a) + size * i) & MASK[8], size,
+                            value >> (8 * size * i) & MASK[size])
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
