@@ -1201,7 +1201,7 @@ def render(result):
     fn_header = ('struct', 'entry', 'fde_end', 'fde_bytes', 'decoded_instructions', 'decoded_bytes', 'sha256',
                  'call_sites')
     return {
-        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True, allow_nan=False) + '\n',
         'functions.tsv': tsv(fn_header, [tuple(f[h] for h in fn_header) for f in result['functions']]),
         'instructions.tsv': tsv(('struct', 'entry', 'va', 'length', 'bytes', 'op', 'target'),
                                 result['instructions']),
