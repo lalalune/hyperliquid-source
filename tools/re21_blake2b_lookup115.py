@@ -816,7 +816,7 @@ def collect(data):
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=True) + '\n', encoding='ascii')
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=True) + '\n', encoding='ascii', newline="\n")
 
 
 def write_tsv(path, rows, fields):
