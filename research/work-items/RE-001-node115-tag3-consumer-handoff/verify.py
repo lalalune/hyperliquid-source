@@ -68,7 +68,18 @@ def check_facts(image, relocations, facts, decoder):
             raise ValueError("unknown fact kind: " + kind)
 
 
+EXPECTED_VERIFICATION_EXACT = {'issue': 3909, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows': 5, 'bytes': 712, 'instructions': 158, 'facts': 18, 'corruptions_rejected': ['change consumer raw tag', 'redirect wrapper state read', 'change shared comparator width', 'redirect selector tag 3 payload initializer', 'redirect consumer wrapper initializer', 'redirect raw tag 3 jump-table entry'], 'scope': 'static tag-3 selector-to-consumer handoff; runtime publication semantics remain open'}
+
+def verification_exact_mismatch(value):
+    return None if value == EXPECTED_VERIFICATION_EXACT else 'verification.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if verification_exact_mismatch(_exact_json.load(open(_exact_dir / 'verification.json'))):
+        raise AssertionError('verification.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
