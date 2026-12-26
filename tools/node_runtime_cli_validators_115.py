@@ -647,6 +647,12 @@ class Emu:
             if rm[0] == 'r':
                 raise Unsupported('xmm reg-reg move')
             addr = self.ea(rm, end)
+            if op in (0x28, 0x29) and addr % 16:
+                # MOVAPS/MOVAPD (0f 28 / 66 0f 28 load, 0f 29 /
+                # 66 0f 29 store) fault #GP on a memory operand
+                # that is not 16-byte aligned; MOVUPS/MOVUPD
+                # (0f 10 / 0f 11) stay unaligned-tolerant.
+                raise Unsupported('movaps/movapd unaligned %#x at %#x' % (addr, at))
             if op in (0x10, 0x28):
                 self.xmm[reg] = self.rd(addr, 16)
             else:
