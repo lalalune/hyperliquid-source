@@ -383,6 +383,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC9:
+        # LEAVE (Intel SDM Vol. 2): RSP = RBP, then pop RBP;
+        # 16-bit SP/BP form with the 0x66 operand-size prefix.
+        return finish("leave", w=2 if opsize else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1084,6 +1088,15 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "leave":
+            if width == 2:
+                self.regs[RSP] = (self.regs[RSP] & ~0xFFFF) | (self.regs[RBP] & 0xFFFF)
+                value = self.memory.read(self.regs[RSP], 2)
+                self.regs[RSP] = (self.regs[RSP] & ~0xFFFF) | ((self.regs[RSP] + 2) & 0xFFFF)
+                self.regs[RBP] = (self.regs[RBP] & ~0xFFFF) | value
+            else:
+                self.regs[RSP] = self.regs[RBP]
+                self.regs[RBP] = self.pop()
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
