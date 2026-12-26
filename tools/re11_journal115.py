@@ -19,6 +19,52 @@ concrete x86-64 evaluator of tools/re11_transient_storage115.py (no external pro
 compares every case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted
 code bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -744,9 +790,9 @@ def jcc_flip_sites(image, base, lo, hi):
 def controls(image):
     rows, undetected = [], []
     for name in REV_MUTANTS:
-        rows.append(("model", f"revert {name}", int(mutated_pass(image, "rev", REVERT[0], 400, mut=frozenset([name])))))
+        rows.append(("model", f"revert {name}", strict_int(mutated_pass(image, "rev", REVERT[0], 400, mut=frozenset([name])))))
     for name in WR_MUTANTS:
-        rows.append(("model", f"write {name}", int(mutated_pass(image, "wr", WRITE[0], 600, mut=frozenset([name])))))
+        rows.append(("model", f"write {name}", strict_int(mutated_pass(image, "wr", WRITE[0], 600, mut=frozenset([name])))))
     fde = fde_rows(image, list(REVERT) + list(WRITE))
     for copy in REVERT:
         lo, hi = fde[copy]
@@ -846,7 +892,7 @@ def generate(out):
             run = va in seen.get(start, ())
             hit += run
             tot += 1
-            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
+            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(run)}")
         covered[f"{start:#x}"] = [hit, tot]
     (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl, undetected = controls(image)
