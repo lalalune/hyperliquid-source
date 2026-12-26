@@ -38,6 +38,32 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLER_ROWS = {
+    "callers.tsv": (
+    'site\tkind\tcaller_fde_start\tcaller_fde_end',
+    '0x5d4a5d9\tcall\t0x5d4a3f0\t0x5d4a698',
+    '0x5d504ef\tcall\t0x5d50470\t0x5d506a8',
+    '0x5d601cf\tcall\t0x5d60090\t0x5d60388',
+    '0x5d7a128\tcall\t0x5d78b40\t0x5d7a806',
+),
+    "helper_callers.tsv": (
+    'site\tkind\tcaller_fde_start\tcaller_fde_end',
+    '0x5d4a62d\tcall\t0x5d4a3f0\t0x5d4a698',
+    '0x5d4a66f\tcall\t0x5d4a3f0\t0x5d4a698',
+),
+}
+
+
+def callers_mismatch(name, text):
+    """None iff a callers file is exactly its recorded rows.
+
+    The census check unpacked each row as ``site, kind, _, _`` and
+    discarded the caller FDE start/end columns, so a row naming the
+    wrong containing function still verified.
+    """
+    return None if tuple(text.splitlines()) == EXPECTED_CALLER_ROWS[name] else name
+
+
 # 1. Target digest.
 artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
 want = next(f["sha256"] for f in artifacts["files"]
@@ -102,6 +128,8 @@ for name, (want_calls, want_jumps, fname) in expected.items():
     got = counts[name]
     if (got["direct_calls"], got["tail_jumps"]) != (want_calls, want_jumps):
         fail(f"census counts changed for {name}: {got}")
+    if callers_mismatch(fname, (HERE / fname).read_text()):
+        fail(f"{fname} rows mismatch")
     sites = set()
     for line in (HERE / fname).read_text().splitlines()[1:]:
         site, kind, _, _ = line.split("\t")
