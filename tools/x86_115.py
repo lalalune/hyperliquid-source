@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x10 and opsize and not rep and not repne:
+                # SSE4.1 PBLENDVB (66 0F 38 10): per byte, select the source
+                # lane when the corresponding XMM0 byte has its high bit
+                # set, otherwise keep the destination lane
+                reg, rm = modrm(True)
+                return finish("pblendvb", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,13 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pblendvb":
+            left, right, mask = self.xmm[row.a[1]], self.vector(row.b), self.xmm[0]
+            value = 0
+            for i in range(16):
+                lane = right if (mask >> (8 * i + 7)) & 1 else left
+                value |= ((lane >> (8 * i)) & 0xFF) << (8 * i)
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
