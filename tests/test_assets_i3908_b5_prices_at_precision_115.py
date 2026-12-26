@@ -93,7 +93,7 @@ class AssetsI3908B5PricesAtPrecisionTest(unittest.TestCase):
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
-        self.assertGreaterEqual(len(manifest), 10)
+        self.assertEqual({line.split('  ', 1)[1] for line in manifest if line.strip()}, {'bodies.bin', 'census.py', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/l1/Cargo.toml', 'harness/l1/src/err.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/meta.rs', 'harness/l1/src/parse.rs', 'harness/l1/src/text.rs', 'offline.log', 'README.md', 'windows.json', 'harness/l1/src/perp_meta.rs', 'harness/l1/src/spot_meta.rs'})
         for line in manifest:
             want, rel = line.split('  ', 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
