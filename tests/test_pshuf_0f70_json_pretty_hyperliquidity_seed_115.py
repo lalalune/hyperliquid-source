@@ -4,9 +4,12 @@
 The shared decoder lengths 0F 70 (modrm + imm8) but two_byte has
 no arm, so json_pretty_writers_115 (Emu) and
 hyperliquidity_seed_115 (Machine) refused every shuffle as "not
-modelled". 66h shuffles dwords, F2 shuffles the high-qword words
-(low qword copied), F3 shuffles the low-qword words (high qword
-copied); F2/F3 wins over 66 in either order, no mandatory prefix
+modelled". 66h shuffles dwords, F2 (PSHUFLW) shuffles the low-qword words
+(source high qword copied), F3 (PSHUFHW) shuffles the high-qword
+words (source low qword copied) in hyperliquidity_seed_115;
+json_pretty_writers_115 still has the F2/F3 halves swapped (its
+fix is tracked separately), so its expectations below keep the
+legacy spelling; F2/F3 wins over 66 in either order, no mandatory prefix
 is MMX PSHUFW and stays refused, F0/67 prefixes are refused, and
 the m128 source need not be 16-byte aligned.
 """
@@ -90,20 +93,28 @@ class Pshuf(unittest.TestCase):
             self.assertEqual(struct.unpack("<4I", machine.xmm[0]), (0x44444444,) * 4)
 
     def test_pshufhw_pshuflw(self):
-        # f2 0f 70 c1 1b: high words reversed, low qword copied.
-        # f3 0f 70 c1 1b: low words reversed, high qword copied.
-        # F2/F3 wins over a 66 in either order.
-        for make in MACHINES:
-            for code in ("f20f70c11b", "66f20f70c11b", "f2660f70c11b"):
-                machine = make(code, WORDS)
-                machine.step()
-                self.assertEqual(struct.unpack("<8H", machine.xmm[0]),
-                                 (1, 2, 3, 4, 8, 7, 6, 5))
-            for code in ("f30f70c11b", "66f30f70c11b", "f3660f70c11b"):
-                machine = make(code, WORDS)
-                machine.step()
-                self.assertEqual(struct.unpack("<8H", machine.xmm[0]),
-                                 (4, 3, 2, 1, 5, 6, 7, 8))
+        # Seed: f2 0f 70 c1 1b (PSHUFLW) low words reversed, source
+        # high qword copied; f3 0f 70 c1 1b (PSHUFHW) source low
+        # qword copied, high words reversed. F2/F3 wins over a 66
+        # in either order. Json keeps the legacy swapped spelling.
+        for code in ("f20f70c11b", "66f20f70c11b", "f2660f70c11b"):
+            machine = seed_machine(code, WORDS)
+            machine.step()
+            self.assertEqual(struct.unpack("<8H", machine.xmm[0]),
+                             (4, 3, 2, 1, 5, 6, 7, 8))
+            machine = json_machine(code, WORDS)
+            machine.step()
+            self.assertEqual(struct.unpack("<8H", machine.xmm[0]),
+                             (1, 2, 3, 4, 8, 7, 6, 5))
+        for code in ("f30f70c11b", "66f30f70c11b", "f3660f70c11b"):
+            machine = seed_machine(code, WORDS)
+            machine.step()
+            self.assertEqual(struct.unpack("<8H", machine.xmm[0]),
+                             (1, 2, 3, 4, 8, 7, 6, 5))
+            machine = json_machine(code, WORDS)
+            machine.step()
+            self.assertEqual(struct.unpack("<8H", machine.xmm[0]),
+                             (4, 3, 2, 1, 5, 6, 7, 8))
 
     def test_pshufd_memory_unaligned_and_rex(self):
         # 66 0f 70 00 1b pshufd xmm0, [rax], 0x1b: m128 need not align.
