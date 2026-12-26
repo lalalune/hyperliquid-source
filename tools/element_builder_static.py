@@ -31,6 +31,52 @@ original per-field writer therefore sits above the drivers' element
 argument; the drivers' own E8 callers are censused as the boundary
 and are not traced, per the one-level rule of the lane brief.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -1225,7 +1271,7 @@ def _decode(data, secs, start, end):
     for line in out.splitlines():
         match = _LINE_RE.match(line)
         if match:
-            rows[int(match.group(1), 16)] = (
+            rows[strict_int(match.group(1), 16)] = (
                 re.sub(r'\s', '', match.group(2)),
                 match.group(3).strip().split('#')[0].rstrip())
     return rows
@@ -1355,7 +1401,7 @@ def _parse_mem(tok):
     match = _MEMFULL_RE.match(tok.strip())
     if not match:
         return None
-    disp = int(match.group(1), 16) if match.group(1) else 0
+    disp = strict_int(match.group(1), 16) if match.group(1) else 0
     if disp < 0:
         disp = None
     return disp, _REG64.get(match.group(2)), \
@@ -1444,7 +1490,7 @@ def _census_body(data, secs, start, end):
             if ops:
                 op = ops[0]
                 if op.startswith('*') and '(%rip)' in op:
-                    dispv = int(re.search(
+                    dispv = strict_int(re.search(
                         r'(-?0x[0-9a-f]+)\(%rip\)', op).group(1), 16)
                     target_slot = _SLOTS.get(a + len(raw) + dispv)
                 elif op.startswith('*%'):
@@ -1459,7 +1505,7 @@ def _census_body(data, secs, start, end):
                                 and t2.split()[0].rstrip('bwlq') in ('mov', 'lea'):
                             mi = re.match(r'mov\s+\$(0x[0-9a-f]+),%(?:e|r)?'
                                           + sreg, t2)
-                            size = int(mi.group(1), 16) if mi else 'computed'
+                            size = strict_int(mi.group(1), 16) if mi else 'computed'
                             break
                         if t2.startswith('call'):
                             break
@@ -1482,7 +1528,7 @@ def _census_body(data, secs, start, end):
                            if k not in caller_saved}
             continue
         if bm == 'mov' and len(ops) == 2 and '(%rip)' in ops[0]:
-            dispv = int(re.search(r'(-?0x[0-9a-f]+)\(%rip\)',
+            dispv = strict_int(re.search(r'(-?0x[0-9a-f]+)\(%rip\)',
                                   ops[0]).group(1), 16)
             slot = a + len(raw) + dispv
             if slot in _SLOTS:
@@ -1822,8 +1868,8 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in retained:
+        if match and (strict_int(match.group(1), 16),
+                      strict_int(match.group(2), 16)) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(
