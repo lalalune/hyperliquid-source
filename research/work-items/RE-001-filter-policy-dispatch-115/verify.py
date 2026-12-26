@@ -50,7 +50,25 @@ def read_va(data: bytes, secs, va: int, n: int) -> bytes:
     raise ValueError(f"no section contains {va:#x}")
 
 
+EXPECTED_LITERALS_TSV_EXACT = ['address\tliteral\tlength\tnote', '0x4487c0\tCannot make a shared \t21\t', "0x44d20e\tFilterPolicy\t12\tbuilt SSO in 0x6136650: movabs 'FilterPo' + 'licy' (0x7963696c)", '0x432138\t from unguarded one \t20\t', '0x439466\tCould not load \t15\t', '0x442ac3\t:false\t6\tbuilt by the registrar 0x6137fe0 (cited, not pinned)', '0x4384f5\t:true\t5\tbuilt by the registrar 0x6137fe0 (cited, not pinned)']
+
+def literals_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LITERALS_TSV_EXACT else 'literals.tsv'
+
+EXPECTED_VTABLES_TSV_EXACT = ['vtable\tslot\ttarget\trole', '0x64d37f0\t0\t0x60b1da0\tcontrol-block method', '0x64d37f0\t1\t0x60b1e60\tcontrol-block method', '0x64d37f0\t2\t0x60b1dd0\tcontrol-block method', '0x64d37f0\t3\t0x60b1e70\tcontrol-block method', '0x64d37f0\t4\t0x60b1df0\tcontrol-block method', '0x64d37f0\t5\t0x0\ttrailing zero slot', '0x64d37f0\ttypeinfo\t0x64d3758\tSt15_Sp_counted_ptrIPKN7rocksdb12FilterPolicyELN9__gnu_cxx12_Lock_policyE2EE']
+
+def vtables_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VTABLES_TSV_EXACT else 'vtables.tsv'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if literals_tsv_exact_mismatch(open(_exact_dir / 'literals.tsv').read().splitlines()):
+        raise AssertionError('literals.tsv exact mismatch')
+    if vtables_tsv_exact_mismatch(open(_exact_dir / 'vtables.tsv').read().splitlines()):
+        raise AssertionError('vtables.tsv exact mismatch')
     sys.path.insert(0, str(ROOT / "tools"))
     from fde_extents import eh_frame_records
     from filter_policy_dispatch_115 import dispatch  # noqa: F401
