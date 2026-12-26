@@ -12,6 +12,52 @@ readelf output is parsed and the binary is never executed. Standard library only
     python3 tools/asset_decimal_scale_115.py --out <dir>
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import hashlib
 import os
@@ -102,7 +148,7 @@ def rule_mulfloor(case, v):
     if x * m <= TOP:
         return ("pair", 1, x * m // power)
     wrapped = (x // power) * m
-    return ("pair", int(wrapped <= TOP), wrapped & TOP)
+    return ("pair", strict_int(wrapped <= TOP), wrapped & TOP)
 
 
 def rule_entry(case, v):
@@ -111,11 +157,11 @@ def rule_entry(case, v):
     key, other = case["entries"][case["idx"]]
     if case["flag"] & 0xFF:
         product = case["a"] * case["b"]
-        return ("out", other, int(product <= TOP), product & TOP)
+        return ("out", other, strict_int(product <= TOP), product & TOP)
     if key >= RECORDS:
         raise Rule("index")
     product = case["b"] * ladder(case["lo"], case["hi"])
-    return ("out", key, int(product <= TOP), product & TOP)
+    return ("out", key, strict_int(product <= TOP), product & TOP)
 
 
 def rule_ceil(case, v):
@@ -138,7 +184,7 @@ def rule_rounded(case, v):
     whole, rest = divmod(case["x"] * power, case["d"])
     if case["flag"] & 0xFF and rest:
         whole += 1
-    return ("pair", int(whole <= TOP), whole & TOP)
+    return ("pair", strict_int(whole <= TOP), whole & TOP)
 
 
 RULES = {ROUNDED: rule_rounded, POW: rule_pow, FLOOR: rule_floor, MULFLOOR: rule_mulfloor, ENTRY: rule_entry, CEIL: rule_ceil}
