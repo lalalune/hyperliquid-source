@@ -961,13 +961,13 @@ def generate(out):
     for c, (want, _) in zip(cases, results):
         c["_want"] = want
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / "bodies.tsv", "w", newline="\n") as f:
+    with open(out / "bodies.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("name\tstart\tend\tinstructions\tsha256\tcall_sites\n")
         for r in rows:
             sites = " ".join(f"{k}:{t:#x}@{a:#x}" for k, t, a in r["calls"])
             f.write(f"{r['name']}\t{r['start']:#x}\t{r['end']:#x}\t{r['insns']}\t{r['sha256']}\t{sites}\n")
     cov = coverage(rows, seen)
-    with open(out / "coverage.tsv", "w", newline="\n") as f:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("name\tstart\tinstructions\treached\n")
         for name, start, total, hit in cov:
             f.write(f"{name}\t{start:#x}\t{total}\t{hit}\n")
@@ -981,7 +981,7 @@ def generate(out):
         outcome[key] = outcome.get(key, 0) + 1
         if c["k"] % SAMPLE_EVERY == 0:
             lines.append(row)
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     crow = model_controls(image, cases)
     sites = byte_sites(image, rows) + immediate_sites(image, rows)
     crow += byte_controls(image, cases, sites, seen)
@@ -990,11 +990,11 @@ def generate(out):
     if len(equiv) != len(EQUIVALENT):
         fail("the equivalent mutants are not all undetected")
     crow = [r for r in crow if r not in equiv]
-    with open(out / "equivalents.tsv", "w", newline="\n") as f:
+    with open(out / "equivalents.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("kind\tmutation\treason\n")
         for kind, mut, _ in equiv:
             f.write(f"{kind}\t{mut}\ttwo-byte names never select rmp, so the dot-dot test cannot change a result\n")
-    with open(out / "controls.tsv", "w", newline="\n") as f:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("kind\tmutation\tbody\tfirst_detecting_case\treason\n")
         for kind, mut, hit in crow:
             if hit is None:
@@ -1010,9 +1010,9 @@ def generate(out):
                "counts": COUNTS, "controls_live": len(live), "controls_detected": detected,
                "controls_unreached": len(crow) - len(live), "equivalent_mutants": len(equiv),
                "coverage": {name: [hit, total] for name, _, total, hit in cov}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": len(cases), "negative_controls": len(live),
-                                                    "negative_detected": detected}, sort_keys=True) + "\n")
+                                                    "negative_detected": detected}, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
