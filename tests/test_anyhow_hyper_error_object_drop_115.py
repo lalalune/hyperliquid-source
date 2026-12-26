@@ -13,7 +13,10 @@ class AnyhowHyperErrorObjectDrop115Test(unittest.TestCase):
     def test_verify_and_registry(self):
         done = subprocess.run([sys.executable, "-B", str(PACKET / "match.py")], capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn(done.stdout, (PACKET / "offline.log").read_text())
+        log_lines = (PACKET / "offline.log").read_text().splitlines()
+        out_lines = done.stdout.splitlines()
+        self.assertTrue(out_lines)
+        self.assertTrue(any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
         self.assertIn("1 new window(s), 248 bytes, 0 raw-equal bytes", done.stdout)
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
         mine = [w for w in reg if w["id"].startswith("node115-i11389-anyhow-hyper-objdrop-")]
