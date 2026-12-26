@@ -519,7 +519,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
@@ -581,7 +581,7 @@ def rip_map(data, role):
         m = _ALIGNED.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
         rm = _RIP.search(ins)
         if rm:
             if ins.startswith('call'):
@@ -2259,7 +2259,7 @@ def funnel_census(data, role):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
         if ins == 'ret':
             rets.append(va)
             continue
@@ -2279,7 +2279,7 @@ def funnel_census(data, role):
             m = _LINE.match(ln)
             if not m:
                 continue
-            va, ins = int(m.group(1), 16), m.group(2).strip()
+            va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
             jm = _JUMP.match(ins)
             if jm and int(jm.group(2), 16) == tail:
                 extra.append({'site': hex(va),
