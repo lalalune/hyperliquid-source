@@ -421,6 +421,11 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x01 and not (opsize or rep or repne) and window[pos] == 0xFC:
+            # CLZERO: zero the 64-byte cache line containing RAX.
+            # A 66/F2/F3 prefix is not CLZERO and stays undecodable.
+            pos += 1
+            return finish("clzero", w=8)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1142,6 +1147,10 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
+        elif op == "clzero":
+            # Only the aligned line is written; registers and flags
+            # are untouched, and a bad line faults like a store.
+            self.memory.write(self.regs[RAX] & ~63, 64, 0)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
