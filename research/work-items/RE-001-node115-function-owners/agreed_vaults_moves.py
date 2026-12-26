@@ -50,12 +50,17 @@ def users(im, wanted):
     out = {w: set() for w in wanted}
     # rel32 call, jump or jcc, or any modrm byte that names rip; every hit is then decoded
     for m in re.finditer(rb'(?=(?:[\xe8\xe9]|\x0f[\x80-\x8f]|[\x05\x0d\x15\x1d\x25\x2d\x35\x3d])(....))', code, re.S):
-        d = base + m.end(1) + int.from_bytes(m[1], 'little', signed=True)
-        w = d if d in wanted else slot.get(d)
-        if w is not None:
-            f = order[bisect_right(order, base + m.start(1)) - 1]
-            if any(f + o == base + m.start(1) and x == d for o, _, x, _ in im.refs(f)[1]):
-                out[w].add(f)
+        # a rip-relative operand may be followed by an imm8/16/32 (cmp/test/mov [rip+x], imm):
+        # the disp32 is relative to the end of the whole instruction, not to the end of the disp32.
+        # Every candidate is still verified against the decoded refs below, so trying the
+        # possible immediate lengths cannot invent a user.
+        for extra in (0, 1, 2, 4):
+            d = base + m.end(1) + extra + int.from_bytes(m[1], 'little', signed=True)
+            w = d if d in wanted else slot.get(d)
+            if w is not None:
+                f = order[bisect_right(order, base + m.start(1)) - 1]
+                if any(f + o == base + m.start(1) and x == d for o, _, x, _ in im.refs(f)[1]):
+                    out[w].add(f)
     return out
 
 
