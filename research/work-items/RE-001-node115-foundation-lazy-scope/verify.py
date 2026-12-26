@@ -34,7 +34,25 @@ def cleanup(im,secs,fde,b,name,lsda):
     return dict(address=lsda,bytes=data.hex(),regions=regions)
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'build a', '', 'running 2 tests', 'test bypass_and_admission_return_zero_after_one_call ... ok', 'test release_on_unwind_before_and_during_operation ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', '', '435 direct calls across 150 FDEs.', '145 worker checks with matching diagnostic literal.', 'Two tracking scopes, 14 exception regions, 104 raw LSDA bytes.', 'Rejected 16 code changes, two TLS opcode changes and 50 redirects.', "Scopes {'bytes': 1074, 'raw_equal_bytes': 886, 'relocation_bytes': 206, 'non_relocation_bytes': 868, 'equal_non_relocation_bytes': 868, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}", "Rechecked {'bytes': 5753, 'raw_equal_bytes': 5016, 'relocation_bytes': 766, 'non_relocation_bytes': 4987, 'equal_non_relocation_bytes': 4987, 'windows': 15, 'raw_equal_windows': 0, 'relocation_qualified_windows': 15}", 'Two local five-byte operation shims versus 2184 and 1211 bytes.', 'build b', '', 'running 2 tests', 'test bypass_and_admission_return_zero_after_one_call ... ok', 'test release_on_unwind_before_and_during_operation ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', '', '435 direct calls across 150 FDEs.', '145 worker checks with matching diagnostic literal.', 'Two tracking scopes, 14 exception regions, 104 raw LSDA bytes.', 'Rejected 16 code changes, two TLS opcode changes and 50 redirects.', "Scopes {'bytes': 1074, 'raw_equal_bytes': 886, 'relocation_bytes': 206, 'non_relocation_bytes': 868, 'equal_non_relocation_bytes': 868, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}", "Rechecked {'bytes': 5753, 'raw_equal_bytes': 5016, 'relocation_bytes': 766, 'non_relocation_bytes': 4987, 'equal_non_relocation_bytes': 4987, 'windows': 15, 'raw_equal_windows': 0, 'relocation_qualified_windows': 15}", 'Two local five-byte operation shims versus 2184 and 1211 bytes.']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+EXPECTED_CHECKS_EXACT = ['use rate::lock_id::LockId;', 'use std::{cell::Cell, panic::catch_unwind};', '', '#[test]', 'fn bypass_and_admission_return_zero_after_one_call() {', '    let mut id = LockId::new("log_state".to_owned());', '    for tracked in [false, true] {', '        id.deadlock_detection = tracked;', '        let calls = Cell::new(0);', '        let result = id.track_admitted(', '            || {', '                assert_eq!(id.is_held(), tracked);', '                calls.set(calls.get() + 1);', '            },', '            true,', '            || panic!("worker check on allowed caller"),', '        );', '        assert_eq!(calls.get(), 1);', '        assert!(!result);', '        assert!(!id.is_held());', '    }', '}', '', '#[test]', 'fn release_on_unwind_before_and_during_operation() {', "    struct Capture<'a>(&'a Cell<u32>);", "    impl Drop for Capture<'_> {", '        fn drop(&mut self) {', '            self.0.set(self.0.get() + 1);', '        }', '    }', '    let mut id = LockId::new("crit_msg_state".to_owned());', '    id.deadlock_detection = true;', '    for during in [false, true] {', '        let drops = Cell::new(0);', '        let entered = Cell::new(false);', '        let unwind = catch_unwind(std::panic::AssertUnwindSafe(|| {', '            let owned = Capture(&drops);', '            id.track_admitted(', '                || {', '                    entered.set(true);', '                    assert!(id.is_held());', '                    drop(owned);', '                    panic!("in operation")', '                },', '                false,', '                || {', '                    assert!(id.is_held());', '                    assert!(during, "before operation");', '                    false', '                },', '            )', '        }));', '        assert!(unwind.is_err());', '        assert_eq!(entered.get(), during);', '        assert_eq!(drops.get(), 1);', '        assert!(LockId::held_locks().is_empty());', '    }', '}']
+
+def checks_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CHECKS_EXACT else 'checks.rs'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
+    if checks_exact_mismatch(open(_exact_dir / 'checks.rs').read().splitlines()):
+        raise AssertionError('checks.rs exact mismatch')
     checks = worker['context'](im)
     index,symbols = worker['release']['inputs'](directory)
     secs = sections(im.blob)
