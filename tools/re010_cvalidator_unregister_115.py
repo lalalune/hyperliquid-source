@@ -467,7 +467,7 @@ def find_relocations(data, secs):
 
 
 def dynamic_symbol(data, secs, index):
-    tables = [s for s in secs if s['name'] == '.dynsym' and s['type'] != 8]
+    tables = [s for s in secs if s['name'] == '.dynsym' and s['type'] == 11]
     if len(tables) != 1:
         raise ValueError('missing dynamic symbol table')
     sym = tables[0]
@@ -484,7 +484,7 @@ def dynamic_symbol(data, secs, index):
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         st = secs[_sh_link]
     else:
-        strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
+        strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] == 3]
         if len(strings) != 1:
             raise ValueError('missing dynamic symbol table')
         st = strings[0]
