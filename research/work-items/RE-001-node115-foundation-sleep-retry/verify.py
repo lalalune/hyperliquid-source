@@ -99,7 +99,25 @@ def message(im):
     return digest(src)
 
 
+EXPECTED_LIB_RS_EXACT = ['#![allow(dead_code)]', '#[path = "../../../src/node115-base/src/cadence.rs"]', 'pub mod cadence;', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'pub struct Spec(pub String, pub u8);', 'impl Spec {', '    #[track_caller]', '    #[inline(never)]', '    pub fn wait(&self) -> anyhow::Result<()> {', '        std::hint::black_box((self, std::panic::Location::caller()));', '        std::hint::black_box(Ok(()))', '    }', '}']
+
+def lib_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LIB_RS_EXACT else 'lib.rs'
+
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'build a', 'Four direct callers, two schedules, 19 checked operands, seven code mutations rejected.', "Retry {'bytes': 562, 'raw_equal_bytes': 488, 'relocation_bytes': 76, 'non_relocation_bytes': 486, 'equal_non_relocation_bytes': 486, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [36, 37, 38, 39, 47, 48, 49, 50, 104, 105, 106, 107, 125, 126, 127, 128, 152, 153, 154, 155, 167, 168, 169, 170, 293, 294, 295, 296, 299, 300, 301, 302, 358, 359, 360, 380, 381, 382, 400, 401, 402, 403, 412, 413, 414, 415, 428, 429, 430, 431, 438, 439, 440, 441, 486, 487, 488, 489, 493, 494, 495, 496, 508, 509, 510, 511, 552, 553, 554, 555, 558, 559, 560, 561], 'non_relocation_difference_offsets': []}", "New {'bytes': 615, 'raw_equal_bytes': 535, 'relocation_bytes': 84, 'non_relocation_bytes': 531, 'equal_non_relocation_bytes': 531, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}", "Rechecked {'bytes': 1182, 'raw_equal_bytes': 1082, 'relocation_bytes': 100, 'non_relocation_bytes': 1082, 'equal_non_relocation_bytes': 1082, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}", 'build b', 'Four direct callers, two schedules, 19 checked operands, seven code mutations rejected.', "Retry {'bytes': 562, 'raw_equal_bytes': 488, 'relocation_bytes': 76, 'non_relocation_bytes': 486, 'equal_non_relocation_bytes': 486, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [36, 37, 38, 39, 47, 48, 49, 50, 104, 105, 106, 107, 125, 126, 127, 128, 152, 153, 154, 155, 167, 168, 169, 170, 293, 294, 295, 296, 299, 300, 301, 302, 358, 359, 360, 380, 381, 382, 400, 401, 402, 403, 412, 413, 414, 415, 428, 429, 430, 431, 438, 439, 440, 441, 486, 487, 488, 489, 493, 494, 495, 496, 508, 509, 510, 511, 552, 553, 554, 555, 558, 559, 560, 561], 'non_relocation_difference_offsets': []}", "New {'bytes': 615, 'raw_equal_bytes': 535, 'relocation_bytes': 84, 'non_relocation_bytes': 531, 'equal_non_relocation_bytes': 531, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}", "Rechecked {'bytes': 1182, 'raw_equal_bytes': 1082, 'relocation_bytes': 100, 'non_relocation_bytes': 1082, 'equal_non_relocation_bytes': 1082, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}", 'test sleep_retry::tests::explicit_empty_schedule_runs_once_and_preserves_display ... ok', 'test sleep_retry::tests::success_does_not_consume_remaining_delays ... ok', 'test sleep_retry::tests::failed_attempt_replaces_previous_error_after_call ... ok', 'test sleep_retry::tests::default_waits_allow_three_retries ... ok', 'test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 1.07s']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if lib_rs_exact_mismatch(open(_exact_dir / 'lib.rs').read().splitlines()):
+        raise AssertionError('lib.rs exact mismatch')
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     incoming = callers(im)
     index,symbols = worker['release']['inputs'](directory)
     name, = [n for n in index if '11sleep_retry17h' in n]
