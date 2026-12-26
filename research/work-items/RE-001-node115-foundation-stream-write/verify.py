@@ -57,7 +57,25 @@ def boundaries(im):
     return {hex(pc):v for pc,v in checks.items()}
 
 
+EXPECTED_SUPPORT_RS_EXACT = ['#![forbid(unsafe_code)]', 'use std::{', '    fs::File,', '    io::{BufWriter, Write},', '};', '', '#[path = "../../../src/node115-base/src/cadence.rs"]', 'mod cadence;', 'pub use cadence::FlushGate;', '', '// Instantiate the buffered write in the same dependency as the gate.', 'pub fn write(writer: &mut BufWriter<File>, record: &[u8]) -> std::io::Result<()> {', '    writer.write_all(record)', '}']
+
+def support_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_SUPPORT_RS_EXACT else 'support.rs'
+
+EXPECTED_MAIN_RS_EXACT = ['#![forbid(unsafe_code)]', '#[path = "../../../src/node115-base/src/build_mode.rs"]', 'pub mod build_mode;', 'use support as cadence;', '#[path = "../../../src/node115-base/src/liner.rs"]', 'pub mod liner;', 'include!("../../../src/node115-base/src/record_writer.rs");', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'fn main() {', '    use std::{', '        fs::File,', '        hint::black_box,', '        io::{BufWriter, Error},', '    };', '    black_box(support::write as *const ());', '    black_box(RecordWriter::write_record as *const ());', '    black_box(BufWriter::<File>::flush as *const ());', '    black_box(std::ptr::drop_in_place::<Error> as *const ());', '}']
+
+def main_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MAIN_RS_EXACT else 'main.rs'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if support_rs_exact_mismatch(open(_exact_dir / 'support.rs').read().splitlines()):
+        raise AssertionError('support.rs exact mismatch')
+    if main_rs_exact_mismatch(open(_exact_dir / 'main.rs').read().splitlines()):
+        raise AssertionError('main.rs exact mismatch')
     callers = calls(im)
     thresholds = boundaries(im)
     index,_ = worker['release']['inputs'](directory)
