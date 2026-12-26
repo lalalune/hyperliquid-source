@@ -111,11 +111,25 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    # The name alone does not make the section the relocation
+    # table: a SHT_NOBITS (or otherwise mistyped) ".rela.dyn"
+    # occupies no file bytes, so slicing at its offset read
+    # whatever followed as relocations; a size that is not a
+    # whole number of 24-byte entries crashed raw in unpack;
+    # and a second entry for one slot silently replaced the
+    # first, deciding which target every cell() read names.
+    secs = [s for s in sections(data) if s["name"] == ".rela.dyn"]
+    require(len(secs) == 1, "exactly one .rela.dyn section")
+    sec = secs[0]
+    require(sec["type"] == 4, ".rela.dyn is not SHT_RELA")
+    require(sec["size"] % 24 == 0,
+            ".rela.dyn size is not a multiple of 24")
     out = {}
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
         off, info, addend = struct.unpack_from("<QQq", raw, i)
+        require(off not in out,
+                f"duplicate relocation slot: {hx(off)}")
         out[off] = {"type": info & 0xFFFFFFFF, "addend": addend}
     return out
 
