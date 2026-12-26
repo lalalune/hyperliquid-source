@@ -427,6 +427,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0x41 and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phminposuw", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1540,6 +1544,11 @@ class Machine:
                     lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> row.b[1]) & MASK[4]
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "phminposuw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * i)) & 0xFFFF for i in range(8)]
+            least = min(words)
+            self.xmm[row.a[1]] = least | words.index(least) << 16
         elif op == "pandn":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] ^ ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "psrlq":
