@@ -11,7 +11,7 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-scope-reconcil
 class SerializationScopeReconciliation115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 4)
+        self.assertEqual({line.split()[1] for line in lines if line.strip()}, {'README.md', 'offline.log', 'reconcile.py', 'reconcile.tsv'})
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
