@@ -1344,11 +1344,11 @@ def generate(out):
                               f"{got.get('grows')}\t{'yes' if ok else 'NO'}")
             key = (driver, DRIVERS[driver]["exits"].get(got.get("exit"), "?"), value, got.get("tags"))
             classes[key] = classes.get(key, 0) + 1
-    (out / "cases.tsv").write_text("\n".join(case_lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(case_lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["driver\texit_kind\tvalue\tjournal_tags\tcases"]
     for key in sorted(classes, key=lambda k: (k[0], k[1], str(k[2]), str(k[3]))):
         lines.append("\t".join(str(x) for x in key) + f"\t{classes[key]}")
-    (out / "outcome-classes.tsv").write_text("\n".join(lines) + "\n")
+    (out / "outcome-classes.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["driver\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for driver, rows in rows_by.items():
@@ -1358,11 +1358,11 @@ def generate(out):
             hit += run
             lines.append(f"{driver}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[driver] = [hit, len(rows)]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image)
     lines = ["kind\tcontrol\tdriver\tdetected"] + ["\t".join(str(x) for x in r) for r in ctl]
-    (out / "negative-controls.tsv").write_text("\n".join(lines) + "\n")
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "negative-controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = {
         "binary_sha256": SHA256,
         "drivers": {d: dict(totals[d], covered_instructions=covered[d]) for d in DRIVERS},
@@ -1370,7 +1370,7 @@ def generate(out):
         "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl)},
         "outcome_classes": len(classes),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
