@@ -1053,7 +1053,7 @@ def _objdump(start, end):
     return subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 def _classify(start, end, data):
@@ -1109,7 +1109,7 @@ def generate(out_dir=None):
         json.dumps(behavior, indent=1, sort_keys=True) + '\n')
     frames_raw = subprocess.run(
         ['readelf', '--debug-dump=frames-interp', str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
     extents = {(spec[0], spec[1]) for table in
                (OWNERS, SETTLED, CALLERS, SHIMS) for spec in
                table.values()}
