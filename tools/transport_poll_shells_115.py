@@ -280,14 +280,14 @@ def decode(code, va):
         # and truncated the 64-bit form at four bytes.
         return done('mov', osz, ('r', (op - 0xb8) | (b << 3)), ('i', imm(osz)))
     if op == 0xe8:
-        d = sx(imm(4), 32)
-        return done('call', 8, ('i', (va + p + d) & M64))
+        d = sx(imm(2), 16) if osz == 2 else sx(imm(4), 32)
+        return done('call', 8, ('i', (va + p + d) & (0xFFFF if osz == 2 else M64)))
     if op == 0xeb:
         d = sx(imm(1), 8)
         return done('jmp', 8, ('i', (va + p + d) & M64))
     if op == 0xe9:
-        d = sx(imm(4), 32)
-        return done('jmp', 8, ('i', (va + p + d) & M64))
+        d = sx(imm(2), 16) if osz == 2 else sx(imm(4), 32)
+        return done('jmp', 8, ('i', (va + p + d) & (0xFFFF if osz == 2 else M64)))
     if 0x72 <= op <= 0x77:
         d = sx(imm(1), 8)
         return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op - 0x72], 8, ('i', (va + p + d) & M64))
@@ -338,8 +338,8 @@ def decode(code, va):
                 byte_check(rm)
             return done('movzx' if op2 < 0xb8 else 'movsx', osz, ('r', reg), rm, src)
         if 0x82 <= op2 <= 0x87:
-            d = sx(imm(4), 32)
-            return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op2 - 0x82], 8, ('i', (va + p + d) & M64))
+            d = sx(imm(2), 16) if osz == 2 else sx(imm(4), 32)
+            return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op2 - 0x82], 8, ('i', (va + p + d) & (0xFFFF if osz == 2 else M64)))
         if 0x92 <= op2 <= 0x97:
             rm, reg = modrm()
             byte_check(rm)
