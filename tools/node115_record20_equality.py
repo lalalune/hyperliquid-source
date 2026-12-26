@@ -233,8 +233,8 @@ def generate(out, target=TARGET):
     with target.open('rb') as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
         records = extract(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json.dumps(records, indent=2) + '\n')
-    (out / 'README.md').write_text(readme(records))
+    (out / 'records.json').write_text(json.dumps(records, indent=2) + '\n', encoding="utf-8", newline="\n")
+    (out / 'README.md').write_text(readme(records), encoding="utf-8", newline="\n")
     return records
 
 
