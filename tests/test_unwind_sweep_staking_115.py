@@ -20,7 +20,7 @@ class UnwindSweepStaking115(unittest.TestCase):
 
     def test_manifest_sha256(self):
         lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
-        self.assertGreaterEqual(len(lines), 7)
+        self.assertEqual({line.split("  ", 1)[1] for line in lines if line.strip()}, {'README.md', 'harnesses.tsv', 'offline.log', 'records.jsonl', 'results.tsv', 'summary.json', 'verify.py'})
         for line in lines:
             digest, rel = line.split("  ", 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
