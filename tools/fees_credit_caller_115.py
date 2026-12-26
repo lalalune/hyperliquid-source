@@ -368,6 +368,68 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x5b:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtdq2ps", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x5b:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtdq2ps", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 2 and window[pos + 1] == 0xe6:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtdq2pd", ("x", reg), rm, 8)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 2 and window[pos + 2] == 0xe6:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtdq2pd", ("x", reg), rm, 8)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 2 and window[pos + 1] == 0x2a:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            rm = ("r", rm[1])
+        return finish("vcvtsi2ss", ("x", reg), rm, 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 2 and window[pos + 2] == 0x2a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_w = 8 if window[pos + 1] & 0x80 else 4
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            rm = ("r", rm[1])
+        return finish("vcvtsi2ss", ("x", reg), rm, vex_w, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] == 0x2a:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            rm = ("r", rm[1])
+        return finish("vcvtsi2sd", ("x", reg), rm, 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0x2a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_w = 8 if window[pos + 1] & 0x80 else 4
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            rm = ("r", rm[1])
+        return finish("vcvtsi2sd", ("x", reg), rm, vex_w, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1514,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtdq2ps", "vcvtdq2pd", "vcvtsi2ss", "vcvtsi2sd"):
+            # AVX integer conversions (VEX.128 0F 5B / F3.0F E6 /
+            # F3.0F 2A / F2.0F 2A): vcvtdq2ps converts four signed
+            # dwords to singles, vcvtdq2pd the low two signed
+            # dwords to doubles; vcvtsi2ss/vcvtsi2sd convert a
+            # signed r/m32 (VEX.W=0) or r/m64 (VEX.W=1) to a
+            # single/double in the low lane, with the remaining
+            # lanes copied from the first source (vvvv), all
+            # rounding to nearest even (Intel SDM).
+            def signed(value, width):
+                return value - (1 << (8 * width)) if value >> (8 * width - 1) else value
+            if op == "vcvtdq2ps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    struct.unpack("<I", struct.pack(
+                        "<f", float(signed((src >> (32 * i)) & MASK[4], 4))))[0] << (32 * i)
+                    for i in range(4))
+            elif op == "vcvtdq2pd":
+                src = self.low(row.b)
+                self.xmm[row.a[1]] = (
+                    to_bits(float(signed(src & MASK[4], 4)))
+                    | to_bits(float(signed((src >> 32) & MASK[4], 4))) << 64)
+            elif op == "vcvtsi2ss":
+                value = signed(self.get(row.b, row.width), row.width)
+                bits = struct.unpack("<I", struct.pack("<f", float(value)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.cc] & ~MASK[4]) | bits
+            else:  # vcvtsi2sd
+                value = signed(self.get(row.b, row.width), row.width)
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[8])
+                                      | to_bits(float(value)))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
