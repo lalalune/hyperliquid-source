@@ -362,6 +362,41 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x54, 0x55, 0x56, 0x57) and (window[pos + 3] != 0x56 or window[pos + 1] & 0x78 == 0x78) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # AVX512F/DQ fixup and range-reduction forms
+        # (EVEX.128.66.0F3A 54 /r ib vfixupimmps/pd,
+        # 55 /r ib vfixupimmss/sd, 56 /r ib
+        # vreducps/pd, 57 /r ib vreducss/sd; W=1 double,
+        # W=0 single): EVEX.vvvv (carried in cc) is the
+        # classification source for vfixupimm and the
+        # upper-bit source for scalar vreduc, and is
+        # reserved (all ones) for packed vreduc; imm8 is
+        # carried in target.  Only the unmasked 128-bit
+        # form is modelled: L'L=00, b=0, aaa=0, z=0, and
+        # R'/V' set (with X set for a register r/m) so
+        # every vector register stays in xmm0-15;
+        # anything else falls through to EvidenceError.
+        # A memory operand uses the EVEX compressed disp8
+        # scaled by the operand size (16 packed, 8 for
+        # the sd forms, 4 for the ss forms).
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        op = {(0x54, 0): "vfixupimmps", (0x54, 1): "vfixupimmpd",
+              (0x55, 0): "vfixupimmss", (0x55, 1): "vfixupimmsd",
+              (0x56, 0): "vreducps", (0x56, 1): "vreducpd",
+              (0x57, 0): "vreducss",
+              (0x57, 1): "vreducsd"}[(window[pos + 3],
+                                     window[pos + 1] >> 7)]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            scale = 16 if op.endswith(("ps", "pd")) else 8 if op.endswith("sd") else 4
+            rm = rm[:4] + (rm[4] * scale,) + rm[5:]
+        value = immediate(1) & 0xFF
+        return finish(op, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1488,131 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfixupimmpd", "vfixupimmps", "vfixupimmsd", "vfixupimmss", "vreducpd", "vreducps", "vreducsd", "vreducss"):
+            # AVX512F/DQ vfixupimm and vreduc, 128-bit
+            # (EVEX.128.66.0F3A 54/55/56/57 /r ib).
+            # vfixupimm: the old destination is SRC1, the
+            # EVEX.vvvv operand (row.cc) is SRC2, and the
+            # r/m operand is the control table.  SRC2 is
+            # classified per element (0 QNaN, 1 SNaN,
+            # 2 zero, 3 +1.0, 4 -inf, 5 +inf, 6 negative
+            # finite, 7 positive finite) and the 4-bit
+            # control at that index in the low dword of
+            # the matching table element selects the
+            # result: 0 SRC1, 1 SRC2, 2 SRC2 quieted to
+            # a QNaN, 3 indefinite QNaN, 4 -inf, 5 +inf,
+            # 6 inf with SRC2's sign, 7 -0, 8 +0, 9 -1,
+            # 10 +1, 11 0.5, 12 90.0, 13 pi/2, 14 largest
+            # finite, 15 negative largest finite.  The
+            # scalar forms copy the upper bits from SRC2.
+            # vreduc: per element of the r/m operand,
+            # imm8[7:4] is the number of fraction bits
+            # and imm8[1:0] the rounding mode (0 nearest
+            # even, 1 floor, 2 ceil, 3 truncate) for the
+            # integer multiple of 2**-imm8[7:4] that is
+            # subtracted from the source; a NaN source is
+            # returned quieted, an infinite source gives
+            # zero, and a zero result is negative only in
+            # floor mode.  Scalar vreduc copies the upper
+            # bits from EVEX.vvvv.
+            width = 8 if op.endswith(("pd", "sd")) else 4
+            bits = width * 8
+            mask = (1 << bits) - 1
+            mant = 52 if width == 8 else 23
+            sign_bit = 1 << (bits - 1)
+            exp_mask = ((1 << (bits - mant - 1)) - 1) << mant
+            fmt = "<d" if width == 8 else "<f"
+            code_fmt = "<Q" if width == 8 else "<I"
+            def fixup_lane(first, second, table):
+                exp = second & exp_mask
+                frac = second & ((1 << mant) - 1)
+                if exp == exp_mask and frac:
+                    index = 0 if frac & (1 << (mant - 1)) else 1
+                elif exp == exp_mask:
+                    index = 4 if second & sign_bit else 5
+                elif not (second & ~sign_bit):
+                    index = 2
+                elif second == (0x3FF0000000000000 if width == 8 else 0x3F800000):
+                    index = 3
+                elif second & sign_bit:
+                    index = 6
+                else:
+                    index = 7
+                control = (table >> (4 * index)) & 15
+                consts = [first, second,
+                          second | exp_mask | (1 << (mant - 1)),
+                          sign_bit | exp_mask | (1 << (mant - 1)),
+                          sign_bit | exp_mask, exp_mask,
+                          (second & sign_bit) | exp_mask,
+                          sign_bit, 0,
+                          sign_bit | (0x3FF0000000000000 if width == 8 else 0x3F800000),
+                          0x3FF0000000000000 if width == 8 else 0x3F800000,
+                          0x3FE0000000000000 if width == 8 else 0x3F000000,
+                          0x4056800000000000 if width == 8 else 0x42B40000,
+                          0x3FF921FB54442D18 if width == 8 else 0x3FC90FDB,
+                          exp_mask - (1 << mant),
+                          sign_bit | exp_mask - (1 << mant)]
+                return consts[control] & mask
+            def reduc_lane(second):
+                exp = second & exp_mask
+                frac = second & ((1 << mant) - 1)
+                mode = row.target & 3
+                if exp == exp_mask and frac:
+                    return second | (1 << (mant - 1))
+                if exp == exp_mask:
+                    return sign_bit if mode == 1 else 0
+                value = struct.unpack(fmt, struct.pack(code_fmt, second))[0]
+                frac_bits = (row.target >> 4) & 15
+                scaled = value * (1 << frac_bits)
+                if scaled != scaled or abs(scaled) >= float(1 << 62):
+                    rounded = scaled
+                elif mode == 0:
+                    rounded = float(round(scaled))
+                elif mode == 1:
+                    rounded = float(math.floor(scaled))
+                elif mode == 2:
+                    rounded = float(math.ceil(scaled))
+                else:
+                    rounded = float(math.trunc(scaled))
+                result = value - rounded / (1 << frac_bits)
+                if result == 0:
+                    return sign_bit if mode == 1 else 0
+                return struct.unpack(code_fmt, struct.pack(fmt, result))[0]
+            if op.startswith("vfixupimm"):
+                first_vec = self.xmm[row.a[1]]
+                second_vec = self.xmm[row.cc]
+                table_vec = self.vector(row.b)
+                if op.endswith(("ps", "pd")):
+                    value = 0
+                    for lane in range(16 // width):
+                        shift = lane * bits
+                        value |= fixup_lane(
+                            (first_vec >> shift) & mask,
+                            (second_vec >> shift) & mask,
+                            (table_vec >> shift) & 0xFFFFFFFF) << shift
+                    self.xmm[row.a[1]] = value
+                else:
+                    if row.b[0] == "x":
+                        table = self.vector(row.b) & 0xFFFFFFFF
+                    else:
+                        table = self.memory.read(self.address(row.b), width) & 0xFFFFFFFF
+                    result = fixup_lane(first_vec & mask,
+                                        second_vec & mask, table)
+                    self.xmm[row.a[1]] = (second_vec & ~mask) | result
+            elif op in ("vreducps", "vreducpd"):
+                second_vec = self.vector(row.b)
+                value = 0
+                for lane in range(16 // width):
+                    shift = lane * bits
+                    value |= reduc_lane((second_vec >> shift) & mask) << shift
+                self.xmm[row.a[1]] = value
+            else:
+                upper_vec = self.xmm[row.cc]
+                if row.b[0] == "x":
+                    second = self.vector(row.b) & mask
+                else:
+                    second = self.memory.read(self.address(row.b), width)
+                self.xmm[row.a[1]] = (upper_vec & ~mask) | reduc_lane(second)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
