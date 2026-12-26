@@ -134,10 +134,36 @@ matching in this projection. The alternate sections span 5,424 and
 comparison and must not be added to it. The helpers already have
 registry entries. No new byte credit follows.
 
-Catch-up has different join and row targets and an inline drain.
-This experiment excludes it. It also leaves the deeper drop behavior
-of the opaque error payload open. Use --rebuild to regenerate the
-typed evidence and test redirected calls with all four helpers present.
+## Following the unequal-length cleanup
+
+The catch-up variant uses another join specialization. The probe builds
+it with one codegen unit and retains the vector conversions and drops
+from the [foundation harness](../RE-001-node115-foundation-zip/layouts.rs).
+The compact and expanded checks reuse the four-unit build above.
+
+| Build | Caller to join offsets (node / Rust) | Node join | Cleanup chain after the assertion |
+| --- | --- | --- | --- |
+| One unit, catch-up | 0x55b / 0x5a8 | 0x26a1e90 | 0x26a8ab0 → 0x230f410 |
+| Four units, compact | 0x503 / 0x4b2 | 0x4e44ef0 | 0x4e4df10 → 0x5b4e6c0 → 0x5b232a0 |
+| Four units, expanded | 0x57f / 0x516 | 0x4e44ef0 | Same as compact |
+
+The verifier starts from the caller's relocation to zip_equal and
+checks the compiler's entire join call-site table against the node.
+In both joins the range [0x90, 0xa9) has action zero and pad 0xab.
+The call at +0xb1 releases the right-hand vector. Only the four-unit
+join has an action-one entry covering this call. The one-unit vector
+drop calls the outcome destructor directly at +0x63. The four-unit
+version calls a Vec destructor at +7 and that calls the outcome
+destructor at +0x43. The comparison follows each E8 field to the
+symbol defined in the same build and checks the earlier unlinked bytes
+and relocation shape at each step. A control redirects the cleanup
+call to the join itself while preserving every definition.
+
+These are separate compiler experiments. In particular, the one-unit
+catch-up caller spans 9,393 bytes and is not registered. The comparison
+does not claim a complete catch-up action graph, the success-path
+collection bodies or a whole unwind match. The opaque error payload's
+deeper drop behavior remains open. Use --rebuild for the compiler checks.
 
 ## Limits and reproduction
 

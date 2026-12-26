@@ -202,6 +202,35 @@ class ApplyBlockPair(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "typed layout"):
             v.project(self.target.body(va, size), "catchup", 0, local=roles)
 
+    def test_join_failure_paths(self):
+        paths = json.loads((PACKET / "typed.json").read_bytes())["failure_paths"]
+        for key, starts in (("catchup", [0x26a1e90, 0x26a8ab0, 0x230f410]),
+                            ("live", [0x4e44ef0, 0x4e4df10, 0x5b4e6c0, 0x5b232a0])):
+            path = paths[key]
+            self.assertEqual([h["start"] for h in path["helpers"]], starts)
+            for layout, offsets in path["callers"].items():
+                pc = v.LAYOUTS[layout][0] + offsets["target"]
+                call = self.target.body(pc, 5)
+                self.assertEqual(call[0], 0xe8)
+                self.assertEqual(pc + 5 + int.from_bytes(call[1:], "little", signed=True), starts[0])
+            for h, dest in zip(path["helpers"][:-1], starts[1:], strict=True):
+                pc = h["start"] + h["call"]
+                call = self.target.body(pc, 5)
+                self.assertEqual(call[0], 0xe8)
+                self.assertEqual(pc + 5 + int.from_bytes(call[1:], "little", signed=True), dest)
+                self.assertIn([h["call"] + 1, 4, -4], h["fields"])
+
+    def test_join_exception_tables(self):
+        paths = json.loads((PACKET / "typed.json").read_bytes())["failure_paths"]
+        for label, path in paths.items():
+            start = path["helpers"][0]["start"]
+            rows = self.target.frame(start)["sites"]
+            self.assertEqual([list(r) for r in rows], path["sites"])
+            self.assertIn((0x90, 25, 0xab, 0), rows)
+            nested = [r for r in rows if r[0] <= 0xb5 < r[0] + r[1]]
+            self.assertEqual(len(nested), 1)
+            self.assertEqual(nested[0][2:], (0xda, 1) if label == "live" else (0, 0))
+
     def test_registry(self):
         import byte_progress
         windows = byte_progress.load_registry(ROOT)["windows"]
