@@ -746,8 +746,8 @@ def generate(data, out):
     write_tsv(out / 'sources.tsv', ['label', 'reference_va', 'reference_file_offset', 'reference_hex',
                                    'descriptor_va', 'descriptor_file_offset', 'descriptor_hex',
                                    'rela_file_offset', 'rela_hex', 'path_va', 'sanitized_path_suffix', 'line', 'column'], sources)
-    (out / 'bodies.json').write_text(json.dumps(bodies, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    (out / 'lineage.json').write_text(json.dumps(lineage_data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'bodies.json').write_text(json.dumps(bodies, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
+    (out / 'lineage.json').write_text(json.dumps(lineage_data, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     summary = {'target_release': '115', 'target_sha256': TARGET_SHA256,
                'address_coordinate': 'ELF virtual address before load bias',
                'file_coordinate': 'byte offset from start of artifact',
@@ -762,7 +762,7 @@ def generate(data, out):
                'selected_source_descriptors': len(sources),
                'selected_source_suffixes': len({row[10] for row in sources}),
                'warning': 'FDE ranges and selected windows are not a complete CFG or evidence of runtime execution.'}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
