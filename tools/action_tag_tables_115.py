@@ -881,7 +881,7 @@ def generate(out, cases_per_function=6000, sample_every=12):
     (out / 'arms.tsv').write_text('\n'.join(arm_rows(image)) + '\n')
     total = bad_total = 0
     per = {}
-    with open(out / 'cases-sample.tsv', 'w') as fh:
+    with open(out / 'cases-sample.tsv', 'w', encoding="utf-8") as fh:
         fh.write('function\tcase\ttags\trdx\tbytes_result\tmodel_result\tmatch\n')
         for spec, name in ((SELECTOR, 'selector'), (CLASSIFIER, 'classifier')):
             bad = 0
@@ -899,7 +899,7 @@ def generate(out, cases_per_function=6000, sample_every=12):
             total += cases_per_function
             bad_total += bad
     rows = run_controls(image)
-    with open(out / 'controls.tsv', 'w') as fh:
+    with open(out / 'controls.tsv', 'w', encoding="utf-8") as fh:
         fh.write('control\tkind\tdetected\n')
         for label, kind, ok in rows:
             fh.write('%s\t%s\t%d\n' % (label, kind, ok))
