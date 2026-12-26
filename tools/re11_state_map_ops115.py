@@ -739,8 +739,8 @@ def imm_size(form):
     if 0xb0 <= op <= 0xb7 or op in IMM8:
         return 1
     if 0xb8 <= op <= 0xbf:
-        return 8 if form["rex"] & 8 else 4
-    return 4 if op in IMM32 else 0
+        return 8 if form["rex"] & 8 else 2 if form.get("size") == 16 else 4
+    return (2 if form.get("size") == 16 else 4) if op in IMM32 else 0
 
 
 def disp8_pos(form):
