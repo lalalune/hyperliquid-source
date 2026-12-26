@@ -21,6 +21,13 @@ limit each read is charged against are established upstream of
 these functions and only read here, by the inline charge blocks
 (amounts 1 and 0x800) and by the helper.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -201,7 +208,7 @@ def twin_semantics(data, role, base, u32_target, f15_target, string_va):
      (0x14b, '40886b18', 'flag byte stored at output +0x18'),
      (0x14f, 'c60312', 'success rawtag 0x12 at output +0x0')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, strict_fromhex(hexs), f'{role} {message}')
     require(call_target(body, 0x15, base) == u32_target,
             f'{role} u32 call target changed')
     require(call_target(body, 0x12f, base) == f15_target,
@@ -274,7 +281,7 @@ def bulk_a_semantics(data):
      (0x11f, '4c89a308080000', 'first value stored at output +0x808'),
      (0x126, 'b910080000', 'bulk exit value offset 0x810')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'bulk_a {message}')
+        pin(body, rel, strict_fromhex(hexs), f'bulk_a {message}')
     require(call_target(body, 0x16, base) == F15_A,
             'bulk_a first field1-5 call target changed')
     require(call_target(body, 0x31, base) == F15_A,
@@ -326,7 +333,7 @@ def bulk_b_semantics(data):
      (0x12d, '4c89ab10080000', 'second value stored at output +0x810'),
      (0x134, '48c70300000000', 'success wrapper tag 0')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'bulk_b {message}')
+        pin(body, rel, strict_fromhex(hexs), f'bulk_b {message}')
     require(call_target(body, 0x32, base) == F15_B,
             'bulk_b first field1-5 call target changed')
     require(call_target(body, 0x4a, base) == F15_B,
@@ -394,7 +401,7 @@ def helper_semantics(data):
      (0x087, '31c9', 'helper success wrapper tag 0'),
      (0x08a, '8808', 'helper success tag store at result +0x0')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), message)
+        pin(body, rel, strict_fromhex(hexs), message)
     slot = base + 0x7e + 6 + struct.unpack_from('<i', body, 0x80)[0]
     require(slot == MEMCPY_SLOT, 'helper memcpy slot changed')
     require(hashlib.sha256(body).hexdigest() == sha,
