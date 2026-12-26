@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify direct node #115 callers of the abstraction-kind visitor copies."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -68,7 +75,7 @@ def extract(data):
         if observed != expected_rows:
             raise ValueError(f'{entry:#x}: caller census or FDE changed: {observed}')
         for row in rows:
-            raw = bytes.fromhex(row['call_bytes'])
+            raw = strict_fromhex(row['call_bytes'])
             dest = row['call_site'] + 5 + struct.unpack('<i', raw[1:])[0]
             if raw[0] != 0xe8 or dest != entry:
                 raise ValueError(f"{row['call_site']:#x}: invalid direct-call evidence")
