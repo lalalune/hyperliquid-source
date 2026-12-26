@@ -314,6 +314,10 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
+    if byte == 0x90 and rep and not rex & 1:
+        # PAUSE (F3 90): spin-wait hint; no state or flags change,
+        # but the evidence label must not read as a plain nop.
+        return finish("pause")
     if byte == 0x90 and not rex & 1:
         return finish("nop")
     if 0x90 <= byte <= 0x97:
@@ -1392,7 +1396,7 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "pause", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
         elif op == "crc32":
