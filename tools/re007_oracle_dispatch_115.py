@@ -426,6 +426,16 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x8F and not opsize and not rep and not repne and window[pos] & 0x1F == 8 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 0 and window[pos + 2] in (0xA2, 0xA3):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        name = ("vpcmov" if window[pos + 2] == 0xA2 else "vpperm")
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1498,6 +1508,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpperm", "vpcmov"):
+            # AMD XOP four-operand forms (map 8, pp 0, L=0, W=0):
+            # vpcmov opcode A2 and vpperm opcode A3 take dest,
+            # src1 (vvvv), src2 (xmm/memory) and a selector
+            # register in the is5 immediate bits 7:4. vpcmov is a
+            # bitwise conditional move: bits set in the selector
+            # take src2, clear bits take src1. vpperm picks one
+            # byte per selector byte: bit 4 chooses src2 over
+            # src1, bits 3:0 the byte index, and bits 7:5 the
+            # effect (0 copy, 1 invert, 2 bit-reverse, 3
+            # bit-reverse inverted, 4 zero, 5 all ones, 6 sign
+            # bit replicated, 7 inverted sign bit replicated),
+            # per AMD APM vol. 4.
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            selector = self.xmm[(row.target >> 4) & 15]
+            if op == "vpcmov":
+                self.xmm[row.a[1]] = ((second & selector)
+                                      | (first & ~selector)) & ((1 << 128) - 1)
+            else:
+                lanes = []
+                for i in range(16):
+                    sel = (selector >> (8 * i)) & 0xFF
+                    source = second if sel & 16 else first
+                    value = (source >> (8 * (sel & 15))) & 0xFF
+                    control = sel >> 5
+                    if control == 1:
+                        value = ~value & 0xFF
+                    elif control in (2, 3):
+                        value = sum(((value >> j) & 1) << (7 - j)
+                                    for j in range(8))
+                        if control == 3:
+                            value = ~value & 0xFF
+                    elif control == 4:
+                        value = 0
+                    elif control == 5:
+                        value = 0xFF
+                    elif control == 6:
+                        value = 0xFF if value & 0x80 else 0
+                    elif control == 7:
+                        value = 0 if value & 0x80 else 0xFF
+                    lanes.append(value)
+                self.xmm[row.a[1]] = sum(
+                    value << (8 * i) for i, value in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
