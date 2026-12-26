@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Extract one authenticated node #115 arithmetic leaf, without target execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -81,7 +88,7 @@ def read_va(data, sec, address, size):
 def decode_body(body):
     rows, p = [], 0
     for encoding, asm in GRAMMAR:
-        raw = bytes.fromhex(encoding)
+        raw = strict_fromhex(encoding)
         require(body[p:p + len(raw)] == raw, 'unsupported or altered instruction at ' + hex(START + p))
         rows.append({'address': hex(START + p), 'bytes': raw.hex(), 'instruction': asm})
         p += len(raw)
