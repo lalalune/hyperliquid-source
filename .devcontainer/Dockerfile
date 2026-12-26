@@ -1,7 +1,10 @@
 FROM --platform=linux/amd64 ubuntu:24.04
+# bubblewrap: the offline harness test needs a real bwrap sandbox (CI
+# installs it for the same test); without it run_self_test reports zero
+# controls and make test fails in the devcontainer.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl git git-lfs python3 python3-venv ripgrep gnupg llvm binutils \
-    build-essential pkg-config libssl-dev xz-utils && rm -rf /var/lib/apt/lists/*
+    bubblewrap build-essential pkg-config libssl-dev xz-utils && rm -rf /var/lib/apt/lists/*
 # Pinned REA runtime: keep in sync with .nvmrc, config/rea.json
 # preferred_node and the package.json engines range. Installing under
 # /usr/local puts node and its sibling npm where tools/rea.py looks
