@@ -257,7 +257,9 @@ def read_va(data, secs, va, size, *, executable=False):
 
 def unique_section(secs, name):
     matches = [s for s in secs if s['name'] == name]
-    if len(matches) != 1 or matches[0]['type'] == 8:
+    expected_type = {'.dynsym': 11, '.dynstr': 3, '.rela.dyn': 4}.get(name)
+    if len(matches) != 1 or matches[0]['type'] == 8 or (
+            expected_type is not None and matches[0]['type'] != expected_type):
         raise ValueError('missing, duplicated, or non-file-backed section')
     return matches[0]
 
