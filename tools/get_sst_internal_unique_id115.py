@@ -72,6 +72,52 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import hashlib
 import json
@@ -521,7 +567,7 @@ def decode_session_id_model(data):
     for byte in data:
         if _digit_value(byte) is None:
             return False, None, None, DECODE_ERRORS["digit"]
-    whole = int(data.decode("ascii"), 36)
+    whole = strict_int(data.decode("ascii"), 36)
     high, low = divmod(whole, 36 ** 12)
     session_id = high >> 2
     session_id2 = (((high & 3) << 62) | (low & MASK62)) & M64
@@ -871,8 +917,8 @@ def generate_cases():
             "kind": "get_sst", "index": i,
             "db_id_hex": db_id.hex(), "session_hex": session.hex(),
             "file_number_hex": "%016x" % file_number,
-            "write_third_word": int(write_third_word),
-            "lenient": int(lenient),
+            "write_third_word": strict_int(write_third_word),
+            "lenient": strict_int(lenient),
             "status_code": got["status_code"],
             "status_message": got["status_message"],
             "out0_hex": ("%016x" % got["out0"]) if got["out0"] is not None else "",
@@ -900,7 +946,7 @@ def verify(binary_path):
         elif case["kind"] == "hash2x64":
             data = bytes.fromhex(case["data_hex"])
             if case["seed_hex"]:
-                seed = int(case["seed_hex"], 16)
+                seed = strict_int(case["seed_hex"], 16)
                 got = hash2x64(data, seed=seed)
                 ref = hash2x64_model(data, seed=seed)
             else:
@@ -912,7 +958,7 @@ def verify(binary_path):
         else:
             db_id = bytes.fromhex(case["db_id_hex"])
             session = bytes.fromhex(case["session_hex"])
-            file_number = int(case["file_number_hex"], 16)
+            file_number = strict_int(case["file_number_hex"], 16)
             got = get_sst_internal_unique_id(
                 db_id, session, file_number,
                 bool(case["write_third_word"]), bool(case["lenient"]))
@@ -964,7 +1010,7 @@ def main():
             elif case["kind"] == "hash2x64":
                 data = bytes.fromhex(case["data_hex"])
                 if case["seed_hex"]:
-                    ref = hash2x64_model(data, seed=int(case["seed_hex"], 16))
+                    ref = hash2x64_model(data, seed=strict_int(case["seed_hex"], 16))
                 else:
                     ref = hash2x64_model(data)
                 good = (("%016x" % ref[1]) == case["out0_hex"]
@@ -973,7 +1019,7 @@ def main():
                 want = get_sst_internal_unique_id_model(
                     bytes.fromhex(case["db_id_hex"]),
                     bytes.fromhex(case["session_hex"]),
-                    int(case["file_number_hex"], 16),
+                    strict_int(case["file_number_hex"], 16),
                     bool(case["write_third_word"]), bool(case["lenient"]))
                 good = (want["status_code"] == case["status_code"]
                         and want["status_message"] == case["status_message"])
