@@ -115,7 +115,14 @@ def verify(image, args):
     return dict(target_sha256=SHA256, records=[caller, first], context=context), raw + code
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'build a', '0x3bcad50 304 bytes, 297 raw equal, 8 relocation bytes, 2 bound operands', '0x43516d0 434 bytes, 419 raw equal, 16 relocation bytes, 4 bound operands', 'Rejected both changed entry opcodes, carry branch and all six operand redirects.', 'build b', '0x3bcad50 304 bytes, 297 raw equal, 8 relocation bytes, 2 bound operands', '0x43516d0 434 bytes, 419 raw equal, 16 relocation bytes, 4 bound operands', 'Rejected both changed entry opcodes, carry branch and all six operand redirects.']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
 if __name__ == "__main__":
+    require(not validation_exact_mismatch((HERE / 'validation.txt').read_text().splitlines()), 'validation.txt exact mismatch')
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("caller", type=Path)
     parser.add_argument("modules", type=Path)
