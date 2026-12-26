@@ -344,6 +344,9 @@ def decode(read, va):
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
+    if byte in (0x9E, 0x9F):
+        # SAHF/LAHF always move AH, with or without REX or 66.
+        return finish("sahf" if byte == 0x9E else "lahf", w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -975,6 +978,19 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op == "lahf":
+            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
+            # copy and reads as 0, like the other unmodelled flag bits.
+            ah = (int(self.sf) << 7 | int(self.zf) << 6
+                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
+        elif op == "sahf":
+            # SF/ZF/PF/CF load from AH; OF is not affected.
+            ah = self.regs[RAX] >> 8 & 0xFF
+            self.sf = bool(ah & 0x80)
+            self.zf = bool(ah & 0x40)
+            self.pf = bool(ah & 0x04)
+            self.cf = bool(ah & 0x01)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
