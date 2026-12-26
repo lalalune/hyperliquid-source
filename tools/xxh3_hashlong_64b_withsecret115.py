@@ -77,6 +77,13 @@ reference (the same body shape was natively executed for the 128-bit
 pair, PR #5598).
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -438,8 +445,8 @@ def verify():
     cases = generate_cases()
     mismatches = 0
     for case in cases:
-        data = bytes.fromhex(case["input_hex"])
-        secret = bytes.fromhex(case["secret_hex"])
+        data = strict_fromhex(case["input_hex"])
+        secret = strict_fromhex(case["secret_hex"])
         got = hashlong_64b_with_secret(data, secret)
         ref = ref_hashlong_64b_with_secret(data, secret)
         if got != ref or ("%016x" % got) != case["expected_hex"]:
@@ -464,8 +471,8 @@ def main():
         cases = generate_cases()
         mismatches = 0
         for case in cases:
-            data = bytes.fromhex(case["input_hex"])
-            secret = bytes.fromhex(case["secret_hex"])
+            data = strict_fromhex(case["input_hex"])
+            secret = strict_fromhex(case["secret_hex"])
             ref = ref_hashlong_64b_with_secret(data, secret)
             if ("%016x" % ref) != case["expected_hex"]:
                 mismatches += 1
