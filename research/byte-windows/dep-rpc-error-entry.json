@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-rpc-error-entry-173e180",
+      "label": "serde_json 1.0.154 SerializeMap::serialize_entry over str and an eight-variant JSON-RPC error code (0x173e180)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 24371584,
+      "end": 24371993,
+      "target_body_sha256": "9d17960eee46ddfdacad640d254cb5c8d1ae3f02f88ee791bc34bd0f3e54adf6",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rpc-error-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 409,
+        "body_sha256": "9c494265c49e6345a78a80b5d71f76fca17091a8e24a0542b6f9d2a70c2595b3"
+      },
+      "source_kind": "Rust 1.95.0 serde_core and serde_json compact entry, itoa 1.0.11, two codegen units",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-node115-rpc-error-entry/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rpc-error-entry/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
