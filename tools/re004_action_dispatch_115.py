@@ -347,6 +347,13 @@ def decode(read, va):
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
+    if byte == 0xC9:
+        return finish("leave")
+    if byte == 0xC8:
+        alloc = immediate(2) & 0xFFFF
+        level = window[pos] & 31
+        pos += 1
+        return finish("enter", ("i", alloc), ("i", level), w=8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -1169,6 +1176,15 @@ class Machine:
                 else:
                     self.regs[RDX] = current >> 32
                     self.regs[RAX] = current & MASK[4]
+        elif op == "leave":
+            self.regs[RSP] = self.regs[RBP]
+            self.regs[RBP] = self.pop()
+        elif op == "enter":
+            if row.b[1]:
+                raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
+            self.push(self.regs[RBP])
+            self.regs[RBP] = self.regs[RSP]
+            self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
