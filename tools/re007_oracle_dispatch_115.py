@@ -430,6 +430,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0xD1, 0xD2, 0xD3, 0xE1, 0xE2, 0xF1, 0xF2, 0xF3):
+        two = window[pos]; pos += 1
+        reg, rm = modrm(True)
+        return finish({0xD1: "psrlwvarmm", 0xD2: "psrldvarmm", 0xD3: "psrlqvarmm",
+                       0xE1: "psrawvarmm", 0xE2: "psradvarmm", 0xF1: "psllwvarmm",
+                       0xF2: "pslldvarmm", 0xF3: "psllqvarmm"}[two],
+                      ("x", reg), rm, 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1118,6 +1125,25 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("psrlwvarmm", "psrldvarmm", "psrlqvarmm", "psrawvarmm",
+                    "psradvarmm", "psllwvarmm", "pslldvarmm", "psllqvarmm"):
+
+            source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+            _bits = {"w": 16, "d": 32, "q": 64}[op[4]]
+            _dst = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            _out = 0
+            for _i in range(64 // _bits):
+                _v = (_dst >> (_bits * _i)) & ((1 << _bits) - 1)
+                _c = source
+                if op.startswith("psll"):
+                    _v = 0 if _c >= _bits else (_v << _c) & ((1 << _bits) - 1)
+                elif op.startswith("psra"):
+                    _s = _v - (1 << _bits) if _v >> (_bits - 1) else _v
+                    _v = (_s >> min(_c, _bits - 1)) & ((1 << _bits) - 1)
+                else:
+                    _v = 0 if _c >= _bits else _v >> _c
+                _out |= _v << (_bits * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
