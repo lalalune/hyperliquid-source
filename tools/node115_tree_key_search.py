@@ -250,7 +250,7 @@ def main():
     (args.out / 'records.json').write_bytes(encoded)
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / n).read_bytes()).hexdigest() + '  ' + n + '\n' for n in names)
-    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='utf-8')
+    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='utf-8', newline="\n")
 
 if __name__ == '__main__':
     main()
