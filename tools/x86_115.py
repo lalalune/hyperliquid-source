@@ -343,9 +343,10 @@ def decode(read, va):
             raise EvidenceError("unsupported group 1a opcode at %#x" % va)
         return finish("popm", rm, w=stack)
     if byte in (0x9C, 0x9D):
-        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
-        # there is no 32-bit form and REX.W is redundant.
-        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
+        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with
+        # 66 alone; there is no 32-bit form and REX.W wins over 66,
+        # exactly the stack width PUSH/POP use.
+        return finish("pushf" if byte == 0x9C else "popf", w=stack)
     if byte in (0x9E, 0x9F):
         # SAHF/LAHF always move AH, with or without REX or 66.
         return finish("sahf" if byte == 0x9E else "lahf", w=1)
