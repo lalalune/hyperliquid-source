@@ -22,7 +22,7 @@ class VaultsBehaviorVectors115Test(unittest.TestCase):
             self.assertTrue(path.is_file(), f"missing {rel}")
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
             checked += 1
-        self.assertGreaterEqual(checked, 4)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in mf.read_text().splitlines() if line.strip()}, {'README.md', 'offline.log', 'verification.json', 'verify.py'})
 
     def test_rows_rederive_and_controls_bite(self) -> None:
         proc = subprocess.run([sys.executable, str(PKT / "verify.py")], cwd=ROOT, capture_output=True, text=True, check=True)
