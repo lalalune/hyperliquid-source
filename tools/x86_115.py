@@ -170,6 +170,35 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+SINGLE_QUIET = 1 << 22
+SINGLE_INDEFINITE = 0xFFC00000
+
+
+def to_float_single(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def to_bits_single(value):
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+def sse_arith_single(op, left_bits, right_bits):
+    """Scalar single add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite single."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | SINGLE_QUIET
+    left, right = to_float_single(left_bits), to_float_single(right_bits)
+    if op == "add":
+        result = left + right
+    elif op == "sub":
+        result = left - right
+    elif op == "mul":
+        result = left * right
+    else:
+        result = fdiv(left, right)
+    return SINGLE_INDEFINITE if result != result else to_bits_single(result)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -619,6 +648,9 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two == 0xD0 and (opsize or repne) and not (opsize and repne):
+            reg, rm = modrm(True)
+            return finish("addsubpd" if opsize else "addsubps", ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1791,6 +1823,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("addsubpd", "addsubps"):
+            # ADDSUBPD/ADDSUBPS: the even lanes subtract, the odd ones add
+            size = 8 if op == "addsubpd" else 4
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for index, at in enumerate(range(0, 128, 8 * size)):
+                one, two = (left >> at) & MASK[size], (right >> at) & MASK[size]
+                kind = "sub" if index % 2 == 0 else "add"
+                if size == 8:
+                    lanes |= sse_arith(kind, one, two) << at
+                else:
+                    lanes |= sse_arith_single(kind, one, two) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
