@@ -145,6 +145,52 @@ load-bearing site.  Section mapping via the
 section table (tools/elf_index).
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -521,8 +567,8 @@ def fde_extents():
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        if int(lo, 16):
-            extents.append((int(lo, 16), int(hi, 16)))
+        if strict_int(lo, 16):
+            extents.append((strict_int(lo, 16), strict_int(hi, 16)))
     return extents
 
 
@@ -550,7 +596,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         match = pattern.match(line)
         if match:
-            va = int(match.group(1), 16)
+            va = strict_int(match.group(1), 16)
             raw = bytes.fromhex(match.group(2))
             rows[va] = (raw, match.group(3).strip())
     return rows
@@ -639,7 +685,7 @@ def chain_rela_hits(data):
         if typ == 8 and add in starts:
             hits.append({'offset': hex(off),
                          'addend': hex(add)})
-    return sorted(hits, key=lambda h: int(h['offset'], 16))
+    return sorted(hits, key=lambda h: strict_int(h['offset'], 16))
 
 
 def raw_pointer_hits(data, va):
@@ -771,7 +817,7 @@ def frame_lines(spans):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        if (int(lo, 16), int(hi, 16)) in spans:
+        if (strict_int(lo, 16), strict_int(hi, 16)) in spans:
             lines.append(line)
     return lines
 
