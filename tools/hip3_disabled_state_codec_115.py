@@ -422,6 +422,11 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported 0f1f form at 0x%x' % va)
         kw.update(op='nop', rm=rm)
+    elif not two and op == 0x98:
+        # CBW/CWDE/CDQE (98): sign-extend the accumulator from half
+        # the operand width -- 66h AL->AX, bare AX->EAX, REX.W
+        # EAX->RAX (REX.W wins over 66h).  No ModRM, flags untouched.
+        kw.update(op='cbw')
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -661,6 +666,15 @@ class Machine:
                     self.regs[0], self.regs[2] = res  # (rax, rdx) pair returns
                 else:
                     self.regs[0] = res
+            elif op == 'cbw':
+                # CBW/CWDE/CDQE: sign-extend AL/AX/EAX into
+                # AX/EAX/RAX.  put() gives the hardware writeback:
+                # 16-bit preserves the upper bits, 32-bit
+                # zero-extends, 64-bit writes the full register.
+                # Flags are not affected.
+                self.put(('reg', 0),
+                         sx(self.get(('reg', 0), size // 2), 4 * size),
+                         size)
             elif op == 'nop':
                 pass  # 0F 1F /0: no state, flags or memory touched
             elif op == 'ret':
