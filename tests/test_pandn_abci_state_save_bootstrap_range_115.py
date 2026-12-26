@@ -68,14 +68,23 @@ class PandnTest(unittest.TestCase):
                 self.assertEqual(m.pc, CODE + 5)
 
     def test_memory_source(self):
-        # abci: unaligned m128 at [rax]; bootstrap: aligned LOW window
-        at = cpu.INPUT + 1
+        # aligned m128 at [rax] in both tools (bootstrap: LOW window)
         m = run(ab, bytes.fromhex("660fdf08"), xmm={1: DST},
-                regs={cpu.RAX: at}, mem={at: SRC})
+                regs={cpu.RAX: cpu.INPUT}, mem={cpu.INPUT: SRC})
         self.assertEqual(m.xmm[1], WANT)
         m = run(bs, bytes.fromhex("660fdf08"), xmm={1: DST},
                 regs={cpu.RAX: bs.LOW}, mem={bs.LOW: SRC})
         self.assertEqual(m.xmm[1], WANT)
+
+    def test_unaligned_memory_refused(self):
+        # legacy SSE pandn xmm, m128 requires 16-byte alignment (#GP)
+        at = cpu.INPUT + 1
+        with self.assertRaises(cpu.ToolError):
+            run(ab, bytes.fromhex("660fdf08"), xmm={1: DST},
+                regs={cpu.RAX: at}, mem={at: SRC})
+        with self.assertRaises(ValueError):
+            run(bs, bytes.fromhex("660fdf08"), xmm={1: DST},
+                regs={cpu.RAX: bs.LOW + 1}, mem={bs.LOW + 1: SRC})
 
     def test_rip_relative_and_sib(self):
         disp = bs.LOW - (CODE + 8)

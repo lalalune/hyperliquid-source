@@ -401,6 +401,8 @@ class Machine(cpu.Machine):
                 src = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
+                if at % 16:
+                    cpu.fail(f"misaligned pandn m128 at {at:#x}")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             dst = self.xmm[reg]

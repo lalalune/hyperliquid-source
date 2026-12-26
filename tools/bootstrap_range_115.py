@@ -42,7 +42,9 @@ class Machine(cpu.Machine):
    reg=((self.image.data[insn.modrm]>>3)&7)|rexr;operand=self.operand(insn)
    if operand[0]=='r':src=self.xmm[operand[1]]
    else:
-    at=self.address(operand);lo,hi=self.load(at,8),self.load(at+8,8)
+    at=self.address(operand)
+    if at%16:raise ValueError('misaligned pandn m128')
+    lo,hi=self.load(at,8),self.load(at+8,8)
     src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
    dst=self.xmm[reg]
    self.xmm[reg]=None if src is None or dst is None else bytes(~d&s for d,s in zip(dst,src))
