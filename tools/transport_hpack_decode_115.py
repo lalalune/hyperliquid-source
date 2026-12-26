@@ -378,6 +378,25 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x17:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            rm = ("r", rm[1])
+        value = immediate(1) & 0xFF
+        return finish("vextractps", rm, ("x", reg), 4, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x21:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vinsertps", ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1460,6 +1479,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vextractps":
+            # Extract dword (VEX.128.66.0F3A 17 imm8): the
+            # dword selected by imm8[1:0] of the source xmm
+            # (ModRM.reg) goes to the r32/m32 destination;
+            # a register destination zero-extends (Intel SDM).
+            lane = (self.xmm[row.b[1]] >>
+                    (32 * (row.target & 3))) & 0xFFFFFFFF
+            self.put(row.a, 4, lane)
+        elif op == "vinsertps":
+            # Insert dword (VEX.128.66.0F3A 21 imm8): start
+            # from the first source (vvvv), insert the dword
+            # selected by imm8[7:6] of the second source xmm
+            # (or the m32 load) at the lane selected by
+            # imm8[5:4], then zero every lane whose imm8[3:0]
+            # zmask bit is set, inserted lane included
+            # (Intel SDM).
+            imm = row.target
+            if row.b[0] == "x":
+                src = (self.xmm[row.b[1]] >>
+                       (32 * ((imm >> 6) & 3))) & 0xFFFFFFFF
+            else:
+                src = self.memory.read(self.address(row.b), 4)
+            value = self.xmm[row.cc]
+            at = 32 * ((imm >> 4) & 3)
+            value = value & ~(0xFFFFFFFF << at) | src << at
+            for lane in range(4):
+                if imm >> lane & 1:
+                    value &= ~(0xFFFFFFFF << (32 * lane))
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
