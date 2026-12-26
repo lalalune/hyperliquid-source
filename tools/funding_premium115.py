@@ -13,6 +13,52 @@ the body is edited. No objdump or readelf output is parsed and the binary is nev
 """
 
 
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
+
 import argparse
 import bisect
 import collections
@@ -852,7 +898,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -943,7 +989,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1139,7 +1185,7 @@ class Machine:
             else:
                 period = bits + 1
                 rotate = count % period
-                combined = value | (int(self.cf) << bits)
+                combined = value | (strict_int(self.cf) << bits)
                 if rotate:
                     if op == "rcl":
                         combined = (combined << rotate | combined >> (period - rotate)) & ((1 << period) - 1)
@@ -1365,7 +1411,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1533,7 +1579,7 @@ class Machine:
             self.xmm[row.a[1]] = value
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -2170,7 +2216,7 @@ def check_stream(harness, cases, k, variants=(), keep=0, hits=None):
             hits.update(harness.machine.seen)
         if keep and index % keep == 0:
             detail = hexbits(expected[1]) if expected[0] == "ret" else expected[1]
-            rows.append((index, case.name, case.asset, case.decimals, int(bool(case.flag)), arm, detail, len(harness.machine.seen),
+            rows.append((index, case.name, case.asset, case.decimals, strict_int(bool(case.flag)), arm, detail, len(harness.machine.seen),
                          digest(got, log)))
     return stats, caught, rows
 
@@ -2246,15 +2292,15 @@ def structural_controls(image, harness, k, cases):
     raises("entry byte replaced by int3", lambda: trapped.run(wide), Halt)
 
     plain = Case("plain", 20007, 1000000, 2, 9, 1, 0, 100000000, [], (1010000, 1020000))
-    changed = dict(k, half=int(to_bits(0.25)).to_bytes(8, "little"))
+    changed = dict(k, half=strict_int(to_bits(0.25)).to_bytes(8, "little"))
     out.append(("tampered half constant", run_case(harness, plain) != spec_premium(plain, changed), "mismatch"))
-    changed = dict(k, negative_one=int(to_bits(-2.0)).to_bytes(8, "little"))
+    changed = dict(k, negative_one=strict_int(to_bits(-2.0)).to_bytes(8, "little"))
     out.append(("tampered negative-one constant", run_case(harness, plain) != spec_premium(plain, changed), "mismatch"))
     gap = Case("gap", 20007, 1000000, 2, 9, 1, 0, 5, [], (1500000, 1500000), hl_set=[20007])
-    changed = dict(k, hundred=int(to_bits(10.0)).to_bytes(8, "little"))
+    changed = dict(k, hundred=strict_int(to_bits(10.0)).to_bytes(8, "little"))
     out.append(("tampered hundred constant", run_case(harness, gap) != spec_premium(gap, changed), "mismatch"))
     table = bytearray(k["scale_table"])
-    table[40:48] = int(to_bits(99.0)).to_bytes(8, "little")
+    table[40:48] = strict_int(to_bits(99.0)).to_bytes(8, "little")
     changed = dict(k, scale_table=bytes(table))
     out.append(("tampered scale table entry", run_case(harness, plain) != spec_premium(plain, changed), "mismatch"))
 
@@ -2369,9 +2415,9 @@ def render(result):
     tsv("cases-sample.tsv", ("index", "name", "asset", "decimals", "binance", "outcome", "detail", "distinct_insns", "digest"), result["sample"])
     tsv("variants.tsv", ("deviation", "cases_refused", "first_refusing_case"),
         [(name, n, "" if first is None else first) for name, (n, first) in sorted(result["caught"].items())])
-    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, int(d), h) for n, d, h in result["structural"]])
+    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, strict_int(d), h) for n, d, h in result["structural"]])
     tsv("mutants.tsv", ("address", "kind", "edited_byte_at", "old", "new", "killed", "first_case"),
-        [("%#x" % va, kind, "%#x" % at, old, new, int(killed), first) for va, kind, at, old, new, killed, first in result["mutants"]])
+        [("%#x" % va, kind, "%#x" % at, old, new, strict_int(killed), first) for va, kind, at, old, new, killed, first in result["mutants"]])
     controls = len(result["caught"]) + len(result["structural"])
     detected = sum(1 for n, first in result["caught"].values() if n) + sum(1 for _, d, _ in result["structural"] if d)
     killed = sum(1 for row in result["mutants"] if row[5])
