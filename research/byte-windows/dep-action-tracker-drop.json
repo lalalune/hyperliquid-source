@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-action-tracker-drop-38fb430",
+      "label": "core::ptr::drop_in_place for ActionTracker with a String and two small-or-tree maps, layout model (0x38fb430)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 59749424,
+      "end": 59749944,
+      "target_body_sha256": "28ec10342b511a43a04a8bcd8a8a6b70b5ef1798f7254b3d6c8d4e8d05e325dd",
+      "source": {
+        "path": "research/work-items/RE-002-node115-action-tracker-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 520,
+        "body_sha256": "28ec10342b511a43a04a8bcd8a8a6b70b5ef1798f7254b3d6c8d4e8d05e325dd"
+      },
+      "source_kind": "Rust 1.95.0 nested map drop, layout-equivalent types, ThinLTO, observed ELF placement",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, 13 verified RELA fields",
+      "evidence": "research/work-items/RE-002-node115-action-tracker-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-action-tracker-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
