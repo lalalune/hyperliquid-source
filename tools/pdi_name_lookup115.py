@@ -85,6 +85,8 @@ def va_to_offset(secs, va):
 def relocations(data, secs):
     """Map slot VA -> (kind, target VA or symbol name) from .rela.dyn."""
     rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    if rela['size'] % 24 or rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
@@ -950,6 +952,8 @@ def scan_call_sites(data, secs, extents):
     sites = []
     for s in exec_secs:
         blob = data[s['offset']:s['offset'] + s['size']]
+        if len(blob) != s['size']:
+            raise ValueError(s['name'] + ' section is truncated')
         base = s['address']
         for pattern, plen in ((b'\xff\x15', 6),):
             pos = 0
