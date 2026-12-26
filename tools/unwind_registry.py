@@ -363,7 +363,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                    if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
                    and all(v is True for v in r["equal"].values())]
         else:
-            lines = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+            lines = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip(" \t\r\n") and not ln.startswith("#")]
             if len(lines) < 2:
                 continue
             hdr = lines[0]
