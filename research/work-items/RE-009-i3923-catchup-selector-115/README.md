@@ -148,6 +148,52 @@ branches. The experiment accounts for the branch widths, but it adds
 103 bytes relative to the node. Only the ordinary build is registered.
 The additional build is checked by --rebuild.
 
+## Comparing cleanup classifications for every call
+
+Two further controls address the two extra calls in the inline map
+drop build. On unwind from releasing the thread handle, that build
+has a second release of the thread packet and a panic-in-cleanup call.
+The node instead groups the thread release through GOT 0x64dfe58
+with detach and the normal packet release. The slot resolves to
+0x5c98b40.
+
+Before changing any thread attributes, the inline control requests
+LLVM's pre-InstCombine dump for the actual std thread release symbol
+from the ordinary object. The rebuild requires nounwind on the std
+definition. Both following builds explicitly propagate that attribute
+with -force-attribute, keep the map-drop overrides and use
+-split-spill-mode=size. These are experimental compiler settings.
+The source change between them gives the ring and tree paths separate
+Rust assignments of the same split result. Both still use assignment
+so the replacement runs on unwind.
+
+[sites.py](sites.py) classifies every node call by direct target or
+RIP-relative slot and every compiler call by its relocation symbol.
+The table groups related specializations, including both history maps.
+It pairs the nth occurrence of each role in increasing instruction order.
+It then looks up the final byte of each call in the exception table.
+Each pair compares the following properties.
+
+- Absence of a covering row versus a row with no landing pad.
+- For a nonzero pad, its one-based rank among distinct nonzero pad
+  addresses in the function, sorted in address order.
+- The action value for each covered call.
+
+Both controls and the node have 170 calls and 27 call-site rows.
+The shared assignment agrees on 168 classifications. Only the second
+and fifth _rjem_sdallocx occurrences differ. Separate assignments put
+the two tree drops before the respective ring releases in address order
+and reproduce all 170 classifications. The [controls](controls.json)
+include digests over all paired offsets and classifications.
+
+The separate-assignment body has 8,121 bytes and 1,697 instructions
+against 8,099 and 1,688. The 22-byte size difference does not count
+the unequal bytes. One missing-item branch per map goes through extra
+register reloads. The ordinary single-exit check remains unchanged.
+The experiment tests call families and table layout only. Reordered
+calls to the same symbol can pair differently and equal pad ranks
+do not establish equal cleanup code. No identity or gate change follows.
+
 ## Implementation and limits
 
 [build.py](build.py) stages the [compact selector](../RE-009-node115-abci-end-root/probe/end_root.rs),
@@ -167,7 +213,7 @@ fail the expected call-order check.
 bodies, fields and selector call-site table. Only numeric ThinLTO suffixes on anonymous constants
 are removed from labels. No instruction bytes are changed. The
 [comparison](records.json) uses target VAs and compiler section offsets.
-[controls.json](controls.json) records the five alternate builds.
+[controls.json](controls.json) records the seven alternate builds.
 
 The selector has 91 six-byte conditional exits at the iterator calls.
 The probe has 81 six-byte and ten two-byte exits. The 40-byte difference
@@ -192,5 +238,5 @@ Direct rustc builds use edition 2024, optimization level 3, overflow
 checks, 16 codegen units, ThinLTO, PIE, an import limit of 60
 and an inlining threshold of 200.
 No Cargo resolution or network access is needed. The rebuild compares
-two clean compiler outputs, then checks all five controls. Neither
+two clean compiler outputs, then checks all seven controls. Neither
 the captured ELF nor any compiler output is executed.

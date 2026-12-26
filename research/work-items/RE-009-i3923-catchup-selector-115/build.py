@@ -63,8 +63,18 @@ impl<D> History<D> {""")
     return base, model
 
 
-def objects(out, inline_drops=(), **variant):
+def objects(out, inline_drops=(), inspect_thread=None, propagate=None, split=False, **variant):
     source, model = sources(**variant)
+    if split:
+        # Give the two previous variants distinct assignment sites, preserving
+        # the replacement on unwind in both cases. This ends History::record.
+        source = replace(source, "self.0 = self.0.split_off(&k);", """
+            let tail = self.0.split_off(&k);
+            if let L1Map::Small(_) = self.0 {
+                self.0 = tail;
+                return;
+            }
+            self.0 = tail;""")
     (out / "end_root.rs").write_text(source.replace("../../RE-009-", str(ITEMS) + "/RE-009-"))
     (out / "l1_map.rs").write_text(model)
     # Keep compiler-private constant names stable across independent scratch directories.
@@ -72,11 +82,21 @@ def objects(out, inline_drops=(), **variant):
     lib = out / "libup.rlib"
     subprocess.run([*flags, "--crate-type=rlib", "--crate-name=up", "-Ccodegen-units=16",
                     "-o", lib, SELECTOR / "up.rs"], cwd=ROOT, check=True)
-    subprocess.run([*flags, "--extern", f"up={lib}", "--crate-type=staticlib", "--crate-name=end_root",
+    options = []
+    if inspect_thread:
+        options = [f"-Cllvm-args=-filter-print-funcs={inspect_thread}", "-Cllvm-args=-print-before=instcombine"]
+    if propagate:
+        options = [f"-Cllvm-args=-force-attribute={propagate}:nounwind", "-Cllvm-args=-split-spill-mode=size"]
+    run = subprocess.run([*flags, *options, "--extern", f"up={lib}", "--crate-type=staticlib", "--crate-name=end_root",
                     "-Ccodegen-units=16", "-Cllvm-args=-import-instr-limit=60", "-Cllvm-args=-inline-threshold=200", "-Clto=thin",
                     *(f"-Cllvm-args=-force-attribute={name}:alwaysinline" for name in inline_drops),
                     "-Crelocation-model=pie", "-Csave-temps", "--out-dir", out, out / "end_root.rs"],
-                   cwd=ROOT, check=True)
+                   cwd=ROOT, check=True, stderr=subprocess.PIPE if inspect_thread else None)
+    if inspect_thread:
+        definitions = re.findall(r"^; Function Attrs: (.*)\ndefine void @" + re.escape(inspect_thread) + r"\(",
+                                 run.stderr.decode(), re.M)
+        if not definitions or not all("nounwind" in attrs.split() for attrs in definitions):
+            raise ValueError("missing std thread nounwind evidence")
     return sorted(out.glob("end_root.end_root*.rcgu.o"))
 
 
@@ -122,11 +142,11 @@ if __name__ == "__main__":
             print(name, len(body), len(fields), hashlib.sha256(body).hexdigest())
 
 
-def compile_with_sites(inline_drops=()):
+def compile_with_sites(inline_drops=(), **options):
     import unwind_compare_115 as uc
 
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        paths = objects(Path(tmp), inline_drops)
+        paths = objects(Path(tmp), inline_drops, **options)
         functions = extract(paths, ("BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h",) if inline_drops else ())
         name, = [k for k in functions if "8selector17h" in k]
         frames = []

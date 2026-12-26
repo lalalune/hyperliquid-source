@@ -17,6 +17,62 @@
       46
     ]
   },
+  "call_sites": {
+    "separate": {
+      "calls": 170,
+      "differences": [],
+      "instructions": 1697,
+      "matching": 170,
+      "pairs_sha256": "79c16a9b34764b18f8478e0beb719b4a32edb0e8068db1c05ecb62217f71d83d",
+      "rows": 27,
+      "sha256": "a51c23b79c18420efb5898b7593a600bbef9542dd3d6e516db631a697017c587",
+      "size": 8121
+    },
+    "shared": {
+      "calls": 170,
+      "differences": [
+        [
+          "_rjem_sdallocx",
+          2,
+          [
+            3180,
+            [
+              13,
+              0
+            ]
+          ],
+          [
+            3036,
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          "_rjem_sdallocx",
+          5,
+          [
+            6628,
+            null
+          ],
+          [
+            6486,
+            [
+              12,
+              0
+            ]
+          ]
+        ]
+      ],
+      "instructions": 1693,
+      "matching": 168,
+      "pairs_sha256": "5a26d8c962023509ce43a306321548f1ea75bd177680b72095aad75c28428b0a",
+      "rows": 27,
+      "sha256": "9fa81aa503abfb5baca7725080c920b74d99eecd63d1a0b93dce75814c2bc334",
+      "size": 8146
+    }
+  },
   "inline_drop": {
     "calls": 172,
     "inline_drops": [
@@ -256,7 +312,8 @@
     "steps": [
       45,
       46
-    ]
+    ],
+    "thread": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_"
   },
   "outlined": {
     "calls": 150,

@@ -139,6 +139,40 @@ class CatchupSelector(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "install instruction"):
                     v.replacements(self.target, bytes(bad), fields, self.sites)
 
+    def test_split_assignment_sites(self):
+        controls = json.loads((PACKET / "controls.json").read_bytes())["call_sites"]
+        self.assertEqual([item[:2] for item in controls["shared"]["differences"]],
+                         [["_rjem_sdallocx", 2], ["_rjem_sdallocx", 5]])
+        separate = controls["separate"]
+        self.assertEqual((separate["size"], separate["calls"], separate["rows"]), (8121, 170, 27))
+        self.assertEqual(separate["matching"], 170)
+        self.assertEqual(separate["differences"], [])
+
+    def test_call_roles_and_actions(self):
+        spec = importlib.util.spec_from_file_location("selector_sites", PACKET / "sites.py")
+        sites = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sites)
+        rows = self.target.frame(v.VA)["sites"]
+        code = v.decode(self.target.body(v.VA, v.END - v.VA), v.VA)
+        native = sites.classify(code, rows)
+        self.assertEqual(len(native), 170)
+        self.assertEqual({role for role, _ in native}, set(sites.ROLES))
+        wrong = dict(native)
+        wrong["hour", 99] = wrong.pop(("now", 1))
+        with self.assertRaisesRegex(ValueError, "call families"):
+            sites.compare(native, wrong)
+        pc, route = native["thread5Inner", 1]
+        self.assertEqual(route, native["pthread_detach", 1][1])
+        self.assertTrue(route[0])
+        for replacement in (None, (0, 0), (route[0], 1), (route[0] + 1, 0)):
+            wrong = dict(native)
+            wrong["thread5Inner", 1] = (pc, replacement)
+            result = sites.compare(native, wrong)
+            self.assertEqual(result["matching"], 169)
+            self.assertEqual(result["differences"][0][:2], ["thread5Inner", 1])
+        with self.assertRaisesRegex(ValueError, "ambiguous call coverage"):
+            sites.classify(code, rows + rows)
+
     def test_registry(self):
         import byte_progress
         rows = [r for r in byte_progress.load_registry(ROOT)["windows"]

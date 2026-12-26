@@ -360,7 +360,8 @@ def inline_control(build, reference):
     original, = [v for k, v in reference.items() if "8selector17h" in k]
     names = sorted(s for _, _, _, s in original[1] if "drop_in_place$LT$end_root..l1_map..L1Map" in s)
     require(len(set(names)) == len(names) == 2, "map drop symbols")
-    functions, sites = build.compile_with_sites(names)
+    thread, = {sym for _, _, _, sym in original[1] if "thread5Inner" in sym and "drop_slow" in sym}
+    functions, sites = build.compile_with_sites(names, inspect_thread=thread)
     body, fields = next(v for k, v in functions.items() if "8selector17h" in k)
     target = uc.load_target()
     data = analyze(body, fields)
@@ -377,7 +378,29 @@ def inline_control(build, reference):
         split["tree_symbol"] = name
         split["placed_sha256"] = place_tree(target, *functions[name], drain)
     require(rows[2]["tree_symbol"] != rows[5]["tree_symbol"], "tree specializations")
-    return dict(**signature(functions), inline_drops=names, iterators=data["iterators"], replacements=rows)
+    return dict(**signature(functions), inline_drops=names, thread=thread, iterators=data["iterators"], replacements=rows)
+
+
+def compare_sites(build, inline):
+    import sites
+
+    target = uc.load_target()
+    native_rows = target.frame(VA)["sites"]
+    native = sites.classify(decode(target.body(VA, END - VA), VA), native_rows)
+    require(target.slots[0x64DFE58] == "0x5c98b40", "thread release slot")
+    results = {}
+    for split in (False, True):
+        functions, rows = build.compile_with_sites(inline["inline_drops"], propagate=inline["thread"], split=split)
+        (body, fields), = [v for k, v in functions.items() if "8selector17h" in k]
+        code = decode(body, 0)
+        model = sites.classify(code, rows, fields)
+        result = sites.compare(native, model)
+        require(len(native_rows) == len(rows) == 27, "call site rows")
+        expected = [] if split else [["_rjem_sdallocx", 2], ["_rjem_sdallocx", 5]]
+        require([item[:2] for item in result["differences"]] == expected, "call site changes")
+        result.update(size=len(body), instructions=len(code), sha256=sha(body), rows=len(rows))
+        results["separate" if split else "shared"] = result
+    return results
 
 
 def controls(build, reference):
@@ -403,6 +426,7 @@ def controls(build, reference):
                 raise ValueError("wrong retention accepted")
         answer[name] = summary
     answer["inline_drop"] = inline_control(build, reference)
+    answer["call_sites"] = compare_sites(build, answer["inline_drop"])
     return answer
 
 
