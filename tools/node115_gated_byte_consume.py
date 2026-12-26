@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind a #115 guarded byte-consumption leaf using only static ELF bytes."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -85,7 +92,7 @@ def decode_body(body):
     require(type(body) is bytes, 'instruction body must be exact bytes')
     rows, p = [], 0
     for encoded, instruction in GRAMMAR:
-        raw = bytes.fromhex(encoded)
+        raw = strict_fromhex(encoded)
         require(body[p:p+len(raw)] == raw, 'instruction mismatch at ' + hex(START+p))
         row = {'address': hex(START+p), 'bytes': raw.hex(), 'instruction': instruction}
         if raw[0] in (0x74, 0x75, 0x73):
