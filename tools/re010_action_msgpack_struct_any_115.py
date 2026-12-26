@@ -27,6 +27,52 @@ ext -> depth-checked ext visitor. This tool:
 5. proves instruction coverage up to a named residue (LSDA landing pads, ud2)
    and that wrong reconstructions and corrupted images are rejected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -592,23 +638,23 @@ class Machine:
     def setf(self, w, res, a=None, b=None, kind='logic'):
         m = (1 << w) - 1
         r = res & m
-        self.flags['z'] = int(r == 0)
+        self.flags['z'] = strict_int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
-        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
+        self.flags['p'] = strict_int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
-            self.flags['c'] = int(a < b)
-            self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a < b)
+            self.flags['o'] = strict_int(sx(a, w) - sx(b, w) != sx(r, w))
         elif kind == 'add':
-            self.flags['c'] = int(a + b > m)
-            self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a + b > m)
+            self.flags['o'] = strict_int(sx(a, w) + sx(b, w) != sx(r, w))
         return r
 
     def cond(self, cc):
         f = self.flags
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
-             int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
+             strict_int(f['s'] != f['o']), strict_int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
         return bool(v) ^ bool(cc & 1)
@@ -1175,11 +1221,11 @@ def generate(out_dir, data=None):
     lines = ['table\ttag\t' + '\t'.join(f'{c.label}_arm_off' for c in copies) + '\tsame']
     for t in range(MARKER_TABLE_LEN):
         offs = [c.marker_arms[t] - c.start for c in copies]
-        lines.append(f'marker\t{t:#04x}\t' + '\t'.join(hex(o) for o in offs) + f'\t{int(len(set(offs)) == 1)}')
+        lines.append(f'marker\t{t:#04x}\t' + '\t'.join(hex(o) for o in offs) + f'\t{strict_int(len(set(offs)) == 1)}')
     for t in range(EXT_TABLE_LEN):
         offs = [c.ext_arms[t] - c.start for c in copies]
         lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + '\t'.join(hex(o) for o in offs)
-                     + f'\t{int(len(set(offs)) == 1)}')
+                     + f'\t{strict_int(len(set(offs)) == 1)}')
     (out / 'tables.tsv').write_text('\n'.join(lines) + '\n')
     ud2 = [i.va - base.start for i in base.insns if i.op == 'ud2']
     arm_groups = {}
@@ -1238,13 +1284,13 @@ def generate(out_dir, data=None):
         first = next((i for i, case in enumerate(cases)
                       if reconstructed_any(*case, consts=base.consts, variant=v) != rows[i][2]), None)
         killed += first is not None
-        lines.append(f'model\t{v}\t{int(first is not None)}\t{first if first is not None else "-"}')
+        lines.append(f'model\t{v}\t{strict_int(first is not None)}\t{first if first is not None else "-"}')
     img_sites = image_mutants(img, base)
     img_killed = 0
     for site, what in img_sites:
         first = run_mutant(data, img, base, site, cases, rows)
         img_killed += first is not None
-        lines.append(f'image\t{what} ^0x01\t{int(first is not None)}\t{first if first is not None else "-"}')
+        lines.append(f'image\t{what} ^0x01\t{strict_int(first is not None)}\t{first if first is not None else "-"}')
     (out / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
 
     summary = {
