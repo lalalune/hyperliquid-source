@@ -943,7 +943,7 @@ def generate(data, out):
     tsv(out / 'hex-cases.tsv', ('case', 'input_hex', 'input_length', 'model_status', 'output_hex_or_invalid_index', 'invalid_byte_hex'), case_rows)
     tsv(out / 'chain-selectors.tsv', ('selector_byte', 'selected_case'), selector_rows)
     tsv(out / 'outcomes.tsv', ('path', 'owner', 'kind_byte', 'signed_code', 'literal_or_format', 'detail'), outcomes)
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
