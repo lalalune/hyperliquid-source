@@ -283,26 +283,30 @@ def _raw_ff_census(elf):
     decoded totals are recorded as packet evidence
     (census_decoded.json), not here."""
     _tva, text = elf.text()
-    b = np.frombuffer(text, dtype=np.uint8)
-    n = len(b)
-    ff = b[:n - 7] == 0xFF
-    modrm = b[1:n - 6]
+    n = len(text)
+    b = np.frombuffer(bytes(text) + bytes(7), dtype=np.uint8)
+    ff = b[:n] == 0xFF
+    modrm = b[1:n + 1]
     mod = modrm >> 6
     reg = (modrm >> 3) & 7
     sib = (modrm & 7) == 4
     calljmp = (reg == 2) | (reg == 4)
+    pos = np.arange(n)
     out = {}
     for d in (0x18, 0x20, 0x28):
-        hit = ff & calljmp & (mod == 1) & ~sib & (b[2:n - 5] == d)
-        hit |= ff & calljmp & (mod == 1) & sib & (b[3:n - 4] == d)
-        hit |= (ff & calljmp & (mod == 2) & ~sib & (b[2:n - 5] == d)
-                & (b[3:n - 4] == 0) & (b[4:n - 3] == 0)
-                & (b[5:n - 2] == 0))
-        hit |= (ff & calljmp & (mod == 2) & sib & (b[3:n - 4] == d)
-                & (b[4:n - 3] == 0) & (b[5:n - 2] == 0)
-                & (b[6:n - 1] == 0))
+        hit = (ff & calljmp & (mod == 1) & ~sib & (b[2:n + 2] == d)
+               & (pos <= n - 3))
+        hit |= (ff & calljmp & (mod == 1) & sib & (b[3:n + 3] == d)
+                & (pos <= n - 4))
+        hit |= (ff & calljmp & (mod == 2) & ~sib & (b[2:n + 2] == d)
+                & (b[3:n + 3] == 0) & (b[4:n + 4] == 0)
+                & (b[5:n + 5] == 0) & (pos <= n - 6))
+        hit |= (ff & calljmp & (mod == 2) & sib & (b[3:n + 3] == d)
+                & (b[4:n + 4] == 0) & (b[5:n + 5] == 0)
+                & (b[6:n + 6] == 0) & (pos <= n - 7))
         out[f'disp_{d:#x}'] = int(np.count_nonzero(hit))
-    out['reg_form'] = int(np.count_nonzero(ff & calljmp & (mod == 3)))
+    out['reg_form'] = int(np.count_nonzero(
+        ff & calljmp & (mod == 3) & (pos <= n - 2)))
     return out
 
 
