@@ -499,6 +499,16 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two in (0x58, 0x59, 0x5D, 0x5E, 0x5F) and opsize and not rep and not repne:
+            # Packed-double arithmetic ADDPD/MULPD/MINPD/DIVPD/MAXPD
+            # (66 0F 58/59/5D/5E/5F): SUBPD (66 0F 5C) already decodes
+            # via the vector table below, but its five counterparts
+            # were undecodable. Bare 0F 58.. is packed-single and the
+            # F2/F3 forms are scalar, so neither is claimed here.
+            reg, rm = modrm(True)
+            return finish({0x58: "addpd", 0x59: "mulpd", 0x5D: "minpd",
+                           0x5E: "divpd", 0x5F: "maxpd"}[two],
+                          ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
@@ -1490,12 +1500,36 @@ class Machine:
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
             self.xmm[row.a[1]] |= self.vector(row.b)
-        elif op == "subpd":
+        elif op in ("addpd", "subpd", "mulpd", "divpd", "minpd", "maxpd"):
+            # Packed-double arithmetic, lane by lane. MINPD/MAXPD
+            # return the second operand unless the first one wins,
+            # also for a NaN or two zeros; DIVPD by zero follows
+            # IEEE (signed infinity, NaN for 0/0) instead of raising.
             right = self.vector(row.b)
             left = self.xmm[row.a[1]]
-            low = to_float(left & MASK[8]) - to_float(right & MASK[8])
-            high = to_float(left >> 64) - to_float(right >> 64)
-            self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+            lanes = []
+            for shift in (0, 64):
+                one = to_float((left >> shift) & MASK[8])
+                two = to_float((right >> shift) & MASK[8])
+                if op == "addpd":
+                    result = one + two
+                elif op == "subpd":
+                    result = one - two
+                elif op == "mulpd":
+                    result = one * two
+                elif op == "divpd":
+                    if two == 0.0:
+                        result = (float("nan") if one == 0.0 or one != one
+                                  else math.copysign(float("inf"), one)
+                                  * math.copysign(1.0, two))
+                    else:
+                        result = one / two
+                elif op == "minpd":
+                    result = one if one < two else two
+                else:
+                    result = one if one > two else two
+                lanes.append(to_bits(result))
+            self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":
