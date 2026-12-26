@@ -550,6 +550,21 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clflush", rm, w=1)
+        if two == 0xAE and opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clflushopt", rm, w=1)
+        if two == 0xAE and opsize and not rep and not repne and (window[pos] >> 3) & 7 == 6 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clwb", rm, w=1)
+        if two == 0x0D and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 1 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("prefetchw", rm, w=1)
+        if two == 0x0D and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 2 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("prefetchwt1", rm, w=1)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1418,6 +1433,13 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("clflush", "clflushopt", "clwb", "prefetchw", "prefetchwt1"):
+            # Cache maintenance (0F AE /6-/7, 66 0F AE /6-/7 and
+            # 0F 0D /1-/2): like the handled fences and prefetch
+            # hints these change no interpreter state in this
+            # single-threaded model; the address is recorded at
+            # decode and never dereferenced here.
+            pass
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
