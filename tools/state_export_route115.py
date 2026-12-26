@@ -651,7 +651,7 @@ def generate(out_dir):
     out.mkdir(parents=True, exist_ok=True)
 
     def write(name, lines):
-        (out / name).write_text("\n".join(lines) + "\n")
+        (out / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     write("roles.tsv", role_rows(binary))
     write("sample_cases.tsv", rows)
@@ -665,7 +665,7 @@ def generate(out_dir):
     detected = sum(1 for _, d in controls if d)
     measure = {"cases": stats["cases"], "negative_controls": len(controls), "negative_detected": detected,
                "copies": len(COPIES), "cases_per_copy": CASES_PER_COPY, "probe_cases": PROBE_CASES}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
