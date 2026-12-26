@@ -876,6 +876,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        needed = ((self.of,), (self.cf,), (self.zf,), (self.cf, self.zf),
+                  (self.sf,), (self.pf,), (self.sf, self.of),
+                  (self.zf, self.sf, self.of))[code >> 1]
+        if any(flag is None for flag in needed):
+            raise Halt("condition reads an undefined flag")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -973,6 +978,8 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("adc/sbb reads an undefined CF")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -1213,6 +1220,7 @@ class Machine:
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
+            self.cf = self.of = self.sf = self.pf = None
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
@@ -1220,6 +1228,7 @@ class Machine:
             count = 8 * width - source.bit_length() if source else 8 * width
             self.cf = source == 0
             self.zf = count == 0
+            self.of = self.sf = self.pf = None
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             bits = 8 * width
@@ -1505,10 +1514,12 @@ class Machine:
             count = (source & -source).bit_length() - 1 if source else row.width * 8
             self.cf = source == 0
             self.zf = count == 0
+            self.of = self.sf = self.pf = None
             self.put(row.a, row.width, count)
         elif op == "bsf":
             source = self.get(row.b, row.width)
             self.zf = source == 0
+            self.cf = self.of = self.sf = self.pf = None
             if source:
                 self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "popcnt":
