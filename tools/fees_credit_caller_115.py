@@ -368,6 +368,66 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    # CET shadow stack: endbr32 (F3 0F 1E FB; endbr64
+    # already decodes as nop below), rdsspq/rdsspd
+    # (F3 [REX.W] 0F 1E /1, mod=11), incsspq/incsspd
+    # (F3 [REX.W] 0F AE /5, mod=11), saveprevssp/setssbsy
+    # (F3 0F 01 EA/E8), clrssbsy (F3 0F AE /6, memory),
+    # wrssq/wrssd ([REX.W] 0F 38 F6 /r, memory dest) and
+    # wrussq/wrussd (66 [REX.W] 0F 38 F5 /r, memory dest).
+    if byte == 0x0F and rep and not opsize and not repne and not rex and window[pos] == 0x1E and window[pos + 1] == 0xFB:
+        pos += 2
+        return finish("endbr32")
+    if byte == 0x0F and rep and not opsize and not repne and rex & 8 and window[pos] == 0x1E and 0xC8 <= window[pos + 1] <= 0xCF:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("rdsspq", ("r", rm), w=8)
+    if byte == 0x0F and rep and not opsize and not repne and not rex & 8 and window[pos] == 0x1E and 0xC8 <= window[pos + 1] <= 0xCF:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("rdsspd", ("r", rm), w=4)
+    if byte == 0x0F and rep and not opsize and not repne and rex & 8 and window[pos] == 0xAE and 0xE8 <= window[pos + 1] <= 0xEF:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("incsspq", ("r", rm), w=8)
+    if byte == 0x0F and rep and not opsize and not repne and not rex & 8 and window[pos] == 0xAE and 0xE8 <= window[pos + 1] <= 0xEF:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("incsspd", ("r", rm), w=4)
+    if byte == 0x0F and rep and not opsize and not repne and not rex and window[pos] == 0x01 and window[pos + 1] == 0xEA:
+        pos += 2
+        return finish("saveprevssp")
+    if byte == 0x0F and rep and not opsize and not repne and not rex and window[pos] == 0x01 and window[pos + 1] == 0xE8:
+        pos += 2
+        return finish("setssbsy")
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0xAE and (window[pos + 1] >> 3 & 7) == 6 and window[pos + 1] < 0xC0:
+        pos += 1
+        reg, rm = modrm()
+        return finish("clrssbsy", rm, w=8)
+    if byte == 0x0F and not opsize and not rep and not repne and rex & 8 and window[pos] == 0x38 and window[pos + 1] == 0xF6:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("wrssq register destination at %#x" % va)
+        return finish("wrssq", rm, ("r", reg), 8)
+    if byte == 0x0F and not opsize and not rep and not repne and not rex & 8 and window[pos] == 0x38 and window[pos + 1] == 0xF6:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("wrssd register destination at %#x" % va)
+        return finish("wrssd", rm, ("r", reg), 4)
+    if byte == 0x0F and opsize and not rep and not repne and rex & 8 and window[pos] == 0x38 and window[pos + 1] == 0xF5:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("wrussq register destination at %#x" % va)
+        return finish("wrussq", rm, ("r", reg), 8)
+    if byte == 0x0F and opsize and not rep and not repne and not rex & 8 and window[pos] == 0x38 and window[pos + 1] == 0xF5:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("wrussd register destination at %#x" % va)
+        return finish("wrussd", rm, ("r", reg), 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1512,19 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("endbr32"):
+            # endbr32 is a CET landing-pad marker only, like
+            # the existing endbr64 nop; it changes no
+            # registers, flags or memory.
+            pass
+        elif op in ("rdsspq", "rdsspd", "incsspq", "incsspd", "saveprevssp", "setssbsy", "clrssbsy", "wrssq", "wrssd", "wrussq", "wrussd"):
+            # This emulator has no shadow-stack (SSP) state:
+            # rdssp/incssp read/adjust SSP, saveprevssp/
+            # setssbsy/clrssbsy manipulate shadow-stack busy
+            # state and wrss/wruss write shadow-stack memory.
+            # None can be modelled honestly here, so execution
+            # halts instead of silently pretending success.
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
