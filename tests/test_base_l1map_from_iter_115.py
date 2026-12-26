@@ -15,7 +15,10 @@ class L1MapFromIter115(unittest.TestCase):
                              capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertTrue(run.stdout.endswith("PASS\n"), run.stdout)
-        self.assertIn("--static\n" + run.stdout, (PACKET / "offline.log").read_text())
+        log_lines = (PACKET / "offline.log").read_text().splitlines()
+        out_lines = ("--static\n" + run.stdout).splitlines()
+        self.assertTrue(out_lines)
+        self.assertTrue(any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
 
     def test_windows_are_registered_once(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
