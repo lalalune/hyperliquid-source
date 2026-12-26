@@ -559,6 +559,14 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if 0x38 <= three <= 0x3F and opsize and not rep and not repne:
+                # SSE4.1 packed min/max: 66 0F 38 38..3F, a second opcode
+                # table rather than a prefix variant of an older form
+                reg, rm = modrm(True)
+                return finish({0x38: "pminsb", 0x39: "pminsd", 0x3A: "pminuw",
+                               0x3B: "pminud", 0x3C: "pmaxsb", 0x3D: "pmaxsd",
+                               0x3E: "pmaxuw", 0x3F: "pmaxud"}[three],
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1799,25 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            # SSE4.1 packed min/max: signed for the s? names, unsigned for
+            # the u? ones; w is 16-bit lanes, b 8-bit, d 32-bit
+            bits = {"b": 8, "w": 16, "d": 32}[op[-1]]
+            lane = (1 << bits) - 1
+            signed = op[4] == "s"
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, bits):
+                lv, rv = (left >> at) & lane, (right >> at) & lane
+                if signed:
+                    if lv >> (bits - 1):
+                        lv -= 1 << bits
+                    if rv >> (bits - 1):
+                        rv -= 1 << bits
+                take_left = lv <= rv if op.startswith("pmin") else lv >= rv
+                lanes |= ((lv if take_left else rv) & lane) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
