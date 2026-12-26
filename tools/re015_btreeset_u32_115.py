@@ -1954,9 +1954,11 @@ def byte_sites(image, ext, seen, per_fn=10, per_callee=4):
             elif op in (0x83, 0xc1, 0x80, 0xc0) and "imm" in f:
                 cand.append(("imm8", v + f["len"] - 1, 0x01))
             elif op in (0x81, 0x3d, 0x05, 0x69, 0xc7) and "imm" in f:
-                cand.append(("imm32", v + f["len"] - 4, 0x01))
+                w = 2 if f.get("size") == 16 else 4
+                cand.append((f"imm{8 * w}", v + f["len"] - w, 0x01))
             elif 0xb8 <= op <= 0xbf:
-                cand.append(("imm64" if f["rex"] & 8 else "imm32", v + f["len"] - (8 if f["rex"] & 8 else 4), 0x01))
+                w = 8 if f["rex"] & 8 else 2 if f.get("size") == 16 else 4
+                cand.append((f"imm{8 * w}", v + f["len"] - w, 0x01))
             elif f.get("rm") and f["rm"][0] == "m" and f["rm"][1] not in ("rip", None) and f["rm"][4] and -128 <= f["rm"][4] < 128 \
                     and op not in (0x8d,):
                 pos = next((i for i in range(len(b) - 1, 0, -1) if b[i] == f["rm"][4] & 0xff), None)
