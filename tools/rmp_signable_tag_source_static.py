@@ -300,6 +300,8 @@ def va_of_offset(data, off):
 def relocations(data):
     """All .rela.dyn entries as (slot, type, addend, addend file offset)."""
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if sec['type'] != 4 or sec['size'] % 24:
+        raise ValueError('invalid .rela.dyn section')
     out = []
     for i, (off, info, add) in enumerate(
             struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])):
