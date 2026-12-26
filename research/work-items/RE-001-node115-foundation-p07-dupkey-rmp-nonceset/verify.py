@@ -113,7 +113,18 @@ def shard(census):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-nonceset (node 115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.', '$ git rev-parse --short HEAD', 'e43387fd3d', '$ bash research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-nonceset/build.sh $TMPDIR/pkA ; bash research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-nonceset/build.sh $TMPDIR/pkB   (rustc 1.95.0)', 'exit 0', 'exit 0', '$ cmp <(cat $TMPDIR/pkA/objects/*.o | sha256sum) <(cat $TMPDIR/pkB/objects/*.o | sha256sum) && echo objects-identical || echo objects-differ', 'objects-identical', '$ python3 -B research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-nonceset/verify.py --rebuild $TMPDIR/pkA/objects --write --register', 'RE-001-node115-foundation-p07-dupkey-rmp-nonceset a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 1 bytes 1186 raw equal 1070 ambiguous 0 controls rejected 0', '$ python3 -B research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-nonceset/verify.py --rebuild $TMPDIR/pkB/objects --self-test', 'RE-001-node115-foundation-p07-dupkey-rmp-nonceset a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 1 bytes 1186 raw equal 1070 ambiguous 0 controls rejected 6', "$ python3 -B -c '<print census windows>'", '0x46fc760 1186 1070 _ZN175_$LT$$LT$alt_state_decode..exch..SeqMap$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Pairs$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h9c94289b57da9d98E', '$ python3 -B research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-nonceset/near.py $TMPDIR/pkA/objects <open SeqMap visitors> | cut -c1-24   (best body, mnemonic similarity)', '0x46ff2e0 1251 0.996 125', '0x4707bf0 1010 0.898 947', '0x47027b0 1060 0.922 103', '0x46fb490 1389 0.916 145', '0x4701c90 1466 0.927 142', '0x470f750 1498 0.926 142', '0x470a210 1168 0.926 118', '0x470b2d0 1066 0.897 970']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", type=Path, help="objects directory written by build.sh")
     ap.add_argument("--write", action="store_true")
