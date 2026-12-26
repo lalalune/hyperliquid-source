@@ -541,6 +541,13 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0xD0 and not rep and (opsize or repne):
+            # ADDSUBPD (66 0F D0) / ADDSUBPS (F2 0F D0): packed
+            # alternating subtract/add; 66 wins when both mandatory
+            # prefixes are present, bare/F3 forms are not these.
+            reg, rm = modrm(True)
+            return finish("addsubpd" if opsize else "addsubps",
+                          ("x", reg), rm, 16)
         if two == 0x51:
             reg, rm = modrm(True)
             if repne:
@@ -1496,6 +1503,55 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op in ("addsubps", "addsubpd"):
+            # Packed alternating subtract/add (SSE3): even lanes
+            # subtract, odd lanes add. A NaN operand is quieted
+            # (destination first), matching the scalar addss path;
+            # EFLAGS are untouched.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "addsubpd":
+                lanes = []
+                for lane in range(2):
+                    lb = (left >> (64 * lane)) & MASK[8]
+                    rb = (right >> (64 * lane)) & MASK[8]
+                    nan = next((bits | (1 << 51) for bits in (lb, rb)
+                                if (bits >> 52) & 0x7FF == 0x7FF
+                                and bits & ((1 << 52) - 1)), None)
+                    if nan is not None:
+                        lanes.append(nan)
+                    else:
+                        result = (to_float(lb) - to_float(rb) if lane == 0
+                                  else to_float(lb) + to_float(rb))
+                        lanes.append(0xFFF8000000000000 if result != result
+                                     else to_bits(result))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+                out = 0
+                for lane in range(4):
+                    lb = (left >> (32 * lane)) & MASK[4]
+                    rb = (right >> (32 * lane)) & MASK[4]
+                    nan = next((bits | (1 << 22) for bits in (lb, rb)
+                                if (bits >> 23) & 0xFF == 0xFF
+                                and bits & ((1 << 23) - 1)), None)
+                    if nan is not None:
+                        bits = nan
+                    else:
+                        result = (f32(lb) - f32(rb) if lane % 2 == 0
+                                  else f32(lb) + f32(rb))
+                        if result != result:
+                            bits = 0xFFC00000
+                        else:
+                            try:
+                                bits = struct.unpack(
+                                    "<I", struct.pack("<f", result))[0]
+                            except OverflowError:
+                                bits = (0xFF800000 if result < 0
+                                        else 0x7F800000)
+                    out |= bits << (32 * lane)
+                self.xmm[row.a[1]] = out
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":
