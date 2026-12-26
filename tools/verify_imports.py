@@ -14,6 +14,22 @@ non-JSON numbers
 JSON and invalid UTF-8 are refused as one manifest error. Unknown fields
 are tolerated for forward compatibility.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import json
 import os
 from pathlib import Path
@@ -51,7 +67,7 @@ def _reject_constant(token):
 
 
 def _finite_float(token):
-    value = float(token)
+    value = strict_float(token)
     if value != value or value in (float('inf'), float('-inf')):
         raise ValueError(f'Non-finite number in provenance manifest: {token}')
     return value
