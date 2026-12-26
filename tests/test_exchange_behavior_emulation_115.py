@@ -24,7 +24,7 @@ class ExchangeBehaviorEmulation115Test(unittest.TestCase):
             self.assertTrue(path.is_file(), f"missing {rel}")
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
             checked += 1
-        self.assertGreaterEqual(checked, 4)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in mf.read_text().splitlines() if line.strip()}, {'README.md', 'emulate.py', 'offline.log', 'vectors.tsv'})
 
     def test_live_emulation_and_negative_controls(self) -> None:
         proc = subprocess.run(
