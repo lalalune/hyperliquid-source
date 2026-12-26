@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind the node #115 d1 signing callback slot to the address-encoding field."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -126,7 +133,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
 
     instruction_evidence = {}
     for va, witness in TEXT_WITNESSES.items():
-        raw = read_at(data, text, va, len(bytes.fromhex(witness)))
+        raw = read_at(data, text, va, len(strict_fromhex(witness)))
         require(raw.hex() == witness, f'instruction witness mismatch at {va:#x}: {raw.hex()}')
         instruction_evidence[hex(va)] = raw.hex()
     literal_evidence = {}
