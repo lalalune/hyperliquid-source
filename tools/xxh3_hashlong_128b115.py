@@ -81,6 +81,13 @@ native execution and the oracle on 600 oracle cases plus 120 native
 cases, 0 mismatches.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -376,7 +383,7 @@ def verify():
     cases = generate_cases()
     mismatches = 0
     for case in cases:
-        data = bytes.fromhex(case["input_hex"])
+        data = strict_fromhex(case["input_hex"])
         seed = int(case["seed_hex"], 16)
         got = (hashlong_128b_default(data) if seed == 0
                else hashlong_128b_with_seed(data, seed))
@@ -417,7 +424,7 @@ def main():
         cases = generate_cases()
         mismatches = 0
         for case in cases:
-            data = bytes.fromhex(case["input_hex"])
+            data = strict_fromhex(case["input_hex"])
             seed = int(case["seed_hex"], 16)
             ref = (ref_hashlong_128b_default(data) if seed == 0
                    else ref_hashlong_128b_with_seed(data, seed))
