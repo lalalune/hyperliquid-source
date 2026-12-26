@@ -372,8 +372,8 @@ def decode(read, va):
         if kind in (0, 1):
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 5, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -998,6 +998,31 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "idiv":
+            # Signed divide (Intel SDM Vol. 2): quotient truncates
+            # toward zero, remainder takes the dividend's sign.
+            bits = 8 * width
+            raw = self.get(row.a, width)
+            divisor = raw - (1 << bits) if raw & SIGN[width] else raw
+            if divisor == 0:
+                raise Halt("division by zero at %#x" % row.va)
+            if width == 1:
+                dividend = self.regs[RAX] & MASK[2]
+                dividend -= (1 << 16) if dividend & SIGN[2] else 0
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << bits | (self.regs[RAX] & MASK[width])
+                dividend -= (1 << (2 * bits)) if dividend >> (2 * bits - 1) & 1 else 0
+            quotient = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                quotient = -quotient
+            remainder = dividend - quotient * divisor
+            if not -SIGN[width] <= quotient < SIGN[width]:
+                raise Halt("division overflow at %#x" % row.va)
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder & MASK[1]) << 8 | quotient & MASK[1]
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
