@@ -777,6 +777,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        needed = ((self.of,), (self.cf,), (self.zf,), (self.cf, self.zf),
+                  (self.sf,), (self.pf,), (self.sf, self.of),
+                  (self.zf, self.sf, self.of))[code >> 1]
+        if any(flag is None for flag in needed):
+            raise Halt("condition reads an undefined flag")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1148,6 +1153,10 @@ class Machine:
                              value & ~(1 << bit) if op == "btr" else
                              value ^ 1 << bit)
                     self.put(row.a, width, value)
+            # CF (the selected bit, before any set/reset/complement) is
+            # the only defined flag; OF/SF/ZF/PF are undefined, so poison
+            # them instead of leaving stale values for a later jcc/cmov/setcc.
+            self.of = self.sf = self.zf = self.pf = None
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
