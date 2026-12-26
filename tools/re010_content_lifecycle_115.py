@@ -17,6 +17,52 @@ This tool:
    the final cursor / depth state, the order in which the drop glue frees a tree, and a no-leak check;
 4. proves that wrong reconstructions, corrupted images and out-of-range inputs are rejected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -678,23 +724,23 @@ class World:
     def setf(self, w, res, a=None, b=None, kind='logic'):
         m = (1 << w) - 1
         r = res & m
-        self.flags['z'] = int(r == 0)
+        self.flags['z'] = strict_int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
-        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
+        self.flags['p'] = strict_int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
-            self.flags['c'] = int(a < b)
-            self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a < b)
+            self.flags['o'] = strict_int(sx(a, w) - sx(b, w) != sx(r, w))
         elif kind == 'add':
-            self.flags['c'] = int(a + b > m)
-            self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a + b > m)
+            self.flags['o'] = strict_int(sx(a, w) + sx(b, w) != sx(r, w))
         return r
 
     def cond(self, cc):
         f = self.flags
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
-             int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
+             strict_int(f['s'] != f['o']), strict_int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
         return bool(v) ^ bool(cc & 1)
@@ -746,14 +792,14 @@ class World:
             p = (self.r[0] & ((1 << w) - 1)) * self.get(ins.a, w, nxt)
             self.put(('r', 0), w, p, nxt)
             self.put(('r', 2), w, p >> w, nxt)
-            self.flags['c'] = self.flags['o'] = int(p >> w != 0)
+            self.flags['c'] = self.flags['o'] = strict_int(p >> w != 0)
             self.flags['z'] = self.flags['s'] = 0
         elif op == 'setcc':
-            self.put(ins.a, 8, int(self.cond(ins.cc)), nxt)
+            self.put(ins.a, 8, strict_int(self.cond(ins.cc)), nxt)
         elif op == 'tzcnt':
             v = self.get(ins.b, w, nxt)
             res = w if v == 0 else (v & -v).bit_length() - 1
-            self.flags['c'], self.flags['z'] = int(v == 0), int(res == 0)
+            self.flags['c'], self.flags['z'] = strict_int(v == 0), strict_int(res == 0)
             self.put(ins.a, w, res, nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
@@ -1795,7 +1841,7 @@ def generate(out_dir, data=None):
                 e = ''
                 if i.op == 'j':
                     e = ('T' if (i.va, True) in w.edges else '') + ('N' if (i.va, False) in w.edges else '')
-                cov_rows.append('\t'.join((name, hx(start), hx(i.va - start), i.op, str(i.size), str(int(i.va in w.cov)), e or '-')))
+                cov_rows.append('\t'.join((name, hx(start), hx(i.va - start), i.op, str(i.size), str(strict_int(i.va in w.cov)), e or '-')))
     table_rows = ['table\tindex\ttarget_offset']
     vr = COPIES[0]['vr']
     for name, off, n in (('marker', 0x7e, 0xe1), ('ext', 0xbf, 18)):
@@ -1828,7 +1874,7 @@ def generate(out_dir, data=None):
                          any(real_run(wm, c, 0) != e for c, e in zip(sample, expected))))
     for name, ok in range_controls(img, data):
         controls.append(('range', name, ok))
-    mut_rows = ['kind\tcontrol\tdetected'] + ['%s\t%s\t%d' % (k, n, int(ok)) for k, n, ok in controls]
+    mut_rows = ['kind\tcontrol\tdetected'] + ['%s\t%s\t%d' % (k, n, strict_int(ok)) for k, n, ok in controls]
     files = {'cases': rows, 'utf8': urows, 'functions': func_rows, 'calls': call_rows, 'lsda': lsda_rows,
              'coverage': cov_rows, 'tables': table_rows, 'mutants': mut_rows}
     for name, rs in files.items():
