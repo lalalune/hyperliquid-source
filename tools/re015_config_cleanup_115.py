@@ -6,6 +6,13 @@ The few instruction forms decoded below are selected after manual inspection;
 unknown encodings, ambiguous addresses and changed witnesses fail closed.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -686,7 +693,7 @@ def produce(image, out):
         ('closedir_errno_interrupted', 0x5caaae7, '4183fe04'),
     ]
     for label, va, expected_bytes in witnesses:
-        raw = bytes.fromhex(expected_bytes)
+        raw = strict_fromhex(expected_bytes)
         require(image.read(va, len(raw), True) == raw, 'filesystem witness changed: ' + label)
     stores = [
         ('caller_empty_result', 0x5a07f38, '488903', 'output_word', 'high_bit_sentinel'),
@@ -700,7 +707,7 @@ def produce(image, out):
         ('release_unwind_decrement', 0x5c98d0d, 'f048ff4b08', 'shared_word_8', 'atomic_decrement'),
     ]
     for label, va, expected_bytes, _, _ in stores:
-        raw = bytes.fromhex(expected_bytes)
+        raw = strict_fromhex(expected_bytes)
         require(image.read(va, len(raw), True) == raw, 'store witness changed: ' + label)
 
     edges = []
@@ -784,12 +791,12 @@ def produce(image, out):
     write_tsv(out, 'global-loads.tsv', ('label', 'site_va', 'file_offset', 'bytes_hex', 'slot_va',
                                         'relocation_file_offset', 'cell_va'), global_loads)
     write_tsv(out, 'operands.tsv', ('label', 'instruction_va', 'file_offset', 'bytes_hex'),
-              ((label, hx(va), hx(image.offset(va, len(bytes.fromhex(raw)), True)),
-                image.read(va, len(bytes.fromhex(raw)), True).hex())
+              ((label, hx(va), hx(image.offset(va, len(strict_fromhex(raw)), True)),
+                image.read(va, len(strict_fromhex(raw)), True).hex())
                for label, va, raw in witnesses))
     write_tsv(out, 'state-writes.tsv', ('label', 'instruction_va', 'file_offset', 'bytes_hex', 'destination', 'effect'),
-              ((label, hx(va), hx(image.offset(va, len(bytes.fromhex(raw)), True)),
-                image.read(va, len(bytes.fromhex(raw)), True).hex(), destination, effect)
+              ((label, hx(va), hx(image.offset(va, len(strict_fromhex(raw)), True)),
+                image.read(va, len(strict_fromhex(raw)), True).hex(), destination, effect)
                for label, va, raw, destination, effect in stores))
     write_tsv(out, 'selected-names.tsv', ('index', 'slot_va', 'relocation_file_offset',
                                           'text_va', 'length', 'name', 'protected'),
