@@ -29,7 +29,7 @@ class TestActionWireI3912TaggedArmL1Stream115(unittest.TestCase):
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
-        self.assertGreaterEqual(len(manifest_lines), 6)
+        self.assertEqual({line.split("  ", 1)[1] for line in manifest_lines}, {'README.md', 'build.sh', 'driver.rs', 'offline.log', 'rebuilt.bin', 'records.json', 'verify.py'})
         for line in manifest_lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
