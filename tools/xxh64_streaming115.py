@@ -200,10 +200,14 @@ def file_offset(secs, va, size):
 
 
 def _u32(data, off):
+    if off < 0 or off + 4 > len(data):
+        raise ValueError('truncated image: u32 read escapes image')
     return struct.unpack_from('<I', data, off)[0]
 
 
 def _u64(data, off):
+    if off < 0 or off + 8 > len(data):
+        raise ValueError('truncated image: u64 read escapes image')
     return struct.unpack_from('<Q', data, off)[0]
 
 
@@ -476,12 +480,16 @@ def window_hashes(data, secs):
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
+        if off < 0 or off + (end - start) > len(data):
+            raise ValueError('truncated section: hash window escapes image')
         out[label] = hashlib.sha256(data[off:off + (end - start)]).hexdigest()
     return out
 
 
 def body_hash(data, secs, start, end):
     off = file_offset(secs, start, end - start)
+    if off < 0 or off + (end - start) > len(data):
+        raise ValueError('truncated section: hash window escapes image')
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
 
@@ -497,12 +505,16 @@ def fde_extent(data, start):
 def _movabs_immediate(data, secs, va):
     """The 8-byte little-endian immediate after a movabs at va."""
     off = file_offset(secs, va, 10)
+    if off < 0 or off + 10 > len(data):
+        raise ValueError('truncated section: movabs window escapes image')
     return struct.unpack_from('<Q', data, off + 2)[0]
 
 
 def _call_target(data, secs, va):
     """The E8 call target at va (5-byte relative call)."""
     off = file_offset(secs, va, 5)
+    if off < 0 or off + 5 > len(data):
+        raise ValueError('truncated section: call window escapes image')
     if data[off] != 0xE8:
         raise ValueError(f'not a call at {va:#x}')
     rel = struct.unpack_from('<i', data, off + 1)[0]
