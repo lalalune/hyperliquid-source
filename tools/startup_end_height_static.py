@@ -22,6 +22,46 @@ PACKET = ROOT / 'research/work-items/RE-012-node115-startup-end-height'
 BOUNDS = [(0x595b1a0, 0x595b512), (0x2b41b70, 0x2b43283)]
 
 
+def _exact_packet_path(value, name="output"):
+    """Return value as an exact packet directory Path or refuse it.
+
+    generate() used to take its packet directory on trust: the
+    Path(...) coercion shape accepts any os.PathLike (whose
+    __fspath__ can point anywhere), a tab/newline-bearing string and
+    a '..' escape string, and the direct-mkdir shape honours a Path
+    subclass with a redirected mkdir and writes into tab-bearing or
+    '..' paths -- the evidence packet lands at a fabricated location
+    as if it were the packet directory.  Only a concrete pathlib
+    Path with clean parts is accepted here, returned unchanged so
+    well-formed packets are written byte-for-byte as before;
+    anything else is refused with ValueError before any read, mkdir
+    or write.
+    """
+    kind = type(value)
+    if kind.__module__ != "pathlib" or kind.__name__ not in (
+            "PosixPath", "WindowsPath"):
+        raise ValueError(
+            "exact packet path refuses %s %s: %r (generate requires a "
+            "concrete pathlib Path, not a string, bytes, bool/int or "
+            "a PathLike/Path subclass that can redirect the packet)"
+            % (name, kind.__name__, value))
+    parts = value.parts
+    if not parts:
+        raise ValueError(
+            "exact packet path refuses empty %s: %r" % (name, value))
+    for part in parts:
+        if part == "..":
+            raise ValueError(
+                "exact packet path refuses '..' escape in %s: %r"
+                % (name, value))
+        for ch in part:
+            code = ord(ch)
+            if code < 0x20 or code == 0x7F or 0xD800 <= code <= 0xDFFF:
+                raise ValueError(
+                    "exact packet path refuses control/surrogate "
+                    "character U+%04X in %s: %r" % (code, name, value))
+    return value
+
 def reader(data):
     secs = sections(data)
     def read(address, size):
@@ -171,6 +211,7 @@ def _refuse_output_alias(target, output, names):
 
 
 def generate(target, output):
+    output = _exact_packet_path(output, 'output')
     _refuse_output_alias(target, output, ('records.json',) + tuple(
         '%x.objdump.txt' % start for start, _end in BOUNDS))
     data = Path(target).read_bytes()
@@ -187,7 +228,6 @@ def generate(target, output):
                                  check=True, capture_output=True, text=True).stdout
             decode_export(raw, start, end, read(start, end - start)[1])
             exports[f'{start:x}.objdump.txt'] = '\n'.join(line.rstrip() for line in raw.splitlines()) + '\n'
-    output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
     for name, raw in exports.items():
