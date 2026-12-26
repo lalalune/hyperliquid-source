@@ -773,11 +773,11 @@ def generate(data):
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (OUT / 'frames.txt').write_text(''.join(frame_lines(data)))
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
+    (OUT / 'frames.txt').write_text(''.join(frame_lines(data)), encoding="utf-8", newline="\n")
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(
-            exports(data, role))
+            exports(data, role), encoding="utf-8", newline="\n")
 
 
 def main():
@@ -790,12 +790,12 @@ def main():
         generate(data)
         return
     records = analyze(data)
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(encoding="utf-8"))
     check(records == expected, 'records.json is stale')
     for role in EXPORTED:
-        check((OUT / f'{role}.objdump.txt').read_text() ==
+        check((OUT / f'{role}.objdump.txt').read_text(encoding="utf-8") ==
               exports(data, role), f'{role}.objdump.txt is stale')
-    check((OUT / 'frames.txt').read_text() ==
+    check((OUT / 'frames.txt').read_text(encoding="utf-8") ==
           ''.join(frame_lines(data)), 'frames.txt is stale')
     print(json.dumps({'packet': WORK_ITEM, 'matches': True},
                      sort_keys=True))
