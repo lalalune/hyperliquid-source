@@ -356,8 +356,11 @@ impl PriorityLevelQueue {
         self.remove_order(slab, slot, priority, asset, book_total, diffs, sink)
     }
 
-    /// Remove `slot` from the slab, level doubly-linked list, and `priority_orders` map
-    /// (when `priority = Some(p)`), matching `#115` `0x58dfbc0`.
+    /// Remove `slot` from the slab, level doubly-linked list, and `priority_orders` map,
+    /// matching `#115` `0x58dfbc0`. The map indexes live priority orders of this level, so
+    /// every entry naming the removed oid is dropped even if the caller's `priority` tag
+    /// is missing or stale; a leftover entry would name a vacant slot and poison the next
+    /// priority splice (`0x5911890`).
     ///
     /// `asset` is the owning book's `asset` (`[book+0x110]`). Both unlink twins store their RCX
     /// argument at record `+0x28`. For `0x58dff20`, the removal `0x58e2a80` passes `[book+0x110]`
@@ -376,12 +379,9 @@ impl PriorityLevelQueue {
         let Some(res) = slab.unlink(slot, Some(&mut self.level), book_total, sink)? else {
             return Ok(None);
         };
-        if let Some(prio) = priority {
-            self.priority_orders.remove(&PriorityKey {
-                oid: res.removed.oid,
-                priority: prio,
-            });
-        }
+        let _ = priority;
+        self.priority_orders
+            .retain(|key, _| key.oid != res.removed.oid);
         diffs.push(LevelDiffEvent::OrderRemoved {
             oid: res.removed.oid,
             user: res.removed.user,

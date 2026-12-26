@@ -339,3 +339,36 @@ fn cancel_checks_slot_and_price_before_aging() {
     assert_eq!(book.total, Sz(1));
     assert!(diffs.is_empty());
 }
+
+#[test]
+fn remove_order_drops_priority_index_even_without_the_priority_tag() {
+    // The priority index must not keep naming a removed order's vacant
+    // slot: the next priority splice would target that stale slot.
+    let mut book = Orders::default();
+    let plain = book.add(1, None, 100);
+    let prio = book.add(2, Some(5), 100);
+    assert_eq!(book.queue.priority_orders.len(), 1);
+
+    // Caller omits the priority tag on removal.
+    let removed = book
+        .queue
+        .remove_order(
+            &mut book.slab,
+            prio,
+            None,
+            ASSET,
+            &mut book.total,
+            &mut vec![],
+            &mut RecordingOverflowSink::default(),
+        )
+        .unwrap();
+    assert!(removed.is_some());
+    assert!(book.queue.priority_orders.is_empty());
+
+    // A later priority order splices before the plain cursor order,
+    // not before the removed order's stale slot.
+    let later = book.add(3, Some(5), 101);
+    assert_eq!(book.queue.level.head, Some(later));
+    assert_eq!(book.slab.get(later).unwrap().next, Some(plain));
+    assert_eq!(book.queue.priority_orders.len(), 1);
+}
