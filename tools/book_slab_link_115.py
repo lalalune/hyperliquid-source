@@ -613,6 +613,13 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+        if two == 0x70 and not (opsize or rep or repne):
+            # PSHUFW mm, mm/m64, imm8: the bare MMX form of the 0F 70
+            # shuffle family (66=PSHUFD, F2=PSHUFLW above; F3=PSHUFHW
+            # stays undecodable). The source is 64 bits, not 128.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufw", ("x", reg), rm, 8, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1509,6 +1516,11 @@ class Machine:
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             self.xmm[row.a[1]] = int.from_bytes(bytes(byte for pair in zip(left[:8], right[:8]) for byte in pair), "little")
+        elif op == "pshufw":
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.get(row.b, 8)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
+            low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | low
         elif op == "pshuflw":
             source = self.vector(row.b)
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
