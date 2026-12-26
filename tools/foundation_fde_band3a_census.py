@@ -16,6 +16,13 @@ NaN/Infinity, exact field sets and exact types, records in band order).
 frames.txt, window.txt and MANIFEST.sha256 are likewise exact texts, not
 substring or prefix matches.
 '''
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -398,7 +405,7 @@ def parse_objdump(output, start, end=None):
                            for char in mnemonic)):
                 raise AssertionError('malformed objdump output')
             instructions += 1
-        raw = bytes.fromhex(''.join(fields))
+        raw = strict_fromhex(''.join(fields))
         decoded.extend(raw)
         cursor += len(raw)
         seen_row = True
@@ -566,7 +573,7 @@ def prologue_bytes(target, offset, address, start, count):
 def validate_window(saved, smallest):
     start, _end = _validate_record(smallest)
     address, offset, _size = text_section(TARGET)
-    expected = bytes.fromhex(''.join(
+    expected = strict_fromhex(''.join(
         prologue_bytes(TARGET, offset, address, start, 6)))
     try:
         _count, decoded = parse_objdump(saved, start)
