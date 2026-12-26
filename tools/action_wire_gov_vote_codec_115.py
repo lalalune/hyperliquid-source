@@ -323,9 +323,14 @@ def decode(image, va):
         if op == 0x0fb6 and not rex and rm[0] == 'reg' and rm[1] >= 4:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
-    elif two and op in (0x0f10, 0x0f11) and not opsize16:
+    elif two and op in (0x0f10, 0x0f11, 0x0f28, 0x0f29):
+        # MOVUPS/MOVUPD (0f 10/11; 66h selects movupd) tolerate an
+        # unaligned memory operand; MOVAPS/MOVAPD (0f 28/29; 66h
+        # selects movapd) fault #GP on one that is not 16-byte aligned.
         reg, rm, _ = modrm()
-        kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f10: 'movups_load', 0x0f11: 'movups_store',
+                      0x0f28: 'movaps_load', 0x0f29: 'movaps_store'}[op],
+                  reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6f and (rep or opsize16):
         # f3h wins over 66h in either order: movdqu, unaligned allowed.
         # 66h alone is movdqa, the aligned form.
@@ -553,12 +558,23 @@ class Machine:
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+            elif op == 'movaps_load':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned movaps/movapd load at 0x%x' % pc)
+                self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movdqa_load':
                 if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
                     raise Reject('unaligned movdqa memory operand at 0x%x' % pc)
                 self.xmm[ins.reg] = self.xget(ins.rm)
+            elif op == 'movaps_store':
+                if ins.rm[0] == 'reg':
+                    self.xmm[ins.rm[1]] = self.xmm[ins.reg]
+                elif self.ea(ins.rm) % 16:
+                    raise Reject('unaligned movaps/movapd store at 0x%x' % pc)
+                else:
+                    self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'movups_store':
                 if ins.rm[0] == 'reg':
                     self.xmm[ins.rm[1]] = self.xmm[ins.reg]
