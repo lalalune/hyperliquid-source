@@ -526,8 +526,6 @@ def decode(read, va):
             return finish("movsd", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and rep:
             reg, rm = modrm(True)
-            if rm[0] == "x":
-                raise EvidenceError("movss between registers at %#x" % va)
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
@@ -1341,7 +1339,11 @@ class Machine:
 
     def step_vector(self, row, op):
         if op == "movss":
-            if row.a[0] == "x":
+            if row.a[0] == "x" and row.b[0] == "x":
+                # Register form merges the low dword; bits
+                # 127:32 of the destination are preserved.
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+            elif row.a[0] == "x":
                 self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
             else:
                 self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & MASK[4])
