@@ -212,7 +212,25 @@ def controls(im, rows, extra, code):
     print(f'{len(rows)+len(extra)} opcode changes, {redirects} redirects, 98 method addresses checked.')
 
 
+EXPECTED_DRIVER_RS_EXACT = ['#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', '', 'fn main() {', '    blocking::retain();', '}']
+
+def driver_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_DRIVER_RS_EXACT else 'driver.rs'
+
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Offline build first', '26 opcode changes, 451 redirects, 98 method addresses checked.', '14 worker handoffs, 7 shared methods, two supplemental only.', '22 new, 2 rechecked, 13160 bytes total.', 'Offline build second', '26 opcode changes, 451 redirects, 98 method addresses checked.', '14 worker handoffs, 7 shared methods, two supplemental only.', '22 new, 2 rechecked, 13160 bytes total.']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(im, directory, tasks):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if driver_rs_exact_mismatch(open(_exact_dir / 'driver.rs').read().splitlines()):
+        raise AssertionError('driver.rs exact mismatch')
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     edges = callers(im)
     imports = liner['imports'](im)
     builds = {4: base['sources'](directory), 1: base['sources'](tasks)}
