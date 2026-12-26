@@ -9,6 +9,13 @@ This tool pins who calls those two callers and how the tag argument is
 produced at every reaching path of those call sites, without executing
 the captured code.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -114,7 +121,7 @@ def _pin(body, base, va, hexbytes, what):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
         raise ValueError('_pin requires exact body/base/va/hexbytes/what')
-    want = bytes.fromhex(hexbytes)
+    want = strict_fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
@@ -279,7 +286,7 @@ def analyze(data):
     for role in ('caller_a', 'caller_b'):
         start = OWNERS[role][0]
         _pin(bodies[role], start, start, CALLER_PREFIX[role], f'{role} forwarding prefix')
-        site = start + len(bytes.fromhex(CALLER_PREFIX[role]))
+        site = start + len(strict_fromhex(CALLER_PREFIX[role]))
         if _call_target(bodies[role], start, site) != SERIALIZER[0]:
             raise ValueError(f'{role} call target mismatch')
     census = call_census(data)
