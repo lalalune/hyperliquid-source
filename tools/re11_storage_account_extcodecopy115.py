@@ -29,6 +29,13 @@ Negative controls (wrong reconstructions, corrupted code bytes, corrupted binary
 must all be detected.  `--out DIR` regenerates every evidence file; case listings are sampled (every
 10th row) and the full listings are pinned by SHA-256 in summary.json (`--full` writes them whole).
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import concurrent.futures
 import hashlib
@@ -1433,7 +1440,7 @@ def sl_static_evidence(image):
             "target_section_has_file_bytes": image.section_of(image.word(SL_SEED_GOT))[0] is not None}
     checks = {}
     for va, hx, what in SL_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -2137,7 +2144,7 @@ def ar_static_evidence(image):
             if image.relative.get(table + 8 * op) != AR_BODIES[(op, copy)]:
                 fail(f"opcode table {table:#x} slot {op:#x} does not name the {ar_name(op)} copy {copy}")
     for va, want, _ in AR_CHECKED:
-        got = ar_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
+        got = ar_hexs(image.code(va, len(strict_fromhex(want.replace(" ", "")))))
         if got != want:
             fail(f"pinned bytes differ at {va:#x}: {got}")
     if image.read(AR_EMPTY_LO, 16) + image.read(AR_EMPTY_HI, 16) != AR_EMPTY_HASH:
@@ -2909,7 +2916,7 @@ def tw_static_evidence(image):
             "target_section_has_file_bytes": image.section_of(image.word(TW_SEED_GOT))[0] is not None}
     checks = {}
     for va, hx, what in TW_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -3679,7 +3686,7 @@ def ec_static_evidence(image):
         if image.relative.get(table + 8 * EC_EXTCODECOPY) != EC_BODIES[copy]:
             fail(f"opcode table {table:#x} slot {EC_EXTCODECOPY:#x} does not name EXTCODECOPY copy {copy}")
     for va, want, _, both in EC_CHECKED:
-        n = len(bytes.fromhex(want.replace(" ", "")))
+        n = len(strict_fromhex(want.replace(" ", "")))
         for at in (va, va + EC_FOLLOWER_DELTA) if both else (va,):
             got = ec_hexs(image.code(at, n))
             if got != want:
