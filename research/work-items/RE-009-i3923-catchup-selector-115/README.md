@@ -7,7 +7,7 @@ Reference commit `e558ef9e57044b574eaedf34351c5647cdc0fb97`.
 **Partial result.** Can the existing selector and both history records compile
 as one function with the call structure seen during catch-up? The compact
 model reproduces the selected effects and the iterator checks. Its full
-function is 117 bytes shorter than the node. This is an extent mismatch.
+function is 63 bytes shorter than the node. This is an extent mismatch.
 There is no shared relocation mask, aligned byte credit or gate change.
 
 ## Observations
@@ -21,8 +21,9 @@ These counts are inputs to the model, not an independent discovery.
 
 | Complete function | Bytes | Decoded instructions | Calls | Separate L1Map inserts |
 | --- | ---: | ---: | ---: | ---: |
-| Outlined map control | 5,150 | 1,148 | 146 | 2 |
-| Inline map probe | 7,982 | 1,673 | 162 | 0 |
+| Outlined map control | 5,168 | 1,151 | 150 | 2 |
+| Bare payload control | 7,982 | 1,673 | 162 | 0 |
+| Optional payload probe | 8,036 | 1,683 | 170 | 0 |
 | Node #115 | 8,099 | 1,688 | 170 | 0 |
 
 The comparison follows direct calls to the raw operation, both retention
@@ -44,6 +45,41 @@ binds the branch to the previously identified tree iterator 0x239a3d0
 and compares all 74 bytes independently at both addresses. These helpers
 already have evidence. They are not registered again.
 
+## Cleanup comparison
+
+The previous driver retained the drop entry for Payload. Retaining
+the entry for Option<Payload> instead leaves the source of the
+selector unchanged. The compiler now emits five payload cleanup
+and unwind-resume pairs instead of one. This adds eight call sites,
+ten instructions and 54 bytes. The bare payload version remains a
+compiler control. The total call count now agrees, but register
+assignment, branch distances and other call boundaries still differ.
+
+| Node drop VA | Node resume VA | Probe drop offset | Probe resume offset |
+| --- | --- | --- | --- |
+| 0x2d273d2 | 0x2d273da | 0x1d4c | 0x1d54 |
+| 0x2d2748d | 0x2d27495 | 0x1e2e | 0x1e36 |
+| 0x2d274fe | 0x2d27506 | 0x1e9f | 0x1ea7 |
+| 0x2d2752b | 0x2d27533 | 0x1ecc | 0x1ed4 |
+| 0x2d2757a | 0x2d27582 | 0x1f1b | 0x1f23 |
+
+The node calls 0x2e02160 with rsp+0x130. The probe uses rsp+0x138.
+Each then moves the exception from r12 to rdi before calling
+_Unwind_Resume. The table pairs calls in address order. It does
+not assert identical landing-pad coverage.
+
+The cleanup helper at 0x2e02160 is a separate rust-core window.
+The new compiler output matches the [original object](../RE-009-node115-abci-execution-edges/bodies.bin)
+at offset 1096, including both unplaced allocator references.
+[Wave 3](../RE-009-i3923-abci-relocations-wave3/comparison.json)
+record 130 already placed the call at field +28. The same symbol and
+addend occur in the tail jump at field +53. The verifier derives
+the slot from the earlier call, checks 0x64df4a0 resolves to
+0x635de30 and recomputes both displacements. The [placed helper](drop.bin)
+matches 59/59 bytes, up from 55/59. Its previous registration is
+preserved under prior_candidate. No helper bytes count toward
+the selector.
+
 ## Implementation and limits
 
 [build.py](build.py) stages the [compact selector](../RE-009-node115-abci-end-root/probe/end_root.rs),
@@ -53,7 +89,7 @@ the output payload size 0x80, state pointer at +0x450 and two map offsets.
 It specializes the 50th-item search into explicit Rust steps and requests
 inlining for record, insert, entry and the first reverse steps. A
 non-inlined tree boundary keeps the tree iterator out of the selector.
-The control leaves the map insert and entry at their original settings.
+The outlined control leaves the map insert and entry at their original settings.
 Two further controls select 49 items or swap the inline counts. Both
 fail the expected call-order check.
 
@@ -66,8 +102,7 @@ are removed from labels. No instruction bytes are changed. The
 
 The selector has 91 six-byte conditional exits at the iterator calls.
 The probe has 81 six-byte and ten two-byte exits. The 40-byte difference
-in branch encoding does not explain the whole gap. The layout, remaining
-calls, cleanup paths and unwind data are unresolved. The external callees
+in branch encoding does not explain the whole gap. The layout, complete call bindings and unwind data remain unresolved. The external callees
 are boundaries. No runtime equivalence, complete call closure or
 whole-selector identity is claimed.
 
@@ -87,8 +122,8 @@ python3 -B tools/run_tests.py tests --only tests/test_abci_catchup_selector_115.
 Direct rustc builds use edition 2024, optimization level 3, overflow
 checks, 16 codegen units, ThinLTO, PIE and an import limit of 60.
 No Cargo resolution or network access is needed. The rebuild compares
-two clean compiler outputs, then checks all three controls. Neither
+two clean compiler outputs, then checks all four controls. Neither
 the captured ELF nor any compiler output is executed.
 
-Next question: which cleanup boundaries explain the eight missing calls
-and the different branch lengths at the ends of both iterator runs?
+Next question: what moves the missing-item exits far enough to require
+near branches at the last five calls of each history?

@@ -1,5 +1,6 @@
 """Structural controls for the partial ABCI catch-up selector (#3923)."""
 import copy
+import struct
 import importlib.util
 import json
 from pathlib import Path
@@ -24,12 +25,12 @@ class CatchupSelector(unittest.TestCase):
         self.assertEqual(self.saved, observed)
         self.assertEqual(observed["comparison_mode"], "extent-mismatch")
         self.assertIsNone(observed["aligned_bytes"])
-        self.assertEqual(len(body), 7982)
+        self.assertEqual(len(body), 8036)
         self.assertEqual(observed["target"]["size"], 8099)
         self.assertEqual(observed["target"]["calls"], 170)
-        self.assertEqual(observed["compiler"]["calls"], 162)
+        self.assertEqual(observed["compiler"]["calls"], 170)
         self.assertEqual(observed["target"]["instructions"], 1688)
-        self.assertEqual(observed["compiler"]["instructions"], 1673)
+        self.assertEqual(observed["compiler"]["instructions"], 1683)
         self.assertFalse(v.signature(self.functions)["separate_map_inserts"])
 
     def test_distinct_history_paths(self):
@@ -96,3 +97,54 @@ class CatchupSelector(unittest.TestCase):
         self.assertEqual(row["source"]["body_sha256"], self.saved["compiler"]["sha256"])
         self.assertEqual(row["source"]["length"], self.saved["compiler"]["size"])
         self.assertEqual(row["target_body_sha256"], self.saved["target"]["sha256"])
+
+    def test_option_placement(self):
+        body, fields = self.functions[self.saved["drop"]["symbol"]]
+        prior = (v.WAVE / "placed.bin").read_bytes()[93304:93363]
+        placed = v.place_drop(body, fields, prior)
+        self.assertEqual(placed, (PACKET / "drop.bin").read_bytes())
+        self.assertEqual(placed, self.target.body(v.DROP, 59))
+        self.assertEqual(sum(x == y for x, y in zip(body, placed)), 51)
+        self.assertEqual(sum(x == y for x, y in zip(prior, placed)), 55)
+        self.assertEqual(placed[:53], prior[:53])
+        self.assertEqual(placed[57:], prior[57:])
+        for offset in (28, 53):
+            self.assertEqual(v.DROP + offset + 4 + struct.unpack_from("<i", placed, offset)[0], 0x64DF4A0)
+        for index in (0, 1):
+            for column in range(4):
+                changed = copy.deepcopy(fields)
+                changed[index][column] = "wrong" if column == 3 else changed[index][column] + 1
+                with self.subTest(index=index, column=column), self.assertRaisesRegex(ValueError, "relocations"):
+                    v.place_drop(body, changed, prior)
+        wrong = bytearray(prior)
+        wrong[28] ^= 1
+        with self.assertRaisesRegex(ValueError, "allocator slot"):
+            v.place_drop(body, fields, wrong)
+
+    def test_cleanup_paths(self):
+        model, fields = self.functions[self.saved["compiler_symbol"]]
+        for code, refs, key in ((model, fields, "compiler"), (self.target.body(v.VA, 8099), None, "target")):
+            pairs = v.cleanup(code, refs)
+            self.assertEqual(pairs, self.saved[key]["cleanup"])
+            self.assertEqual(len(pairs), 5)
+            for pair in pairs:
+                self.assertEqual(pair["resume"] - pair["call"], 8)
+                altered = bytearray(code)
+                altered[pair["call"] - (v.VA if refs is None else 0) + 7] ^= 1
+                with self.assertRaisesRegex(ValueError, "exception transfer"):
+                    v.cleanup(bytes(altered), refs)
+        control = json.loads((PACKET / "controls.json").read_bytes())["bare"]
+        self.assertEqual((control["size"], control["instructions"], control["calls"]), (7982, 1673, 162))
+        self.assertEqual(len(control["cleanup"]), 1)
+
+    def test_cleanup_registration(self):
+        import byte_progress
+        row, = [r for r in byte_progress.load_registry(ROOT)["windows"]
+                if r["target"] == "node115" and r["start"] == v.DROP]
+        while row["evidence"] != str((PACKET / "records.json").relative_to(ROOT)):
+            row = row["prior_candidate"]
+        self.assertEqual(row["target_body_sha256"], self.saved["drop"]["placed_sha256"])
+        self.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"])
+        self.assertEqual(row["dependency"], "rust-core")
+        self.assertEqual(row["prior_candidate"]["source"]["body_sha256"],
+                         v.sha((v.WAVE / "placed.bin").read_bytes()[93304:93363]))

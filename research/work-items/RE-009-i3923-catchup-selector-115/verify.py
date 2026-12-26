@@ -137,7 +137,82 @@ def helper_checks(target, functions, compiled):
     return results
 
 
+DROP = 0x2E02160
+RESUME = 0x63F0A50
+WAVE = ROOT / "research/work-items/RE-009-i3923-abci-relocations-wave3"
+EDGE = ROOT / "research/work-items/RE-009-node115-abci-execution-edges"
+OPTION = "option..Option$LT$end_root..Payload"
+PAYLOAD = "drop_in_place$LT$end_root..Payload"
+
+
+def place_drop(body, fields, prior):
+    """Resolve both uses from the previously placed call, before checking the node."""
+    require(len(body) == len(prior) == 59, "drop extent")
+    require(fields == [[28, 9, -4, "_rjem_sdallocx"], [53, 9, -4, "_rjem_sdallocx"]], "drop relocations")
+    require(body[26:28] == b"\xff\x15" and body[51:53] == b"\xff\x25", "allocator call and jump")
+    require(body[28:32] == body[53:57] == bytes(4), "allocator placeholders")
+    require(body[:28] == prior[:28] and body[32:] == prior[32:], "previous placement")
+    slot = DROP + 32 + struct.unpack_from("<i", prior, 28)[0]
+    require(slot == 0x64DF4A0, "allocator slot")
+    placed = bytearray(body)
+    for off, _, add, _ in fields:
+        struct.pack_into("<i", placed, off, slot + add - (DROP + off))
+    return bytes(placed)
+
+
+def drop_record(functions):
+    name, = [key for key in functions if OPTION in key]
+    body, fields = functions[name]
+    reference = (EDGE / "bodies.bin").read_bytes()[1096:1155]
+    require(sha(reference) == "814bea9a1b682568fa225324b1239b04a6e0bfa43d8f07bd8084b218d1f1a609"
+            and body == reference, "original drop object")
+    wave = json.loads((WAVE / "comparison.json").read_bytes())["records"][130]
+    require(wave["start"] == DROP and wave["end"] == DROP + len(body)
+            and wave["relocations"] == [dict(offset=53, width=4, kind=9, addend=-4)], "wave 3 fields")
+    pos = wave["source_offset"]
+    prior = (WAVE / "placed.bin").read_bytes()[pos:pos + len(body)]
+    require(sha(prior) == wave["source_body_sha256"], "wave 3 digest")
+    placed = place_drop(body, fields, prior)
+    return placed, dict(start=DROP, end=DROP + len(body), symbol=name, slot=0x64DF4A0,
+                        source_body_sha256=sha(body), placed_sha256=sha(placed),
+                        raw_equal=sum(x == y for x, y in zip(body, placed)),
+                        prior_equal=sum(x == y for x, y in zip(prior, placed)))
+
+
+def cleanup(body, fields=None):
+    """Identify every payload-drop and resume pair, including the exception argument transfer."""
+    base = VA if fields is None else 0
+    code = decode(body, base)
+    refs = {off: (kind, symbol) for off, kind, _, symbol in fields or []}
+    drops, resumes = [], []
+    for i, ins in enumerate(code):
+        if ins.mnemonic != "call" or ins.bytes[0] != 0xe8:
+            continue
+        if fields is None:
+            dest = int(ins.op_str, 16)
+            drop, resume = dest == DROP, dest == RESUME
+        else:
+            kind, symbol = refs[ins.address + 1]
+            require(kind == 4, "cleanup call relocation")
+            drop, resume = OPTION in symbol or PAYLOAD in symbol, symbol == "_Unwind_Resume"
+        if drop:
+            require(i > 0 and i + 2 < len(code), "cleanup bounds")
+            arg, move = code[i - 1], code[i + 1]
+            require(arg.mnemonic == "lea" and arg.op_str.startswith("rdi, [rsp + "), "payload slot")
+            require((move.mnemonic, move.op_str) == ("mov", "rdi, r12"), "exception transfer")
+            drops.append(dict(call=ins.address, slot=arg.op_str, resume=code[i + 2].address))
+        if resume:
+            resumes.append(ins.address)
+    require(bool(drops) and [x["resume"] for x in drops] == resumes, "unpaired resume")
+    require(len({x["slot"] for x in drops}) == 1, "inconsistent payload slot")
+    return drops
+
+
 def report(target, functions):
+    placed, drop = drop_record(functions)
+    require(target.fdes[DROP]["end"] == DROP + len(placed) and target.body(DROP, len(placed)) == placed,
+            "drop target")
+    require(target.slots[drop["slot"]] == "0x635de30", "allocator destination")
     require(target.fdes[VA]["end"] == END and target.fdes[VA]["fde"] == 0x119BD3C, "selector FDE")
     caller = target.body(CALLER, 5)
     require(caller[0] == 0xe8 and CALLER + 5 + struct.unpack_from("<i", caller, 1)[0] == VA, "selector caller")
@@ -147,10 +222,13 @@ def report(target, functions):
     body, fields = functions[name]
     compiled = analyze(body, fields)
     validate(compiled, False)
+    native["cleanup"] = cleanup(target.body(VA, END - VA))
+    compiled["cleanup"] = cleanup(body, fields)
+    require(len(native["cleanup"]) == len(compiled["cleanup"]) == 5, "cleanup count")
     helpers = helper_checks(target, functions, compiled)
     require(len(body) != END - VA, "recheck aligned body")
     return dict(target_sha256=uc.SHA256, start=VA, end=END, caller=CALLER, compiler_symbol=name,
-                target=native, compiler=compiled, helpers=helpers, comparison_mode="extent-mismatch",
+                target=native, compiler=compiled, helpers=helpers, drop=drop, comparison_mode="extent-mismatch",
                 aligned_bytes=None), body
 
 
@@ -183,12 +261,16 @@ def signature(functions):
 
 def controls(build):
     answer = {}
-    for name, settings in [("outlined", {"inline": False}), ("short", {"keep": 49}), ("swapped", {"raw": 4, "linked": 5})]:
+    for name, settings in [("bare", {"optional": False}), ("outlined", {"inline": False}), ("short", {"keep": 49}), ("swapped", {"raw": 4, "linked": 5})]:
         functions = build.compile_case(**settings)
         summary = signature(functions)
         symbol, = [k for k in functions if "8selector17h" in k]
         compiled = analyze(*functions[symbol])
-        if name == "outlined":
+        if name == "bare":
+            validate(compiled, False)
+            summary["cleanup"] = cleanup(*functions[symbol])
+            require(len(summary["cleanup"]) == 1, "bare payload control")
+        elif name == "outlined":
             validate(compiled, False)
             require(len(summary["separate_map_inserts"]) == 2, "outlined insert control")
         else:
@@ -217,7 +299,7 @@ def main():
         variants = json.loads((HERE / "controls.json").read_bytes())
     require(not signature(functions)["separate_map_inserts"], "out-of-line map insert")
     doc, body = report(uc.load_target(), functions)
-    files = {"selector.bin": body, "objects.json": encode(pack(functions)), "records.json": encode(doc),
+    files = {"selector.bin": body, "drop.bin": drop_record(functions)[0], "objects.json": encode(pack(functions)), "records.json": encode(doc),
              "controls.json": encode(variants)}
     if args.stdout:
         require(args.rebuild, "rebuild required")
@@ -225,7 +307,7 @@ def main():
         return
     for name, data in files.items():
         require(data == (HERE / name).read_bytes(), "changed " + name)
-    print(f"0x{VA:x}: {len(body)} vs {END-VA} bytes, 45 + 46 iterator calls, two 74-byte helpers, extent mismatch")
+    print(f"0x{VA:x}: {len(body)} vs {END-VA} bytes, 45 + 46 iterator calls, two 74-byte helpers, five cleanup pairs, 59/59 drop bytes, extent mismatch")
 
 
 if __name__ == "__main__":

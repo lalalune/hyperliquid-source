@@ -24,10 +24,12 @@ def replace(text, old, new):
     return text.replace(old, new)
 
 
-def sources(raw=5, linked=4, keep=50, inline=True):
+def sources(raw=5, linked=4, keep=50, inline=True, optional=True):
     """Project the observed history split. The counts are inputs, not inferred from compilation."""
     base = (SELECTOR / "end_root.rs").read_text()
     base = replace(base, "    black_box(selector::<0xb70>(unsafe { get_b() }, expanded_summary));", "")
+    if optional:
+        base = replace(base, "drop_in_place::<Payload>", "drop_in_place::<Option<Payload>>")
     hist = HISTORY.read_text().split("mod l1_map;")[1].split("fn main()")[0]
     hist = replace(hist, "#[inline(never)]\n    pub fn record(", "#[inline(always)]\n    pub fn record<const N: usize>(")
     hist = replace(hist, "impl<D> History<D> {", """
@@ -90,7 +92,7 @@ def extract(paths):
         symbols = obj.get_section_by_name(".symtab")
         for sym in symbols.iter_symbols():
             name = sym.name
-            if not sym["st_size"] or not any(k in name for k in ("8selector17h", "6engine4step17h", "6l1iter4back17h")):
+            if not sym["st_size"] or not any(k in name for k in ("8selector17h", "6engine4step17h", "6l1iter4back17h", "option..Option$LT$end_root..Payload")):
                 continue
             sec = obj.get_section(sym["st_shndx"])
             body = sec.data()
@@ -117,7 +119,7 @@ def compile_case(**variant):
 
 
 if __name__ == "__main__":
-    for variant in ({}, {"inline": False}, {"keep": 49}, {"raw": 4, "linked": 5}):
+    for variant in ({}, {"optional": False}, {"inline": False}, {"keep": 49}, {"raw": 4, "linked": 5}):
         print(variant)
         for name, (body, fields) in compile_case(**variant).items():
             print(name, len(body), len(fields), hashlib.sha256(body).hexdigest())

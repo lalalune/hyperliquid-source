@@ -3,8 +3,35 @@
   "caller": 47337177,
   "comparison_mode": "extent-mismatch",
   "compiler": {
-    "calls": 162,
-    "instructions": 1673,
+    "calls": 170,
+    "cleanup": [
+      {
+        "call": 7500,
+        "resume": 7508,
+        "slot": "rdi, [rsp + 0x138]"
+      },
+      {
+        "call": 7726,
+        "resume": 7734,
+        "slot": "rdi, [rsp + 0x138]"
+      },
+      {
+        "call": 7839,
+        "resume": 7847,
+        "slot": "rdi, [rsp + 0x138]"
+      },
+      {
+        "call": 7884,
+        "resume": 7892,
+        "slot": "rdi, [rsp + 0x138]"
+      },
+      {
+        "call": 7963,
+        "resume": 7971,
+        "slot": "rdi, [rsp + 0x138]"
+      }
+    ],
+    "instructions": 1683,
     "iterators": [
       {
         "count": 45,
@@ -29,7 +56,7 @@
       {
         "count": 1,
         "destination": "_ZN8end_root3raw17h68c3560ae9442406E",
-        "pc": 305,
+        "pc": 255,
         "role": "raw"
       },
       {
@@ -87,10 +114,20 @@
         "role": "split"
       }
     ],
-    "sha256": "d1e34485e22db6d1c9d596f0cbc64f275cfee2bbe95cd1222c89c50d008921ae",
-    "size": 7982
+    "sha256": "054360de0a32f3cba37cf470be1bcb7a759390c059443d6b4e053b3f74245908",
+    "size": 8036
   },
   "compiler_symbol": "_ZN8end_root8selector17hfc367574b563b087E",
+  "drop": {
+    "end": 48243099,
+    "placed_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7",
+    "prior_equal": 55,
+    "raw_equal": 51,
+    "slot": 105772192,
+    "source_body_sha256": "814bea9a1b682568fa225324b1239b04a6e0bfa43d8f07bd8084b218d1f1a609",
+    "start": 48243040,
+    "symbol": "_ZN4core3ptr66drop_in_place$LT$core..option..Option$LT$end_root..Payload$GT$$GT$17h0e3e33f689a02553E"
+  },
   "end": 47347139,
   "helpers": [
     {
@@ -107,6 +144,33 @@
   "start": 47339040,
   "target": {
     "calls": 170,
+    "cleanup": [
+      {
+        "call": 47346642,
+        "resume": 47346650,
+        "slot": "rdi, [rsp + 0x130]"
+      },
+      {
+        "call": 47346829,
+        "resume": 47346837,
+        "slot": "rdi, [rsp + 0x130]"
+      },
+      {
+        "call": 47346942,
+        "resume": 47346950,
+        "slot": "rdi, [rsp + 0x130]"
+      },
+      {
+        "call": 47346987,
+        "resume": 47346995,
+        "slot": "rdi, [rsp + 0x130]"
+      },
+      {
+        "call": 47347066,
+        "resume": 47347074,
+        "slot": "rdi, [rsp + 0x130]"
+      }
+    ],
     "instructions": 1688,
     "iterators": [
       {
