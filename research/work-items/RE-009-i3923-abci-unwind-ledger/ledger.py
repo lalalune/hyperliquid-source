@@ -187,6 +187,53 @@ def rebuilt(target):
         yield va, classify(row["compiled"], target.frame(va)), f"frames.json#{i}"
 
 
+def writer_result(compiled, frame):
+    """Keep a differing LSDA visible even when the code and frame instructions match."""
+    result = classify(compiled, frame)
+    if compiled["lsda"] is None:
+        require(compiled["sites"] is None, "unexpected call sites")
+        return result
+    data = bytes.fromhex(compiled["lsda"])
+    parsed = uc.parse_lsda(data, 0, len(data), lambda at, raw: None)
+    require(parsed["raw"] == data and
+            [list(site) for site in parsed["sites"]] == compiled["sites"], "compiler call sites")
+    if result == "different" and frame["lsda"] is not None:
+        decoded = dict(compiled, lsda=data, sites=parsed["sites"])
+        for key in ("cie", "cfa"):
+            decoded[key] = bytes.fromhex(decoded[key])
+        if decoded["types"] is not None:
+            decoded["types"] = tuple(decoded["types"])
+        if uc.differences(decoded, frame) == ["lsda"] and uc.cause(decoded, frame) == "call-site-ranges":
+            return "call-site-ranges"
+    return result
+
+
+def writer_frames(target):
+    doc = bp.loads_evidence((HERE / "writers.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "writer target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va, name = row["start"], row["packet"]
+        require(va not in seen and row["end"] == target.fdes[va]["end"], "writer extent")
+        seen.add(va)
+        if name == "RE-009-i3910-storage-exchange-abci-hash-wave3":
+            source = bp.loads_evidence((ITEMS / name / "records.json").read_bytes())
+            require(source["target"]["sha256"] == uc.SHA256, "exchange input")
+        else:
+            require(Path(name).name == name and name.startswith("RE-001-node115-residual-"), "writer packet")
+            source = bp.loads_evidence((ITEMS / name / "comparison.json").read_bytes())
+            require(source["target_sha256"] == uc.SHA256, "writer input")
+        original, = [r for r in source["records"] if r["start"] == va]
+        require(original["source_body_sha256"] == row["source_body_sha256"], "writer compiler body")
+        body = target.body(va, row["end"] - va)
+        require(hashlib.sha256(body).hexdigest() == row["target_body_sha256"]
+                == original["target_body_sha256"], "writer target body")
+        frame = target.frame(va)
+        if name == "RE-009-i3910-storage-exchange-abci-hash-wave3":
+            require(writer_result(row["original"], frame) == "call-site-ranges", "exchange control")
+        yield va, writer_result(row["compiled"], frame), f"writers.json#{i}"
+
+
 HST = "RE-009-i3923-abci-json-hst/census.json"
 
 
@@ -286,7 +333,7 @@ def reconcile(target, windows, sources):
     for i, row in enumerate(hst["records"]):
         check_placed(target, row)
         choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
-    for va, verdict, pointer in rebuilt(target):
+    for va, verdict, pointer in (*rebuilt(target), *writer_frames(target)):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()
     for row in sources:

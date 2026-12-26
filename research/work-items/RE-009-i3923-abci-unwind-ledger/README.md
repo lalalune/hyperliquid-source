@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,272 | 111,088 | 28,341 |
+| Equal | 2,288 | 112,284 | 28,524 |
 | Padding difference | 31 | 2,604 | 1,079 |
-| Open | 89 | 6,660 | 3,377 |
+| Open | 73 | 5,464 | 3,194 |
 
-The remaining 120 rows are selected by `--remaining`. A matching
+The remaining 104 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -53,10 +53,38 @@ Every selected extent must match a target FDE and the registered body digest.
    exception table spans 397 bytes. The trailing three alignment
    bytes are verified but excluded from the totals above.
 
-5. [copies.tsv](copies.tsv) links 13 additional starts to 11 independently
-   checked originals. Seven use the compiler supplement and six use the
-   shared importer. These are comparisons through a verified original,
-   not 13 new builds.
+5. [writers.py](writers.py) rebuilds 11 serializer and three exchange
+   frames from seven other probes. [writers.json](writers.json) includes
+   the original exchange results as controls.
+6. [copies.tsv](copies.tsv) links 15 additional starts to 13 independently
+   checked originals. Seven use the compiler supplement, six the shared
+   importer and two the user EVM row writer. These are comparisons through
+   a verified original.
+
+### Serializer builds and exchange cleanup
+
+The six RE-001 residual writer probes share the locked TWAP writer
+dependencies. The stock build covers oracle snapshots, spot metadata
+and JSON. The isolated marker conversion and outlined f64 writer
+settings reproduce the user EVM and funding guard build scripts in
+temporary source copies. Each selection requires a unique object function
+with the recorded unlinked body SHA-256, a complete target FDE of the
+same length and code agreement outside the object relocations.
+
+The [exchange probe](../RE-009-i3910-storage-exchange-abci-hash-wave3/README.md)
+matches the complete 2,491-byte function outside relocations at each of
+`0x269a1b0`, `0x4e34320` and `0x4e34ce0`. The original cleanup range
+leading to landing pad +2485 starts at +2467. In the node it starts
+at +2449. Both end at +2477. The 18-byte difference includes the call
+to drop HashRes at +2457 in the compiler object.
+
+For a controlled second build, the result's Parts variant uses
+`Vec<(String, SlotInner)>` in place of `Vec<(String, String)>`.
+SlotInner is the same probe's String wrapper with a destructor that
+can unwind. The unlinked function bytes retain their original digests.
+Only the second build matches all six unwind fields at all three starts.
+This demonstrates a cleanup constraint. It does not identify the native
+field type or prove equivalence of the called destructor.
 
 ### Checking a copy
 
@@ -121,14 +149,15 @@ repository's Python dependencies installed, run
 ```sh
 p=research/work-items/RE-009-i3923-abci-unwind-ledger
 python3 -B "$p/rebuild.py"
+python3 -B "$p/writers.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first command compares the rebuilt objects with frames.json. The
-second compares the live registry and evidence with the committed table.
+The first two commands compare rebuilt objects with frames.json and
+writers.json. The third compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write`, then
+For an intentional refresh, use `rebuild.py --write` and `writers.py --stdout` to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.

@@ -137,9 +137,9 @@ class AbciUnwindLedger(unittest.TestCase):
 
     def test_copies_need_direct_independent_evidence(self):
         rows = ledger.rows(PACKET / "copies.tsv")
-        self.assertEqual(len(rows), 13)
+        self.assertEqual(len(rows), 15)
         origins = {r["origin"] for r in rows}
-        self.assertEqual(len(origins), 11)
+        self.assertEqual(len(origins), 13)
         self.assertTrue(origins.isdisjoint(r["start"] for r in rows))
         entries = ledger.copy_index()
         for row in rows:
@@ -166,3 +166,22 @@ class AbciUnwindLedger(unittest.TestCase):
             fake.frame.side_effect = lambda address: original if address == origin else changed
             with self.assertRaisesRegex(ValueError, "copy frame mismatch"):
                 ledger.check_copy(fake, row, entry, anchor)
+
+    def test_writer_frames_and_original_exchange_control(self):
+        records = json.loads((PACKET / "writers.json").read_bytes())["records"]
+        self.assertEqual(len(records), 14)
+        exchange = set()
+        for record in records:
+            va = record["start"]
+            frame = self.target.frame(va)
+            self.assertEqual(ledger.writer_result(record["compiled"], frame), "equal")
+            if "original" not in record:
+                continue
+            exchange.add(va)
+            original = record["original"]
+            self.assertEqual(ledger.writer_result(original, frame), "call-site-ranges")
+            self.assertEqual(original["sites"][7], [2467, 10, 2485, 1])
+            self.assertEqual(record["compiled"]["sites"][7], [2449, 28, 2485, 1])
+            with self.assertRaisesRegex(ValueError, "compiler call sites"):
+                ledger.writer_result(dict(original, sites=record["compiled"]["sites"]), frame)
+        self.assertEqual(exchange, {0x269A1B0, 0x4E34320, 0x4E34CE0})
