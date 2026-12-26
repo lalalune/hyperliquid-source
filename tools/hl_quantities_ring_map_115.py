@@ -551,6 +551,7 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        vector.update({(0xfc, True): "paddb", (0xfd, True): "paddw", (0xfe, True): "paddd", (0xd4, True): "paddq", (0xf8, True): "psubb", (0xf9, True): "psubw", (0xfa, True): "psubd", (0xfb, True): "psubq"})
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1440,6 +1441,20 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("paddb", "paddw", "paddd", "paddq", "psubb", "psubw", "psubd", "psubq"):
+            # SSE2 packed integer add/sub (66 0F FC/FD/FE/D4 and
+            # F8/F9/FA/FB): each lane wraps modulo 2^(8*size) with
+            # no carry or borrow between lanes and no EFLAGS
+            # effect (Intel SDM).
+            size = {"paddb": 1, "paddw": 2, "paddd": 4, "paddq": 8, "psubb": 1, "psubw": 2, "psubd": 4, "psubq": 8}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 8 * size):
+                a = (left >> at) & MASK[size]
+                b = (right >> at) & MASK[size]
+                value = a + b if op.startswith("padd") else a - b
+                lanes |= (value & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
