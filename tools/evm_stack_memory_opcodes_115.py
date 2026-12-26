@@ -85,6 +85,29 @@ _EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # sam
 
 
 def decode(code, va):
+    if code[0] == 0xc4:
+        # PDEP/PEXT (VEX.LZ.F2/F3.0F38.W0/W1 F5 /r, BMI2): the
+        # three-byte VEX prefix carries R/X/B (inverted), W, the
+        # first source in vvvv (inverted) and pp (11 = F2 PDEP,
+        # 10 = F3 PEXT); the mask is the r/m operand.  Rewrite to
+        # the same-length F2/F3 + REX + 0F B7 stand-in so the base
+        # decoder parses ModRM/SIB/displacement, then retag.
+        # L=1, pp 00/01, another m-mmmm or another opcode is not
+        # PDEP/PEXT and stays refused rather than guessed.
+        vex_rxb, vex_wv = code[1], code[2]
+        if vex_rxb & 0x1f != 2 or code[3] != 0xf5 or vex_wv & 4 \
+                or vex_wv & 3 not in (2, 3):
+            fail(f"unsupported VEX form at {va:#x}")
+        rex = (0x40 | (vex_wv & 0x80) >> 4
+               | (~vex_rxb & 0xe0) >> 5)
+        alt = bytes((0xf2 if vex_wv & 3 == 3 else 0xf3, rex,
+                     0x0f, 0xb7)) + bytes(code[4:])
+        form = _decode(alt, va)
+        form["op"] = 0x38f5
+        form["vvvv"] = (~vex_wv >> 3) & 15
+        form["pdep"] = vex_wv & 3 == 3
+        form["bytes"] = bytes(code[:form["len"]])
+        return form
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64):
         p += 1
@@ -134,6 +157,24 @@ class Machine(base.Machine):
         f = self.fetch(va)
         op, size = f["op"], f["size"]
         nxt = (va + f["len"]) & M64
+        if op == 0x38f5:
+            # pdep/pext: deposit the low bits of the vvvv source
+            # into the mask (r/m) bit positions, or extract the
+            # source bits at the mask positions down to the low
+            # bits; flags are untouched and the 32-bit form
+            # zero-extends the destination.
+            src = self.reg(f["vvvv"], size, f)
+            mask = self.get(f["rm"], size, f, va)
+            res = taken = 0
+            for bit in range(size):
+                if mask >> bit & 1:
+                    if f["pdep"]:
+                        res |= (src >> taken & 1) << bit
+                    else:
+                        res |= (src >> bit & 1) << taken
+                    taken += 1
+            self.set_reg(f["reg"], size, res, f)
+            return nxt
         if op in (0x81, 0x83) and f["reg"] & 7 == 3:
             a, b = self.get(f["rm"], size, f, va), f["imm"] & ((1 << size) - 1)
             self.put(f["rm"], size, self.flags_sbb(a, b, size), f, va)

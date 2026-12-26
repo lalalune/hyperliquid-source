@@ -60,6 +60,29 @@ _base_decode = base.decode
 
 def decode(code, va):
     """The base decoder plus imul, por, psubw/psubd, psrlw, bsr/lzcnt, shrd, movmskps, bt, neg r/m8, xor r/m8, add al."""
+    if code[0] == 0xc4:
+        # PDEP/PEXT (VEX.LZ.F2/F3.0F38.W0/W1 F5 /r, BMI2): the
+        # three-byte VEX prefix carries R/X/B (inverted), W, the
+        # first source in vvvv (inverted) and pp (11 = F2 PDEP,
+        # 10 = F3 PEXT); the mask is the r/m operand.  Rewrite to
+        # the same-length F2/F3 + REX + 0F B7 stand-in so the base
+        # decoder parses ModRM/SIB/displacement, then retag.
+        # L=1, pp 00/01, another m-mmmm or another opcode is not
+        # PDEP/PEXT and stays refused rather than guessed.
+        vex_rxb, vex_wv = code[1], code[2]
+        if vex_rxb & 0x1f != 2 or code[3] != 0xf5 or vex_wv & 4 \
+                or vex_wv & 3 not in (2, 3):
+            fail(f"unsupported VEX form at {va:#x}")
+        rex = (0x40 | (vex_wv & 0x80) >> 4
+               | (~vex_rxb & 0xe0) >> 5)
+        alt = bytes((0xf2 if vex_wv & 3 == 3 else 0xf3, rex,
+                     0x0f, 0xb7)) + bytes(code[4:])
+        form = _base_decode(alt, va)
+        form["op"] = 0x38f5
+        form["vvvv"] = (~vex_wv >> 3) & 15
+        form["pdep"] = vex_wv & 3 == 3
+        form["bytes"] = bytes(code[:form["len"]])
+        return form
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
@@ -140,7 +163,24 @@ class XMachine(base.TraceMachine):
         op, size = f["op"], f["size"]
         nxt = (va + f["len"]) & M64
         handled = True
-        if op == 0x0faf:
+        if op == 0x38f5:
+            # pdep/pext: deposit the low bits of the vvvv source
+            # into the mask (r/m) bit positions, or extract the
+            # source bits at the mask positions down to the low
+            # bits; flags are untouched and the 32-bit form
+            # zero-extends the destination.
+            src = self.reg(f["vvvv"], size, f)
+            mask = self.get(f["rm"], size, f, va)
+            res = taken = 0
+            for bit in range(size):
+                if mask >> bit & 1:
+                    if f["pdep"]:
+                        res |= (src >> taken & 1) << bit
+                    else:
+                        res |= (src >> bit & 1) << taken
+                    taken += 1
+            self.set_reg(f["reg"], size, res, f)
+        elif op == 0x0faf:
             a, c = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
             sa, sc = (x - (1 << size) if x >> (size - 1) else x for x in (a, c))
             res = sa * sc & ((1 << size) - 1)
