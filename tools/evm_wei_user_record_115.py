@@ -213,9 +213,9 @@ def decode(code, va):
     elif op in (0x11, 0x13, 0x38, 0x88, 0x8a, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
-                0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0fab, 0x0fb3, 0x0fbb, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
-    elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
+    elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fba):
         p = modrm(p)
         form["imm"] = code[p]
         p += 1
@@ -757,10 +757,27 @@ class Machine:
                 self.set_reg(f["reg"], size, value, f)
             elif size == 32:
                 self.set_reg(f["reg"], 32, self.regs[f["reg"]], f)
-        elif op == 0x0fa3:  # bt r/m, r (register forms only)
+        elif op in (0x0fa3, 0x0fab, 0x0fb3, 0x0fbb, 0x0fba):  # bt/bts/btr/btc r/m, r|imm8 (register forms only)
             if f["rm"][0] != "r":
-                fail(f"unsupported bt memory form at {va:#x}")
-            self.cf = bool(self.get(f["rm"], size, f, va) >> (self.reg(f["reg"], size, f) % size) & 1)
+                fail(f"unsupported bt-family memory form at {va:#x}")
+            if op == 0x0fba:
+                kind = f["reg"] & 7
+                if kind < 4:
+                    fail(f"unsupported 0f ba form at {va:#x}")
+                idx = f["imm"] % size
+            else:
+                kind = {0x0fa3: 4, 0x0fab: 5, 0x0fb3: 6, 0x0fbb: 7}[op]
+                idx = self.reg(f["reg"], size, f) % size
+            a = self.get(f["rm"], size, f, va)
+            self.cf = bool(a >> idx & 1)  # CF = bit before the update; other flags undefined
+            if kind == 5:
+                a |= 1 << idx
+            elif kind == 6:
+                a &= ~(1 << idx)
+            elif kind == 7:
+                a ^= 1 << idx
+            if kind != 4:
+                self.put(f["rm"], size, a, f, va)
         elif op == 0x0fb6:
             self.set_reg(f["reg"], size, self.get(f["rm"], 8, f, va), f)
         elif 0x0fc8 <= op <= 0x0fcf:
