@@ -518,7 +518,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_STR_DISPLAY_LLVM_EXACT = ['# llvm: owning FDE 0x15ebba0..0x15ebbb3 decoded; retained 0x15ebba0..0x15ebbb3', ' 15ebba0: 48 89 f0                     \tmov\trax, rsi', ' 15ebba3: 48 8b 37                     \tmov\trsi, qword ptr [rdi]', ' 15ebba6: 48 8b 57 08                  \tmov\trdx, qword ptr [rdi + 0x8]', ' 15ebbaa: 48 89 c7                     \tmov\trdi, rax', ' 15ebbad: ff 25 6d 3b ef 04            \tjmp\tqword ptr [rip + 0x4ef3b6d] # 0x64df720']
+
+def str_display_llvm_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_STR_DISPLAY_LLVM_EXACT else 'str_display.llvm.txt'
+
+EXPECTED_STRING_DISPLAY_LLVM_EXACT = ['# llvm: owning FDE 0x15433a0..0x15433b4 decoded; retained 0x15433a0..0x15433b4', ' 15433a0: 48 89 f0                     \tmov\trax, rsi', ' 15433a3: 48 8b 77 08                  \tmov\trsi, qword ptr [rdi + 0x8]', ' 15433a7: 48 8b 57 10                  \tmov\trdx, qword ptr [rdi + 0x10]', ' 15433ab: 48 89 c7                     \tmov\trdi, rax', ' 15433ae: ff 25 6c c3 f9 04            \tjmp\tqword ptr [rip + 0x4f9c36c] # 0x64df720']
+
+def string_display_llvm_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_STRING_DISPLAY_LLVM_EXACT else 'string_display.llvm.txt'
+
+
 def main(argv=None):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if str_display_llvm_exact_mismatch(open(_exact_dir / 'str_display.llvm.txt').read().splitlines()):
+        raise AssertionError('str_display.llvm.txt exact mismatch')
+    if string_display_llvm_exact_mismatch(open(_exact_dir / 'string_display.llvm.txt').read().splitlines()):
+        raise AssertionError('string_display.llvm.txt exact mismatch')
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--write', action='store_true')
     p.add_argument('--controls', action='store_true')
