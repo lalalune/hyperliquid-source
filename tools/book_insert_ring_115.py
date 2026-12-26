@@ -12,6 +12,52 @@ specification. Conditions are then flipped on the bytes to show that the compari
 is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import bisect
 import hashlib
@@ -875,7 +921,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -912,7 +958,7 @@ class Machine:
             return row.target
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op == "pshuflw":
             source = self.vector(row.b)
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
@@ -959,7 +1005,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1345,7 +1391,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -2365,7 +2411,7 @@ def render(image, per_twin, rows_every, next_count):
     next_stepped = sum(1 for row in next_decoded if row.va in next_harness.machine.seen)
     next_probes = [list(next_cases(300)), list(next_cases(1500))]
     next_mutants = run_next_mutants(image, next_harness.machine.seen, next_probes)
-    equivalent = [row for row in next_mutants if row[4] == "survived" and int(row[0], 16) in EQUIVALENT_NEXT]
+    equivalent = [row for row in next_mutants if row[4] == "survived" and strict_int(row[0], 16) in EQUIVALENT_NEXT]
     next_mutants = [row[:4] + ("equivalent",) + row[5:] if row in equivalent else row for row in next_mutants]
     next_variants = []
     for variant in NEXT_VARIANTS:
@@ -2402,7 +2448,7 @@ def render(image, per_twin, rows_every, next_count):
     files["next_variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(next_variants)
     next_detected = sum(1 for row in next_mutants if row[4] == "detected")
     files["equivalent-mutants.tsv"] = "mutant\taddress\treason\n" + table(
-        [("next function immediate flip", row[0], EQUIVALENT_NEXT[int(row[0], 16)]) for row in equivalent])
+        [("next function immediate flip", row[0], EQUIVALENT_NEXT[strict_int(row[0], 16)]) for row in equivalent])
     next_variants_detected = sum(1 for row in next_variants if row[3] > 0)
     summary = dict(binary_sha256=SHA256, cases=total, mismatches=len(mismatches), per_twin=per_twin,
                    next=dict(function=hex(NEXT), bytes=next_end - next_start, instructions=len(next_decoded), stepped=next_stepped,
