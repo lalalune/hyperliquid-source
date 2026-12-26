@@ -22,7 +22,7 @@ from verify_packets import parse_manifest, resolved  # noqa: E402
 class TestExchangeBTreeMapFromIterWave6115(unittest.TestCase):
     def test_manifest_sha256_and_no_runtime_version_drift(self) -> None:
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertEqual(len(rows), 12)
+        self.assertEqual({rel for _, rel in rows}, {'Cargo.toml', 'Cargo.lock', 'dep/Cargo.toml', 'dep/src/lib.rs', 'app/Cargo.toml', 'app/src/lib.rs', 'app/src/main.rs', 'verify.py', 'README.md', 'unlinked.bin', 'placed.bin', 'comparison.json'})
         for expected_digest, rel in rows:
             target = resolved(ROOT, PACKET, rel)
             self.assertIsNotNone(target, f"Unresolved manifest row: {rel}")
