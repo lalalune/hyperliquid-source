@@ -356,9 +356,13 @@ def decode_one(code, i, va):
         if b2 == 0x2e and mand == 0x66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
-        if b2 == 0x57 and mand in (0, 0x66):
+        if b2 in (0x54, 0x55, 0x56, 0x57) and mand in (0, 0x66):
+            # Packed logical AND/ANDN/OR/XOR: no prefix is the PS form,
+            # 66h the PD form; F2/F3 forms do not exist and stay refused.
             reg, rm = modrm(128, True)
-            return done('xorpd' if mand == 0x66 else 'xorps', (('x', reg | rr << 3), rm), 128)
+            names = {0x54: 'and', 0x55: 'andn', 0x56: 'or', 0x57: 'xor'}
+            return done(names[b2] + ('pd' if mand == 0x66 else 'ps'),
+                        (('x', reg | rr << 3), rm), 128)
         if b2 in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f) and mand == 0xf2:
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
@@ -716,10 +720,20 @@ class Machine:
                 self.xmm[ops[0][1]] = [self.load(self.ea(ops[1]), 8), 0]
             else:
                 raise Unmodelled(f'{ins.va:#x}: movsd form')
-        elif op in ('xorps', 'xorpd'):
-            if ops[0] != ops[1]:
-                raise Unmodelled(f'{ins.va:#x}: xor of two registers')
-            self.xmm[ops[0][1]] = [0, 0]
+        elif op in ('andps', 'andpd', 'andnps', 'andnpd',
+                    'orps', 'orpd', 'xorps', 'xorpd'):
+            # Bitwise over the whole 128 bits (PS/PD differ only in the
+            # encoding); a memory source must be 16-byte aligned, as
+            # xrd128 enforces. EFLAGS are untouched.
+            d, s = self.xmm[ops[0][1]], self.xrd128(ops[1])
+            if op.startswith('andn'):
+                self.xmm[ops[0][1]] = [~d[0] & s[0], ~d[1] & s[1]]
+            elif op.startswith('and'):
+                self.xmm[ops[0][1]] = [d[0] & s[0], d[1] & s[1]]
+            elif op.startswith('or'):
+                self.xmm[ops[0][1]] = [d[0] | s[0], d[1] | s[1]]
+            else:
+                self.xmm[ops[0][1]] = [d[0] ^ s[0], d[1] ^ s[1]]
         elif op == 'cvtsi2sd':
             # No REX.W means a signed 32-bit source, sign-extended.
             self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
