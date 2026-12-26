@@ -38,7 +38,7 @@ SCALE_MAX = 28
 
 
 class Machine(cpu.Machine):
-    """Shared evaluator plus ror by an immediate and andps/orps."""
+    """Shared evaluator plus ror by an immediate and movss/movsd and andps/orps."""
 
     def shift(self, kind, value, count, bits):
         if kind != 1:
@@ -53,6 +53,32 @@ class Machine(cpu.Machine):
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 2 and key[1] in (0x10, 0x11) and insn.rep in (0xf2, 0xf3):
+            # movss (f3 0f 10/11) and movsd (f2 0f 10/11): the register
+            # form merges the low 4/8 bytes into the destination and
+            # keeps its upper bytes, the memory load zero-extends, and
+            # the store writes only the low 4/8 bytes.  A 66h prefix
+            # alongside f2/f3 is not modelled.
+            if insn.wide16:
+                raise cpu.ToolError(f"prefixed movss/movsd at {here:#x} is not modelled")
+            size = 4 if insn.rep == 0xf3 else 8
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if key[1] == 0x10:
+                if operand[0] == "r":
+                    src, dest = self.xmm[operand[1]], self.xmm[reg]
+                    self.xmm[reg] = None if src is None or dest is None else src[:size] + dest[size:]
+                else:
+                    value = self.load(self.address(operand), size)
+                    self.xmm[reg] = None if value is None else value.to_bytes(size, "little") + bytes(16 - size)
+            elif operand[0] == "r":
+                src, dest = self.xmm[reg], self.xmm[operand[1]]
+                self.xmm[operand[1]] = None if src is None or dest is None else src[:size] + dest[size:]
+            else:
+                src = self.xmm[reg]
+                self.store(self.address(operand), size,
+                           None if src is None else int.from_bytes(src[:size], "little"))
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
