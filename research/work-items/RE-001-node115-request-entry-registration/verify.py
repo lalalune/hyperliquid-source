@@ -184,7 +184,18 @@ def check(node, doc, bodies):
     return out
 
 
+EXPECTED_PLAN_EXACT = {'title': 'L1Map entry of an outstanding request', 'builds': {'one': {'driver': 'request_entry', 'codegen_units': 1}}, 'windows': [{'start': '0x24240b0', 'build': 'one', 'role': 'request registration entry', 'symbol': 'Entry.*14or_insert_with', 'label': 'L1Map Entry::or_insert_with that logs, counts and creates an outstanding request record', 'component': 'foundation'}]}
+
+def plan_exact_mismatch(value):
+    return None if value == EXPECTED_PLAN_EXACT else 'plan.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if plan_exact_mismatch(__import__('json').loads((_packet / 'plan.json').read_text())):
+        raise SystemExit('plan.json exact mismatch')
+
 def main():
+    _exact_packet_check()
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         one, two = ({b: build(b) for b in PLAN['builds']} for _ in range(2))
