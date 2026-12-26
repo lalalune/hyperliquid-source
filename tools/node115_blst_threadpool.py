@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Node115 BLST lazy thread-pool construction: static bytes, not instruction execution."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -177,7 +223,7 @@ def spec():
 
 def unique_writer(image, slot):
     writers = [r for dst, r in image.relocations.items() if dst < slot + 8 and slot < dst + 8]
-    require(len(writers) == 1 and int(writers[0]['slot'], 16) == slot, 'ambiguous or missing slot writer')
+    require(len(writers) == 1 and strict_int(writers[0]['slot'], 16) == slot, 'ambiguous or missing slot writer')
     return image.binding(slot)
 
 
@@ -201,7 +247,7 @@ def extract(image, expected=None):
     expected = expected or spec()
     decoded, bodies, lsdas = {}, [], {}
     for name, pair in expected['ranges'].items():
-        start, end = (int(a, 16) for a in pair)
+        start, end = (strict_int(a, 16) for a in pair)
         frame = image.owner(start)
         require(bool(frame) and (frame['start'], frame['end']) == (start, end), 'FDE extent changed: ' + name)
         require(not any(slot < end and start < slot + 8 for slot in image.relocations), 'relocation writer overlaps body')
@@ -220,36 +266,36 @@ def extract(image, expected=None):
     sites = {i.address: i for insns in decoded.values() for i in insns}
     anchors = []
     for name, row in expected['anchors'].items():
-        va, raw = int(row['va'], 16), bytes.fromhex(row['hex'])
+        va, raw = strict_int(row['va'], 16), bytes.fromhex(row['hex'])
         require(va in sites and bytes(sites[va].bytes) == raw, 'semantic instruction changed: ' + name)
         anchors.append({'name': name, **row})
     for row in bodies:
         require(row['sha256'] == expected['body_sha256'][row['name']], 'complete-body hash changed: ' + row['name'])
     constants = []
     for va, raw in expected['constants'].items():
-        base, size = int(va, 16), len(bytes.fromhex(raw))
+        base, size = strict_int(va, 16), len(bytes.fromhex(raw))
         require(image.read(base, size).hex() == raw, 'constant changed')
         require(not any(slot < base + size and base < slot + 8 for slot in image.relocations), 'constant relocation changed')
         constants.append({'va': va, 'hex': raw})
     bindings = []
     for va, exp in expected['bindings'].items():
-        row = unique_writer(image, int(va, 16))
+        row = unique_writer(image, strict_int(va, 16))
         require(all(row[k] == v for k, v in exp.items()), 'binding changed: ' + va)
         bindings.append(row)
     locations = []
     for name, row in expected['source_locations'].items():
-        va = int(row['va'], 16)
+        va = strict_int(row['va'], 16)
         require(image.read(va, 24).hex() == row['raw_hex'], 'source location layout changed')
         require(not any(va + 8 <= slot < va + 24 for slot in image.relocations), 'source location scalar relocation')
         binding = unique_writer(image, va)
         require(binding['kind'] == 8 and binding['symbol_index'] == 0
-                and binding['addend'] == int(row['text_va'], 16), 'source location pointer changed')
+                and binding['addend'] == strict_int(row['text_va'], 16), 'source location pointer changed')
         raw = image.read(binding['addend'], row['length'])
         require(raw.decode() == row['text'], 'source path changed')
         locations.append({'name': name, **row, 'binding': binding})
     literals = []
     for name, row in expected['literals'].items():
-        require(image.read(int(row['va'], 16), len(row['text'])).decode() == row['text'], 'literal changed')
+        require(image.read(strict_int(row['va'], 16), len(row['text'])).decode() == row['text'], 'literal changed')
         literals.append({'name': name, **row})
     calls, rip = [], []
     for name, insns in decoded.items():
@@ -277,7 +323,7 @@ def extract(image, expected=None):
     for va, target in expected['calls_expected'].items():
         matches = [r for r in calls if r['va'] == va and r['mnemonic'] == 'call']
         require(len(matches) == 1 and matches[0].get('target') == target, 'call boundary changed: ' + va)
-    entries = {int(expected['ranges'][n][0], 16) for n in expected['primary']}
+    entries = {strict_int(expected['ranges'][n][0], 16) for n in expected['primary']}
     naming = [unique_writer(image, slot) for slot, row in image.relocations.items()
               if row['kind'] == 8 and row['addend'] in entries]
     return {'target_sha256': SHA256, 'coordinate_system': 'linked ELF virtual addresses',
@@ -285,7 +331,7 @@ def extract(image, expected=None):
             'primary_bytes': sum(r['bytes'] for r in bodies if r['role'] == 'primary'),
             'bodies': bodies, 'anchors': anchors, 'constants': constants, 'bindings': bindings,
             'source_locations': locations, 'literals': literals,
-            'global': zero_fill(image, int(expected['global']['va'], 16), expected['global']['length']),
+            'global': zero_fill(image, strict_int(expected['global']['va'], 16), expected['global']['length']),
             'calls_and_jumps': calls, 'rip_references': rip, 'exception_tables': lsdas,
             'primary_naming_relocations': naming, 'relocations_scanned': len(image.relocations),
             'instructions': {n: [instruction(i) for i in v] for n, v in decoded.items()}}
@@ -366,9 +412,9 @@ def native_bytes(text, start, end, llvm=False):
     rows = []
     for line in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
-        if m and start <= int(m[1], 16) < end:
+        if m and start <= strict_int(m[1], 16) < end:
             raw = bytes.fromhex(m[2])
-            rows.append((int(m[1], 16), raw))
+            rows.append((strict_int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
         require(va == cursor and bool(raw), 'native disassembly gap/overlap')
@@ -404,7 +450,7 @@ def export(binary, output):
         snapshot = Path(directory) / 'node115'
         snapshot.write_bytes(data)
         for label, exe in [('gnu', gnu), ('llvm', llvm)]:
-            for name, (start, end) in {n: tuple(int(v, 16) for v in r) for n, r in spec()['ranges'].items()}.items():
+            for name, (start, end) in {n: tuple(strict_int(v, 16) for v in r) for n, r in spec()['ranges'].items()}.items():
                 args = [exe, '-d', '--start-address=' + hex(start), '--stop-address=' + hex(end)]
                 args += ['-M', 'intel', '--insn-width=16'] if label == 'gnu' else ['--x86-asm-syntax=intel']
                 args.append(str(snapshot))
@@ -416,7 +462,7 @@ def export(binary, output):
                 if stderr:
                     (output / f'{name}.{label}.stderr').write_bytes(stderr)
                 rows = native_bytes(stdout.decode(), start, end, llvm=(label == 'llvm'))
-                expected = [(int(i['va'], 16), bytes.fromhex(i['bytes'])) for i in report['instructions'][name]]
+                expected = [(strict_int(i['va'], 16), bytes.fromhex(i['bytes'])) for i in report['instructions'][name]]
                 require(rows == expected, f'{label} {name} instruction boundaries/bytes disagree')
                 exports[f'{name}.{label}.txt'] = stdout
                 commands.append({'provider': label, 'name': name,
