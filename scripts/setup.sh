@@ -13,5 +13,9 @@ rustup toolchain install 1.94.1 --profile minimal --component rustfmt,clippy --n
 rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy --no-self-update
 python3 tools/artifacts.py verify
 # The packages .github/workflows/verify.yml installs. The Makefile uses .venv when it exists.
-python3 -m venv .venv
+# --clear: re-running setup must not reuse a stale venv. Without it a venv
+# left by an older Python keeps its interpreter (setup fails outright when
+# that interpreter was removed) and packages dropped from the pins below
+# stay installed. .venv is setup-owned and gitignored.
+python3 -m venv --clear .venv
 .venv/bin/python3 -m pip install capstone==5.0.7 pyelftools==0.33 pytest==8.4.1 numpy==2.3.5
