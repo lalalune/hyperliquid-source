@@ -229,7 +229,7 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     elif op in (0xc3, 0x90, 0x98, 0x99, 0x0f0b, 0xcc):
         pass
-    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
+    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x0f58, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0ff9, 0x0ffa, 0x0fa5) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
@@ -771,6 +771,20 @@ class Machine:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)
         elif op == 0x38:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
+        elif op == 0x0f58 and (f["rep"] or f["f2"]):
+            # addss (F3 0F 58) / addsd (F2 0F 58): scalar add into the low
+            # 4/8 bytes of xmm[reg]; the remaining bytes and flags are kept.
+            # Packed addps/addpd (no prefix / 66h) stay unsupported.
+            if f["p66"] or f["rep"] == f["f2"]:
+                fail(f"addss/addsd with a 66h or F2+F3 prefix at {va:#x}")
+            count, fmt = (8, "<d") if f["f2"] else (4, "<f")
+            low = (1 << (8 * count)) - 1
+            rm = f["rm"]
+            src = self.xmm[rm[1]] & low if rm[0] == "r" else self.load(self.ea(rm, f, va), count)
+            a = struct.unpack(fmt, (self.xmm[f["reg"]] & low).to_bytes(count, "little"))[0]
+            b = struct.unpack(fmt, src.to_bytes(count, "little"))[0]
+            bits = int.from_bytes(struct.pack(fmt, a + b), "little")
+            self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~low) | bits
         elif op == 0x0f57:
             if f["f2"] or f["rep"]:  # xorps/xorpd take no F2/F3 prefix (#UD)
                 fail(f"xorps/xorpd with an F2/F3 prefix at {va:#x}")
