@@ -94,6 +94,13 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -375,7 +382,7 @@ def disassemble(snapshot, lo, hi):
         if not m:
             continue
         va = int(m.group(1), 16)
-        raw = bytes.fromhex(m.group(2).replace(" ", "")) \
+        raw = strict_fromhex(m.group(2).replace(" ", "")) \
             if m.group(2).strip() else b""
         body = m.group(3)
         if body == "":
@@ -742,7 +749,7 @@ def trace_body(data, secs, insns):
     if set(refs) != set(EXPECTED_CONSTANTS):
         raise ValueError(f"traced body constants changed: {sorted(refs)}")
     for va, expected in EXPECTED_CONSTANTS.items():
-        if bytes.fromhex(refs[va]["bytes"]) != expected:
+        if strict_fromhex(refs[va]["bytes"]) != expected:
             raise ValueError(f"constant at {va:#x} changed")
     expected_refs = {
         SIGMA_VA: [hx(0x5BB9AE0), hx(SIGMA_ADD_LOAD)],
