@@ -48,7 +48,25 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['site\ttarget\tcaller_fde\tkind', "0x61c3750\t0x61c3230\t0x61c3530..0x61c389d\ttail jump (the parent hash callee's delegation for lengths 129..240; data/length/seed already in the argument registers)", '0x61c3a97\t0x61c3230\t0x61c38a0..0x61c3bb9\ttail jump (a sibling hash body; at the site the length was compared against 0xf0 and edx was zeroed, so this entry always passes seed 0)']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+EXPECTED_RELOCATIONS_TXT_EXACT = ['(none): the window reads no GOT or RELATIVE slot and contains no', 'call instruction. Its only rip-relative reference is the lea at', '0x61c33f8, which loads 0x97df0b — the middle loop then reads its', 'two secret qwords per stripe at [ptr-8] and [ptr], i.e. the', '192-byte table at 0x97df00 in .rodata read at offset 3 + 16*k.', "The opening stripes and the final pair use the same table's", 'entries as immediates and make no memory reference to it. The', 'caller census likewise finds no stored qword of 0x61c3230', 'anywhere in the file and no RELATIVE slot whose addend is', '0x61c3230; the only entries are the two tail jumps in', 'callers.tsv.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
