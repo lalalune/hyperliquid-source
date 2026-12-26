@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bole_rate115 as base  # noqa: E402
 from bole_rate115 import (EvidenceError, Halt, Panicked, MASK, RAX, RCX, RDX, RSI, RDI, R8, R9,  # noqa: E402
-                          HEAP_BASE, MARK_BASE, decode_range, edits_for, load_image, SHA256)
+                          HEAP_BASE, MARK_BASE, edits_for, load_image, SHA256)
 
 POW = 0x3C4B280
 FLOOR = 0x434F580
@@ -183,7 +183,7 @@ def _decode_minps(read, va):
     if mod == 3:
         src = ("x", rm | ((rex & 1) << 3))
     else:
-        base = index = None
+        base_reg = index = None
         scale = 1
         rip = False
         if rm == 4:
@@ -193,7 +193,7 @@ def _decode_minps(read, va):
             index = ((sib >> 3) & 7) | ((rex & 2) << 2)
             if (sib >> 3) & 7 == 4 and not rex & 2:
                 index = None
-            base = (sib & 7) | ((rex & 1) << 3)
+            base_reg = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 disp = struct.unpack_from("<i", window, pos)[0]
                 pos += 4
@@ -202,7 +202,7 @@ def _decode_minps(read, va):
         elif rm == 5 and mod == 0:
             rip = True
         else:
-            base = rm | ((rex & 1) << 3)
+            base_reg = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
             disp = struct.unpack_from("<b", window, pos)[0]
@@ -212,7 +212,7 @@ def _decode_minps(read, va):
             pos += 4
         if rip:
             disp = va + pos + disp
-        src = ("m", base, index, scale, disp, False)
+        src = ("m", base_reg, index, scale, disp, False)
     return base.Insn(va, pos, "minps", ("x", reg), src, 16)
 
 
@@ -221,11 +221,64 @@ def decode_with_minps(read, va):
     return row if row is not None else _DECODE_MINPS(read, va)
 
 
-base.decode = decode_with_minps
+# No global mutation of the shared module: this module exposes its own
+# decode/decode_range, and Machine.run below decodes through them, so
+# other users of base never see minps without the step arm.
+decode = decode_with_minps
+
+
+def decode_range(image, start, end):
+    """decode_range through decode_with_minps (shared one uses base.decode)."""
+    base_off = image.offset(start)
+    code = image.blob[base_off:base_off + (end - start) + 16]
+
+    def read(va, count):
+        return code[va - start:va - start + count]
+
+    rows, va = [], start
+    while va < end:
+        row = decode_with_minps(read, va)
+        row.data = bytes(read(va, row.size))
+        rows.append(row)
+        va = row.next
+    if va != end:
+        raise EvidenceError("decoder overran FDE end at %#x" % end)
+    return rows
 
 
 class Machine(base.Machine):
     """Shared evaluator plus MINPS."""
+
+    def run(self, entry, args):
+        # Same loop as base.Machine.run, but decoding through
+        # decode_with_minps instead of the shared global decode.
+        self.regs = [base.POISON] * 16
+        for reg in base.CALLEE_SAVED:
+            self.regs[reg] = 0x1111111111111100 + reg
+        for reg, value in args.items():
+            self.regs[reg] = value
+        self.regs[base.RSP] = base.STACK_TOP - 0x100
+        self.push(base.RETURN_SENTINEL)
+        saved = {reg: self.regs[reg] for reg in base.CALLEE_SAVED}
+        top = self.regs[base.RSP]
+        pc, limit, cache = entry, self.step_limit, self.cache
+        while pc != base.RETURN_SENTINEL:
+            limit -= 1
+            if limit < 0:
+                raise Halt("step limit")
+            row = cache.get(pc)
+            if row is None:
+                row = decode_with_minps(self.read_code, pc)
+                cache[pc] = row
+            self.seen.add(pc)
+            self.steps += 1
+            pc = self.step(row)
+        if self.regs[base.RSP] != top + 8:
+            raise Halt("unbalanced stack")
+        for reg, value in saved.items():
+            if self.regs[reg] != value:
+                raise Halt("callee-saved register changed")
+        return self.regs[RAX]
 
     def step(self, row):
         if row.op == "minps":
@@ -244,7 +297,10 @@ class Machine(base.Machine):
                 src_bits = (right >> shift) & 0xFFFFFFFF
                 dst = struct.unpack("<f", struct.pack("<I", dst_bits))[0]
                 src = struct.unpack("<f", struct.pack("<I", src_bits))[0]
-                result |= (dst_bits if dst < src else src_bits) << shift
+                chosen = dst_bits if dst < src else src_bits
+                if chosen == src_bits and src != src:
+                    chosen |= 0x400000  # quiet an SNaN source lane (SDM)
+                result |= chosen << shift
             self.xmm[row.a[1]] = result
             return row.next
         return super().step(row)
