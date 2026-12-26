@@ -1,0 +1,56 @@
+python3 -B research/work-items/RE-002-node115-json-address-set/verify.py --write
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.5
+Unwind comparison equal
+Offline build 1 matches the saved record
+Unwind comparison equal
+Offline build 2 matches the saved record
+NEGATIVE neg_width 1134 bytes instead of 1133
+NEGATIVE neg_wrapper non-relocation differences [403, 404, 408, 409, 412, 422, 423, 424, 425, 426, 427, 430]
+OK 0x3fbf8d0 1133 B, 1021 non-relocation bytes equal, 1023 raw-equal, 28 relocations
+    offset=113 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=301 destination=0x370c720 registered=node115-coll-w12-370c720
+    offset=330 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=368 destination=0x3d41ee0 registered=node115-node115-fixed-bytes-readers-units-3d41ee0
+    offset=524 destination=0x64dfb50 got=memcmp registered=None
+    offset=636 destination=0x392ea10 registered=node115-rsc-392ea10
+    offset=739 destination=0x3ef3560 registered=node115-rmp-json-w13-3ef3560
+    offset=885 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=899 destination=0x3f38b20 registered=node115-w20-unattributed-b-3f38b20
+    offset=915 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=926 destination=0x4671240 registered=node115-rmp-json-w13-4671240
+    offset=948 destination=0x647e078 unchecked_data=True
+    offset=961 destination=0x3ef2ab0 registered=node115-rmp-json-w13-3ef2ab0
+    offset=979 destination=0x392ea10 registered=node115-rsc-392ea10
+    offset=1002 destination=0x647dd08 unchecked_data=True
+    offset=1008 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=1015 destination=0x647de00 unchecked_data=True
+    offset=1021 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=1028 destination=0x647de00 unchecked_data=True
+    offset=1034 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=1055 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1063 destination=0x63f0a50 registered=None
+    offset=1076 destination=0x3f2c960 registered=node115-json-result-variants-3f2c960
+    offset=1094 destination=0x3f2c960 registered=node115-json-result-variants-3f2c960
+    offset=1102 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=1115 destination=0x392ea10 registered=node115-rsc-392ea10
+    offset=1123 destination=0x63f0a50 registered=None
+    offset=1129 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 1133, "relocations": 28}
+NEGATIVE 0x3fbf8d0 bit 0 at +0x0 rejected: FAIL: 0x3fbf8d0: non-relocation differences at [0]
+NEGATIVE 0x3fbf8d0 bit 4 at +0x7a rejected: FAIL: 0x3fbf8d0: non-relocation differences at [122]
+NEGATIVE 0x3fbf8d0 bit 1 at +0x145 rejected: FAIL: 0x3fbf8d0: non-relocation differences at [325]
+NEGATIVE 0x3fbf8d0 bit 3 at +0x193 rejected: FAIL: 0x3fbf8d0: non-relocation differences at [403]
+NEGATIVE 0x3fbf8d0 bit 0 at +0x201 rejected: FAIL: 0x3fbf8d0: non-relocation differences at [513]
+NEGATIVE 0x3fbf8d0 bit 2 at +0x223 rejected: FAIL: 0x3fbf8d0: non-relocation differences at [547]
+NEGATIVE 0x3fbf8d0 bit 7 at +0x2f0 rejected: FAIL: 0x3fbf8d0: non-relocation differences at [752]
+NEGATIVE 0x3fbf8d0 bit 5 at +0x45f rejected: FAIL: 0x3fbf8d0: non-relocation differences at [1119]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x3fbf8d0: non-relocation differences at [113]
+SELF-TEST OK: 8 bit controls, 15 E8/E9 destinations at FDE starts
+Two direct calls use the _Unwind_Resume PLT exception to the FDE check
+Exchange sequence -> element -> set -> FixedBytes<20> check passed
+Location +0x3ea read.rs target 570:9 probe 597:9
+Location +0x3f7 de.rs target 1750:17 probe 1750:17
+Location +0x404 de.rs target 1750:17 probe 1750:17
