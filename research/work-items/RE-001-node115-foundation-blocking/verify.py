@@ -5,6 +5,18 @@ from pathlib import Path
 import runpy
 import struct
 
+
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'test direct_mode_skips_the_adapter_and_moves_the_result ... ok', 'test every_nonzero_mode_uses_the_adapter_once ... ok', 'Offline build first', 'test tests::outside_the_runtime ... ok', 'test tests::current_thread_rejects_before_running_work ... ok', 'test tests::worker_reentry_and_unwind ... ok', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.', '20 dispatch windows, 10738 bytes', '43 new, 12 rechecked, 20406 bytes total.', 'Offline build second', 'test tests::outside_the_runtime ... ok', 'test tests::current_thread_rejects_before_running_work ... ok', 'test tests::worker_reentry_and_unwind ... ok', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.', '20 dispatch windows, 10738 bytes', '43 new, 12 rechecked, 20406 bytes total.']
+
+def validation_exact_mismatch(value):
+    return None if list(value) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if validation_exact_mismatch((_packet / 'validation.txt').read_text().splitlines()):
+        raise SystemExit('validation.txt exact mismatch')
+_exact_packet_check()
+
 HERE = Path(__file__).resolve().parent
 lock = runpy.run_path(str(HERE.parent / 'RE-001-node115-foundation-lock-order/verify.py'))
 from bole_rate115 import SHA256, load_image
