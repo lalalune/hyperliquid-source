@@ -2173,7 +2173,7 @@ def generate(out):
             fail(f"format text {va:#x} has {n} placeholders, the harness expects {nargs}")
         pieces_rows.append((va, text, n))
     (out / "format-pieces.tsv").write_text(
-        "address\ttext\tplaceholders\n" + "".join(f"{va:#x}\t{t}\t{n}\n" for va, t, n in pieces_rows))
+        "address\ttext\tplaceholders\n" + "".join(f"{va:#x}\t{t}\t{n}\n" for va, t, n in pieces_rows), encoding="utf-8", newline="\n")
     cache = {w: all_cases(w) for w in "abcd"}
     summary_f, lines, seen_all = {}, ["function\tcase\tmode\tgate\tabort\tcalls\tout_sha256_16\tmatch"], {}
     classes, plans, plan_bad, rows_by_func = {}, {}, 0, {}
@@ -2200,18 +2200,18 @@ def generate(out):
                 lines.append(f"{which}\t{c['idx']}\t{c.get('mode', '-')}\t{c['gate'] != 0:d}\t{got.get('abort') or '-'}\t"
                              f"{len(got['calls'])}\t{digest}\t{'yes' if ok else 'NO'}")
         summary_f[which] = {"cases": len(rows), "mismatches": bad}
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "operation-plans.tsv").write_text(
         "function\troute\toutcome\toperations\tcases\n"
-        + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{k[3]}\t{v}\n" for k, v in sorted(plans.items())))
+        + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{k[3]}\t{v}\n" for k, v in sorted(plans.items())), encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "function\toutcome\tgate\tcases\n" + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{v}\n" for k, v in sorted(classes.items())))
+        "function\toutcome\tgate\tcases\n" + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{v}\n" for k, v in sorted(classes.items())), encoding="utf-8", newline="\n")
     (out / "call-sites.tsv").write_text(
         "function\tsite\tkind\tgot_slot\ttarget\trole\tlanding_pad\n"
         + "".join(f"{FUNCS[w]:#x}\t{va:#x}\t{kind}\t{slot:#x}\t{shown}\t{role}\t{int(pad)}\n"
-                  for w, va, kind, slot, shown, role, pad in site_rows))
+                  for w, va, kind, slot, shown, role, pad in site_rows), encoding="utf-8", newline="\n")
     (out / "slot-roles.tsv").write_text(
-        "got_slot\ttarget\trole\n" + "".join(f"{s:#x}\t{t}\t{r}\n" for s, (r, t) in sorted(slot_rows.items())))
+        "got_slot\ttarget\trole\n" + "".join(f"{s:#x}\t{t}\t{r}\n" for s, (r, t) in sorted(slot_rows.items())), encoding="utf-8", newline="\n")
     lines = ["function\taddress\tbytes\tregion\texecuted"]
     for which, start in FUNCS.items():
         lo, hi = fde_rows(image, [start])[start]
@@ -2229,17 +2229,17 @@ def generate(out):
             lines.append(f"{start:#x}\t{va:#x}\t{f['bytes'].hex()}\t{'body' if va < pad else 'after-ret'}\t{run}")
         summary_f[which]["body_instructions_executed"] = [hit, tot]
         summary_f[which]["after_ret_instructions_executed"] = [hit2, tot2]
-    (out / "instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image, cache) + plan_controls(rows_by_func)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": total_cases, "mismatches": total_bad, "plan_violations": plan_bad, "operation_plans": len(plans),
                "functions": summary_f,
                "outcome_classes": len(classes), "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     measure = {"cases": total_cases, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
