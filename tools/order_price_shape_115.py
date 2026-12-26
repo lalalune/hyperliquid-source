@@ -373,6 +373,23 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xAE and not rep and not repne:
+        mod_rm = window[pos + 1]
+        kind = (mod_rm >> 3) & 7
+        if opsize and kind not in (6, 7):
+            raise EvidenceError("unsupported group 15 prefix at %#x" % va)
+        if not opsize and mod_rm >= 0xC0 and kind in (5, 6, 7):
+            raise EvidenceError("unsupported group 15 register form at %#x" % va)
+        pos += 1
+        reg, rm = modrm()
+        if opsize:
+            name = "clflushopt" if kind == 6 else "clwb"
+        else:
+            name = ("fxsave", "fxrstor", "ldmxcsr", "stmxcsr", "xsave",
+                    "xrstor", "xsaveopt", "clflush")[kind]
+        if rm[0] != "m":
+            raise EvidenceError("group 15 memory operand at %#x" % va)
+        return finish(name, rm, None, 4)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1073,6 +1090,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("ldmxcsr", "stmxcsr", "clflush", "clflushopt", "clwb"):
+            if op == "ldmxcsr":
+                self.mxcsr = self.memory.read(self.address(row.a), 4)
+            elif op == "stmxcsr":
+                self.memory.write(self.address(row.a), 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+        elif op in ("fxsave", "fxrstor", "xsave", "xrstor", "xsaveopt"):
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
