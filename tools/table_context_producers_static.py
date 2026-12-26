@@ -20,6 +20,13 @@ are computed over the same normalized disassembly the exports carry.
 
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import bisect
 import hashlib
 import json
@@ -127,7 +134,7 @@ def _census(data, secs, fdes, starts, targets, rows_of):
             row = rows.get(va)
             if row is None or not row[0].startswith("e8"):
                 continue
-            disp = struct.unpack("<i", bytes.fromhex(row[0][2:10]))[0]
+            disp = struct.unpack("<i", strict_fromhex(row[0][2:10]))[0]
             if va + 5 + disp != tgt:
                 continue
             good.append((va, caller))
