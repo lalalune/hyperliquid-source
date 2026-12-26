@@ -18,6 +18,13 @@ authenticates the whole capture, pins those facts in bytes, and
 regenerates the packet.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -492,14 +499,14 @@ def resolve(body, base, offset, length):
 
 def owner_trace(body, base, name, spec, relas):
     for offset, expected in EXACT_SITES:
-        want = bytes.fromhex(expected)
+        want = strict_fromhex(expected)
         require(body[offset:offset + len(want)] == want,
                 f'Pinned instruction changed at {hx(base + offset)}')
     resolved = {}
     for offset, kind, length, payload in DIFF_SITES:
         va = base + offset
         if kind == 'exact_owner':
-            want = bytes.fromhex(payload[name])
+            want = strict_fromhex(payload[name])
             require(body[offset:offset + len(want)] == want,
                     f'Pinned instruction changed at {hx(va)}')
         elif kind == 'rip':
