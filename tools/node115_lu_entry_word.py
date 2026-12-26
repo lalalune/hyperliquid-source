@@ -44,6 +44,13 @@ binary is absent, and the eight-entry MANIFEST (count updated
 Importing this module mutates nothing and reads nothing.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -1075,7 +1082,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
@@ -1140,7 +1147,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
                     prev_addr is not None and addr <= prev_addr):
                 raise ValueError("objdump (bad) line is not exact: %r"
                                  % (line,))
-            shown = bytes.fromhex(bad.group(2).replace(" ", ""))
+            shown = strict_fromhex(bad.group(2).replace(" ", ""))
             if claimed is not None and claimed[
                     addr - start:
                     addr - start + len(shown)] != shown:
@@ -1161,8 +1168,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             cont_addr = int(cont.group(1), 16)
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
-            cont_bytes = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+            cont_bytes = strict_fromhex(line.split("\t")[1].strip().replace(" ", ""))
             if cont_addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             if claimed is not None and claimed[
@@ -1184,7 +1190,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
         if prev_addr is not None and addr <= prev_addr:
             raise ValueError("objdump addresses do not increase: %r"
                              % (line,))
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if claimed is not None and claimed[
                 addr - start:addr - start + len(shown)] != shown:
             raise ValueError("objdump bytes != binary at %#x" % addr)
@@ -1261,7 +1267,7 @@ def _hex_exhibit(raw, name, lo, hi):
     if not re.fullmatch(r"[0-9a-f]+\n", text):
         raise ValueError(
             "%s is not one line of lowercase unspaced hex" % what)
-    claimed = bytes.fromhex(text[:-1])
+    claimed = strict_fromhex(text[:-1])
     if len(claimed) != hi - lo:
         raise ValueError("%s length is not exact" % what)
     return claimed
@@ -1501,7 +1507,7 @@ def _check_packet(packet):
         for addr_text, byte_text, mnemonic, operands in rows:
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
-                shown = bytes.fromhex(byte_text.replace(" ", ""))
+                shown = strict_fromhex(byte_text.replace(" ", ""))
                 _require(len(shown) >= 4
                          and int(addr_text, 16) + len(shown)
                          + struct.unpack("<i", shown[-4:])[0]
@@ -1522,7 +1528,7 @@ def _got_slots(all_lines, bodies):
                 lines, lo, hi, bodies[name]):
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
-                shown = bytes.fromhex(byte_text.replace(" ", ""))
+                shown = strict_fromhex(byte_text.replace(" ", ""))
                 slot = int(addr_text, 16) + len(shown) \
                     + struct.unpack("<i", shown[-4:])[0]
                 _require(slot == int(match.group(1), 16),
