@@ -2666,7 +2666,7 @@ def generate(out, scale=1.0):
     if missed:
         fail(f"undetected controls: {missed}")
     out.mkdir(parents=True, exist_ok=True)
-    w = lambda name, lines: (out / name).write_text("\n".join(lines) + "\n")
+    w = lambda name, lines: (out / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     rows = ["function\trole\tstart\tend\tbytes\tinstructions\texecuted\truns_as"]
     ins = ["function\taddress\tlength\tbytes\truns"]
