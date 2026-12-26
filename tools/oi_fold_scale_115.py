@@ -293,6 +293,8 @@ def decode(read, va):
     if byte in (0x9E, 0x9F):
         # SAHF/LAHF always move AH, with or without REX or 66.
         return finish("sahf" if byte == 0x9E else "lahf", w=1)
+    if byte in (0xF5, 0xF8, 0xF9):
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -952,6 +954,8 @@ class Machine:
                                          for shift in range(0, 128, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op in ("clc", "stc", "cmc"):
+            self.cf = (not self.cf) if op == "cmc" else op == "stc"
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
