@@ -517,16 +517,16 @@ def frame_lines():
 def generate(records):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     for role in BODIES:
-        (OUT / f'{role}.objdump.txt').write_text(exports(role))
-    (OUT / 'frames.txt').write_text(''.join(frame_lines()))
+        (OUT / f'{role}.objdump.txt').write_text(exports(role), encoding="utf-8", newline="\n")
+    (OUT / 'frames.txt').write_text(''.join(frame_lines()), encoding="utf-8", newline="\n")
     manifest = []
     for path in sorted(OUT.iterdir()):
         if path.name == 'MANIFEST.sha256':
             continue
         manifest.append(f'{sha(path.read_bytes())}  {path.name}\n')
-    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest))
+    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest), encoding="utf-8", newline="\n")
 
 
 def main(argv):
@@ -536,7 +536,7 @@ def main(argv):
         generate(records)
         print(json.dumps({'generated': True}))
         return 0
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(encoding="utf-8"))
     print(json.dumps({'matches': records == expected}))
     return 0 if records == expected else 1
 
