@@ -471,6 +471,13 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0xC3 and not opsize and not rep and not repne:
+            # MOVNTI (0F C3): non-temporal store of r32/r64 to memory;
+            # the register form is #UD, like its MOV store sibling.
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), 8 if wide else 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             # MOVAPS/MOVAPD (0F 28/29) and MOVDQA (66 0F 6F/7F) require
             # 16-byte alignment; MOVUPS/MOVDQU (0F 10/11, F3 0F 6F/7F) do not.
@@ -1073,6 +1080,9 @@ class Machine:
                 self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
             else:
                 raise Halt("unmodelled vector move")
+        elif op == "movnti":
+            self.memory.write(self.address(row.a), width,
+                              self.get(row.b, width))
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "cbw":
