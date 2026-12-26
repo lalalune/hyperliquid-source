@@ -566,6 +566,12 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            if three in (0x8, 0x9, 0xa, 0x1c, 0x1d, 0x1e, 0x3, 0x7):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({0x8: "psignb", 0x9: "psignw", 0xa: "psignd", 0x1c: "pabsb", 0x1d: "pabsw", 0x1e: "pabsd", 0x3: "phaddsw", 0x7: "phsubsw"}[three], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1473,6 +1479,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("psignb", "psignw", "psignd", "pabsb", "pabsw", "pabsd", "phaddsw", "phsubsw"):
+            # SSSE3 packed sign/abs and saturating horizontal forms
+            # (66 0F 38): psign negates/zeroes dest lanes by the sign
+            # of src lanes, pabs stores abs(src) lane-wise, and
+            # phaddsw/phsubsw combine adjacent signed word lanes of
+            # dest (low half) and src (high half) with saturation.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            size = 8 if op in ("psignb", "pabsb") else 16 if op in ("psignw", "pabsw", "phaddsw", "phsubsw") else 32
+            lanes = 128 // size
+            mask = (1 << size) - 1
+            def lane(vec, i):
+                value = (vec >> (size * i)) & mask
+                return value - (1 << size) if value >> (size - 1) else value
+            result = 0
+            if op in ("phaddsw", "phsubsw"):
+                limit = (1 << (size - 1)) - 1
+                for half, vec in enumerate((left_vec, right_vec)):
+                    for i in range(lanes // 2):
+                        a, b = lane(vec, 2 * i), lane(vec, 2 * i + 1)
+                        value = a - b if op == "phsubsw" else a + b
+                        value = max(-limit - 1, min(limit, value))
+                        slot = half * (lanes // 2) + i
+                        result |= (value & mask) << (size * slot)
+            else:
+                for i in range(lanes):
+                    if op.startswith("pabs"):
+                        value = abs(lane(right_vec, i))
+                    else:
+                        sign = lane(right_vec, i)
+                        value = 0 if sign == 0 else lane(left_vec, i) if sign > 0 else -lane(left_vec, i)
+                    result |= (value & mask) << (size * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
