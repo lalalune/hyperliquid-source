@@ -4,6 +4,52 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The two caller FDEs are context exports, not whole-function reconstructions.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -266,8 +312,8 @@ def inspect(data, authenticate=True, check_body_hashes=True):
             relocation_rows.append({'file_offset': at, 'where': hex(where), 'info': info, 'addend': addend,
                                     'raw_hex': data[at:at + 24].hex()})
     for slot in needed_slots:
-        hits = [r for r in relocation_rows if int(r['where'], 16) < slot + 8 and slot < int(r['where'], 16) + 8]
-        need(len(hits) == 1 and int(hits[0]['where'], 16) == slot, 'unique whole-slot relocation writer')
+        hits = [r for r in relocation_rows if strict_int(r['where'], 16) < slot + 8 and slot < strict_int(r['where'], 16) + 8]
+        need(len(hits) == 1 and strict_int(hits[0]['where'], 16) == slot, 'unique whole-slot relocation writer')
         need(hits[0]['info'] & 0xffffffff == (6 if slot in IMPORTS.values() else 8), 'relocation kind')
         if slot in IMPORTS.values():
             need(hits[0]['addend'] == 0, 'GLOB_DAT addend')
@@ -306,7 +352,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
     need(im.read(level_word,8)==struct.pack('<Q',5), 'initial level word')
     need(not any(level_word-7<=slot<level_word+8 for slot in im.relocations), 'level word relocation overlap')
     for row in locations:
-        address=int(row['path_va'],16);length=len(bytes.fromhex(row.get('path_hex',''))) if 'path_hex' in row else len(row['path'].encode())
+        address=strict_int(row['path_va'], 16);length=len(bytes.fromhex(row.get('path_hex',''))) if 'path_hex' in row else len(row['path'].encode())
         need(not any(address-7<=slot<address+length for slot in im.relocations), 'Location path relocation overlap')
     return {'target_sha256': TARGET_SHA, 'stages':stages,'calls_and_jumps':references,
             'initial_level':{'slot':hex(level_slot),'target':hex(level_word),'raw_hex':im.read(level_word,8).hex(),'binding':im.relocations[level_slot],'runtime_constant_claimed':False},
