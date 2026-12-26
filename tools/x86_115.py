@@ -636,6 +636,12 @@ def decode(read, va):
         if two == 0x2A and rep and not (opsize or repne):
             reg, rm = modrm()
             return finish("cvtsi2ss", ("x", reg), rm, 8)
+        if two == 0xE6 and (rep or repne or opsize):
+            # F3 0F E6 CVTDQ2PD (m64 source), F2 0F E6 CVTPD2DQ and
+            # 66 0F E6 CVTTPD2DQ (m128 source, low qword result).
+            reg, rm = modrm(True)
+            return finish("cvtdq2pd" if rep else "cvtpd2dq" if repne else "cvttpd2dq",
+                          ("x", reg), rm, 16)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -1569,6 +1575,29 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
+        elif op == "cvtdq2pd":
+            source = self.low(row.b)
+            lanes = []
+            for shift in (0, 32):
+                lane = (source >> shift) & MASK[4]
+                lanes.append(to_bits(float(lane - (1 << 32) if lane & SIGN[4] else lane)))
+            self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+        elif op in ("cvtpd2dq", "cvttpd2dq"):
+            # MXCSR rounding is not modelled; CVTPD2DQ uses the
+            # default round-to-nearest-even, CVTTPD2DQ truncates.
+            # Overflow and NaN give the 0x80000000 indefinite value
+            # and the high qword is zeroed.
+            source, result = self.vector(row.b), 0
+            for index, shift in enumerate((0, 64)):
+                value = to_float((source >> shift) & MASK[8])
+                try:
+                    lane = round(value) if op == "cvtpd2dq" else int(value)
+                except (OverflowError, ValueError):
+                    lane = None
+                if lane is None or not -SIGN[4] <= lane < SIGN[4]:
+                    lane = SIGN[4]
+                result |= (lane & MASK[4]) << (32 * index)
+            self.xmm[row.a[1]] = result
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
