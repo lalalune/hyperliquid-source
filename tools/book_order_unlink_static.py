@@ -776,7 +776,7 @@ def generate(binary, output):
         (output / safe_name).write_text(rendered)
         exports[name] = {'file': safe_name, 'sha256': sha(rendered.encode())}
     report['source_exports'] = exports
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
     return report
 
 
