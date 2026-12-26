@@ -220,7 +220,18 @@ def rebuild(packet, image, spec, source):
     return bodies, json.dumps(doc, indent=1) + "\n"
 
 
+EXPECTED_SPEC_EXACT = [{'id': 'str-u64-dedup-by', 'label': 'alloc Rust 1.95.0 Vec<(&str, u64)>::dedup_by, L1Map::from_iter last-wins closure (swap equal-key rows, keep the later value)', 'component': 'foundation', 'start': '0x5b2d070', 'symbol': '_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h4d4060648f002ea8E'}]
+
+def spec_exact_mismatch(value):
+    return None if value == EXPECTED_SPEC_EXACT else 'spec.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if spec_exact_mismatch(__import__('json').loads((_packet / 'spec.json').read_text())):
+        raise SystemExit('spec.json exact mismatch')
+
 def main(packet, source="probe.rs"):
+    _exact_packet_check()
     image = Image()
     spec = json.loads((packet / "spec.json").read_text())
     if "--static" not in sys.argv:
