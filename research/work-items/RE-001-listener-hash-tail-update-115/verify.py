@@ -14,7 +14,25 @@ def binding_check(im):
    c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
 
+EXPECTED_TOOLS_EXACT = {'capstone': '5.0.7', 'llvm-objdump': 'LLVM version 23.1.4', 'objdump': 'GNU objdump (GNU Binutils) 2.45', 'python': '3.14.5', 'readelf': 'GNU readelf (GNU Binutils) 2.45'}
+
+def tools_exact_mismatch(value):
+    return None if value == EXPECTED_TOOLS_EXACT else 'tools.json'
+
+EXPECTED_FRAMES_EXACT = ['0028cc20 0000000000000020 0028cc24 FDE cie=00000000 pc=0000000004ecead0..0000000004ececa7', '  DW_CFA_advance_loc: 1 to 0000000004ecead1', '  DW_CFA_def_cfa_offset: 16', '  DW_CFA_offset: r3 (rbx) at cfa-16', '  DW_CFA_advance_loc1: 159 to 0000000004eceb70', '  DW_CFA_def_cfa_offset: 8', '  DW_CFA_advance_loc: 1 to 0000000004eceb71', '  DW_CFA_def_cfa_offset: 16', '  DW_CFA_advance_loc2: 309 to 0000000004ececa6', '  DW_CFA_def_cfa_offset: 8', '  DW_CFA_nop', '  DW_CFA_nop']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+
 def verify():
+ from pathlib import Path as _ExactPath
+ import json as _exact_json
+ _exact_dir = _ExactPath(__file__).resolve().parent
+ if tools_exact_mismatch(_exact_json.load(open(_exact_dir / 'tools.json'))):
+     raise AssertionError('tools.json exact mismatch')
+ if frames_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+     raise AssertionError('frames.txt exact mismatch')
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
