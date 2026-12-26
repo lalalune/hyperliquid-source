@@ -299,7 +299,10 @@ def create_registered_encrypted_fs(out_slot, error_string, fail=False):
     """
     if fail:
         error_string[0] = "Status(error)"
-        return None
+        # The failure arm returns the out-slot contents as they
+        # stand (a pre-filled slot keeps its object; only the
+        # success arm replaces/destroys it via OutSlot.store).
+        return _field(out_slot, "current")
     _, obj = create_encrypted_fs(SharedPtr(), SharedPtr(), out_slot)
     return obj
 
