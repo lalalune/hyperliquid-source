@@ -213,9 +213,9 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            rep, repne = True, False
         elif byte == 0xF2:
-            repne = True
+            rep, repne = False, True
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
@@ -614,10 +614,10 @@ def decode(read, va):
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
-        if two == 0x70 and (opsize or repne or rep):
+        if two == 0x70 and (opsize or rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufd" if opsize else "pshuflw" if repne else "pshufhw", ("x", reg), rm, 16, target=value)
+            return finish("pshufhw" if rep else "pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
