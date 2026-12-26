@@ -14,6 +14,52 @@ No objdump or readelf output is parsed and the binary is never executed. Standar
     python3 tools/vault_amount_helper115.py --out <dir>
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import bisect
 import collections
@@ -827,7 +873,7 @@ class Machine:
         elif op == "pop":
             self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -933,7 +979,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1285,7 +1331,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1434,7 +1480,7 @@ class Machine:
             self.xmm[row.a[1]] = value
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -1960,7 +2006,7 @@ def spec(case, flags=frozenset()):
         log.append(("extra", case.extra_flag, case.extra))
         bit = case.extra_flag >> 1 & 1 if "extra_flag_bit1" in flags else case.extra_flag & 1
         if "extra_flag_any" in flags:
-            bit = int(case.extra_flag != 0)
+            bit = strict_int(case.extra_flag != 0)
         extra = case.extra if not bit else 0
         if "extra_ignored" in flags:
             extra = 0
@@ -2074,7 +2120,7 @@ def draw_case(stream, index):
     shapes = []
     for present in (cell is not None, store2.kind != "none"):
         size = max((0, 1, 2, 3, 5)[next(stream) % 5], 1 if present else 0)
-        shapes.append((size, int(present and size > 1 and next(stream) % 14 == 0)))
+        shapes.append((size, strict_int(present and size > 1 and next(stream) % 14 == 0)))
     return Case("random %d" % index, key, cell, draw_base(stream), flag1, store2, default2, flag2,
                 draw_store(stream, False, ("deque", "tree")[next(stream) % 2]), 0, next(stream) % 4, draw_word(stream), shapes[0], shapes[1])
 
@@ -2313,7 +2359,7 @@ def magic_rows():
             if 0 <= center + delta < (1 << 64):
                 points.add(center + delta)
     mismatches = sum(1 for value in points if ((value >> 2) * MAGIC >> 64) >> 2 != value // 100)
-    return [(error, int(exact), len(points), mismatches)]
+    return [(error, strict_int(exact), len(points), mismatches)]
 
 
 # --- evidence tables --------------------------------------------------------------------------------------------------------------
@@ -2406,7 +2452,7 @@ def fact_rows(image):
     rows = []
     for name, entry, kind, value, count in FACTS:
         sites = [row.va for row in decode_range(image, *image.exact_fde(entry)) if matches(row, kind, value)]
-        rows.append((name, "%#x" % entry, kind, "%#x" % value, count, len(sites), " ".join("%#x" % va for va in sites[:6]), int(len(sites) >= count)))
+        rows.append((name, "%#x" % entry, kind, "%#x" % value, count, len(sites), " ".join("%#x" % va for va in sites[:6]), strict_int(len(sites) >= count)))
     return rows
 
 
@@ -2485,9 +2531,9 @@ def render(result):
     tsv("cases-sample.tsv", ("index", "name", "store2", "store3", "lazy1", "lazy2", "outcome", "result", "distinct_insns", "log_rows"), result["sample"])
     tsv("variants.tsv", ("deviation", "cases_refused", "first_refusing_case"),
         [(name, n, "" if first is None else first) for name, (n, first) in sorted(result["caught"].items())])
-    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, int(d), h) for n, d, h in result["structural"]])
+    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, strict_int(d), h) for n, d, h in result["structural"]])
     tsv("mutants.tsv", ("address", "kind", "edited_byte_at", "old", "new", "killed", "first_case"),
-        [("%#x" % va, kind, "%#x" % at, old, new, int(killed), first) for va, kind, at, old, new, killed, first in result["mutants"]])
+        [("%#x" % va, kind, "%#x" % at, old, new, strict_int(killed), first) for va, kind, at, old, new, killed, first in result["mutants"]])
     tsv("divisor-check.tsv", ("error_e", "exact_for_all_inputs", "boundary_points", "mismatches"), result["magic"])
     survivors = [row for row in result["mutants"] if not row[5]]
     tsv("equivalent-mutants.tsv", ("address", "kind", "edited_byte_at", "reason"),
