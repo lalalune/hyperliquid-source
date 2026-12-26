@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x1C, 0x1D, 0x1E) and opsize and not rep and not repne:
+                # SSSE3 PABSB/PABSW/PABSD (66 0F 38 1C/1D/1E): absolute value
+                # of each signed destination lane
+                reg, rm = modrm(True)
+                return finish({0x1C: "pabsb", 0x1D: "pabsw", 0x1E: "pabsd"}[three],
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,15 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pabsb", "pabsw", "pabsd"):
+            size = {"pabsb": 1, "pabsw": 2, "pabsd": 4}[op]
+            value = 0
+            for shift in range(0, 128, 8 * size):
+                lane = (self.vector(row.b) >> shift) & MASK[size]
+                if lane & SIGN[size]:
+                    lane = (-lane) & MASK[size]
+                value |= lane << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
