@@ -627,6 +627,12 @@ def decode(read, va):
             if immediate(1) != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
+        if two == 0x5A and not rep:
+            # CVTPS2PD (0F 5A), CVTPD2PS (66 0F 5A), CVTSD2SS
+            # (F2 0F 5A). The F3 CVTSS2SD form is not decoded here.
+            reg, rm = modrm(True)
+            return finish("cvtsd2ss" if repne else "cvtpd2ps" if opsize else "cvtps2pd",
+                          ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
@@ -1783,6 +1789,24 @@ class Machine:
                 if (one <= two) if row.target == 2 else not one < two:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("cvtps2pd", "cvtpd2ps", "cvtsd2ss"):
+            def single(value):
+                try:
+                    return struct.unpack("<I", struct.pack("<f", value))[0]
+                except OverflowError:
+                    return 0xFF800000 if value < 0 else 0x7F800000
+            if op == "cvtps2pd":
+                source = self.xmm[row.b[1]] & MASK[8] if row.b[0] == "x" else self.get(row.b, 8)
+                lanes = [struct.unpack("<f", struct.pack("<I", (source >> shift) & MASK[4]))[0]
+                         for shift in (0, 32)]
+                self.xmm[row.a[1]] = to_bits(lanes[0]) | to_bits(lanes[1]) << 64
+            elif op == "cvtpd2ps":
+                source = self.vector(row.b)
+                lanes = [single(to_float((source >> shift) & MASK[8])) for shift in (0, 64)]
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 32
+            else:
+                result = single(to_float(self.low(row.b)))
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
