@@ -14,6 +14,18 @@ sub = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(sub)
 from byte_progress import compare, digest, require
 
+EXPECTED_OFFLINE_LOG_EXACT = ['+ python3 -B research/work-items/RE-001-node115-l1shared-high-orderbuilder/verify.py', 'RE-001-node115-l1shared-high-orderbuilder a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps --crate-type=rlib address.rs', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--emit-relocs --extern address=libaddress.rlib probe.rs', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps --crate-type=rlib address.rs', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--emit-relocs --extern address=libaddress.rlib probe.rs', 'two builds agree 4f206099432fd5ea0c277bcc5c49f892348fa7e4f00cf23dab10bbccc572d942 rejected 34', "0x5940be0 {'bytes': 253, 'raw_equal_bytes': 217, 'relocation_bytes': 40, 'non_relocation_bytes': 213, 'equal_non_relocation_bytes': 213, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [40, 41, 42, 43, 68, 69, 70, 71, 75, 76, 77, 82, 83, 84, 106, 107, 108, 109, 113, 114, 115, 134, 135, 136, 137, 141, 142, 143, 206, 207, 208, 209, 227, 228, 229, 230], 'non_relocation_difference_offsets': []}", 'user 0x4301aa0 56', 'address 0x150d0c0 39', 'bytes 0x5bb78a0 46', 'borrow 0x5bb77d0 5', 'hex 0x5bb7fe0 920', 'digit 0x5bb92e0 84', 'write 0x1680500 448', 'share 0x53d4ce0 264', 'number 0x5615db0 397', 'field 0x167d950 354', 'write_str 0x1686bd0 626', 'write_char 0x1686b70 91', 'write_fmt 0x168aa10 11', 'item 0x5941770 189', 'vector 0x5b08c30 189', 'fee 0x5960b20 261', 'entry 0x167e150 258', '+ python3 -B -O -m unittest -v tests/test_l1_shared_high_orderbuilder_115.py', 'test_endpoints (tests.test_l1_shared_high_orderbuilder_115.OrderBuilderInfoFormatter.test_endpoints) ... ok', 'test_outer (tests.test_l1_shared_high_orderbuilder_115.OrderBuilderInfoFormatter.test_outer) ... ok', 'test_vector_dispatch (tests.test_l1_shared_high_orderbuilder_115.OrderBuilderInfoFormatter.test_vector_dispatch) ... ok', '', '----------------------------------------------------------------------', 'Ran 3 tests in 0.573s', '', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 rates, tag3 = sub.rates, sub.tag3
 START = 0x5940be0
 VECTOR = 0x5b08c30
