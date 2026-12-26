@@ -107,12 +107,12 @@ def build(binary,rustc,output):
  need(json.loads(json.dumps(result['controls']))==json.loads((PACKET/'native-controls.json').read_text()),'native controls differ')
  need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text()),'selected instruction rows differ')
  need((COMPONENT/'target-smoke.tsv').read_bytes()==(PACKET/'target-smoke.tsv').read_bytes(),'smoke fixture differs')
- version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
+ version=subprocess.check_output([str(rustc),'-Vv'],text=True, encoding="utf-8");need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
  source=(COMPONENT/'lib.rs').read_text();mutations=[('checked-add','total.checked_add(weight)','Some(total.wrapping_add(weight))'),('wide-product','(total as u128) * 2','u128::from(total.wrapping_mul(2))'),('strictness','* 2 <','* 2 <=')]
  for _,old,_ in mutations:need(source.count(old)==1,'mutation binding changed')
  output.mkdir(parents=True);(output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected']);commands=[]
  def run(args,**kw):
-  args=list(map(str,args));commands.append(args);return subprocess.run(args,capture_output=True,text=True,**kw)
+  args=list(map(str,args));commands.append(args);return subprocess.run(args,capture_output=True,text=True,encoding="utf-8", **kw)
  def library(source,folder,opt):
   folder.mkdir();lib=folder/'libnode115_weighted_fastfold.rlib'
   p=run([rustc,'--edition=2021','--crate-name','node115_weighted_fastfold','--crate-type','rlib','-C',f'opt-level={opt}','-C','overflow-checks=on','-C','codegen-units=1','-C','metadata=node115_weighted_fastfold','-D','warnings',source,'-o',lib]);need(p.returncode==0,p.stderr)
