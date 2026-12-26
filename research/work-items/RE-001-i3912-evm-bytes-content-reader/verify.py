@@ -179,7 +179,19 @@ def controls(body, edges, captured, caller):
             raise ValueError("control accepted: " + label)
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '4e60a02e9aea86bb25d7f9b5faadf9972550b890a77cec7ab1e7109cc21cf7b4'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     check(sys.argv[1:] in ([], ["--write"]), "usage: verify.py [--write]")
     (ROOT / "work").mkdir(exist_ok=True)
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
