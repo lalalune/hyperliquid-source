@@ -1,0 +1,138 @@
+python3 -B research/work-items/RE-002-node115-perp-user-json-reader/verify.py --rebuild
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.5
+Unwind comparison equal
+Offline build 1 matches the saved record
+Unwind comparison equal
+Offline build 2 matches the saved record
+NEGATIVE neg_time 7403 bytes instead of 7492
+NEGATIVE neg_daily 7462 bytes instead of 7492
+NEGATIVE neg_positions non-relocation differences [1504, 1528, 1560, 1670, 4974, 4976, 4977, 4980, 4981, 4982, 4983, 4984, 4985, 4986, 4987, 4988, 4992, 4993, 4994, 4995, 4996, 4997, 4998, 4999, 5000, 5001, 5002, 5003, 5004, 5009, 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5019, 5020, 5021, 5022, 5023, 5026, 5027, 5028, 5029, 5030, 5031, 5032, 5033, 5034, 5035, 5036, 5037, 5038, 5039, 5040, 5041, 5042, 5043, 5044, 5045, 5046, 5047, 5048, 5049, 5050, 5051, 5052, 5053, 5054, 5055, 5056, 5057, 5059, 5060, 5061, 5062, 5063, 5064, 5065, 5066, 5067, 5068, 5069, 5070, 5071, 5072, 5073, 5074, 5075, 5076, 5077, 5078, 5079, 5080, 5081, 5082, 5083, 5084, 5085, 5086, 5087, 5088, 5089, 5090, 5091, 5092, 5093, 5094, 5095, 5096, 5097, 5098, 5099, 5100, 5101, 5102, 5103, 5104, 5105, 5106, 5107, 5108, 5109, 5110, 5111, 5112, 5113, 5114, 5115, 5116, 5117, 5916, 6788, 6790, 6791, 6794, 6795, 6796, 6797, 6798, 6799, 6800, 6801, 6802, 6806, 6807, 6808, 6809, 6810, 6811, 6812, 6813, 6814, 6815, 6816, 6817, 6818, 6823, 6824, 6825, 6826, 6827, 6828, 6829, 6830, 6831, 6832, 6833, 6834, 6835, 6836, 6837, 6838, 6839, 6840, 6841, 6842, 6843, 6844, 6845, 6846, 6847, 6848, 6849, 6850, 6851, 6852, 6853, 6854, 6855, 6856, 6857, 6858, 6859, 6860, 6861, 6862, 6863, 6864, 6865, 6866, 6867, 6868, 6869, 6870, 6871, 6872, 6873, 6874, 6875, 6876, 6877, 6878, 6879, 6880, 6881, 6882, 6883, 6884, 6885, 6886]
+OK 0x40bcb50 7492 B, 7072 non-relocation bytes equal, 7091 raw-equal, 105 relocations
+    offset=125 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=334 destination=0x3f479f0 registered=node115-rmp-json-w13-3f479f0
+    offset=422 destination=0x64e08f8 got=0x5c56b60 registered=node115-ovf-vendor-5c56b60
+    offset=473 destination=0x7c0ee4 jump_table_entries=50
+    offset=604 destination=0x3ef1b00 registered=node115-zforks-w2-vendored-crates-3ef1b00
+    offset=726 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=857 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=1094 destination=0x3fd2100 registered=node115-rust-vendor-w7-vendored-crates-3fd2100
+    offset=1185 destination=0x40c0970 registered=node115-fp-elf-json-struct-reader-40c0970
+    offset=1283 destination=0x3ef2dc0 registered=node115-rmp-json-w13-3ef2dc0
+    offset=1352 destination=0x46a7a50 registered=node115-l1-quantity-json-46a7a50
+    offset=1416 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=1452 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=1695 destination=0x401ad80 registered=node115-p16-json-struct-reader-401ad80
+    offset=1812 destination=0x3c86010 registered=node115-fp-elf-json-small-map-3c86010
+    offset=1965 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=2016 destination=0x46a7a50 registered=node115-l1-quantity-json-46a7a50
+    offset=2092 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=2118 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=2200 destination=0x3ef3560 registered=node115-rmp-json-w13-3ef3560
+    offset=2403 destination=0x3f38b20 registered=node115-w20-unattributed-b-3f38b20
+    offset=2618 destination=0x401ad80 registered=node115-p16-json-struct-reader-401ad80
+    offset=2826 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=3445 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=3537 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=3607 destination=0x390eca0 registered=node115-w20-sysroot-mono-390eca0
+    offset=3671 destination=0x390e190 registered=node115-w20-sysroot-mono-390e190
+    offset=3736 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=3770 destination=0x3ef34a0 registered=node115-rmp-json-w13-3ef34a0
+    offset=3999 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=4022 destination=0x3f3eab0 registered=node115-l1pair-variant-3f3eab0
+    offset=4172 destination=0x3f38b20 registered=node115-w20-unattributed-b-3f38b20
+    offset=4188 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=4361 destination=0x3c86010 registered=node115-fp-elf-json-small-map-3c86010
+    offset=4541 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=4583 destination=0x3fd2100 registered=node115-rust-vendor-w7-vendored-crates-3fd2100
+    offset=4679 destination=0x390eca0 registered=node115-w20-sysroot-mono-390eca0
+    offset=4737 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=4783 destination=0x40c0970 registered=node115-fp-elf-json-struct-reader-40c0970
+    offset=4824 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=4909 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=4924 destination=0x3934bf0 registered=node115-coll-w12-3934bf0
+    offset=5011 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=5136 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=5222 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=5294 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=5319 destination=0x3ef2dc0 registered=node115-rmp-json-w13-3ef2dc0
+    offset=5705 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=5923 destination=0x6481360 unchecked_data=True
+    offset=5939 destination=0x3ef2ab0 registered=node115-rmp-json-w13-3ef2ab0
+    offset=5953 destination=0x4671240 registered=node115-rmp-json-w13-4671240
+    offset=6021 destination=0x7c1b69 equal_data_bytes=1
+    offset=6058 destination=0x46dd7f0 unchecked_data=True
+    offset=6073 destination=0x43351a equal_data_bytes=22
+    offset=6086 destination=0x46f32c0 registered=node115-rmp-json-w13-46f32c0
+    offset=6137 destination=0x7c3157 equal_data_bytes=1
+    offset=6174 destination=0x46dd7f0 unchecked_data=True
+    offset=6189 destination=0x43351a equal_data_bytes=22
+    offset=6202 destination=0x46f32c0 registered=node115-rmp-json-w13-46f32c0
+    offset=6253 destination=0x7c3562 equal_data_bytes=1
+    offset=6290 destination=0x46dd7f0 unchecked_data=True
+    offset=6305 destination=0x43351a equal_data_bytes=22
+    offset=6318 destination=0x46f32c0 registered=node115-rmp-json-w13-46f32c0
+    offset=6369 destination=0x7c1d84 equal_data_bytes=1
+    offset=6406 destination=0x46dd7f0 unchecked_data=True
+    offset=6421 destination=0x43351a equal_data_bytes=22
+    offset=6434 destination=0x46f32c0 registered=node115-rmp-json-w13-46f32c0
+    offset=6485 destination=0x7c2259 equal_data_bytes=1
+    offset=6522 destination=0x46dd7f0 unchecked_data=True
+    offset=6537 destination=0x43351a equal_data_bytes=22
+    offset=6550 destination=0x46f32c0 registered=node115-rmp-json-w13-46f32c0
+    offset=6601 destination=0x7c1f6d equal_data_bytes=1
+    offset=6638 destination=0x46dd7f0 unchecked_data=True
+    offset=6653 destination=0x43351a equal_data_bytes=22
+    offset=6666 destination=0x46f32c0 registered=node115-rmp-json-w13-46f32c0
+    offset=6738 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=6825 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=6905 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=6977 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=6989 destination=0x647dd08 unchecked_data=True
+    offset=6995 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=7002 destination=0x647f5e8 unchecked_data=True
+    offset=7008 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=7015 destination=0x647f5d0 unchecked_data=True
+    offset=7021 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=7028 destination=0x647f5d0 unchecked_data=True
+    offset=7034 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=7043 destination=0x647f5e8 unchecked_data=True
+    offset=7049 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=7128 destination=0x647dd08 unchecked_data=True
+    offset=7138 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=7219 destination=0x3f3e630 registered=node115-w20-unattributed-b-3f3e630
+    offset=7242 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=7250 destination=0x63f0a50 registered=None
+    offset=7263 destination=0x3f401a0 registered=node115-w20-unattributed-b-3f401a0
+    offset=7274 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=7290 destination=0x3f1ff80 registered=node115-json-result-variants-3f1ff80
+    offset=7311 destination=0x3f1ff80 registered=node115-json-result-variants-3f1ff80
+    offset=7332 destination=0x3f1ff80 registered=node115-json-result-variants-3f1ff80
+    offset=7353 destination=0x3f1ff80 registered=node115-json-result-variants-3f1ff80
+    offset=7361 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=7448 destination=0x3f3e630 registered=node115-w20-unattributed-b-3f3e630
+    offset=7474 destination=0x3f401a0 registered=node115-w20-unattributed-b-3f401a0
+    offset=7482 destination=0x63f0a50 registered=None
+    offset=7488 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 7492, "relocations": 105}
+NEGATIVE 0x40bcb50 bit 0 at +0x0 rejected: FAIL: 0x40bcb50: non-relocation differences at [0]
+NEGATIVE 0x40bcb50 bit 4 at +0x13 rejected: FAIL: 0x40bcb50: non-relocation differences at [19]
+NEGATIVE 0x40bcb50 bit 2 at +0x1dd rejected: FAIL: 0x40bcb50: non-relocation differences at [477]
+NEGATIVE 0x40bcb50 bit 3 at +0x400 rejected: FAIL: 0x40bcb50: non-relocation differences at [1024]
+NEGATIVE 0x40bcb50 bit 1 at +0xc88 rejected: FAIL: 0x40bcb50: non-relocation differences at [3208]
+NEGATIVE 0x40bcb50 bit 2 at +0x125f rejected: FAIL: 0x40bcb50: non-relocation differences at [4703]
+NEGATIVE 0x40bcb50 bit 6 at +0x17ae rejected: FAIL: 0x40bcb50: non-relocation differences at [6062]
+NEGATIVE 0x40bcb50 bit 5 at +0x1d3e rejected: FAIL: 0x40bcb50: non-relocation differences at [7486]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x40bcb50: non-relocation differences at [125]
+SELF-TEST OK: 8 bit controls, 62 E8/E9 destinations at FDE starts
+Direct-call check allows _Unwind_Resume through the PLT
+Caller, 50 switch targets and both epoch defaults confirmed
+Visitor, six one-byte duplicate keys, Display references and format templates confirmed
+Location +0x1b4d read.rs target 570:9 probe 597:9
+Location +0x1b5a de.rs target 1849:17 probe 1849:17
+Location +0x1b67 de.rs target 1838:17 probe 1838:17
+Location +0x1b74 de.rs target 1838:17 probe 1838:17
+Location +0x1b83 de.rs target 1849:17 probe 1849:17
+Location +0x1bd8 read.rs target 570:9 probe 597:9
