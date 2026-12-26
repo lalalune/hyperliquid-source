@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify node #115 direct callers and MessagePack key prefixes for Spot/Mark codecs."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -74,18 +81,18 @@ def extract(data):
         call_bytes = bytes_at(site, 5).hex()
         if call_bytes != expected['call_bytes']:
             raise ValueError(f'{site:#x}: call instruction bytes changed')
-        if site + 5 + struct.unpack('<i', bytes.fromhex(call_bytes)[1:])[0] != entry:
+        if site + 5 + struct.unpack('<i', strict_fromhex(call_bytes)[1:])[0] != entry:
             raise ValueError(f'{site:#x}: call destination mismatch')
         owners = [f for f in fdes if f['start'] <= site < f['end']]
         if len(owners) != 1 or (owners[0]['start'], owners[0]['end']) != expected['fde']:
             raise ValueError(f'{site:#x}: containing FDE changed or ambiguous')
         prefix = []
         for address, raw in expected['prefix']:
-            observed = bytes_at(address, len(bytes.fromhex(raw))).hex()
+            observed = bytes_at(address, len(strict_fromhex(raw))).hex()
             if observed != raw:
                 raise ValueError(f'{address:#x}: map-prefix store bytes changed')
             prefix.append({'address': address, 'instruction_bytes': observed,
-                           'stored_byte': bytes.fromhex(raw)[-1]})
+                           'stored_byte': strict_fromhex(raw)[-1]})
         rows.append({'serializer_entry': entry, 'call_site': site,
                      'call_bytes': call_bytes,
                      'containing_fde': {'start': owners[0]['start'], 'end': owners[0]['end']},
