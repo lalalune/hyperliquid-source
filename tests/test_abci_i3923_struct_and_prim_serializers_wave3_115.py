@@ -27,6 +27,7 @@ class AbciStructAndPrimSerializersWave3Test(unittest.TestCase):
         manifest = PACKET_DIR / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 6)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'README.md', 'bodies.bin', 'records.json', 'struct_and_prim_serializers.rs', 'targets.json', 'verify.py'})
         for ln in lines:
             digest, fname = ln.split(None, 1)
             p = PACKET_DIR / fname.strip()
