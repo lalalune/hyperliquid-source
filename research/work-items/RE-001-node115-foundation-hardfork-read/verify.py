@@ -66,7 +66,18 @@ def destinations(image, va, model):
     return [va + f['offset'] + 4 + struct.unpack_from('<i', code, f['offset'])[0] for f in model['fields']]
 
 
+EXPECTED_OFFLINE_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', '3.12.3 pyelftools 0.33', '== build a', '0000000000000000 0000000000000030 t core::ptr::drop_in_place::<probe::Output>', '0000000000000000 000000000000065e T probe::read', '0000000000000000 0000000000000080 T probe::dispatch', '== build b', '0000000000000000 0000000000000030 t core::ptr::drop_in_place::<probe::Output>', '0000000000000000 000000000000065e T probe::read', '0000000000000000 0000000000000080 T probe::dispatch', '== control nosink', '0000000000000000 0000000000000030 t core::ptr::drop_in_place::<probe::Output>', '0000000000000000 000000000000065e T probe::read', '0000000000000000 0000000000000080 T probe::dispatch', 'a 0000000000000000 0000000000000030 t core::ptr::drop_in_place::<probe::Hashes>', 'a 0000000000000000 0000000000000678 T probe::hashes', 'b 0000000000000000 0000000000000030 t core::ptr::drop_in_place::<probe::Hashes>', 'b 0000000000000000 0000000000000678 T probe::hashes', 'n 0000000000000000 000000000000003b t core::ptr::drop_in_place::<core::option::Option<probe::Hashes>>', 'n 0000000000000000 000000000000067f T probe::hashes', '== verify with builds', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'Two builds agree', "40 destinations equal 0x5647da0 with {'0x4e45700': '0x4e46b50', '0x562a660': '0x5637a00'} and one landing pad fewer", '0x5647720 1526 / 1656 raw, 40 bound, 1496 unmasked, LSDA 68 rejected 1656 flips + 2 lengths', 'payload drop 0x5637a00 equals drop_in_place::<Hashes> outside 2 GOT fields', 'Rejected control without a second payload owner: 1663 vs 1656 53286eae7ad51cbf0be8312df08131b75e9237d3d7d03b480edaf99653714d37', 'registered node115-foundation-hardfork-read-5647720 in research/byte-windows/fp-foundation.json', '== verify stored', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', "40 destinations equal 0x5647da0 with {'0x4e45700': '0x4e46b50', '0x562a660': '0x5637a00'} and one landing pad fewer", '0x5647720 1526 / 1656 raw, 40 bound, 1496 unmasked, LSDA 68 rejected 1656 flips + 2 lengths', 'registered node115-foundation-hardfork-read-5647720 in research/byte-windows/fp-foundation.json', '== test', '2 passed in 3.33s']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     p = argparse.ArgumentParser()
     p.add_argument('--builds', nargs=2, type=Path)
     p.add_argument('--nosink', type=Path, help='control build without the second payload owner')
