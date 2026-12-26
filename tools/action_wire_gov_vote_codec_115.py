@@ -318,11 +318,12 @@ def decode(image, va):
         kw['size'] = 1 if not op & 1 else size
         kw.update(op='mov', reg=0, rm=('mem', None, None, 1, addr, False),
                   ext='to_rm' if op & 2 else 'to_reg')
-    elif two and op in (0x0fb6, 0x0fb7):
+    elif two and op in (0x0fb6, 0x0fb7, 0x0fbe, 0x0fbf):
         reg, rm, _ = modrm()
-        if op == 0x0fb6 and not rex and rm[0] == 'reg' and rm[1] >= 4:
+        if op in (0x0fb6, 0x0fbe) and not rex and rm[0] == 'reg' and rm[1] >= 4:
             raise Reject('legacy high-byte register at 0x%x' % va)
-        kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
+        kw.update(op={0x0fb6: 'movzx8', 0x0fb7: 'movzx16',
+                      0x0fbe: 'movsx8', 0x0fbf: 'movsx16'}[op], reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
@@ -553,6 +554,10 @@ class Machine:
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+            elif op == 'movsx8':
+                self.put(('reg', ins.reg), sx(self.get(ins.rm, 1), 8), size)
+            elif op == 'movsx16':
+                self.put(('reg', ins.reg), sx(self.get(ins.rm, 2), 16), size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movdqa_load':
