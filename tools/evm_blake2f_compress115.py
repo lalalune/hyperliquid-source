@@ -367,6 +367,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0x52, 0x53):
+        two = window[pos]; pos += 1
+        reg, rm = modrm(True)
+        return finish("rsqrtps" if two == 0x52 else "rcpps", ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1048,6 +1052,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("rcpps", "rsqrtps"):
+            import struct as _st, math as _math
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _b = _st.unpack("<4f", source.to_bytes(16, "little"))
+            _f = (lambda x: 1.0 / x) if op == "rcpps" else (lambda x: 1.0 / _math.sqrt(x))
+            self.xmm[row.a[1]] = int.from_bytes(
+                _st.pack("<4f", *(_f(x) for x in _b)), "little")
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
