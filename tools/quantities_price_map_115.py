@@ -801,7 +801,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = self.df = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -876,6 +876,9 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        # AF is the carry/borrow out of bit 3 (Intel SDM), defined
+        # for add/subtract including the ADC/SBB carry input.
+        self.af = bool((left ^ right ^ result) >> 4 & 1)
         return result
 
     def push(self, value, width=8):
@@ -962,11 +965,12 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
-            # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
+            # Modelled status bits (including AF and DF) plus the
+            # reserved 1 and IF, the ordinary CPL3 image.
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(getattr(self, "af", False)) << 4
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(getattr(self, "df", False)) << 10
                      | int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
@@ -980,10 +984,12 @@ class Machine:
                 # is not modelled, so refuse instead of dropping it.
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
-            # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # Only the modelled status flags load (AF and DF
+            # included); IF/IOPL/NT/VM cannot load at CPL3.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
+            self.df = bool(value & 0x400)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
