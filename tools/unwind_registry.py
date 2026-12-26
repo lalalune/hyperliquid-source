@@ -12,6 +12,13 @@ Provides:
 
 Static parsing only; the captured node binary is never executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 from collections import Counter
 import hashlib
@@ -99,14 +106,14 @@ def frame_digest(frame):
 
 def compiled_frame(row):
     """Unwind record of one COMPILED_RECORD_LEDGERS row, parsed from its bytes and not taken from its verdict."""
-    fde, blob = bytes.fromhex(row["fde"]), bytes.fromhex(row["cie"])
+    fde, blob = strict_fromhex(row["fde"]), strict_fromhex(row["cie"])
     cie = uc.parse_cie(blob, 0, 8, len(blob), 0, 0)
     blank, field = uc.blank_personality(blob, cie["augmentation"])
     names = {at: name for at, _, name, _ in row["cie_relocations"]}
     lsda = None
     if row["lsda"] is not None:
         types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
-        table = bytes.fromhex(row["lsda"])
+        table = strict_fromhex(row["lsda"])
         lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
     return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
                      blank, None if field is None else uc.plain(names[field]), lsda)
