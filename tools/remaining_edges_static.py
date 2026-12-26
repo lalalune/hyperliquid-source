@@ -48,6 +48,52 @@ from .rela.dyn addends; the TLS facts come from the
 PT_TLS program header and the .tdata template bytes.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -272,7 +318,7 @@ def fde_extents(data):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        extents.add((int(lo, 16), int(hi, 16)))
+        extents.add((strict_int(lo, 16), strict_int(hi, 16)))
     return extents
 
 
@@ -361,7 +407,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16), m.group(3).strip()))
+            rows.append((strict_int(m.group(1), 16), m.group(3).strip()))
     return rows
 
 
@@ -400,7 +446,7 @@ def store_census(data, start, end, bases=None):
             if raw_disp in ('', '+'):
                 disp = 0
             else:
-                disp = int(raw_disp, 0)
+                disp = strict_int(raw_disp, 0)
         if bases is not None and base not in bases:
             continue
         found.append({'site': hex(va), 'base': base, 'disp': disp})
@@ -430,7 +476,7 @@ def access_census(data, start, end, disps, bases=None):
         for m in re.finditer(r'([+-]?0x[0-9a-f]+)?\((%\w+)',
                              text):
             raw_disp, base = m.group(1), m.group(2)[1:]
-            disp = int(raw_disp, 0) if raw_disp else 0
+            disp = strict_int(raw_disp, 0) if raw_disp else 0
             if disp not in disps:
                 continue
             if bases is not None and base not in bases:
@@ -484,7 +530,7 @@ def byte_store_census(data, start, end):
             m = re.match(r'^(.*)\(%(\w+)', dst)
             check(m is not None, f'unparsed store dst {dst}')
             raw_disp, base = m.group(1), m.group(2)
-            disp = 0 if raw_disp in ('', '+') else int(raw_disp, 0)
+            disp = 0 if raw_disp in ('', '+') else strict_int(raw_disp, 0)
         found.append({'site': hex(va), 'base': base, 'disp': disp})
     return found
 
