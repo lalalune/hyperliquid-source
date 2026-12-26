@@ -364,6 +364,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xD2:
+        # Group 2 byte shift/rotate by CL (Intel SDM Vol. 2).
+        reg, rm = modrm()
+        if reg & 7 not in SHIFTS:
+            raise EvidenceError("unsupported shift at %#x" % va)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
