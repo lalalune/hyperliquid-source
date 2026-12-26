@@ -464,6 +464,12 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x01 and not (opsize or rep or repne) and window[pos] in (0xCA, 0xCB):
+            # CLAC/STAC clear/set EFLAGS.AC (bit 18); other 0F 01
+            # forms (SWAPGS, XGETBV, ...) stay undecodable.
+            name = "clac" if window[pos] == 0xCA else "stac"
+            pos += 1
+            return finish(name)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -839,6 +845,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.ac = False
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1293,6 +1300,8 @@ class Machine:
                 self.unsupported_flags.discard("cf")
         elif op in ("cld", "std"):
             self.df = op == "std"
+        elif op in ("clac", "stac"):
+            self.ac = op == "stac"
         elif op == "lahf":
             # AH = SF:ZF:0:AF:0:PF:1:CF. Integer PF/AF are unmodeled
             # here, so this refuses after ALU ops exactly as JP does;
@@ -1313,13 +1322,14 @@ class Machine:
             self.cf = bool(ah & 0x01)
             self.unsupported_flags.difference_update(("sf", "zf", "af", "pf", "cf"))
         elif op == "pushf":
-            # Status bits plus the reserved 1 and IF, the ordinary
-            # CPL3 image (IOPL/NT/AC/ID are not modeled and read 0).
+            # Status bits plus the reserved 1, IF and AC, the ordinary
+            # CPL3 image (IOPL/NT/ID are not modeled and read 0).
             # Refuses when a status bit it would copy is unmodeled.
             self.require_flags(("cf", "pf", "af", "zf", "sf", "of"))
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2 | int(self.af) << 4
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.df) << 10 | int(self.of) << 11)
+                     | int(self.df) << 10 | int(self.of) << 11
+                     | int(self.ac) << 18)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -1332,8 +1342,8 @@ class Machine:
                 # is not modeled, so refuse instead of dropping it.
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
-            # Only the modeled status flags and DF load. IF/IOPL/NT/VM
-            # cannot load at CPL3; AC/ID/RF are not modeled.
+            # Only the modeled status flags, DF and AC load. IF/IOPL/NT/VM
+            # cannot load at CPL3; ID/RF are not modeled.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
             self.af = bool(value & 0x010)
@@ -1341,6 +1351,7 @@ class Machine:
             self.sf = bool(value & 0x080)
             self.df = bool(value & 0x400)
             self.of = bool(value & 0x800)
+            self.ac = bool(value & (1 << 18))
             self.unsupported_flags.difference_update(
                 ("cf", "pf", "af", "zf", "sf", "of"))
         elif op == "xlat":
