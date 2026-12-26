@@ -609,7 +609,7 @@ def generate(binary, output):
         if any(f'pc={start:016x}..{end:016x}' in line for start, end in ranges)
     ]
     require(len(lines) == len(report['frames']), 'Retained readelf frame changed')
-    (output / 'frames.txt').write_text('\n'.join(lines) + '\n')
+    (output / 'frames.txt').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     exports = {}
     specs = dict(OWNERS)
     specs.update(CALLERS)
@@ -638,10 +638,10 @@ def generate(binary, output):
                     f'{name} required site is not native instruction start: {hx(site)}')
         safe_name = f'{name}_{start:x}_{end:x}_objdump.txt'
         rendered = asm.replace(str(binary), '<authenticated-node115>')
-        (output / safe_name).write_text(rendered)
+        (output / safe_name).write_text(rendered, encoding="utf-8", newline="\n")
         exports[name] = {'file': safe_name, 'sha256': sha(rendered.encode())}
     report['source_exports'] = exports
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     return report
 
 
