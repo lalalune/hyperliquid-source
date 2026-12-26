@@ -347,6 +347,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xAE, 0xAF):
+        # SCAS/SCASB (Intel SDM Vol. 2): compare AL/eAX with [RDI], RDI +=/-= width.
+        return finish("scas", w=1 if byte == 0xAE else width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1030,6 +1033,18 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "scas":
+            mask = (1 << (8 * width)) - 1
+            left, right = self.regs[0] & mask, self.memory.read(self.regs[7], width) & mask
+            result = (left - right) & mask
+            self.zf = result == 0
+            self.sf = bool(result >> (8 * width - 1))
+            self.cf = left < right
+            self.of = bool(((left ^ right) & (left ^ result)) >> (8 * width - 1) & 1)
+            self.pf = bin(result & 0xFF).count("1") % 2 == 0
+            self.af = bool((left ^ right ^ result) & 0x10)
+            step = -width if getattr(self, "df", False) else width
+            self.regs[7] = (self.regs[7] + step) & ((1 << 64) - 1)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
