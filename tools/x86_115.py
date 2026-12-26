@@ -556,6 +556,18 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x5B:
+            # 0F 5B CVTDQ2PS; 66 0F 5B CVTPS2DQ; F3 0F 5B CVTTPS2DQ
+            if opsize:
+                reg, rm = modrm(True)
+                return finish("cvtps2dq", ("x", reg), rm, 16)
+            if rep:
+                reg, rm = modrm(True)
+                return finish("cvttps2dq", ("x", reg), rm, 16)
+            if repne:
+                raise EvidenceError("undecodable 0f5b form at %#x" % va)
+            reg, rm = modrm(True)
+            return finish("cvtdq2ps", ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1791,6 +1803,21 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            source, value = self.vector(row.b), 0
+            for index in range(4):
+                lane = (source >> (32 * index)) & MASK[4]
+                if op == "cvtdq2ps":
+                    signed = lane - (1 << 32) if lane & SIGN[4] else lane
+                    bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
+                else:
+                    number = struct.unpack("<f", struct.pack("<I", lane))[0]
+                    if number != number or number >= 2147483648.0 or number < -2147483648.0:
+                        bits = SIGN[4]
+                    else:
+                        bits = int(number if op == "cvttps2dq" else round(number)) & MASK[4]
+                value |= bits << (32 * index)
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
