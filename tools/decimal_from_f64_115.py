@@ -53,6 +53,33 @@ class Machine(cpu.Machine):
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 3 and key[1] == 0x38 and key[2] == 0x10 and insn.wide16:
+            # pblendvb (66 0f 38 10): each byte is taken from the source
+            # when the sign bit of the matching xmm0 mask byte is set,
+            # else the destination byte is kept.  F2/F3 prefixes are #UD.
+            if insn.rep:
+                raise cpu.ToolError(f"prefixed pblendvb at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                # The m128 form faults on a misaligned operand, like the
+                # other legacy-SSE forms in this evaluator.
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None or self.xmm[0] is None:
+                # An unknown operand makes the destination unknown, as the
+                # shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            dst, mask = self.xmm[reg], self.xmm[0]
+            self.xmm[reg] = bytes(
+                src[i] if mask[i] & 0x80 else dst[i] for i in range(16))
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
