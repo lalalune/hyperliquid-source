@@ -414,6 +414,11 @@ class Machine:
         idx = ops[0][1]
         rsp = self.regs[RSP]
         lo = rsp - RAM_BASE
+        if not (0 <= lo and lo + 8 <= RAM_SIZE):
+            # Without this check a pop with rsp outside the model dies
+            # with IndexError on the raw valid[lo+i] indexing instead of
+            # refusing with Unmodelled like load/store and i_push do.
+            raise Unmodelled(f'read outside RAM {rsp:#x} at {self.pc:#x}')
         self.regs[idx] = int.from_bytes(self.ram[lo:lo + 8], 'little')
         self.known[idx] = sum(0xff << (8 * i) for i in range(8) if self.valid[lo + i])
         self.regs[RSP] = rsp + 8
