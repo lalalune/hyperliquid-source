@@ -356,6 +356,24 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x40:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vdpps", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x41:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vdppd", ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1461,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vdpps", "vdppd"):
+            # Packed dot products, 128-bit (VEX.66.0F3A 40
+            # vdpps, 41 vdppd, imm8): the imm8 select bits
+            # (vdpps imm8[7:4], vdppd imm8[5:4]) choose
+            # which lane products of the first source
+            # (vvvv) and second source are summed, and the
+            # imm8 mask bits (vdpps imm8[3:0], vdppd
+            # imm8[1:0]) choose which destination lanes
+            # receive the sum, the rest zero; unselected
+            # products contribute nothing (Intel SDM).
+            first = self.xmm[row.cc].to_bytes(16, "little")
+            second = self.vector(row.b).to_bytes(16, "little")
+            if op == "vdpps":
+                left = struct.unpack("<4f", first)
+                right = struct.unpack("<4f", second)
+                count = 4
+            else:
+                left = struct.unpack("<2d", first)
+                right = struct.unpack("<2d", second)
+                count = 2
+            total = None
+            for lane in range(count):
+                if row.target >> (4 + lane) & 1:
+                    product = left[lane] * right[lane]
+                    total = (product if total is None
+                             else total + product)
+            if total is None:
+                total = 0.0
+            lanes = [total if row.target >> lane & 1 else 0.0
+                     for lane in range(count)]
+            if op == "vdpps":
+                try:
+                    packed = struct.pack("<4f", *lanes)
+                except OverflowError:
+                    packed = struct.pack(
+                        "<4f",
+                        *[float("inf") if lane > 0 else
+                          float("-inf") if lane < 0 else lane
+                          for lane in lanes])
+            else:
+                packed = struct.pack("<2d", *lanes)
+            self.xmm[row.a[1]] = int.from_bytes(packed, "little")
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
