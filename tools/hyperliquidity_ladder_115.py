@@ -235,6 +235,17 @@ class Machine(cpu.Machine):
             else:  # PANDN: (not dest) and src, dest is first operand
                 self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(dest, src))
             return
+        if two == 0x69:
+            # 66 0F 69 /r PUNPCKHWD xmm1, xmm2/m128: interleave the
+            # high four words of dest and source, dest word first.
+            # Bare form is MMX and F2/F3/F0/67 forms fail closed;
+            # unaligned m128 faults in x128(); EFLAGS untouched.
+            if mand != 0x66 or bad_prefix:
+                cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 69 not modelled at {here:#x}")
+            src = self.x128(self.operand(insn))
+            self.xmm[reg] = None if dest is None or src is None else b"".join(
+                dest[8 + 2 * i:10 + 2 * i] + src[8 + 2 * i:10 + 2 * i] for i in range(4))
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
