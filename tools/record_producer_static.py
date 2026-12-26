@@ -1228,6 +1228,8 @@ def caller_census(data):
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
+    if len(body) != size:
+        raise ValueError('.text section is truncated')
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
     while i != -1:
@@ -1279,6 +1281,8 @@ def rip_references(data, target):
     base = text_sec['address']
     body = bytes(data[text_sec['offset']:
                       text_sec['offset'] + text_sec['size']])
+    if len(body) != text_sec['size']:
+        raise ValueError('.text section is truncated')
     hits = []
     for rex in (0x48, 0x4C, 0x49, 0x4D, 0xFF):
         i = body.find(bytes([rex]))
@@ -1305,6 +1309,9 @@ def rip_references(data, target):
 def slot_census(data):
     """The six indirect-invocation boundaries, from the relocations."""
     rela = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if rela['size'] % 24 or rela['offset'] < 0 \
+            or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     entries = {}
     for i in range(rela['size'] // 24):
         off, typ, add = struct.unpack_from('<QQq', data,
