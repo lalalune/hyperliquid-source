@@ -83,7 +83,25 @@ def norm(code):
     return out
 
 
+EXPECTED_SCOPE_4F18BD0_RS_EXACT = ['// Second probe, for 0x4f18bd0: unit result (tail-call bypass) and an', '// environment owning Option<(Arc, String, u64)> whose None skips every drop.', 'pub mod chans {', '    use super::*;', '    use std::hint::black_box;', '    #[inline(never)]', '    #[track_caller]', '    pub fn drive2(id: &LockId, x: &[u64; 2], a: bool) {', '        let job: Option<(std::sync::Arc<[u64; 4]>, String, u64)> = black_box(None);', '        let y = black_box([0u64; 4]);', '        let env = (job, x, &y);', '        scope(id, #[inline(never)] move || work(env), a);', '    }', '}']
+
+def scope_4f18bd0_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_SCOPE_4F18BD0_RS_EXACT else 'scope-4f18bd0.rs'
+
+EXPECTED_SCOPE_RS_EXACT = ['// Spawned worker scope: the environment owns a Vec of 24-byte items with an', '// out-of-line drop, plus three borrowed words; the result is returned in memory.', 'pub mod chans {', '    use super::*;', '    use std::hint::black_box;', '', '    pub struct Item([u64; 3]);', '', '    impl Drop for Item {', '        #[inline(never)]', '        fn drop(&mut self) {', '            work(&self.0)', '        }', '    }', '', '    #[inline(never)]', '    #[track_caller]', '    pub fn drive2(id: &LockId, x: &[u64; 2], a: bool) {', '        let items: Vec<Item> = black_box(Vec::new());', '        let y = black_box([0u64; 4]);', '        let env = (items, x, &y, x);', '        black_box(scope(id, #[inline(never)] move || ret::<_, [u64; 16]>(env), a));', '    }', '}']
+
+def scope_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_SCOPE_RS_EXACT else 'scope.rs'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if scope_4f18bd0_rs_exact_mismatch(open(_exact_dir / 'scope-4f18bd0.rs').read().splitlines()):
+        raise AssertionError('scope-4f18bd0.rs exact mismatch')
+    if scope_rs_exact_mismatch(open(_exact_dir / 'scope.rs').read().splitlines()):
+        raise AssertionError('scope.rs exact mismatch')
     target = lock.Target()
     print("node115", lock.SHA)
     bodies, tables = {}, {}
