@@ -16,6 +16,26 @@ import build  # noqa: E402
 from build import compare, text, sha, sib_source, edge_ok, BIN, DATA_DELTA  # noqa: E402
 import struct  # noqa: E402
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ git rev-parse HEAD (selection base)', '9044b447e9a9683cf92717159c6a5838048019db', '$ python3 work/prsodd/clus.py   (clusters, bytes, unregistered upper-half twins sharing a masked key with a registered window)', '144 84304 437', '$ python3 work/prsodd/twins.py  (qualifying twins, bytes, non-qualifying)', "232 59765 Counter({'nq': 205})", '$ exclusions: twins appearing as "start": N in other work-items', '117', '$ python3 work/prsodd/callers.py', '218 20 0', '$ python3 work/prsodd/mkpairs.py research/work-items/RE-001-node115-upper-twins-6  (records, component==sibling component)', '114 Counter({True: 97, False: 17})', '$ python3 build.py', 'records 114 bytes 15393 bodies 33 6972', '$ python3 verify.py', 'records 114 bytes 15393 raw_equal 0 sites 450 same_resolved 291 controls rejected 147 / 147']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+EXPECTED_EDGES_JSON_SHA256 = '547a4b3ce539edf583d706a9cee79e571765bbc0b819d9f48457e3c4245348f5'
+
+def edges_json_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_EDGES_JSON_SHA256 else 'edges.json'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+if edges_json_exact_mismatch(open(_exact_dir / 'edges.json', 'rb').read()):
+    raise AssertionError('edges.json exact mismatch')
+
+
 doc = json.loads((HERE / "comparison.json").read_text())
 blob = (HERE / "bodies.bin").read_bytes()
 assert doc["target_sha256"] == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
