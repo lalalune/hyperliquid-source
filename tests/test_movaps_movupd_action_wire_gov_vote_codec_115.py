@@ -65,6 +65,18 @@ class MovapsMovupdTest(unittest.TestCase):
         self.assertEqual(run(b"\x0f\x10\x00", SCRATCH + 1).xmm[0],
                          int.from_bytes(bytes(range(1, 17)), "little"))
 
+    def test_rep_repne_prefixed_forms_rejected(self):
+        # F2/F3 0F 28/29 are #UD and F2/F3 0F 10/11 are scalar
+        # MOVSD/MOVSS, not 16-byte moves: decode must refuse them.
+        # The F3 forms hit the global rep guard in decode() (only
+        # F3 0F 6F MOVDQU is admitted); F2 is never consumed as a
+        # prefix, so it reaches the unknown-opcode Reject.
+        for code in (b"\xf3\x0f\x28\x00", b"\xf2\x0f\x29\x00",
+                     b"\xf3\x0f\x10\x00", b"\xf2\x0f\x11\x00",
+                     b"\xf3\x66\x0f\x28\x00", b"\x66\xf3\x0f\x10\x00"):
+            with self.assertRaises(mod.Reject):
+                run(code, SCRATCH)
+
 
 if __name__ == "__main__":
     unittest.main()
