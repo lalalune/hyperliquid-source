@@ -13,7 +13,7 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 class VaultsSubAccountModifyNarrowTests(unittest.TestCase):
     def test_manifest(self):
         entries = [l.split(None, 1) for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertEqual(len(entries), 18)
+        self.assertEqual({rel.strip() for _, rel in entries}, {'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/eq/Cargo.toml', 'harness/eq/src/lib.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/err.rs', 'harness/l1/src/hash.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/map.rs', 'harness/l1/src/sub_account.rs', 'harness/l1/src/vault.rs', 'narrow.py', 'offline.log', 'README.md'})
         for digest, rel in entries:
             self.assertEqual(hashlib.sha256((PACKET / rel.strip()).read_bytes()).hexdigest(), digest, rel)
 
