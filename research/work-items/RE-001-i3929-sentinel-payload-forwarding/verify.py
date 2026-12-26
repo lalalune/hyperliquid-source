@@ -1,4 +1,16 @@
 """Compare the signed-overflow branch before a second conversion on normal and unwind paths."""
+
+EXPECTED_OFFLINE_EXACT = ['0x23fade0 1 0x194c500 0x2399cf0', '0x23faf80 1 0x1a31200 0x2399bb0', '0x38d03a0 1 0x31a8300 0x3877250', '0x38d0540 1 0x3157750 0x3877390', '0x5918260 1 0x4c02160 0x58c2440', '0x5918400 1 0x4a20980 0x58c25f0', 'registered 6 504 456 456']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
 import csv
 import os
 import re
