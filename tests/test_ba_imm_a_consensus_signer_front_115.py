@@ -15,7 +15,7 @@ def make():
 
 class BitTestImmTests(unittest.TestCase):
     def test_decode(self):
-        for modrm, op in ((0xE3, "bt"), (0xEB, "btsi"), (0xF3, "btrci"), (0xFB, "btci")):
+        for modrm, op in ((0xE3, "bt"), (0xEB, "bts"), (0xF3, "btr"), (0xFB, "btc")):
             row = target.decode(window([0x48, 0x0F, 0xBA, modrm, 0x03]), 0x1000)
             self.assertEqual((row.op, row.width, row.b), (op, 8, ("i", 3)))
             self.assertEqual(row.a, ("r", target.RBX))

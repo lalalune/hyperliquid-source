@@ -27,7 +27,7 @@ class BtrBtcTests(unittest.TestCase):
         for target in TARGETS:
             # 48 0f b3 d8 = btr rax, rbx: CF gets the old bit, bit is cleared.
             row, m = self.step_bytes(target, b"\x48\x0f\xb3\xd8", rax=0xFF, rbx=3)
-            self.assertEqual((row.op, row.width), ("btrc", 8))
+            self.assertEqual((row.op, row.width), ("btr", 8))
             self.assertEqual(m.regs[0], 0xF7)
             self.assertTrue(m.cf)
             row, m = self.step_bytes(target, b"\x48\x0f\xb3\xd8", rax=0xF7, rbx=3)
@@ -46,15 +46,15 @@ class BtrBtcTests(unittest.TestCase):
         for target in TARGETS:
             # 48 0f ba e8 05 = bts rax, 5; /6 (f0) = btr; /7 (f8) = btc.
             row, m = self.step_bytes(target, b"\x48\x0f\xba\xe8\x05", rax=0x0)
-            self.assertEqual(row.op, "btsi")
+            self.assertEqual(row.op, "bts")
             self.assertEqual(m.regs[0], 0x20)
             self.assertFalse(m.cf)
             row, m = self.step_bytes(target, b"\x48\x0f\xba\xf0\x05", rax=0xFF)
-            self.assertEqual(row.op, "btrci")
+            self.assertEqual(row.op, "btr")
             self.assertEqual(m.regs[0], 0xDF)
             self.assertTrue(m.cf)
             row, m = self.step_bytes(target, b"\x48\x0f\xba\xf8\x05", rax=0xFF)
-            self.assertEqual(row.op, "btci")
+            self.assertEqual(row.op, "btc")
             self.assertEqual(m.regs[0], 0xDF)
             self.assertTrue(m.cf)
             # Existing /4 bt imm8 still only sets CF.
@@ -81,13 +81,32 @@ class BtrBtcTests(unittest.TestCase):
             self.assertTrue(m.cf)
 
 
-    def test_register_index_outside_a_memory_word_refused(self):
-        # bt/bts/btr/btc [rax], rbx: rbx is a signed bit offset there, not masked.
+    def test_register_index_outside_a_memory_word_is_signed_offset(self):
+        # bt/bts/btr/btc [rax], rbx: rbx is a signed bit offset there,
+        # not masked and not refused outside the addressed word; the
+        # byte at base + (signed_index >> 3) is addressed. Covered in
+        # depth by test_bt_btr_opcodes_consensus_115.
         for target in TARGETS:
+            m = target.Machine.__new__(target.Machine)
+            m.regs = [0] * 16
+            m.cf = m.zf = m.sf = m.of = m.pf = False
+            class _Mem:
+                def __init__(self):
+                    self.data = bytearray(64)
+                def read(self, addr, count):
+                    return int.from_bytes(self.data[addr - 0x10000:addr - 0x10000 + count], "little")
+                def write(self, addr, count, value):
+                    self.data[addr - 0x10000:addr - 0x10000 + count] = value.to_bytes(count, "little")
+            m.memory = _Mem()
+            m.memory.data[40] = 0xFF  # base + 8, for index 64
             for opcode in (0xA3, 0xAB, 0xB3, 0xBB):
-                for index in (64, (1 << 64) - 1):
-                    with self.assertRaises(target.Halt):
-                        self.step_bytes(target, bytes([0x48, 0x0F, opcode, 0x18]), rbx=index)
+                buf = bytes([0x48, 0x0F, opcode, 0x18]) + b"\x90" * 16
+                row = target.decode(lambda va, n: buf[va - 0x1000:va - 0x1000 + n], 0x1000)
+                m.memory.data[40] = 0xFF
+                m.regs[0] = 0x10000 + 32
+                m.regs[3] = 64
+                m.step(row)
+                self.assertTrue(m.cf)
 
 
 if __name__ == "__main__":
