@@ -386,6 +386,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xF5, 0xF8, 0xF9):
+        # CLC/STC/CMC (Intel SDM Vol. 2) clear, set and complement
+        # CF. None was decoded, so all three were refused even
+        # though Machine already models CF (pushf/adc/sbb read it).
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte])
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -944,6 +949,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("clc", "stc", "cmc"):
+            self.cf = False if op == "clc" else True if op == "stc" else not self.cf
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
