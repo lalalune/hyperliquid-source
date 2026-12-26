@@ -365,7 +365,7 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
-        return finish("ret")
+        return finish("ret", w=2 if opsize and not wide else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -399,7 +399,7 @@ def decode(read, va):
         if kind in (0, 1):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
         if byte == 0xFF and kind == 2:
-            return finish("calli", rm, w=8)
+            return finish("calli", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte == 0x0F:
         two = window[pos]
@@ -840,13 +840,13 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
-    def pop(self):
-        value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+    def pop(self, width=8):
+        value = self.memory.read(self.regs[RSP], width)
+        self.regs[RSP] += width
         return value
 
     def stub(self, hook):
@@ -967,16 +967,16 @@ class Machine:
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
         elif op == "calli":
-            target = self.get(row.a, 8)
+            target = self.get(row.a, width)
             if target in self.real:
-                self.push(row.next)
+                self.push(row.next, width)
                 return target
             hook = self.slots.get(target)
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
         elif op == "ret":
-            return self.pop()
+            return self.pop(width)
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
