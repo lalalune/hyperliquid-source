@@ -31,6 +31,52 @@ This tool:
 4. proves 100% instruction coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -608,23 +654,23 @@ class Machine:
     def setf(self, w, res, a=None, b=None, kind='logic'):
         m = (1 << w) - 1
         r = res & m
-        self.flags['z'] = int(r == 0)
+        self.flags['z'] = strict_int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
-        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
+        self.flags['p'] = strict_int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
-            self.flags['c'] = int(a < b)
-            self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a < b)
+            self.flags['o'] = strict_int(sx(a, w) - sx(b, w) != sx(r, w))
         elif kind == 'add':
-            self.flags['c'] = int(a + b > m)
-            self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a + b > m)
+            self.flags['o'] = strict_int(sx(a, w) + sx(b, w) != sx(r, w))
         return r
 
     def cond(self, cc):
         f = self.flags
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
-             int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
+             strict_int(f['s'] != f['o']), strict_int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
         return bool(v) ^ bool(cc & 1)
@@ -839,7 +885,7 @@ def parse_spec(text):
             k = key.strip()
             if '/' in k:
                 v, w = k.split('/')
-                k = (int(v, 16), int(w))
+                k = (strict_int(v, 16), strict_int(w))
             cs = []
             for c in calls.split(','):
                 c = c.strip()
@@ -847,15 +893,15 @@ def parse_spec(text):
                     continue
                 f = c.split('~')
                 if f[0] == 'memcpy':
-                    cs.append(('memcpy', f[1], f[2], int(f[3], 16)))
+                    cs.append(('memcpy', f[1], f[2], strict_int(f[3], 16)))
                 elif f[0] == 'marker_u8':
                     cs.append(('marker_u8', f[1], 'des', 'M', 'M'))
                 else:
-                    cs.append((f[0], f[1], 'des', f[2], None if f[3] == '-' else int(f[3], 16),
-                               f[4], None if f[5] == '-' else int(f[5], 16)))
+                    cs.append((f[0], f[1], 'des', f[2], None if f[3] == '-' else strict_int(f[3], 16),
+                               f[4], None if f[5] == '-' else strict_int(f[5], 16)))
             arm.append((k, tuple(cs), parse_segs(toks.split())))
         spec.setdefault(label, []).append(arm)
-        if int(idx) != len(spec[label]) - 1:
+        if strict_int(idx) != len(spec[label]) - 1:
             raise ValueError(f'SPEC {label} index {idx} out of order')
     return spec
 
@@ -870,21 +916,21 @@ def parse_segs(toks):
         elif t == 'X':
             segs.append((0, 's', 1, 0, OUT_SIZE))
         elif t[0] == 'D':
-            segs.append((0, 'q', int(t[1:], 16)))
+            segs.append((0, 'q', strict_int(t[1:], 16)))
         elif t[0] == 'P':
             o, rest = t[1:].split('=')
             src, n = rest.split('+')
             k, i = src.split('.')
-            segs.append((int(o, 16), 's', int(k), int(i, 16), int(n, 16)))
+            segs.append((strict_int(o, 16), 's', strict_int(k), strict_int(i, 16), strict_int(n, 16)))
         elif t[0] == 'C':
             o, hx = t[1:].split('=')
-            segs.append((int(o, 16), 'c', bytes.fromhex(hx)))
+            segs.append((strict_int(o, 16), 'c', bytes.fromhex(hx)))
         elif t[0] == 'A':
             o, rest = t[1:].split('=')
             src, ma = rest.split('*')
             k, i = src.split('.')
             m, a = ma.split('+')
-            segs.append((int(o, 16), 'a', int(k), int(i, 16), int(m), int(a, 16)))
+            segs.append((strict_int(o, 16), 'a', strict_int(k), strict_int(i, 16), strict_int(m), strict_int(a, 16)))
         else:
             raise ValueError('bad segment token ' + t)
     return tuple(segs)
@@ -942,7 +988,7 @@ def reconstructed(spec, row, case, variant=None):
             if c[0] == 'memcpy':
                 continue
             dst = c[1]
-            nbytes = OUT_SIZE if dst == 'out' else frame - int(dst[3:], 16)
+            nbytes = OUT_SIZE if dst == 'out' else frame - strict_int(dst[3:], 16)
             bufs2[k] = stub_bytes(seed, k, c[0], nbytes, knob)
         first = bufs2.get(1)
         if key == '*' or (first is not None and head_matches(first, key)):
