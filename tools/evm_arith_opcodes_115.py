@@ -212,7 +212,7 @@ class XMachine(base.TraceMachine):
         elif op in (0x0fad, 0x0fac, 0x0fa4):
             if size != 64:
                 fail("shrd/shld width")
-            count = (self.regs[1] if op == 0x0fad else f["imm"]) & 63
+            count = (self.regs[1] if op == 0x0fad else f["imm"]) & 31  # SHLD/SHRD mask the count to 5 bits at every width
             a, c = self.get(f["rm"], 64, f, va), self.reg(f["reg"], 64, f)
             if op == 0x0fa4:
                 res = ((a << count) | (c >> (64 - count))) & M64 if count else a
