@@ -370,26 +370,69 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] & 7 == 5 and window[pos + 2] == 0x08 and window[pos + 3] in (0x2C, 0x2D):
-        # 128-bit EVEX forms (map 0F38, pp=66, L'L=00, z=0,
-        # b=0, aaa=000, V'=1): 2C packed vscalefpd (W=1) /
-        # vscalefps (W=0), 2D scalar vscalefsd (W=1) /
-        # vscalefss (W=0).  SRC1 (the value scaled) is in
-        # EVEX.vvvv, carried in cc; SRC2 (the scale) is r/m.
-        # Wider, masked, zeroing, broadcast and xmm16-31
-        # forms are not modelled and fall through.
-        wide_evex = bool(window[pos + 1] & 0x80)
-        src1 = (~window[pos + 1] >> 3) & 15
-        if window[pos + 3] == 0x2C:
-            op = "vscalefpd" if wide_evex else "vscalefps"
-        else:
-            op = "vscalefsd" if wide_evex else "vscalefss"
-        rex = ((4 if not window[pos] & 0x80 else 0)
-               | (2 if not window[pos] & 0x40 else 0)
-               | (1 if not window[pos] & 0x20 else 0))
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x2C, 0x2D):
+        # AVX512F/VL scale by exponent, 128-bit unmasked
+        # (EVEX.128.66.0F38: 2C vscalefps/pd, 2D
+        # vscalefss/sd, W=0 single / W=1 double): dest in
+        # ModRM reg (EVEX.R/R'), first source in
+        # EVEX.vvvv/V' (cc, NDS for packed and scalar),
+        # second source in r/m.  Only aaa=0, z=0, b=0,
+        # L'L=00 (P2 exactly 0x08) accepted; registers
+        # above xmm15 raise EvidenceError (no k regs).
+        # Disp8 scaled by operand size: 16 packed, 4
+        # scalar single, 8 scalar double.
+        op = {(0x2C, 0): "vscalefps", (0x2C, 1): "vscalefpd",
+              (0x2D, 0): "vscalefss", (0x2D, 1): "vscalefsd"}[
+                  (window[pos + 3], window[pos + 1] >> 7)]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        disp_scale = 16 if window[pos + 3] == 0x2C else (8 if window[pos + 1] & 0x80 else 4)
         pos += 4
-        reg, rm = modrm(True)
-        return finish(op, ("x", reg), rm, 16, cc=src1)
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vscalef register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vscalef register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16, cc=src)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1467,64 +1510,65 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
-        elif op in ("vscalefpd", "vscalefps", "vscalefsd", "vscalefss"):
-            # vscalefpd/vscalefps (EVEX.128.66.0F38 2C /r,
-            # W=1/0) and vscalefsd/vscalefss (2D /r, W=1/0):
-            # each destination lane is SRC1 (EVEX.vvvv,
-            # row.cc) times 2 raised to trunc(SRC2 lane),
-            # SRC2 being the r/m operand.  Scalar forms
-            # compute only the low lane and copy the upper
-            # bits from SRC1.  NaN inputs are quieted and
-            # propagated (SRC1 first); 0 scaled by 2^+inf
-            # and inf scaled by 2^-inf give the indefinite
-            # QNaN; overflow gives inf, underflow a signed
-            # zero, matching hardware.
-            lane_bytes = 8 if op in ("vscalefpd", "vscalefsd") else 4
-            fmt = "<d" if lane_bytes == 8 else "<f"
-            scalar = op in ("vscalefsd", "vscalefss")
-            read_bytes = lane_bytes if scalar else 16
+        elif op in ("vscalefps", "vscalefpd", "vscalefss", "vscalefsd"):
+            # AVX512F/VL scale by exponent, 128-bit
+            # unmasked (EVEX.128.66.0F38 2C/2D, NDS):
+            # dest = src1 (row.cc) scaled by
+            # 2**floor(src2 r/m) per element.  NaN in
+            # either source gives NaN; src2 +inf gives
+            # signed inf (NaN for zero src1), src2 -inf
+            # gives +0 (NaN for infinite src1); zero
+            # src1 gives +0 and infinite src1 keeps its
+            # sign for finite src2.  Overflow gives
+            # signed inf, underflow signed zero or a
+            # subnormal.  Scalar forms take the low
+            # elements and preserve upper bits of src1.
+            # Native-verified: ps [1.5,1.5,-2,3] by
+            # [2,2.9,-1.9,0.5] -> [6,6,-0.5,3].
+            double = op in ("vscalefpd", "vscalefsd")
+            scalar = op in ("vscalefss", "vscalefsd")
+            bits = 64 if double else 32
+            fmt = "<d" if double else "<f"
+            pack_fmt = "<Q" if double else "<I"
+            count = 1 if scalar else 128 // bits
             src1 = self.xmm[row.cc]
-            src2 = (self.xmm[row.b[1]] if row.b[0] == "x"
-                    else self.memory.read(self.address(row.b),
-                                          read_bytes))
-            lanes = 1 if scalar else 16 // lane_bytes
-            value = src1 & ~((1 << (8 * lane_bytes)) - 1) if scalar else 0
-            for lane in range(lanes):
-                shift = 8 * lane_bytes * lane
-                mask = (1 << (8 * lane_bytes)) - 1
-                a_bits = src1 >> shift & mask
-                b_bits = src2 >> shift & mask
-                a = struct.unpack(fmt, a_bits.to_bytes(lane_bytes, "little"))[0]
-                b = struct.unpack(fmt, b_bits.to_bytes(lane_bytes, "little"))[0]
-                quiet = 1 << (51 if lane_bytes == 8 else 22)
-                sign = a_bits & (1 << (8 * lane_bytes - 1))
-                if math.isnan(a):
-                    bits = a_bits | quiet
-                elif math.isnan(b):
-                    bits = b_bits | quiet
-                elif math.isinf(b) and b > 0:
-                    bits = (sign | (0x7FF << 52) if lane_bytes == 8
-                            else sign | (0xFF << 23))
-                    if a == 0:
-                        bits = (0xFFF8 << 48 if lane_bytes == 8
-                                else 0xFFC00000)
+            src2 = self.vector(row.b)
+            result = (src1 & ~((1 << bits) - 1)
+                      if scalar else 0)
+            for lane in range(count):
+                mask = (1 << bits) - 1
+                a = struct.unpack(fmt, struct.pack(
+                    pack_fmt, (src1 >> (bits * lane)) & mask))[0]
+                b = struct.unpack(fmt, struct.pack(
+                    pack_fmt, (src2 >> (bits * lane)) & mask))[0]
+                if math.isnan(a) or math.isnan(b):
+                    value = math.nan
                 elif math.isinf(b):
-                    bits = sign
-                    if math.isinf(a):
-                        bits = (0xFFF8 << 48 if lane_bytes == 8
-                                else 0xFFC00000)
-                elif a == 0 or math.isinf(a):
-                    bits = a_bits
+                    if b > 0:
+                        value = (math.nan if a == 0.0 else
+                                 math.copysign(math.inf, a))
+                    else:
+                        value = (math.nan if math.isinf(a)
+                                 else 0.0)
+                elif a == 0.0:
+                    value = 0.0
+                elif math.isinf(a):
+                    value = a
                 else:
+                    exponent = math.floor(b)
+                    exponent = max(-10000, min(10000, exponent))
                     try:
-                        scaled = math.ldexp(a, max(-10000, min(10000, int(b))))
-                        bits = int.from_bytes(
-                            struct.pack(fmt, scaled), "little")
+                        value = math.ldexp(a, exponent)
                     except OverflowError:
-                        bits = (sign | (0x7FF << 52) if lane_bytes == 8
-                                else sign | (0xFF << 23))
-                value |= bits << shift
-            self.xmm[row.a[1]] = value
+                        value = math.copysign(math.inf, a)
+                try:
+                    packed = struct.unpack(
+                        pack_fmt, struct.pack(fmt, value))[0]
+                except OverflowError:
+                    packed = struct.unpack(pack_fmt, struct.pack(
+                        fmt, math.copysign(math.inf, value)))[0]
+                result |= packed << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
