@@ -114,7 +114,32 @@ impl TriggerBook {
     }
 
     pub fn insert(&mut self, order: TriggerOrder) -> Option<TriggerOrder> {
-        self.orders.insert(order.oid, order)
+        let replaced = self.orders.insert(order.oid, order);
+        if let Some(old) = &replaced {
+            // The replaced order is gone: a peer backlink naming its OID
+            // must not survive to cancel this unrelated replacement when
+            // the peer fires. Keep it only when the replacement itself
+            // names that same peer, so the mutual link stays intact.
+            let keep = self
+                .orders
+                .get(&old.oid)
+                .and_then(|new| new.peer_oid)
+                .filter(|&peer| Some(peer) == old.peer_oid);
+            self.clear_peer_backlinks(old.oid, keep);
+        }
+        replaced
+    }
+
+    /// Clear every `peer_oid` naming `oid`, except on `keep` (the peer the
+    /// surviving order at `oid` itself names). A removed trigger order's
+    /// OID can be reused by an unrelated order; a stale backlink would
+    /// let the old peer cancel that new order when it fires.
+    fn clear_peer_backlinks(&mut self, oid: u64, keep: Option<u64>) {
+        for (other_oid, other) in self.orders.iter_mut() {
+            if Some(*other_oid) != keep && other.peer_oid == Some(oid) {
+                other.peer_oid = None;
+            }
+        }
     }
 
     pub fn get(&self, oid: u64) -> Option<&TriggerOrder> {
@@ -154,7 +179,11 @@ impl TriggerBook {
         if !owned {
             return None;
         }
-        self.orders.remove(&oid)
+        let removed = self.orders.remove(&oid);
+        if removed.is_some() {
+            self.clear_peer_backlinks(oid, None);
+        }
+        removed
     }
 
     /// Cancel all resting trigger orders for `user`.
@@ -164,9 +193,14 @@ impl TriggerBook {
             .iter()
             .filter_map(|(&oid, o)| (&o.user == user).then_some(oid))
             .collect();
-        oids.into_iter()
+        let removed: Vec<TriggerOrder> = oids
+            .into_iter()
             .filter_map(|oid| self.orders.remove(&oid))
-            .collect()
+            .collect();
+        for order in &removed {
+            self.clear_peer_backlinks(order.oid, None);
+        }
+        removed
     }
 
     /// Evaluate all resting triggers against `mark_px` in deterministic OID order,
@@ -197,6 +231,10 @@ impl TriggerBook {
             {
                 self.orders.remove(&peer);
                 cancelled_peer_oid = Some(peer);
+            }
+            self.clear_peer_backlinks(order.oid, None);
+            if let Some(peer) = cancelled_peer_oid {
+                self.clear_peer_backlinks(peer, None);
             }
             let tif = if order.trigger.is_market {
                 Tif::FrontendMarket
