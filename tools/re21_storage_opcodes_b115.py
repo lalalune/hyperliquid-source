@@ -13,6 +13,13 @@ concrete x86-64 evaluator (no external programs, the binary is never executed) a
 pure-Python reconstruction of the handlers and the store.  Negative controls show that wrong reconstructions and
 corrupted code bytes are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1521,7 +1528,7 @@ def static_evidence(image):
             slots[f"{name}:{op_name}:{op:#x}"] = {"slot": f"{slot:#x}", "handler": f"{image.word(slot):#x}" if slot in image.relative else None}
     checked = []
     for va, want, note in CHECKED:
-        got = image.code(va, len(bytes.fromhex(want))).hex(" ")
+        got = image.code(va, len(strict_fromhex(want))).hex(" ")
         if got != want:
             fail(f"byte pattern at {va:#x} is {got}, expected {want}")
         checked.append({"address": f"{va:#x}", "bytes": got, "note": note})
