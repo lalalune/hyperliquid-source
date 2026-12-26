@@ -1,0 +1,21 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3922-evm-rpc-tx-sig-flatten-298a000/harness/Cargo.toml
+
+running 5 tests
+test tests::borrowed_signature_niche_path_matches_owned ... ok
+test tests::native_layouts_match_observed_sizes_and_offsets ... ok
+test tests::owned_signature_path_succeeds_for_both_parities ... ok
+test tests::rpc_signature_duplicates_parity_into_y_parity_and_v ... ok
+test tests::ser_result_uses_null_pointer_optimization_for_ok ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-001-i3922-evm-rpc-tx-sig-flatten-298a000/verify.py --check --controls --rebuild
+OK: 0x298a000..0x298a142 (322 B) verified against a6e2897cd051... (raw_equal=278/322, non_reloc=278/278, relocation_qualified=True, 11/11 external witnesses [5 .rodata keys + 6 direct E8 calls], 1 direct caller 0x22d9f92 in FDE 17216)
+OK: 7/7 single-byte tamper controls rejected:
+  - prologue_sub_rsp_0x78: Missing prologue (push r14/rbx; sub rsp,0x78) or inner-tx call opcode at +0x00..+0x18
+  - inner_tx_call_disp: Witness disp at +0x18 (insn +0x17, direct call 0x2961fa0 (node115-p12-legacy-tx-json-2961fa0, inner tx map fields)) resolved to 0x2961fa1, expected 0x2961fa0
+  - cow_niche_tag_2: Missing Cow<Signature> niche tag check, U256/parity copy, or 'r' setup at +0x1c..+0x97
+  - rodata_r_disp: Witness disp at +0x97 (insn +0x94, .rodata JSON key 'r' (len 1)) resolved to 0x5ea960, expected 0x5ea95f
+  - rodata_yparity_disp: Witness disp at +0xd5 (insn +0xd2, .rodata JSON key 'yParity' (len 7)) resolved to 0x5ea957, expected 0x5ea958
+  - hash_callee_disp: Witness disp at +0x136 (insn +0x135, direct call 0x2595d80 (node115-i3922-server-macro-2595d80, serialize 'hash')) resolved to 0x2595d81, expected 0x2595d80
+  - compiled_hash_offset_0x90: relocation_qualified dropped to False (equal_non_reloc=277/278)

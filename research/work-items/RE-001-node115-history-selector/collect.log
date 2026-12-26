@@ -1,0 +1,188 @@
+count {'literal': 95, 'stack': 51, 'nop': 5, 'branch': 25, 'call': 9, 'receiver': 1}
+length change {'literal': 0, 'stack': 19, 'nop': -3, 'branch': 1, 'call': 0, 'receiver': 2}
+000 55                             0x235f5f0 55                             literal
+001 4157                           0x235f5f1 4157                           literal
+003 4156                           0x235f5f3 4156                           literal
+005 4155                           0x235f5f5 4155                           literal
+007 4154                           0x235f5f7 4154                           literal
+009 53                             0x235f5f9 53                             literal
+00a 4881ecd8000000                 0x235f5fa 4881ecd8000000                 literal
+011 4989f7                         0x235f601 4989f7                         literal
+014 48897c2420                     0x235f604 48897c2428                     stack out 0x20->0x28
+019 488d4648                       0x235f609 488d4648                       literal
+01d 4889842480000000               0x235f60d 4889442430                     stack capture1 0x80->0x30
+025 488d5e08                       0x235f612 488d5e08                       literal
+029 4c8d6e18                       0x235f616 4c8d6e18                       literal
+02d 4c8d742430                     0x235f61a 4c8db42480000000               stack option1 0x30->0x80
+032 4c8da42480000000               0x235f622 4c8d642430                     stack capture1 0x80->0x30
+03a 660f1f440000                   0x235f627 660f1f840000000000             nop
+040 41833f02                       0x235f630 41833f02                       literal
+044 753a                           0x235f634 753a                           branch 0x80->0x80
+046 498b4708                       0x235f636 498b4708                       literal
+04a 498b4f10                       0x235f63a 498b4f10                       literal
+04e 4839c8                         0x235f63e 4839c8                         literal
+051 751a                           0x235f641 751a                           branch 0x6d->0x6d
+053 410f104500                     0x235f643 410f104500                     literal
+058 0f1103                         0x235f648 0f1103                         literal
+05b 49894718                       0x235f64b 49894718                       literal
+05f 49894f20                       0x235f64f 49894f20                       literal
+063 498b4708                       0x235f653 498b4708                       literal
+067 493b4710                       0x235f657 493b4710                       literal
+06b 743d                           0x235f65b 7440                           branch 0xaa->0xad
+06d 488d4840                       0x235f65d 488d4840                       literal
+071 48890b                         0x235f661 48890b                         literal
+074 488d4818                       0x235f664 488d4818                       literal
+078 4885c0                         0x235f668 4885c0                         literal
+07b 7513                           0x235f66b 7513                           branch 0x90->0x90
+07d eb36                           0x235f66d eb39                           branch 0xb5->0xb8
+07f 90                             0x235f66f 90                             nop
+080 4c89ff                         0x235f670 4c89ff                         literal
+083 e800000000                     0x235f673 e838f60200                     call tree_next 0x238ecb0
+088 4889d1                         0x235f678 4889d1                         literal
+08b 4885c0                         0x235f67b 4885c0                         literal
+08e 7425                           0x235f67e 7428                           branch 0xb5->0xb8
+090 4c89f7                         0x235f680 4c89f7                         literal
+093 4c89e6                         0x235f683 4c89e6                         literal
+096 4889c2                         0x235f686 4889c2                         literal
+099 e800000000                     0x235f689 e862e95c00                     call call_mut 0x292dff0
+09e 488b6c2448                     0x235f68e 488bac2498000000               stack option1 0x48->0x98
+0a3 4885ed                         0x235f696 4885ed                         literal
+0a6 7498                           0x235f699 7495                           branch 0x40->0x40
+0a8 eb2c                           0x235f69b eb2c                           branch 0xd6->0xd9
+0aa 31c0                           0x235f69d 31c0                           literal
+0ac 488d4818                       0x235f69f 488d4818                       literal
+0b0 4885c0                         0x235f6a3 4885c0                         literal
+0b3 75db                           0x235f6a6 75d8                           branch 0x90->0x90
+0b5 488b442420                     0x235f6a8 488b442428                     stack out 0x20->0x28
+0ba 48c70000000000                 0x235f6ad 48c70000000000                 literal
+0c1 48c7400808000000               0x235f6b4 48c7400808000000               literal
+0c9 48c7401000000000               0x235f6bc 48c7401000000000               literal
+0d1 e9fa010000                     0x235f6c4 e909020000                     branch 0x2d0->0x2e2
+0d6 488b442440                     0x235f6c9 488b842490000000               stack option1 0x40->0x90
+0db 48898424b0000000               0x235f6d1 4889442460                     stack key1 0xb0->0x60
+0e3 0f10442430                     0x235f6d6 0f10842480000000               stack option1 0x30->0x80
+0e8 0f298424a0000000               0x235f6de 0f29442450                     stack key1 0xa0->0x50
+0f0 bf80000000                     0x235f6e3 bf80000000                     literal
+0f5 ff1500000000                   0x235f6e8 ff1592fd1704                   call _rjem_malloc 0x64df480
+0fb 4885c0                         0x235f6ee 4885c0                         literal
+0fe 0f84de010000                   0x235f6f1 0f84ed010000                   branch 0x2e2->0x2f4
+104 488b8c24b0000000               0x235f6f7 488b4c2460                     stack key1 0xb0->0x60
+10c 48894810                       0x235f6fc 48894810                       literal
+110 0f288424a0000000               0x235f700 0f28442450                     stack key1 0xa0->0x50
+118 0f1100                         0x235f705 0f1100                         literal
+11b 48896818                       0x235f708 48896818                       literal
+11f 48c7042404000000               0x235f70c 48c744240804000000             stack vec 0x0->0x8
+127 4889442418                     0x235f715 4889442420                     stack buffer 0x18->0x20
+12c 4889442408                     0x235f71a 4889442410                     stack vec 0x8->0x10
+131 48c744241001000000             0x235f71f 48c744241801000000             stack vec 0x10->0x18
+13a 410f104740                     0x235f728 410f104740                     literal
+13f 0f29442470                     0x235f72d 0f298424c0000000               stack iter 0x70->0xc0
+144 410f1007                       0x235f735 410f1007                       literal
+148 410f104f10                     0x235f739 410f104f10                     literal
+14d 410f105720                     0x235f73e 410f105720                     literal
+152 410f105f30                     0x235f743 410f105f30                     literal
+157 0f295c2460                     0x235f748 0f299c24b0000000               stack iter 0x60->0xb0
+15c 0f29542450                     0x235f750 0f299424a0000000               stack iter 0x50->0xa0
+161 0f294c2440                     0x235f758 0f298c2490000000               stack iter 0x40->0x90
+166 0f29442430                     0x235f760 0f29842480000000               stack iter 0x30->0x80
+16b 4c8d742478                     0x235f768 4c8db424c8000000               stack iter 0x78->0xc8
+170 41bf01000000                   0x235f770 41bf01000000                   literal
+176 4c8da42480000000               0x235f776 4c8d642450                     stack option2 0x80->0x50
+17e 4c8d6c2428                     0x235f77b 4c8d6c2478                     stack capture2 0x28->0x78
+183 488d6c2430                     0x235f780 488dac2480000000               stack iter 0x30->0x80
+188 4c89742428                     0x235f788 4c89742478                     stack capture2 0x28->0x78
+18d 0f1f00                         0x235f78d 0f1f00                         nop
+190 48837c243002                   0x235f790 4883bc248000000002             stack iter 0x30->0x80
+196 7548                           0x235f799 7565                           branch 0x1e0->0x210
+198 488b442438                     0x235f79b 488b842488000000               stack iter 0x38->0x88
+19d 488b4c2440                     0x235f7a3 488b8c2490000000               stack iter 0x40->0x90
+1a2 4839c8                         0x235f7ab 4839c8                         literal
+1a5 7520                           0x235f7ae 752c                           branch 0x1c7->0x1ec
+1a7 410f1046d0                     0x235f7b0 410f1046d0                     literal
+1ac 410f1146c0                     0x235f7b5 410f1146c0                     literal
+1b1 4889442448                     0x235f7ba 4889842498000000               stack iter 0x48->0x98
+1b6 48894c2450                     0x235f7c2 48898c24a0000000               stack iter 0x50->0xa0
+1bb 488b442438                     0x235f7ca 488b842488000000               stack iter 0x38->0x88
+1c0 483b442440                     0x235f7d2 483b842490000000               stack iter 0x40->0x90
+1c5 744a                           0x235f7da 7456                           branch 0x211->0x242
+1c7 488d4840                       0x235f7dc 488d4840                       literal
+1cb 48894c2438                     0x235f7e0 48898c2488000000               stack iter 0x38->0x88
+1d0 488d4818                       0x235f7e8 488d4818                       literal
+1d4 4885c0                         0x235f7ec 4885c0                         literal
+1d7 751b                           0x235f7ef 7523                           branch 0x1f4->0x224
+1d9 e9da000000                     0x235f7f1 e9c3000000                     branch 0x2b8->0x2c9
+1de 6690                           0x235f7f6 662e0f1f840000000000           nop
+1e0 4889ef                         0x235f800 4889ef                         literal
+1e3 e800000000                     0x235f803 e8a8f40200                     call tree_next 0x238ecb0
+1e8 4889d1                         0x235f808 4889d1                         literal
+1eb 4885c0                         0x235f80b 4885c0                         literal
+1ee 0f84c4000000                   0x235f80e 0f84a5000000                   branch 0x2b8->0x2c9
+1f4 4c89e7                         0x235f814 4c89e7                         literal
+1f7 4c89ee                         0x235f817 4c89ee                         literal
+1fa 4889c2                         0x235f81a 4889c2                         literal
+1fd e800000000                     0x235f81d e8cee75c00                     call call_mut 0x292dff0
+202 488b9c2498000000               0x235f822 488b5c2468                     stack option2 0x98->0x68
+20a 4885db                         0x235f827 4885db                         literal
+20d 7481                           0x235f82a 0f8460ffffff                   branch 0x190->0x1a0
+20f eb1f                           0x235f830 eb0e                           branch 0x230->0x250
+211 31c0                           0x235f832 31c0                           literal
+213 488d4818                       0x235f834 488d4818                       literal
+217 4885c0                         0x235f838 4885c0                         literal
+21a 75d8                           0x235f83b 75d7                           branch 0x1f4->0x224
+21c e997000000                     0x235f83d eb7a                           branch 0x2b8->0x2c9
+221 6666666666662e0f1f840000000000 0x235f83f 90                             nop
+230 488b842490000000               0x235f840 488b442460                     stack option2 0x90->0x60
+238 48898424d0000000               0x235f845 4889442440                     stack key2 0xd0->0x40
+240 0f10842480000000               0x235f84a 0f10442450                     stack option2 0x80->0x50
+248 0f298424c0000000               0x235f84f 0f29442430                     stack key2 0xc0->0x30
+250 4c89fe                         0x235f854 4c89fe                         literal
+253 4c3b3c24                       0x235f857 4c3b7c2408                     stack vec 0x0->0x8
+257 7525                           0x235f85c 7527                           branch 0x27e->0x295
+259 ba01000000                     0x235f85e ba01000000                     literal
+25e b908000000                     0x235f863 b908000000                     literal
+263 41b820000000                   0x235f868 41b820000000                   literal
+269 4889e7                         0x235f86e 488d7c2408                     receiver vec
+26c e800000000                     0x235f873 e8d8e7fbff                     call do_reserve_and_handle 0x231e050
+271 488b442408                     0x235f878 488b442410                     stack vec 0x8->0x10
+276 4889442418                     0x235f87d 4889442420                     stack buffer 0x18->0x20
+27b 4c89fe                         0x235f882 4c89fe                         literal
+27e 4889f0                         0x235f885 4889f0                         literal
+281 48c1e005                       0x235f888 48c1e005                       literal
+285 488b8c24d0000000               0x235f88c 488b4c2440                     stack key2 0xd0->0x40
+28d 488b542418                     0x235f891 488b542420                     stack buffer 0x18->0x20
+292 48894c0210                     0x235f896 48894c0210                     literal
+297 0f288424c0000000               0x235f89b 0f28442430                     stack key2 0xc0->0x30
+29f 0f110402                       0x235f8a0 0f110402                       literal
+2a3 48895c0218                     0x235f8a4 48895c0218                     literal
+2a8 48ffc6                         0x235f8a9 48ffc6                         literal
+2ab 4889742410                     0x235f8ac 4889742418                     stack vec 0x10->0x18
+2b0 4989f7                         0x235f8b1 4989f7                         literal
+2b3 e9d0feffff                     0x235f8b4 e9cffeffff                     branch 0x188->0x198
+2b8 488b442410                     0x235f8b9 488b442418                     stack vec 0x10->0x18
+2bd 488b4c2420                     0x235f8be 488b4c2428                     stack out 0x20->0x28
+2c2 48894110                       0x235f8c3 48894110                       literal
+2c6 4889c8                         0x235f8c7 4889c8                         literal
+2c9 0f100424                       0x235f8ca 0f10442408                     stack vec 0x0->0x8
+2cd 0f1101                         0x235f8cf 0f1101                         literal
+2d0 4881c4d8000000                 0x235f8d2 4881c4d8000000                 literal
+2d7 5b                             0x235f8d9 5b                             literal
+2d8 415c                           0x235f8da 415c                           literal
+2da 415d                           0x235f8dc 415d                           literal
+2dc 415e                           0x235f8de 415e                           literal
+2de 415f                           0x235f8e0 415f                           literal
+2e0 5d                             0x235f8e2 5d                             literal
+2e1 c3                             0x235f8e3 c3                             literal
+2e2 bf08000000                     0x235f8e4 bf08000000                     literal
+2e7 be80000000                     0x235f8e9 be80000000                     literal
+2ec ff1500000000                   0x235f8ee ff15a4fb1704                   call 12handle_error 0x64df498
+2f2 eb00                           0x235f8f4 eb00                           branch 0x2f4->0x306
+2f4 4889c3                         0x235f8f6 4889c3                         literal
+2f7 488b3424                       0x235f8f9 488b742408                     stack vec 0x0->0x8
+2fb 4885f6                         0x235f8fe 4885f6                         literal
+2fe 7411                           0x235f901 7411                           branch 0x311->0x324
+300 488b7c2408                     0x235f903 488b7c2410                     stack vec 0x8->0x10
+305 48c1e605                       0x235f908 48c1e605                       literal
+309 31d2                           0x235f90c 31d2                           literal
+30b ff1500000000                   0x235f90e ff158cfb1704                   call _rjem_sdallocx 0x64df4a0
+311 4889df                         0x235f914 4889df                         literal
+314 e800000000                     0x235f917 e834110904                     call _Unwind_Resume 0x63f0a50
