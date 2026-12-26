@@ -380,6 +380,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 2 and vex3 & 3 == 1 and (vex3 >> 7) in (0, 1) and window[pos + 2] in (120, 121, 88, 89):
+            two = window[pos + 2]
+            src1 = (~(vex3 >> 3)) & 15
+            vexw = vex3 >> 7
+            pos += 3
+            rex = (0 if vex2 & 0x80 else 4) | (0 if vex2 & 0x40 else 2) | (0 if vex2 & 0x20 else 1)
+            reg, rm = modrm(True)
+            return finish({0x78: "vpbroadcastb", 0x79: "vpbroadcastw", 0x58: "vpbroadcastd", 0x59: "vpbroadcastq"}[two], ("x", reg), rm, 16, cc=src1)
+
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1047,6 +1058,16 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vpbroadcastb", "vpbroadcastw", "vpbroadcastd", "vpbroadcastq"):
+            lane = {"vpbroadcastb": 8, "vpbroadcastw": 16, "vpbroadcastd": 32, "vpbroadcastq": 64}[op]
+            if row.b[0] == "x":
+                value = self.xmm[row.b[1]] & ((1 << lane) - 1)
+            else:
+                value = self.memory.read(self.address(row.b), lane // 8)
+            out = 0
+            for i in range(128 // lane):
+                out |= value << (lane * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
