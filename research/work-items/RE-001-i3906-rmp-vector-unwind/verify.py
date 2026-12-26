@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ['0x18835a0 328 0 0x2309b80 0x1a761c [97, 97, 176, 176, 176, 141, 141]', '0x1883f50 512 0 0x230c6f0 0x1a76ac [97, 97, 173, 173, 173, 138, 138]', '0x1886f90 1296 0 0x230f810 0x1a7894 [97, 97, 176, 176, 176, 141, 141]', '0x188a7a0 328 24 0x2309b80 0x1a7ad8 [46, 46, 179, 179, 179, 144, 144]', '0x188c500 352 0 0x23001a0 0x1a7cb0 [97, 97, 176, 176, 176, 141, 141]', '0x1895910 352 32 0x23001a0 0x1a851c [46, 46, 179, 179, 179, 144, 144]', '0x4857ff0 328 0 0x5b1d0f0 0x3552bc [97, 97, 176, 176, 176, 141, 141]', '0x4858950 512 0 0x5b1fa30 0x355330 [97, 97, 173, 173, 173, 138, 138]', '0x485b7c0 1296 0 0x5b23800 0x3554e0 [97, 97, 176, 176, 176, 141, 141]', '0x485f070 328 24 0x5b1d0f0 0x355730 [46, 46, 179, 179, 179, 144, 144]', '0x4860e30 352 0 0x5b11010 0x355908 [97, 97, 176, 176, 176, 141, 141]', '0x4869f70 352 32 0x5b11010 0x356148 [46, 46, 179, 179, 179, 144, 144]', 'registered 12 3262 2906 2878']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-rmp-vector-unwind.json")
 index = Path("research/byte-windows.json")
