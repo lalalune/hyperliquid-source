@@ -20,6 +20,52 @@ The tool runs the real machine code with the concrete x86-64 evaluator of tools/
 comparison 0x159fca0 is real code; imports and the other callees are stubs that scramble caller-saved registers) and compares
 every case with the pure-Python `model()` including the call trace.  The binary is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -191,7 +237,7 @@ def model(c, mut=frozenset()):
         calls.append(("wrap", S(0xb0)))
         return calls + done_free_clone, 1, c["err"][0]
     calls.append(("valid", p1, n))
-    is_abs = int(n != 0 and path[0] == 0x2f) if "abs_always" not in mut else 1
+    is_abs = strict_int(n != 0 and path[0] == 0x2f) if "abs_always" not in mut else 1
     calls.append(("resolve", S(0x68), S(0x20), ("req", p1[0], n, 6, 0x0201, is_abs)))
     ntag, norm = c["tag"] & 0xff, c["norm"]
     rmp = False
@@ -252,7 +298,7 @@ def install(m, c, rec):
 
     def valid(mm):
         rec.append(("valid", sym(mm.regs[7]), mm.regs[6]))
-        clobber(mm, int(c["valid"]) | (rnd_junk << 8))
+        clobber(mm, strict_int(c["valid"]) | (rnd_junk << 8))
 
     def fmt(mm):
         a = mm.regs[2]
@@ -517,12 +563,12 @@ def controls(image, cases):
     rows = []
     for name in MODEL_MUTANTS:
         n, bad, _, _ = evaluate(image, cases, mut=frozenset([name]), stop_on_first=True)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, old, new, what in BYTE_MUTANTS:
         if image.code(va, 1)[0] != old:
             fail(f"byte mutant at {va:#x} does not start from {old:#04x}")
         n, bad, _, _ = evaluate(image, cases, override={va: new}, stop_on_first=True)
-        rows.append(("code", f"{va:#x}={new:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={new:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     for label, fn in (("input", lambda: mat.Image(bytes(corrupt))),
@@ -574,7 +620,7 @@ def generate(out):
     for va, f in decoded:
         if f is None:
             continue
-        run = int(va in m.seen)
+        run = strict_int(va in m.seen)
         lines.append(f"{va:#x}\t{f['bytes'].hex()}\t{run}")
         hit[0] += run
         hit[1] += 1
