@@ -1,0 +1,396 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "f862f970f3a4d688ce9141166a614fe98cedc6bf1af5ac430bff7dda9f6beeec",
+  "collector_sha256": "2236bc74a5cd8cd64ef2765c22dc78d582be73fd9a1399a7626d3530956cb961",
+  "shim_sha256": "b4a57ed778d6fa57398f2b1530db136956a633238fb1a5e30628b3ecd24586c4",
+  "word_shim_sha256": "30ee4fbfabf9d291208668de788e68f0397121f9aac10bbe6fa08ad903336b27",
+  "source": {
+    "collect": {
+      "symbol": "_RINvCs5UMKa0tLCL8_9collector6gatherTRAhj14_RAyjb_EINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterBz_BG_EECsli3NGoEiSOP_3app",
+      "raw": "41574156415453504c8b66404d89e749c1e7044c89e048c1e83c0f95c048b9f8ffffffffffff7f4939cf0f97c108c1740b31ff4c89feff15000000004d85ff742e4889fb4c89ff4989f6ff15000000004c89f64889df4889c34d89e64885c00f84800200004d85e47516e93e020000bb080000004531f64d85e40f842d020000440fb60e488b56184c8b4610488b760831c04c89e1eb55660f1f8400000000004c8d42014c89ce48ffc94c8d14924f8d14914981c2d0030000486bd2584c01ca4883c2084989c149c1e1044e89140b4a89540b0848ffc041b1014c89c241b8000000004885c90f84c101000041f6c1010f84e00100004885f67425440fb78eae0400004c39ca0f83c40000004989f1e9df0000006666662e0f1f8400000000004885d20f848d0000004989d14c89c64983e1070f84620100004531d20f1f4000488bb6b004000049ffc24d39d175f14989d04d29d04883fa0872430f1f440000488b96b0040000488b92b0040000488b92b0040000488b92b0040000488b92b0040000488b92b0040000488b92b0040000488bb2b00400004983c0f875c231d24531c0440fb78eae0400004c39ca0f8258ffffffeb1a31d24c89c64531c0440fb78eae0400004c39ca0f823dffffff904c8b0e4d85c90f84eb00000049ffc00fb796ac0400004c89ce66413b91ae04000073dd4d85c00f84a4feffff4d8d14d14981c2b80400004d89c34983e3070f847c0000004531ff660f1f840000000000498b324c8d96b004000049ffc74d39fb75ee4d89c34d29fb4983f80872436690498b32488bb6b0040000488bb6b0040000488bb6b0040000488bb6b0040000488bb6b0040000488bb6b0040000488bb6b00400004c8d96b00400004983c3f875bf4531c0e91efeffff0f1f80000000004d89c34983f80873a7ebe64989d04883fa080f83b8feffffe9f1feffff4c893748895f084c8967104889f84883c4085b415c415e415fc3488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0bbf080000004c89feff15000000004989c749c1e6044889df4c89f631d2ff15000000004c89ffe8000000000f0b",
+      "size": 786,
+      "sha256": "3de4783086dc4d0857bad80dbfa5df71f527b97e1d50abd8b238e4eee17b86aa",
+      "relocations": [
+        [
+          56,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          76,
+          9,
+          "_rjem_malloc",
+          -4
+        ],
+        [
+          714,
+          2,
+          "anon.46c98f5ab3063057f63366801603d577.1",
+          -4
+        ],
+        [
+          720,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          -4
+        ],
+        [
+          729,
+          2,
+          "anon.46c98f5ab3063057f63366801603d577.2",
+          -4
+        ],
+        [
+          735,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          -4
+        ],
+        [
+          751,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          772,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          780,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "frame": {
+        "range": 786,
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0203b7020e28410e20420e18420e10420e08410e30",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff011600c7050000c7050d900600d6050df30500e3052f0000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            711,
+            0,
+            0
+          ],
+          [
+            711,
+            13,
+            784,
+            0
+          ],
+          [
+            726,
+            13,
+            755,
+            0
+          ],
+          [
+            739,
+            47,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "locations": {
+        "anon.46c98f5ab3063057f63366801603d577.1": {
+          "raw": "00000000000000005f00000000000000160200002f000000",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "kind": 1,
+          "addend": 0
+        },
+        "anon.46c98f5ab3063057f63366801603d577.2": {
+          "raw": "00000000000000005f00000000000000a100000024000000",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "kind": 1,
+          "addend": 0
+        }
+      }
+    }
+  },
+  "controls": {
+    "pointer": {
+      "symbol": "_RINvCs5UMKa0tLCL8_9collector6gatherTRAhj14_RAyjb_EINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterBz_BG_EECsli3NGoEiSOP_3app",
+      "raw": "4157415641554154534c8b7e404d89fe49c1e6044c89f848c1e83c0f95c048b9f8ffffffffffff7f4939ce0f97c108c1740b31ff4c89f6ff15000000004d85f6742e4989f44989fd4c89f7ff15000000004885c00f84890200004889c34d89fe4c89ef4c89e64d85ff7516e93d020000bb080000004531f64d85ff0f842c020000440fb60e488b56184c8b4610488b760831c04c89f9eb540f1f8400000000004c8d42014c89ce48ffc94c8d14924f8d14914981c2d0030000486bd2584c01ca4883c2084989c149c1e1044e89140b4a89540b0848ffc041b1014c89c241b8000000004885c90f84c101000041f6c1010f84de0100004885f67425440fb78eae0400004c39ca0f83c40000004989f1e9df0000006666662e0f1f8400000000004885d20f848d0000004989d14c89c64983e1070f84620100004531d20f1f4000488bb6b004000049ffc24d39d175f14989d04d29d04883fa0872430f1f440000488b96b0040000488b92b0040000488b92b0040000488b92b0040000488b92b0040000488b92b0040000488b92b0040000488bb2b00400004983c0f875c231d24531c0440fb78eae0400004c39ca0f8258ffffffeb1a31d24c89c64531c0440fb78eae0400004c39ca0f823dffffff904c8b0e4d85c90f84e900000049ffc00fb796ac0400004c89ce66413b91ae04000073dd4d85c00f84a4feffff4d8d14d14981c2b80400004d89c34983e3070f847c0000004531e4660f1f840000000000498b324c8d96b004000049ffc44d39e375ee4d89c34d29e34983f80872436690498b32488bb6b0040000488bb6b0040000488bb6b0040000488bb6b0040000488bb6b0040000488bb6b0040000488bb6b00400004c8d96b00400004983c3f875bf4531c0e91efeffff0f1f80000000004d89c34983f80873a7ebe64989d04883fa080f83b8feffffe9f1feffff4c893748895f084c897f104889f85b415c415d415e415fc3488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0bbf080000004c89f6ff15000000004989c749c1e6044889df4c89f631d2ff15000000004c89ffe8000000000f0b",
+      "size": 784,
+      "sha256": "435c4d48fc4a1f3031f42c705e42581552589661fd5cde52882bcd3cd862e8e7",
+      "relocations": [
+        [
+          57,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          77,
+          9,
+          "_rjem_malloc",
+          -4
+        ],
+        [
+          712,
+          2,
+          "anon.46c98f5ab3063057f63366801603d577.1",
+          -4
+        ],
+        [
+          718,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          -4
+        ],
+        [
+          727,
+          2,
+          "anon.46c98f5ab3063057f63366801603d577.2",
+          -4
+        ],
+        [
+          733,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          -4
+        ],
+        [
+          749,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          770,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          778,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "frame": {
+        "range": 784,
+        "cfa": "0400000000420e10420e18420e20420e28410e3083068c058d048e038f0203b3020e28420e20420e18420e10420e08410e30000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff011600c5050000c5050d8e0600d4050df10500e1052f0000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            709,
+            0,
+            0
+          ],
+          [
+            709,
+            13,
+            782,
+            0
+          ],
+          [
+            724,
+            13,
+            753,
+            0
+          ],
+          [
+            737,
+            47,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "locations": {
+        "anon.46c98f5ab3063057f63366801603d577.1": {
+          "raw": "00000000000000005f00000000000000160200002f000000",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "kind": 1,
+          "addend": 0
+        },
+        "anon.46c98f5ab3063057f63366801603d577.2": {
+          "raw": "00000000000000005f00000000000000a100000024000000",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "kind": 1,
+          "addend": 0
+        }
+      }
+    },
+    "smaller": {
+      "symbol": "_RINvCs5UMKa0tLCL8_9collector6gatherTRAhj14_RAyj7_EINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterBz_BG_EECsli3NGoEiSOP_3app",
+      "raw": "41574156415453504c8b66404d89e749c1e7044c89e048c1e83c0f95c048b9f8ffffffffffff7f4939cf0f97c108c1740b31ff4c89feff15000000004d85ff742e4889fb4c89ff4989f6ff15000000004c89f64889df4889c34d89e64885c00f84800200004d85e47516e93e020000bb080000004531f64d85e40f842d020000440fb60e488b56184c8b4610488b760831c04c89e1eb55660f1f8400000000004c8d42014c89ce48ffc94c8d14924f8d14914981c270020000486bd2384c01ca4883c2084989c149c1e1044e89140b4a89540b0848ffc041b1014c89c241b8000000004885c90f84c101000041f6c1010f84e00100004885f67425440fb78e4e0300004c39ca0f83c40000004989f1e9df0000006666662e0f1f8400000000004885d20f848d0000004989d14c89c64983e1070f84620100004531d20f1f4000488bb65003000049ffc24d39d175f14989d04d29d04883fa0872430f1f440000488b9650030000488b9250030000488b9250030000488b9250030000488b9250030000488b9250030000488b9250030000488bb2500300004983c0f875c231d24531c0440fb78e4e0300004c39ca0f8258ffffffeb1a31d24c89c64531c0440fb78e4e0300004c39ca0f823dffffff904c8b0e4d85c90f84eb00000049ffc00fb7964c0300004c89ce66413b914e03000073dd4d85c00f84a4feffff4d8d14d14981c2580300004d89c34983e3070f847c0000004531ff660f1f840000000000498b324c8d965003000049ffc74d39fb75ee4d89c34d29fb4983f80872436690498b32488bb650030000488bb650030000488bb650030000488bb650030000488bb650030000488bb650030000488bb6500300004c8d96500300004983c3f875bf4531c0e91efeffff0f1f80000000004d89c34983f80873a7ebe64989d04883fa080f83b8feffffe9f1feffff4c893748895f084c8967104889f84883c4085b415c415e415fc3488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0bbf080000004c89feff15000000004989c749c1e6044889df4c89f631d2ff15000000004c89ffe8000000000f0b",
+      "size": 786,
+      "sha256": "2535e42b46bb6bef89a7ed1f91ed1b89fbe513ee46e3e17f7a6d2cd9eca3b8a0",
+      "relocations": [
+        [
+          56,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          76,
+          9,
+          "_rjem_malloc",
+          -4
+        ],
+        [
+          714,
+          2,
+          "anon.87f56ee3594520e6aa8718f5ceb6e0a3.1",
+          -4
+        ],
+        [
+          720,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          -4
+        ],
+        [
+          729,
+          2,
+          "anon.87f56ee3594520e6aa8718f5ceb6e0a3.2",
+          -4
+        ],
+        [
+          735,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          -4
+        ],
+        [
+          751,
+          9,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          -4
+        ],
+        [
+          772,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          780,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "frame": {
+        "range": 786,
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0203b7020e28410e20420e18420e10420e08410e30",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff011600c7050000c7050d900600d6050df30500e3052f0000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            711,
+            0,
+            0
+          ],
+          [
+            711,
+            13,
+            784,
+            0
+          ],
+          [
+            726,
+            13,
+            755,
+            0
+          ],
+          [
+            739,
+            47,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "locations": {
+        "anon.87f56ee3594520e6aa8718f5ceb6e0a3.1": {
+          "raw": "00000000000000005f00000000000000160200002f000000",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "kind": 1,
+          "addend": 0
+        },
+        "anon.87f56ee3594520e6aa8718f5ceb6e0a3.2": {
+          "raw": "00000000000000005f00000000000000a100000024000000",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "kind": 1,
+          "addend": 0
+        }
+      }
+    }
+  },
+  "bindings": {
+    "free": 105772192,
+    "malloc": 105772160,
+    "error": 105772184,
+    "unwrap": 105773104,
+    "resume": 104794704,
+    "line534": 105053120,
+    "line161": 105046808
+  },
+  "raw_counts": {
+    "collect": 750
+  },
+  "target_frame": {
+    "start": 37011136,
+    "range": 786,
+    "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0203b7020e28410e20420e18420e10420e08410e30",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "rust_eh_personality",
+    "lsda": "ffff011600c7050000c7050d900600d6050df30500e3052f0000",
+    "types": [],
+    "sites": [
+      [
+        0,
+        711,
+        0,
+        0
+      ],
+      [
+        711,
+        13,
+        784,
+        0
+      ],
+      [
+        726,
+        13,
+        755,
+        0
+      ],
+      [
+        739,
+        47,
+        0,
+        0
+      ]
+    ],
+    "filters": {},
+    "fde": 17803624,
+    "lsda_va": 2168692,
+    "cie_va": 17028612
+  },
+  "placed_sha256": "dd13690d8e30f94be357b6cf4ddd29abd81c3b8d2dfe15db8766d021f0f96acf"
+}
