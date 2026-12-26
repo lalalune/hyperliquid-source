@@ -53,6 +53,28 @@ class Machine(cpu.Machine):
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 2 and key[1] == 0x5b:
+            # cvtdq2ps (0f 5b): four signed 32-bit integers become four
+            # single-precision floats, rounded to nearest.  The 66h and
+            # f3 forms are different conversions (cvtps2dq/cvtdq2pd) and
+            # f2 is #UD, so every prefixed form stays unmodelled here.
+            if insn.wide16 or insn.rep:
+                raise cpu.ToolError(f"prefixed cvtdq2ps at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            # An unknown source makes the destination unknown, as the
+            # shared evaluator's movups handling does.  EFLAGS untouched.
+            self.xmm[reg] = None if src is None else struct.pack(
+                "<4f", *[float(v) for v in struct.unpack("<4i", src)])
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
