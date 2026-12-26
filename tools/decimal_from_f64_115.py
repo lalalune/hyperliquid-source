@@ -53,6 +53,19 @@ class Machine(cpu.Machine):
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 2 and 0xc8 <= key[1] <= 0xcf:
+            # bswap r32/r64 (0f c8+rd, REX.W for 64-bit, REX.B extends
+            # rd): reverse the operand bytes; the 32-bit form zeroes
+            # the upper half and flags are untouched.  The 66h 16-bit
+            # form has an undefined result and F2/F3 is not a BSWAP
+            # prefix, so both stay refused rather than guessed.
+            if insn.wide16 or insn.rep:
+                raise cpu.ToolError(f"prefixed bswap at {here:#x} is not modelled")
+            reg = (key[1] & 7) | ((insn.rex & 1) << 3)
+            value = self.get(reg, bits)
+            self.put(reg, bits, None if value is None
+                     else int.from_bytes(value.to_bytes(bits // 8, "little"), "big"))
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
