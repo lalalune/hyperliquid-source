@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind one #115 leaf from ELF bytes, without executing or disassembling it."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -67,7 +74,7 @@ def decode(body):
     pos = 0
     rows = []
     for raw, text in FORMS:
-        code = bytes.fromhex(raw)
+        code = strict_fromhex(raw)
         if body[pos:pos + len(code)] != code:
             raise ValueError('instruction encoding changed at %#x' % (START + pos))
         if code[0] == 0x77 and START + pos + 2 + struct.unpack('b', code[1:])[0] != 0x50b4987:
