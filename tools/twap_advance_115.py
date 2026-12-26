@@ -506,6 +506,18 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0x72 and opsize and ((window[pos] >> 3) & 7) in (4, 6):
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x73 and opsize and ((window[pos] >> 3) & 7) in (3, 6, 7):
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({3: "psrldq", 6: "psllq", 7: "pslldq"}[reg & 7], rm, ("i", value), 16)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1565,6 +1577,23 @@ class Machine:
         elif op == "punpckldq":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96
+        elif op in ("pslld", "psrad"):
+            value, lanes = self.xmm[row.a[1]], 0
+            for shift in (0, 32, 64, 96):
+                lane = (value >> shift) & MASK[4]
+                if op == "pslld":
+                    lane = (lane << row.b[1]) & MASK[4] if row.b[1] < 32 else 0
+                else:
+                    lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> min(row.b[1], 31)) & MASK[4]
+                lanes |= lane << shift
+            self.xmm[row.a[1]] = lanes
+        elif op == "psllq":
+            value = self.xmm[row.a[1]]
+            self.xmm[row.a[1]] = (((value & MASK[8]) << row.b[1]) & MASK[8] | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
+        elif op == "psrldq":
+            self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
+        elif op == "pslldq":
+            self.xmm[row.a[1]] = 0 if row.b[1] > 15 else (self.xmm[row.a[1]] << (8 * row.b[1])) & ((1 << 128) - 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
