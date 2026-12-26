@@ -136,7 +136,7 @@ pub fn method_value(value: &[u8]) -> MethodValue<'_> {
         other => {
             if !other
                 .iter()
-                .all(|b| b.is_ascii_alphanumeric() || b"!*+-.^_`|~".contains(b))
+                .all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(b))
             {
                 Invalid
             } else if other.len() < 15 {
@@ -173,6 +173,21 @@ mod tests {
         }
         for name in [&b"status!"[..], b":statu", b":status!"] {
             assert_eq!(seven_byte_header(name, b"200"), None);
+        }
+    }
+
+    #[test]
+    fn method_value_accepts_the_full_token_alphabet() {
+        use super::{MethodValue, method_value};
+        // RFC 9110 tchar: "!" / "#" / "$" / "%" / "&" / "'" / "*"
+        // / "+" / "-" / "." / "^" / "_" / "`" / "|" / "~" / DIGIT / ALPHA.
+        for value in [&b"A#B"[..], b"A$B", b"A%B", b"A&B", b"A'B"] {
+            assert_eq!(method_value(value), MethodValue::Inline(value));
+        }
+        let long = b"ABCDEFGHIJKLM#O";
+        assert_eq!(method_value(long), MethodValue::Allocated(long));
+        for value in [&b"A B"[..], b"A(B", b"A\"B"] {
+            assert_eq!(method_value(value), MethodValue::Invalid);
         }
     }
 
