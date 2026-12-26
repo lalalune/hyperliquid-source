@@ -1935,16 +1935,16 @@ def generate(out):
             yield i, c, f"{inp}\t{res}", ok, trace_outcome(c, got)
     classes, tclasses = {}, {}
     head = "case\tmode\toutcome\tinput\tresult\tmatch\n"
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         n1, bad1 = run_stream(fh, transfer_rows, digest, classes, head)
     transfer_digest = digest.hexdigest()
     digest = hashlib.sha256()
-    with open(out / "trace-cases.tsv", "w") as fh:
+    with open(out / "trace-cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         n2, bad2 = run_stream(fh, trace_rows, digest, tclasses, head)
     trace_digest = digest.hexdigest()
     (out / "outcome-classes.tsv").write_text(
         "stream\toutcome\tcases\n" + "".join(f"transfer\t{k}\t{classes[k]}\n" for k in sorted(classes)) +
-        "".join(f"trace\t{k}\t{tclasses[k]}\n" for k in sorted(tclasses)))
+        "".join(f"trace\t{k}\t{tclasses[k]}\n" for k in sorted(tclasses)), encoding="utf-8", newline="\n")
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -1958,20 +1958,20 @@ def generate(out):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     det = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": n1 + n2, "transfer_cases": n1, "trace_cases": n2,
                "mismatches": bad1 + bad2, "covered_instructions": covered, "transfer_outcomes": classes,
                "trace_outcomes": tclasses, "transfer_digest": transfer_digest, "trace_digest": trace_digest,
                "negative_controls": {"total": len(ctl), "detected": det}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": n1 + n2, "negative_controls": len(ctl),
                                                   "negative_detected": det, "mismatches": bad1 + bad2},
-                                                 indent=2, sort_keys=True) + "\n")
+                                                 indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
