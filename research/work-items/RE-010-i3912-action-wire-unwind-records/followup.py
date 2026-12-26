@@ -59,23 +59,32 @@ def compare_padding(node, gaps, rows):
         print(hex(start), len(before), len(after), True)
 
 
-def local_symbol(names, row):
-    """The reply harness has a path-dependent crate hash in its legacy Rust name."""
-    symbol = row['symbol']
-    if symbol in names:
-        return symbol
-    if row['step'] == 'adjacent-reply':
-        reply = re.compile(r'_ZN4msgs8describe17h[0-9a-f]{16}E')
-        if reply.fullmatch(symbol):
-            candidates = [name for name in names if reply.fullmatch(name)]
-            if len(candidates) == 1:
-                return candidates[0]
-    return None
+def symbol_stem(name):
+    return re.sub(r'17h[0-9a-f]{16}E$', '', name) if name.startswith('_ZN') else name
+
+
+def comparable(row):
+    """Called only on records with their CIE and table already resolved and checked."""
+    name = row['symbol']
+    # The parser follows this back-pointer to obtain the CIE bytes in the same row.
+    fde = row['fde']
+    normalized = dict(row, symbol=symbol_stem(name), fde=fde[:8] + fde[16:])
+    fields = []
+    for at, kind, label, addend in row['fde_relocations']:
+        if at == 8 and label == name:
+            label = symbol_stem(name)
+        if at == 17 and re.fullmatch(r'GCC_except_table[0-9]+', label):
+            label = 'GCC_except_table'
+        fields.append([at, kind, label, addend])
+    normalized['fde_relocations'] = fields
+    return normalized
 
 
 def check_objects(node, folder, expected, builds):
     """Require one object per row with the original code and the complete recorded frame."""
     u = records.unwind
+    with Path(__file__).with_name('object-bodies.tsv').open() as source:
+        hashes = {int(a, 16): h for a, h in (line.split() for line in source)}
     print('step start bytes raw fixed fields object_body_sha256 frame')
     for step, subdir in builds.items():
         todo = {a: r for a, r in expected.items() if r['step'] == step}
@@ -89,7 +98,7 @@ def check_objects(node, folder, expected, builds):
                 for start, row in list(todo.items()):
                     if size != node.ends[start] - start:
                         continue
-                    symbol = local_symbol(names, row)
+                    symbol = next((n for n in names if symbol_stem(n) == symbol_stem(row['symbol'])), None)
                     if symbol is None:
                         continue
                     body, fields = obj.body(section, offset, size)
@@ -100,14 +109,14 @@ def check_objects(node, folder, expected, builds):
                     result = u.cause(frame, node.unwind.frame(start))
                     fixed = size - sum(width for _, width in fields)
                     made = records.record(obj, symbol, section, offset, start, fixed, result, step)
-                    if symbol != row['symbol']:
-                        # Require the initial_location relocation to name this exact local definition.
-                        if made['fde_relocations'][0] != [8, 2, symbol, 0]:
-                            continue
-                        made['symbol'] = row['symbol']
-                        made['fde_relocations'][0][2] = row['symbol']
-                    if json.loads(json.dumps(made)) != row:
+                    made = json.loads(json.dumps(made))
+                    if result != 'equal' or comparable(made) != comparable(row):
                         continue
+                    if hashlib.sha256(body).hexdigest() != hashes[start]:
+                        continue
+                    u.require(records.verdict(node, made) == 'equal', 'rebuilt frame')
+                    if made != row:
+                        print('object-local', hex(start), symbol, made['fde'][8:16], made['fde_relocations'])
                     raw = sum(x == y for x, y in zip(body, code))
                     print(step, hex(start), size, raw, fixed, len(fields), hashlib.sha256(body).hexdigest(), result)
                     del todo[start]

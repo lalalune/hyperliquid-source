@@ -87,9 +87,10 @@ git worktree add --detach work/aw-replay e992f99cc2eb9860aee38629ffe98e6a337a196
 python3 -B "$p/followup.py" --objects work/aw-replay/work
 ```
 
-The object replay requires the same compiled symbol and full function size,
-equality outside the object's own relocations, and the same extracted record
-including its relocation list. It never fills a code field from the target.
+The object replay requires the full function size, the original SHA-256 of
+the unrelocated body, equality outside the object's own relocations and
+the same resolved unwind record. See the repeated build below for local
+object references. It never fills a code field from the target.
 The offline replay checks every new record, then independently changes the
 FDE range, frame program, CIE and LSDA of each. All 64 changes are detected.
 
@@ -115,12 +116,6 @@ All 648 FDE bytes after link field computation and all 353 exception table
 bytes agree. The same reply converter object serves three addresses.
 All 32 single-field changes are detected. These are existing code windows.
 
-A separate scratch build changed the Rust hash suffix of `msgs::describe`
-from `1cb4d5b1b5359dc6` to `fe8f12d90003a153`. For that function alone,
-the replay accepts a different 16-digit hash after verifying the FDE's
-initial location relocation names the exact rebuilt symbol. No code,
-exception data, relocation offsets, types or addends are masked by this rule.
-
 Run from the same checkout as above. The first command only needs the
 records. The second uses the signer dependencies from the first rebuild.
 
@@ -129,6 +124,41 @@ python3 -B "$p/followup.py" --padding
 (cd work/aw-replay && bash "$p/rebuild-padding.sh")
 python3 -B "$p/followup.py" --padding --objects work/aw-replay/work
 ```
+
+## Repeat build
+
+Rebuilding in separate work directories produced two failures in the
+original comparison of object metadata.
+
+```text
+ValueError: adjacent-reply: missing ['0x25f77a0', '0x46de430', '0x4e4c690']
+ValueError: buffered-249cdb8: missing ['0x39fa4c0', '0x3a3e650']
+```
+
+The first check stopped at the first failed group in each run. Inspecting
+all 24 rows showed that nine had different local references. The second
+build has the exact same 24 unrelocated function hashes as the initial
+builds, recorded in [object-bodies.tsv](object-bodies.tsv). [repeat.log](repeat.log)
+retains both comparisons and reports the rebuilt name, raw CIE back-pointer
+and FDE relocations for every difference. For example, the hash suffix
+of `msgs::describe` changed from `1cb4d5b1b5359dc6` to `fe8f12d90003a153`.
+
+The object parser resolves the CIE back-pointer within the frame section,
+the initial location to the function's section and offset, and the LSDA
+relocation to the compiled table. The comparison allows three differences
+in object-local metadata after resolution.
+
+- A legacy Rust name may differ in its final 16 hexadecimal hash digits.
+  The corresponding relocation must name the local function.
+- FDE bytes 4 through 7 may encode a different distance to the same CIE.
+- The compiler may number the local `GCC_except_table` label differently.
+
+The comparison retains all relocation offsets, kinds and addends. It requires
+the same CIE, LSDA, frame program, extent and padding. Each rebuilt record is
+independently checked against #115 with recomputed link fields. The original
+records and logs are unchanged. The repeated builds used existing local
+allocator archives via JEMALLOC_OVERRIDE and reused the signer dependencies
+for the eight padding cases. No target executable was run.
 
 This closes the original 24-row snapshot. A fresh measurement after the
 owner moves, the unmatched function bodies and independent comparisons of
