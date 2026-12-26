@@ -11,6 +11,22 @@ controls. No objdump or readelf output is parsed and the binary is never execute
     python3 tools/bole_reserve_reply115.py --out <dir>
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import hashlib
 import json
@@ -252,9 +268,9 @@ def supply_word(rate_word, util_bits, reserve, m):
     else:
         signed = i32(rate_word)
     used = to_float(util_bits)
-    left = float(signed) * used
+    left = strict_float(signed) * used
     scale = 1e10 if "reserve_e10" in m else 1e14
-    share = float(reserve) / (scale if "reserve_plus" in m else -scale) + 1.0
+    share = strict_float(reserve) / (scale if "reserve_plus" in m else -scale) + 1.0
     if "no_reserve" in m:
         share = 1.0
     return to_u64(share * left, m)
@@ -345,7 +361,7 @@ def spec(case, layout, m=frozenset()):
         util_f64 = None
         if not util[0]:
             again = rate.util_result(rec, div)
-            util_f64 = (again[0], to_bits(float(again[1]) / 1e14) if not again[0] else again[1])
+            util_f64 = (again[0], to_bits(strict_float(again[1]) / 1e14) if not again[0] else again[1])
     else:
         events.append(("rate",))
         rate_word = case.callee["rate"] & TOP
@@ -359,7 +375,7 @@ def spec(case, layout, m=frozenset()):
         if "util_error_ok" not in m:
             return message(0xF1, second, True)
         util_f64 = util_f64 or (0, 0)
-    used_bits = to_bits(float(util_word[1])) if "util_word_f64" in m else util_f64[1]
+    used_bits = to_bits(strict_float(util_word[1])) if "util_word_f64" in m else util_f64[1]
     supply = supply_word(rate_word, used_bits, case.reserve, m)
     tag, opt, f10, f18 = fields
     if "opt_always" in m or ((tag & 0xFFFFFFFF) == 1 if "opt_tag_any" not in m else tag != 0):
@@ -428,7 +444,7 @@ class ReplyMachine(Machine):
     def step_vector(self, row, op):
         if op == "cvtsi2sd" and not self.encoding_rex(row) & 8:
             # 32 bit signed source (0x38e687b)
-            self.set_low(row.a[1], to_bits(float(i32(self.get(row.b, 4)))))
+            self.set_low(row.a[1], to_bits(strict_float(i32(self.get(row.b, 4)))))
             return
         super().step_vector(row, op)
 
@@ -851,8 +867,8 @@ def vector_cases(count, seed=0x5EED0812):
         stubbed = next(stream) % 3 == 0
         if stubbed:
             pick = next(stream) % 6
-            used = (to_bits((next(stream) % 10 ** 6) / 10 ** 6), to_bits(float(draw(stream))), draw(stream), to_bits(-float(draw(stream) % 1000)),
-                    to_bits(float(draw(stream)) * 1e280), to_bits((next(stream) % 4096) / 4096.0))[pick]
+            used = (to_bits((next(stream) % 10 ** 6) / 10 ** 6), to_bits(strict_float(draw(stream))), draw(stream), to_bits(-strict_float(draw(stream) % 1000)),
+                    to_bits(strict_float(draw(stream)) * 1e280), to_bits((next(stream) % 4096) / 4096.0))[pick]
             fields["callee"] = dict(rate=draw(stream) if next(stream) % 2 else next(stream) % (1 << 31),
                                     util_word=(1 if next(stream) % 25 == 0 else next(stream) % 2 * 2, draw(stream)),
                                     util_f64=(1 if next(stream) % 25 == 0 else 0, used))
