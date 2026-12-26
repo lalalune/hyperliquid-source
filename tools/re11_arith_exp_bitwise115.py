@@ -3035,14 +3035,14 @@ def generate(out, full=False):
     ctl += input_controls(image)
     full_text = "\n".join(full_lines) + "\n"
     if full:
-        (out / "cases-full.tsv").write_text(full_text)
-    (out / "cases-sample.tsv").write_text("\n".join(sample) + "\n")
-    (out / "outcome-classes.tsv").write_text("family\toutcome\tcases\n" + "".join(x + "\n" for x in classes))
+        (out / "cases-full.tsv").write_text(full_text, encoding="utf-8", newline="\n")
+    (out / "cases-sample.tsv").write_text("\n".join(sample) + "\n", encoding="utf-8", newline="\n")
+    (out / "outcome-classes.tsv").write_text("family\toutcome\tcases\n" + "".join(x + "\n" for x in classes), encoding="utf-8", newline="\n")
     (out / "not-executed.tsv").write_text("family\tfunction\taddress\tlength\tbytes\topcode\n"
-                                          + "".join(x + "\n" for x in missed))
+                                          + "".join(x + "\n" for x in missed), encoding="utf-8", newline="\n")
     (out / "negative-controls.tsv").write_text(
-        "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "families": fams,
                "cases": sum(f["cases"] for f in fams.values()),
                "mismatches": sum(f["mismatches"] for f in fams.values()),
@@ -3051,7 +3051,7 @@ def generate(out, full=False):
                                    "sample_every": SAMPLE_EVERY},
                "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl),
                                      "by_kind": {k: sum(1 for r in ctl if r[1] == k) for k in ("model", "code", "input")}}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
