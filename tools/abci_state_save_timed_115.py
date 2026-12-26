@@ -12,6 +12,22 @@ is compared with independently written Python reconstructions. Every conditional
 flipped and must be caught, and deliberately wrong reconstructions are negative controls. The
 target is read, never executed. Every number in the output comes from ELF bytes or from these runs.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import argparse
 import copy
 import hashlib
@@ -332,7 +348,7 @@ class Machine(cpu.Machine):
             bits = 64 if insn.rex & 8 else 32
             v = v - (1 << bits) if v >> (bits - 1) else v
             old = self.xmm[reg] or bytes(16)
-            self.xmm[reg] = struct.pack("<d", float(v)) + old[8:]
+            self.xmm[reg] = struct.pack("<d", strict_float(v)) + old[8:]
             return True
         if two in (0x14, 0x15, 0x5C, 0x58, 0x59, 0x5E, 0x2E):
             # The prefix selects the instruction: 0F 14/15 are unpckl/hps
@@ -639,11 +655,11 @@ def duration_seconds(dur, variant=None):
         pass
     elif nanos >> 31:
         nanos -= 1 << 32
-    value = float(nanos) / 1e9 + float(secs)
+    value = strict_float(nanos) / 1e9 + strict_float(secs)
     if variant == "no_nanos":
-        value = float(secs)
+        value = strict_float(secs)
     if variant == "truncate":
-        value = float(int(value))
+        value = strict_float(int(value))
     return 0.0 if value == 0 else value
 
 
