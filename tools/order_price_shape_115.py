@@ -2752,7 +2752,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     totals = json.loads(files["measure.json"])
     print(json.dumps(totals, sort_keys=True))
     bad = [m for m in result["mutants"] if m[3] is None and m[0] not in EQUIVALENT]
