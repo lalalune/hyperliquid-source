@@ -251,6 +251,11 @@ def manager_dispatch(family, dest, source, op):
     source (copy the functor value); any other op: no write, return
     0. Returns (written_value_or_None, return_code).
     """
+    if type(family) is not str or family not in BLOCKS:
+        raise ValueError("unknown comparator family %r" % (family,))
+    if type(op) is not int:
+        raise ValueError("manager op must be an exact integer")
+    op &= 0xFFFFFFFF  # the op word lives in edx
     spec = BLOCKS[family]
     if op == 0:
         return spec["manager_slot"], 0
@@ -281,7 +286,9 @@ class NameCache:
     def u64ts_name(self):
         """Model of kClassName(): fast path if the guard is set,
         otherwise guard-acquire + ostringstream build."""
-        if self.guard != 0:
+        if type(self.guard) not in (int, bool):
+            raise ValueError("guard must be an exact integer")
+        if self.guard & 0xFF:  # __cxa_guard is a single byte
             return self.value
         self.acquires += 1
         if self.value is not None:
