@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Reproduce bounded node #115 freeze-state and snapshot evidence without execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -385,7 +392,7 @@ def read_edges(data, secs, frames, windows):
         kind, size, target = decode_transfer(raw, va, expected)
         frame = containing_frame(frames, va, size)
         require(any(w['owner'] == frame['start'] and w['va'] <= va
-                    and va + size <= w['va'] + len(bytes.fromhex(w['raw'])) for w in windows),
+                    and va + size <= w['va'] + len(strict_fromhex(w['raw'])) for w in windows),
                 'selected transfer lacks a checked window')
         rows.append(dict(label=name, va=va, offset=mapping(secs, va, size, executable=True),
                          owner=frame['start'], kind=kind, target=target, raw=raw[:size].hex()))
@@ -909,7 +916,7 @@ def context_mutations(data, secs):
         require_bytes(actual, expected, hex(va))
         return actual
     def store(va, code):
-        raw = fixed(va, bytes.fromhex(code))
+        raw = fixed(va, strict_fromhex(code))
         return dict(site=va, context_offset=struct.unpack_from('<I', raw, 3)[0],
                     value=struct.unpack_from('<I', raw, 7)[0], size=8)
     # These are separate guarded paths, not an unconditional write sequence.
@@ -978,7 +985,7 @@ def upper_join_evidence(data, secs, relocs):
         require_bytes(actual, expected, hex(va))
         return actual
     def dword(va, raw, index):
-        return struct.unpack_from('<I', fixed(va, bytes.fromhex(raw)), index)[0]
+        return struct.unpack_from('<I', fixed(va, strict_fromhex(raw)), index)[0]
 
     input_base = fixed(0x2b1e11a, bytes.fromhex('488d7148'))[-1]
     first_dst = dword(0x2b1e126, '488dbc2490110000', 4)
@@ -1068,7 +1075,7 @@ def task_evidence(data, secs, relocs, upper):
         require_bytes(actual, expected, hex(va))
         return actual
     def dword(va, code, index):
-        return struct.unpack_from('<I', fixed(va, bytes.fromhex(code)), index)[0]
+        return struct.unpack_from('<I', fixed(va, strict_fromhex(code)), index)[0]
 
     fixed(0x2b3abbb, bytes.fromhex('4989fe'))
     fixed(0x2b3abef, bytes.fromhex('4c89f6'))
