@@ -88,10 +88,15 @@ def extract(image, key, folder):
 
 def stored():
     data, at = (HERE / 'bodies.bin').read_bytes(), 0
-    for case in json.loads((HERE / 'cases.json').read_text()):
-        size = case['end'] - case['start']
+    cases = json.loads((HERE / 'cases.json').read_text())
+    require([c.get('key') for c in cases] == list(FUNCTIONS), 'cases.json does not hold the two readers')
+    for case in cases:
+        start, end, _ = FUNCTIONS[case['key']]
+        require((case['start'], case['end']) == (start, end), f"{case['key']}: another extent")
+        size = end - start
         yield case, data[at:at + size]
         at += size
+    require(at == len(data), 'bodies.bin holds bytes no case accounts for')
 
 
 def main():
