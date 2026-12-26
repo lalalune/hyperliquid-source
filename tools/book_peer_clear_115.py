@@ -328,10 +328,16 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
-    if byte == 0x90:
-        if rex & 1:
-            return finish("xchg", ("r", RAX), ("r", 8), width)
-        return finish("nop")
+    if 0x90 <= byte <= 0x97:
+        # XCHG rAX, r (91-97, and 90 with REX.B as xchg rAX, r8):
+        # operand size follows 66h/REX.W, REX.B extends the register,
+        # and 90 without REX.B is the one-byte NOP.  The xchg step
+        # already preserves the upper bits at 16-bit size and
+        # zero-extends both registers at 32-bit size.
+        if byte == 0x90 and not rex & 1:
+            return finish("nop")
+        return finish("xchg", ("r", RAX),
+                      ("r", (byte & 7) | ((rex & 1) << 3)), width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
