@@ -8,6 +8,13 @@ variant rule that extends the payload, the tag rule that selects the
 one-byte result string, and the constants of the result record it
 returns, without executing the captured code.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -62,7 +69,7 @@ def relocations(data):
 
 
 def _pin(body, base, va, hexbytes, what):
-    want = bytes.fromhex(hexbytes)
+    want = strict_fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
