@@ -797,7 +797,7 @@ def scan_call_sites(image):
     start, code = image.text_bytes()
     slots = {SLOT_PREMIUM: "premium"}
     out = []
-    for index in range(len(code) - 6):
+    for index in range(len(code) - 5):
         if code[index] == 0xFF and code[index + 1] == 0x15:
             target = start + index + 6 + struct.unpack_from("<i", code, index + 2)[0]
             if target in slots:
