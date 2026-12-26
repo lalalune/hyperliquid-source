@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Extract selected node-115 block/precheck/result evidence without execution."""
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -405,7 +412,7 @@ def _hexbytes(value, what, allow_empty=False):
     if (type(value) is not str or len(value) % 2 or not _HEX_RE.match(value)
             or (not value and not allow_empty)):
         raise ValueError('expected canonical lowercase hex %s' % what)
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _data(value, what='data', exact=False):
@@ -1131,7 +1138,7 @@ def generate(data, out):
             continue
         owner = next(f for f in by_start.values() if f['start'] <= site < f['end'])
         rows = [row for row in lsda_by_function.get(owner['start'], [])
-                if row[0] <= site and site + len(bytes.fromhex(raw_hex)) <= row[1]]
+                if row[0] <= site and site + len(strict_fromhex(raw_hex)) <= row[1]]
         if len(rows) > 1:
             raise ValueError('overlapping LSDA call-site ranges')
         if owner['lsda'] is None:
