@@ -84,7 +84,7 @@ def main():
         elf.need(result == json.loads(PACKET.read_text()), "packet differs from authenticated target")
         print("packet matches authenticated target: %d selected imports" % len(result["derived"]["imports"]))
     else:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
