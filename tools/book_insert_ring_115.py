@@ -366,6 +366,12 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if 0xE0 <= byte <= 0xE3:
+        # LOOPNE/LOOPE/LOOP/JRCXZ (Intel SDM Vol. 2): rel8 branch
+        # on RCX (decremented except JRCXZ) and, for LOOPE/LOOPNE,
+        # ZF. Not decoded, so refused despite RCX/ZF modelling.
+        rel = immediate(1)
+        return finish(("loopne", "loope", "loop", "jrcxz")[byte - 0xE0], target=va + pos + rel)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -931,6 +937,16 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op in ("loopne", "loope", "loop", "jrcxz"):
+            if op != "jrcxz":
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            if op == "jrcxz":
+                taken = self.regs[RCX] == 0
+            elif op == "loop":
+                taken = self.regs[RCX] != 0
+            else:
+                taken = self.regs[RCX] != 0 and (op == "loope") == bool(self.zf)
+            return row.target if taken else row.next
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
