@@ -113,12 +113,24 @@ def shard(census):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_CENSUS_SHA256 = '8d92640a845c3f04b28f7b7c4f965d4b1103c0621c2c8eb422b7deda50663a3c'
+
+def census_exact_mismatch(data):
+    return None if __import__('hashlib').sha256(data).hexdigest() == EXPECTED_CENSUS_SHA256 else 'census.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if census_exact_mismatch((_packet / 'census.json').read_bytes()):
+        raise SystemExit('census.json exact mismatch')
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", type=Path, help="objects directory written by build.sh")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
+    if not a.write:
+        _exact_packet_check()
     if a.write:
         census, blob = census_from(a.rebuild)
         (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
