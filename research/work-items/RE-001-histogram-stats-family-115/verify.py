@@ -102,6 +102,11 @@ SPOTS = [
 LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2})(?:\s*\t| *$)")
 
 
+EXPECTED_CENSUS_KINDS = {'0x5dde8e0': ['calls', 'sites'], '0x606af40': ['leas', 'qwords', 'relative'], '0x606af50': ['qwords', 'relative'], '0x606af60': ['qwords', 'relative'], '0x606af70': ['leas'], '0x606afa0': ['calls'], '0x606b020': ['calls', 'jumps'], '0x606b080': ['calls'], '0x606b0c0': ['calls', 'qwords', 'relative'], '0x606b110': ['jumps'], '0x606b120': ['calls', 'qwords', 'relative'], '0x606b130': ['jumps'], '0x606b1c0': ['calls', 'qwords', 'relative'], '0x606b1d0': ['calls'], '0x606b260': ['calls', 'jumps'], '0x606b500': ['calls', 'jumps'], '0x606b520': ['qwords', 'relative'], '0x606b530': ['qwords', 'relative'], '0x606b540': ['calls', 'jumps'], '0x606b5c0': ['qwords', 'relative'], '0x606b5d0': ['calls', 'jumps'], '0x606b6b0': ['qwords', 'relative'], '0x606b6be': ['jumps'], '0x606b6f0': ['calls'], '0x606bc90': ['calls', 'qwords', 'relative'], '0x606bce0': ['jumps'], '0x606bdd0': ['qwords', 'relative'], '0x606bdf0': ['calls', 'jumps'], '0x606be40': ['qwords', 'relative'], '0x606bf10': ['calls'], '0x606c140': ['qwords', 'relative'], '0x6070500': ['calls'], '0x6070810': ['qwords', 'relative']}
+def census_shape_mismatch(census):
+    shape = {k: sorted(v) for k, v in census.items()}
+    return None if shape == EXPECTED_CENSUS_KINDS else "records.json census"
+
 def fail(message):
     print("FAIL: " + message)
     sys.exit(1)
@@ -271,6 +276,8 @@ def main():
         rows.setdefault(target, {"call": [], "tail jump": [], "lea": []})
         rows[target][kind].append(site)
     census = records["census"]
+    if census_shape_mismatch(census) is not None:
+        fail("records.json census targets/kinds differ")
     for target_hex, entry in census.items():
         got = rows.get(target_hex, {"call": [], "tail jump": [], "lea": []})
         for kind in ("calls", "jumps", "leas"):
