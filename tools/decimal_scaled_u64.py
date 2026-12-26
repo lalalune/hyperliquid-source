@@ -205,6 +205,13 @@ def decode(data, off, va):
     wide16 = False
     rep = 0
     while data[p] in PREFIXES:
+        if data[p] in (0x64, 0x65, 0x67):
+            # FS/GS add their segment base to the effective address and
+            # 0x67 truncates it to 32 bits (and shortens moffs); neither
+            # is modelled, so refuse instead of evaluating the plain
+            # 64-bit address. CS/DS/ES/SS overrides are null in long
+            # mode and stay accepted.
+            fail(f"segment/address-size prefix {data[p]:#x} at {va:#x} is not modelled")
         wide16 = wide16 or data[p] == 0x66
         if data[p] in (0xf2, 0xf3):
             rep = data[p]
@@ -563,17 +570,6 @@ class Machine:
             self.two_byte(insn, key, bits, rexr, here)
             return
         if key == 0x90 and not insn.rex & 1:
-            return
-        if key == 0x98:  # cbw/cwde/cdqe: sign-extend accumulator from half width
-            src = bits // 2
-            value = self.get(RAX, src)
-            if value is not None and value >> (src - 1):
-                value -= 1 << src
-            self.put(RAX, bits, None if value is None else value & ((1 << bits) - 1))
-            return
-        if key == 0x99:  # cwd/cdq/cqo: sign-fill rdx from the accumulator sign bit
-            value = self.get(RAX, bits)
-            self.put(RDX, bits, None if value is None else (1 << bits) - 1 if value >> (bits - 1) else 0)
             return
         if 0x50 <= key <= 0x57:
             reg = (key & 7) | ((rex & 1) << 3)
