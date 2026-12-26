@@ -35,25 +35,27 @@ M64 = ev.M64
 ToolError, Boundary, Image, TraceMachine, Stream = ev.ToolError, ev.Boundary, ev.Image, ev.TraceMachine, ev.Stream
 fail = ev.fail
 
-# ---------------------------------------------------------------- psrlw extension
+# ---------------------------------------------------------------- psrlw/pextrw extension
 _base_decode = ev.decode
 
 
 def decode(code, va):
-    """The base decoder plus psrlw (66 0F D1), decoded via the pxor form."""
+    """The base decoder plus psrlw (66 0F D1, via the pxor form) and
+    pextrw (66 0F C5 /r ib, via the shufps form)."""
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
     q = p + (1 if 0x40 <= code[p] <= 0x4f else 0)
-    if code[q] == 0x0f and code[q + 1] == 0xd1:
+    if code[q] == 0x0f and code[q + 1] in (0xd1, 0xc5):
         mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)),
                          0x66 if 0x66 in code[:p] else None)
-        if mandatory != 0x66:
-            fail(f"psrlw without 66 mandatory prefix at {va:#x}")
+        name = "psrlw" if code[q + 1] == 0xd1 else "pextrw"
+        if mandatory != 0x66 or any(b != 0x66 for b in code[:p]):
+            fail(f"{name} without 66 mandatory prefix at {va:#x}")
         c = bytearray(code)
-        c[q + 1] = 0xef
+        c[q + 1] = 0xef if name == "psrlw" else 0xc6
         form = _base_decode(bytes(c), va)
-        form["op"] = 0x0fd1
+        form["op"] = 0x0fd1 if name == "psrlw" else 0x0fc5
         form["bytes"] = bytes(code[:form["len"]])
         return form
     return _base_decode(code, va)
@@ -65,6 +67,13 @@ ev.decode = decode
 class _PsrlwMachine(ev.TraceMachine):
     def step(self, va):
         f = self.fetch(va)
+        if f["op"] == 0x0fc5:  # pextrw r32/r64, xmm, imm8
+            if f["rm"][0] != "r":
+                fail(f"pextrw with a memory operand at {va:#x}")
+            word = (self.xmm[f["rm"][1]] >> (16 * (f["imm"] & 7))) & 0xffff
+            self.set_reg(f["reg"], 64 if f["rex"] & 8 else 32, word, f)
+            self.seen.add(va)
+            return (va + f["len"]) & M64
         if f["op"] != 0x0fd1:
             return super().step(va)
         rm = f["rm"]

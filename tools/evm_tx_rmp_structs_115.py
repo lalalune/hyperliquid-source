@@ -208,7 +208,9 @@ def decode(code, va):
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
-    elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
+    elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fc5):
+        if op == 0x0fc5 and not (p66 and not rep and not f2 and not fs):
+            fail(f"pextrw without 66 mandatory prefix at {va:#x}")
         p = modrm(p)
         form["imm"] = code[p]
         p += 1
@@ -856,6 +858,11 @@ class Machine:
                 fail("pmovmskb with a memory operand")
             v = self.xmm[f["rm"][1]]
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(16) if (v >> (8 * i + 7)) & 1), f)
+        elif op == 0x0fc5:  # pextrw r32/r64, xmm, imm8
+            if f["rm"][0] != "r":
+                fail("pextrw with a memory operand")
+            word = (self.xmm[f["rm"][1]] >> (16 * (f["imm"] & 7))) & 0xffff
+            self.set_reg(f["reg"], 64 if f["rex"] & 8 else 32, word, f)
         elif op == 0x0f10 and f["rep"]:
             rm = f["rm"]
             if rm[0] == "r":
