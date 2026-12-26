@@ -520,13 +520,13 @@ def generate(out_dir, sample_every=12):
     summary["negative_controls"] = neg_total
     summary["negative_detected"] = neg_detected
     summary["mismatches"] = mismatches
-    (out_dir / "cases.tsv").write_text("\n".join(case_lines) + "\n")
-    (out_dir / "mutants.tsv").write_text("\n".join(mut_lines) + "\n")
-    (out_dir / "variants.tsv").write_text("\n".join(var_lines) + "\n")
-    (out_dir / "calls.tsv").write_text("\n".join(call_lines) + "\n")
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out_dir / "cases.tsv").write_text("\n".join(case_lines) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / "mutants.tsv").write_text("\n".join(mut_lines) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / "variants.tsv").write_text("\n".join(var_lines) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / "calls.tsv").write_text("\n".join(call_lines) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out_dir / "measure.json").write_text(json.dumps(
-        {"cases": total, "negative_controls": neg_total, "negative_detected": neg_detected}, indent=1) + "\n")
+        {"cases": total, "negative_controls": neg_total, "negative_detected": neg_detected}, indent=1) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
