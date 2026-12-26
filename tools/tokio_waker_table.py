@@ -522,7 +522,7 @@ def generate() -> dict:
     packet = PACKET
     packet.mkdir(parents=True, exist_ok=True)
     (packet / "records.json").write_text(
-        json.dumps(records, indent=2, sort_keys=True) + "\n")
+        json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     for role, (start, size) in sorted(export_bodies(records).items()):
         (packet / f"{role}.objdump.txt").write_bytes(
             objdump(start, size))
@@ -533,7 +533,7 @@ def generate() -> dict:
         digests.append(
             f"{hashlib.sha256(path.read_bytes()).hexdigest()}  "
             f"{path.name}")
-    (packet / "MANIFEST.sha256").write_text("\n".join(digests) + "\n")
+    (packet / "MANIFEST.sha256").write_text("\n".join(digests) + "\n", encoding="utf-8", newline="\n")
     return records
 
 
@@ -544,7 +544,7 @@ def main() -> int:
         return 0
     if sys.argv[1:] == ["check"]:
         records = analyze(TARGET.read_bytes())
-        retained = json.loads((PACKET / "records.json").read_text())
+        retained = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         require(records == retained, "records drifted")
         print("tokio waker table records match the materialized "
               "artifact")
