@@ -547,6 +547,23 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x14: "pextrb", 0x16: "pextrd", 0x17: "extractps",
+                    0x20: "pinsrb", 0x21: "insertps", 0x22: "pinsrd"}.get(three)
+            if name == "pextrd" and wide:
+                name = "pextrq"
+            if name == "pinsrd" and wide:
+                name = "pinsrq"
+            if name in ("pextrb", "pextrd", "pextrq", "extractps", "pinsrb", "pinsrd", "pinsrq", "insertps"):
+                pos += 1
+                if name in ("pextrb", "pextrd", "pextrq", "extractps"):
+                    reg, rm = modrm(False)
+                    value = immediate(1) & 0xFF
+                    return finish(name, rm, ("x", reg), 8 if name == "pextrq" else 4, target=value)
+                reg, rm = modrm(name == "insertps")
+                value = immediate(1) & 0xFF
+                return finish(name, ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1454,6 +1471,44 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pextrb", "pextrd", "pextrq", "extractps", "pinsrb", "pinsrd", "pinsrq", "insertps"):
+            # SSE4.1 extract/insert forms (66 0F 3A): pextrb (14)
+            # extracts the imm8-selected byte, pextrd/pextrq (16,
+            # REX.W selects qword) and extractps (17) extract a
+            # dword/qword lane to a register (zero-extended) or
+            # memory; pinsrb (20) and pinsrd/pinsrq (22) insert
+            # the low byte/dword/qword of the source into the
+            # imm8-selected lane; insertps (21) copies the
+            # imm8[7:6]-selected source dword to the imm8[5:4]
+            # destination lane, then zeroes lanes in imm8[3:0].
+            imm = row.target & 0xFF
+            if op in ("pextrb", "pextrd", "pextrq", "extractps"):
+                bits = 8 if op == "pextrb" else 64 if op == "pextrq" else 32
+                lane = imm & (128 // bits - 1)
+                value = (self.xmm[row.b[1]] >> (bits * lane)) & ((1 << bits) - 1)
+                if op == "pextrb" and row.a[0] == "m":
+                    self.put(row.a, 1, value)
+                else:
+                    self.put(row.a, 8 if op == "pextrq" else 4, value)
+            elif op == "insertps":
+                if row.b[0] == "x":
+                    value = (self.xmm[row.b[1]] >> (32 * ((imm >> 6) & 3))) & MASK[4]
+                else:
+                    value = self.get(row.b, 4)
+                result = self.xmm[row.a[1]]
+                lane = (imm >> 4) & 3
+                result = (result & ~(MASK[4] << (32 * lane))) | (value << (32 * lane))
+                for i in range(4):
+                    if (imm >> i) & 1:
+                        result &= ~(MASK[4] << (32 * i))
+                self.xmm[row.a[1]] = result
+            else:
+                size = 1 if op == "pinsrb" else 8 if op == "pinsrq" else 4
+                lane = imm & (16 // size - 1)
+                value = self.get(row.b, size)
+                shift = 8 * size * lane
+                mask = ((1 << (8 * size)) - 1) << shift
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~mask) | (value << shift)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
