@@ -4,6 +4,25 @@ import argparse,json,struct
 from pathlib import Path
 import collect as c
 
+EXPECTED_QUALIFICATION_EXACT = {'captured_code_executed_or_emulated': False, 'exported_bytes': 316, 'exported_instructions': 78, 'full_fdes': 1, 'identity_controls_rejected': 2, 'import_writer_mutations_rejected': [], 'instruction_corruptions_rejected': ['open_and_descriptor', 'format_and_close', 'growth_and_error', 'exception_cleanup'], 'relocation_addend_corruptions_rejected': ['0x64df6f0', '0x64e13c8'], 'retained_records_equal': True, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'}
+
+def qualification_exact_mismatch(value):
+    return None if value == EXPECTED_QUALIFICATION_EXACT else 'qualification.json'
+
+EXPECTED_TOOLS_EXACT = {'capstone': '5.0.7', 'llvm-objdump': 'LLVM version 23.1.4', 'objdump': 'GNU objdump (GNU Binutils) 2.45', 'python': '3.14.5', 'readelf': 'GNU readelf (GNU Binutils) 2.45'}
+
+def tools_exact_mismatch(value):
+    return None if value == EXPECTED_TOOLS_EXACT else 'tools.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if qualification_exact_mismatch(__import__('json').loads((_packet / 'qualification.json').read_text())):
+        raise SystemExit('qualification.json exact mismatch')
+    if tools_exact_mismatch(__import__('json').loads((_packet / 'tools.json').read_text())):
+        raise SystemExit('tools.json exact mismatch')
+
+_exact_packet_check()
+
 def binding_check(im):
  sec=next(s for s in im.ss if s['name']=='.rela.dyn')
  c.require(sec['size']%24==0,'bad rela size')
