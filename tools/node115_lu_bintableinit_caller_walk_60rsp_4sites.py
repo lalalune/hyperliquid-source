@@ -728,8 +728,13 @@ def strict_lines(text):
         lines.pop()
     out, expect, label_addr = [], None, None
     for line in lines:
-        if line == "" or line.endswith("file format elf64-x86-64") \
+        if line == "":
+            continue
+        if line.endswith("file format elf64-x86-64") \
                 or line == "Disassembly of section .text:":
+            if out or expect is not None:
+                raise ValueError(
+                    "objdump header after instructions: %r" % line)
             continue
         m = _LABEL_RE.match(line)
         if m:
