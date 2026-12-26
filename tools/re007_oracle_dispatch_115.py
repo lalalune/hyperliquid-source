@@ -2830,7 +2830,7 @@ def control_rows(image):
 # ---------------------------------------------------------------------------------------------------------------------
 
 def tsv(path, header, rows):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(item) for item in row) + "\n")
