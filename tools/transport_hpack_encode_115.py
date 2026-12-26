@@ -376,6 +376,24 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] in (0x7D, 0xFD) and window[pos + 2] == 0x08 and window[pos + 3] in (0x54, 0x55):
+        # 128-bit EVEX population counts: vpopcntb
+        # (EVEX.128.66.0F38.54.W0 /r), vpopcntw (W1),
+        # vpopcntd (EVEX.128.66.0F38.55.W0 /r) and
+        # vpopcntq (W1). P0 low bits require mm=2 (0F38)
+        # and R'=1 (destination xmm0-15, as modelled);
+        # P1 requires pp=66 and the reserved vvvv=1111;
+        # P2=0x08 requires L'L=00 (128-bit), b=0 (no
+        # broadcast), V'=1 and aaa=0/z=0 (no masking).
+        op = {(0x54, 0x7D): "vpopcntb", (0x54, 0xFD): "vpopcntw",
+              (0x55, 0x7D): "vpopcntd", (0x55, 0xFD): "vpopcntq"}[
+                  (window[pos + 3], window[pos + 1])]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1463,21 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpopcntb", "vpopcntw", "vpopcntd", "vpopcntq"):
+            # 128-bit EVEX population counts (vpopcntb/w
+            # EVEX.128.66.0F38.54 W0/W1, vpopcntd/q
+            # EVEX.128.66.0F38.55 W0/W1): each lane of the
+            # r/m source is replaced by the number of set
+            # bits in that lane.
+            lane_bytes = {"vpopcntb": 1, "vpopcntw": 2,
+                           "vpopcntd": 4, "vpopcntq": 8}[op]
+            src_vec = self.vector(row.b)
+            lane_mask = (1 << (8 * lane_bytes)) - 1
+            result = 0
+            for i in range(16 // lane_bytes):
+                lane = (src_vec >> (8 * lane_bytes * i)) & lane_mask
+                result |= bin(lane).count("1") << (8 * lane_bytes * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
