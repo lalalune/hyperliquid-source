@@ -67,20 +67,28 @@ FIELD_ORDER = (('eth', 0x18), ('ring', None), ('f60', 0x60), ('f64', None), ('f1
 
 def extra_decode(image, va):
     raw = image.read(va, 16)
+    def byte(pos):
+        if pos >= len(raw):
+            raise Reject('truncated extra-form instruction at 0x%x' % va)
+        return raw[pos]
+    def unpack(fmt, pos):
+        if pos + struct.calcsize(fmt) > len(raw):
+            raise Reject('truncated extra-form instruction at 0x%x' % va)
+        return struct.unpack_from(fmt, raw, pos)[0]
     i = 0
     pre = 0
-    if raw[i] in (0xf2, 0x66):
-        pre = raw[i]
+    if byte(i) in (0xf2, 0x66):
+        pre = byte(i)
         i += 1
     rex = 0
-    if 0x40 <= raw[i] <= 0x4f:
-        rex = raw[i]
+    if 0x40 <= byte(i) <= 0x4f:
+        rex = byte(i)
         i += 1
     w = bool(rex & 8)
-    op = raw[i]
+    op = byte(i)
     i += 1
     if op == 0x0f:
-        op = 0x0f00 | raw[i]
+        op = 0x0f00 | byte(i)
         i += 1
     if op not in (0x6b, 0x69, 0x0f43, 0x0f95, 0x0f10, 0x0f11, 0x0f42, 0x0f92, 0x0f96, 0x0f97, 0x0f29, 0x0f28, 0xf6):
         return None
@@ -90,7 +98,7 @@ def extra_decode(image, va):
         # f2h is the mandatory prefix only for movsd; on imul/cmov/setcc/
         # test/movaps forms it is #UD, not an ignored prefix.
         raise Reject('f2 prefix on non-movsd extra form at 0x%x' % va)
-    m = raw[i]
+    m = byte(i)
     i += 1
     mod, reg, rm = m >> 6, ((m >> 3) & 7) | (((rex >> 2) & 1) << 3), m & 7
     if mod == 3:
@@ -99,7 +107,7 @@ def extra_decode(image, va):
         if rm == 5 and mod == 0:
             raise Reject('unsupported addressing in extra form at 0x%x' % va)
         if rm == 4:
-            sib = raw[i]
+            sib = byte(i)
             i += 1
             if (sib >> 3) & 7 != 4 or (sib & 7) == 5:
                 raise Reject('unsupported sib in extra form at 0x%x' % va)
@@ -108,10 +116,10 @@ def extra_decode(image, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = sx(raw[i], 8)
+            disp = sx(byte(i), 8)
             i += 1
         elif mod == 2:
-            disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+            disp = sx(unpack('<I', i), 32)
             i += 4
         rmo = ('mem', base, None, 1, disp, False)
     # 66h without REX.W selects the 16-bit operand size.
@@ -119,7 +127,7 @@ def extra_decode(image, va):
     if op == 0xf6:
         if reg & 7 != 0:
             raise Reject('unsupported f6 form at 0x%x' % va)
-        kw.update(op='test', size=1, imm=raw[i], ext='imm')
+        kw.update(op='test', size=1, imm=byte(i), ext='imm')
         i += 1
         kw['length'] = i
         kw['raw'] = bytes(raw[:i])
@@ -132,14 +140,14 @@ def extra_decode(image, va):
         return Insn(**kw)
     if op in (0x6b, 0x69):
         if op == 0x6b:
-            v = sx(raw[i], 8)
+            v = sx(byte(i), 8)
             i += 1
         elif pre == 0x66 and not w:
             # imul r16, r/m16, imm16: two immediate bytes, not four.
-            v = sx(struct.unpack_from('<H', raw, i)[0], 16)
+            v = sx(unpack('<H', i), 16)
             i += 2
         else:
-            v = sx(struct.unpack_from('<I', raw, i)[0], 32)
+            v = sx(unpack('<I', i), 32)
             i += 4
         kw.update(op='imul3', imm=v)
     elif op == 0x0f43:
