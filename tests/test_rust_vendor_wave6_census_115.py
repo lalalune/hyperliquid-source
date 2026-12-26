@@ -31,7 +31,7 @@ class RustVendorWave6Census115Tests(unittest.TestCase):
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
-        self.assertGreaterEqual(len(entries), 29)
+        self.assertEqual({rel for _, rel in entries}, {'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'README.md', 'w6_alloy_revm_deep/Cargo.lock', 'w6_alloy_revm_deep/Cargo.toml', 'w6_alloy_revm_deep/src/main.rs', 'w6_chrono_ruint_keccak_itoa/Cargo.lock', 'w6_chrono_ruint_keccak_itoa/Cargo.toml', 'w6_chrono_ruint_keccak_itoa/src/main.rs', 'w6_h2_hyper_tokio_exact/Cargo.lock', 'w6_h2_hyper_tokio_exact/Cargo.toml', 'w6_h2_hyper_tokio_exact/src/main.rs', 'w6_http_h2_hyper_axum_deep/Cargo.lock', 'w6_http_h2_hyper_axum_deep/Cargo.toml', 'w6_http_h2_hyper_axum_deep/src/main.rs', 'w6_log4rs_chrono_hyper16/Cargo.lock', 'w6_log4rs_chrono_hyper16/Cargo.toml', 'w6_log4rs_chrono_hyper16/src/main.rs', 'w6_rayon_hashbrown_indexmap_alloc/Cargo.lock', 'w6_rayon_hashbrown_indexmap_alloc/Cargo.toml', 'w6_rayon_hashbrown_indexmap_alloc/src/main.rs', 'w6_tokio_1531_deep/Cargo.lock', 'w6_tokio_1531_deep/Cargo.toml', 'w6_tokio_1531_deep/src/main.rs', 'w6_tokio_153/Cargo.lock', 'w6_tokio_153/Cargo.toml', 'w6_tokio_153/src/main.rs'})
         for digest, rel in entries:
             path = PACKET / rel
             self.assertTrue(path.is_file(), f'missing manifest file {rel}')
