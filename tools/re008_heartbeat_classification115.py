@@ -3,6 +3,13 @@
 
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import csv
 import hashlib
 import io
@@ -133,7 +140,7 @@ def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str
 
 def verify_windows(data: bytes) -> None:
     for label, offset, expected_hex in WINDOWS:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         if data[offset : offset + len(expected)] != expected:
             raise ValueError(f"wrong selected window: {label}")
 
