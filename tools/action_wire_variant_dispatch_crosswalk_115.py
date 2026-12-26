@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify the #115 Action serializer-tag to method-dispatch crosswalk."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import csv
 import hashlib
@@ -116,7 +123,7 @@ def check_image(image, variants=None):
     if image.fdes.get(DISPATCH_FDE[0]) != DISPATCH_FDE[1]:
         raise EvidenceError("dispatcher FDE mismatch")
     for va, hex_bytes in ANCHORS.items():
-        expected = bytes.fromhex(hex_bytes)
+        expected = strict_fromhex(hex_bytes)
         if image.read(va, len(expected)) != expected:
             raise EvidenceError(f"dispatcher instruction bytes changed at {va:#x}")
 
