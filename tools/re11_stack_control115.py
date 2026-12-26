@@ -1008,7 +1008,7 @@ class Machine:
         elif op == 0x0fa5:  # shld r/m64, r64, cl
             if size != 64:
                 fail("shld width")
-            count = self.regs[1] & 63
+            count = self.regs[1] & 31  # SHLD/SHRD mask the count to 5 bits at every width
             a, b = self.get(f["rm"], 64, f, va), self.reg(f["reg"], 64, f)
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
@@ -1019,7 +1019,7 @@ class Machine:
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
                 fail("shld/shrd width")
-            count = (f["imm"] if op != 0x0fad else self.regs[1]) & 63
+            count = (f["imm"] if op != 0x0fad else self.regs[1]) & 31  # SHLD/SHRD mask the count to 5 bits at every width
             a, b = self.get(f["rm"], 64, f, va), self.reg(f["reg"], 64, f)
             if op == 0x0fa4:
                 res = ((a << count) | (b >> (64 - count))) & M64 if count else a
