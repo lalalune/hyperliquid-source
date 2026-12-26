@@ -523,7 +523,7 @@ def main():
             },
         }
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
+        (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         print("wrote %s (%d cases, %d mismatches)"
               % (args.out / "result.json", len(cases), mismatches))
         raise SystemExit(1 if mismatches else 0)
