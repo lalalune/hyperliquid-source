@@ -2213,7 +2213,7 @@ def generate(out):
             full.append(fam.row(i, c, want, got, ok, oc))
         text = "\n".join(full) + "\n"
         (out / f"{fam.key}-cases-sample.tsv").write_text(
-            "\n".join([full[0]] + full[1::SAMPLE_EVERY]) + "\n")
+            "\n".join([full[0]] + full[1::SAMPLE_EVERY]) + "\n", encoding="utf-8", newline="\n")
         for k, v in fam_classes.items():
             classes[(fam.key, k)] = v
         hit = total = 0
@@ -2239,7 +2239,7 @@ def generate(out):
                         else str(d[k]) for k in cols]
                 lines.append(f"{op:#x}\t{ps_name(op)}\t{PS_BODIES[op]:#x}\t{f['fde_end']}\t{f['fde_bytes']}\t"
                              f"{f['instructions']}\t{f['returns']}\t" + "\t".join(vals) + f"\t{f['sha256']}")
-            (out / "push-dup-swap-functions.tsv").write_text("\n".join(lines) + "\n")
+            (out / "push-dup-swap-functions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         else:
             consts = compact_constants(consts)
         consts.pop("binary_sha256")
@@ -2250,14 +2250,14 @@ def generate(out):
             "instructions": {"executed": hit, "total": total}, "outcome_classes": len(fam_classes),
             "model_mutants": len(fam.model_mutants), "byte_mutants": len(fam.byte_mutants)}
     (out / "outcome-classes.tsv").write_text(
-        "family\toutcome\tcases\n" + "".join(f"{f}\t{k}\t{classes[(f, k)]}\n" for f, k in sorted(classes)))
-    (out / "not-executed.tsv").write_text("family\tfunction\taddress\tbytes\n" + "".join(r + "\n" for r in not_executed))
+        "family\toutcome\tcases\n" + "".join(f"{f}\t{k}\t{classes[(f, k)]}\n" for f, k in sorted(classes)), encoding="utf-8", newline="\n")
+    (out / "not-executed.tsv").write_text("family\tfunction\taddress\tbytes\n" + "".join(r + "\n" for r in not_executed), encoding="utf-8", newline="\n")
     ctl = controls(image, cases)
     (out / "negative-controls.tsv").write_text(
-        "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     consts_all["binary_sha256"] = SHA256
     consts_all["shared_interpreter_layout"] = layout
-    (out / "constants.json").write_text(json.dumps(consts_all, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts_all, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "families": summary_fams,
                "cases": sum(v["cases"] for v in summary_fams.values()),
                "mismatches": sum(v["mismatches"] for v in summary_fams.values()),
@@ -2268,7 +2268,7 @@ def generate(out):
                "sample_every": SAMPLE_EVERY,
                "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl),
                                      "by_kind": {k: sum(1 for r in ctl if r[1] == k) for k in ("model", "code", "input")}}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary["not_executed"] = [int(r.split("\t")[2], 16) for r in not_executed]
     return summary
 
