@@ -283,10 +283,12 @@ def check_windows(data, secs):
 def parse_relocations(data, secs, selected):
     _require_fields('only_section', 'struct', 'validate_relocations')
     rela = only_section(secs, '.rela.dyn')
-    if rela['size'] % 24:
-        raise ValueError('invalid RELA section size')
     symbols = only_section(secs, '.dynsym')
     strings = only_section(secs, '.dynstr')
+    if rela['size'] % 24 or symbols['size'] % 24 or any(
+            sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data)
+            for sec in (rela, symbols, strings)):
+        raise ValueError('invalid RELA section size: truncated')
     rows = []
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
