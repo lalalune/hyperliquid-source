@@ -21,6 +21,7 @@ class NodeRuntimeDropGlueWave21(unittest.TestCase):
         _, cls.fresh, cls.target = VERIFY.derive(cls.functions, cls.blob)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'functions.json', 'model/Cargo.lock', 'model/Cargo.toml', 'model/src/main.rs', 'model/up/Cargo.toml', 'model/up/src/lib.rs', 'offline.log', 'README.md', 'records.json', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
