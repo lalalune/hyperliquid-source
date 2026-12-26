@@ -368,6 +368,37 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x11 and window[pos + 1] in (0x7D, 0xFD, 0x7F, 0xFF, 0x7E, 0xFE) and window[pos + 2] == 0x08 and window[pos + 3] in (0x6F, 0x7F) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # EVEX vmovdqa32/vmovdqa64 (66 0F 6F/7F, W=0/1)
+        # and vmovdqu8/vmovdqu16 (F2 0F 6F/7F, W=0/1) and
+        # vmovdqu32/vmovdqu64 (F3 0F 6F/7F, W=0/1), 128-bit
+        # load (6F) and store (7F) forms.  The VEX.128
+        # vmovdqa/vmovdqu encodings are separate forms and
+        # are not claimed here.  ModRM.reg is the xmm
+        # register (destination on load, source on store,
+        # carried in a), r/m is the other operand (b) and
+        # cc is 1 for a store, 0 for a load.  Only the
+        # unmasked form is modelled: L'L=00, b=0, aaa=0,
+        # z=0, V'=1 and vvvv=1111 (exact P1 match), R' set
+        # and X set for a register r/m, so every vector
+        # register stays in xmm0-15; anything else falls
+        # through to EvidenceError.  A memory operand uses
+        # the EVEX compressed disp8 scaled by 16, applied
+        # below.
+        op = {0x7D: "vmovdqa32", 0xFD: "vmovdqa64",
+              0x7F: "vmovdqu8", 0xFF: "vmovdqu16",
+              0x7E: "vmovdqu32", 0xFE: "vmovdqu64"}[window[pos + 1]]
+        store = window[pos + 3] == 0x7F
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16,
+                      cc=1 if store else 0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1483,24 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovdqa32", "vmovdqa64", "vmovdqu8", "vmovdqu16", "vmovdqu32", "vmovdqu64"):
+            # EVEX vmovdqa32/64 and vmovdqu8/16/32/64,
+            # 128-bit: cc=0 is the load form (0F 6F),
+            # copying the r/m operand (row.b) into the
+            # xmm register in row.a; cc=1 is the store
+            # form (0F 7F), copying that xmm register to
+            # the r/m destination.  All six move the full
+            # 16 bytes unchanged; the element size only
+            # matters for writemasking, which decode does
+            # not model (aaa must be 0).
+            if row.cc:
+                if row.b[0] == "x":
+                    self.xmm[row.b[1]] = self.xmm[row.a[1]]
+                else:
+                    self.memory.write(self.address(row.b), 16,
+                                      self.xmm[row.a[1]])
+            else:
+                self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
