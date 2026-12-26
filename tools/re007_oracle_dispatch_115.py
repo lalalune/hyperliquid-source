@@ -609,6 +609,22 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x12 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("movddup", ("x", reg), rm, 16)
+        if two == 0x12 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("movsldup", ("x", reg), rm, 16)
+        if two == 0x16 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("movshdup", ("x", reg), rm, 16)
+        if two == 0xF0 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("lddqu", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x2A:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("movntdqa", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1498,6 +1514,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("movddup", "movsldup", "movshdup", "lddqu", "movntdqa"):
+            # Duplicate/load forms (F2 0F 12 movddup, F3 0F 12
+            # movsldup, F3 0F 16 movshdup, F2 0F F0 lddqu,
+            # 66 0F 38 2A movntdqa): movddup duplicates the
+            # low qword of the source (exact 64-bit memory
+            # source), movsldup/movshdup duplicate the even /
+            # odd float lanes, lddqu and movntdqa load the
+            # full 128-bit source.
+            if op == "movddup":
+                low = (self.xmm[row.b[1]] & MASK[8]
+                       if row.b[0] == "x" else
+                       self.memory.read(self.address(row.b), 8))
+                self.xmm[row.a[1]] = low | low << 64
+            elif op in ("movsldup", "movshdup"):
+                source = self.vector(row.b)
+                pick = 0 if op == "movsldup" else 1
+                self.xmm[row.a[1]] = sum(
+                    ((source >> (32 * (2 * i + pick))) & MASK[4])
+                    << (32 * (2 * i + j))
+                    for i in range(2) for j in range(2))
+            else:  # lddqu, movntdqa
+                self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
