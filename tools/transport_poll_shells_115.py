@@ -1307,12 +1307,122 @@ def hexa(v):
     return '0x%x' % v
 
 
+
+def _exact_emit_text(value):
+    if type(value) is not str or any(
+            ch in value for ch in '\t\n\r\x00'):
+        raise ValueError('emit requires plain exact text cells')
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('emit requires UTF-8 text cells') from None
+    return value
+
+
+def _exact_emit_cell(cell):
+    if type(cell) is int:
+        return cell
+    return _exact_emit_text(cell)
+
+
+def _exact_emit_header(header):
+    if type(header) not in (list, tuple) or not header:
+        raise ValueError('emit requires a non-empty exact header')
+    for cell in header:
+        _exact_emit_text(cell)
+        if not cell:
+            raise ValueError('emit requires named header cells')
+    if len(set(header)) != len(header):
+        raise ValueError('emit requires unique header cells')
+    return header
+
+
+def _exact_emit_rows(header, rows):
+    _exact_emit_header(header)
+    if type(rows) in (str, bytes, dict):
+        raise ValueError('emit requires exact rows')
+    try:
+        rows = list(rows)
+    except TypeError:
+        raise ValueError('emit requires exact rows') from None
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('emit row does not match its header')
+        for cell in row:
+            _exact_emit_cell(cell)
+    return rows
+
+
+def _exact_emit_json(value, _active=()):
+    # Exact JSON evidence only: dicts with UTF-8 text keys, lists,
+    # and str/int/bool/None/finite-float leaves. Tuples, int keys,
+    # NaN/Infinity, bytes and lone-surrogate text would be silently
+    # rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        if id(value) in _active:
+            raise ValueError('emit requires acyclic JSON values')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('emit requires exact JSON text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'emit requires UTF-8 JSON text keys') from None
+            _exact_emit_json(item, _active + (id(value),))
+    elif type(value) is list:
+        if id(value) in _active:
+            raise ValueError('emit requires acyclic JSON values')
+        for item in value:
+            _exact_emit_json(item, _active + (id(value),))
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('emit requires UTF-8 JSON text') from None
+    elif type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError('emit requires finite JSON numbers')
+    elif type(value) is not int and type(value) is not bool \
+            and value is not None:
+        raise ValueError('emit requires exact JSON values')
+    return value
+
+
+def _exact_emit_name(name):
+    _exact_emit_text(name)
+    if not name or '/' in name or '\\' in name or name in ('.', '..'):
+        raise ValueError('emit requires a plain packet file name')
+    return name
+
+
+def _exact_emit_tables(tables):
+    if type(tables) is not dict or not tables:
+        raise ValueError('emit requires exact packet tables')
+    for filename, table in tables.items():
+        _exact_emit_name(filename)
+        if type(table) not in (list, tuple) or len(table) != 2:
+            raise ValueError('emit requires exact packet tables')
+        _exact_emit_rows(table[0], table[1])
+    return tables
+
+
+def _exact_emit_int(value):
+    if type(value) is not int:
+        raise ValueError('emit requires exact integer counts')
+    return value
+
 def emit(out, result):
+    _exact_emit_int(result['total'])
+    _exact_emit_int(result['mismatches'])
+    for _extent in result['extents'].values():
+        _exact_emit_int(_extent)
     out.mkdir(parents=True, exist_ok=True)
     extents, insns, tables = result['extents'], result['insns'], result['tables']
     name = {WRITE_ALL: 'write-all', GATE: 'gate'}
 
     def write(filename, header, rows):
+        rows = _exact_emit_rows(header.split('\t'), rows)
         with open(out / filename, 'w', newline='\n') as f:
             f.write(header + '\n')
             for row in rows:
@@ -1361,7 +1471,7 @@ def emit(out, result):
         callee_models=dict(cursor_write=hexa(CALLEE_WRITE), convert_error=hexa(CALLEE_ERR),
                            inner_poll=hexa(CALLEE_GATE), inner_drop=hexa(CALLEE_DROP)))
     with open(out / 'summary.json', 'w', newline='\n') as f:
-        json.dump(summary, f, indent=1, sort_keys=True)
+        json.dump(_exact_emit_json(summary), f, indent=1, sort_keys=True)
         f.write('\n')
     with open(out / 'measure.json', 'w', newline='\n') as f:
         json.dump(dict(cases=result['total'], negative_controls=len(controls),
