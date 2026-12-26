@@ -40,10 +40,15 @@ def recover(folder, va, target, out):
     filename = "records.json" if folder.name == PACKET else "compiled.json"
     doc = json.loads((folder / filename).read_bytes())
     row, = [r for r in doc["records"] if r["start"] == va]
+    require(doc["target_sha256"] == uc.SHA256, "target")
+    return recover_object(folder, va, target, out, row)
+
+
+def recover_object(folder, va, target, out, row):
     size = row["end"] - va
     code = target.body(va, size)
     digest = row["source_body_sha256"]
-    require(doc["target_sha256"] == uc.SHA256 and target.fdes[va]["end"] == va + size, "target")
+    require(target.fdes[va]["end"] == va + size, "target")
     matches = []
     for path in sorted(out.rglob("*.rcgu.o")):
         raw = path.read_bytes()

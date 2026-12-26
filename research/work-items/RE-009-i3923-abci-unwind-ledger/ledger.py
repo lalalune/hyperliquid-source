@@ -539,6 +539,103 @@ def thread_frames(target, doc):
     require(seen == THREADS.keys(), "thread coverage")
 
 
+SERIALIZERS = {
+    0x5483230: "RE-001-node115-abci-buffered-response",
+    0x54835F0: "RE-001-node115-abci-nested-response",
+    0x51AE110: "RE-001-node115-abci-meta-rmp",
+    0x3671C00: "RE-001-i3912-latest-rate-value-writer",
+    0x3673480: "RE-001-node115-p06-f64-outline",
+}
+DELAY = 0x3D29510
+REPLIES = {**SERIALIZERS, DELAY: "RE-009-node115-abci-order-delay"}
+
+
+def reply_source(va):
+    folder = ITEMS / REPLIES[va]
+    census = va in (0x3671C00, 0x3673480)
+    doc = bp.loads_evidence((folder / ("census.json" if census else "records.json")).read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "reply source target")
+    if census:
+        source, = [r for r in doc["windows"] if r["start"] == va]
+        fields = [dict(r, kind=r["type"], width=4) for r in source["relocations"]]
+        row = dict(source, source_offset=source["offset"], source_body_sha256=source["body_sha256"],
+                   relocations=fields)
+    elif va == DELAY:
+        source, = [r for r in doc["models"] if int(r["address"], 16) == va]
+        fields = [dict(r, width=4) for r in source["fields"]]
+        row = dict(source, start=va, end=int(source["end"], 16), source_body_sha256=source["body_sha256"],
+                   relocations=fields)
+    else:
+        row, = [r for r in doc["records"] if r["start"] == va]
+        return row, (folder / "objects.bin").read_bytes()
+    return row, (folder / "bodies.bin").read_bytes()
+
+
+def reply_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "reply target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in REPLIES and va not in seen and REPLIES[va] == row["packet"], "reply address")
+        seen.add(va)
+        source, blob = reply_source(va)
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"replies.json#{i}"
+    require(seen == REPLIES.keys(), "reply coverage")
+
+
+SPOT_PACKET = "RE-002-node115-state-rmp-records"
+SPOT_BUILDS = {0x3BFED80: "named", 0x4D78C10: "named", 0x27596A0: "apart"}
+
+
+def spot_source(va):
+    folder = ITEMS / SPOT_PACKET
+    doc = bp.loads_evidence((folder / "records.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "spot source target")
+    source, = [r for r in doc["models"] if int(r["address"], 16) == va]
+    fields = [dict(r, width=4) for r in source["fields"]]
+    row = dict(source, start=va, end=int(source["end"], 16), source_body_sha256=source["body_sha256"],
+               relocations=fields)
+    return row, (folder / "bodies.bin").read_bytes()
+
+
+def spot_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "spot target")
+    seen, builds = set(), {}
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in SPOT_BUILDS and va not in seen and row["packet"] == SPOT_PACKET, "spot address")
+        require(SPOT_BUILDS[va] == row["variant"], "spot variant")
+        seen.add(va)
+        source, blob = spot_source(va)
+        require(builds.setdefault(row["variant"], row["compiled"]) == row["compiled"], "spot build")
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"spot.json#{i}"
+    require(seen == SPOT_BUILDS.keys(), "spot coverage")
+
+
+SEQUENCE_PACKET = "RE-001-node115-agent-rmp-sequences"
+SEQUENCE_INPUTS = {
+    0x41B97D0: ("12", "RE-001-node115-borrowed-pair-rmp/objects.bin"),
+    0x4147640: ("12 agent-elements", SEQUENCE_PACKET + "/bodies.bin"),
+}
+
+
+def sequence_frames(target, doc):
+    census = bp.loads_evidence((ITEMS / SEQUENCE_PACKET / "census.json").read_bytes())
+    require(doc["target_sha256"] == census["target_sha256"] == uc.SHA256, "sequence target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(row["packet"] == SEQUENCE_PACKET and va in SEQUENCE_INPUTS and va not in seen, "sequence address")
+        seen.add(va)
+        units, path = SEQUENCE_INPUTS[va]
+        source, = [r for r in census["records"] if r["start"] == va]
+        require(source["units"] == units and source["source_path"] == "research/work-items/" + path,
+                "sequence input")
+        blob = (ITEMS / path).read_bytes()
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"sequences.json#{i}"
+    require(seen == SEQUENCE_INPUTS.keys(), "sequence coverage")
+
+
 def history_frame(target, va, record, code):
     """Compare the unplaced object independently at the two insert addresses."""
     frame = target.frame(va)
@@ -603,6 +700,9 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *sequence_frames(target, bp.loads_evidence((HERE / "sequences.json").read_bytes())),
+                                 *spot_frames(target, bp.loads_evidence((HERE / "spot.json").read_bytes())),
+                                 *reply_frames(target, bp.loads_evidence((HERE / "replies.json").read_bytes())),
                                  *thread_frames(target, bp.loads_evidence((HERE / "threads.json").read_bytes())),
                                  *repeated_frames(target, bp.loads_evidence((HERE / "orders.json").read_bytes()))):
         choices.setdefault(va, []).append((verdict, pointer))

@@ -352,3 +352,69 @@ class AbciUnwindLedger(unittest.TestCase):
                 changed = dict(row, **{field: row["end"] + 1 if field == "end" else "00" * 32})
                 with self.subTest(va=hex(row["start"]), field=field), self.assertRaisesRegex(ValueError, message):
                     list(ledger.thread_frames(self.target, dict(doc, records=[changed])))
+
+    def test_reply_frames(self):
+        doc = json.loads((PACKET / "replies.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.reply_frames(self.target, doc)}
+        self.assertEqual(results, {0x5483230: "equal", 0x54835F0: "equal", 0x51AE110: "equal",
+                                   0x3D29510: "equal", 0x3671C00: "equal", 0x3673480: "equal"})
+
+    def test_reply_binding(self):
+        doc = json.loads((PACKET / "replies.json").read_bytes())
+        rows = doc["records"]
+        for edited, message in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                                ([dict(rows[0], packet=rows[1]["packet"])], "address")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.reply_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            va = row["start"]
+            source, blob = ledger.reply_source(va)
+            altered = bytearray(blob)
+            altered[source["source_offset"]] ^= 1
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_slice(self.target, row, source, altered, row["end"] - va)
+            edited = dict(row, target_body_sha256="00" * 32)
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "target body"):
+                list(ledger.reply_frames(self.target, dict(doc, records=[edited])))
+
+    def test_reply_unwind_is_independent_of_body(self):
+        doc = json.loads((PACKET / "replies.json").read_bytes())
+        for row in doc["records"]:
+            va = row["start"]
+            source, blob = ledger.reply_source(va)
+            frame = row["compiled"]
+            changed = dict(row, compiled=dict(frame, cfa="ff" + frame["cfa"]))
+            with self.subTest(va=hex(va)):
+                self.assertEqual(ledger.check_slice(self.target, changed, source, blob, row["end"] - va),
+                                 "different")
+
+    def test_spot_frames(self):
+        doc = json.loads((PACKET / "spot.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.spot_frames(self.target, doc)}
+        self.assertEqual(results, {0x3BFED80: "equal", 0x4D78C10: "equal", 0x27596A0: "equal"})
+
+    def test_spot_rejects_mixed_builds(self):
+        doc = json.loads((PACKET / "spot.json").read_bytes())
+        first, second, apart = doc["records"]
+        for edited, message in [([first, second], "coverage"), ([first, first], "address"),
+                                ([dict(first, variant="apart")], "variant"),
+                                ([dict(apart, variant="named")], "variant"),
+                                ([first, dict(second, compiled=apart["compiled"])], "spot build"),
+                                ([dict(apart, source_body_sha256=first["source_body_sha256"])], "compiler body")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.spot_frames(self.target, dict(doc, records=edited)))
+
+    def test_sequence_frames(self):
+        doc = json.loads((PACKET / "sequences.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.sequence_frames(self.target, doc)}
+        self.assertEqual(results, {0x41B97D0: "equal", 0x4147640: "equal"})
+
+    def test_sequence_sources(self):
+        doc = json.loads((PACKET / "sequences.json").read_bytes())
+        pair, agent = doc["records"]
+        for edited, message in [([pair], "coverage"), ([agent, agent], "address"),
+                                ([dict(pair, packet="RE-001-node115-borrowed-pair-rmp")], "address"),
+                                ([dict(agent, source_body_sha256=pair["source_body_sha256"])], "compiler body"),
+                                ([dict(pair, target_body_sha256=agent["target_body_sha256"])], "target body")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.sequence_frames(self.target, dict(doc, records=edited)))
