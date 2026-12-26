@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Digest-bound node115 checkpoint command preparation; never executes the target."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -44,7 +51,7 @@ def predicates(data):
               0x1502a01: '4883c0', 0x15029ed: '488d0d',
               0x15029f4: '488d15', 0x1502a05: '488d0d'}
     for pc, raw in checks.items():
-        value = bytes.fromhex(raw)
+        value = strict_fromhex(raw)
         if read(pc, len(value))[1] != value:
             raise ValueError('local opcode changed')
     destination = 0x44682ef + struct.unpack('<i', read(0x44682eb, 4)[1])[0]
