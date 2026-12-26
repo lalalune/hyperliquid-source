@@ -357,6 +357,50 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex and window[pos] & 0x7B == 0x7a and window[pos + 1] == 0x2d:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtss2si", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7B == 0x7a and window[pos + 2] == 0x2d:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vex_w = window[pos + 1] >> 7
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtss2si", ("r", reg), rm, 8 if vex_w else 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex and window[pos] & 0x7B == 0x7a and window[pos + 1] == 0x2c:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvttss2si", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7B == 0x7a and window[pos + 2] == 0x2c:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vex_w = window[pos + 1] >> 7
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvttss2si", ("r", reg), rm, 8 if vex_w else 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex and window[pos] & 0x7B == 0x7b and window[pos + 1] == 0x2d:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtsd2si", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7B == 0x7b and window[pos + 2] == 0x2d:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vex_w = window[pos + 1] >> 7
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtsd2si", ("r", reg), rm, 8 if vex_w else 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex and window[pos] & 0x7B == 0x7b and window[pos + 1] == 0x2c:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvttsd2si", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7B == 0x7b and window[pos + 2] == 0x2c:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vex_w = window[pos + 1] >> 7
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvttsd2si", ("r", reg), rm, 8 if vex_w else 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1517,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtss2si", "vcvttss2si", "vcvtsd2si", "vcvttsd2si"):
+            # AVX scalar float-to-int convert (Intel SDM):
+            # vcvtss2si/vcvttss2si (VEX.LIG.F3.0F.W0/W1 2D/2C)
+            # and vcvtsd2si/vcvttsd2si (VEX.LIG.F2.0F.W0/W1
+            # 2D/2C). The low scalar of the source converts to a
+            # signed 32-bit (W0) or 64-bit (W1) integer in the
+            # destination GPR. The non-truncating forms round to
+            # nearest even (the default MXCSR mode; this model
+            # does not track MXCSR), the vcvtt forms truncate.
+            # NaN, infinity, or an out-of-range result yields
+            # the indefinite integer value (sign bit only).
+            if op.endswith("ss2si"):
+                bits = (self.xmm[row.b[1]] & MASK[4]
+                        if row.b[0] == "x" else
+                        self.memory.read(self.address(row.b), 4))
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+            else:
+                value = to_float(self.low(row.b))
+            bound = 1 << (8 * row.width - 1)
+            if value != value or value in (math.inf, -math.inf):
+                self.put(row.a, row.width, bound)
+            else:
+                converted = (int(value) if "cvtt" in op
+                             else round(value))
+                if -bound <= converted < bound:
+                    self.put(row.a, row.width, converted)
+                else:
+                    self.put(row.a, row.width, bound)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
