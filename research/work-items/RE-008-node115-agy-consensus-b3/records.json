@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "summary": {
+    "windows": 1,
+    "bytes": 1321,
+    "raw_equal_bytes": 1321,
+    "relocations": 4,
+    "rebuilt_bin_sha256": "68e195c0cdc3a7d8cba1796697df4c57614432fa5f20fbd8449641d1919d5c0a",
+    "placed_bin_sha256": "2b90a45ebd178ff7b0bfe9609d1b7d6ad2a60eec6e58822fca93817c792ec5d0"
+  },
+  "records": [
+    {
+      "id": "node115-re008-agy-consensus-b3-595c600",
+      "start": 93701632,
+      "end": 93702953,
+      "size": 1321,
+      "compiled_symbol": "_ZN11main_forbid7Tracker10max_rounds17hb16982108c732981E",
+      "label": "consensus Tracker::max_rounds across two L1Map<u64, V> tables (0x595c600) [clean-room rustc 1.95.0 reconstruction]",
+      "target_body_sha256": "2b90a45ebd178ff7b0bfe9609d1b7d6ad2a60eec6e58822fca93817c792ec5d0",
+      "rebuilt_offset": 0,
+      "rebuilt_body_sha256": "68e195c0cdc3a7d8cba1796697df4c57614432fa5f20fbd8449641d1919d5c0a",
+      "placed_offset": 0,
+      "placed_body_sha256": "2b90a45ebd178ff7b0bfe9609d1b7d6ad2a60eec6e58822fca93817c792ec5d0",
+      "unwind_result": "equal",
+      "relocation_count": 4,
+      "relocations": [
+        {
+          "offset": 301,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h8f7cf8cd1158bbc9E",
+          "operand_kind": "call_rel32",
+          "target_va": 85157088,
+          "section": ""
+        },
+        {
+          "offset": 612,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h8f7cf8cd1158bbc9E",
+          "operand_kind": "call_rel32",
+          "target_va": 85157088,
+          "section": ""
+        },
+        {
+          "offset": 939,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h68d977afe3063a00E",
+          "operand_kind": "call_rel32",
+          "target_va": 85197328,
+          "section": ""
+        },
+        {
+          "offset": 1252,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h68d977afe3063a00E",
+          "operand_kind": "call_rel32",
+          "target_va": 85197328,
+          "section": ""
+        }
+      ]
+    }
+  ]
+}
