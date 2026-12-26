@@ -126,6 +126,30 @@ LINE_RE = re.compile("^ *([0-9a-f]+):" + TAB + "([0-9a-f ]+?)" + TAB + "(.*)$")
 CONT_RE = re.compile("^ *([0-9a-f]+):" + TAB + "([0-9a-f ]+?) *$")
 
 
+
+EXPECTED_FRAMES = ['00346bc4 0000000000000014 00346bc8 FDE cie=00000000 pc=0000000005d350c0..0000000005d35145', '00348d30 0000000000000020 00348d34 FDE cie=00000000 pc=0000000005d4b100..0000000005d4b20c', '00358400 0000000000000010 00358404 FDE cie=00000000 pc=0000000005f05310..0000000005f05379', '0035881c 000000000000002c 00358820 FDE cie=00000000 pc=0000000005f07300..0000000005f07481', '0035884c 0000000000000030 00358850 FDE cie=00000000 pc=0000000005f07490..0000000005f074d3', '00358880 0000000000000020 00358884 FDE cie=00000000 pc=0000000005f074e0..0000000005f07603', '00358aa0 0000000000000048 00358aa4 FDE cie=00000000 pc=0000000005f09b10..0000000005f09e84', '00358aec 0000000000000038 00358af0 FDE cie=00000000 pc=0000000005f09e90..0000000005f09faf', '00376518 0000000000000010 0037651c FDE cie=00000000 pc=00000000061bd410..00000000061bd4e9', '00376dcc 0000000000000010 00376dd0 FDE cie=00000000 pc=00000000061c34a0..00000000061c3525', '00745a04 000000000000004c 000157d8 FDE cie=00730230 pc=0000000005f0e660..0000000005f0e85f', '00745a54 0000000000000060 00015828 FDE cie=00730230 pc=0000000005f0e890..0000000005f0f37e', '0076cdc4 0000000000000064 0003cb98 FDE cie=00730230 pc=00000000061cf670..00000000061cf767']
+
+
+def frames_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES else 'frames.txt'
+
+EXPECTED_RECORDS = {'keys': ['artifact', 'bloom_insert', 'bounded_question', 'census', 'commit_dispatch', 'counters', 'got_canonicals', 'hash32_0x61c34a0', 'key_build', 'literals', 'main_0x5f0e890', 'map_find_or_insert_0x5f0e660', 'min_install', 'record_move_0x5f05310', 'relocations', 'resolve_0x5f09e90', 'status_builder_0x61cf670', 'tail', 'type_0xf_install', 'unknowns', 'validate_0x5f09b10', 'varint_encode_0x61bd410'], 'census_sha256': 'f6550afe4b223dcdf7b5cfa0d1d0515643c175459220ec46b6558b0a82dcf575', 'got_sha256': '2d252338c3506319bb213dfd456c26d243eba829b89d2359715e2a80035f211c', 'literals_sha256': 'c45135a050e0e0f7003d189028f97669db7bced7ffcb4f0d05ca233d405e1ab1', 'records_sha256': '6e7a071e4b71937af54618d262029fa1b8affa7a7dbc18d42f7537641b6ce794'}
+
+
+def _records_sha(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def records_summary(records):
+    return {"keys": sorted(records), "census_sha256": _records_sha(records.get("census")),
+            "got_sha256": _records_sha(records.get("got_canonicals")),
+            "literals_sha256": _records_sha(records.get("literals")),
+            "records_sha256": _records_sha(records)}
+
+
+def records_mismatch(summary):
+    return None if summary == EXPECTED_RECORDS else 'records.json'
+
 def fail(message):
     raise AssertionError(message)
 
@@ -236,6 +260,8 @@ def check_spots(segments, data):
 
 
 def check_frames():
+    if frames_mismatch((PACKET / "frames.txt").read_text().splitlines()):
+        fail("frames.txt mismatch")
     text = subprocess.run(
         ["readelf", "--debug-dump=frames", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
@@ -367,6 +393,8 @@ def check_census():
 
 
 def check_records(segments, data, records):
+    if records_mismatch(records_summary(records)):
+        fail("records.json mismatch")
     spec = importlib.util.spec_from_file_location(
         "packet_census_rel", PACKET / "census.py")
     census_mod = importlib.util.module_from_spec(spec)
