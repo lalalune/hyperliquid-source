@@ -1,4 +1,50 @@
 """Static checksum bindings and interpretation of only newly compiled own Rust."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
@@ -21,7 +67,7 @@ class HashMachine(engine.Machine):
         count=self.rd(ops[1]);value=self.rd(ops[0])
         result=((value<<count)|(value>>(32-count)))&0xffffffff
         self.wr(ops[0],result);self.cf=bool(result&1)
-        self.of=bool((result>>31)^int(self.cf)) if count==1 else None
+        self.of=bool((result>>31)^strict_int(self.cf)) if count==1 else None
 
 MASK32=(1<<32)-1
 def rol(value,count):
@@ -196,7 +242,7 @@ def native_record(data,listing=None):
         lines=['Original node115 static evidence. ELF VAs, no masks; captured code is never run.',
                'SHA-256 '+SHA256,'Complete checksum leaf plus wrapper context; only selector2 is closed.']
         for row in owners:
-            start,end=int(row['start'],16),int(row['end'],16)
+            start,end=strict_int(row['start'], 16),strict_int(row['end'], 16)
             ins=list(cs.disasm(im.read(start,end-start),start))
             if sum(i.size for i in ins)!=end-start:raise ValueError('Incomplete original decoding')
             if any(a.address+a.size!=b.address for a,b in zip(ins,ins[1:])):raise ValueError('Original decoding gap')
