@@ -564,6 +564,13 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x38: "pminsb", 0x39: "pminsd", 0x3a: "pminuw", 0x3b: "pminud", 0x3c: "pmaxsb", 0x3d: "pmaxsd", 0x3e: "pmaxuw", 0x3f: "pmaxud"}.get(three)
+            if name in ("pminsb", "pminsd", "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1445,6 +1452,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            # SSE4.1 packed min/max (66 0F 38 38-3F): lane-wise
+            # signed byte/dword and unsigned word/dword minimum
+            # (38-3B) or maximum (3C-3F) of destination and source.
+            size, signed = {"pminsb": (1, True), "pmaxsb": (1, True),
+                             "pminuw": (2, False), "pmaxuw": (2, False),
+                             "pminsd": (4, True), "pmaxsd": (4, True),
+                             "pminud": (4, False), "pmaxud": (4, False)}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for lane in range(16 // size):
+                a = left >> (8 * size * lane) & MASK[size]
+                b = right >> (8 * size * lane) & MASK[size]
+                if signed:
+                    a_signed = a - (1 << (8 * size)) if a & SIGN[size] else a
+                    b_signed = b - (1 << (8 * size)) if b & SIGN[size] else b
+                    pick = a if (a_signed < b_signed) == op.startswith("pmin") else b
+                    if a_signed == b_signed:
+                        pick = b
+                else:
+                    pick = min(a, b) if op.startswith("pmin") else max(a, b)
+                result |= pick << (8 * size * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
