@@ -586,6 +586,17 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0xAE and rep and not (opsize or repne):
+            # RDFSBASE/WRFSBASE/RDGSBASE/WRGSBASE (F3 0F AE /0-/3):
+            # register-only; the memory forms are #UD. Other F3
+            # group-15 forms stay undecodable.
+            reg, rm = modrm()
+            if reg & 7 not in (0, 1, 2, 3):
+                raise EvidenceError("unsupported fsgsbase form at %#x" % va)
+            if rm[0] != "r":
+                raise EvidenceError("fsgsbase memory operand at %#x" % va)
+            return finish({0: "rdfsbase", 1: "wrfsbase",
+                           2: "rdgsbase", 3: "wrgsbase"}[reg & 7], rm, w=width)
         if two == 0x13:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -839,6 +850,8 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.fs_base = 0
+        self.gs_base = 0
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1041,6 +1054,12 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op in ("rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase"):
+            attr = "fs_base" if "fs" in op else "gs_base"
+            if op.startswith("rd"):
+                self.put(row.a, width, getattr(self, attr))
+            else:
+                setattr(self, attr, self.get(row.a, width) & MASK[width])
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
