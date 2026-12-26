@@ -876,11 +876,15 @@ class Machine:
             else:
                 other = self.load(self.ea(rm, f, va), 16)
             self.xmm[f["reg"]] |= other
-        elif op == 0x0f50:  # movmskps
+        elif op == 0x0f50:  # movmskps r32, xmm / movmskpd r32, xmm (66 prefix)
             if f["rm"][0] != "r":
-                fail("movmskps with a memory operand")
+                fail("movmskps/movmskpd with a memory operand")
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            if f["p66"]:  # movmskpd: sign bits of the two packed doubles
+                mask = sum(1 << i for i in range(2) if (v >> (64 * i + 63)) & 1)
+            else:  # movmskps: sign bits of the four packed singles
+                mask = sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1)
+            self.set_reg(f["reg"], 32, mask, f)
         elif 0x0fc8 <= op <= 0x0fcf:  # bswap
             n = 8 if size == 64 else 4
             self.regs[f["r"]] = int.from_bytes((self.regs[f["r"]] & ((1 << (8 * n)) - 1)).to_bytes(n, "little"), "big")
