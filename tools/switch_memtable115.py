@@ -2105,7 +2105,38 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
-    return data[_va2off(secs, va):_va2off(secs, va) + size]
+    if type(size) is not int or size < 0:
+        raise ValueError("truncated read size %r" % (size,))
+    for v, (o, f) in secs.items():
+        if v <= va < v + f:
+            if va + size > v + f or o + (va - v) + size > len(data):
+                raise ValueError(
+                    "truncated read at %#x size %d" % (va, size))
+            off = o + (va - v)
+            return data[off:off + size]
+    raise ValueError(hex(va))
+
+
+def _zero_census_relocations(body, relocations):
+    """Zero census relocation fields in `body`, refusing any field
+    that is not whole-in-body or overlaps another: slice assignment
+    would otherwise silently extend/wrap the buffer and the source
+    hash would attest bytes that are not the function body."""
+    zeroed = bytearray(body)
+    seen = []
+    for rel in relocations:
+        o, w = rel["offset"], rel["width"]
+        if type(o) is not int or type(w) is not int or o < 0 \
+                or w <= 0 or o + w > len(body):
+            raise ValueError(
+                "truncated census relocation at offset %r width %r"
+                % (o, w))
+        if any(o < end and start < o + w for start, end in seen):
+            raise ValueError(
+                "duplicate/overlapping census relocation at %d" % o)
+        seen.append((o, o + w))
+        zeroed[o:o + w] = b"\x00" * w
+    return zeroed
 
 
 def _fde_hashes(data, secs):
@@ -2114,6 +2145,8 @@ def _fde_hashes(data, secs):
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
         "RE-002-node115-vendor-census" / "census.json"))["records"]
     rec = {r["start"]: r for r in census}
+    if len(rec) != len(census):
+        raise ValueError("duplicate census record start")
     for label, start, end, body_sha, source_sha, relocs, symbol in [
             ("main", START, END, BODY_SHA256, SOURCE_SHA256,
              RELOCATIONS, SYMBOL),
@@ -2124,10 +2157,7 @@ def _fde_hashes(data, secs):
                      hashlib.sha256(body).hexdigest() == body_sha,
                      hashlib.sha256(body).hexdigest()[:16]))
         r = rec[start]
-        zeroed = bytearray(body)
-        for rel in r["relocations"]:
-            o, w = rel["offset"], rel["width"]
-            zeroed[o:o + w] = b"\x00" * w
+        zeroed = _zero_census_relocations(body, r["relocations"])
         legs.append(("%s source hash (%d relocations zeroed)"
                      % (label, len(r["relocations"])),
                      hashlib.sha256(bytes(zeroed)).hexdigest()
@@ -2355,6 +2385,8 @@ def _parse_lsda(data, secs, lsda_va):
     (start_off, length, lpad_off, action) with offsets relative
     to the FDE start."""
     off = _va2off(secs, lsda_va)
+    if off + 3 > len(data):
+        raise ValueError("truncated LSDA header")
     lpstart_enc = data[off]
     off += 1
     if lpstart_enc != 0xFF:
@@ -2371,6 +2403,8 @@ def _parse_lsda(data, secs, lsda_va):
                          % callsite_enc)
     table_len, off = _read_uleb(data, off)
     end = off + table_len
+    if end > len(data):
+        raise ValueError("truncated LSDA call-site table")
     entries = []
     while off < end:
         start, off = _read_uleb(data, off)
