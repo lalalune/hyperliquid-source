@@ -281,7 +281,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_COMMON_INPUTS_EXACT = {'base': '05bc2de303c05525b71e7e257426e741bc66a390', 'method': 'SHA-256 of every base-tracked regular file in base and each prepared worktree, including materialized LFS inputs and generated inventory outputs. Submodule commit identities separately verified by make verify. New packet and test paths are excluded by construction. Generated README.md, docs/PROGRESS.md, docs/COMPONENTS.md and docs/assets/research-progress.svg are excluded and validated separately by catalogue-check.', 'regular_files_compared': 8631, 'bytes_per_worktree': 324894831, 'worktrees': 12, 'manifest_sha256': '5d37f8d785c50a6b367b2033d834cc28459f5ceb62bff1eb070b63afc950c0cf', 'mismatches': []}
+
+def common_inputs_exact_mismatch(value):
+    return None if value == EXPECTED_COMMON_INPUTS_EXACT else 'common-inputs.json'
+
+EXPECTED_RELATIONS_EXACT = {'collection_cases': 256, 'comparison_cases': 46656, 'counterfactuals': [{'after': [True, True], 'before': [False, False], 'new_byte': 151, 'va': '0x239c016'}, {'after': [True, True], 'before': [False, False], 'new_byte': 114, 'va': '0x239c052'}, {'after': [True, False], 'before': [True, True], 'new_byte': 2, 'va': '0x239c150'}], 'decision_cases': 1280, 'duration_fraction_bits': 0, 'duration_seconds': 30, 'limits': 'Relations start at helper-derived valid deadline triples and model policy only. They do not execute/emulate captured code, prove calendar helper correctness, tree repair or scheduler cadence. Complete collection reasoning assumes boolean flags; other raw flag bytes only probe the local equality test.', 'native_operands': {'diagnostic_flag': 1, 'duration': 30.0, 'fallback': [2147473118, 86399, 999999999], 'first_compare': 'setg', 'flat_first_compare': 'setg', 'flat_first_flag': 1, 'flat_rest_compare': 'setg', 'flat_rest_flag': 1, 'last_retention': 'jbe'}}
+
+def relations_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_EXACT else 'relations.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if common_inputs_exact_mismatch(_exact_json.load(open(_exact_dir / 'common-inputs.json'))):
+        raise AssertionError('common-inputs.json exact mismatch')
+    if relations_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
