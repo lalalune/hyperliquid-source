@@ -2122,12 +2122,12 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
     for va, r in sorted(rows.items()):
         b = BODIES[va]
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{b['fam']}\t{b['lay']}\t{b['hdr']:#x}\t{b['nxt']:#x}\t{b['wud']:#x}\t{b['wuc']:#x}\t{b['end']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["iter_next\tfde_end\tinstructions\tcopy_family\tascend_panic_location\ttag_panic_location\tnode_displacements"]
     for va, r in sorted(nrows.items()):
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{NEXTS[va]}\t{r['locs'][0]:#x}\t{r['locs'][1]:#x}\t{','.join(hex(d) for d in r['disps'])}")
-    (out / "iter-next.tsv").write_text("\n".join(lines) + "\n")
+    (out / "iter-next.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tkind\tname_hex\troot\theight\tnodes\tkeys\trecord_len\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents"]
     nlines = ["iter_next\tcase\tkind\tnodes\tkeys\twords_before\tret_node_offset\twords_after\tboundary"]
@@ -2155,24 +2155,24 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
                                          ",".join(f"{x:#x}" for x in c["words"][:4] + c["words"][8:]), rel,
                                          ",".join(f"{x:#x}" for x in got["words"][:4] + got["words"][8:]),
                                          "-" if got["boundary"] is None else f"{got['boundary'][0]}:{got['boundary'][1]:#x}"]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
-    (out / "next-cases-sample.tsv").write_text("\n".join(nlines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "next-cases-sample.tsv").write_text("\n".join(nlines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\tinstruction_va_of_corruption\tkind\tnote"]
     for va, label, at in equivalent:
         lines.append(f"{va:#x}\t{at:#x}\t{label}\tno generated case distinguishes this byte flip")
-    (out / "undetected-flips.tsv").write_text("\n".join(lines) + "\n")
+    (out / "undetected-flips.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         role = "body" if va in BODIES else ("iter-next" if va in NEXTS else "real-callee")
         lines.append(f"{va:#x}\t{role}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {
@@ -2192,9 +2192,9 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
     if detected != len(ctrl):
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": len(results), "negative_controls": len(ctrl),
-                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n")
+                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
