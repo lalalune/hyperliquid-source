@@ -1490,16 +1490,16 @@ def generate(out):
         d_in = hashlib.sha256(got["in"]).hexdigest()[:16] if "in" in got else "-"
         lines.append(f"{i}\t{c['mode']}\t{c['a']:#x}\t{c['b']:#x}\t{len(got.get('calls', []))}\t{d_out}\t{d_in}\t"
                      f"{'yes' if ok else 'NO'}")
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     (out / "layout.tsv").write_text(
         "out_offset\tsource\tsource_offset\tlength\tmeaning\n"
-        + "".join(f"{d:#06x}\t{s}\t{o:#06x}\t{n:#x}\t{t}\n" for d, s, o, n, t in LAYOUT))
+        + "".join(f"{d:#06x}\t{s}\t{o:#06x}\t{n:#x}\t{t}\n" for d, s, o, n, t in LAYOUT), encoding="utf-8", newline="\n")
     (out / "copies.tsv").write_text(
         "order\tdestination\tdestination_offset\tsource\tsource_offset\tlength\n"
         + "".join(f"{k}\t{dst[0]}\t{dst[1]:#x}\t{src[0]}\t{src[1]:#x}\t{n:#x}\n"
-                  for k, (_, dst, src, n) in enumerate(c for c in model(cases[0])["calls"] if c[0] == "memcpy")))
+                  for k, (_, dst, src, n) in enumerate(c for c in model(cases[0])["calls"] if c[0] == "memcpy")), encoding="utf-8", newline="\n")
     lines = ["address\tbytes\trole\texecuted"]
     hit = total = 0
     for va, f in decoded:
@@ -1510,15 +1510,15 @@ def generate(out):
             hit += run
             total += 1
         lines.append(f"{va:#x}\t{f['bytes'].hex()}\t{'body' if va < pad else 'landing-pad'}\t{run}")
-    (out / "instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image, cases, pad_drops)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad,
                "body_instructions_executed": [hit, total], "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
