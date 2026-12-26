@@ -204,7 +204,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     # Remove stale shard files no longer referenced, after the index no
     # longer points at them.
     for stale in stale_files:
-        stale.unlink()
+        stale.unlink(missing_ok=True)
     return {
         'index_bytes': len(index_payload.encode('utf-8')),
         'shard_count': len(shard_paths),
