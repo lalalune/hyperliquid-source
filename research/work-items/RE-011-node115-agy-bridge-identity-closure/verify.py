@@ -161,6 +161,38 @@ def read_tsv(path: Path) -> list[dict]:
         return list(csv.DictReader(f, delimiter="\t"))
 
 
+def check_exact_denominators(counted_rows, fp_rows, owners_bridge, code_dests, data_refs, dep_vas) -> None:
+    """Fail closed on the exact denominators claimed in the docstring/README.
+
+    Without this, dropping (or duplicating) a pinned/destination/data/dep row
+    and regenerating records.json still passes --check while the self-test
+    banner keeps printing the original /424, /388, ... denominators.
+    """
+    counted_starts = [int(r["start"], 16) for r in counted_rows]
+    fp_starts = [int(r["start"], 16) for r in fp_rows]
+    check(len(counted_rows) == 424 and len(set(counted_starts)) == 424,
+          f"counted bridge denominator {len(counted_rows)}/{len(set(counted_starts))} != 424 distinct")
+    check(sum(int(r["bytes"]) for r in counted_rows) == 547440, "counted bridge bytes != 547440")
+    check(len(fp_rows) == 388 and len(set(fp_starts)) == 388,
+          f"first-party bridge denominator {len(fp_rows)}/{len(set(fp_starts))} != 388 distinct")
+    check(sum(int(r["bytes"]) for r in fp_rows) == 487350, "first-party bridge bytes != 487350")
+    check(len(set(counted_starts) | set(fp_starts)) == 425, "bridge union != 425 distinct functions")
+    check(len(owners_bridge) == 417 and len(set(owners_bridge)) == 417,
+          f"owners bridge denominator {len(owners_bridge)}/{len(set(owners_bridge))} != 417 distinct")
+    check(len(code_dests) == 1201 and len(set(code_dests)) == 1201,
+          f"code destinations {len(code_dests)}/{len(set(code_dests))} != 1201 distinct")
+    data_addrs = [int(r["address"], 16) for r in data_refs]
+    check(len(data_refs) == 777 and len(set(data_addrs)) == 777,
+          f"data refs {len(data_refs)}/{len(set(data_addrs))} != 777 distinct")
+    by_section = {}
+    for r in data_refs:
+        by_section[r["section"]] = by_section.get(r["section"], 0) + 1
+    check(by_section == {".rodata": 569, ".data.rel.ro": 201, ".data": 7},
+          f"data refs by section {by_section} != claimed split")
+    check(len(dep_vas) == 113 and len(set(dep_vas)) == 113,
+          f"dep unwind denominator {len(dep_vas)}/{len(set(dep_vas))} != 113 distinct")
+
+
 def build_context(root: Path = ROOT) -> dict:
     img = NodeImage(root)
     code_windows = load_all_code_windows(root)
@@ -213,6 +245,7 @@ def compute_audit(root: Path = ROOT, ctx: dict | None = None) -> dict:
     dep_vas = [int(x.strip(), 16) for x in (HERE / "dep_unwind_vas.txt").read_text(encoding="utf-8").splitlines() if x.strip()]
     code_dests = [int(x.strip(), 16) for x in (HERE / "code_dests.txt").read_text(encoding="utf-8").splitlines()[1:] if x.strip()]
     data_refs = read_tsv(HERE / "data_refs.tsv")
+    check_exact_denominators(counted_rows, fp_rows, owners_bridge, code_dests, data_refs, dep_vas)
 
     counted_raw = 0
     counted_bytes = 0
