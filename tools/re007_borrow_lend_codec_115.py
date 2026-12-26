@@ -351,13 +351,13 @@ def decode(image, va):
         kw.update(op=JCC8[op])
         kw['target'] = va + i + rel
     elif two and op in JCC32:
-        rel = sx(imm(4), 32)
+        rel = sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32)
         kw.update(op=JCC32[op])
-        kw['target'] = va + i + rel
+        kw['target'] = (va + i + rel) & 0xFFFF if opsize16 and not w else va + i + rel
     elif not two and op in (0xe8, 0xe9):
-        rel = sx(imm(4), 32)
+        rel = sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
-        kw['target'] = va + i + rel
+        kw['target'] = (va + i + rel) & 0xFFFF if opsize16 and not w else va + i + rel
     elif not two and op == 0xff:
         reg, rm, sub = modrm()
         if sub in (2, 4) and opsize16 and not w:
