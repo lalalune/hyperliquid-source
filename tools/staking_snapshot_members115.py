@@ -300,6 +300,12 @@ def decode(read, va):
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
+    if byte == 0x68:
+        # PUSH imm16/imm32 (Intel SDM Vol. 2): the immediate is
+        # sign-extended to the operand size -- a 2-byte slot with
+        # 66h and no REX.W, otherwise a 64-bit slot in 64-bit mode.
+        value = immediate(2 if opsize and not wide else 4)
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -827,9 +833,9 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
     def pop(self):
         value = self.memory.read(self.regs[RSP], 8)
@@ -943,7 +949,7 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[row.width], row.width)
         elif op == "btsr":
             raw = self.get(row.b, width)
             if row.a[0] == "m":
