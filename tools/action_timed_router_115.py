@@ -379,6 +379,13 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] == 0x79 and window[pos + 2] == 0x18:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vbroadcastss", ("x", reg), rm, 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1441,17 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vbroadcastss":
+            # AVX vbroadcastss (VEX.128.66.0F38 18): the low
+            # single-precision element of the xmm source, or
+            # the 32-bit memory source, is replicated into
+            # all four lanes of the destination; the upper
+            # bits of a register source are ignored.
+            if row.b[0] == "x":
+                value = self.xmm[row.b[1]] & MASK[4]
+            else:
+                value = self.memory.read(self.address(row.b), 4)
+            self.xmm[row.a[1]] = value * 0x00000001000000010000000100000001
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
