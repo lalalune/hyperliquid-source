@@ -107,6 +107,8 @@ def scan_rel32(image, text_section):
                              'non-negative integer')
         fields.append(value)
     base, offset, size = fields
+    if offset + size > len(image):
+        raise ValueError('.text section is truncated')
     for opcode in (0xe8, 0xe9):
         pos = offset
         while True:
