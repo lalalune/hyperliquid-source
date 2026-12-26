@@ -38,6 +38,7 @@ class RiskExchangeVaultsLogicWave2ByteMatches115Test(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 5)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'README.md', 'main.rs', 'records.json', 'stubs.rs', 'verify.py'})
         for ln in lines:
             digest, name = ln.split(None, 1)
             got = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
