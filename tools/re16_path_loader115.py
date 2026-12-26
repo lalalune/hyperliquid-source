@@ -464,6 +464,8 @@ BYTE_MUTANTS = [
 
 def slot_users(image, slot):
     t, d = image.text, image.data
+    if t["offset"] < 0 or t["size"] < 0 or t["offset"] + t["size"] > len(d):
+        raise ValueError("truncated .text section")
     base, hi, out = t["address"] - t["offset"], t["offset"] + t["size"] - 6, []
     for sig in (b"\xff\x15", b"\xff\x25"):
         pos = d.find(sig, t["offset"], hi)
