@@ -109,7 +109,8 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 matches all 2,643 code bytes after placement. Its compiler source paths
 still differ. The [relocation comparison](research/work-items/RE-001-i3906-listed-relocations/)
 accounts for all 24,861 bytes in four first-party and 17 dependency functions
-using observed #115 destinations.
+using observed #115 destinations. The [vote-map constructors and signed-upload reader](research/work-items/RE-001-i3906-vote-upload-placement/)
+add 24,753 placed code bytes and six jump tables with 274 checked entries.
 
 The [diagnostic probe](research/work-items/RE-001-i3906-foundation-diagnostics/)
 adds 125 disjoint data windows. Of [101 unwind comparisons](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/),

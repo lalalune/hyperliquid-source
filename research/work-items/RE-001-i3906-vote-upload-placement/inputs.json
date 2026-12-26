@@ -1,0 +1,86 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows": [
+    {
+      "id": "node115-five-fo2-1573090",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22491280,
+      "end": 22497341,
+      "label": "serde_json::de::from_trait of a string for the record of signed content and its two signature lists, struct reader and end of input inlined (0x1573090)",
+      "target_body_sha256": "8ed7d51eda5357bdad86081b27eac03c9adea6653d7407394a75068b0cc2ff8b",
+      "source": {
+        "path": "research/work-items/RE-008-node115-signed-upload-json-reader/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 6061,
+        "body_sha256": "1c8327802d551fc4577a2aaca49b8d0a47f2ae8f7f0864a10ae58c168734fdf6"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-008-node115-signed-upload-json-reader/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-signed-upload-json-reader/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-five-fo1-2d9b800",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47822848,
+      "end": 47832194,
+      "label": "L1Map from_unique of vote rows: sorts the rows by VoteGlobalAction, gives nothing when two keys are equal, otherwise builds the ring or the tree (0x2d9b800)",
+      "target_body_sha256": "6a5eba58abf2aa0576f62ea1f949d705977289961b0e5f544a6614e2858dcd14",
+      "source": {
+        "path": "research/work-items/RE-001-node115-vote-map-from-unique/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 9346,
+        "body_sha256": "bbdb520b9ea5e07961f01536d3dfa42ce43aadc4251ba4f7fb47fbe8ad2302fa"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-001-node115-vote-map-from-unique/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-vote-map-from-unique/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-five-fo1-3cc0bb0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 63703984,
+      "end": 63713330,
+      "label": "L1Map from_unique of vote rows: sorts the rows by VoteGlobalAction, gives nothing when two keys are equal, otherwise builds the ring or the tree (second copy) (0x3cc0bb0)",
+      "target_body_sha256": "1eadd5a7e47dc1c7f75a682a5fdec4afeb695f89058b8db739260dcb04ab0a54",
+      "source": {
+        "path": "research/work-items/RE-001-node115-vote-map-from-unique/bodies.bin",
+        "encoding": "binary",
+        "offset": 9346,
+        "length": 9346,
+        "body_sha256": "bbdb520b9ea5e07961f01536d3dfa42ce43aadc4251ba4f7fb47fbe8ad2302fa"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-001-node115-vote-map-from-unique/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-vote-map-from-unique/records.json",
+        "pointer": [
+          "models",
+          1,
+          "fields"
+        ]
+      }
+    }
+  ]
+}
