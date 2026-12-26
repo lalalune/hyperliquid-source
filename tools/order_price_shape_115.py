@@ -369,6 +369,62 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x00:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshufb", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x40:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmulld", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x39:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpminsd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x3d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmaxsd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x28:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmuldq", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x29:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpcmpeqq", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x2b:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpackusdw", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1443,6 +1499,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpshufb", "vpmulld", "vpminsd", "vpmaxsd", "vpmuldq", "vpcmpeqq", "vpackusdw"):
+            # AVX 128-bit VEX.66.0F38 forms: vpshufb shuffles bytes
+            # of the vvvv source by the r/m control (high bit set
+            # yields zero); vpmulld/vpminsd/vpmaxsd operate per
+            # signed 32-bit lane; vpmuldq multiplies the even
+            # signed 32-bit lanes into 64-bit results; vpcmpeqq
+            # compares per 64-bit lane; vpackusdw packs signed
+            # 32-bit lanes to unsigned saturated 16-bit (SDM).
+            left = self.xmm[row.cc]
+            right = self.xmm[row.b[1]] if row.b[0] == "x"                 else self.memory.read(self.address(row.b), 16)
+            value = 0
+            if op == "vpshufb":
+                for lane in range(16):
+                    control = right >> (8 * lane) & 0xFF
+                    byte = 0 if control & 0x80 else                         left >> (8 * (control & 15)) & 0xFF
+                    value |= byte << (8 * lane)
+            elif op in ("vpmulld", "vpminsd", "vpmaxsd"):
+                for lane in range(4):
+                    a = left >> (32 * lane) & MASK[4]
+                    b = right >> (32 * lane) & MASK[4]
+                    a -= 1 << 32 if a & SIGN[4] else 0
+                    b -= 1 << 32 if b & SIGN[4] else 0
+                    result = (a * b if op == "vpmulld" else
+                              min(a, b) if op == "vpminsd"
+                              else max(a, b))
+                    value |= (result & MASK[4]) << (32 * lane)
+            elif op == "vpmuldq":
+                for lane in range(2):
+                    a = left >> (64 * lane) & MASK[4]
+                    b = right >> (64 * lane) & MASK[4]
+                    a -= 1 << 32 if a & SIGN[4] else 0
+                    b -= 1 << 32 if b & SIGN[4] else 0
+                    value |= (a * b & MASK[8]) << (64 * lane)
+            elif op == "vpcmpeqq":
+                for lane in range(2):
+                    equal = (left >> (64 * lane) & MASK[8]) ==                         (right >> (64 * lane) & MASK[8])
+                    value |= (MASK[8] if equal else 0) << (64 * lane)
+            else:  # vpackusdw
+                for lane in range(8):
+                    source = left if lane < 4 else right
+                    item = source >> (32 * (lane & 3)) & MASK[4]
+                    item -= 1 << 32 if item & SIGN[4] else 0
+                    value |= min(max(item, 0), 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
