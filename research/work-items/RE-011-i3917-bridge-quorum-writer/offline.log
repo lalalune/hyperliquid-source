@@ -1,0 +1,50 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build 1
+    Finished `release` profile [optimized] target(s) in 16.14s
+policy: 101 objects, 1 windows
+RE-011 #3917 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x420ccf0 raw 280 fixed 280, placed 312, unwind equal
+50 0x3d4f6d0 write_map_len 735 713 other code
+97 0x3d50270 write_array_len 735 713 other code
+126 0x7c8a8e q compiled content equal
+145 0x41c6110 write_str 1307 1270 other code
+168 0x4199450 emit_number 56 486 other code
+199 0x7c8a8f i compiled content equal
+218 0x41c6110 write_str 1307 1270 other code
+241 0x4199450 emit_number 56 486 other code
+Rejected one flip per byte, wrong key, two wrong calls, missing relocation and truncation
+build 2
+    Finished `release` profile [optimized] target(s) in 16.93s
+policy: 101 objects, 1 windows
+RE-011 #3917 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x420ccf0 raw 280 fixed 280, placed 312, unwind equal
+50 0x3d4f6d0 write_map_len 735 713 other code
+97 0x3d50270 write_array_len 735 713 other code
+126 0x7c8a8e q compiled content equal
+145 0x41c6110 write_str 1307 1270 other code
+168 0x4199450 emit_number 56 486 other code
+199 0x7c8a8f i compiled content equal
+218 0x41c6110 write_str 1307 1270 other code
+241 0x4199450 emit_number 56 486 other code
+Rejected one flip per byte, wrong key, two wrong calls, missing relocation and truncation
+derive control
+    Finished `release` profile [optimized] target(s) in 24.61s
+policy: 101 objects, 0 windows
+replay
+RE-011 #3917 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x420ccf0 raw 280 fixed 280, placed 312, unwind equal
+50 0x3d4f6d0 write_map_len 735 713 other code
+97 0x3d50270 write_array_len 735 713 other code
+126 0x7c8a8e q compiled content equal
+145 0x41c6110 write_str 1307 1270 other code
+168 0x4199450 emit_number 56 486 other code
+199 0x7c8a8f i compiled content equal
+218 0x41c6110 write_str 1307 1270 other code
+241 0x4199450 emit_number 56 486 other code
+Rejected one flip per byte, wrong key, two wrong calls, missing relocation and truncation
