@@ -12,7 +12,7 @@ PACKET = ROOT / 'research/work-items/RE-004-node115-fee-skip-zero-quad-rmp'
 class FeeSkipZeroQuadRmpTests(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()]
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual({name for _, name in rows}, {'README.md', 'offline.log', 'rebuilt.hex', 'records.json', 'verify.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
