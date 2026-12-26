@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate selected node 115 CALL input and frame handoff evidence from ELF bytes."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -303,7 +310,7 @@ def read_va(data, sec, va, size, executable=False):
 
 
 def check_pin(data, sec, va, expected):
-    expected = bytes.fromhex(expected)
+    expected = strict_fromhex(expected)
     got = read_va(data, sec, va, len(expected), True)
     if got != expected:
         raise ValueError('instruction window mismatch at ' + hex(va))
@@ -416,7 +423,7 @@ def source_locations(data, sec):
     relocations = relocation_rows(data, sec, requests)
     rows = []
     for (name, ref_va, prefix, desc_va), relocation in zip(SOURCE_REFERENCES, relocations):
-        ref, target = rip_target(data, sec, ref_va, bytes.fromhex(prefix))
+        ref, target = rip_target(data, sec, ref_va, strict_fromhex(prefix))
         if target != desc_va:
             raise ValueError('source descriptor reference mismatch')
         desc = read_va(data, sec, desc_va, 24)
@@ -511,7 +518,7 @@ def lineage(data, sec):
     fields = {}
     rows = []
     for label, va, prefix_hex, width in LINEAGE_FIELDS:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         raw = read_va(data, sec, va, len(prefix) + width, True)
         if not raw.startswith(prefix) or width not in (1, 4):
             raise ValueError('unexpected lineage instruction: ' + label)
@@ -730,7 +737,7 @@ def generate(data, out):
                          size_bytes.hex(), str(struct.unpack('<I', size_bytes)[0])])
     for label, va, expected in PINS:
         if label.startswith('schedule_'):
-            raw = bytes.fromhex(expected)
+            raw = strict_fromhex(expected)
             imm_offset = 7 if label == 'schedule_stipend' else 4
             immediate = struct.unpack_from('<i', raw, imm_offset)[0]
             _, off = file_offset(sec, va + imm_offset, 4, True)
