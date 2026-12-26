@@ -368,6 +368,62 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 2 < len(window) and not window[pos] & 0x04 and window[pos] & 3 == 2 and window[pos + 1] in (0x10, 0x11):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_raw = (window[pos] >> 3) & 15
+        opcode = window[pos + 1]
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        if opcode == 0x11 and rm[0] == "x":
+            raise EvidenceError("vmovss store register operand at %#x" % va)
+        if rm[0] != "x" and vex_raw != 15:
+            raise EvidenceError("vmovss reserved VEX.vvvv at %#x" % va)
+        if opcode == 0x10:
+            return finish("vmovss", ("x", reg), rm, 4, cc=vex_v)
+        return finish("vmovss", rm, ("x", reg), 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 3 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 2 and window[pos + 2] in (0x10, 0x11):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_raw = (window[pos + 1] >> 3) & 15
+        opcode = window[pos + 2]
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if opcode == 0x11 and rm[0] == "x":
+            raise EvidenceError("vmovss store register operand at %#x" % va)
+        if rm[0] != "x" and vex_raw != 15:
+            raise EvidenceError("vmovss reserved VEX.vvvv at %#x" % va)
+        if opcode == 0x10:
+            return finish("vmovss", ("x", reg), rm, 4, cc=vex_v)
+        return finish("vmovss", rm, ("x", reg), 4, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 2 < len(window) and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] in (0x10, 0x11):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_raw = (window[pos] >> 3) & 15
+        opcode = window[pos + 1]
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        if opcode == 0x11 and rm[0] == "x":
+            raise EvidenceError("vmovsd store register operand at %#x" % va)
+        if rm[0] != "x" and vex_raw != 15:
+            raise EvidenceError("vmovsd reserved VEX.vvvv at %#x" % va)
+        if opcode == 0x10:
+            return finish("vmovsd", ("x", reg), rm, 8, cc=vex_v)
+        return finish("vmovsd", rm, ("x", reg), 8, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 3 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] in (0x10, 0x11):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_raw = (window[pos + 1] >> 3) & 15
+        opcode = window[pos + 2]
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if opcode == 0x11 and rm[0] == "x":
+            raise EvidenceError("vmovsd store register operand at %#x" % va)
+        if rm[0] != "x" and vex_raw != 15:
+            raise EvidenceError("vmovsd reserved VEX.vvvv at %#x" % va)
+        if opcode == 0x10:
+            return finish("vmovsd", ("x", reg), rm, 8, cc=vex_v)
+        return finish("vmovsd", rm, ("x", reg), 8, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1508,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovss", "vmovsd"):
+            # AVX scalar moves (Intel SDM): vmovss
+            # (VEX.128.F3.0F.WIG 10/11) and vmovsd
+            # (VEX.128.F2.0F.WIG 10/11).  Register merge form
+            # (10 /r, mod=3): low dword/qword from the second
+            # source, remaining bits copied from the first
+            # source VEX.vvvv.  Load form (10 /r, memory):
+            # low dword/qword from m32/m64, upper bits zeroed.
+            # Store form (11 /r): low dword/qword to m32/m64.
+            width = 4 if op == "vmovss" else 8
+            if row.a[0] == "x":
+                if row.b[0] == "x":
+                    result = ((self.xmm[row.cc] & ~MASK[width])
+                              | (self.xmm[row.b[1]] & MASK[width]))
+                else:
+                    result = self.memory.read(self.address(row.b), width)
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a), width,
+                                  self.xmm[row.b[1]] & MASK[width])
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
