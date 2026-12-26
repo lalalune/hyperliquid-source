@@ -555,6 +555,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x2A and rep and not opsize and not repne:
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, width)
+        if two == 0x2D and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtss2si", ("r", reg), rm, width)
+        if two == 0x2D and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("cvtsd2si", ("r", reg), rm, width)
+        if two == 0x2C and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("cvttss2si", ("r", reg), rm, width)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1429,6 +1441,52 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("cvtsi2ss", "cvtss2si", "cvtsd2si", "cvttss2si"):
+            # Scalar int/float conversions: cvtsi2ss (F3 0F 2A) and
+            # cvtsi2sd (F2 0F 2A) convert a signed 32/64-bit
+            # integer (REX.W) into the low float32/float64 lane,
+            # preserving the upper lanes of the destination;
+            # cvtss2si/cvtsd2si (0F 2D) and cvttss2si/cvttsd2si
+            # (0F 2C) convert the low float lane back to a signed
+            # integer, round-to-nearest-even or truncate, with
+            # the indefinite value on overflow or NaN.
+            if op in ("cvtsi2ss", "cvtsi2sd"):
+                value = self.get(row.b, row.width)
+                if value & SIGN[row.width]:
+                    value -= 1 << (8 * row.width)
+                if op == "cvtsi2ss":
+                    bits = struct.unpack("<I", struct.pack(
+                        "<f", float(value)))[0]
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]
+                                          | bits)
+                else:
+                    bits = struct.unpack("<Q", struct.pack(
+                        "<d", float(value)))[0]
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[8]
+                                          | bits)
+            else:
+                size = 4 if "ss" in op else 8
+                if row.b[0] == "x":
+                    raw = self.xmm[row.b[1]] & MASK[size]
+                else:
+                    raw = int.from_bytes(self.memory.bytes_at(
+                        self.address(row.b), size), "little")
+                value = struct.unpack("<f" if size == 4 else "<d",
+                                      struct.pack(
+                                          "<I" if size == 4 else "<Q",
+                                          raw))[0]
+                if value != value or value in (float("inf"),
+                                                float("-inf")):
+                    result = 1 << (8 * row.width - 1)
+                else:
+                    rounded = (int(value) if op.startswith("cvtt")
+                               else round(value))
+                    if (-(1 << (8 * row.width - 1)) <= rounded
+                            < (1 << (8 * row.width - 1))):
+                        result = rounded & MASK[row.width]
+                    else:
+                        result = 1 << (8 * row.width - 1)
+                self.put(row.a, row.width, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
