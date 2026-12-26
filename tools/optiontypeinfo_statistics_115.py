@@ -128,12 +128,12 @@ def manager(op, functor_ptr=None):
 
 
 class Status:
-    """A 16-byte RocksDB Status: code dword at +0x00, subcode word
-    at +0x04, state pointer qword at +0x08."""
+    """A 16-byte RocksDB Status: code byte at +0x00, subcode byte
+    at +0x01, state pointer qword at +0x08."""
 
     def __init__(self, code=0, subcode=0, state=None):
-        self.code = _exact(code, "status code")
-        self.subcode = _exact(subcode, "status subcode", 0xFFFF)
+        self.code = _exact(code, "status code", 0xFF)
+        self.subcode = _exact(subcode, "status subcode", 0xFF)
         self.state = state
 
     @classmethod
@@ -141,14 +141,14 @@ class Status:
         return cls(0, 0, None)
 
     def is_empty(self):
-        return (_exact(self.code, "status code") == 0
-                and _exact(self.subcode, "status subcode", 0xFFFF) == 0
+        return (_exact(self.code, "status code", 0xFF) == 0
+                and _exact(self.subcode, "status subcode", 0xFF) == 0
                 and _is_null_qword(self.state))
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, state=%r)" % (
-            _exact(self.code, "status code"),
-            _exact(self.subcode, "status subcode", 0xFFFF), self.state)
+            _exact(self.code, "status code", 0xFF),
+            _exact(self.subcode, "status subcode", 0xFF), self.state)
 
 
 class CountedBase:
@@ -230,8 +230,8 @@ def _exact_status(out):
             or set(out.__dict__) != {"code", "subcode", "state"} \
             or any(type(k) is not str for k in out.__dict__):
         raise ValueError("out must be an exact Status")
-    _exact(out.code, "status code")
-    _exact(out.subcode, "status subcode", 0xFFFF)
+    _exact(out.code, "status code", 0xFF)
+    _exact(out.subcode, "status subcode", 0xFF)
     return out
 
 
