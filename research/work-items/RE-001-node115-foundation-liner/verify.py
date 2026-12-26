@@ -138,7 +138,25 @@ def check(image, row, body):
     return metrics
 
 
+EXPECTED_MAIN_RS_EXACT = ['#![forbid(unsafe_code)]', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', '', 'mod liner {', '    include!("../../../src/node115-base/src/liner.rs");', '    include!("diagnostics.rs");', '}', '', 'fn main() {', '    liner::roots();', '}']
+
+def main_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MAIN_RS_EXACT else 'main.rs'
+
+EXPECTED_DIAGNOSTICS_RS_EXACT = ['use std::{io, process::Child};', '', 'pub fn child_error(child: &&Child, error: io::Error) -> ! {', '    panic!("{:?}: {error}", *child)', '}', 'pub fn command_error(command: &&String, args: &&Vec<String>, error: io::Error) -> ! {', '    panic!("{}, {:?}: {error}", *command, *args)', '}', '#[inline(never)]', 'pub fn roots() {', '    std::hint::black_box(Liner::new as fn(String) -> Liner);', '    use std::io::Write;', '    std::hint::black_box(BufWriter::<File>::flush as fn(&mut BufWriter<File>) -> io::Result<()>);', '    std::hint::black_box(std::ptr::drop_in_place::<Option<BufWriter<File>>> as *const ());', '    std::hint::black_box(std::ptr::drop_in_place::<io::Error> as *const ());', '    std::hint::black_box((', '        Liner::writer as fn(&mut Liner) -> &mut BufWriter<File>,', '        child_error as fn(&&Child, io::Error) -> !,', '        command_error as fn(&&String, &&Vec<String>, io::Error) -> !,', '    ));', '}']
+
+def diagnostics_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_DIAGNOSTICS_RS_EXACT else 'diagnostics.rs'
+
+
 def verify(image, many, single):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if main_rs_exact_mismatch(open(_exact_dir / 'main.rs').read().splitlines()):
+        raise AssertionError('main.rs exact mismatch')
+    if diagnostics_rs_exact_mismatch(open(_exact_dir / 'diagnostics.rs').read().splitlines()):
+        raise AssertionError('diagnostics.rs exact mismatch')
     functions = {16: index(many), 1: index(single)}
     slots = imports(image)
     parents = []
