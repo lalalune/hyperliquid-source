@@ -807,7 +807,7 @@ def write_cases():
             ["defaults", "host_id", "throw", "bindings"]):
         rng = random.Random(115000 + gi)
         all_rows.extend(_gen_group(rng, group, 600))
-    with open(CASES, "w") as fh:
+    with open(CASES, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in all_rows:
             fh.write("%s\t%s\t%s\t%s\n" % (
@@ -819,7 +819,7 @@ def write_cases():
 
 def verify_cases():
     rows = []
-    with open(CASES) as fh:
+    with open(CASES, encoding="utf-8") as fh:
         header = fh.readline().rstrip("\n").split("\t")
         for line in fh:
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
@@ -882,7 +882,7 @@ def _fde_hashes(data, secs):
     import json as _json
     census_path = REPO / "research" / "work-items" / \
         "RE-002-node115-vendor-census" / "census.json"
-    census = _json.loads(census_path.read_text())
+    census = _json.loads(census_path.read_text(encoding="utf-8"))
     recs = census if isinstance(census, list) else census.get("records", [])
     by_start = {r["start"]: r for r in recs}
     tva, toff, _tsize = secs[".text"]
