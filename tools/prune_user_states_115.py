@@ -593,6 +593,19 @@ def decode(read, va):
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
+        if two == 0x38 and not rep and not repne and window[pos] in (0xF0, 0xF1):
+            # MOVBE (0F 38 F0 load / F1 store): byte-swapped move
+            # between a register and memory, 16/32/64-bit by
+            # 66h/REX.W like bswap. The F2 form is CRC32, not
+            # MOVBE, and a register operand is #UD, so both stay
+            # undecodable here.
+            load = window[pos] == 0xF0
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movbe register operand at %#x" % va)
+            return finish("movbe", ("r", reg) if load else rm,
+                          rm if load else ("r", reg), width)
         if two in (0xA4, 0xAC):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -1117,6 +1130,10 @@ class Machine:
                 self.put(("r", RAX), width, current)
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
+        elif op == "movbe":
+            # Byte-swap across the operand width either way;
+            # EFLAGS are untouched.
+            self.put(row.a, width, int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
