@@ -317,6 +317,14 @@ def decode_one(code, i, va):
     if b == 0x0f:
         b2 = code[i]
         i += 1
+        if b2 == 0x38 and mand is None and code[i] in (0xcc, 0xcd):
+            # SHA256MSG1/SHA256MSG2 (0F 38 CC/CD): no mandatory
+            # prefix; a 66/F2/F3 prefix is #UD, so those forms stay
+            # unlisted below.
+            name = 'sha256msg1' if code[i] == 0xcc else 'sha256msg2'
+            i += 1
+            reg, rm = modrm(128, True)
+            return done(name, (('x', reg | rr << 3), rm), 128)
         sse = {(0x10, None): 'movups', (0x10, 0x66): 'movupd',
                (0x28, None): 'movaps', (0x28, 0x66): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
@@ -729,6 +737,32 @@ class Machine:
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[1], s[1]]
+        elif op in ('sha256msg1', 'sha256msg2'):
+            # SHA256MSG1/2 (0F 38 CC/CD): each destination dword
+            # gains a SHA-256 small-sigma of a neighbouring dword,
+            # sigma0(x) = ROTR7 ^ ROTR18 ^ SHR3 for MSG1 (the last
+            # lane reads the source's low dword) and sigma1(x) =
+            # ROTR17 ^ ROTR19 ^ SHR10 for MSG2 (the high lanes read
+            # the source's high dwords, then the two results just
+            # produced).  The m128 source may be unaligned.
+            def rotr(value, count):
+                return ((value >> count) | (value << (32 - count))) & 0xffffffff
+            d128 = self.xmm[ops[0][1]][0] | self.xmm[ops[0][1]][1] << 64
+            s128 = self.xrd128(ops[1])
+            s128 = s128[0] | s128[1] << 64
+            dst = [(d128 >> (32 * i)) & 0xffffffff for i in range(4)]
+            src = [(s128 >> (32 * i)) & 0xffffffff for i in range(4)]
+            if op == 'sha256msg1':
+                sigma = lambda x: rotr(x, 7) ^ rotr(x, 18) ^ (x >> 3)
+                out = [(dst[i] + sigma(dst[i + 1] if i < 3 else src[0])) & 0xffffffff
+                       for i in range(4)]
+            else:
+                sigma = lambda x: rotr(x, 17) ^ rotr(x, 19) ^ (x >> 10)
+                out = [(dst[0] + sigma(src[2])) & 0xffffffff,
+                       (dst[1] + sigma(src[3])) & 0xffffffff]
+                out += [(dst[2] + sigma(out[0])) & 0xffffffff,
+                        (dst[3] + sigma(out[1])) & 0xffffffff]
+            self.xmm[ops[0][1]] = [out[0] | out[1] << 32, out[2] | out[3] << 32]
         elif op in ('addsd', 'subsd', 'divsd', 'mulsd'):
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             if op == 'divsd':

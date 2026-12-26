@@ -419,6 +419,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] in (0xCC, 0xCD) and not (opsize or rep or repne):
+            # SHA256MSG1/SHA256MSG2 (0F 38 CC/CD): no mandatory
+            # prefix; a 66/F2/F3 prefix is #UD, so those forms stay
+            # undecodable below.
+            name = "sha256msg1" if window[pos] == 0xCC else "sha256msg2"
+            pos += 1
+            reg, rm = modrm(True)
+            return finish(name, ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1452,6 +1460,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("sha256msg1", "sha256msg2"):
+            # SHA256MSG1/2 (0F 38 CC/CD): each destination dword
+            # gains a SHA-256 small-sigma of a neighbouring dword,
+            # sigma0(x) = ROTR7 ^ ROTR18 ^ SHR3 for MSG1 (the last
+            # lane reads the source's low dword) and sigma1(x) =
+            # ROTR17 ^ ROTR19 ^ SHR10 for MSG2 (the high lanes read
+            # the source's high dwords, then the two results just
+            # produced).  The m128 source may be unaligned.
+            def rotr(value, count):
+                return ((value >> count) | (value << (32 - count))) & MASK[4]
+            dst = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4] for i in range(4)]
+            src = [(self.vector(row.b) >> (32 * i)) & MASK[4] for i in range(4)]
+            if op == "sha256msg1":
+                sigma = lambda x: rotr(x, 7) ^ rotr(x, 18) ^ (x >> 3)
+                out = [(dst[i] + sigma(dst[i + 1] if i < 3 else src[0])) & MASK[4]
+                       for i in range(4)]
+            else:
+                sigma = lambda x: rotr(x, 17) ^ rotr(x, 19) ^ (x >> 10)
+                out = [(dst[0] + sigma(src[2])) & MASK[4],
+                       (dst[1] + sigma(src[3])) & MASK[4]]
+                out += [(dst[2] + sigma(out[0])) & MASK[4],
+                        (dst[3] + sigma(out[1])) & MASK[4]]
+            self.xmm[row.a[1]] = sum(lane << (32 * i) for i, lane in enumerate(out))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
