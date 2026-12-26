@@ -1,0 +1,16 @@
+$ python3 verify.py --rebuild --controls
+rebuilt 4 bodies equal to bodies.bin
+0x229b520 565 bytes 500 raw equal 17 fields 64 lsda
+0x245c110 773 bytes 675 raw equal 25 fields 76 lsda
+0x24722c0 730 bytes 706 raw equal 6 fields 16 lsda
+0x2310630 105 bytes 80 raw equal 7 fields 28 lsda
+verified 4 functions 2173 bytes
+controls rejected: 28 not applicable: 8
+exit 0
+
+$ python3 control.py
+0x229b520 Iterator4next node 565 built 565 equal outside relocation fields
+0x245c110 clone_subtree node 773 built 968 different
+0x24722c0 set drop node 730 built 845 different
+control as recorded: 20-byte keys give the step and not the two set functions
+exit 0
