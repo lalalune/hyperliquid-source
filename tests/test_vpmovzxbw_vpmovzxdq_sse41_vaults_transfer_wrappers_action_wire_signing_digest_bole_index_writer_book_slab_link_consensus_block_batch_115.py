@@ -1,0 +1,90 @@
+import pathlib
+import struct
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import vaults_transfer_wrappers_115  # noqa: E402
+import action_wire_signing_digest_115  # noqa: E402
+import bole_index_writer_115  # noqa: E402
+import book_slab_link_115  # noqa: E402
+import consensus_block_batch_115  # noqa: E402
+
+MODS = (vaults_transfer_wrappers_115, action_wire_signing_digest_115, bole_index_writer_115, book_slab_link_115, consensus_block_batch_115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    machine.step(dec(mod, raw))
+    return machine
+
+
+CASES = {'vpmovzxbw': [196, 226, 121, 48, 194], 'vpmovzxbd': [196, 226, 121, 49, 194], 'vpmovzxbq': [196, 226, 121, 50, 194], 'vpmovzxwd': [196, 226, 121, 51, 194], 'vpmovzxwq': [196, 226, 121, 52, 194], 'vpmovzxdq': [196, 226, 121, 53, 194]}
+
+
+def lanes(value, bits):
+    return [(value >> (bits * i)) & ((1 << bits) - 1)
+            for i in range(128 // bits)]
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for op, raw in CASES.items():
+            for mod in MODS:
+                with self.subTest(mod=mod.__name__, op=op):
+                    self.assertEqual(dec(mod, raw).op, op)
+
+    def test_execute(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                m = run(mod, CASES["vpmovzxbw"], {2: 0x0180FF7F})
+                self.assertEqual(lanes(m.xmm[0], 16)[:4],
+                                 [0x7F, 0xFF, 0x80, 1])
+                m = run(mod, CASES["vpmovzxbd"], {2: 0x0180FF7F})
+                self.assertEqual(lanes(m.xmm[0], 32),
+                                 [0x7F, 0xFF, 0x80, 1])
+                m = run(mod, CASES["vpmovzxbq"], {2: 0xFF80})
+                self.assertEqual(lanes(m.xmm[0], 64), [0x80, 0xFF])
+                m = run(mod, CASES["vpmovzxwd"],
+                        {2: 0x0001FFFF80007FFF})
+                self.assertEqual(lanes(m.xmm[0], 32),
+                                 [0x7FFF, 0x8000, 0xFFFF, 1])
+                m = run(mod, CASES["vpmovzxwq"], {2: 0xFFFF8000})
+                self.assertEqual(lanes(m.xmm[0], 64),
+                                 [0x8000, 0xFFFF])
+                m = run(mod, CASES["vpmovzxdq"],
+                        {2: 0xFFFFFFFF80000000})
+                self.assertEqual(lanes(m.xmm[0], 64),
+                                 [0x80000000, 0xFFFFFFFF])
+
+if __name__ == "__main__":
+    unittest.main()
