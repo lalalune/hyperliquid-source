@@ -32,6 +32,12 @@ def main():
                 struct.unpack("<Q", result["fields"][0x20])[0],
             )
             rows.append("\t".join(map(str, values)))
+    # README.md pins 3,510 committed vectors; a model regression that yields
+    # fewer (or none) must not silently overwrite the fixture and exit 0.
+    if len(rows) - 1 != 3510:
+        raise SystemExit(
+            f"expected 3510 price vectors, generated {len(rows) - 1}; "
+            "price-vectors.tsv not overwritten")
     OUTPUT.write_text("\n".join(rows) + "\n")
     print(f"wrote {len(rows) - 1} price vectors from spec_slice; no image or evaluator used")
 
