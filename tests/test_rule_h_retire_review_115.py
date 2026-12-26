@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-001-node115-rule-h-retire-review"
 
 class RuleHRetireReview115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip() for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'verify.py', 'review.json', 'offline.log'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), digest, name)
