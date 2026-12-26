@@ -19,6 +19,7 @@ class Packet(unittest.TestCase):
         self.assertIn('PASS committed body token_delegate_event 0x55f4020 893 B, raw-equal 867 non-relocation diffs 0, 8 destinations bound', run.stdout)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip('*') for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'delegate.rs', 'offline.log', 'records.json', 'verify.py'})
         run = subprocess.run(['sha256sum', '-c', 'MANIFEST.sha256'], cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
