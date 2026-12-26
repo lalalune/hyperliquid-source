@@ -191,9 +191,9 @@ def main():
     parser.add_argument('--spec', type=Path, default=ROOT / 'research/work-items/RE-012-node115-cli-option-registration/spec.json')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    output = derive(Image(args.target.read_bytes()), json.loads(args.spec.read_text()))
+    output = derive(Image(args.target.read_bytes()), json.loads(args.spec.read_text(encoding="utf-8")))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(output, indent=2) + '\n', encoding='utf8')
+    args.output.write_text(json.dumps(output, indent=2) + '\n', encoding='utf8', newline="\n")
 
 if __name__ == '__main__':
     main()
