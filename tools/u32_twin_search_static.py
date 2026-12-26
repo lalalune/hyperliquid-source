@@ -311,6 +311,33 @@ class PacketError(RuntimeError):
     pass
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Reading the pc= range out of a line without validating the rest
+    of the row also accepts garbage/CIE/non-FDE lines carrying pc=
+    text, rows whose offset/length/id/cie fields are garbage, and
+    rows with trailing junk after the range, so a malformed frame
+    line could be retained as native frame evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def _sha256(body):
     return hashlib.sha256(body).hexdigest()
 
@@ -670,9 +697,8 @@ def _frames(data):
     ranges = [(U32TWIN_START, U32TWIN_END)] + [v[0] for v in BOUNDARIES.values()]
     kept = []
     for line in out.splitlines():
-        m = re.match(r'^([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+FDE\s+cie=[0-9a-f]+\s+pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if m:
-            pc = (int(m.group(4), 16), int(m.group(5), 16))
+        pc = _fde_range(line)
+        if pc is not None:
             if pc in ranges:
                 kept.append(line.replace(path, '<authenticated-node115>'))
     return ('\n'.join(kept) + '\n').encode()
