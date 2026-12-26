@@ -104,7 +104,18 @@ def build_probe():
     return body, list(md.disasm(body, s["st_value"])), s.name
 
 
+EXPECTED_VARIANTS_EXACT = {'baseline_equal_instructions': 90, 'best_equal_instructions': 71, 'rows': [{'codegen_units': 'default', 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [257], 'variant': 'v2'}, {'codegen_units': 2, 'outlined_closures': [279], 'variant': 'v2'}, {'codegen_units': 3, 'outlined_closures': [], 'variant': 'v2'}, {'codegen_units': 6, 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [257], 'variant': 'v2'}, {'codegen_units': 8, 'outlined_closures': [], 'variant': 'v2'}, {'codegen_units': 12, 'outlined_closures': [], 'variant': 'v2'}, {'codegen_units': 14, 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [257], 'variant': 'v2'}, {'codegen_units': 24, 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [257], 'variant': 'v2'}, {'codegen_units': 32, 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [257], 'variant': 'v2'}, {'codegen_units': 'default', 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [255], 'variant': 'va'}, {'codegen_units': 'default', 'consume_iter_instructions': 87, 'consume_iter_size': 305, 'equal_instructions': 40, 'outlined_closures': [258], 'variant': 'vb'}, {'codegen_units': 'default', 'consume_iter_instructions': 87, 'consume_iter_size': 305, 'equal_instructions': 40, 'outlined_closures': [258], 'variant': 'vc'}, {'codegen_units': 'default', 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [257], 'variant': 've'}, {'codegen_units': 'default', 'consume_iter_instructions': 141, 'consume_iter_size': 517, 'equal_instructions': 71, 'outlined_closures': [], 'variant': 'vf'}, {'codegen_units': 'default', 'consume_iter_instructions': 87, 'consume_iter_size': 305, 'equal_instructions': 40, 'outlined_closures': [253], 'variant': 'vg'}, {'codegen_units': 'default', 'consume_iter_instructions': 86, 'consume_iter_size': 301, 'equal_instructions': 40, 'outlined_closures': [267], 'variant': 'vx2'}, {'codegen_units': 'default', 'outlined_closures': [263], 'variant': 'vxg'}, {'codegen_units': 'default', 'consume_iter_instructions': 141, 'consume_iter_size': 533, 'equal_instructions': 65, 'outlined_closures': [], 'variant': 'vxf'}], 'target_instructions': 144}
+
+def variants_exact_mismatch(value):
+    return None if value == EXPECTED_VARIANTS_EXACT else 'variants.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if variants_exact_mismatch(_exact_json.load(open(_exact_dir / 'variants.json'))):
+        raise AssertionError('variants.json exact mismatch')
     image = load_image(ROOT / "artifacts/node/115/hl-node", SHA)
     fact, tinsns = target_facts(image)
     print("target", SHA)
