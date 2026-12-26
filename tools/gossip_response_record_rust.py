@@ -19,7 +19,7 @@ def main():
  # was unchecked: a drifted spelling made the mutant identical to
  # the original, which only surfaced as 'not killed' after the
  # full o0/o3 profiles, stranding the output for every retry.
- raw=(C/'lib.rs').read_text()
+ raw=(C/'lib.rs').read_text(encoding="utf-8")
  seqstart=raw.index('fn read_fields(');seqend=raw.index('\n}\n',seqstart)+3
  sequential=raw[seqstart:seqend];precharged=sequential[:sequential.index('{')+1]+'\n    reader.read_four()\n}\n'
  badstart=raw.index('found => Outcome {');badend=raw.index('\n        },',badstart)+len('\n        },')
@@ -42,7 +42,7 @@ def main():
   if ok and q.returncode: raise RuntimeError(name+': '+q.stderr.decode(errors='replace'))
   return q
  target=a.binary.read_bytes();frozen=oracle.validate(a.binary)
- rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
+ rows=[line.split('\t') for line in (C/'cases.tsv').read_text(encoding="utf-8").splitlines()]
  inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
  # Validate the binary, frozen cases and compiler before creating
