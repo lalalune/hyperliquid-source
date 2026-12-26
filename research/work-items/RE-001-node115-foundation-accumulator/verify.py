@@ -119,7 +119,25 @@ GOT.update({
 })
 
 
+EXPECTED_STREAMS_RS_EXACT = ['use node115_base::{daily_liner::DailyLiner, time};', '#[inline(never)]', 'pub fn start(name: &str) -> DailyLiner {', '    DailyLiner::open(".", name, time::utc_now, || 0)', '}', '#[inline(never)]', 'pub fn hourly(stream: DailyLiner) -> DailyLiner {', '    stream.into_hourly(&time::utc_now())', '}']
+
+def streams_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_STREAMS_RS_EXACT else 'streams.rs'
+
+EXPECTED_AGG_LIB_RS_EXACT = ['pub use node115_base::{daily_liner, time};', '#[path = "accumulator.rs"]', 'pub mod accumulator;', '#[path = "cadence.rs"]', 'pub mod cadence;', 'pub use accumulator::Accumulator;', '#[inline(never)]', 'pub fn init(name: &str) -> Accumulator {', '    Accumulator::with_stream(name, |path| streams::hourly(streams::start(path)))', '}', '#[inline(never)]', 'pub fn sample(acc: &mut Accumulator, delta: i64) {', '    acc.record(delta)', '}']
+
+def agg_lib_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_AGG_LIB_RS_EXACT else 'agg-lib.rs'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if streams_rs_exact_mismatch(open(_exact_dir / 'streams.rs').read().splitlines()):
+        raise AssertionError('streams.rs exact mismatch')
+    if agg_lib_rs_exact_mismatch(open(_exact_dir / 'agg-lib.rs').read().splitlines()):
+        raise AssertionError('agg-lib.rs exact mismatch')
     ctx = context(im)
     imports = removal['imports'](im)
     builds = {i: base['inputs'](directory/str(i)) for i in (1,16)}
