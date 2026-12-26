@@ -291,7 +291,7 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
         return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte < 0x40 and byte & 7 < 4:
@@ -892,9 +892,9 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
     def pop(self, width=8):
         value = self.memory.read(self.regs[RSP], width)
@@ -953,7 +953,7 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            self.push(self.regs[row.a[1]], width)
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
