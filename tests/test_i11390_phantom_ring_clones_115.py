@@ -36,6 +36,7 @@ class PhantomRingClones(unittest.TestCase):
         self.assertEqual(sorted(map(key, shard["windows"])), sorted(map(key, doc["windows"])))
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'build.sh', 'census.json', 'harness/ring208.rs', 'harness/tiers.rs', 'harness/untriggered.rs', 'harness/votes.rs', 'harness/wire.rs', 'offline.log', 'plan.json'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
