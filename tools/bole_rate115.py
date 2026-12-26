@@ -571,6 +571,17 @@ def decode(read, va):
                 return finish("crc32", ("r", reg), rm,
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
+            if three in (0xF0, 0xF1) and not repne and not rep:
+                # MOVBE (0F38 F0 load / F1 store): the same encoding
+                # as CRC32 without the F2 prefix. Memory operand
+                # only (mod=3 is #UD); 66h selects 16-bit and REX.W
+                # 64-bit, mirroring MOV/BSWAP in this copy.
+                reg, rm = modrm()
+                if rm[0] == "r":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
@@ -930,6 +941,13 @@ class Machine:
                 for _ in range(8):
                     crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
             self.put(row.a, width, crc)
+        elif op == "movbe":
+            # Byte-swap the source at the operand width; storing
+            # the swapped value little-endian writes the original
+            # big-endian, so load and store share this form.
+            # Flags are not affected.
+            self.put(row.a, width, int.from_bytes(
+                self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op in ("paddw", "psubw", "psubd"):
             size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
             left, right = self.xmm[row.a[1]], self.vector(row.b)
