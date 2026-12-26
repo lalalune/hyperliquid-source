@@ -31,6 +31,18 @@ decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 decoder.detail = True
 
 
+EXPECTED_OFFLINE_EXACT = ['0x2ec33e0 trigger 8 0x2ed89f0', '0x508a990 trigger 8 0x51832d0', '0x2ebafd0 debugDetails 12 0x2f18e80', '0x5081bd0 liquidation 29 0x514c7b0', 'registered 4 1900 1770 1740']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
+
 def check(ok, detail):
     if not ok:
         raise ValueError(detail)
