@@ -16,6 +16,52 @@ Location, byte pin or message fails verification rather
 than silently rewriting the packet.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -282,7 +328,7 @@ def fde_table():
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
-            table.append((int(m.group(1), 16), int(m.group(2), 16)))
+            table.append((strict_int(m.group(1), 16), strict_int(m.group(2), 16)))
     table.sort()
     return table
 
@@ -341,7 +387,7 @@ def rela_map():
         parts = line.split()
         if len(parts) >= 4 and parts[2].startswith('R_X86_64'):
             try:
-                off = int(parts[0], 16)
+                off = strict_int(parts[0], 16)
             except ValueError:
                 continue
             kind = parts[2]
@@ -410,14 +456,14 @@ def analyze(data):
         check(got is not None, f'slot {slot:#x} missing')
         if want[0] == 'relative':
             check(got[0] == 'relative' and
-                  int(got[1], 16) == int(want[1], 16),
+                  strict_int(got[1], 16) == strict_int(want[1], 16),
                   f'slot {slot:#x}: {got} != {want}')
         else:
             check(got == want, f'slot {slot:#x}: {got} != {want}')
         slot_records[hex(slot)] = {'kind': got[0], 'value': got[1]}
     addend_hits = sorted(
         hex(off) for off, (kind, val) in rela.items()
-        if kind == 'relative' and int(val, 16) in needles)
+        if kind == 'relative' and strict_int(val, 16) in needles)
     check(not addend_hits, f'rela addend names a needle: {addend_hits}')
 
     messages = {}
@@ -431,7 +477,7 @@ def analyze(data):
         ptr_off = None
         for off, (kind, val) in rela.items():
             if off == struct_va and kind == 'relative':
-                ptr_off = int(val, 16)
+                ptr_off = strict_int(val, 16)
         check(ptr_off is not None,
               f'no rela file pointer for Location {struct_va:#x}')
         raw = va_slice(data, secs, ptr_off, len(path))
