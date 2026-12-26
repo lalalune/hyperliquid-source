@@ -31,6 +31,13 @@ This tool:
 4. proves 100% instruction coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -878,7 +885,7 @@ def parse_segs(toks):
             segs.append((int(o, 16), 's', int(k), int(i, 16), int(n, 16)))
         elif t[0] == 'C':
             o, hx = t[1:].split('=')
-            segs.append((int(o, 16), 'c', bytes.fromhex(hx)))
+            segs.append((int(o, 16), 'c', strict_fromhex(hx)))
         elif t[0] == 'A':
             o, rest = t[1:].split('=')
             src, ma = rest.split('*')
