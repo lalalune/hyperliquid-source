@@ -4,7 +4,9 @@
 Intel SDM: CVTDQ2PS (0F 5B) converts four signed dword lanes to
 single-precision floats; CVTPS2DQ (66 0F 5B) converts back rounding
 to nearest even; CVTTPS2DQ (F3 0F 5B) truncates. NaN, infinity and
-overflow give the integer indefinite 0x80000000. Both tools decoded
+overflow give the integer indefinite 0x80000000. CVTPS2DQ assumes
+the default MXCSR nearest-even rounding (MXCSR is not modelled);
+a combined 66+F3 prefix faults on hardware and stays refused. Both tools decoded
 the sibling CVTPS2PD (0F 5A) but refused 0f 5b c1 / 66 0f 5b c1 /
 f3 0f 5b c1 as undecodable; the F2 form is invalid and stays refused.
 """
@@ -85,7 +87,7 @@ class CvtDqPs(unittest.TestCase):
         for mod in TOOLS:
             mach, _ = run(mod, "0f5ac1", xmm={0: 0, 1: HALVES})
             self.assertNotEqual(mach.xmm[0], 0)
-            for bad in ("f20f5bc1", "66f20f5bc1"):
+            for bad in ("f20f5bc1", "66f20f5bc1", "66f30f5bc1", "f3660f5bc1"):
                 with self.assertRaises(mod.EvidenceError):
                     run(mod, bad, xmm={0: 0, 1: HALVES})
 

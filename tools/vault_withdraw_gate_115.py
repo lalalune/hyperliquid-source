@@ -507,7 +507,7 @@ def decode(read, va):
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
-        if two == 0x5B and not repne:
+        if two == 0x5B and not repne and not (rep and opsize):
             reg, rm = modrm(True)
             return finish("cvttps2dq" if rep else "cvtps2dq" if opsize
                           else "cvtdq2ps", ("x", reg), rm, 16)
@@ -1306,7 +1306,9 @@ class Machine:
         elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
             # Packed dword<->single conversions (Intel SDM): cvtdq2ps
             # rounds each signed dword to the nearest float; cvtps2dq
-            # rounds to nearest even and cvttps2dq truncates, with
+            # rounds to nearest even (MXCSR rounding mode is not
+            # modelled; the default nearest-even is assumed) and
+            # cvttps2dq truncates, with
             # NaN, infinity and overflow giving 0x80000000.
             src = self.vector(row.b)
             lanes = [(src >> (32 * lane)) & MASK[4] for lane in range(4)]
