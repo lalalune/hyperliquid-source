@@ -1,4 +1,11 @@
 """Node115 newline request/state protocol; only newly compiled own code is interpreted."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
@@ -119,7 +126,7 @@ def native_record(data):
   require(fs[0]['fde']==image.named['.eh_frame'][3]+int(record['fde']['sectionOffset'],16),'Actual FDE/retained coordinates differ')
   require(fs[0]['cie']==image.named['.eh_frame'][3]+int(record['fde']['cie']['sectionOffset'],16),'Actual CIE/retained coordinates differ')
   for which in ('fde','cie'):
-   f=record['fde'] if which=='fde' else record['fde']['cie'];off=int(f['fileOffset'],16);raw=bytes.fromhex(f['raw']);require(data[off:off+len(raw)]==raw,'Retained raw frame/CIE differs')
+   f=record['fde'] if which=='fde' else record['fde']['cie'];off=int(f['fileOffset'],16);raw=strict_fromhex(f['raw']);require(data[off:off+len(raw)]==raw,'Retained raw frame/CIE differs')
   if name=='adapter115':require(native.bind(image,old)==record['bindings'],'Retained complete native operand binding differs')
   owners.append(dict(role=name,start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),frames=record['fde'],export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]))
  return dict(target_sha256=SHA256,owners=owners,bindings=retained['ranges']['adapter115']['bindings'],retained_reference_source_base=retained['sourceBase'],scope='630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement.')
