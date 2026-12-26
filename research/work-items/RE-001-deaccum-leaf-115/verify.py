@@ -243,7 +243,32 @@ def check_model_tests():
         fail("model tests failed:\n%s\n%s" % (result.stdout, result.stderr))
 
 
+EXPECTED_FRAMES_EXACT = ['0035bff8 0000000000000044 0035bffc FDE cie=00000000 pc=0000000005f45cf0..0000000005f45e5d', '0035dd78 0000000000000010 0035dd7c FDE cie=00000000 pc=0000000005f6b590..0000000005f6b618', '0035dd8c 0000000000000010 0035dd90 FDE cie=00000000 pc=0000000005f6b620..0000000005f6b660', '00748420 0000000000000050 000181f4 FDE cie=00730230 pc=0000000005f52c50..0000000005f53f02']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+EXPECTED_RECORDS_EXACT = {'artifact': 'work/hl-node-115.bin', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'call_sites': [{'arguments': ['rdi=base (qword at caller stack slot rsp+0x30)', 'rsi=element (pointer loaded from loop cursor [rbp])'], 'caller_function': '0x5f52c50..0x5f53f02', 'kind': 'call', 'post_call': 'caller reloads its loop bound and advances rbp by 8', 'site': '0x5f53747'}, {'arguments': ['rdi=base (qword at caller stack slot rsp+0x30)', 'rsi=element (pointer loaded from loop cursor [rbx])'], 'caller_function': '0x5f52c50..0x5f53f02', 'kind': 'call', 'post_call': 'caller advances rbx by 8 and loops back', 'site': '0x5f537af'}, {'arguments': ['rdi=base (qword at caller stack slot rsp+0x30)', "rsi=element (rbx, the loop's current element)"], 'caller_function': '0x5f52c50..0x5f53f02', 'kind': 'call', 'post_call': 'caller advances its loop index by 8 and jumps back to the loop head', 'site': '0x5f5390a'}, {'arguments': ["rdi=base (caller's incoming rsi, saved in r9 at entry)", "rsi=element (caller's incoming rcx)"], 'caller_function': '0x5f45cf0..0x5f45e5d', 'kind': 'jmp', 'post_call': 'none: the caller returns through the leaf', 'site': '0x5f45d50'}, {'arguments': ["rdi=base (caller's incoming rsi, saved in r9 at entry)", "rsi=element (caller's incoming rcx)"], 'caller_function': '0x5f45cf0..0x5f45e5d', 'kind': 'jmp', 'post_call': 'none: the caller returns through the leaf', 'site': '0x5f45df6'}], 'census': {'leaf_0x5f6b620': {'direct_calls': ['0x5f53747', '0x5f537af', '0x5f5390a'], 'relative_addends': 0, 'stored_qwords': [], 'tail_jumps': ['0x5f45d50', '0x5f45df6']}}, 'leaf': {'caller_terms': 'base = obj+0x40, so base+0xfb0 is obj+0xff0, base+0xfb8 is obj+0xff8, base+0xfc0 is obj+0x1000 (convention of the accumulation-leaf item)', 'gate': 'byte at element+0xb5; zero returns at once with no mutation, nonzero applies the updates', 'reversed_accumulation_updates': ['base+0xfb0 (element+0x80 minus element+0x88, reversed)', 'base+0xfb8 (element+0x88, reversed)', 'base+0xfc0 (plus one, reversed)'], 'signature_registers': ['rdi=base', 'rsi=element'], 'untouched_counters': ['base+0xf88', 'base+0xf90', 'base+0xf98', 'base+0xfa0', 'base+0xfa8'], 'updates': ['base+0xfb0 = old base+0xfb0 + element+0x88 - element+0x80 (wrapping 64-bit)', 'base+0xfc0 = old base+0xfc0 - 1 (wrapping 64-bit)', 'base+0xfb8 = old base+0xfb8 - element+0x88 (wrapping 64-bit)']}, 'node': 115, 'not_claimed': ['caller function semantics beyond the site arguments and post-call steps', "the lookup function's key, bucket and chain logic and its third exit to 0x5f78060", 'what the qword at rsp+0x30 denotes beyond the stack slot it is read from', 'any meaning for the counters or element fields beyond the offsets updated and read', 'whether, or in what order, any consumer runs relative to an accumulation'], 'provenance_path': 'artifacts/node/115/hl-node', 'task': 'RE-001', 'windows': [{'end': '0x5f6b660', 'fde_range': '0x5f6b620..0x5f6b660', 'length_bytes': 64, 'name': 'deaccum_leaf', 'role': 'whole function, modelled end to end', 'start': '0x5f6b620'}]}
+
+def records_exact_mismatch(value):
+    return None if value == EXPECTED_RECORDS_EXACT else 'records.json'
+
+EXPECTED_RELOCATIONS_EXACT = ['Relocation scan for RE-001-deaccum-leaf-115.', '', 'Method (reproduced by census.py in this packet):', '  * Whole-file scan for an 8-byte little-endian qword equal to', '    the leaf address (0x5f6b620).', '  * `readelf -r` output filtered for RELATIVE records mentioning', '    the leaf address.', '', 'Stored qwords: none for the leaf address.', 'RELATIVE records mentioning the leaf address:', '(none)']
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if frames_exact_mismatch((_packet / 'frames.txt').read_text().splitlines()):
+        raise SystemExit('frames.txt exact mismatch')
+    if records_exact_mismatch(__import__('json').loads((_packet / 'records.json').read_text())):
+        raise SystemExit('records.json exact mismatch')
+    if relocations_exact_mismatch((_packet / 'relocations.txt').read_text().splitlines()):
+        raise SystemExit('relocations.txt exact mismatch')
+
 def main():
+    _exact_packet_check()
     check_digest()
     check_manifest()
     check_excerpts()
