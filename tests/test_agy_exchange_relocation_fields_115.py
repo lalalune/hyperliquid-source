@@ -17,7 +17,7 @@ import byte_progress  # noqa: E402
 class AgyExchangeRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 5)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'README.md', 'placed.bin', 'pre_promotion.json', 'records.json', 'verify.py'})
         for line in lines:
             digest, rel = line.split("  ", 1)
             actual = hashlib.sha256((PKT / rel).read_bytes()).hexdigest()
