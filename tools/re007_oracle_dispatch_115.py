@@ -426,6 +426,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x98:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmadd132ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xa8:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmadd213ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xb8:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmadd231ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x9a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmsub132ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xaa:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmsub213ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xba:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmsub231ps", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1498,6 +1546,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfmadd132ps", "vfmadd213ps", "vfmadd231ps", "vfmsub132ps", "vfmsub213ps", "vfmsub231ps"):
+            # FMA3 128-bit packed single (VEX.66.0F38 98/A8/B8 add,
+            # 9A/AA/BA sub, L=0, W=0): operand order per SDM --
+            # 132: dest = dest * src3 +/- vvvv; 213: dest =
+            # vvvv * dest +/- src3; 231: dest = vvvv * src3 +/-
+            # dest, per single-precision lane. Computed in Python
+            # float (double) and rounded once to single on store;
+            # true FMA rounds the exact product-plus-addend once,
+            # so results can differ by 1 ulp from hardware on
+            # inexact inputs (double-rounding caveat, matching
+            # this emulator's precision model).
+            dest = self.xmm[row.a[1]]
+            vvvv = self.xmm[row.cc]
+            src3 = self.xmm[row.b[1]] if row.b[0] == "x"                 else self.memory.read(self.address(row.b), 16)
+            value = 0
+            for lane in range(4):
+                def f32(bits):
+                    return struct.unpack(
+                        "<f", struct.pack(
+                            "<I", bits >> (32 * lane) & MASK[4]))[0]
+                d, v, s = f32(dest), f32(vvvv), f32(src3)
+                sign = 1.0 if "add" in op else -1.0
+                if "132" in op:
+                    result = d * s + sign * v
+                elif "213" in op:
+                    result = v * d + sign * s
+                else:  # 231
+                    result = v * s + sign * d
+                bits = struct.unpack(
+                    "<I", struct.pack("<f", result))[0]
+                value |= bits << (32 * lane)
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
