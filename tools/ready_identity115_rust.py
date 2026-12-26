@@ -1,4 +1,11 @@
 """Node115 qualified ready-vector identity relation; captured artifacts stay inert."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import hashlib,json,random,struct,subprocess
 import evm_amount_scale as engine
@@ -105,7 +112,7 @@ def native_record(data):
   owners.append(dict(role=name,start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]))
  code=image.read(0x154cd10,299)
  for at,h in [(0xe,'807f2001'),(0x21,'83f801'),(0x67,'64498b0e'),(0x75,'4839c1'),(0x7e,'488d4101'),(0x82,'64498906'),(0x9e,'4c8b7f18'),(0xa2,'448b6710'),(0xae,'4c8b7708'),(0xe8,'4c89f2'),(0xf1,'85c0'),(0x10b,'6449890e')]:
-  require(code[at:at+len(bytes.fromhex(h))]==bytes.fromhex(h),'Ready scan/state opcode changed')
+  require(code[at:at+len(strict_fromhex(h))]==strict_fromhex(h),'Ready scan/state opcode changed')
  return dict(target_sha256=SHA256,existing_certificate=report,owners=owners,normal_helper='GLOB_DAT symbol11 bcmp via0x64df9f8; ordinary ABI-preserving return/equality contract is a premise, runtime implementation/interposition excluded',projection='Enabled input!=1 returns false; ready TLS counter<2^63-1 admits finite56B vector scan, three scalar equalities then bytes equal; both local returning outcomes restore original counter',limits='New logical API/adapter, no original Rust type/ABI/TLS lifecycle/panic/unwind/actual counter mutation/ordering/caller effects or byte identity. All encoded slices valid<=isizeMAX, stricter than native deferred bcmp reads.')
 
 def corpus():
