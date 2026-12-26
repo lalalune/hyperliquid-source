@@ -164,7 +164,25 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
     return results
 
 
+EXPECTED_LOCK_TLS_RS_EXACT = ['use std::cell::RefCell;', '', 'thread_local! {', '    static LOCK_STACK: RefCell<Vec<[u64; 7]>> = const { RefCell::new(Vec::new()) };', '}', '', '#[unsafe(no_mangle)]', 'pub extern "C" fn touch_lock_stack() -> usize {', '    LOCK_STACK.with(|v| v.borrow().len())', '}']
+
+def lock_tls_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LOCK_TLS_RS_EXACT else 'lock_tls.rs'
+
+EXPECTED_OFFLINE_LOG_EXACT = ['# Command: python3 research/work-items/RE-001-i11363-tdata-complete/verify.py', 'VERIFIED .tdata: 7 symbols, 2834 symbol B + 14 align-pad B = 2848 B (100.00% of .tdata), 34/34 nonzero qwords', '  control-1 flipped lock_id byte: rejected (Byte mismatch in .tdata for node115-tdata-lock-id-63f2ba0)', '  control-2 shifted tokio placement: rejected (Byte mismatch in .tdata for node115-tdata-tokio-context-63f2bf0)', '  control-3 corrupted witness VA: rejected (TLS operand witness mismatch for node115-tdata-rocksdb-perf-level-63f2c70: got -2130706449, expected -4272)', '  control-4 mutated target byte: rejected (Target SHA-256 mismatch)', '# Two-build determinism: cmp /tmp/lock_tls_a.o /tmp/lock_tls_b.o -> exit 0 (byte-identical)', '# Toolchains:', 'rustc 1.95.0 (59807616e 2026-04-14)', 'gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0', 'Python 3.12.3']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if lock_tls_rs_exact_mismatch(open(_exact_dir / 'lock_tls.rs').read().splitlines()):
+        raise AssertionError('lock_tls.rs exact mismatch')
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     target_bytes = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     compiled_bytes = (PACKET / "compiled.bin").read_bytes()
     doc = json.loads((PACKET / "records.json").read_text())
