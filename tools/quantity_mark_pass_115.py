@@ -13,6 +13,22 @@ model are the negative controls.
     python3 tools/quantity_mark_pass_115.py --out <dir>
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import hashlib
 import json
@@ -95,19 +111,19 @@ def round_away(x):
         return x
     a = abs(x)
     f = math.floor(a)
-    r = f + 1.0 if a - f >= 0.5 else float(f)
+    r = f + 1.0 if a - f >= 0.5 else strict_float(f)
     return math.copysign(r, x)
 
 
 def mark_count(mark, scale, mut):
     if type(mark) is not int or type(scale) not in (int, float) or type(mut) is not tuple:
         raise ValueError('mark_count requires exact int mark, numeric scale and tuple mut')
-    prod = float(mark) * scale
+    prod = strict_float(mark) * scale
     r = round_away(prod)
     if "round_half_even" in mut:
-        r = float(round(prod)) if prod == prod and abs(prod) != math.inf else prod
+        r = strict_float(round(prod)) if prod == prod and abs(prod) != math.inf else prod
     if "round_floor" in mut and r == r and abs(r) != math.inf:
-        r = float(math.floor(prod))
+        r = strict_float(math.floor(prod))
     x = r if r > 0.0 else 0.0
     if x == math.inf:
         x = 0.0
@@ -177,7 +193,7 @@ def model(c, mut=()):
         if dec >= 7:
             return ev, ("panic", "decimals")
         div = TABLE[6 - dec] if "dec_off_by_one" not in mut else TABLE[min(6, 7 - dec)]
-        q = float(count) / div
+        q = strict_float(count) / div
         bits = struct.unpack("<Q", struct.pack("<d", q))[0]
         if bits & ((1 << 63) - 1) >= 0x7FF0000000000000:
             ev.append(("drop_err",))
