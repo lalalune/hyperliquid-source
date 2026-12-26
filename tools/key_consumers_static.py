@@ -608,7 +608,7 @@ def frame_lines(data):
                               check=True, capture_output=True,
                               text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     wanted = []
     for start, end, _ in OWNERS.values():
         needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
@@ -630,7 +630,7 @@ def objdump_text(data, role):
              '-M', 'intel', '--adjust-vma', str(start), name],
             check=True, capture_output=True, text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
 
 
 def exports(data, role):
