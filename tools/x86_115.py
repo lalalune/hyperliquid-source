@@ -619,6 +619,13 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not (opsize or rep or repne):
+            # SSE ADDPS/MULPS/SUBPS/MINPS/DIVPS/MAXPS: the same rows as the
+            # 66-prefixed pd forms, but on four binary32 lanes
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps",
+                           0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two],
+                          ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1791,6 +1798,29 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("addps", "mulps", "subps", "minps", "divps", "maxps"):
+            left, right, value = self.vector(row.a), self.vector(row.b), 0
+            for index in range(4):
+                one = struct.unpack("<f", struct.pack("<I", (left >> (32 * index)) & MASK[4]))[0]
+                two = struct.unpack("<f", struct.pack("<I", (right >> (32 * index)) & MASK[4]))[0]
+                if op == "minps":
+                    result = one if one < two else two
+                elif op == "maxps":
+                    result = one if one > two else two
+                elif op == "addps":
+                    result = one + two
+                elif op == "mulps":
+                    result = one * two
+                elif op == "subps":
+                    result = one - two
+                else:
+                    result = one / two if two else (float("nan") if one == 0.0 else float("inf"))
+                try:
+                    bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                except OverflowError:
+                    bits = 0x7F800000 if result > 0 else 0xFF800000
+                value |= bits << (32 * index)
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
