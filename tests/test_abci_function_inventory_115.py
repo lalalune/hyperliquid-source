@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import json
 import subprocess
@@ -15,6 +16,18 @@ class AbciFunctionInventory115Test(unittest.TestCase):
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
+
+    def test_startup_pair_belongs_to_node_runtime(self) -> None:
+        with (PKT / "inventory.tsv").open() as source:
+            rows = list(csv.DictReader(source, delimiter="\t"))
+        pair = [r for r in rows if r["set"] == "node-runtime" and r["rule"] == "lead-decision"]
+        self.assertEqual([(r["start_va"], int(r["size"])) for r in pair],
+                         [("0x2ae41e0", 11142), ("0x2cde430", 10657)])
+        for row in pair:
+            self.assertEqual(row["owners_owner"], "component:node-runtime")
+            self.assertEqual(row["note"], "abci:2 node-runtime:8")
+        totals = json.loads((PKT / "summary.json").read_text())["by_rule"]["node-runtime lead-decision"]
+        self.assertEqual((totals["functions"], totals["bytes"]), (2, 21799))
 
     def test_progress_denominator_matches_inventory(self) -> None:
         total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]

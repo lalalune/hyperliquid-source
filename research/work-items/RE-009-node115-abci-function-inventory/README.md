@@ -27,7 +27,8 @@ address reference, or a function that references a `.data.rel.ro` vtable holding
 | B `lead-decision` | Not registered, abci a Location minority, owner settled by a reviewed lead decision (`DECIDED` in inventory.py names the README with the evidence). |
 | M `owners-proved` | Not registered, not B, and `owners.tsv.gz` class `proved` with owner `component:abci`. |
 | C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
-| library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open); or Locations where abci is a minority (open). |
+| node-runtime `lead-decision` (not counted) | The [startup ownership decision](../RE-009-node115-abci-owner-evidence/README.md) assigns the restore and loader functions to node-runtime. |
+| library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open); or Locations where abci is a minority and ownership is undecided (open). |
 
 M replaces the staking packet's mapped-closure seed. The older abci mapped inventory used a neighbour rule that named
 the right owner in 78 of 195 checked cases, so it is not used as a seed.
@@ -45,7 +46,7 @@ the right owner in 78 of 195 checked cases, so it is not used as a seed.
 | **Counted** | **2,410** | **1,146,410** | **2,404** |
 | library, only abci callers | 12 | 24,963 | not counted |
 | open, only abci callers | 3 | 14,367 | not counted |
-| open, abci Location minority | 2 | 21,799 | not counted |
+| node-runtime, startup pair | 2 | 21,799 | not counted |
 
 `total_function_windows` for abci is 2,410 (in `research/progress.json`), rerun on main f64066e846. Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): the copies
 `0x4210800` (evm), `0x43cb780` and `0x43cc970` (vendored rmp-serde code) leave, because the hourly copy job had undone their recorded moves.
@@ -74,7 +75,10 @@ seed control now falls back to an A row: no B or M row is the only caller of a C
 - B lead-decision: `0x2d25620` (abci, exchange and foundation one Location each), the catch-up end-of-block step. Owner
   evidence (shared engine.rs 316:46 line with the registered root pair, callers, call order with the history records inlined) is in
   RE-009-node115-abci-owner-evidence, section "Catch-up end-of-block step".
-- Open, location minority: `0x2ae41e0`, `0x2cde430` (owner decided node-runtime in cecf34482b, correctly not counted). The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
+- Node-runtime startup: `0x2ae41e0` and `0x2cde430` each have eight Locations in hl_node.rs and two in abci/state.rs.
+  The ownership decision in cecf34482b applies to both. Their 21,799 bytes remain outside the ABCI count.
+  This classification updates only those two rows of the recorded snapshot. The original offline.log predates the label change.
+- The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
   previous run; it is now a registered abci window (abci-end-root.json), so it counts in A.
 - The 15 library rows (19 and 57 in earlier runs, 99 in the first) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
   tags them as dependency code, so they are not counted as first-party functions.
