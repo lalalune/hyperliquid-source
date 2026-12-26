@@ -2,7 +2,7 @@
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Component `vaults`. Rust and tool inputs from e992f99cc2eb9860aee38629ffe98e6a337a196e.
+Component `vaults`. Initial source baseline e992f99cc2eb9860aee38629ffe98e6a337a196e.
 The four relocation-only rows in the [binary inventory](../RE-001-node115-vaults-binary-inventory/README.md)
 are reproducible with two typed Rust bodies. All addresses below are ELF VAs.
 
@@ -47,6 +47,7 @@ P=research/work-items/RE-001-i3925-vaults-enum-readers
 for n in 1 2; do
   CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/reader-$n" RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0' cargo +1.95.0 build --manifest-path "$P/harness/Cargo.toml" --release --offline --locked
   python3 -B "$P/verify.py" --build "work/reader-$n"
+  python3 -B "$P/typed.py" --build "work/reader-$n"
 done
 python3 -B "$P/verify.py"
 (cd "$P" && sha256sum -c MANIFEST.sha256)
@@ -57,9 +58,9 @@ python3 -B "$P/verify.py"
 Both builds reproduced 620 unlinked bytes. Equality after placement is conditional
 on the stated symbol addresses. Function names are inferred from compiled symbols,
 the slot destinations and FDE starts are checked, and callee semantics are outside
-this comparison. The serde_json source Location is different. The target refers
-to read.rs line 570 column 9, while the vendored 1.0.154 discard increments the
-index at line 597 column 9. The comparison covers the code reference only.
+this comparison. The original build used serde_json
+1.0.154 with discard at read.rs line 597 column 9. The revised build below
+corrects this difference. Only the code reference is counted here.
 No independent link, full data or unwind identity, new registry credit or gate
 change is claimed here. The next step is to reconcile these rows with the owner
 and relocation evidence used for the current component denominator.
@@ -87,17 +88,35 @@ emitted 641 bytes but had 0x38 and 0x39 instead of 0x48 and 0x49 at body offsets
 182, 189, 202, 323, 358, 365, 379 and 521. StrRead accounts for the extra
 16 bytes of input state with the raw_value feature.
 
-Run the two builds above, then for each n run
-
-```sh
-python3 -B "$P/typed.py" --build "work/reader-$n"
-```
-
-[typed.hex](typed.hex) stores the three unlinked Rust bodies in table order.
 [typed.json](typed.json) records offset, relocation kind, addend, symbol
 description and destination for each field. [typed.log](typed.log) records both
 clean builds. The 64 fixed bindings reproduce 3,451 bytes across seven windows,
 including the external memcpy slot and the unwind PLT stub. All 71 negative
-controls failed equality as expected. As above, these are conditional placements.
-The helper code and data are separate obligations, including the read.rs line
-difference. This comparison does not change the historical registry candidates.
+controls failed equality as expected. These are conditional placements. This
+comparison preserves the historical registry candidates. The seven rows here
+come from the Side and CStakingPtc labels. The separate seven rows listed in
+the operand audit concern sequence readers and a relationship writer.
+
+## JSON error callees
+
+Following the [operand audit](../RE-001-node115-vaults-operand-content/README.md),
+the harness now uses the vendored serde_json 1.0.152 and memchr 2.8.2. The
+eleven original unlinked reader, writer and visitor bodies are unchanged.
+Against the earlier serde_json 1.0.154 and memchr 2.8.3 build both StrRead
+error functions had 207 bytes and the discard line was 597. The revised
+build matches the four callee extents, and both JSON input locations match
+line and column (570,9 and 580,59). The verifier follows the emitted symbols
+to their Location sections, including the imported peek position record.
+Directory prefixes are outside the comparison.
+
+| Callee | First copy | Second copy | Bytes per copy | Fields per copy |
+| --- | --- | --- | ---: | ---: |
+| peek_error | 0x1d75420 | 0x3ef1a90 | 102 | 7 |
+| error | 0x1d77b20 | 0x3ef3450 | 71 | 5 |
+
+[typed.hex](typed.hex) stores the two unplaced error helpers followed by
+the three unplaced bodies in the record corrections table. These additional
+346 bytes use 24 placements and 28 negative controls. The callee windows are
+dependency comparisons. The shared position_of_index, syntax, ErrorCode drop
+and panic targets are checked for address and boundary only. Full operand
+content, unwind and registry reconciliation remain separate.
