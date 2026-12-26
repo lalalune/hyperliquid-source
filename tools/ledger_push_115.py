@@ -328,10 +328,11 @@ def decode_one(code, i, va):
             reg, rm = modrm(32)
             x = ('x', reg | rr << 3)
             return done('movd', (x, rm) if b2 == 0x6e else (rm, x), 32)
-        if b2 in (0x60, 0x64, 0x66, 0x74, 0x76, 0xd5, 0xdb, 0xeb, 0xef, 0xfb) and mand == 0x66:
+        if b2 in (0x60, 0x64, 0x66, 0x74, 0x76, 0xd5, 0xdb, 0xda, 0xde, 0xea, 0xeb, 0xee, 0xef, 0xfb) and mand == 0x66:
             reg, rm = modrm(128, True)
             names = {0x60: 'punpcklbw', 0x64: 'pcmpgtb', 0x66: 'pcmpgtd', 0x74: 'pcmpeqb',
-                     0x76: 'pcmpeqd', 0xd5: 'pmullw', 0xdb: 'pand', 0xeb: 'por', 0xef: 'pxor', 0xfb: 'psubq'}
+                     0x76: 'pcmpeqd', 0xd5: 'pmullw', 0xdb: 'pand', 0xeb: 'por', 0xef: 'pxor', 0xda: 'pminub', 0xde: 'pmaxub', 0xea: 'pminsw',
+                     0xee: 'pmaxsw', 0xfb: 'psubq'}
             return done(names[b2], (('x', reg | rr << 3), rm), 128)
         if b2 == 0x70 and mand in (0x66, 0xf2):
             reg, rm = modrm(128, True)
@@ -791,7 +792,7 @@ class Machine:
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
             else:
                 self.wr(ops[0], self.xmm[ops[1][1]][0] & 0xffffffff)
-        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
+        elif op in ('pmaxub', 'pminub', 'pmaxsw', 'pminsw', 'pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
             d = self.xb(ops[1]) if op == 'pmovmskb' else self.xb(ops[0])
             s = self.xb(ops[1])
             if op == 'pcmpeqb':
@@ -807,6 +808,16 @@ class Machine:
                               else bytes(4)) for i in range(0, 16, 4))
             elif op == 'pcmpgtb':
                 r = bytes(0xff if (d[i] - 256 if d[i] & 0x80 else d[i]) > (s[i] - 256 if s[i] & 0x80 else s[i]) else 0 for i in range(16))
+            elif op in ('pmaxub', 'pminub'):
+                # Packed unsigned byte max/min per lane; no flags.
+                pick = max if op == 'pmaxub' else min
+                r = bytes(pick(x, y) for x, y in zip(d, s))
+            elif op in ('pmaxsw', 'pminsw'):
+                # Packed signed word max/min per lane; no flags.
+                pick = max if op == 'pmaxsw' else min
+                r = b''.join((pick(signed(int.from_bytes(d[i:i + 2], 'little'), 16),
+                                   signed(int.from_bytes(s[i:i + 2], 'little'), 16))
+                              & 0xffff).to_bytes(2, 'little') for i in range(0, 16, 2))
             elif op == 'pand':
                 r = bytes(x & y for x, y in zip(d, s))
             elif op == 'pmullw':
