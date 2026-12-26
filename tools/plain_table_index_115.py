@@ -420,7 +420,7 @@ class PlainTableIndex:
         self.boundaries = list(boundaries)
         self.histogram = Histogram(boundaries)
         self.store = ChunkedStore(entries_per_chunk)
-        self.last_key = b""
+        self.last_key = None  # no key recorded yet; b"" is a real key
         self.stored_hash = 0
         self.total_keys = 0
         self.run_length = 0
