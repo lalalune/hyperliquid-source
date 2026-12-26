@@ -126,7 +126,9 @@ class Image:
     def relative_addends(self, wanted):
         out = {}
         base, size = self.rela['offset'], self.rela['size']
-        for pos in range(base, base + size - size % 24, 24):
+        if size % 24:
+            raise Reject('truncated .rela.dyn section')
+        for pos in range(base, base + size, 24):
             r_off, r_info, r_add = struct.unpack_from('<QQq', self.data, pos)
             if r_off in wanted and (r_info & 0xffffffff) == 8:
                 if r_off in out:
