@@ -224,9 +224,25 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     return out, list(range(off, off + 4))
 
 
+def check_pre_promotion(pre: dict) -> None:
+    """Pin the exact Wave-2 denominator claimed in the README/docstring.
+
+    build_all() otherwise derives every count from pre_promotion.json itself,
+    so dropping/duplicating a window (or relabelling the component) and
+    regenerating records.json/placed.bin still passes --check.
+    """
+    check(pre.get("component") == "action-wire", f"component {pre.get('component')!r} != 'action-wire'")
+    windows = pre["windows"]
+    check(len(windows) == 47, f"expected 47 action-wire windows, got {len(windows)}")
+    check(len({w["id"] for w in windows}) == 47, "action-wire window ids are not distinct")
+    check(len({w["start"] for w in windows}) == 47, "action-wire window starts are not distinct")
+    check(sum(w["size"] for w in windows) == 13622, "action-wire windows do not total 13622 B")
+
+
 def build_all(img: NodeImage) -> tuple:
     pre = json.loads((HERE / "pre_promotion.json").read_text())
     check(pre["target_sha256"] == TARGET_SHA256, "pre_promotion target sha mismatch")
+    check_pre_promotion(pre)
     saved_exact = {}
     file_cache, json_cache = {}, {}
     blob = bytearray()
@@ -289,6 +305,7 @@ def build_all(img: NodeImage) -> tuple:
         tls_relaxations=relax_count,
         by_kind_section=dict(sorted(kind_sec.items())),
     )
+    check(summary["relocations"] == 346, f"expected 346 audited relocations, got {summary['relocations']}")
     doc = dict(
         target=dict(path=TARGET_REL, sha256=TARGET_SHA256),
         method="Audited relocation-field placement (placed operands, RE-005/RE-007/RE-009 standard); zero non-relocation bytes modified",
