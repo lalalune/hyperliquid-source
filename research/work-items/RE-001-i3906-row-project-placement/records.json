@@ -1,0 +1,123 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "49616df07570697c802204ab74c0f24d1249ef977a37e02c7e2399a842864ac0",
+  "compiler": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--crate-type",
+    "cdylib",
+    "--emit=obj",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Clto=thin",
+    "-Cllvm-args=-inline-threshold=100",
+    "-Csave-temps",
+    "row.rs"
+  ],
+  "start": 72207760,
+  "end": 72208241,
+  "raw_sha256": "69ca3dd68e7002c5b7d804163c9dbe1023a74aee1572ccaf4613bf42aecc19f3",
+  "placed_sha256": "2d091ca341c2658e1785ed991b7cea8bb540656cff021c66a1064a696f12a732",
+  "target_body_sha256": "2d091ca341c2658e1785ed991b7cea8bb540656cff021c66a1064a696f12a732",
+  "field_bindings": [
+    {
+      "offset": 119,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_ZN3row4scan17h81f247091312861cE",
+      "destination": 63364160
+    },
+    {
+      "offset": 294,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_ZN3row6gather17ha2d3616978c38b3cE",
+      "destination": 64739696
+    },
+    {
+      "offset": 354,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_ZN3row7collect17hd07f93503b490ca9E",
+      "destination": 72861504
+    },
+    {
+      "offset": 425,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_ZN3row6reduce17hbb8503e1b60cdae7E",
+      "destination": 72479344
+    }
+  ],
+  "frame": {
+    "start": null,
+    "range": 481,
+    "cfa": "00420e10420e18420e20410e28470ee00183058c048e038f0203cb010e28410e20420e18420e10420e080000",
+    "cie": "1400000000000000017a5200017810011b0c070890010000",
+    "personality": null,
+    "lsda": null,
+    "types": null,
+    "sites": null,
+    "filters": null
+  },
+  "caller_sites": [
+    [
+      105,
+      11,
+      280,
+      0
+    ],
+    [
+      253,
+      25,
+      304,
+      0
+    ],
+    [
+      283,
+      13,
+      298,
+      1
+    ],
+    [
+      312,
+      18,
+      338,
+      1
+    ],
+    [
+      330,
+      14,
+      0,
+      0
+    ]
+  ],
+  "slice_sites": [
+    [
+      45,
+      5,
+      67,
+      0
+    ],
+    [
+      85,
+      12,
+      110,
+      1
+    ],
+    [
+      97,
+      19,
+      0,
+      0
+    ]
+  ]
+}

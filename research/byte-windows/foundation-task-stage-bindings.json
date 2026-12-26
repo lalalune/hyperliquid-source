@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-stage-bindings-15dc090",
+      "label": "Task stage cleanup with two unwind guards (0x15dc090)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22921360,
+      "end": 22921529,
+      "target_body_sha256": "d1f4b1a26078446c3ed976a445063a299cbe89ad27614ce7f13d3ca7cb68ac29",
+      "source": {
+        "path": "research/work-items/RE-001-i3929-task-stage-bindings/stage-placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 169,
+        "body_sha256": "d1f4b1a26078446c3ed976a445063a299cbe89ad27614ce7f13d3ca7cb68ac29"
+      },
+      "source_kind": "Rust 1.95.0 ET_REL with observed ELF symbol placements, no masks",
+      "boundary_basis": "Full node #115 .text FDE and equal-length STT_FUNC with recorded CFI and caller evidence",
+      "evidence": "research/work-items/RE-001-i3929-task-stage-bindings/stage.json"
+    },
+    {
+      "id": "node115-stage-bindings-1715970",
+      "label": "Forwarding poll method for a Map future (0x1715970)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 24205680,
+      "end": 24205685,
+      "target_body_sha256": "8d098a4f92241767dab715df5ead7b81991fbf95ea4089f175fd123934ea472a",
+      "source": {
+        "path": "research/work-items/RE-001-i3929-task-stage-bindings/poll-placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 5,
+        "body_sha256": "8d098a4f92241767dab715df5ead7b81991fbf95ea4089f175fd123934ea472a"
+      },
+      "source_kind": "Rust 1.95.0 ET_REL with observed ELF symbol placements, no masks",
+      "boundary_basis": "Full node #115 .text FDE and equal-length STT_FUNC with recorded CFI and caller evidence",
+      "evidence": "research/work-items/RE-001-i3929-task-stage-bindings/poll.log"
+    }
+  ]
+}
