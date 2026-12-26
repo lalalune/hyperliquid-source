@@ -286,9 +286,13 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
-    elif two and op == 0x0fd4 and opsize16:
+    elif two and op in (0x0fd4, 0x0fd1, 0x0fd2, 0x0fd3, 0x0fe1, 0x0fe2,
+                        0x0ff1, 0x0ff2, 0x0ff3) and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='paddq', reg=reg, rm=rm, size=16)
+        kw.update(op={0x0fd4: 'paddq', 0x0fd1: 'psrlw', 0x0fd2: 'psrld',
+                      0x0fd3: 'psrlq', 0x0fe1: 'psraw', 0x0fe2: 'psrad',
+                      0x0ff1: 'psllw', 0x0ff2: 'pslld',
+                      0x0ff3: 'psllq'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -513,6 +517,31 @@ class Machine:
                 self.xmm[ins.reg] = (
                     ((a & MASK) + (b & MASK)) & MASK
                     | ((((a >> 64) + (b >> 64)) & MASK) << 64))
+            elif op in ('psrlw', 'psrld', 'psrlq', 'psraw', 'psrad',
+                        'psllw', 'pslld', 'psllq'):
+                # 66 0f d1/d2/d3/e1/e2/f1/f2/f3 packed variable
+                # shifts: count is the source's low 64 bits; a count
+                # at/past the lane width zeroes logical/left lanes
+                # and sign-fills arithmetic lanes.  EFLAGS untouched;
+                # a legacy-SSE m128 source must be 16-byte aligned.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned %s m128 source at 0x%x' % (op, pc))
+                a, count = self.xmm[ins.reg], (self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]) & MASK
+                size = {'w': 2, 'd': 4, 'q': 8}[op[-1]]
+                bits, r = 8 * size, 0
+                for at in range(0, 16, size):
+                    lane = (a >> (8 * at)) & ((1 << bits) - 1)
+                    if op[3] == 'a':
+                        lane = sx(lane, bits)
+                        lane = lane >> count if count < bits else -1 if lane < 0 else 0
+                    elif count >= bits:
+                        lane = 0
+                    elif op[2] == 'r':
+                        lane >>= count
+                    else:
+                        lane <<= count
+                    r |= (lane & ((1 << bits) - 1)) << (8 * at)
+                self.xmm[ins.reg] = r
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':
