@@ -1,6 +1,7 @@
 """Tests for RE-001 node #115 foundation audited relocation-field placement (6263 windows)."""
 import hashlib
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -24,13 +25,51 @@ class TestAgyFoundationRelocationFields115(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("SELF-TEST PASS: 6263 windows (4718704/4718704 B raw-equal", r.stdout)
 
+    def test_linked_code_references(self) -> None:
+        doc = json.loads((PKT / "records.json").read_bytes())
+        placed = (PKT / "placed.bin").read_bytes()
+        checked = 0
+        for row in doc["records"]:
+            for field in row["fields"]:
+                if field["section"] != ".text":
+                    continue
+                off = field["offset"]
+                pos = row["placed_offset"] + off
+                disp = int.from_bytes(placed[pos:pos + 4], "little", signed=True)
+                self.assertEqual(int(field["destination"], 16), row["start"] + off + 4 + disp,
+                                 (row["id"], off))
+                checked += 1
+        self.assertEqual(checked, 33131)
+
+    def test_code_reference_requires_the_actual_function_start(self) -> None:
+        validate = runpy.run_path(str(PKT / "verify.py"))["validate_operand_and_dest"]
+
+        class Image:
+            fde_starts = {0x2000}
+            rela_dyn = {}
+
+            def section_of(self, address):
+                return ".text"
+
+        # The symbol is at 0x2000, but the linked instruction reaches 0x2010.
+        for kind, prefix in ((2, b"\x48\x8d\x05"), (2, b"\xe9"), (4, b"\xe8")):
+            with self.subTest(kind=kind, prefix=prefix):
+                rel = {"offset": len(prefix), "kind": kind, "addend": 12}
+                disp = 0x2010 - (0x1000 + len(prefix) + 4)
+                body = prefix + disp.to_bytes(4, "little", signed=True)
+                with self.assertRaisesRegex(SystemExit, "0x2010 not an FDE start"):
+                    validate(Image(), 0x1000, body, body, rel)
+
     def test_registry_subset_raw_equal_and_zero_overlaps(self) -> None:
         doc = json.loads((PKT / "records.json").read_text())
         promoted_ids = {rec["id"]: rec for rec in doc["records"]}
         self.assertEqual(len(promoted_ids), 6263)
 
         reg = byte_progress.load_registry(ROOT)
-        by_id = {w["id"]: w for w in reg["windows"]}
+        # Replay the promotion before the subsequent L1 owner moves.
+        moves = ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"
+        before = runpy.run_path(str(moves))["before"]
+        by_id = {w["id"]: w for w in before(reg["windows"])}
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]
