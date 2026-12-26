@@ -22,7 +22,9 @@ class TestReceiptInPlaceCollect115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertEqual(res.stdout.count("unmasked equal True"), 2)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        log_lines = (PACKET / "offline.log").read_text().splitlines()
+        out_lines = res.stdout.splitlines()
+        self.assertTrue(out_lines and any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
 
     def test_log_records_object_and_controls(self) -> None:
         log = (PACKET / "offline.log").read_text()
