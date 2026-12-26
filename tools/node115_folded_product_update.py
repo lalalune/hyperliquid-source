@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate the node #115 folded-product update evidence without execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -88,7 +95,7 @@ def decode(body, fde):
     rows = []
     offset = 0
     for raw, meaning in INSTRUCTIONS:
-        expected = bytes.fromhex(raw)
+        expected = strict_fromhex(raw)
         if body[offset:offset + len(expected)] != expected:
             raise ValueError('unsupported or changed instruction')
         row = {'address': START + offset, 'bytes': raw, 'instruction': meaning}
@@ -174,7 +181,7 @@ def inspect(data):
     def frame_bytes(va, n):
         off = frame['offset'] + va - frame['address']
         return data[off:off+n]
-    if frame_bytes(FDE['fde'], len(bytes.fromhex(FDE_HEX))).hex() != FDE_HEX or frame_bytes(FDE['cie'], len(bytes.fromhex(CIE_HEX))).hex() != CIE_HEX:
+    if frame_bytes(FDE['fde'], len(strict_fromhex(FDE_HEX))).hex() != FDE_HEX or frame_bytes(FDE['cie'], len(strict_fromhex(CIE_HEX))).hex() != CIE_HEX:
         raise ValueError('frame bytes changed')
     rows = decode(data[body_off:body_off + END - START], matches[0])
     pad = data[body_off + END - START:body_off + END - START + 5]
