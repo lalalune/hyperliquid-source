@@ -14,7 +14,7 @@ class TestOrderbookFdeWave3Node115(unittest.TestCase):
         lock_txt = (PACKET / "harness" / "Cargo.lock").read_text()
         self.assertNotIn("registry+", lock_txt)
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertGreaterEqual(len(manifest), 9)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()}, {'README.md', 'bodies.bin', 'offline.log', 'records.json', 'verify.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs'})
         for line in manifest:
             digest, rel = line.split(None, 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
