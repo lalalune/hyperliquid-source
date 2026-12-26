@@ -364,6 +364,25 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xA4, 0xA5):
+        mode = 1 if rep else 2 if repne else 0
+        return finish("movs", w=1 if byte == 0xA4 else width, target=mode)
+    if byte in (0xA6, 0xA7):
+        mode = 1 if rep else 2 if repne else 0
+        return finish("cmps", w=1 if byte == 0xA6 else width, target=mode)
+    if byte in (0xAA, 0xAB):
+        mode = 1 if rep else 2 if repne else 0
+        return finish("stos", w=1 if byte == 0xAA else width, target=mode)
+    if byte in (0xAC, 0xAD):
+        mode = 1 if rep else 2 if repne else 0
+        return finish("lods", w=1 if byte == 0xAC else width, target=mode)
+    if byte in (0xAE, 0xAF):
+        mode = 1 if rep else 2 if repne else 0
+        return finish("scas", w=1 if byte == 0xAE else width, target=mode)
+    if byte == 0xFC:
+        return finish("cld", w=1)
+    if byte == 0xFD:
+        return finish("std", w=1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1427,6 +1446,54 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("movs", "cmps", "stos", "lods", "scas", "cld", "std"):
+            # String operations A4-A7/AA-AF plus cld/std: element
+            # width from the opcode and operand-size/REX.W, RSI
+            # (6) and RDI (7) step by the width in the DF
+            # direction, REP/REPE/REPNZ count in RCX with the
+            # cmps/scas ZF stop condition. DF defaults clear.
+            if op in ("cld", "std"):
+                self.df = op == "std"
+            else:
+                width = row.width
+                delta = -width if getattr(self, "df", False) else width
+                mode = row.target or 0
+                count = self.regs[1] & MASK[8] if mode else 1
+                while count:
+                    if mode:
+                        count -= 1
+                        self.regs[1] = count
+                    if op == "movs":
+                        value = self.memory.read(self.regs[6], width)
+                        self.memory.write(self.regs[7], width, value)
+                        self.regs[6] = (self.regs[6] + delta) & MASK[8]
+                        self.regs[7] = (self.regs[7] + delta) & MASK[8]
+                    elif op == "stos":
+                        self.memory.write(
+                            self.regs[7], width,
+                            self.regs[0] & MASK[width])
+                        self.regs[7] = (self.regs[7] + delta) & MASK[8]
+                    elif op == "lods":
+                        self.put(("r", 0), width,
+                                 self.memory.read(self.regs[6], width))
+                        self.regs[6] = (self.regs[6] + delta) & MASK[8]
+                    elif op == "cmps":
+                        left = self.memory.read(self.regs[6], width)
+                        right = self.memory.read(self.regs[7], width)
+                        self.add_sub(left, right, 0, width, True)
+                        self.regs[6] = (self.regs[6] + delta) & MASK[8]
+                        self.regs[7] = (self.regs[7] + delta) & MASK[8]
+                    else:  # scas
+                        right = self.memory.read(self.regs[7], width)
+                        self.add_sub(self.regs[0] & MASK[width],
+                                     right, 0, width, True)
+                        self.regs[7] = (self.regs[7] + delta) & MASK[8]
+                    if not mode:
+                        break
+                    if op in ("cmps", "scas") and (
+                            (mode == 1 and not self.zf)
+                            or (mode == 2 and self.zf)):
+                        break
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
