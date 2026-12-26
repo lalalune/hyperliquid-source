@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-flat-log-50b4120",
+      "label": "Flattened compact JSON log proxy over address, topics and data (0x50b4120)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 84623648,
+      "end": 84623931,
+      "target_body_sha256": "9b7f7ed7df5801b91b5c92d09fc37bb0cc32f2d3054b3d964dd241e04d58a208",
+      "source": {
+        "path": "research/work-items/RE-002-node115-flat-log/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 283,
+        "body_sha256": "6508973e0d5dda65d5f28dff5949e5ebd7a7b049b1534ef8ff3bfd9b1861e20b"
+      },
+      "source_kind": "Rust 1.95.0 serde_core and serde_json compact log proxy, four codegen units",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-node115-flat-log/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-flat-log/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
