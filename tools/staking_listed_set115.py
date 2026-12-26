@@ -167,9 +167,13 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
-    window = read(va, 16)
+    # Read past the 15-byte architectural limit so an overlong
+    # encoding can be measured and refused below, not truncated.
+    window = read(va, 32)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
+        if pos > 15:
+            raise EvidenceError("instruction longer than 15 bytes at %#x" % va)
         byte = window[pos]
         if byte == 0x66:
             opsize = True
@@ -237,6 +241,8 @@ def decode(read, va):
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
+        if size > 15:
+            raise EvidenceError("instruction longer than 15 bytes at %#x" % va)
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
