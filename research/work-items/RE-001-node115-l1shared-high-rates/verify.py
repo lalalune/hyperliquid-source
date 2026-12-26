@@ -16,6 +16,18 @@ SPEC.loader.exec_module(tag3)
 from byte_progress import compare, digest, require
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['+ python3 -B research/work-items/RE-001-node115-l1shared-high-rates/verify.py', 'RE-001-node115-l1shared-high-rates a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps -Clink-arg=-Wl,--emit-relocs probe.rs', 'two builds agree 1d2cb936ae746b60ca574a466ee818b897806bdeb1eb656c69e156b4bf11328b rejected 76', 'u64 PriorityRate rejected despite matching outer code, callee 421 vs 419', "0x50d8a20 PriorityRate {'bytes': 296, 'raw_equal_bytes': 266, 'relocation_bytes': 32, 'non_relocation_bytes': 264, 'equal_non_relocation_bytes': 264, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [38, 39, 40, 41, 85, 86, 87, 88, 113, 114, 115, 140, 141, 142, 143, 206, 207, 208, 209, 226, 227, 228, 251, 252, 253, 254, 274, 275, 276, 277], 'non_relocation_difference_offsets': []}", "0x51f5840 PriorityRate {'bytes': 293, 'raw_equal_bytes': 263, 'relocation_bytes': 32, 'non_relocation_bytes': 261, 'equal_non_relocation_bytes': 261, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 82, 83, 84, 85, 110, 111, 112, 137, 138, 139, 140, 203, 204, 205, 206, 223, 224, 225, 248, 249, 250, 251, 271, 272, 273, 274], 'non_relocation_difference_offsets': []}", "0x53d4ce0 Decibps {'bytes': 296, 'raw_equal_bytes': 266, 'relocation_bytes': 32, 'non_relocation_bytes': 264, 'equal_non_relocation_bytes': 264, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [38, 39, 40, 41, 85, 86, 87, 88, 113, 114, 115, 140, 141, 142, 143, 206, 207, 208, 209, 226, 227, 228, 251, 252, 253, 254, 274, 275, 276, 277], 'non_relocation_difference_offsets': []}", "0x5960b20 Decibps {'bytes': 293, 'raw_equal_bytes': 262, 'relocation_bytes': 32, 'non_relocation_bytes': 261, 'equal_non_relocation_bytes': 261, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 82, 83, 84, 85, 110, 111, 112, 113, 137, 138, 139, 140, 203, 204, 205, 223, 224, 225, 226, 248, 249, 250, 251, 271, 272, 273, 274], 'non_relocation_difference_offsets': []}", '+ python3 -B -O -m unittest -v tests/test_l1_shared_high_rates_115.py', 'test_registered_source_and_dispatch (tests.test_l1_shared_high_rates_115.RateFormatters.test_registered_source_and_dispatch) ... ok', 'test_width_and_length_controls (tests.test_l1_shared_high_rates_115.RateFormatters.test_width_and_length_controls) ... ok', '', '----------------------------------------------------------------------', 'Ran 2 tests in 0.567s', '', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 COMMAND = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3",
            "-Coverflow-checks=yes", "-Clto=thin", "-Csave-temps",
            "-Clink-arg=-Wl,--emit-relocs", "probe.rs"]
