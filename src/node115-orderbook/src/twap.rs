@@ -78,14 +78,23 @@ impl TwapEngine {
 
     /// Cancel an active TWAP order for `(user, twap_id)`.
     pub fn cancel_twap(&mut self, user: UserAddress, twap_id: u64) -> Option<ActiveTwap> {
-        // The #115 take path checks the missing-order sentinel before
-        // testing emptiness. Advance can leave an empty user on a miss.
-        let user_orders = self.tracker.users.get_mut(&user)?;
-        user_orders.remove(&twap_id)?;
-        if user_orders.is_empty() {
+        // Clean both halves even if they have diverged (a meta entry whose
+        // tracker order is already gone, or vice versa): returning early
+        // on the tracker miss would strand the meta entry, which
+        // `execute_slice` can then neither run nor finish. Advance can
+        // leave an empty user on a miss, so prune it here too.
+        let meta = self.meta.remove(&(user, twap_id));
+        let prune_user = match self.tracker.users.get_mut(&user) {
+            Some(user_orders) => {
+                user_orders.remove(&twap_id);
+                user_orders.is_empty()
+            }
+            None => false,
+        };
+        if prune_user {
             self.tracker.users.remove(&user);
         }
-        self.meta.remove(&(user, twap_id))
+        meta
     }
 
     /// Collect one #115 scheduler batch before calling execute_slice for its keys.
