@@ -1009,7 +1009,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         f'{BODY_SHA256}\tnone\tPDI asset-name lookup behind slot '
         f'{LOOKUP_SLOT:#x}: linear scan of the front record name table, '
         'Ok carries the global asset index, Err carries an owned copy of '
-        'the missing suffix\n')
+        'the missing suffix\n', encoding="utf-8", newline="\n")
     edges = []
     for ins in insns:
         if ins.op == 'call_slot':
@@ -1023,7 +1023,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                             f'caller inside FDE {owner:#x}' if owner else
                             f'{site:#x}\tslot {LOOKUP_SLOT:#x}\t'
                             f'{BODY_START:#x}\tcaller outside every FDE')
-    (outdir / 'call-sites.tsv').write_text('\n'.join(call_lines) + '\n')
+    (outdir / 'call-sites.tsv').write_text('\n'.join(call_lines) + '\n', encoding="utf-8", newline="\n")
     loc_bytes = data[va_to_offset(secs, LOCATION_STR_VA):
                      va_to_offset(secs, LOCATION_STR_VA) + len(LOCATION_STR)]
     (outdir / 'constants.tsv').write_text(
@@ -1036,17 +1036,17 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         f'location_file\t{loc_bytes.decode()}:32:14\t'
         'embedded in the Location payload\n'
         f'page_max\t{PAGE_MAX}\tlargest page whose product fits u64\n'
-        f'product_at_page_max\t{MULTIPLIER * PAGE_MAX}\t2**64 - 1616\n')
+        f'product_at_page_max\t{MULTIPLIER * PAGE_MAX}\t2**64 - 1616\n', encoding="utf-8", newline="\n")
     outcome_lines = ['case\tinput_summary\tevaluator\tverdict']
     for name, fx, got, want in named:
         summary = (f'records={len(fx.records)} suffix_len={fx.suffix_len} '
                    f'page={fx.page}')
         outcome_lines.append(f'{name}\t{summary}\t{fmt_outcome(got)}\t'
                              f'{"match" if got == want else "MISMATCH"}')
-    (outdir / 'outcomes.tsv').write_text('\n'.join(outcome_lines) + '\n')
+    (outdir / 'outcomes.tsv').write_text('\n'.join(outcome_lines) + '\n', encoding="utf-8", newline="\n")
     (outdir / 'sweep-outcomes.tsv').write_text(
         'seed\tcases\tmismatches\n20261109\t'
-        f'{sweep_count}\t{sweep_mismatches}\n')
+        f'{sweep_count}\t{sweep_mismatches}\n', encoding="utf-8", newline="\n")
     control_lines = ['control\tresult\tnote']
     for name, result, note in controls:
         control_lines.append(f'{name}\t{result}\t{note}')
@@ -1055,7 +1055,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         f'{sample["survived"]} survived, {sample["undecodable"]} undecodable '
         f'of {sample["sampled"]}\tsingle-bit flips over the whole extent, '
         'fixed seed 20261109')
-    (outdir / 'controls.tsv').write_text('\n'.join(control_lines) + '\n')
+    (outdir / 'controls.tsv').write_text('\n'.join(control_lines) + '\n', encoding="utf-8", newline="\n")
     measure = {
         'target': 'artifacts/node/115/hl-node',
         'target_sha256': TARGET_SHA256,
@@ -1079,7 +1079,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                        'overflow guards share l1/src/asset/pdi.rs:32:14'),
     }
     (outdir / 'measure.json').write_text(
-        json.dumps(measure, indent=2, sort_keys=True) + '\n')
+        json.dumps(measure, indent=2, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     evidence = {
         'target_sha256': TARGET_SHA256,
         'tool': 'tools/pdi_name_lookup115.py',
@@ -1131,7 +1131,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         ],
     }
     (outdir / 'evidence.json').write_text(
-        json.dumps(evidence, indent=2, sort_keys=True) + '\n')
+        json.dumps(evidence, indent=2, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------
