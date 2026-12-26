@@ -14,6 +14,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'Cargo.toml', 'Cargo.lock', 'hl_base/Cargo.toml', 'hl_base/src/lib.rs', 'src/main.rs', 'README.md', 'verify.py', 'bodies.bin', 'records.json'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
