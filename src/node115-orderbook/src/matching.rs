@@ -186,6 +186,8 @@ pub enum InsertError {
     ZeroSize,
     ZeroPrice,
     ExceedsMaxCap,
+    /// `append_resting` remainder larger than the admitted request.
+    ExceedsRequestedSize,
     DuplicateOid(u64),
     DuplicateCloid([u8; 16]),
     BadAloPx { bbo: (Option<Px>, Option<Px>) },
@@ -1069,6 +1071,22 @@ impl Book {
         let requested = req.sz;
         if remaining.is_zero() {
             return Err(InsertError::ZeroSize);
+        }
+        // The remainder is what is left of the admitted request, so it
+        // can never exceed it: resting more would create size that was
+        // never admitted, with `orig_sz` smaller than the resting `sz`
+        // and a reduce-only cap above the admitted size. The price and
+        // size caps `insert_order` and `from_open_orders` enforce apply
+        // here too, or a zero-price level would rest and cross every
+        // later taker at price zero.
+        if remaining.raw() > requested.raw() {
+            return Err(InsertError::ExceedsRequestedSize);
+        }
+        if req.limit_px.raw() == 0 {
+            return Err(InsertError::ZeroPrice);
+        }
+        if req.limit_px.raw() > MAX_ORDER_CAP || remaining.raw() > MAX_ORDER_CAP {
+            return Err(InsertError::ExceedsMaxCap);
         }
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(InsertError::DuplicateOid(req.oid));
