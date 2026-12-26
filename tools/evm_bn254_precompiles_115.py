@@ -35,29 +35,57 @@ M64 = ev.M64
 ToolError, Boundary, Image, TraceMachine, Stream = ev.ToolError, ev.Boundary, ev.Image, ev.TraceMachine, ev.Stream
 fail = ev.fail
 
-# ---------------------------------------------------------------- psrlw extension
+# ---------------------------------------------------------------- psrlw + cvt 0F 5B extension
 _base_decode = ev.decode
 
 
 def decode(code, va):
-    """The base decoder plus psrlw (66 0F D1), decoded via the pxor form."""
+    """The base decoder plus psrlw (66 0F D1) and cvtdq2ps/cvtps2dq/
+    cvttps2dq (0F 5B, 66 0F 5B, F3 0F 5B), decoded via the pxor form."""
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
     q = p + (1 if 0x40 <= code[p] <= 0x4f else 0)
-    if code[q] == 0x0f and code[q + 1] == 0xd1:
+    if code[q] == 0x0f and code[q + 1] in (0xd1, 0x5b):
         mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)),
                          0x66 if 0x66 in code[:p] else None)
-        if mandatory != 0x66:
+        if code[q + 1] == 0xd1 and mandatory != 0x66:
             fail(f"psrlw without 66 mandatory prefix at {va:#x}")
+        if code[q + 1] == 0x5b and mandatory == 0xf2:
+            fail(f"cvtdq2ps/cvtps2dq/cvttps2dq with F2 mandatory prefix at {va:#x}")
         c = bytearray(code)
         c[q + 1] = 0xef
         form = _base_decode(bytes(c), va)
-        form["op"] = 0x0fd1
+        form["op"] = 0x0f00 | code[q + 1]
         form["bytes"] = bytes(code[:form["len"]])
         return form
     return _base_decode(code, va)
 
+
+
+def _cvt_0f5b(src, mandatory):
+    """CVTDQ2PS (no prefix) / CVTPS2DQ (66) / CVTTPS2DQ (F3) on 4 lanes.
+
+    CVTPS2DQ rounds to nearest even (the MXCSR default; this
+    evaluator does not model MXCSR rounding modes), CVTTPS2DQ
+    truncates.  NaN, infinities and out-of-range results give the
+    integer indefinite value 0x80000000.
+    """
+    out = 0
+    for i in range(4):
+        lane = (src >> (32 * i)) & 0xffffffff
+        if mandatory is None:
+            val = struct.unpack("<I", struct.pack(
+                "<f", float(lane - (1 << 32) if lane >> 31 else lane)))[0]
+        else:
+            x = struct.unpack("<f", struct.pack("<I", lane))[0]
+            if x != x or x in (float("inf"), float("-inf")):
+                val = 0x80000000
+            else:
+                r = round(x) if mandatory == 0x66 else int(x)
+                val = r & 0xffffffff if -(1 << 31) <= r < (1 << 31) else 0x80000000
+        out |= val << (32 * i)
+    return out
 
 ev.decode = decode
 
@@ -65,6 +93,19 @@ ev.decode = decode
 class _PsrlwMachine(ev.TraceMachine):
     def step(self, va):
         f = self.fetch(va)
+        if f["op"] == 0x0f5b:
+            rm = f["rm"]
+            if rm[0] == "r":
+                src = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                src = self.load(at, 16)
+            mandatory = 0xf3 if f["rep"] else 0x66 if f["p66"] else None
+            self.xmm[f["reg"]] = _cvt_0f5b(src, mandatory)
+            self.seen.add(va)
+            return (va + f["len"]) & M64
         if f["op"] != 0x0fd1:
             return super().step(va)
         rm = f["rm"]

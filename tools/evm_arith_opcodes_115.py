@@ -54,12 +54,12 @@ SAVED_REGS = (3, 12, 13, 14, 15, 5)
 SWAP = {0x0faf: 0x0fb7, 0x0feb: 0x0fef, 0x0fbd: 0x0fb7, 0x0fad: 0x0fa5, 0x0fac: 0x0f70, 0x0fa4: 0x0f70,
         0x0f50: 0x0fd7, 0x0fba: 0x0fc6, 0x30: 0x38, 0x04: 0x0c, 0x0f6c: 0x0f60,
         0x0f56: 0x0f57, 0x0f54: 0x0f57, 0x0f55: 0x0f57, 0x0ff9: 0x0ffb, 0x0ffa: 0x0ffb,
-        0x0fd1: 0x0fef}
+        0x0fd1: 0x0fef, 0x0f5b: 0x0fef}
 _base_decode = base.decode
 
 
 def decode(code, va):
-    """The base decoder plus imul, por, psubw/psubd, psrlw, bsr/lzcnt, shrd, movmskps, bt, neg r/m8, xor r/m8, add al."""
+    """The base decoder plus imul, por, psubw/psubd, psrlw, bsr/lzcnt, shrd, movmskps, bt, neg r/m8, xor r/m8, add al, cvtdq2ps/cvtps2dq/cvttps2dq."""
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
@@ -75,7 +75,7 @@ def decode(code, va):
         return form
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
     if real in (0x0f50, 0x0feb, 0x0ff9, 0x0ffa, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
-                0x0f29, 0x0f6c, 0x0fef, 0x0fd1):
+                0x0f29, 0x0f6c, 0x0fef, 0x0fd1, 0x0f5b):
         # F2 or F3 is the mandatory prefix even with a 66 after it:
         # movmskps (none) / movmskpd (66) reject F2/F3, and por is
         # only the 128-bit SSE2 form with 66 (plain 0F EB is the
@@ -98,6 +98,8 @@ def decode(code, va):
             fail(f"punpcklqdq/pxor without 66 mandatory prefix at {va:#x}")
         if real == 0x0fd1 and mandatory != 0x66:
             fail(f"psrlw without 66 mandatory prefix at {va:#x}")
+        if real == 0x0f5b and mandatory == 0xf2:
+            fail(f"cvtdq2ps/cvtps2dq/cvttps2dq with F2 mandatory prefix at {va:#x}")
     if real in SWAP:
         c = bytearray(code)
         if real > 0xff:
@@ -110,6 +112,31 @@ def decode(code, va):
         return form
     return _base_decode(code, va)
 
+
+
+def _cvt_0f5b(src, mandatory):
+    """CVTDQ2PS (no prefix) / CVTPS2DQ (66) / CVTTPS2DQ (F3) on 4 lanes.
+
+    CVTPS2DQ rounds to nearest even (the MXCSR default; this
+    evaluator does not model MXCSR rounding modes), CVTTPS2DQ
+    truncates.  NaN, infinities and out-of-range results give the
+    integer indefinite value 0x80000000.
+    """
+    out = 0
+    for i in range(4):
+        lane = (src >> (32 * i)) & 0xffffffff
+        if mandatory is None:
+            val = struct.unpack("<I", struct.pack(
+                "<f", float(lane - (1 << 32) if lane >> 31 else lane)))[0]
+        else:
+            x = struct.unpack("<f", struct.pack("<I", lane))[0]
+            if x != x or x in (float("inf"), float("-inf")):
+                val = 0x80000000
+            else:
+                r = round(x) if mandatory == 0x66 else int(x)
+                val = r & 0xffffffff if -(1 << 31) <= r < (1 << 31) else 0x80000000
+        out |= val << (32 * i)
+    return out
 
 base.decode = decode
 
@@ -201,6 +228,9 @@ class XMachine(base.TraceMachine):
             if at % 16:
                 fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
             self.store(at, 16, self.xmm[f["reg"]])
+        elif op == 0x0f5b:  # cvtdq2ps / cvtps2dq / cvttps2dq, 4 lanes
+            mandatory = 0xf3 if f["rep"] else 0x66 if f["p66"] else None
+            self.xmm[f["reg"]] = _cvt_0f5b(self.xmm_operand(f, va), mandatory)
         elif op == 0x0fd1:  # psrlw: per-16-bit-lane logical right shift
             count = self.xmm_operand(f, va) & M64
             dst = self.xmm[f["reg"]]
