@@ -538,6 +538,35 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xC8:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha1nexte", ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xC9:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha1msg1", ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xCA:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha1msg2", ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xCB:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha256rnds2", ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xCC:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha256msg1", ("x", reg), rm, 16)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xCD:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha256msg2", ("x", reg), rm, 16)
+        if two == 0x3A and not opsize and not rep and not repne and window[pos] == 0xCC:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("sha1rnds4", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1492,6 +1521,78 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("sha1nexte", "sha1msg1", "sha1msg2", "sha256rnds2", "sha256msg1", "sha256msg2", "sha1rnds4"):
+            # Intel SHA extensions (NP 0F38 C8-CD, NP 0F3A CC):
+            # lane order and round/message-schedule transforms
+            # follow the SDM; sha256rnds2 reads W+K for its two
+            # rounds from the low two dwords of implicit XMM0.
+            d = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4]
+                 for i in range(4)]
+            s = [(self.vector(row.b) >> (32 * i)) & MASK[4]
+                 for i in range(4)]
+            def rol32(x, n):
+                return ((x << n) | (x >> (32 - n))) & MASK[4]
+            def ror32(x, n):
+                return ((x >> n) | (x << (32 - n))) & MASK[4]
+            if op == "sha1rnds4":
+                A, B, C, D = d[3], d[2], d[1], d[0]
+                W = [s[3], s[2], s[1], s[0]]
+                imm = row.target & 3
+                K = (0x5A827999, 0x6ED9EBA1,
+                     0x8F1BBCDC, 0xCA62C1D6)[imm]
+                E = 0
+                for i in range(4):
+                    if imm == 0:
+                        f = (B & C) ^ (~B & D) & MASK[4]
+                    elif imm == 2:
+                        f = (B & C) ^ (B & D) ^ (C & D)
+                    else:
+                        f = B ^ C ^ D
+                    t = (f + rol32(A, 5) + W[i]
+                         + (E if i else 0) + K) & MASK[4]
+                    E, D, C, B, A = D, C, rol32(B, 30), A, t
+                out = [D, C, B, A]
+            elif op == "sha1nexte":
+                out = [0, 0, 0, (rol32(d[3], 30) + s[3]) & MASK[4]]
+            elif op == "sha1msg1":
+                out = [d[0] ^ s[2], d[1] ^ s[3],
+                       d[2] ^ d[0], d[3] ^ d[1]]
+            elif op == "sha1msg2":
+                o3 = rol32(d[3] ^ s[2], 1)
+                o2 = rol32(d[2] ^ s[1], 1)
+                o1 = rol32(d[1] ^ s[0], 1)
+                out = [rol32(d[0] ^ o3, 1), o1, o2, o3]
+            elif op == "sha256rnds2":
+                C, D, G, H = d[3], d[2], d[1], d[0]
+                A, B, E, F = s[3], s[2], s[1], s[0]
+                wk = [self.xmm[0] & MASK[4],
+                      self.xmm[0] >> 32 & MASK[4]]
+                for i in range(2):
+                    s1 = ror32(E, 6) ^ ror32(E, 11) ^ ror32(E, 25)
+                    ch = (E & F) ^ (~E & G) & MASK[4]
+                    t1 = (H + s1 + ch + wk[i]) & MASK[4]
+                    s0 = ror32(A, 2) ^ ror32(A, 13) ^ ror32(A, 22)
+                    maj = (A & B) ^ (A & C) ^ (B & C)
+                    t2 = (s0 + maj) & MASK[4]
+                    H, G, F = G, F, E
+                    E = (D + t1) & MASK[4]
+                    D, C, B = C, B, A
+                    A = (t1 + t2) & MASK[4]
+                out = [F, E, B, A]
+            elif op == "sha256msg1":
+                def sig0(x):
+                    return ror32(x, 7) ^ ror32(x, 18) ^ (x >> 3)
+                out = [(d[i] + sig0(d[i + 1] if i < 3 else s[0]))
+                       & MASK[4] for i in range(4)]
+            else:  # sha256msg2
+                def sig1(x):
+                    return ror32(x, 17) ^ ror32(x, 19) ^ (x >> 10)
+                o0 = (d[0] + sig1(s[2])) & MASK[4]
+                o1 = (d[1] + sig1(s[3])) & MASK[4]
+                out = [o0, o1, (d[2] + sig1(o0)) & MASK[4],
+                       (d[3] + sig1(o1)) & MASK[4]]
+            self.xmm[row.a[1]] = sum(
+                (x & MASK[4]) << (32 * i) for i, x in enumerate(out))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
