@@ -237,6 +237,58 @@ environment is still owed upstream.
 
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import random
 import struct
 import subprocess
@@ -1959,7 +2011,7 @@ def _gen_bindings(rng):
                       "end": hex(TIMER_GUARD_DTOR_ADDR + 82),
                       "size": 82,
                       "sha256": hashes["timer_guard_dtor"]})
-    census = json.load(open(ROOT / CENSUS_PATH))["records"]
+    census = _exact_json_load(open(ROOT / CENSUS_PATH))["records"]
     by_start = {r["start"]: r for r in census}
     for addr, fn in ((WBC_COLD_ADDR,
                       "WriteBufferedWithChecksum.cold"),
@@ -1983,7 +2035,7 @@ def _gen_bindings(rng):
                           "raw_equal": rec["raw_equal"],
                           "relocations": rec["relocations"]})
     # Caller census sites (from census.json in the packet).
-    pkt_census = json.load(open(PACKET / "census.json"))
+    pkt_census = _exact_json_load(open(PACKET / "census.json"))
     add("caller_census", pkt_census)
     # Vtable slots.
     for slot, name in ((GET_IO_PRIORITY_SLOT, "GetIOPriority"),
@@ -2180,7 +2232,7 @@ def _binding_outcome(case):
         # Re-derive the source hash from the census relocations.
         data = open(_bin_path(), "rb").read()
         start = int(p["start"], 16)
-        rec = json.load(open(ROOT / CENSUS_PATH))["records"]
+        rec = _exact_json_load(open(ROOT / CENSUS_PATH))["records"]
         by_start = {r["start"]: r for r in rec}
         end = by_start[start]["end"]
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -2326,8 +2378,8 @@ def verify_cases(path=None):
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
-            case = json.loads(inputs_s)
-            expected = json.loads(expected_s)
+            case = _exact_json_loads(inputs_s)
+            expected = _exact_json_loads(expected_s)
             got = case_outcome(case)
             if got != expected:
                 bad += 1
