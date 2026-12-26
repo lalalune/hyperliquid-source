@@ -258,6 +258,10 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and 4 <= rm[1] <= 7)):
                 raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            # LEA r, m has no register form: mod == 3 is #UD
+            # (48 8d c0), and ea() cannot take a register operand.
+            raise Reject('lea with register source at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
