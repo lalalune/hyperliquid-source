@@ -13,6 +13,52 @@ a chosen outcome).  Each case is compared with the pure-Python reconstruction `m
 symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.  Role
 names are inferences, not proven by any string.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1826,14 +1872,14 @@ def rstring(s, zero_cap=None):
 def make_case(s, which, idx):
     gate = [0, 1, 0xffffffff, s.below(1 << 32)][s.below(4)]
     c = {"which": which, "idx": idx, "gate": gate, "out": s.take(OUT_SIZE + OUT_SLACK),
-         "strs": [rstring(s) for _ in range(8)], "fw": [int(s.bit(1, 12)) for _ in range(3)],
-         "isdir": [int(s.bit()) for _ in range(3)], "isfile": [int(s.bit()) for _ in range(3)],
+         "strs": [rstring(s) for _ in range(8)], "fw": [strict_int(s.bit(1, 12)) for _ in range(3)],
+         "isdir": [strict_int(s.bit()) for _ in range(3)], "isfile": [strict_int(s.bit()) for _ in range(3)],
          "joins": [rstring(s) for _ in range(2)],
          "alloc": [int.from_bytes(s.take(8), "little") % (1 << 45) | 0x10000 if not s.bit(1, 14) else 0 for _ in range(4)],
-         "cp": [int(s.bit(1, 8)) and int.from_bytes(s.take(8), "little") | 1 for _ in range(2)],
+         "cp": [strict_int(s.bit(1, 8)) and int.from_bytes(s.take(8), "little") | 1 for _ in range(2)],
          "mkdir": (int.from_bytes(s.take(8), "little") | 1) if s.bit(1, 8) else 0,
          "ioconv": int.from_bytes(s.take(8), "little"), "cpf": (int.from_bytes(s.take(8), "little") | 1) if s.bit(1, 8) else 0,
-         "rm": int(s.bit()), "op09": int(s.bit()), "wstate": int(s.bit()),
+         "rm": strict_int(s.bit()), "op09": strict_int(s.bit()), "wstate": strict_int(s.bit()),
          "mk": (int.from_bytes(s.take(8), "little") | 1) if s.bit(1, 8) else 0}
     c["strs"] = [(cap, ptr, ln) for cap, ptr, ln in c["strs"]]
     # keep every stub pointer distinct so a swapped argument cannot hide
@@ -1856,7 +1902,7 @@ def make_case(s, which, idx):
         c["in_ptr"], c["in_len"], c["step"] = in_ptr, in_len, step
         c["mode"] = [0, 1, 1, 1, 0x100, 0x7f, 2][s.below(7)] if idx % 4 else idx % 2
         c["mode"] = c["mode"] if c["mode"] & 0xff else 0
-        c["cp"] = [int(s.bit(1, 10)) and int.from_bytes(s.take(8), "little") | 1 for _ in range(2)]
+        c["cp"] = [strict_int(s.bit(1, 10)) and int.from_bytes(s.take(8), "little") | 1 for _ in range(2)]
     else:
         if which == "d":
             c["a"], c["b"], c["a_word"] = D_A_AT, int.from_bytes(s.take(8), "little"), int.from_bytes(s.take(8), "little")
@@ -1887,7 +1933,7 @@ def make_case(s, which, idx):
         c["alloc"] = [int.from_bytes(s.take(8), "little") % (1 << 40) * 0x100 + 0x100000 if not s.bit(1, 16) else 0
                       for _ in range(4)]
         c["alloc"] = [a + 0x1000 * k if a else 0 for k, a in enumerate(c["alloc"])]
-        c["fw"] = [int(s.bit(1, 16)) for _ in range(3)]
+        c["fw"] = [strict_int(s.bit(1, 16)) for _ in range(3)]
     return c
 
 
@@ -1968,16 +2014,16 @@ def controls(image, cache):
     rows = []
     for which, name in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, which, mut=frozenset([name]), stop_on_first=True, cases=cache[which])
-        rows.append(("model", f"{which}:{name}", int(bad > 0)))
+        rows.append(("model", f"{which}:{name}", strict_int(bad > 0)))
     for which, va, old, new, what in BYTE_MUTANTS:
         if image.code(va, 1)[0] != old:
             fail(f"byte mutant at {va:#x} expects {old:#04x}")
         _, bad, _ = evaluate(image, which, override={va: new}, stop_on_first=True, cases=cache[which])
-        rows.append(("code", f"{va:#x}={new:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={new:#04x} {what}", strict_int(bad > 0)))
     for which, va, what in BIT_MUTANTS:
         old = image.code(va, 1)[0]
         _, bad, _ = evaluate(image, which, override={va: old ^ 0x04}, stop_on_first=True, cases=cache[which])
-        rows.append(("code", f"{va:#x} bit 2 flipped {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x} bit 2 flipped {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -2156,7 +2202,7 @@ def plan_controls(rows_by_func):
         ("d: two source copies", "d", d[:-1] + ("cp",) + d[-1:], False, True),
     )
     for name, which, plan, aborted, mode_zero in tests:
-        out.append(("plan", name, int(bool(plan_errors(which, plan, mode_zero, aborted)))))
+        out.append(("plan", name, strict_int(bool(plan_errors(which, plan, mode_zero, aborted)))))
     return out
 
 
@@ -2208,7 +2254,7 @@ def generate(out):
         "function\toutcome\tgate\tcases\n" + "".join(f"{k[0]}\t{k[1]}\t{k[2]}\t{v}\n" for k, v in sorted(classes.items())))
     (out / "call-sites.tsv").write_text(
         "function\tsite\tkind\tgot_slot\ttarget\trole\tlanding_pad\n"
-        + "".join(f"{FUNCS[w]:#x}\t{va:#x}\t{kind}\t{slot:#x}\t{shown}\t{role}\t{int(pad)}\n"
+        + "".join(f"{FUNCS[w]:#x}\t{va:#x}\t{kind}\t{slot:#x}\t{shown}\t{role}\t{strict_int(pad)}\n"
                   for w, va, kind, slot, shown, role, pad in site_rows))
     (out / "slot-roles.tsv").write_text(
         "got_slot\ttarget\trole\n" + "".join(f"{s:#x}\t{t}\t{r}\n" for s, (r, t) in sorted(slot_rows.items())))
@@ -2216,10 +2262,10 @@ def generate(out):
     for which, start in FUNCS.items():
         lo, hi = fde_rows(image, [start])[start]
         decoded = sweep(image, lo, hi)
-        pad = int(consts["functions"][which]["landing_pad_start"], 16)
+        pad = strict_int(consts["functions"][which]["landing_pad_start"], 16)
         hit = tot = hit2 = tot2 = 0
         for va, f in decoded:
-            run = int(va in seen_all[which])
+            run = strict_int(va in seen_all[which])
             if va < pad:
                 hit += run
                 tot += 1
