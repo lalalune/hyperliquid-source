@@ -106,7 +106,7 @@ def e8_census(data,targets):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     found={t:[] for t in targets}
     index=body.find(b'\xe8')
-    while index!=-1:
+    while index!=-1 and index+5<=len(body):
         target=base+index+5+struct.unpack_from('<i',body,index+1)[0]
         if target in found:
             found[target].append(base+index)
@@ -228,7 +228,7 @@ def parent_wiring(data,key,spec):
     caller_start=CALLERS[spec['caller']]['fde'][0]
     found=[]
     index=body.find(b'\xe8')
-    while index!=-1:
+    while index!=-1 and index+5<=len(body):
         if start+index+5+struct.unpack_from('<i',body,index+1)[0]==caller_start:
             found.append(start+index)
         index=body.find(b'\xe8',index+1)
