@@ -470,7 +470,7 @@ def rip_census(data, secs):
             continue
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         base = sec["address"]
-        for p in range(len(blob) - 5):
+        for p in range(len(blob) - 4):
             if blob[p] & 0xC7 == 0x05:
                 disp, = struct.unpack_from("<i", blob, p + 1)
                 tgt = base + p + 5 + disp
@@ -521,7 +521,7 @@ def direct_call_census(data, secs, callee):
             continue
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         base = sec["address"]
-        for p in range(len(blob) - 5):
+        for p in range(len(blob) - 4):
             if blob[p] == 0xE8:
                 disp, = struct.unpack_from("<i", blob, p + 1)
                 if base + p + 5 + disp == callee:
