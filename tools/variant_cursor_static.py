@@ -968,6 +968,8 @@ def authenticate(data):
 
 
 def section_bytes(data, secs, start, end):
+    if end < start:
+        raise PacketError(f'range {start:#x}..{end:#x} is reversed')
     for section in secs:
         if (section['type'] != 8
                 and section['address'] <= start
@@ -1047,6 +1049,8 @@ def containing_fde(starts, by_start, va):
 def branch_census(data, secs, starts, by_start, opcode, targets):
     """All direct branch sites in .text whose target is in targets."""
     text = next(s for s in secs if s['name'] == '.text')
+    if text['type'] != 1:
+        raise PacketError('.text is not SHT_PROGBITS')
     blob = data[text['offset']:text['offset'] + text['size']]
     found = {target: {} for target in targets}
     pos = blob.find(bytes([opcode]))
