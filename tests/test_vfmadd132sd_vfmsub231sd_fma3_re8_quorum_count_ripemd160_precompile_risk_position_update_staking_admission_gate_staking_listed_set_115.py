@@ -1,0 +1,92 @@
+import pathlib
+import struct
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import re8_quorum_count115  # noqa: E402
+import ripemd160_precompile_115  # noqa: E402
+import risk_position_update115  # noqa: E402
+import staking_admission_gate115  # noqa: E402
+import staking_listed_set115  # noqa: E402
+
+MODS = (re8_quorum_count115, ripemd160_precompile_115, risk_position_update115, staking_admission_gate115, staking_listed_set115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    machine.step(dec(mod, raw))
+    return machine
+
+
+
+def packv(value):
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+MASKV = (1 << 64) - 1
+REP = sum(1 << (64 * i) for i in range(2))
+CASES = {'vfmadd132sd': [0xC4, 0xE2, 0xf1, 0x99, 0xC2],
+                 'vfmadd213sd': [0xC4, 0xE2, 0xf1, 0xa9, 0xC2],
+                 'vfmadd231sd': [0xC4, 0xE2, 0xf1, 0xb9, 0xC2],
+                 'vfmsub132sd': [0xC4, 0xE2, 0xf1, 0x9b, 0xC2],
+                 'vfmsub213sd': [0xC4, 0xE2, 0xf1, 0xab, 0xC2],
+                 'vfmsub231sd': [0xC4, 0xE2, 0xf1, 0xbb, 0xC2]}
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        cases = {'vfmadd132sd': [0xC4, 0xE2, 0xf1, 0x99, 0xC2],
+                 'vfmadd213sd': [0xC4, 0xE2, 0xf1, 0xa9, 0xC2],
+                 'vfmadd231sd': [0xC4, 0xE2, 0xf1, 0xb9, 0xC2],
+                 'vfmsub132sd': [0xC4, 0xE2, 0xf1, 0x9b, 0xC2],
+                 'vfmsub213sd': [0xC4, 0xE2, 0xf1, 0xab, 0xC2],
+                 'vfmsub231sd': [0xC4, 0xE2, 0xf1, 0xbb, 0xC2]}
+        for op, raw in cases.items():
+            for mod in MODS:
+                with self.subTest(mod=mod.__name__, op=op):
+                    self.assertEqual(dec(mod, raw).op, op)
+
+    def test_execute(self):
+        expected = {'vfmadd132sd': 16, 'vfmadd213sd': 23, 'vfmadd231sd': 32, 'vfmsub132sd': -4, 'vfmsub213sd': 17, 'vfmsub231sd': 28}
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                for op, want in expected.items():
+                    raw = CASES[op]
+                    m = run(mod, raw, {0: packv(2.0) | packv(7.0) << 64,
+                                       1: packv(10.0), 2: packv(3.0)})
+                    self.assertEqual(m.xmm[0] & MASKV, packv(want), op)
+                    # upper bits copied from dest
+                    self.assertEqual(m.xmm[0] >> 64 & MASKV,
+                                     packv(7.0), op)
+
+if __name__ == "__main__":
+    unittest.main()
