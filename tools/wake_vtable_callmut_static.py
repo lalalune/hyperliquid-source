@@ -144,6 +144,8 @@ class Elf:
             if end < 0:
                 raise ValueError('unterminated section name in .shstrtab')
             sname = data[shstr_off + nm:end].decode()
+            if sname in self.sections:
+                raise ValueError(f'duplicate section {sname}')
             self.sections[sname] = (addr, off, sz)
             self._section_headers[sname] = row
         self.rela = {}
@@ -151,9 +153,13 @@ class Elf:
             if name not in self.sections:
                 continue
             _va, off, sz = self.sections[name]
+            if sz % 24 or off < 0 or off + sz > len(data):
+                raise ValueError(f'truncated {name} section')
             for j in range(sz // 24):
                 r_off, r_info, r_add = struct.unpack_from(
                     '<QQq', data, off + j * 24)
+                if r_off in self.rela:
+                    raise ValueError(f'duplicate relocation at {r_off:#x}')
                 self.rela[r_off] = (r_info & 0xffffffff, r_add, r_info >> 32)
         self.fdes = self._load_fdes()
 
@@ -169,6 +175,8 @@ class Elf:
         for sva, soff, sfz in self.segs:
             if sva <= va and va + n <= sva + sfz:
                 o = soff + (va - sva)
+                if o < 0 or o + n > len(self.data):
+                    raise ValueError('truncated load segment: read window escapes image')
                 return self.data[o:o + n]
         raise ValueError('Elf.read VA %#x+%d is outside every load segment' % (va, n))
 
@@ -230,6 +238,8 @@ class Elf:
 
     def text(self):
         va, off, sz = self.sections['.text']
+        if off < 0 or sz < 0 or off + sz > len(self.data):
+            raise ValueError('truncated .text section')
         return va, self.data[off:off + sz]
 
 
