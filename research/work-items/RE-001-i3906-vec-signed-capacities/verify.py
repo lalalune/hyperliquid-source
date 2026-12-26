@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ["plain control [(23, 'je', 121), (58, 'je', 121), (68, 'je', 80), (88, 'je', 100), (108, 'je', 48), (127, 'je', 156)] target [(23, 'je', 121), (58, 'je', 121), (68, 'je', 80), (88, 'jle', 100), (108, 'jle', 48), (127, 'je', 156)]", 'field 0 only changed guard 68 0x7e', 'field 1 only changed guard 88 0x74', 'field 2 only changed guard 108 0x74', "0x26b6270 166 ['0x26681f5']", 'registered 1 166 158 158']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-vec-signed-capacities.json")
 index = Path("research/byte-windows.json")
