@@ -465,6 +465,10 @@ def decode(read, va):
             return finish("movsd", rm, ("x", reg), 8)
         if two == 0x13 and last is None:
             reg, rm = modrm(True)
+            if rm[0] == "x":
+                # MOVLPS (0F 13) is a store to m64 only; the
+                # register (mod=11) form raises #UD.
+                raise EvidenceError("movlps register operand at %#x" % va)
             return finish("movsd", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and last == 0xF3:
             reg, rm = modrm(True)
