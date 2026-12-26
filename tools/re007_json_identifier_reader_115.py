@@ -593,7 +593,7 @@ def family_scan(image, recs):
         scanned += 1
         body = image.read(r['start'], size)
         got = set()
-        for o in range(len(body) - 6):
+        for o in range(len(body) - 5):
             if body[o] in (0x33, 0x31, 0x3b) and body[o + 1] & 0xc7 == 0x05:
                 tgt = r['start'] + o + 6 + struct.unpack_from('<i', body, o + 2)[0]
                 try:
