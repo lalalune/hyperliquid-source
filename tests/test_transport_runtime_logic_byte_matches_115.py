@@ -45,6 +45,7 @@ class TestTransportRuntimeLogicByteMatches115(unittest.TestCase):
         self.assertEqual(rec["components"]["node-runtime"]["bytes"], 3682)
 
         self.assertTrue(MANIFEST_SHA256.exists())
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in MANIFEST_SHA256.read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'records.json', 'verify.py'})
         subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=str(PACKET_DIR),
