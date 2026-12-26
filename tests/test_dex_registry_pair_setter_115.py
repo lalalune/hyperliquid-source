@@ -15,6 +15,7 @@ PACKET = ROOT / "research/work-items/RE-007-i3920-dex-pair-target-collect"
 
 class PairSetter(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'build.py', 'asmdiff.py', 'plan.json', 'census.json', 'bodies.bin', 'offline.log', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'harness/l/src/l1map.rs', 'harness/b/Cargo.toml', 'harness/b/src/main.rs'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
