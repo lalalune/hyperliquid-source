@@ -16,6 +16,18 @@ from byte_progress import compare, load_registry
 from elf_index import sections
 from foundation_lsda_call_site import decode_lsda
 
+EXPECTED_OFFLINE_EXACT = ['start size raw non_field drop slot resume lsda', '0x14cb6b0 64 46 46 0x14c5450 0x64df4a0 0x63f0a50 0x172f60', '0x14cb810 64 46 46 0x14c55a0 0x64df4a0 0x63f0a50 0x172f90', '0x29e5210 584 48 46 0x29ee570 0x64df4a0 0x63f0a50 0x24c128', '0x29f2690 584 46 46 0x29ee570 0x64df4a0 0x63f0a50 0x24d78c', '0x2a01970 64 46 46 0x29f12b0 0x64df4a0 0x63f0a50 0x24e324', '0x4ecdd30 64 46 46 0x4e52060 0x64df4a0 0x63f0a50 0x37f174']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-boxed-unwind.json")
