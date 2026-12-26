@@ -270,6 +270,20 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
                   a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
+    elif two and op in (0x0f6f, 0x0f7f):
+        # 66 0F 6F/7F is MOVDQA and F3 0F 6F/7F is MOVDQU (the F3
+        # prefix wins over 66 in either order); bare 0F 6F/7F is the
+        # MMX MOVQ form, which this XMM model does not cover.
+        if rep:
+            mn = 'movdqu'
+        elif p66:
+            mn = 'movdqa'
+        else:
+            raise Reject('movq mm form not modelled at 0x%x' % va)
+        reg, rm, _ = modrm()
+        rm = ('x', rm[1]) if rm[0] == 'r' else rm
+        kw.update(mn=mn, size=16,
+                  a=('x', reg) if op == 0x0f6f else rm, b=rm if op == 0x0f6f else ('x', reg))
     elif two and op == 0x0f57:
         reg, rm, _ = modrm()
         if rm != ('r', reg):
@@ -507,11 +521,11 @@ class Machine:
                     self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
                 else:
                     self.put(ins.a, self.get(ins.b, size), size)
-            elif mn in ('movups', 'movaps'):
-                if mn == 'movaps':
+            elif mn in ('movups', 'movaps', 'movdqa', 'movdqu'):
+                if mn in ('movaps', 'movdqa'):
                     o = ins.a if ins.a[0] == 'm' else ins.b
                     if o[0] == 'm' and self.ea(o) % 16:
-                        raise Reject('misaligned movaps at 0x%x' % pc)
+                        raise Reject('misaligned %s at 0x%x' % (mn, pc))
                 self.put(ins.a, self.get(ins.b, 16), 16)
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
