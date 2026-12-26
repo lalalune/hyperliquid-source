@@ -334,6 +334,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xD7:
+        # XLAT (Intel SDM Vol. 2): AL = byte at [RBX + AL].
+        return finish("xlat", w=1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +842,8 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "xlat":
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read((self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8], 1)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
