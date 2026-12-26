@@ -263,13 +263,13 @@ def replace_windows(new_windows, evidence=None, index=None):
                 data["windows"][i] = todo[w["id"]]
                 hit = True
         if hit:
-            sp.write_text(_dump(data), encoding="utf-8")
+            sp.write_text(_dump(data), encoding="utf-8", newline="\n")
     for i, w in enumerate(idx.get("windows", [])):
         if w["id"] in todo:
             idx["windows"][i] = todo[w["id"]]
     if evidence:
         idx.setdefault("evidence_sha256", {}).update(evidence)
-    index_path.write_text(_dump(idx), encoding="utf-8")
+    index_path.write_text(_dump(idx), encoding="utf-8", newline="\n")
 
 
 def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", evidence=None, index=None):
@@ -304,11 +304,11 @@ def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", ev
         sp = _contained(shard, "upsert shard")
         data = read_shard(shard)
         data["windows"].extend(fresh)
-        sp.write_text(_dump(data), encoding="utf-8")
+        sp.write_text(_dump(data), encoding="utf-8", newline="\n")
     if evidence and not old:
         idx = read_index(index_path)
         idx.setdefault("evidence_sha256", {}).update(evidence)
-        index_path.write_text(_dump(idx), encoding="utf-8")
+        index_path.write_text(_dump(idx), encoding="utf-8", newline="\n")
     return len(old), len(fresh)
 
 
