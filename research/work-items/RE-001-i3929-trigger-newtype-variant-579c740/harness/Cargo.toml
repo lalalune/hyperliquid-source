@@ -1,0 +1,16 @@
+[package]
+name = "trigger_newtype_variant_579c740"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+ext = { path = "ext" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = false
+codegen-units = 1

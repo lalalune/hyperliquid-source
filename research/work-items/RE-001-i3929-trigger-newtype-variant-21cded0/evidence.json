@@ -1,0 +1,325 @@
+{
+  "work_item": "RE-001-i3929-trigger-newtype-variant-21cded0",
+  "issue": "#3929",
+  "related_issues": [
+    "#3923",
+    "#3924",
+    "#3912",
+    "#3906"
+  ],
+  "component": "foundation",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x21cded0",
+    "va_end": "0x21ce083",
+    "file_offset": "0x21cced0",
+    "bytes": 435,
+    "body_sha256": "95f4055625fde2dc54fa2b7bf98974e6cc0bd63b176ea054009417dbd828a67d",
+    "fde_index": 15296,
+    "fde_va": "0xcee620",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 1,
+    "direct_call_sites": [
+      "0x1ff362c"
+    ],
+    "tail_call_count": 0,
+    "rela_dyn_ref_count": 0,
+    "caller_fdes": [
+      {
+        "fde_index": 14532,
+        "va_start": "0x1ff3420",
+        "va_end": "0x1ff38b7",
+        "bytes": 1175,
+        "registered_window_id": "node115-deps-wave-operations-1ff3420"
+      }
+    ]
+  },
+  "data_witnesses": {
+    "expected_str_slot_va": "0x642aea8",
+    "expected_str_va": "0x5e5235",
+    "expected_str": "newtype variant",
+    "expected_vtable_va": "0x64278d8",
+    "expected_vtable_size": 16,
+    "expected_vtable_align": 8,
+    "fmt_template_va": "0x44f07a",
+    "fmt_template_hex": "0e696e76616c696420747970653a20c00b2c20657870656374656420c000"
+  },
+  "callee_witnesses": {
+    "deserialize_trigger_raw": {
+      "va_start": "0x2104720",
+      "va_end": "0x21057af",
+      "bytes": 4239,
+      "fde_index": 14899,
+      "registered_window_id": "node115-deps-wave-operations-2104720"
+    },
+    "parse_px": {
+      "va_start": "0x3be4ba0",
+      "va_end": "0x3be502b",
+      "bytes": 1163,
+      "fde_index": 66402,
+      "registered_window_id": "node115-orderbook-sz-text-3be4ba0"
+    },
+    "rmp_custom_l1err": {
+      "va_start": "0x18bdbb0",
+      "va_end": "0x18bdc8a",
+      "bytes": 218,
+      "fde_index": 10532,
+      "registered_window_id": "node115-dcopy-18bdbb0"
+    },
+    "unexpected_display_fmt": {
+      "va_start": "0x5c4f380",
+      "va_end": "0x5c4f641",
+      "bytes": 705,
+      "fde_index": 121355,
+      "registered_window_id": "node115-w3-thinlto-vendored-crates-5c4f380"
+    },
+    "expected_display_fmt": {
+      "va_start": "0x2d49fb0",
+      "va_end": "0x2d49fc0",
+      "bytes": 16,
+      "fde_index": 40132,
+      "registered_window_id": "node115-tokio-format-raw-2d49fb0"
+    },
+    "rmp_custom_args": {
+      "va_start": "0x18be120",
+      "va_end": "0x18be1ba",
+      "bytes": 154,
+      "fde_index": 10537,
+      "registered_window_id": "node115-ser-w14-18be120"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 34,
+      "insn_offset": 33,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2104720",
+      "role": "direct call 0x2104720 (node115-deps-wave-operations-2104720, TriggerRaw::deserialize)"
+    },
+    {
+      "offset": 115,
+      "insn_offset": 113,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e4d00",
+      "role": "GOT 0x64e4d00 -> 0x3be4ba0 (node115-orderbook-sz-text-3be4ba0, parse_px)"
+    },
+    {
+      "offset": 322,
+      "insn_offset": 321,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x18bdbb0",
+      "role": "direct call 0x18bdbb0 (node115-dcopy-18bdbb0, RmpError::custom::<L1Error>)"
+    },
+    {
+      "offset": 342,
+      "insn_offset": 339,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x642aea8",
+      "role": ".data.rel.ro 0x642aea8 -> .rodata 0x5e5235 (&\"newtype variant\", len 15)"
+    },
+    {
+      "offset": 354,
+      "insn_offset": 351,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64278d8",
+      "role": ".data.rel.ro 0x64278d8 (&str as Expected vtable, size 16, align 8)"
+    },
+    {
+      "offset": 379,
+      "insn_offset": 376,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64dfed0",
+      "role": "GOT 0x64dfed0 -> 0x5c4f380 (node115-w3-thinlto-vendored-crates-5c4f380, Unexpected::fmt)"
+    },
+    {
+      "offset": 401,
+      "insn_offset": 398,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2d49fb0",
+      "role": "dso_local 0x2d49fb0 (node115-tokio-format-raw-2d49fb0, <&dyn Expected as Display>::fmt)"
+    },
+    {
+      "offset": 413,
+      "insn_offset": 410,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x44f07a",
+      "role": ".rodata 0x44f07a (compact fmt::Arguments template \"invalid type: {}, expected {}\")"
+    },
+    {
+      "offset": 426,
+      "insn_offset": 425,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x18be120",
+      "role": "direct call 0x18be120 (node115-ser-w14-18be120, RmpError::custom::<fmt::Arguments>)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/ext/src/lib.rs",
+      "harness/src/lib.rs"
+    ],
+    "ext_lib_sha256": "4672552c901757040d36305d761eac0ac6ad2426ee76d7583d082ad7ce21bceb",
+    "lib_sha256": "6931af5daf5672a9d9aad0b0b4c1af9b517f8b1c8871dacb178fb41851d63177",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "258f322deb4218783ce119f0bb3302ff98bf37bbc52d15146201f4b912c96f5a",
+    "symbol": "_ZN31trigger_newtype_variant_21cded022target_newtype_variant17hHASH_REDACTED_E",
+    "bytes": 435,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--lib",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 34,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN31trigger_newtype_variant_21cded023deserialize_trigger_raw17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 115,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3ext8parse_px17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 322,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text.unlikely._ZN31trigger_newtype_variant_21cded08RmpError6custom17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 342,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.2"
+      },
+      {
+        "offset": 354,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.3"
+      },
+      {
+        "offset": 379,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN54_$LT$ext..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 401,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN64_$LT$$RF$dyn$u20$ext..Expected$u20$as$u20$core..fmt..Display$GT$3fmt17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 413,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.HASH_REDACTED.4"
+      },
+      {
+        "offset": 426,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text.unlikely._ZN31trigger_newtype_variant_21cded08RmpError6custom17hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 435,
+    "raw_equal_bytes": 401,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 399,
+    "equal_non_relocation_bytes": 399,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      34,
+      35,
+      36,
+      37,
+      115,
+      116,
+      117,
+      118,
+      322,
+      323,
+      324,
+      325,
+      342,
+      343,
+      344,
+      345,
+      354,
+      355,
+      356,
+      357,
+      379,
+      380,
+      381,
+      382,
+      401,
+      402,
+      403,
+      413,
+      414,
+      415,
+      416,
+      426,
+      428,
+      429
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 435/435 B extent and 399/399 non-relocation byte match (401/435 raw-equal, relocation_qualified=True) across all nine 4-byte RIP-relative relocation slots. Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
