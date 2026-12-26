@@ -421,10 +421,10 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC6 and opsize and not repne and not rep:
+        if two == 0xC6 and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("shufpd", ("x", reg), rm, 16, target=value)
+            return finish("shufpd" if opsize else "shufps", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1533,6 +1533,11 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                    (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
         elif op == "cmppd":
             if row.target not in (2, 5):
                 raise Halt("unmodelled compare predicate at %#x" % row.va)
