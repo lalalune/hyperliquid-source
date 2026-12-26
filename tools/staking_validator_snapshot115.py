@@ -345,6 +345,70 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0c:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vblendps", ("x", reg), rm, 16, cc=vex_v | (immediate(1) & 0xFF) << 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vblendpd", ("x", reg), rm, 16, cc=vex_v | (immediate(1) & 0xFF) << 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x02:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpblendd", ("x", reg), rm, 16, cc=vex_v | (immediate(1) & 0xFF) << 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x04 and window[pos + 1] >> 3 & 15 == 15:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpermilps", ("x", reg), rm, 16, cc=immediate(1) & 0xFF)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x05 and window[pos + 1] >> 3 & 15 == 15:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpermilpd", ("x", reg), rm, 16, cc=immediate(1) & 0xFF)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x4a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vblendvps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x4b:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vblendvpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x4c:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpblendvb", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1556,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vblendps", "vblendpd", "vpblendd", "vpermilps", "vpermilpd", "vblendvps", "vblendvpd", "vpblendvb"):
+            # AVX 128-bit blend/permute (VEX.66.0F3A 0C/0D/02/04/05
+            # imm8, VEX.66.0F38 4A/4B/4C mask in xmm0, L=0): the
+            # imm8 blends select per 32-bit (vblendps/vpblendd) or
+            # 64-bit (vblendpd) lane from src2 (r/m) where the imm
+            # bit is set, else src1 (vvvv); vpermilps/vpermilpd
+            # permute lanes of the r/m source by imm8 fields; the
+            # variable blends select per lane/byte from src2 where
+            # the xmm0 mask sign bit is set, else src1 (Intel SDM).
+            # cc packs vvvv in the low nibble and imm8 above it
+            # (imm8 alone for the permil forms).
+            right = self.xmm[row.b[1]] if row.b[0] == "x"                 else self.memory.read(self.address(row.b), 16)
+            if op in ("vpermilps", "vpermilpd"):
+                imm = row.cc & 0xFF
+                value = 0
+                if op == "vpermilps":
+                    for lane in range(4):
+                        pick = imm >> (2 * lane) & 3
+                        value |= (right >> (32 * pick) & MASK[4])                             << (32 * lane)
+                else:
+                    for lane in range(2):
+                        pick = imm >> lane & 1
+                        value |= (right >> (64 * pick) & MASK[8])                             << (64 * lane)
+            else:
+                left = self.xmm[row.cc & 15]
+                if op in ("vblendps", "vblendpd", "vpblendd"):
+                    imm = row.cc >> 4 & 0xFF
+                    size = 64 if op == "vblendpd" else 32
+                    select = [bool(imm >> lane & 1)
+                              for lane in range(128 // size)]
+                else:
+                    mask = self.xmm[0]
+                    size = (8 if op == "vpblendvb" else
+                            64 if op == "vblendvpd" else 32)
+                    select = [bool(mask >> (size * lane + size - 1) & 1)
+                              for lane in range(128 // size)]
+                value = 0
+                lane_mask = (1 << size) - 1
+                for lane, take_right in enumerate(select):
+                    source = right if take_right else left
+                    value |= (source >> (size * lane) & lane_mask)                         << (size * lane)
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
