@@ -386,8 +386,8 @@ def decode(read, va):
         if kind in (0, 1):
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 5, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -1190,20 +1190,33 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
-        elif op == "div":
+        elif op in ("div", "idiv"):
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
             if width == 1:
-                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                # Byte div/idiv is AL = AX / src, AH = AX % src; RDX untouched.
                 dividend = self.regs[RAX] & MASK[2]
             else:
                 dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
-            quotient, remainder = divmod(dividend, divisor)
-            if quotient > MASK[width]:
-                raise Halt("division overflow at %#x" % row.va)
+            if op == "idiv":
+                bits = 8 * width
+                if divisor & SIGN[width]:
+                    divisor -= 1 << bits
+                if dividend & (1 << (2 * bits - 1)):
+                    dividend -= 1 << (2 * bits)
+                quotient = abs(dividend) // abs(divisor)
+                if (dividend < 0) != (divisor < 0):
+                    quotient = -quotient
+                remainder = dividend - quotient * divisor
+                if not -SIGN[width] <= quotient < SIGN[width]:
+                    raise Halt("division overflow at %#x" % row.va)
+            else:
+                quotient, remainder = divmod(dividend, divisor)
+                if quotient > MASK[width]:
+                    raise Halt("division overflow at %#x" % row.va)
             if width == 1:
-                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((remainder & MASK[1]) << 8) | (quotient & MASK[1])
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
