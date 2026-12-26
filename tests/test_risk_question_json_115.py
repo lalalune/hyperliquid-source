@@ -60,7 +60,7 @@ class RiskQuestionJson115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual({name for _, name in rows}, {'research/work-items/RE-007-node115-risk-question-json/README.md', 'research/work-items/RE-007-node115-risk-question-json/bodies.bin', 'research/work-items/RE-007-node115-risk-question-json/callers.py', 'research/work-items/RE-007-node115-risk-question-json/cfi.sh', 'research/work-items/RE-007-node115-risk-question-json/cfi_compare.py', 'research/work-items/RE-007-node115-risk-question-json/negatives.py', 'research/work-items/RE-007-node115-risk-question-json/offline.log', 'research/work-items/RE-007-node115-risk-question-json/packet.json', 'research/work-items/RE-007-node115-risk-question-json/records.json', 'research/work-items/RE-007-node115-risk-question-json/register.py', 'research/work-items/RE-007-node115-risk-question-json/verify.py', 'src/node115-risk-question-json/Cargo.lock', 'src/node115-risk-question-json/Cargo.toml', 'src/node115-risk-question-json/README.md', 'src/node115-risk-question-json/src/main.rs', 'tests/test_risk_question_json_115.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
