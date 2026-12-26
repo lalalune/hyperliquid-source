@@ -237,7 +237,7 @@ class Image:
     def rela(self):
         if self.relocations is None:
             sec = self.byname.get('.rela.dyn')
-            require(sec is not None and sec['type'] != 8 and sec['size'] % 24 == 0,
+            require(sec is not None and sec['type'] == 4 and sec['size'] % 24 == 0,
                     'invalid relocation section')
             entries = {}
             for at in range(sec['offset'], sec['offset'] + sec['size'], 24):
