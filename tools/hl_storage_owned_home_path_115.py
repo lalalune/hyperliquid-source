@@ -371,6 +371,65 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 2 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] in (0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35):
+        # AVX512BW/VL sign/zero-extend moves, 128-bit
+        # unmasked (EVEX.128.66.0F38 20-25 vpmovsx*,
+        # 30-35 vpmovzx*, W=0, vvvv=1111): dest in ModRM
+        # reg (EVEX.R/R'), narrow source in r/m (low
+        # 64/32/16 bits).  Only aaa=0, z=0, b=0, L'L=00
+        # (P2 exactly 0x08) accepted; masked, wider,
+        # broadcast and registers above xmm15 raise
+        # EvidenceError (no k registers modelled).
+        # Disp8 scaled by source size (8/4/2 bytes).
+        op = ("vpmovsx" if window[pos + 3] < 0x30 else "vpmovzx") + ("bw", "bd", "bq", "wd", "wq", "dq")[window[pos + 3] & 7]
+        scale_disp = (8, 4, 2, 8, 4, 8)[window[pos + 3] & 7]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpmovsx/zx register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpmovsx/zx register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * scale_disp
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1491,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovsxbw", "vpmovsxbd", "vpmovsxbq", "vpmovsxwd", "vpmovsxwq", "vpmovsxdq", "vpmovzxbw", "vpmovzxbd", "vpmovzxbq", "vpmovzxwd", "vpmovzxwq", "vpmovzxdq"):
+            # AVX512BW/VL EVEX.128 vpmovsx*/vpmovzx*:
+            # each narrow source lane (low 64/32/16 bits
+            # of r/m) is sign- or zero-extended to the
+            # wider dest lane, filling 128 bits.
+            # Native-verified (sxbw bytes 80 7f ff 01 ->
+            # words ff80 007f ffff 0001; sxdq dwords
+            # 80000000/7fffffff -> ffffffff80000000 /
+            # 000000007fffffff).
+            src_bits, dst_bits = {
+                "bw": (8, 16), "bd": (8, 32), "bq": (8, 64),
+                "wd": (16, 32), "wq": (16, 64),
+                "dq": (32, 64)}[op[-2:]]
+            signed = op[5] == "s"
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(128 // dst_bits):
+                value = (src >> (src_bits * lane)) & ((1 << src_bits) - 1)
+                if signed and value >> (src_bits - 1):
+                    value |= ((1 << dst_bits) - 1) ^ ((1 << src_bits) - 1)
+                result |= value << (dst_bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
