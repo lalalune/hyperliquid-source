@@ -522,6 +522,15 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two in (0x28, 0x29) and (rep or repne):
+            # MOVAPS (0F28/29) and MOVAPD (66 0F28/29) have no F2/F3
+            # forms; those encodings are #UD, not 16-byte xmm moves.
+            raise EvidenceError("movaps/movapd with F2/F3 prefix at %#x" % va)
+        if two in (0x6F, 0x7F) and (repne or not (opsize or rep)):
+            # Only 66 0F6F/7F (MOVDQA) and F3 0F6F/7F (MOVDQU) are
+            # 16-byte xmm moves. Bare 0F6F/7F is the 8-byte MMX MOVQ
+            # and the F2 forms are #UD.
+            raise EvidenceError("movdqa/movdqu prefix form at %#x" % va)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
