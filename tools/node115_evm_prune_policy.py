@@ -3,6 +3,52 @@
 Reads the authenticated ELF only. Selected instruction starts are manual anchors;
 this is not an x86 decoder or an instruction/function census.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import csv
 import hashlib
@@ -303,7 +349,7 @@ def parameters(im):
     must_bytes(im, 0x3e3fc10, bytes.fromhex('498d4de0498d5424e0498b75f831ff4531c0493b7424f8400f92c7410f93c0480f42d1'))
     bound_text = b'variant index 0 <= i < 79'
     must_bytes(im, 0x464893, bound_text, False)
-    name_bound = int(bound_text.rsplit(b' ', 1)[1])
+    name_bound = strict_int(bound_text.rsplit(b' ', 1)[1])
     return {'name_bias': add, 'name_last': last, 'name_first': (-add) & 255,
             'keep_count': keep, 'small_sort_min': small, 'large_sort_min': large,
             'checked_decimal_min_digits': parse, 'name_diagnostic_bound': name_bound}
@@ -598,7 +644,7 @@ def collect(im, out):
     write_tsv(out/'relocations.tsv',['slot_va','slot_file_offset','type','symbol_index','addend_va','relocation_file_offset'],
               [[hex(slot),hex(im.offset(slot,8)),8,0,hex(target),hex(ro)] for slot,(target,ro) in sorted(rel_slots.items())])
     write_tsv(out/'name-cases.tsv',['input_byte','suppresses_selected_error_log'],
-              [[i,int(name_suppressed(i,params))] for i in range(256)])
+              [[i,strict_int(name_suppressed(i,params))] for i in range(256)])
     raw_cases=[b'',b'+',b'-',b'0',b'+0',b'00',b'1',b'+001',b'-1',b'1x',b' 1',b'9'*16,b'9'*17,
                b'18446744073709551614',b'18446744073709551615',b'18446744073709551616',b'000000000000000000001',b'\xff']
     write_tsv(out/'numeric-cases.tsv',['component_hex','digit_count','selected_loop','parsed_u64_or_reject'],
@@ -612,7 +658,7 @@ def collect(im, out):
     filters=[]
     for marker_flag in [False,True]:
         for height in [9,10,11,14,15,16,19,20,21]:
-            filters.append([int(marker_flag),height,10,20,15,int(archive_selected(marker_flag,height,10,20,15))])
+            filters.append([strict_int(marker_flag),height,10,20,15,strict_int(archive_selected(marker_flag,height,10,20,15))])
     write_tsv(out/'archive-filter-cases.tsv',['marker_test_true','height','lower_inclusive','upper_exclusive','max_inclusive','selected'],filters)
     merge_cases=[]
     for left in [0,1,2,255,U64_MAX]:
@@ -621,7 +667,7 @@ def collect(im, out):
     write_tsv(out/'merge-cases.tsv',['left_u64','right_u64','forward_choice','backward_choice'],merge_cases)
     dates=[]
     for local,previous in [(False,None),(True,False),(True,True)]:
-        dates.append([int(local),'' if previous is None else int(previous),date_transition(local,previous)])
+        dates.append([strict_int(local),'' if previous is None else strict_int(previous),date_transition(local,previous)])
     write_tsv(out/'date-cases.tsv',['local_date_nonzero','previous_date_nonzero','selected_branch'],dates)
     flow=[]
     for mode in [0,1]:
@@ -630,9 +676,9 @@ def collect(im, out):
                 for name in [18,19,20,21,33]:
                     result=maintenance_flow(mode,bool(first_err),None if second_err is None else bool(second_err),name,params)
                     flow.append([mode,first_err,'' if second_err is None else second_err,name,
-                                 int(result['first_error_log_boundary']),int(result['second_helper_called']),
-                                 int(result['second_error_log_boundary']),int(result['second_error_drop']),
-                                 int(result['outer_completion_on_normal_returns'])])
+                                 strict_int(result['first_error_log_boundary']),strict_int(result['second_helper_called']),
+                                 strict_int(result['second_error_log_boundary']),strict_int(result['second_error_drop']),
+                                 strict_int(result['outer_completion_on_normal_returns'])])
     write_tsv(out/'flow-cases.tsv',['mode_bit','first_helper_error','second_helper_error','name_byte','first_error_log_boundary',
                                      'second_helper_called','second_error_log_boundary','second_error_drop',
                                      'outer_completion_on_normal_returns'],flow)
