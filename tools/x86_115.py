@@ -639,6 +639,12 @@ def decode(read, va):
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
+        if two == 0x2F and opsize:
+            reg, rm = modrm(True)
+            return finish("comisd", ("x", reg), rm, 8)
+        if two == 0x2F and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("comiss", ("x", reg), rm, 4)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -1571,6 +1577,26 @@ class Machine:
             self.set_low(row.a[1], to_bits(result))
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+            unordered = left != left or right != right
+            self.of = self.sf = self.af = False
+            self.pf = unordered
+            self.zf = unordered or left == right
+            self.cf = unordered or left < right
+            self.unsupported_flags.clear()
+        elif op == "comisd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+            unordered = left != left or right != right
+            self.of = self.sf = self.af = False
+            self.pf = unordered
+            self.zf = unordered or left == right
+            self.cf = unordered or left < right
+            self.unsupported_flags.clear()
+        elif op == "comiss":
+            left_bits = self.xmm[row.a[1]] & MASK[4]
+            right_bits = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                          else self.memory.read(self.address(row.b), 4))
+            left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+            right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
             unordered = left != left or right != right
             self.of = self.sf = self.af = False
             self.pf = unordered
