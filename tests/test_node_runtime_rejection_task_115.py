@@ -35,6 +35,7 @@ class RejectionTask(unittest.TestCase):
         return REBUILD.WRITER.copies(self.compiled, self.document, self.rules, REBUILD.ONCE, code)
 
     def test_manifest(self):
+        self.assertEqual({relative for _, relative in parse_manifest(PACKET / 'MANIFEST.sha256')}, {'README.md', 'build.sh', 'compiled.json', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/base/src/metrics.rs', 'probe/base/src/records.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/node/Cargo.toml', 'probe/node/src/connections.rs', 'probe/node/src/lib.rs', 'probe/node/src/others.rs', 'rebuild.py', 'rebuilt.bin', 'records.json'})
         for expected, relative in parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(digest(resolved(ROOT, PACKET, relative)), expected)
 
