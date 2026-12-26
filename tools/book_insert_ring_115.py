@@ -431,7 +431,11 @@ def decode(read, va):
             # stays undecodable). The source is 64 bits, not 128.
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufw", ("x", reg), rm, 8, target=value)
+            # MM registers are 3 bits: REX.R/REX.B do not extend them
+            # (REX.B still extends a memory base, left untouched).
+            if rm[0] == "x":
+                rm = ("x", rm[1] & 7)
+            return finish("pshufw", ("x", reg & 7), rm, 8, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")

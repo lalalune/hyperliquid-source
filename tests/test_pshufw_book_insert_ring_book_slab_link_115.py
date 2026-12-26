@@ -83,6 +83,23 @@ class PshufwTests(unittest.TestCase):
                              0x1111111111111111)
             self.assertTrue(emu.cf and emu.zf and emu.sf and emu.of)
 
+    def test_rex_does_not_extend_mm_registers(self):
+        for mod in MODULES:
+            # REX.R (44), REX.B (41) and both (45) must wrap mm1/mm2,
+            # not address xmm9/xmm10: MM registers are only 3 bits.
+            for rex in ("44", "41", "45"):
+                row = decode(mod, bytes.fromhex(rex + "0f70ca1b"))
+                self.assertEqual((row.a, row.b), (("x", 1), ("x", 2)))
+            emu, _ = run(mod, bytes.fromhex("450f70ca1b"),
+                         xmm={1: 0xDEAD << 64, 2: SRC,
+                              9: 0x9999, 10: 0x8888})
+            self.assertEqual(emu.xmm[1],
+                             (0xDEAD << 64) | 0x1111222233334444)
+            self.assertEqual((emu.xmm[9], emu.xmm[10]), (0x9999, 0x8888))
+            # REX.B still extends a memory base: 49 0f70 0a = [r10].
+            row = decode(mod, bytes.fromhex("490f700ae4"))
+            self.assertEqual(row.b, ("m", 10, None, 1, 0, False))
+
     def test_execute_memory_source_reads_64_bits(self):
         for mod in MODULES:
             emu, _ = run(mod, bytes.fromhex("0f700a1b"), rdx=0x2000,
