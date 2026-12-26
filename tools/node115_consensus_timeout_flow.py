@@ -207,7 +207,7 @@ def decode(read, va):
             pass
         elif byte == 0x64:
             fs = True
-        elif byte != 0x2E:
+        elif byte not in (0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65):
             break
         pos += 1
     if 0x40 <= window[pos] <= 0x4F:
