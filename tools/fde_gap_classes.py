@@ -3,6 +3,13 @@
 
 Static only: GNU objdump decodes bytes of the authenticated captured binary; nothing is executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import collections
@@ -26,7 +33,7 @@ RELOCATION_KINDS = {8: 'relative', 37: 'irelative'}  # R_X86_64_RELATIVE, R_X86_
 PREFIXES = {'data16', 'cs', 'ds'}
 FILL_MNEMONICS = {'int3', 'nop', 'nopl', 'nopw'}
 # Canonical NOP bodies after optional 0x66 prefixes and one optional 0x2e, longest first.
-NOP_BODIES = [bytes.fromhex(h) for h in ('0f1f840000000000', '0f1f8000000000', '0f1f440000', '0f1f4000', '0f1f00', '90')]
+NOP_BODIES = [strict_fromhex(h) for h in ('0f1f840000000000', '0f1f8000000000', '0f1f440000', '0f1f4000', '0f1f00', '90')]
 # One validated reader for the whole objdump-output family: the --version
 # banner, the raw instruction rows and the --no-show-raw-insn reference
 # stream are read through the same grammar table, so a line can never be
@@ -153,7 +160,7 @@ def parse_instructions(text):
             continue
         if len(match.groups()) != 3:
             raise ValueError(f'Instruction line without raw bytes: {line!r}')
-        raw = bytes.fromhex(match.group(2))
+        raw = strict_fromhex(match.group(2))
         if not 1 <= len(raw) <= MAX_INSN:
             raise ValueError(f'Instruction wider than {MAX_INSN} bytes: {line!r}')
         va = int(match.group(1), 16)
