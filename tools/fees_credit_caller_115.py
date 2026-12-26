@@ -368,6 +368,38 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x60:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vpcmpestrm", ("x", reg), rm, 16, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x61:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vpcmpestri", ("x", reg), rm, 16, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x62:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vpcmpistrm", ("x", reg), rm, 16, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x63:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vpcmpistri", ("x", reg), rm, 16, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1484,91 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcmpestrm", "vpcmpestri", "vpcmpistrm", "vpcmpistri"):
+            # AVX string compares (VEX.128.66.0F3A 60-63,
+            # vvvv reserved 1111, L=0): imm8 selects element
+            # format, aggregation and polarity per Intel SDM
+            # 4.1; explicit forms take lengths from EAX/EDX
+            # (absolute value, capped at the element count),
+            # implicit forms stop at the first null element.
+            # Mask forms write XMM0, index forms write ECX;
+            # CF/ZF/SF/OF follow the SDM, AF/PF cleared.
+            imm = row.target & 0xFF
+            size = 16 if imm & 1 else 8
+            count = 128 // size
+            signed = bool(imm & 2)
+            def elems(value):
+                out = []
+                for i in range(count):
+                    e = (value >> (size * i)) & ((1 << size) - 1)
+                    if signed and e >> (size - 1):
+                        e -= 1 << size
+                    out.append(e)
+                return out
+            dst = elems(self.xmm[row.a[1]])
+            src = elems(self.vector(row.b))
+            if op.startswith("vpcmpestr"):
+                def expl(reg):
+                    v = self.regs[reg] & MASK[4]
+                    if v >> 31:
+                        v = (1 << 32) - v
+                    return min(v, count)
+                dlen, slen = expl(0), expl(2)
+            else:
+                dlen = next((i for i, e in enumerate(dst) if e == 0), count)
+                slen = next((i for i, e in enumerate(src) if e == 0), count)
+            agg = (imm >> 2) & 3
+            res = 0
+            if agg == 0:  # equal any: src element in dest set
+                for j in range(count):
+                    if j < slen and any(i < dlen and src[j] == dst[i]
+                                        for i in range(count)):
+                        res |= 1 << j
+            elif agg == 1:  # ranges: dest holds bound pairs
+                for j in range(count):
+                    if j < slen and any(
+                            2 * i + 1 < dlen
+                            and dst[2 * i] <= src[j] <= dst[2 * i + 1]
+                            for i in range(count // 2)):
+                        res |= 1 << j
+            elif agg == 2:  # equal each
+                for i in range(count):
+                    if (i < dlen and i < slen and dst[i] == src[i]) or                             (i >= dlen and i >= slen):
+                        res |= 1 << i
+            else:  # equal ordered: dest substring search in src
+                for j in range(count):
+                    ok = True
+                    for i in range(count):
+                        if i >= dlen:
+                            break
+                        if j + i >= slen or src[j + i] != dst[i]:
+                            ok = False
+                            break
+                    if ok and dlen:
+                        res |= 1 << j
+            if imm & 0x10:  # negative polarity
+                if imm & 0x20:  # masked by src validity
+                    res ^= (1 << slen) - 1
+                else:
+                    res ^= (1 << count) - 1
+            self.cf = bool(res)
+            self.zf = slen < count
+            self.sf = dlen < count
+            self.of = bool(res & 1)
+            self.af = self.pf = False
+            if op.endswith("m"):
+                if imm & 0x40:
+                    mask = (1 << size) - 1
+                    self.xmm[0] = sum(
+                        (mask if res >> i & 1 else 0) << (size * i)
+                        for i in range(count))
+                else:
+                    self.xmm[0] = res
+            elif res:
+                bits = [i for i in range(count) if res >> i & 1]
+                self.regs[1] = bits[-1] if imm & 0x40 else bits[0]
+            else:
+                self.regs[1] = count
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
