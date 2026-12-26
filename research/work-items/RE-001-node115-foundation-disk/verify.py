@@ -86,7 +86,25 @@ def bind(im,a,b,op,roots,exports):
     return item
 
 
+EXPECTED_LIB_RS_EXACT = ['pub use sysinfo::System;']
+
+def lib_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LIB_RS_EXACT else 'lib.rs'
+
+EXPECTED_CARGO_TOML_EXACT = ['[workspace]', '[package]', 'name="diskprobe"', 'edition="2024"', 'version="0.1.0"', '[lib]', 'path="lib.rs"', '[dependencies]', 'sysinfo="=0.29.11"', '[profile.release]', 'overflow-checks=true', 'lto="thin"']
+
+def cargo_toml_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CARGO_TOML_EXACT else 'Cargo.toml'
+
+
 def verify(im,selected,exports):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if lib_rs_exact_mismatch(open(_exact_dir / 'lib.rs').read().splitlines()):
+        raise AssertionError('lib.rs exact mismatch')
+    if cargo_toml_exact_mismatch(open(_exact_dir / 'Cargo.toml').read().splitlines()):
+        raise AssertionError('Cargo.toml exact mismatch')
     roots = {a:n for a,(n,_,_) in selected.items()}
     records,repeated,raw = [],[],bytearray()
     for a,(_,method,dep) in METHODS.items():
