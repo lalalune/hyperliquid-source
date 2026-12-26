@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3912-hip3-sub-deployer-content-459ec70",
+   "label": "serde ContentSerializer::serialize_newtype_struct for a collection of HIP-3 SetSubDeployerInput records",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 73002096,
+   "end": 73003937,
+   "target_body_sha256": "4d5681c1aae9da9e7f940696036865de1f31bf439bde777559d10f00e9589704",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-hip3-sub-deployer-content-115/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1841,
+    "body_sha256": "97c35cbd31787d2529791d70df4dca75ec8969450bd8b6373af4b94535e8801b"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete #115 .text FDE with nested HIP-3 variant and Address serializers.",
+   "evidence": "research/work-items/RE-010-i3912-hip3-sub-deployer-content-115/record.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3912-hip3-sub-deployer-content-115/record.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3912-hip3-sub-deployer-content-45a09f0",
+   "label": "serde ContentSerializer::serialize_newtype_struct for a collection of HIP-3 SetSubDeployerInput records (MessagePack candidate, unequal length)",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 73009648,
+   "end": 73011651,
+   "target_body_sha256": "1025490423c7045d1f3c92b5a0d64cca65652e9e355b9b71ddf159bdd844cee3",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-hip3-sub-deployer-content-115/rmp.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1955,
+    "body_sha256": "ac50af1457e94e7978a4996920d56cf25102c88a1bab7f5c515d5c4262ae29ba"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete #115 .text FDE with nested HIP-3 variant and Address serializers.",
+   "evidence": "research/work-items/RE-010-i3912-hip3-sub-deployer-content-115/record.json",
+   "comparison_mode": "extent-mismatch"
+  }
+ ]
+}
