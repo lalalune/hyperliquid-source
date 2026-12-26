@@ -493,6 +493,8 @@ class ObjectLibrary:
     the pthread_once guards that make register() and
     default_init() run exactly once."""
 
+    _default_instance = None
+
     def __init__(self):
         self.map = UnorderedMap()
         self.name = REGISTRY_NAME
@@ -510,7 +512,9 @@ class ObjectLibrary:
         fills the control block (vtable 0x64D00F0, counts
         0x100000001), zeroes the mutex, builds the map (1 bucket)
         and the name "default"; later calls return the holder."""
-        return ObjectLibrary()
+        if ObjectLibrary._default_instance is None:
+            ObjectLibrary._default_instance = ObjectLibrary()
+        return ObjectLibrary._default_instance
 
     # -- 0x61f8700 count ------------------------------------------------
     def count(self):
