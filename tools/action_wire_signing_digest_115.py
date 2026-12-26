@@ -566,6 +566,14 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and window[pos] == 0xF6 and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm()
+            return finish("adcx", ("r", reg), rm, 8 if wide else 4)
+        if two == 0x38 and window[pos] == 0xF6 and rep and not opsize and not repne:
+            pos += 1
+            reg, rm = modrm()
+            return finish("adox", ("r", reg), rm, 8 if wide else 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1463,6 +1471,20 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("adcx", "adox"):
+            # Multi-precision add with carry (66 0F 38 F6 adcx,
+            # F3 0F 38 F6 adox): adcx adds the source and CF to
+            # the destination and writes only CF, adox does the
+            # same through OF, so the two carry chains can run
+            # in parallel; every other flag is preserved.
+            carry = int(self.cf) if op == "adcx" else int(self.of)
+            total = ((self.regs[row.a[1]] & MASK[row.width])
+                     + self.get(row.b, row.width) + carry)
+            if op == "adcx":
+                self.cf = total > MASK[row.width]
+            else:
+                self.of = total > MASK[row.width]
+            self.put(row.a, row.width, total)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
