@@ -541,6 +541,15 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0x5B and not repne:
+            # Packed dword conversions: no prefix CVTDQ2PS, 66
+            # CVTPS2DQ, F3 CVTTPS2DQ; F2 0F 5B is #UD.
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvttps2dq", ("x", reg), rm, 16)
+            if opsize:
+                return finish("cvtps2dq", ("x", reg), rm, 16)
+            return finish("cvtdq2ps", ("x", reg), rm, 16)
         if two == 0x51:
             reg, rm = modrm(True)
             if repne:
@@ -1387,6 +1396,31 @@ class Machine:
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            # Packed conversions over all four dword lanes, per
+            # Intel SDM: CVTDQ2PS rounds to nearest even (MXCSR
+            # default), CVTPS2DQ rounds to nearest even and
+            # CVTTPS2DQ truncates; NaN, infinity and overflow
+            # give the indefinite integer 0x80000000.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                bits = (src >> (32 * lane)) & MASK[4]
+                if op == "cvtdq2ps":
+                    value = bits - (1 << 32) if bits & SIGN[4] else bits
+                    lane_bits = struct.unpack(
+                        "<I", struct.pack("<f", float(value)))[0]
+                else:
+                    value = struct.unpack(
+                        "<f", struct.pack("<I", bits))[0]
+                    if value != value or not -2147483648.0 <= value < 2147483648.0:
+                        lane_bits = 0x80000000
+                    elif op == "cvttps2dq":
+                        lane_bits = int(value) & MASK[4]
+                    else:
+                        lane_bits = round(value) & MASK[4]
+                result |= lane_bits << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
             bound = float(1 << (8 * row.width - 1))
