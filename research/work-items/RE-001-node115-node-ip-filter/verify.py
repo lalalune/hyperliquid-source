@@ -282,7 +282,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_RELATIONS_JSON_EXACT = {'counterfactuals': [{'mode': 0, 'mutated_record_keep': [False, False], 'new_byte': 3, 'operand': 'special query result', 'original_record_keep': [True, True], 'query': 2, 'va': '0x4fbf450'}, {'mode': 3, 'mutated_record_keep': [True, True], 'new_byte': 2, 'operand': 'mode selector', 'original_record_keep': [True, False], 'query': 2, 'va': '0x5b2b16f'}, {'mode': 0, 'mutated_record_keep': [False, False], 'new_byte': 132, 'operand': 'collector polarity', 'original_record_keep': [False, True], 'query': 0, 'va': '0x5b7bde5'}], 'limits': 'The query routine remains opaque; raw 0/1/2 meanings are not assigned. All 256 byte values are a local projection domain, not proof of reachable query outputs. Timing, tracing, locks, sorting, deduplication, allocation and IP-policy semantics are not reconstructed. No target execution or emulation.', 'native_operands': {'collector_branches': ['0f85', '0f84', '741d'], 'mode_value': 3, 'report_flag_branch': '0f84', 'special_result': [2, 2]}, 'order': ['collect with side-vector recording', 'rebuild collection', 'store 32-byte rebuilt header', 'optional report', 'copy 104-byte state to output'], 'partition': {'plain_drop': 65024, 'plain_keep': 256, 'record_drop': 1, 'record_keep': 255}, 'query_mode_cases': 65536, 'report_cases': 131072, 'report_counterfactual': {'count': 1, 'flag': 0, 'mode': 3, 'new_byte': 133, 'va': '0x5b2b252'}, 'report_true_cases': 255, 'rows': [{'kept': 'all modes', 'query_low_byte': 0, 'record': False}, {'kept': 'mode != 3', 'query_low_byte': 2, 'record': True}, {'kept': False, 'query_low_byte': 'all other byte values', 'record': False}]}
+
+def relations_json_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_JSON_EXACT else 'relations.json'
+
+EXPECTED_VALIDATION_JSON_EXACT = {'base_commit': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'platform': 'macOS arm64; static analysis of Linux x86-64 ELF', 'tools': {'python': ['Python 3.14.7'], 'capstone': ['5.0.7'], 'gnu': ['GNU objdump (GNU Binutils) 2.47.20260726', 'Copyright (C) 2026 Free Software Foundation, Inc.'], 'llvm': ['Homebrew LLVM version 18.1.4', '  Optimized build.']}, 'baseline': {'command': 'make doctor verify test catalogue-check reproduce', 'result': 'PASS', 'test_modules': 76, 'reported_cases': 382, 'skips': 3, 'provenance': 'Reused the completed baseline from the exact unchanged base commit and same tools/environment retained in contribution #2200. Fresh make doctor verify also passed before this research in /private/tmp/hl-contribution17. No new full baseline run claimed.', 'log': 'baseline.log.gz'}, 'documented_skips': ['Pinned official libcore archive not supplied (HL_RE014_LIBCORE).', 'Nonce-ring test requires explicit Rust compiler and Capstone 5.0.6; host static checker uses Capstone 5.0.7.', 'Native JDK does not have a separate nested JRE.'], 'agent_metadata': {'provider': 'OpenAI', 'model': 'gpt-6-astra', 'client': 'codex-desktop', 'client_version': '26.1027.61615', 'client_version_source': 'CFBundleShortVersionString of the current desktop host application'}, 'contribution_checks': {'command': 'make doctor verify test catalogue-check reproduce', 'result': 'PASS', 'test_modules': 77, 'reported_cases': 386, 'skips': 3, 'log': 'validation.log.gz', 'log_redactions': 'Local home and analysis-venv paths replaced with placeholders; results unchanged.'}, 'captured_code_executed_or_emulated': False, 'hosted_ci': 'not observed', 'container_validation': 'not performed', 'progress_gates': 'unchanged', 'packet_checks': {'bodies': 5, 'bytes': 7295, 'instructions': 1474, 'deep_corruption_rejections': 81, 'relations': 'relations.json'}, 'final_metadata_check': 'Full suite ran before recording its own result and refreshed audit. Packet manifests, doctor, verify, catalogue-check and reproduce were checked again after this metadata update; follow-up output retained outside the packet to avoid self-hashing.'}
+
+def validation_json_exact_mismatch(value):
+    return None if value == EXPECTED_VALIDATION_JSON_EXACT else 'validation.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relations_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
+    if validation_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'validation.json'))):
+        raise AssertionError('validation.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
