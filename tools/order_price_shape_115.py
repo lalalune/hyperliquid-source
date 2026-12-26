@@ -420,6 +420,12 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0xCF:
+            # GF2P8MULB xmm, xmm/m128 (66 0F 38 CF): bytewise GF(2^8)
+            # multiplication modulo x^8+x^4+x^3+x+1; no flags change.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("gf2p8mulb", ("x", reg), rm, 16)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1160,6 +1166,19 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "gf2p8mulb":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for lane in range(16):
+                a = left >> 8 * lane & 0xFF
+                b, product = right >> 8 * lane & 0xFF, 0
+                for _ in range(8):
+                    if b & 1:
+                        product ^= a
+                    a = (a << 1 ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                result |= product << 8 * lane
+            self.xmm[row.a[1]] = result
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
