@@ -291,8 +291,11 @@ def shard(records):
 
 
 def stable(data):
+    # A single serde_core v0 crate disambiguator varies across build roots.
+    # Keep its name, trait path and all other crates exact. Repeated uses
+    # must agree, including both collect_seq references.
     symbols = {}
-    return re.sub(rb"\.llvm\.[0-9]+|anon\.[0-9a-f]{32}",
+    return re.sub(rb"\.llvm\.[0-9]+|anon\.[0-9a-f]{32}|Cs[0-9A-Za-z]+(?=_10serde_core3ser)",
                   lambda m:symbols.setdefault(m[0], f"@{len(symbols)}".encode()), data)
 
 
