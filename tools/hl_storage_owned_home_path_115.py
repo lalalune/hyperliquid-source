@@ -554,6 +554,24 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x5B and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtdq2ps", ("x", reg), rm, 16)
+        if two == 0x5B and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtps2dq", ("x", reg), rm, 16)
+        if two == 0x5B and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("cvttps2dq", ("x", reg), rm, 16)
+        if two == 0xE6 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("cvtpd2dq", ("x", reg), rm, 16)
+        if two == 0xE6 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cvttpd2dq", ("x", reg), rm, 16)
+        if two == 0xE6 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtdq2pd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1432,6 +1450,56 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq", "cvtpd2dq", "cvttpd2dq", "cvtdq2pd"):
+            # Packed int/float conversions (0F 5B / 0F E6 with
+            # 66/F2/F3 prefixes): cvtdq2ps converts four signed
+            # dwords to float32, cvtps2dq/cvttps2dq convert four
+            # float32 to signed dwords (round-to-nearest-even /
+            # truncate, indefinite 0x80000000 on overflow or NaN),
+            # cvtpd2dq/cvttpd2dq convert two float64 to two dwords
+            # in the low half with the high half zeroed, and
+            # cvtdq2pd converts two signed dwords (an exact 64-bit
+            # memory source) to two float64.
+            def _to_int(value, trunc):
+                if value != value or value in (float("inf"), float("-inf")):
+                    return 0x80000000
+                rounded = int(value) if trunc else round(value)
+                if -0x80000000 <= rounded < 0x80000000:
+                    return rounded & MASK[4]
+                return 0x80000000
+            if op == "cvtdq2pd" and row.b[0] != "x":
+                source = int.from_bytes(self.memory.bytes_at(
+                    self.address(row.b), 8), "little")
+            else:
+                source = self.vector(row.b)
+            result = 0
+            if op == "cvtdq2ps":
+                for lane in range(4):
+                    value = source >> (32 * lane) & MASK[4]
+                    if value & SIGN[4]:
+                        value -= 1 << 32
+                    bits = struct.unpack("<I", struct.pack(
+                        "<f", float(value)))[0]
+                    result |= bits << (32 * lane)
+            elif op in ("cvtps2dq", "cvttps2dq"):
+                for lane in range(4):
+                    value = struct.unpack("<f", struct.pack(
+                        "<I", source >> (32 * lane) & MASK[4]))[0]
+                    result |= _to_int(value, op == "cvttps2dq") << (32 * lane)
+            elif op in ("cvtpd2dq", "cvttpd2dq"):
+                for lane in range(2):
+                    value = struct.unpack("<d", struct.pack(
+                        "<Q", source >> (64 * lane) & MASK[8]))[0]
+                    result |= _to_int(value, op == "cvttpd2dq") << (32 * lane)
+            else:  # cvtdq2pd
+                for lane in range(2):
+                    value = source >> (32 * lane) & MASK[4]
+                    if value & SIGN[4]:
+                        value -= 1 << 32
+                    bits = struct.unpack("<Q", struct.pack(
+                        "<d", float(value)))[0]
+                    result |= bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
