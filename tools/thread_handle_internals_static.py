@@ -407,10 +407,15 @@ class Elf:
     def relocations(self):
         """va -> (type, addend) for every .rela.dyn entry."""
         _addr, off, size = self.sections['.rela.dyn']
+        if size % 24:
+            raise ValueError('invalid .rela.dyn section')
         out = {}
         for i in range(size // 24):
             r_off, r_info, r_add = struct.unpack_from(
                 '<QQq', self.data, off + i * 24)
+            if r_off in out:
+                raise ValueError(
+                    f'duplicate relocation offset {r_off:#x}')
             out[r_off] = (r_info & 0xffffffff, r_add)
         return out
 
