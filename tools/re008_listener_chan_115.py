@@ -380,6 +380,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xFF and (window[pos] >> 3) & 7 == 6:
+        reg, rm = modrm()
+        return finish("pushrm", rm, w=2 if opsize and not wide else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1047,6 +1050,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "pushrm":
+            self.push(self.get(row.a, width), width)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
