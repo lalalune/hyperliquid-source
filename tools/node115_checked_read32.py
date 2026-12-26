@@ -251,8 +251,8 @@ def generate(out, data):
     files = {'records.json': json.dumps(r, indent=2) + '\n', 'README.md': render_readme(r), 'verify.py': VERIFY}
     out.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
-        (out / name).write_text(content, encoding='utf-8')
-    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256(files[n].encode()).hexdigest() + '  ' + n + '\n' for n in sorted(files)), encoding='utf-8')
+        (out / name).write_text(content, encoding='utf-8', newline="\n")
+    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256(files[n].encode()).hexdigest() + '  ' + n + '\n' for n in sorted(files)), encoding='utf-8', newline="\n")
 
 
 if __name__ == '__main__':
