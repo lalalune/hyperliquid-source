@@ -1,0 +1,171 @@
+"""RE-009 #3923: reconcile first-party ABCI unwind results for Linux node #115."""
+import argparse
+from collections import Counter
+import csv
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+ITEMS = ROOT / "research/work-items"
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress as bp
+import unwind_registry as registry
+from unwind_registry import uc, require
+
+FIELDS = ("start", "end", "id", "result", "evidence", "fde_bytes", "lsda_bytes", "target_record")
+RANK = {**registry.RANK, "different": 4, "open": 5}
+# Only compiler-side records. Never take a packet's target frame or its verdict.
+COMPILER_FIELDS = {"model_unwind", "source_frame", "object_frame", "source_unwind",
+                   "object/frame", "object_unwind", "compiler_frame", "compiler/frame"}
+
+
+def rows(path):
+    with path.open() as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def render(keys, records):
+    lines = ["\t".join(keys)]
+    lines.extend("\t".join(str(row[k]) for k in keys) for row in records)
+    return "\n".join(lines) + "\n"
+
+
+def classify(compiled, target):
+    require(compiled.get("start", False) is None, "expected unlinked compiler frame")
+    # The packets serialize bytes as hex and tuples as arrays. Compare the six
+    # fields consumed by unwind_compare_115, retaining JSON number/type differences.
+    def canonical(value):
+        return json.dumps(value, default=bytes.hex, sort_keys=True, allow_nan=False)
+
+    diff = [k for k in uc.FIELDS if canonical(compiled[k]) != canonical(target[k])]
+    if not diff:
+        return "equal"
+    if diff == ["cfa"] and uc.trimmed(bytes.fromhex(compiled["cfa"])) == uc.trimmed(target["cfa"]):
+        return "padding"
+    return "different"
+
+
+def supplement(target, source):
+    va = int(source["start"], 16)
+    packet = source["packet"]
+    path = (ITEMS / packet).resolve()
+    require(path.is_relative_to(ITEMS) and path.suffix == ".json", "packet path")
+    doc = bp.loads_evidence(path.read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "packet target")
+    index, field = source["index"], source["field"]
+    if index == "-":
+        require(packet == "RE-009-i3923-abci-spot-user-writer/records.json" and field == "frame",
+                "unexpected standalone frame")
+        row = doc
+    else:
+        require(index.isdecimal() and field in COMPILER_FIELDS, "compiler frame path")
+        row = doc["records"][int(index)]
+    require(row["start"] in (va, hex(va)), "packet address")
+    frame = target.frame(va)
+    body = target.body(va, frame["range"])
+    require(hashlib.sha256(body).hexdigest() == row.get("target_body_sha256", row.get("target_sha256")),
+            "packet body")
+    compiled = row
+    for part in field.split("/"):
+        compiled = compiled[part]
+    if index == "-" and "start" not in compiled:
+        # The spot-user writer serializes the object via unpack_frame without a load address.
+        compiled = dict(compiled, start=None)
+    return classify(compiled, frame)
+
+
+def rebuilt(target):
+    doc = bp.loads_evidence((HERE / "frames.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "rebuild target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va not in seen and row["end"] == target.fdes[va]["end"], "rebuild extent")
+        seen.add(va)
+        name = row["packet"]
+        require(Path(name).name == name and name.startswith("RE-009-"), "rebuild packet")
+        source = bp.loads_evidence((ITEMS / name / "records.json").read_bytes())
+        original, = [r for r in source["records"] if r["start"] == va]
+        require(row["source_body_sha256"] == original["source_body_sha256"], "compiler digest")
+        body = target.body(va, row["end"] - va)
+        require(row["target_body_sha256"] == hashlib.sha256(body).hexdigest(), "rebuild body")
+        yield va, classify(row["compiled"], target.frame(va)), f"frames.json#{i}"
+
+
+def scope():
+    found = {}
+    for w in bp.load_registry(ROOT)["windows"]:
+        if w["target"] != "node115" or w["component"] != "abci" or w.get("dependency"):
+            continue
+        va = w["start"]
+        require(va not in found, f"duplicate ABCI start {va:#x}")
+        found[va] = w
+    return found
+
+
+def reconcile(target, windows, sources):
+    imported = registry.import_ledgers(target)
+    choices = {}
+    for va, verdict, pointer in rebuilt(target):
+        choices.setdefault(va, []).append((verdict, pointer))
+    seen = set()
+    for row in sources:
+        key = tuple(row[k] for k in ("packet", "index", "field"))
+        require(key not in seen, "duplicate supplemental record")
+        seen.add(key)
+        va = int(row["start"], 16)
+        verdict = supplement(target, row)
+        require(verdict == row["result"], "supplement changed: " + row["start"])
+        pointer = row["packet"] + "#" + row["index"] + "/" + row["field"]
+        choices.setdefault(va, []).append((verdict, pointer))
+    out = []
+    for va, w in sorted(windows.items()):
+        require(target.fdes[va]["end"] == w["end"], f"extent {va:#x}")
+        code = target.body(va, w["end"] - va)
+        require(hashlib.sha256(code).hexdigest() == w["target_body_sha256"], f"body {va:#x}")
+        results = [("open", "-")]
+        if va in imported:
+            entry = imported[va]
+            results.append((entry["result"], entry["evidence"].removeprefix("research/work-items/")))
+        results.extend(choices.get(va, ()))
+        verdict, evidence = min(results, key=lambda pair: RANK[pair[0]])
+        frame = target.frame(va)
+        fde, lsda = registry.frame_sizes(frame)
+        out.append(dict(start=hex(va), end=hex(w["end"]), id=w["id"], result=verdict,
+                        evidence=evidence, fde_bytes=fde, lsda_bytes=lsda,
+                        target_record=registry.frame_digest(frame)))
+    return out
+
+
+def summary(records):
+    totals = {}
+    for status in sorted({r["result"] for r in records}):
+        group = [r for r in records if r["result"] == status]
+        totals[status] = dict(functions=len(group), fde_bytes=sum(int(r["fde_bytes"]) for r in group),
+                              lsda_bytes=sum(int(r["lsda_bytes"]) for r in group))
+    return dict(target_sha256=uc.SHA256, functions=len(records), results=totals)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--remaining", action="store_true", help="print only rows without exact agreement")
+    args = parser.parse_args()
+    records = reconcile(uc.load_target(), scope(), rows(HERE / "supplement.tsv"))
+    text = render(FIELDS, records)
+    path = HERE / "ledger.tsv"
+    if args.write:
+        path.write_text(text)
+    else:
+        require(text == path.read_text(), "live ledger differs from snapshot")
+    if args.remaining:
+        print(render(FIELDS, [r for r in records if r["result"] != "equal"]), end="")
+    else:
+        print(json.dumps(summary(records), indent=2))
+
+
+if __name__ == "__main__":
+    main()
