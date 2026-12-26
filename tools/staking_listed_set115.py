@@ -474,6 +474,17 @@ def decode(read, va):
                 raise EvidenceError("prefetch register operand at %#x" % va)
             return finish({0: "prefetchnta", 1: "prefetcht0",
                            2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+        if two == 0x0D and not (opsize or rep or repne):
+            # PREFETCH/PREFETCHW m8: cache hints like PREFETCHNTA above.
+            # The address is never dereferenced and a bad one faults
+            # nothing, so interpreter state is untouched; /2-/7 are
+            # reserved hints and a register operand is #UD.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("prefetch register operand at %#x" % va)
+            if reg & 7 not in (0, 1):
+                raise EvidenceError("unsupported prefetch hint at %#x" % va)
+            return finish("prefetchw" if reg & 7 else "prefetch")
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
@@ -1099,7 +1110,7 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "prefetch", "prefetchw", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
