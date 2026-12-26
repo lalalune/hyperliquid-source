@@ -1201,7 +1201,7 @@ def generate(out):
     info, decoded = static_evidence(image, starts)
     m = Machine(image)
     classes, bad, count = {}, 0, 0
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("case\tlabel\tinput\toutcome\tresult\tmatch\n")
         for label, c in case_stream():
             k = KS[c["copy"]]
@@ -1220,12 +1220,12 @@ def generate(out):
             if count % ROW_EVERY == 0 or not ok:  # every case is compared; the table lists every ROW_EVERY-th one
                 fh.write(f"{count}\t{label}\t{describe(c)}\t{oc}\t{res}\t{'yes' if ok else 'NO'}\n")
             count += 1
-    with open(out / "outcome-classes.tsv", "w") as fh:
+    with open(out / "outcome-classes.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("outcome\tcases\n")
         for key in sorted(classes):
             fh.write(f"{key}\t{classes[key]}\n")
     covered = {}
-    with open(out / "coverage.tsv", "w") as fh:
+    with open(out / "coverage.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("function\tinstructions\texecuted\n")
         for st in starts:
             hit = sum(1 for va, _ in decoded[st] if va in m.seen)
@@ -1233,7 +1233,7 @@ def generate(out):
             fh.write(f"{st:#x}\t{len(decoded[st])}\t{hit}\n")
     per_label = control_cases(image, None)
     ctl = controls(image, per_label)
-    with open(out / "negative-controls.tsv", "w") as fh:
+    with open(out / "negative-controls.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("kind\tcontrol\tdetected\n")
         for r in ctl:
             fh.write("\t".join(str(x) for x in r) + "\n")
@@ -1250,14 +1250,14 @@ def generate(out):
               "balance_bucket": {"stride": BUCKET, "key": "0x0", "balance": "0x40", "flags": "0xa4"},
               "journal_entry": {"stride": "0x58", "kinds": {"1": "destruct", "2": "touch", "4": "balance-only transfer"}},
               "results": {"success": 3, "static_call": 0x28, "underflow": 0x2c, "out_of_gas": 0x20, "invalid": 0x24}}
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": count, "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": len(classes), "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(ctl),
                                                    "negative_detected": detected, "mismatches": bad},
-                                                  indent=2, sort_keys=True) + "\n")
+                                                  indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
