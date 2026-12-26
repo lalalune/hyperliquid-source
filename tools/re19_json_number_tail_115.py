@@ -377,6 +377,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38
+            and window[pos + 1] in (0x17, 0x42)):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        if two == 0x17:
+            return finish("ptest", ("x", reg), rm, 16)
+        value = immediate(1) & 0xFF
+        return finish("mpsadbw", ("x", reg), rm, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1075,6 +1084,21 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "ptest":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.zf = left & right == 0
+            self.cf = ~left & right & ((1 << 128) - 1) == 0
+        elif op == "mpsadbw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            out = 0
+            for i in range(8):
+                a_off = 4 * ((row.target >> 2 & 1) + (1 if i >= 4 else 0))
+                b_off = 4 * (row.target & 1) + (i & 3)
+                total = sum(abs((left >> (8 * (a_off + j)) & 0xFF)
+                                - (right >> (8 * (b_off + j)) & 0xFF))
+                            for j in range(4))
+                out |= total << (16 * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
