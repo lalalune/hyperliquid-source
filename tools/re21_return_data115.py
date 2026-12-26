@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Extract selected node-115 return-data and output-action evidence offline."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -447,7 +454,7 @@ def field_rows(data,sec):
     out=[]
     groups={}
     for group,consumer,site,hexprefix,width in FIELD_SITES:
-        prefix=bytes.fromhex(hexprefix)
+        prefix=strict_fromhex(hexprefix)
         raw=read_va(data,sec,site,len(prefix)+width,True)
         if not raw.startswith(prefix):
             raise ValueError('field instruction mismatch')
@@ -479,7 +486,7 @@ STORE_LANES = [
 def shaped_displacement(data, sec, site, prefix_hex, width, signed=False):
     if type(data) not in (bytes, bytearray) or type(sec) not in (list, tuple) or type(site) is not int or type(prefix_hex) is not str or type(width) is not int or type(signed) is not bool:
         raise ValueError('shaped_displacement requires exact bytes/bytearray data, exact list/tuple sec, exact int site/width, exact str prefix_hex and exact bool signed')
-    prefix = bytes.fromhex(prefix_hex)
+    prefix = strict_fromhex(prefix_hex)
     if width not in (0,1):
         raise ValueError('unsupported selected displacement width')
     raw = read_va(data,sec,site,len(prefix)+width,True)
@@ -492,13 +499,13 @@ def lane_rows(data, sec):
     out = []
     for load, prefix, width, swap, swap_hex, store, store_prefix in LOAD_LANES:
         memory = shaped_displacement(data,sec,load,prefix,width)
-        checked_bytes(data,sec,swap,bytes.fromhex(swap_hex))
+        checked_bytes(data,sec,swap,strict_fromhex(swap_hex))
         stack = shaped_displacement(data,sec,store,store_prefix,1,True) + 32
         for j in range(8):
             out.append(['load',memory + 7-j,stack+j,hex(load),hex(swap),hex(store)])
     for load, prefix, width, swap, swap_hex, store, store_prefix, store_width in STORE_LANES:
         stack = shaped_displacement(data,sec,load,prefix,width)
-        checked_bytes(data,sec,swap,bytes.fromhex(swap_hex))
+        checked_bytes(data,sec,swap,strict_fromhex(swap_hex))
         memory = shaped_displacement(data,sec,store,store_prefix,store_width)
         for j in range(8):
             out.append(['store',stack+7-j,memory+j,hex(load),hex(swap),hex(store)])
@@ -577,7 +584,7 @@ def vtable_rows(data,sec,rel):
 
     rows=[]
     for label,site,prefix,slot,table,clone,drop in VTABLES:
-        raw,_=rip_target(data,sec,site,slot,bytes.fromhex(prefix))
+        raw,_=rip_target(data,sec,site,slot,strict_fromhex(prefix))
         relative_target(rel[slot],table)
         relative_target(rel[table],clone)
         relative_target(rel[table+0x20],drop)
@@ -642,7 +649,7 @@ def extract(data, out):
     digest(data,TARGET)
     sec = sections(data)
     for va, raw in CHECKS:
-        checked_bytes(data,sec,va,bytes.fromhex(raw))
+        checked_bytes(data,sec,va,strict_fromhex(raw))
     functions, bystart = selected_fdes(data,sec)
     opcode_slots = {TABLE + op*8 for op,_,_ in OPCODES}
     vtable_slots={0x64df8c0,0x64df8c8,0x64040c0,0x64040e0,0x64040e8,0x6404108,SHARED_TABLE,SHARED_TABLE+0x20}
@@ -775,7 +782,7 @@ def legacy_check(data, current):
                 (0x26be8d2,'4088b7f3010000488b442408488b4c2410488b5424184889542440488b5424204889542448488944243048894c24380f1087d80100000f29442450488b87e801000048894424604989fe488d9f500100004889dfe8455e0c00'),
                 (0x26beaf0,'be02000000e936fcffff')]
     for va,raw in historical:
-        checked_bytes(data,oldsec,va,bytes.fromhex(raw))
+        checked_bytes(data,oldsec,va,strict_fromhex(raw))
     legacy_edges=[]
     for label,site,target in [('gas_sufficient',0x26bdce0,0x26bdcee),
                               ('source_inside',0x26bdd13,0x26bdd2a),
@@ -807,7 +814,7 @@ def legacy_check(data, current):
             'target_key_va':hex(0x64c0750),'target_callback_slot':hex(0x64c0748),
             'target_callback':hex(newrel[0x64c0748]['addend']),
             'key_bytes':oldkey.hex(),'legacy_selected_edges':legacy_edges,
-            'legacy_instruction_windows':[{'va':hex(va),'raw':read_va(data,oldsec,va,len(bytes.fromhex(raw)),True).hex()} for va,raw in historical]}
+            'legacy_instruction_windows':[{'va':hex(va),'raw':read_va(data,oldsec,va,len(strict_fromhex(raw)),True).hex()} for va,raw in historical]}
 
 
 def main():
