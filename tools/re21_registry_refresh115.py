@@ -7,6 +7,52 @@ instruction decoder. No target code or external program is executed.
 """
 from __future__ import annotations
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import csv
 import hashlib
@@ -344,18 +390,18 @@ def exception_tables(image):
 
 def correlate_calls(edges, copies, rows):
     """Join a selected call address to LSDA intervals without executing it."""
-    sites = [(x['name'], int(x['site_va'], 16)) for x in edges
+    sites = [(x['name'], strict_int(x['site_va'], 16)) for x in edges
              if x['kind'] in ('call', 'indirect-slot')]
     sites += [('set_insert_' + x['owner_va'] + '_' + str(x['index']),
-               int(x['window_va'], 16) + 29) for x in copies]
+               strict_int(x['window_va'], 16) + 29) for x in copies]
     output = []
     for name, site in sorted(sites, key=lambda item: (item[1], item[0])):
         owners = [(start, end) for start, end, _, _ in FUNCTIONS if start <= site < end]
         if len(owners) != 1:
             fail('selected call has no unique FDE')
         owner = owners[0][0]
-        matches = [row for row in rows if int(row['fde_start_va'], 16) == owner
-                   and int(row['start_va'], 16) <= site < int(row['end_va_exclusive'], 16)]
+        matches = [row for row in rows if strict_int(row['fde_start_va'], 16) == owner
+                   and strict_int(row['start_va'], 16) <= site < strict_int(row['end_va_exclusive'], 16)]
         if len(matches) > 1:
             fail('overlapping LSDA call-site intervals')
         row = matches[0] if matches else None
@@ -478,9 +524,9 @@ def refresh_decision(old, new, occupied):
     if not (0 <= old <= 255 and 0 <= new <= 255 and occupied >= 0):
         fail('invalid synthetic selector input')
     return {'old': old, 'new': new, 'context_word': occupied,
-            'selector_changed': int(old != new),
-            'rebuild_projection': int(old != new or occupied == 0),
-            'copy_extra_address': int(new > 9)}
+            'selector_changed': strict_int(old != new),
+            'rebuild_projection': strict_int(old != new or occupied == 0),
+            'copy_extra_address': strict_int(new > 9)}
 
 
 def project(image):
@@ -496,11 +542,11 @@ def project(image):
     relocations = []
     for slot, expected in sorted(SLOTS.items()):
         rel = image.relative_relocation(slot)
-        if int(rel['addend_va'], 16) != expected:
+        if strict_int(rel['addend_va'], 16) != expected:
             fail('unexpected selected relocation addend')
         relocations.append(rel)
     secret_relocation = image.relative_relocation(0x64dfa78)
-    secret_va = int(secret_relocation['addend_va'], 16)
+    secret_va = strict_int(secret_relocation['addend_va'], 16)
     secret_sections = [sec for sec in image.sections if sec['type'] == 8
                        and sec['address'] <= secret_va < sec['address'] + sec['size']]
     if len(secret_sections) != 1:
@@ -546,12 +592,12 @@ def project(image):
         fail('compact-key classification changed')
     projections = []
     candidates = [('prior_record', anchor_va + 32, anchor_bytes[32:52])]
-    candidates += [('replacement_builder', int(row['source_va'], 16), bytes.fromhex(row['key_hex']))
+    candidates += [('replacement_builder', strict_int(row['source_va'], 16), bytes.fromhex(row['key_hex']))
                    for row in copies]
     for origin, key_va, key in candidates:
         index = small_key(key, limit)
         projections.append({'origin': origin, 'key_va': hx(key_va), 'key_hex': key.hex(),
-                            'limit_exclusive': limit, 'passes_key_test': int(index is not None),
+                            'limit_exclusive': limit, 'passes_key_test': strict_int(index is not None),
                             'index_if_passes': index if index is not None else ''})
     windows = []
     for name, start, end in WINDOWS:
