@@ -334,6 +334,8 @@ def byte_stores(data, disp):
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
         if opcode == 0xc6 and (modrm >> 3) & 7 == 0:
+            if index + 4 >= len(raw):
+                continue
             begin = index - 2
         elif opcode == 0x88:
             begin = index - 2
