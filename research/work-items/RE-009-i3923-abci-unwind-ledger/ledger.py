@@ -832,7 +832,60 @@ def other_frames(target):
     yield va, classify(row["compiled"], target.frame(va)), f"frames.json#{i}"
 
 
+def check_blocking(target, record):
+    """Validate the two cleanup paths. This diagnostic never supplies a ledger verdict."""
+    va = 0x452AAB0
+    require(record["target_sha256"] == uc.SHA256 and record["start"] == va, "checkpoint target")
+    code = target.body(va, target.fdes[va]["end"] - va)
+    require(len(code) == 1033 and hashlib.sha256(code).hexdigest() == record["target_body_sha256"],
+            "checkpoint target body")
+    body = bytes.fromhex(record["body"])
+    frame = record["frame"]
+    require(frame["start"] is None and frame["range"] == len(body) == 1053, "checkpoint extent")
+    require(hashlib.sha256(body).hexdigest() == "1aebe4008b10e6c1704bf73478b0a338504bbbc6d58ec6fb2bed919b878f3fbb",
+            "checkpoint compiler body")
+    # A PC-relative relocation names its displacement, not the start of the call.
+    roles = [
+        ("panic_access_error", 9, 0x1A1, 0x1A0, 0x64E09A8),
+        ("adapter9operation", 4, 0x1B2, 0x1B1, 0x457CF60),
+        ("adapter9operation", 4, 0x2A3, 0x29F, 0x457CF60),
+        ("panic_access_error", 9, 0x37E, 0x36F, 0x64E09A8),
+        ("exit_runtime..Reset", 9, 0x3DE, 0x3CC, 0x64E61D8),
+        ("block_in_place5Reset6unwind", 9, 0x409, 0x3F5, 0x64E61E0),
+        ("_Unwind_Resume", 4, 0x412, 0x3FE, 0x63F0A50),
+    ]
+    require(len(record["calls"]) == len(roles), "checkpoint call count")
+    for call, (name, kind, source, native, dest) in zip(record["calls"], roles):
+        opcode = b"\xe8" if kind == 4 else b"\xff\x15"
+        field = native + len(opcode)
+        require(call == [source + len(opcode), kind, name] and body.startswith(opcode + bytes(4), source),
+                "checkpoint relocation")
+        require(code.startswith(opcode, native) and va + field + 4 + struct.unpack_from("<i", code, field)[0] == dest,
+                "checkpoint call destination")
+    data = bytes.fromhex(frame["lsda"])
+    parsed = uc.parse_lsda(data, 0, len(data), lambda at, raw: None)
+    require(parsed["raw"] == data and [list(s) for s in parsed["sites"]] == frame["sites"], "checkpoint sites")
+    for buf, sites, branch, panic, direct, suspended, landing, reset, cleanup, worker in (
+        (body, parsed["sites"], 0x3CF, 0x1A1, 0x1B2, 0x2A3, 0x3D6, 0x3DE, 0x401, 0x409),
+        (code, target.frame(va)["sites"], 0x3BD, 0x1A0, 0x1B1, 0x29F, 0x3C4, 0x3CC, 0x3EF, 0x3F5),
+    ):
+        def pad(pc):
+            hits = [lp for start, size, lp, _ in sites if start <= pc < start + size]
+            require(len(hits) == 1, "checkpoint call site")
+            return hits[0]
+
+        require(buf[branch] == 0xE9 and branch + 5 + struct.unpack_from("<i", buf, branch + 1)[0] == panic,
+                "shared panic call")
+        require(pad(direct) == 0 and pad(suspended) == landing and pad(panic) == cleanup, "checkpoint landing pads")
+        require(buf[landing:landing + 3] == buf[cleanup:cleanup + 3] == b"\x48\x89\xc3", "saved exception")
+        require(buf[reset + 6] == 0xEB and reset + 8 + struct.unpack_from("b", buf, reset + 7)[0] == cleanup + 3,
+                "checkpoint cleanup join")
+        require(buf[cleanup + 3:worker].startswith((b"\x48\x8d", b"\x48\x89"))
+                and buf[worker + 6:worker + 9] == b"\x48\x89\xdf", "checkpoint worker cleanup")
+
+
 def reconcile(target, windows, sources):
+    check_blocking(target, bp.loads_evidence((HERE / "blocking.json").read_bytes()))
     imported = registry.import_ledgers(target)
     choices = {}
     hst = bp.loads_evidence((ITEMS / HST).read_bytes())

@@ -173,10 +173,41 @@ Both periodic comparisons differ only in trailing frame padding.
     stops before linking. Its [frame](digest.json) and the two
     periodic frames each have four extra trailing DW_CFA_nop bytes.
 
-The only open record is the blocking wrapper at 0x452aab0. The
-[step 2-b probe](../RE-009-node115-i3923-step2-b/README.md) emits
-1,093 bytes for a 1,033-byte target. The function at 0x457cf60
-cannot supply its frame. The wrapper needs a separate matching build.
+### The open checkpoint wrapper at 0x452aab0
+
+[blocking.py](blocking.py) compares two cleanup decisions requested
+in #3923. The [new compiler object](blocking.json) is a partial result.
+The ledger leaves this row open and awards no byte or identity credit.
+
+| Build | Body bytes | Instructions | Worker reset during unwind | TLS panic call shared |
+| --- | ---: | ---: | --- | --- |
+| [Step 2-b](../RE-009-node115-i3923-step2-b/README.md) | 1,093 | 248 | inlined | no |
+| Borrowed guard | 1,053 | 235 | separate call | yes |
+| Node #115 | 1,033 | 231 | separate call | yes |
+
+The compile-only probe copies vendored Tokio 1.53.1 into a temporary
+directory. It uses the available runtime features without signal or
+process support, and parking_lot 0.12.3. It keeps the step 2-b queue
+inlining directive and threshold 120. The temporary worker source
+moves the original reset logic into one restore method. A borrowed
+guard calls an outlined helper on unwind. The normal path disarms
+the guard before invoking restore, so a panic during restore does
+not run the guard again. No production or vendored source is edited.
+
+Offsets below are relative to the start of each function. The call
+at +0x2a3 in the probe and +0x29f in the target has a landing pad
+at +0x3d6 and +0x3c4, respectively. In both, runtime reset runs
+first, then control joins the worker reset path before resume.
+The direct work call has no landing pad. The probe jumps from
++0x3cf to the existing panic call at +0x1a1. The node jumps from
++0x3bd to +0x1a0. The checker verifies these branches, actual
+relocation roles, exception table sites and target call destinations.
+
+Four additional movups instructions at +0x309 through +0x317 copy
+the 32-byte result from a stack temporary. The target passes the
+output pointer directly. Stack offsets, register choices, frame
+instructions and exception ranges still differ. These observations
+are specific to this compiler build. Runtime behavior is untested.
 
 The order build uses the original build.sh and sources. A temporary
 manifest uses the repository's vendored Linux dependencies, including
@@ -375,13 +406,14 @@ python3 -B "$p/workers.py"
 python3 -B "$p/state.py"
 python3 -B "$p/lines.py"
 python3 -B "$p/digest.py"
+python3 -B "$p/blocking.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
 The first fifteen commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth compares the live registry and evidence with the committed table.
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
 For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new

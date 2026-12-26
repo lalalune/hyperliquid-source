@@ -517,3 +517,33 @@ class AbciUnwindLedger(unittest.TestCase):
                                 ({"source_body_sha256": "00" * 32}, "compiler body")]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 ledger.digest_frame(self.target, dict(doc, records=[dict(row, **change)]))
+
+    def test_checkpoint_is_still_open(self):
+        record = json.loads((PACKET / "blocking.json").read_bytes())
+        ledger.check_blocking(self.target, record)
+        row, = [r for r in ledger.rows(PACKET / "ledger.tsv") if r["start"] == "0x452aab0"]
+        self.assertEqual((row["result"], row["evidence"]), ("open", "-"))
+        self.assertEqual(record["frame"]["range"], 1053)
+        self.assertEqual(self.target.frame(0x452AAB0)["range"], 1033)
+
+    def test_checkpoint_relocation_controls(self):
+        record = json.loads((PACKET / "blocking.json").read_bytes())
+        for index in range(len(record["calls"])):
+            calls = [list(call) for call in record["calls"]]
+            calls[index][0] += 1
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "checkpoint relocation"):
+                ledger.check_blocking(self.target, dict(record, calls=calls))
+        with self.assertRaisesRegex(ValueError, "checkpoint call count"):
+            ledger.check_blocking(self.target, dict(record, calls=record["calls"][:-1]))
+
+    def test_checkpoint_frame_controls(self):
+        record = json.loads((PACKET / "blocking.json").read_bytes())
+        body = bytearray.fromhex(record["body"])
+        body[0x3d0] ^= 1
+        frame = record["frame"]
+        for change, message in [({"body": body.hex()}, "compiler body"),
+                                ({"target_body_sha256": "00" * 32}, "target body"),
+                                ({"frame": dict(frame, range=1033)}, "extent"),
+                                ({"frame": dict(frame, sites=frame["sites"][1:])}, "sites")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                ledger.check_blocking(self.target, dict(record, **change))
