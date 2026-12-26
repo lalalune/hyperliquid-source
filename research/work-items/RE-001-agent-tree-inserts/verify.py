@@ -265,7 +265,34 @@ def exact_control(path):
                 symbol=grow.name, body=img.read(helper, 48).hex())
 
 
+import hashlib
+
+EXPECTED_ALLOCATOR_SHA256 = '826346aa0bc1088eb491a4a764114e42998e501b70a58d9cf65f20935bd10d75'
+
+def allocator_exact_mismatch(content):
+    return None if hashlib.sha256(content).hexdigest() == EXPECTED_ALLOCATOR_SHA256 else 'allocator.json'
+
+EXPECTED_GROWTH_RECORDS_SHA256 = 'efa644090fe9419915a5d8d702c03eafb5370c32f76b3ad0a07aea9ca31c3ae7'
+
+def growth_records_exact_mismatch(content):
+    return None if hashlib.sha256(content).hexdigest() == EXPECTED_GROWTH_RECORDS_SHA256 else 'growth-records.json'
+
+EXPECTED_REHASH_SHA256 = '8b1410d22f12d0436db54288d28c79a5a83b22bb7b52c7021b2f657410d31b4f'
+
+def rehash_exact_mismatch(content):
+    return None if hashlib.sha256(content).hexdigest() == EXPECTED_REHASH_SHA256 else 'rehash.json'
+
+EXPECTED_VACANT_SHA256 = '8e893f2026f30eca89be3f5046c93d0d61e23ffc62b9209d2e27a74d3d36636d'
+
+def vacant_exact_mismatch(content):
+    return None if hashlib.sha256(content).hexdigest() == EXPECTED_VACANT_SHA256 else 'vacant.json'
+
 def main():
+    require(not allocator_exact_mismatch((HERE / 'allocator.json').read_bytes()), 'allocator.json exact mismatch')
+    require(not growth_records_exact_mismatch((HERE / 'growth-records.json').read_bytes()), 'growth-records.json exact mismatch')
+    require(not rehash_exact_mismatch((HERE / 'rehash.json').read_bytes()), 'rehash.json exact mismatch')
+    require(not vacant_exact_mismatch((HERE / 'vacant.json').read_bytes()), 'vacant.json exact mismatch')
+
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("--write", action="store_true")
