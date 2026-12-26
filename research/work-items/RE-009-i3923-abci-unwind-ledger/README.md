@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,340 | 116,124 | 30,905 |
-| Padding difference | 37 | 3,096 | 1,382 |
-| Open | 15 | 1,132 | 510 |
+| Equal | 2,345 | 116,524 | 30,978 |
+| Padding difference | 39 | 3,256 | 1,495 |
+| Open | 8 | 572 | 324 |
 
-The remaining 52 rows are selected by `--remaining`. A matching
+The remaining 47 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -58,10 +58,12 @@ Every selected extent must match a target FDE and the registered body digest.
 5. [writers.py](writers.py) rebuilds 11 serializer and three exchange
    frames from seven other probes. [writers.json](writers.json) includes
    the original exchange results as controls.
-6. [copies.tsv](copies.tsv) links 15 additional starts to 13 independently
+6. [copies.tsv](copies.tsv) links 16 additional starts to 14 independently
    checked originals. Seven use the compiler supplement, six the shared
-   importer and two the user EVM row writer. These are comparisons through
-   a verified original.
+   importer, two the user EVM row writer and one the metadata serializer.
+   The 643-byte object for 0x51ae110 also matches 0x2774150 outside
+   relocation fields. The two complete target frames match, and the
+   original is independently verified by replies.json record 2.
 
 7. [waves.py](waves.py) recompiles three underlying storage and ABCI
    probes and checks 12 frames from the first-party consolidation packets.
@@ -124,6 +126,23 @@ Every selected extent must match a target FDE and the registered body digest.
     borrowed-pair object. The agent at 0x4147640 must reproduce the
     agent census body. Both [frames](sequences.json) are checked
     independently of those source digests.
+
+17. [workers.py](workers.py) reproduces six [compiler records](workers.json).
+    The quorum worker packet stores already placed code in bodies.bin.
+    The checker uses its unlinked object bytes from census.json and
+    verifies the placed file separately. The RawHash JSON decoder uses
+    the staking build. The status drop and LtHash serializer probes
+    retain their original source layout and codegen unit counts.
+    The checkpoint collector and maintenance dispatcher both have
+    four additional trailing DW_CFA_nop bytes in the object. Both
+    remain padding differences.
+
+The worker replay uses the vendored Rust sources offline. Temporary
+manifests select available dependencies, including anyhow 1.0.86,
+Serde 1.0.229 and Chrono with the now feature. The quorum, cleanup,
+LtHash and maintenance builds use the local jem_abi interface.
+Each object must reproduce its original compiler body digest. The
+verifier checks target bytes and relocation fields independently.
 
 The order build uses the original build.sh and sources. A temporary
 manifest uses the repository's vendored Linux dependencies, including
@@ -318,14 +337,15 @@ python3 -B "$p/threads.py"
 python3 -B "$p/replies.py"
 python3 -B "$p/spot.py"
 python3 -B "$p/sequences.py"
+python3 -B "$p/workers.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first eleven commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json and sequences.json. The twelfth compares the live registry and evidence with the committed table.
+The first twelve commands compare rebuilt objects with frames.json,
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json and workers.json. The thirteenth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py and sequences.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py and workers.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.

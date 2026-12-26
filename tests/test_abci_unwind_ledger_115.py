@@ -137,9 +137,9 @@ class AbciUnwindLedger(unittest.TestCase):
 
     def test_copies_need_direct_independent_evidence(self):
         rows = ledger.rows(PACKET / "copies.tsv")
-        self.assertEqual(len(rows), 15)
+        self.assertEqual(len(rows), 16)
         origins = {r["origin"] for r in rows}
-        self.assertEqual(len(origins), 13)
+        self.assertEqual(len(origins), 14)
         self.assertTrue(origins.isdisjoint(r["start"] for r in rows))
         entries = ledger.copy_index()
         for row in rows:
@@ -418,3 +418,40 @@ class AbciUnwindLedger(unittest.TestCase):
                                 ([dict(pair, target_body_sha256=agent["target_body_sha256"])], "target body")]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 list(ledger.sequence_frames(self.target, dict(doc, records=edited)))
+
+    def test_worker_frames(self):
+        doc = json.loads((PACKET / "workers.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.worker_frames(self.target, doc)}
+        self.assertEqual(results, {0x5484670: "equal", 0x36C5FA0: "equal", 0x5B1B250: "equal",
+                                   0x36C5B50: "equal", 0x3D5DCA0: "padding", 0x4D98C40: "padding"})
+        for row in doc["records"]:
+            va = row["start"]
+            if results[va] == "padding":
+                cfa = bytes.fromhex(row["compiled"]["cfa"])
+                self.assertEqual(cfa, self.target.frame(va)["cfa"] + bytes(4))
+                changed = dict(row["compiled"], cfa=(cfa[:-1] + bytes([1])).hex())
+                self.assertEqual(ledger.classify(changed, self.target.frame(va)), "different")
+
+    def test_worker_inputs(self):
+        doc = json.loads((PACKET / "workers.json").read_bytes())
+        rows = doc["records"]
+        for edited, message in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                                ([dict(rows[0], packet=rows[1]["packet"])], "address")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.worker_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            va = row["start"]
+            source, blob = ledger.worker_source(va)
+            altered = bytearray(blob)
+            altered[source["source_offset"]] ^= 1
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_slice(self.target, row, source, altered, row["end"] - va)
+
+    def test_quorum_worker_requires_unplaced_code(self):
+        doc = json.loads((PACKET / "workers.json").read_bytes())
+        row, = [r for r in doc["records"] if r["start"] == 0x5484670]
+        source, blob = ledger.worker_source(row["start"])
+        placed = (PACKET.parent / row["packet"] / "bodies.bin").read_bytes()
+        self.assertNotEqual(blob, placed)
+        with self.assertRaisesRegex(ValueError, "compiler body"):
+            ledger.check_slice(self.target, row, source, placed, len(placed))

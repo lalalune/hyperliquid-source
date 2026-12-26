@@ -636,6 +636,54 @@ def sequence_frames(target, doc):
     require(seen == SEQUENCE_INPUTS.keys(), "sequence coverage")
 
 
+WORKERS = {
+    0x5484670: ("RE-012-node115-quorum-worker-5484670", "census"),
+    0x36C5FA0: ("RE-008-node115-json-second-band", "census"),
+    0x5B1B250: ("RE-009-abci-status-drop", "census"),
+    0x36C5B50: ("RE-001-node115-abci-lthash-rmp", "census"),
+    0x3D5DCA0: ("RE-009-node115-abci-maintenance-identity", "collector"),
+    0x4D98C40: ("RE-009-node115-abci-maintenance-identity", "compiled"),
+}
+
+
+def worker_source(va):
+    packet, name = WORKERS[va]
+    folder = ITEMS / packet
+    doc = bp.loads_evidence((folder / (name + ".json")).read_bytes())
+    require(doc["sha256" if va == 0x36C5B50 else "target_sha256"] == uc.SHA256, "worker source target")
+    records = doc["windows" if va == 0x36C5FA0 else "records"]
+    source, = [r for r in records if r["start"] == va]
+    blob = (folder / ("collector.bin" if name == "collector" else "bodies.bin")).read_bytes()
+    if va == 0x5484670:
+        # bodies.bin contains the placed worker. Use the unplaced bytes from the compiler record.
+        require(hashlib.sha256(blob).hexdigest() == source["placed_sha256"] == source["target_sha256"],
+                "placed worker")
+        obj = source["source"]
+        blob = bytes.fromhex(obj["body"])
+        source = dict(source, source_offset=0, source_body_sha256=hashlib.sha256(blob).hexdigest(),
+                      target_body_sha256=source["target_sha256"], relocations=obj["relocations"])
+    elif va == 0x36C5FA0:
+        fields = [dict(r, kind=r["type"], width=4) for r in source["relocations"]]
+        source = dict(source, source_offset=source["offset"], source_body_sha256=source["body_sha256"],
+                      relocations=fields)
+    elif va == 0x36C5B50:
+        fields = [dict(r, kind=r["type"], width=r["size"]) for r in source["relocations"]]
+        source = dict(source, relocations=fields)
+    return source, blob
+
+
+def worker_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "worker target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in WORKERS and va not in seen and row["packet"] == WORKERS[va][0], "worker address")
+        seen.add(va)
+        source, blob = worker_source(va)
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"workers.json#{i}"
+    require(seen == WORKERS.keys(), "worker coverage")
+
+
 def history_frame(target, va, record, code):
     """Compare the unplaced object independently at the two insert addresses."""
     frame = target.frame(va)
@@ -700,6 +748,7 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *worker_frames(target, bp.loads_evidence((HERE / "workers.json").read_bytes())),
                                  *sequence_frames(target, bp.loads_evidence((HERE / "sequences.json").read_bytes())),
                                  *spot_frames(target, bp.loads_evidence((HERE / "spot.json").read_bytes())),
                                  *reply_frames(target, bp.loads_evidence((HERE / "replies.json").read_bytes())),
