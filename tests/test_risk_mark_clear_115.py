@@ -58,7 +58,7 @@ class RiskMarkClear115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual({name for _, name in rows}, {'research/work-items/RE-007-node115-risk-mark-clear/README.md', 'research/work-items/RE-007-node115-risk-mark-clear/offline.log', 'research/work-items/RE-007-node115-risk-mark-clear/bodies.bin', 'research/work-items/RE-007-node115-risk-mark-clear/packet.json', 'research/work-items/RE-007-node115-risk-mark-clear/records.json', 'research/work-items/RE-007-node115-risk-mark-clear/register.py', 'research/work-items/RE-007-node115-risk-mark-clear/target.objdump.txt', 'research/work-items/RE-007-node115-risk-mark-clear/variants.tsv', 'research/work-items/RE-007-node115-risk-mark-clear/verify.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
