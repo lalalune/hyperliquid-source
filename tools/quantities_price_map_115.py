@@ -442,6 +442,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x28:
+            # PMULDQ (66 0F 38 28): signed dword lanes 0 and 2 of
+            # destination and source multiply into qword lanes.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmuldq", ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1681,6 +1687,18 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
+        elif op == "pmuldq":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for shift in (0, 64):
+                one = (left >> shift) & MASK[4]
+                two = (right >> shift) & MASK[4]
+                if one & SIGN[4]:
+                    one -= 1 << 32
+                if two & SIGN[4]:
+                    two -= 1 << 32
+                result |= (one * two & MASK[8]) << shift
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
