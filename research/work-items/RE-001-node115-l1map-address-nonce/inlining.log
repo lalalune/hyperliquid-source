@@ -1,0 +1,27 @@
+A 16 CGU queue=516 sha256=f44c107282767db37b1a9efacb281d2726495d3128d8c5def942aecc93627d81
+0x79:free 0x97:tree 0xbd:empty 0x124:tree 0x142:free 0x156:empty 0x16c:empty 0x174:panic 0x18d:empty 0x195:panic 0x1ad:tuple 0x1b8:panic 0x1da:tuple 0x1ea:guard 0x1f4:resume 0x1fa:panic 0x200:panic
+B 16 CGU extra queue=262 tuple calls=4
+C 2 CGU extra value=213
+queue 0x585ff10 length=294 raw=262 outside=258 lsda=45 sha256=c74f47b96864158e3ce8006075cbc7163038e4733605daa5cba1bf8e7ef9e03a
+  0x585ff8d e87e9cf7ff value -> 0x57d9c10
+  0x585ffbd e84e9cf7ff value -> 0x57d9c10
+  0x585ffec e81f9cf7ff value -> 0x57d9c10
+  0x585fff6 ff15c4f4c700 panic -> 0x1680cab
+  0x586000d e8fe9bf7ff value -> 0x57d9c10
+  0x586001d e88e11f8ff guard -> 0x57e11b0
+  0x5860025 e8260ab900 resume -> 0x63f0a50
+  0x586002a ff1590f4c700 panic -> 0x1680cab
+  0x5860030 ff158af4c700 panic -> 0x1680cab
+guard 0x57e11b0 length=116 raw=102 outside=100 lsda=21 sha256=e703a54cae90b6909c93872708b8751ab07c0eaac5d387dfc37dd7e6e650a3a7
+  0x57e11dd e82e8affff value -> 0x57d9c10
+  0x57e120c e8ff89ffff value -> 0x57d9c10
+  0x57e1219 e832f8c000 resume -> 0x63f0a50
+  0x57e121e ff159ce2cf00 panic -> 0x1680cab
+D 2 CGU extra force_tree no standalone queue
+value 0x57d9c10 length=255 raw=234 outside=231 lsda=33 sha256=3d8bf048fe42158a50d5610994a68f5b0ac3eb865131ce12f483b26bf06e85cc
+  0x57d9c7d ff151d58d000 free -> 0x635de30
+  0x57d9cb6 e815aca0ff next -> 0x51e48d0
+  0x57d9cdb e9203aa7ff empty -> 0x524d700
+  0x57d9cfc e8ff39a7ff empty -> 0x524d700
+  0x57d9d04 e8476dc100 resume -> 0x63f0a50
+  0x57d9d09 ff15b157d000 panic -> 0x1680cab
