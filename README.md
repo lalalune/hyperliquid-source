@@ -155,7 +155,7 @@ See the [delivery requirements](docs/SCOPE.md#source-built-network-node) and the
 
 ## Get started
 
-You need Git LFS, Python 3.10+, ripgrep, GnuPG, GNU binutils and rustup. On macOS:
+You need Git LFS, Python 3.11+, ripgrep, GnuPG, GNU binutils and rustup. On macOS:
 
 ```sh
 brew install git-lfs ripgrep gnupg llvm binutils rustup
