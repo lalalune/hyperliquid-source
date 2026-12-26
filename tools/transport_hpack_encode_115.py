@@ -782,7 +782,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -841,6 +841,7 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -859,6 +860,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value):
@@ -915,7 +917,7 @@ class Machine:
     def step(self, row):
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
-            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+            self.pf = self.af = None  # PF/AF are undefined after mul/imul/div; jp/jnp/pushf must not read a stale value
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -948,9 +950,14 @@ class Machine:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
+            # ordinary CPL3 image; DF is not modelled in this copy
+            # and reads as 0. A PF/AF left undefined by the previous
+            # instruction (mul/imul/div, logic, shifts, bit tests)
+            # must not materialise as a stale bit or crash raw.
+            if self.pf is None or self.af is None:
+                raise Halt("pushf would materialise an undefined PF/AF at %#x" % row.va)
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(self.af) << 4
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
             if width == 2:
@@ -966,9 +973,10 @@ class Machine:
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and DF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
@@ -1005,6 +1013,7 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
+            self.af = None  # AF is undefined after this form
             if row.a[0] == "m":
                 # Memory destination: the register index is a signed
                 # bit offset from the base address, not masked to the
@@ -1022,6 +1031,7 @@ class Machine:
                 self.cf = bool(value >> bit & 1)
                 self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
+            self.af = None  # AF is undefined after this form
             if row.a[0] == "m":
                 # Memory destination: the register index is a signed
                 # bit offset from the base address, not masked to the
@@ -1061,6 +1071,7 @@ class Machine:
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
+            self.af = None  # AF is undefined after this form
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
             # register (0f a3).
@@ -1196,11 +1207,13 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
+            self.af = None  # AF is undefined after this form
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
+            self.af = None  # AF is undefined after this form
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width
             self.cf = source == 0
@@ -1210,6 +1223,7 @@ class Machine:
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
+                self.af = None  # AF is undefined after SHLD/SHRD
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
                     pair = high << bits | low
@@ -1488,12 +1502,14 @@ class Machine:
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "tzcnt":
+            self.af = None  # AF is undefined after this form
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, row.width, count)
         elif op == "bsf":
+            self.af = None  # AF is undefined after this form
             source = self.get(row.b, row.width)
             self.zf = source == 0
             if source:
