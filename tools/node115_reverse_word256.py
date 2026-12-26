@@ -247,10 +247,10 @@ def generate(data, out):
         raise ValueError('verify.py must already exist in output directory')
     files = {'records.json': json.dumps(record, indent=2) + '\n', 'README.md': render(record)}
     for name, content in files.items():
-        (out / name).write_text(content, encoding='utf-8')
+        (out / name).write_text(content, encoding='utf-8', newline="\n")
     names = ['README.md', 'records.json', 'verify.py']
     manifest = ''.join('%s  %s\n' % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n) for n in names)
-    (out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii')
+    (out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii', newline="\n")
     return record
 
 
