@@ -158,11 +158,11 @@ def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
         raise ValueError('output write requires exact bytes binary and Path out_dir')
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)
-    with (out_dir / "call-sites.tsv").open("w", newline="") as handle:
+    with (out_dir / "call-sites.tsv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
