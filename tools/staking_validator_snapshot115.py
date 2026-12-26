@@ -563,6 +563,12 @@ def decode(read, va):
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
+        if two == 0x6E and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            return finish("movd", ("x", reg & 7), rm, 8 if wide else 4)
+        if two == 0x7E and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            return finish("movdout", rm, ("x", reg & 7), 8 if wide else 4)
         if two == 0x70 and (opsize or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1508,7 +1514,7 @@ class Machine:
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96
         elif op == "movd":
-            self.xmm[row.a[1]] = self.get(row.b, 4)
+            self.xmm[row.a[1]] = self.get(row.b, row.width)
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             self.xmm[row.a[1]] = int.from_bytes(bytes(byte for pair in zip(left[:8], right[:8]) for byte in pair), "little")
@@ -1554,7 +1560,7 @@ class Machine:
         elif op == "movhlps":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
         elif op == "movdout":
-            self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
+            self.put(row.a, row.width, self.xmm[row.b[1]] & MASK[row.width])
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op in ("pslld", "psrad"):
