@@ -566,6 +566,13 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x01: "phaddw", 0x02: "phaddd", 0x03: "phaddsw", 0x04: "pmaddubsw", 0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw", 0x0b: "pmulhrsw"}.get(three)
+            if name in ("phaddw", "phaddd", "phaddsw", "pmaddubsw", "phsubw", "phsubd", "phsubsw", "pmulhrsw"):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1473,6 +1480,55 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("phaddw", "phaddd", "phaddsw", "pmaddubsw", "phsubw", "phsubd", "phsubsw", "pmulhrsw"):
+            # SSSE3 horizontal forms (66 0F 38 01-07/0B): phaddw/d
+            # add adjacent signed lanes of destination then source
+            # (wrapping), phaddsw saturates to signed words, and
+            # phsubw/d/sw subtract adjacent lanes (only the sw form
+            # saturates). pmaddubsw multiplies unsigned destination
+            # bytes by signed source bytes, adds adjacent products
+            # and saturates to signed words. pmulhrsw rounds the
+            # signed word products: ((a * b) >> 14) + 1) >> 1 with
+            # arithmetic shifts.
+            source = self.vector(row.b)
+            dest = self.xmm[row.a[1]]
+            def signed(value, size):
+                return value - (1 << (8 * size)) if value & SIGN[size] else value
+            def saturate_word(value):
+                return max(-0x8000, min(0x7FFF, value)) & MASK[2]
+            if op in ("phaddw", "phaddd", "phaddsw", "phsubw", "phsubd", "phsubsw"):
+                size = 4 if op in ("phaddd", "phsubd") else 2
+                result = 0
+                out_lane = 0
+                for value in (dest, source):
+                    lanes = [signed(value >> (8 * size * lane) & MASK[size], size)
+                             for lane in range(16 // size)]
+                    for lane in range(0, len(lanes), 2):
+                        if op.startswith("phadd"):
+                            total = lanes[lane] + lanes[lane + 1]
+                        else:
+                            total = lanes[lane] - lanes[lane + 1]
+                        if op in ("phaddsw", "phsubsw"):
+                            total = saturate_word(total)
+                        result |= (total & MASK[size]) << (8 * size * out_lane)
+                        out_lane += 1
+                self.xmm[row.a[1]] = result
+            elif op == "pmaddubsw":
+                result = 0
+                for lane in range(8):
+                    total = sum(
+                        (dest >> (8 * (2 * lane + k)) & 0xFF)
+                        * signed(source >> (8 * (2 * lane + k)) & 0xFF, 1)
+                        for k in range(2))
+                    result |= saturate_word(total) << (16 * lane)
+                self.xmm[row.a[1]] = result
+            else:  # pmulhrsw
+                result = 0
+                for lane in range(8):
+                    a = signed(dest >> (16 * lane) & MASK[2], 2)
+                    b = signed(source >> (16 * lane) & MASK[2], 2)
+                    result |= (((((a * b) >> 14) + 1) >> 1) & MASK[2]) << (16 * lane)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
