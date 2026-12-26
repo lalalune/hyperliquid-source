@@ -48,12 +48,37 @@ SAMPLES = {
 }
 
 
+EXPECTED_FRAMES_EXACT = ['003587e8 0000000000000010 003587ec FDE cie=00000000 pc=0000000005f07200..0000000005f0722f', '  DW_CFA_nop', '  DW_CFA_nop', '  DW_CFA_nop']
+
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+EXPECTED_RECORDS_EXACT = {'artifact': 'work/hl-node-115.bin', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'callers': {'0x5f11b70': 'shard-allocation window 0x5f117a0, direct refill path: called with (this) after the direct AllocateAligned, before the global and shard lock bytes are cleared', '0x5f12083': 'allocation window 0x5f11c40, direct path: called with (this) after the carved pointer is stored, before the global lock byte at this + 0x950 is cleared'}, 'census': {'main': {'direct_calls': ['0x5f11b70', '0x5f12083'], 'qword_hits_file_offsets': [], 'relative_slots': [], 'tail_jumps': []}}, 'census_notes': {'confirmation': "every census site was confirmed as a real call instruction in objdump output disassembled from its containing FDE start; site 0x5f11b70 is additionally a sampled instruction in the shard-allocate packet's checker", 'no_indirect_reference': 'no whole-file qword hit and no R_X86_64_RELATIVE addend resolves to the window; it is reached only through the two direct calls'}, 'copies': [{'destination': 'this + 0x958', 'order': 1, 'role': 'snapshot remaining <- member remaining', 'source': 'this + 0x930'}, {'destination': 'this + 0x960', 'order': 2, 'role': 'snapshot field <- member field', 'source': 'this + 0x940'}, {'destination': 'this + 0x968', 'order': 3, 'role': 'snapshot counter <- member counter', 'source': 'this + 0x918'}], 'entry_behavior': {'arguments': ['rdi = outer object'], 'reads': 'only the three source qwords at this + 0x930, this + 0x940 and this + 0x918; no other argument register, stack slot, GOT slot or global is read', 'returns': 'no value (rax is used as the copy scratch and holds the member counter on exit; neither caller reads it)', 'writes': 'only the three destination qwords; no calls, no branches, no lock or flag changes'}, 'fields': {'member_counter_0x918': 'member field at this + 0x918, snapshot source for this + 0x968', 'member_field_0x940': 'member field at this + 0x940, snapshot source for this + 0x960; its meaning beyond the snapshot role is not established', 'member_remaining_0x930': 'member field at this + 0x930, snapshot source for this + 0x958', 'snap_counter_0x968': 'snapshot field at this + 0x968', 'snap_field_0x960': 'snapshot field at this + 0x960', 'snap_remaining_0x958': "snapshot field at this + 0x958, compared against the size in the caller windows' refill gates"}, 'provenance_path': 'artifacts/node/115/hl-node', 'task': 'RE-001', 'unknowns': ['the meaning of member field + 0x940 beyond its snapshot role (inherited from the caller packets)', 'why the direct paths refresh the snapshot after the carve rather than before it; the ordering is observed at both call sites, its rationale is not in the binary', 'whether any window outside the two mapped callers reads the snapshot triple; no reader census was run in this packet'], 'vendor_identity': {'body_sha256': '6cca37a52facfd5919d3bf9092310bb3d0a50138cf0cee1dbe5784ab8f433c04', 'byte_windows_id': 'node115-vendor-5f07200', 'label': 'librocksdb-sys 0.11.0+8.1.1: _ZN7rocksdb15ConcurrentArena5FixupEv', 'note': "the RE-002 vendor census registers this exact FDE interval as a published-crate rebuild byte match; it pins identity and byte equality only. The field-copy semantics are this packet's observation, and both caller packets leave the internals unmodelled."}, 'windows': {'main': {'cie_offset': '0x0', 'end': '0x5f0722f', 'fde_length': '0x10', 'fde_offset': '0x3587e8', 'landing_pads': [], 'lsda': 'none: the FDE carries no augmentation data (frames block is the header plus three DW_CFA_nop rows), so the window has no landing pads and no call-site table', 'size_bytes': 47, 'start': '0x5f07200'}}}
+
+
+def records_exact_mismatch(records):
+    return None if records == EXPECTED_RECORDS_EXACT else 'records.json'
+
+EXPECTED_RELOCATIONS_EXACT = ['Relocation / PLT notes for the RE-001 arena snapshot refresh window (node #115).', '', 'Window 0x5f07200:', '- No PLT calls, no GOT reads, no rip-relative operands and no', '  .rodata references in-window. The body is seven instructions:', '  endbr64, three load/store qword pairs through rdi-relative', '  offsets, and ret. It reads no global state.', '- No whole-file qword hit and no R_X86_64_RELATIVE addend resolves', '  to the window (see census.py): it is not a vtable slot, not a', '  callback and not stored anywhere as data.', '', 'Call sites (both direct e8 calls, both with rdi = the outer object):', '- 0x5f11b70 in the shard-allocation window 0x5f117a0 (direct refill', '  path, after the direct AllocateAligned 0x605d7b0 call and before', '  the global and shard lock bytes are cleared).', '- 0x5f12083 in the allocation window 0x5f11c40 (direct path, after', '  the carved pointer is stored to this + 0x920 and before the', '  global lock byte at this + 0x950 is cleared).']
+
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
+
 def fail(msg):
     print("FAIL:", msg)
     sys.exit(1)
 
 
 def main():
+    if frames_exact_mismatch(open(os.path.join(HERE, 'frames.txt')).read().splitlines()):
+        fail('frames.txt exact mismatch')
+    if records_exact_mismatch(json.load(open(os.path.join(HERE, 'records.json')))):
+        fail('records.json exact mismatch')
+    if relocations_exact_mismatch(open(os.path.join(HERE, 'relocations.txt')).read().splitlines()):
+        fail('relocations.txt exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
