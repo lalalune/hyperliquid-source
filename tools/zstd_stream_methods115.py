@@ -502,10 +502,11 @@ def _drain_compress(holder, token, data, max_calls=10000):
 
 def frame_has_checksum(frame):
     """True iff the zstd frame descriptor carries the checksum flag
-    (bit 0x04 of the descriptor byte, second byte of the frame)."""
-    if len(frame) < 2:
+    (bit 0x04 of the descriptor byte, which follows the 4-byte
+    magic number)."""
+    if len(frame) < 5 or frame[:4] != b'\x28\xb5\x2f\xfd':
         return False
-    return bool(frame[1] & 0x04)
+    return bool(frame[4] & 0x04)
 
 
 def decompress_direct(frame, out_capacity=1 << 20):
@@ -524,11 +525,20 @@ def decompress_direct(frame, out_capacity=1 << 20):
         out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
         out.size = out_capacity
         out.pos = 0
-        ret = lib.ZSTD_decompressStream(dctx, ctypes.byref(out),
-                                        ctypes.byref(inbuf))
-        if is_error(ret):
-            raise RuntimeError(f"direct decompress failed: {ret:#x}")
-        return outbuf_raw.raw[:out.pos]
+        chunks = []
+        while True:
+            out.pos = 0
+            ret = lib.ZSTD_decompressStream(dctx, ctypes.byref(out),
+                                            ctypes.byref(inbuf))
+            if is_error(ret):
+                raise RuntimeError(f"direct decompress failed: {ret:#x}")
+            chunks.append(outbuf_raw.raw[:out.pos])
+            if ret == 0 and inbuf.pos == inbuf.size:
+                return b"".join(chunks)
+            if inbuf.pos == inbuf.size and out.pos < out.size:
+                # Input exhausted mid-frame: truncated, not a
+                # silently shortened result.
+                raise RuntimeError("direct decompress: truncated frame")
     finally:
         lib.ZSTD_freeDCtx(dctx)
 
