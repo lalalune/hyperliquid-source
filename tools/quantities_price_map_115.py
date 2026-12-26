@@ -566,6 +566,39 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xd5 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmullw", ("x", reg), rm, 16)
+        if two == 0xe5 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmulhw", ("x", reg), rm, 16)
+        if two == 0xe4 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmulhuw", ("x", reg), rm, 16)
+        if two == 0xec and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("paddsb", ("x", reg), rm, 16)
+        if two == 0xed and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("paddsw", ("x", reg), rm, 16)
+        if two == 0xdc and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("paddusb", ("x", reg), rm, 16)
+        if two == 0xdd and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("paddusw", ("x", reg), rm, 16)
+        if two == 0xe8 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psubsb", ("x", reg), rm, 16)
+        if two == 0xe9 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psubsw", ("x", reg), rm, 16)
+        if two == 0xd8 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psubusb", ("x", reg), rm, 16)
+        if two == 0xd9 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psubusw", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1496,6 +1529,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmullw", "pmulhw", "pmulhuw", "paddsb", "paddsw", "paddusb", "paddusw", "psubsb", "psubsw", "psubusb", "psubusw"):
+            # SSE2 packed word multiply (66 0F D5/E5/E4) and
+            # saturating add/subtract (66 0F EC/ED/DC/DD/E8/E9/
+            # D8/D9): pmullw keeps the low 16 bits of each signed
+            # 16x16 product, pmulhw the high 16 bits signed,
+            # pmulhuw the high 16 bits unsigned. The saturating
+            # forms clamp per byte (sb/usb) or word (sw/usw) lane
+            # to the signed or unsigned range (Intel SDM).
+            left = self.xmm[row.a[1]]
+            right = self.vector(row.b)
+            value = 0
+            if op in ("pmullw", "pmulhw", "pmulhuw"):
+                for lane in range(8):
+                    a = left >> (16 * lane) & 0xFFFF
+                    b = right >> (16 * lane) & 0xFFFF
+                    if op != "pmulhuw":
+                        a -= 1 << 16 if a & 0x8000 else 0
+                        b -= 1 << 16 if b & 0x8000 else 0
+                    product = a * b
+                    item = product & 0xFFFF if op == "pmullw"                         else product >> 16 & 0xFFFF
+                    value |= item << (16 * lane)
+            else:
+                bits = 8 if op.endswith("sb") or op.endswith("usb") else 16
+                signed = "usb" not in op and "usw" not in op
+                lo = -(1 << (bits - 1)) if signed else 0
+                hi = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+                for lane in range(128 // bits):
+                    a = left >> (bits * lane) & ((1 << bits) - 1)
+                    b = right >> (bits * lane) & ((1 << bits) - 1)
+                    if signed:
+                        a -= 1 << bits if a >> (bits - 1) & 1 else 0
+                        b -= 1 << bits if b >> (bits - 1) & 1 else 0
+                    result = a + b if op.startswith("padd") else a - b
+                    value |= (min(max(result, lo), hi)
+                              & ((1 << bits) - 1)) << (bits * lane)
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
