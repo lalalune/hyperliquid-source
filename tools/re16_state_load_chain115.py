@@ -435,7 +435,7 @@ CHECKED = (
 
 def slot_users(image, slot):
     t, d = image.text, image.data
-    base, hi, out = t["address"] - t["offset"], t["offset"] + t["size"] - 6, []
+    base, hi, out = t["address"] - t["offset"], t["offset"] + t["size"] - 4, []
     for sig in (b"\xff\x15", b"\xff\x25"):
         pos = d.find(sig, t["offset"], hi)
         while pos != -1:
