@@ -889,7 +889,7 @@ def generate(out):
     flow = ["unit\ttrace_shape\tstep\tevent"]
     instr = ["unit\taddress\tbytes\texecuted"]
     hit = [0, 0]
-    with open(out / "cases.tsv", "w") as cf:
+    with open(out / "cases.tsv", "w", encoding="utf-8") as cf:
         cf.write("unit\tcase\ta\tb\tc\tclass\tcalls\trax\tmatch\n")
         for fn in ENDS:
             first = {}
