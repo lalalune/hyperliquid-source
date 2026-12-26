@@ -47,6 +47,22 @@ class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] == 0xae:
+            # lfence/mfence/sfence (0f ae /5, /6, /7 with mod=3): the
+            # fences only order memory accesses, so in this
+            # single-threaded evaluator they execute with no change
+            # to registers, flags, xmm state or memory, exactly like
+            # the modelled multi-byte nop (0f 1f).  The rm field is
+            # ignored and a REX prefix is accepted, but 66h/F2/F3
+            # prefixes are not fences (66h is #UD here and F3 0f ae
+            # /5 is incssp), so those are refused.  Memory forms of
+            # 0f ae (xrstor/xsaveopt/clflush and friends) fall
+            # through to the shared evaluator, unmodelled.
+            modrm = self.image.data[insn.modrm]
+            if modrm >> 6 == 3 and ((modrm >> 3) & 7) in (5, 6, 7):
+                if insn.wide16 or insn.rep:
+                    raise cpu.ToolError(f"prefixed fence at {here:#x} is not modelled")
+                return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
