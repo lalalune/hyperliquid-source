@@ -362,6 +362,9 @@ def decode_one(code, i, va):
         if b2 == 0x2c and mand == 0xf2:
             reg, rm = modrm(64, True)
             return done('cvttsd2si', (gpr(reg | rr << 3, 64 if w else 32), rm), 64 if w else 32)
+        if b2 == 0x5a and mand == 0xf3:
+            reg, rm = modrm(32, True)
+            return done('cvtss2sd', (('x', reg | rr << 3), rm), 32)
         if b2 == 0x2e and mand == 0x66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
@@ -743,6 +746,13 @@ class Machine:
         elif op == 'cvtsi2sd':
             # No REX.W means a signed 32-bit source, sign-extended.
             self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
+        elif op == 'cvtss2sd':
+            # Scalar single->double: the low dword of the source (xmm
+            # or m32, unaligned allowed) converts exactly; the
+            # destination high qword is preserved, no flags affected.
+            bits = (self.xmm[ops[1][1]][0] & 0xffffffff if ops[1][0] == 'x'
+                    else self.load(self.ea(ops[1]), 4))
+            self.xmm[ops[0][1]][0] = f2b(struct.unpack('<f', struct.pack('<I', bits))[0])
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
