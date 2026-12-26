@@ -1062,7 +1062,18 @@ def run_negative_controls(recorded: dict, live: dict, bodies: bytes) -> int:
     return rejected
 
 
+EXPECTED_LICENSES_JSON_EXACT = {'autocfg@1.5.1': 'Apache-2.0 OR MIT', 'byteorder@1.5.0': 'Unlicense OR MIT', 'cc@1.12.0': 'MIT OR Apache-2.0', 'find-msvc-tools@0.1.16': 'MIT OR Apache-2.0', 'itoa@1.0.19': 'MIT OR Apache-2.0', 'libc@0.2.191': 'MIT OR Apache-2.0', 'memchr@2.8.3': 'Unlicense OR MIT', 'num-traits@0.2.19': 'MIT OR Apache-2.0', 'proc-macro2@1.0.107': 'MIT OR Apache-2.0', 'quote@1.0.47': 'MIT OR Apache-2.0', 'rmp-serde@1.3.0': 'MIT', 'rmp@0.8.15': 'MIT', 'ryu@1.0.23': 'Apache-2.0 OR BSL-1.0', 'serde@1.0.229': 'MIT OR Apache-2.0', 'serde_core@1.0.229': 'MIT OR Apache-2.0', 'serde_derive@1.0.229': 'MIT OR Apache-2.0', 'serde_json@1.0.140': 'MIT OR Apache-2.0', 'shlex@2.0.1': 'MIT OR Apache-2.0', 'syn@3.0.10': 'MIT OR Apache-2.0', 'tikv-jemalloc-sys@0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7': 'MIT/Apache-2.0', 'tikv-jemallocator@0.6.0': 'MIT/Apache-2.0', 'unicode-ident@1.0.27': '(MIT OR Apache-2.0) AND Unicode-3.0'}
+
+def licenses_json_exact_mismatch(value):
+    return None if value == EXPECTED_LICENSES_JSON_EXACT else 'licenses.json'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if licenses_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'licenses.json'))):
+        raise AssertionError('licenses.json exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--self-test", action="store_true")
