@@ -337,6 +337,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38 and 0x38 <= window[pos + 1] <= 0x3F:
+        two = window[pos + 1]; pos += 2
+        reg, rm = modrm(True)
+        return finish({0x38: "pminsb", 0x39: "pminsd", 0x3A: "pminuw", 0x3B: "pminud",
+                       0x3C: "pmaxsb", 0x3D: "pmaxsd", 0x3E: "pmaxuw", 0x3F: "pmaxud"}[two],
+                      ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -917,6 +923,20 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _bits = {"b": 8, "w": 16, "d": 32}[op[-1]]
+            _signed = op[-2] == "s"; _dst = self.xmm[row.a[1]]; _out = 0
+            for _i in range(128 // _bits):
+                _a = (_dst >> (_bits * _i)) & ((1 << _bits) - 1)
+                _b = (source >> (_bits * _i)) & ((1 << _bits) - 1)
+                _ka = _a - (1 << _bits) if _signed and _a >> (_bits - 1) else _a
+                _kb = _b - (1 << _bits) if _signed and _b >> (_bits - 1) else _b
+                _pick_a = _ka <= _kb if op.startswith("pmin") else _ka >= _kb
+                _out |= (_a if _pick_a else _b) << (_bits * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
