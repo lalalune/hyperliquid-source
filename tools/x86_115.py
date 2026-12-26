@@ -1202,15 +1202,18 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "imul1":
-            if width != 8:
-                raise Halt("unmodeled one-operand signed multiply width")
-            left, right = self.regs[RAX], self.get(row.a, 8)
-            left -= (left >> 63) << 64
-            right -= (right >> 63) << 64
+            bits = 8 * width
+            left, right = self.regs[RAX] & MASK[width], self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
             product = left * right
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = (product >> 64) & MASK[8]
-            self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product & MASK[2]
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf", "af"))
         elif op == "mul":
