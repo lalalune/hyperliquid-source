@@ -357,6 +357,71 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    # K-mask register forms (VEX, map 0F): kmovb/w/d/q
+    # (90/91 memory, 92/93 GPR), kand/kandn/kor/kxor/kxnor/
+    # kadd b/w/d/q (VEX.L1 41/42/45/47/46/4A, three k regs),
+    # knotb/w/d/q (44) and kortest/ktest b/w/d/q (98/99).
+    # Suffix by (W,pp): b=(0,66) w=(0,none) d=(1,66) q=(1,
+    # none), except kmov GPR forms d=(0,F2) q=(1,F2).
+    if byte in (0xC4, 0xC5) and not rex and not opsize and not rep and not repne:
+        if byte == 0xC5:
+            _b2, _opc, _hdr = window[pos], window[pos + 1], 2
+            _r = _x = _b = 1
+            _r, _w, _map = _b2 >> 7, 0, 1
+        else:
+            _b2, _b3, _opc, _hdr = window[pos], window[pos + 1], window[pos + 2], 3
+            _r, _x, _b, _map = _b2 >> 7, (_b2 >> 6) & 1, (_b2 >> 5) & 1, _b2 & 31
+            _w = _b3 >> 7
+            _b2 = _b3
+        _pp, _vvvv, _l = _b2 & 3, (_b2 >> 3) & 15, (_b2 >> 2) & 1
+        _suf = {(0, 1): "b", (0, 0): "w", (1, 1): "d", (1, 0): "q"}.get((_w, _pp))
+        _bin = {0x41: "kand", 0x42: "kandn", 0x45: "kor",
+                0x47: "kxor", 0x46: "kxnor", 0x4A: "kadd"}.get(_opc)
+        _name = None
+        if _map == 1 and _suf:
+            if _bin and _l:
+                _name = _bin + _suf
+            elif not _l and _vvvv == 15:
+                _name = {0x44: "knot", 0x98: "kortest", 0x99: "ktest",
+                         0x90: "kmov", 0x91: "kmov"}.get(_opc, "")
+                _name = _name + _suf if _name else None
+        if _map == 1 and _opc in (0x92, 0x93) and not _l and _vvvv == 15:
+            _suf = {(0, 1): "b", (0, 0): "w", (0, 3): "d", (1, 3): "q"}.get((_w, _pp))
+            _name = "kmov" + _suf if _suf else None
+        if _name in ('kmovb', 'kmovw', 'kmovd', 'kmovq', 'kandb', 'kandw', 'kandd', 'kandq', 'kandnb', 'kandnw', 'kandnd', 'kandnq', 'korb', 'korw', 'kord', 'korq', 'kxorb', 'kxorw', 'kxord', 'kxorq', 'kxnorb', 'kxnorw', 'kxnord', 'kxnorq', 'kaddb', 'kaddw', 'kaddd', 'kaddq', 'knotb', 'knotw', 'knotd', 'knotq', 'kortestb', 'kortestw', 'kortestd', 'kortestq', 'ktestb', 'ktestw', 'ktestd', 'ktestq'):
+            _kw = {"b": 1, "w": 2, "d": 4, "q": 8}[_suf]
+            # VEX.R/X/B are inverted; feed modrm() REX bits.
+            rex = (0 if _r else 4) | (0 if _x else 2) | (0 if _b else 1)
+            pos += _hdr
+            _mod = window[pos] >> 6
+            if _bin:
+                _src1 = (~_vvvv) & 15
+                if _mod != 3 or _src1 > 7 or not (_r and _x and _b):
+                    raise EvidenceError("k-mask binary form at %#x" % va)
+                reg, rm = modrm()
+                return finish(_name, ("k", reg), ("k", rm[1]), _kw, cc=_src1)
+            if _opc in (0x44, 0x98, 0x99):
+                if _mod != 3 or not (_r and _x and _b):
+                    raise EvidenceError("k-mask unary form at %#x" % va)
+                reg, rm = modrm()
+                return finish(_name, ("k", reg), ("k", rm[1]), _kw)
+            if _opc in (0x90, 0x91):
+                if not _r:
+                    raise EvidenceError("kmov k register at %#x" % va)
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("kmov memory form at %#x" % va)
+                if _opc == 0x90:
+                    return finish(_name, ("k", reg), rm, _kw)
+                return finish(_name, rm, ("k", reg), _kw)
+            # 92: k <- GPR, 93: GPR <- k (r32, r64 for q).
+            if _mod != 3 or (_opc == 0x92 and not _r) or (_opc == 0x93 and not _b):
+                raise EvidenceError("kmov GPR form at %#x" % va)
+            reg, rm = modrm()
+            _gw = 8 if _suf == "q" else 4
+            if _opc == 0x92:
+                return finish(_name, ("k", reg), rm, _gw)
+            return finish(_name, ("r", reg), ("k", rm[1]), _gw)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1538,12 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kmovb", "kmovw", "kmovd", "kmovq", "kandb", "kandw", "kandd", "kandq", "kandnb", "kandnw", "kandnd", "kandnq", "korb", "korw", "kord", "korq", "kxorb", "kxorw", "kxord", "kxorq", "kxnorb", "kxnorw", "kxnord", "kxnorq", "kaddb", "kaddw", "kaddd", "kaddq", "knotb", "knotw", "knotd", "knotq", "kortestb", "kortestw", "kortestd", "kortestq", "ktestb", "ktestw", "ktestd", "ktestq"):
+            # This emulator has no AVX-512 mask (k) register
+            # state, so none of these can be modelled honestly
+            # here; execution halts instead of silently
+            # pretending a mask was moved, combined or tested.
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
