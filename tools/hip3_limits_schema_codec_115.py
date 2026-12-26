@@ -286,6 +286,10 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
+    elif two and op in (0x0f64, 0x0f65, 0x0f66) and opsize16:
+        reg, rm, _ = modrm()
+        kw.update(op={0x0f64: 'pcmpgtb', 0x0f65: 'pcmpgtw',
+                      0x0f66: 'pcmpgtd'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd4 and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='paddq', reg=reg, rm=rm, size=16)
@@ -502,6 +506,22 @@ class Machine:
                 self.put(('reg', ins.reg),
                          int.from_bytes(value.to_bytes(size, 'little'), 'big'),
                          size)
+            elif op in ('pcmpgtb', 'pcmpgtw', 'pcmpgtd'):
+                # 66 0f 64/65/66 PCMPGTB/W/D xmm, xmm/m128: signed
+                # lane compare, all-ones where dest exceeds source,
+                # EFLAGS untouched; m128 must be 16-byte aligned.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned %s m128 source at 0x%x' % (op, pc))
+                lane = {'pcmpgtb': 1, 'pcmpgtw': 2, 'pcmpgtd': 4}[op]
+                a = self.xmm[ins.reg]
+                b = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                r = 0
+                for k in range(0, 16, lane):
+                    mask = (1 << (8 * lane)) - 1
+                    if sx((a >> (8 * k)) & mask, 8 * lane) > \
+                            sx((b >> (8 * k)) & mask, 8 * lane):
+                        r |= mask << (8 * k)
+                self.xmm[ins.reg] = r
             elif op == 'paddq':
                 # 66 0f d4 PADDQ xmm, xmm/m128: two wrapping
                 # 64-bit lane adds, EFLAGS untouched; a legacy-SSE
