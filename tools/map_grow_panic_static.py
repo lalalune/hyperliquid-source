@@ -329,6 +329,8 @@ def _reader(secs, data):
 def _relocations(secs, data):
     rela = secs['.rela.dyn']
     out = {}
+    if rela['size'] % 24 or rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
         out[r_offset] = (r_info & 0xffffffff, r_addend, r_info >> 32)
