@@ -337,6 +337,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xA9:
+        # TEST rAX, imm (Intel SDM Vol. 2); imm32 sign-extends for RAX.
+        value = immediate(2 if opsize else 4)
+        return finish("test", ("r", RAX), ("i", value), width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
