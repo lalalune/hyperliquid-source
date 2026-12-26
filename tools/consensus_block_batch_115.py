@@ -357,6 +357,68 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x20:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpinsrb", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xC4:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpinsrw", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x22:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpinsrd", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x87 == 0x81 and window[pos + 2] == 0x22:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpinsrq", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x14:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpextrb", rm, ("x", reg), 8, target=value)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xC5:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vpextrw", ("r", reg), rm, 8, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x16:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpextrd", rm, ("x", reg), 8, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x87 == 0x81 and window[pos + 2] == 0x16:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if rm[0] == "x": rm = ("r", rm[1])
+        return finish("vpextrq", rm, ("x", reg), 8, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1535,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpinsrb", "vpinsrw", "vpinsrd", "vpinsrq", "vpextrb", "vpextrw", "vpextrd", "vpextrq"):
+            # VEX insert/extract lane (Intel SDM): vpinsrb/w/d/q
+            # (VEX.66.0F3A 20, VEX.66.0F C4, VEX.66.0F3A 22 W0/W1)
+            # copy the low byte/word/dword/qword of the r/m source
+            # into the imm8-selected lane of the vvvv source;
+            # vpextrb/w/d/q (VEX.66.0F3A 14, VEX.66.0F C5,
+            # VEX.66.0F3A 16 W0/W1) write the selected lane to the
+            # r/m destination, zero-extended in a register.
+            size = {"vpinsrb": 1, "vpinsrw": 2, "vpinsrd": 4,
+                     "vpinsrq": 8, "vpextrb": 1, "vpextrw": 2,
+                     "vpextrd": 4, "vpextrq": 8}[op]
+            lane = row.target & (16 // size - 1)
+            shift = 8 * size * lane
+            if op.startswith("vpinsr"):
+                base = self.xmm[row.cc]
+                part = self.get(row.b, size)
+                self.xmm[row.a[1]] = (base & ~(MASK[size] << shift)
+                                      | part << shift)
+            else:
+                src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 8))
+                part = (src >> shift) & MASK[size]
+                width = 8 if size == 8 else 4 if row.a[0] == "r" else size
+                self.put(row.a, width, part)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
