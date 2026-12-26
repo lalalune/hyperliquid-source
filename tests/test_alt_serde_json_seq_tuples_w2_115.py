@@ -12,7 +12,7 @@ class TestAltSerdeJsonSeqTuplesW2115(unittest.TestCase):
     def test_manifest_and_offline_lock(self):
         manifest = PKT / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 10)
+        self.assertEqual({line.split("  ", 1)[1] for line in lines}, {'bodies.bin', 'census.json', 'harness/bin_nes/Cargo.toml', 'harness/bin_nes/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/lib_nes/Cargo.toml', 'harness/lib_nes/src/lib.rs', 'README.md', 'verify.py'})
         for line in lines:
             expected, rel = line.split("  ", 1)
             actual = hashlib.sha256((PKT / rel).read_bytes()).hexdigest()
