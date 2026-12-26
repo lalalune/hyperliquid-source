@@ -28,9 +28,14 @@ def main(out):
             tool.rebuild(build, target)
             case = out / packet.replace('RE-010-node115-', '') / build
             case.mkdir(parents=True, exist_ok=True)
-            for o in (target / packet / build / 'objects').glob('*.rcgu.o'):
+            for stale in case.glob('*.rcgu.o'):
+                stale.unlink()  # objects of an earlier build must not be read as this build's
+            objects = sorted((target / packet / build / 'objects').glob('*.rcgu.o'))
+            if not objects:
+                raise SystemExit('%s %s: the build left no objects' % (packet, build))
+            for o in objects:
                 shutil.copy(o, case)
-            print(packet, build, len(list(case.iterdir())), 'objects')
+            print(packet, build, len(objects), 'objects')
 
 
 if __name__ == '__main__':
