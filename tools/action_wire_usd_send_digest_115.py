@@ -370,8 +370,8 @@ def generate(target: Path, output: Path) -> dict:
     data = target.read_bytes()
     result = verify_target(data)
     output.mkdir(parents=True, exist_ok=True)
-    (output / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
-    (output / "vector.json").write_text(json.dumps(result["vector"], indent=2) + "\n")
+    (output / "verification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (output / "vector.json").write_text(json.dumps(result["vector"], indent=2) + "\n", encoding="utf-8", newline="\n")
     return result
 
 
