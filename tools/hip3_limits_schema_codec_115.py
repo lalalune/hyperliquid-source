@@ -289,6 +289,14 @@ def decode(image, va):
     elif two and op == 0x0fd4 and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='paddq', reg=reg, rm=rm, size=16)
+    elif two and op == 0x0fc6:
+        # 0F C6 SHUFPS / 66 0F C6 SHUFPD xmm, xmm/m128, imm8:
+        # the 66h prefix selects the packed-double form, its
+        # absence the packed-single form; F2/F3 forms are #UD
+        # and stay refused by the prefix handling above.
+        reg, rm, _ = modrm()
+        kw.update(op='shufpd' if opsize16 else 'shufps',
+                  reg=reg, rm=rm, imm=imm(1), size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -513,6 +521,25 @@ class Machine:
                 self.xmm[ins.reg] = (
                     ((a & MASK) + (b & MASK)) & MASK
                     | ((((a >> 64) + (b >> 64)) & MASK) << 64))
+            elif op in ('shufps', 'shufpd'):
+                # SHUFPS/SHUFPD: low half selected from the
+                # destination, high half from the source, by the
+                # imm8 selectors; EFLAGS untouched; a legacy-SSE
+                # m128 source must be 16-byte aligned or #GP.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned %s m128 source at 0x%x' % (op, pc))
+                a = self.xmm[ins.reg]
+                b = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                if op == 'shufpd':
+                    self.xmm[ins.reg] = (
+                        ((a >> (64 * (ins.imm & 1))) & MASK)
+                        | (((b >> (64 * ((ins.imm >> 1) & 1))) & MASK) << 64))
+                else:
+                    r = 0
+                    for k in range(4):
+                        src = a if k < 2 else b
+                        r |= ((src >> (32 * ((ins.imm >> (2 * k)) & 3))) & 0xffffffff) << (32 * k)
+                    self.xmm[ins.reg] = r
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':
