@@ -511,6 +511,12 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if not opsize and ((rep or repne) and two in (0x14, 0x28, 0x29, 0x57)
+                           or repne and two in (0x16, 0x6F, 0x7F)):
+            # PUNPCKLDQ/MOVAPS/MOVUPS-store/XORPS are defined only
+            # with no prefix or 66h, and MOVLHPS/MOVDQA forms only
+            # without F2h; an F2/F3 prefix here raises #UD.
+            raise EvidenceError("F2/F3 packed SSE form at %#x" % va)
         if two == 0x13:
             reg, rm = modrm(True)
             if rm[0] == "x":
