@@ -299,7 +299,7 @@ def rel32_census(data, secs, targets):
     base = text_sec['addr']
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
     found = {t: [] for t in targets}
-    for i in range(len(blob) - 5):
+    for i in range(len(blob) - 4):
         op = blob[i]
         if op in (0xe8, 0xe9):
             rel = struct.unpack_from('<i', blob, i + 1)[0]
@@ -316,7 +316,7 @@ def rip_census(data, secs, table, globals_map):
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
     found = {name: [] for name in globals_map}
     wanted = {g: name for name, g in globals_map.items()}
-    for i in range(len(blob) - 4):
+    for i in range(len(blob) - 3):
         disp = struct.unpack_from('<i', blob, i)[0]
         tgt = base + i + 4 + disp
         if tgt in wanted:
