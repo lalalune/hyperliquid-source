@@ -11,7 +11,7 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-jump-tables-wa
 class SerializationJumpTablesWave1115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 4)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines if line.strip()}, {'README.md', 'offline.log', 'records.json', 'verify.py'})
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
