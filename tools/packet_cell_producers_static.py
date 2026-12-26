@@ -498,7 +498,7 @@ def frame_lines(data):
                               check=True, capture_output=True,
                               text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     wanted = []
     for start, end, _ in OWNERS.values():
         needle = (f'pc={start:016x}..{end:016x}')
