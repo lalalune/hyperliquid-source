@@ -273,8 +273,8 @@ def generate(out, target=TARGET):
     payload = {'README.md': readme(record), 'records.json': json.dumps(record, indent=2) + '\n', 'verify.py': VERIFY}
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     for name, value in payload.items():
-        (out / name).write_text(value, encoding='utf-8')
-    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256(value.encode()).hexdigest() + '  ' + name + '\n' for name, value in payload.items()), encoding='utf-8')
+        (out / name).write_text(value, encoding='utf-8', newline="\n")
+    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256(value.encode()).hexdigest() + '  ' + name + '\n' for name, value in payload.items()), encoding='utf-8', newline="\n")
 
 
 if __name__ == '__main__':
