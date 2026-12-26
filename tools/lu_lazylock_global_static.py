@@ -515,13 +515,13 @@ def text_census(data):
             features.setdefault(body, set()).add(name)
 
     n = len(tb)
-    for i in range(n - 6):
+    for i in range(n - 3):
         b = tb[i]
-        if b == 0xe8 or b == 0xe9:
+        if (b == 0xe8 or b == 0xe9) and i + 5 <= n:
             t = tbase + i + 5 + unpack('<i', tb, i + 1)[0]
             if t in rel32:
                 rel32[t].append(tbase + i)
-        elif b == 0xff and tb[i + 1] == 0x15:
+        elif b == 0xff and i + 6 <= n and tb[i + 1] == 0x15:
             slot = tbase + i + 6 + unpack('<i', tb, i + 2)[0]
             if slot == SYS_SLOT:
                 sys_slot_sites.append(tbase + i)
