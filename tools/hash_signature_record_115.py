@@ -212,7 +212,15 @@ class Machine(cpu.Machine):
             self.pc = here + insn.size
             self.call(target, here)
             return
-        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and _mandatory_prefix(insn) == 0x66:
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7, 0xEB, 0xDF) and _mandatory_prefix(insn) == 0x66:
+            if key[1] in (0xEB, 0xDF):
+                # F0 lock is #UD on POR/PANDN and 67h truncates the
+                # effective address, which operand() does not model.
+                i = insn.off
+                while data[i] in cpu.PREFIXES:
+                    if data[i] in (0xF0, 0x67):
+                        cpu.fail(f"lock/address-size prefix on por/pandn at {here:#x}")
+                    i += 1
             self.pc = here + insn.size
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
             operand = self.operand(insn)
@@ -230,7 +238,8 @@ class Machine(cpu.Machine):
             else:
                 at = self.address(operand)
                 # Legacy SSE m128 sources (66 0F 74 PCMPEQB,
-                # 66 0F DB PAND) must be 16-byte aligned or #GP.
+                # 66 0F DB PAND, 66 0F EB POR, 66 0F DF PANDN)
+                # must be 16-byte aligned or #GP.
                 if at % 16:
                     cpu.fail(f"unaligned m128 source at {here:#x}")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
@@ -240,6 +249,10 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
             elif key[1] == 0x74:
                 self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(mine, other))
+            elif key[1] == 0xEB:      # 66 0F EB POR xmm, xmm/m128
+                self.xmm[reg] = bytes(a | b for a, b in zip(mine, other))
+            elif key[1] == 0xDF:      # 66 0F DF PANDN: (not dest) and src
+                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(mine, other))
             else:
                 self.xmm[reg] = bytes(a & b for a, b in zip(mine, other))
             return

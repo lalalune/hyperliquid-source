@@ -10,22 +10,41 @@
    "end": 88660157,
    "target_body_sha256": "6da478a11bd5f165cee5173e1273f0604412839e62b32a7d7c4ef74d375bb9b0",
    "source": {
-    "path": "research/work-items/RE-009-i3910-storage-dec25-state-setup/bodies.bin",
+    "path": "research/work-items/RE-009-i3923-abci-state-setup-placement/placed.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 2701,
-    "body_sha256": "45a6dbb1682349540282a7d58e544d6fc81f5a6c242de33ae25e01e2fadf04f8"
+    "body_sha256": "6da478a11bd5f165cee5173e1273f0604412839e62b32a7d7c4ef74d375bb9b0"
    },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins); nine recorded relocations placed for #115",
    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-009-i3910-storage-dec25-state-setup/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-i3910-storage-dec25-state-setup/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-009-i3923-abci-state-setup-placement/comparison.json",
+   "prior_candidate": {
+    "id": "node115-abci-dec25-state-setup-548ce30",
+    "label": "Exchange state: move every field into a new box together with the 0xb70-byte setup (0x548ce30)",
+    "component": "abci",
+    "target": "node115",
+    "start": 88657456,
+    "end": 88660157,
+    "target_body_sha256": "6da478a11bd5f165cee5173e1273f0604412839e62b32a7d7c4ef74d375bb9b0",
+    "source": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-state-setup/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 2701,
+     "body_sha256": "45a6dbb1682349540282a7d58e544d6fc81f5a6c242de33ae25e01e2fadf04f8"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-009-i3910-storage-dec25-state-setup/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-state-setup/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   }
  ]

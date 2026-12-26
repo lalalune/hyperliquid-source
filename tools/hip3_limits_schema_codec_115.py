@@ -286,6 +286,9 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
+    elif two and op == 0x0fd4 and opsize16:
+        reg, rm, _ = modrm()
+        kw.update(op='paddq', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -499,6 +502,17 @@ class Machine:
                 self.put(('reg', ins.reg),
                          int.from_bytes(value.to_bytes(size, 'little'), 'big'),
                          size)
+            elif op == 'paddq':
+                # 66 0f d4 PADDQ xmm, xmm/m128: two wrapping
+                # 64-bit lane adds, EFLAGS untouched; a legacy-SSE
+                # m128 source must be 16-byte aligned or #GP.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned paddq m128 source at 0x%x' % pc)
+                a = self.xmm[ins.reg]
+                b = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                self.xmm[ins.reg] = (
+                    ((a & MASK) + (b & MASK)) & MASK
+                    | ((((a >> 64) + (b >> 64)) & MASK) << 64))
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':

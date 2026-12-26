@@ -398,6 +398,9 @@ def decode(img, va):
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
+        elif op2 == 0xfc and opsz == 16 and not rep:
+            reg, rm = modrm()  # paddb xmm, xmm/m128 (66 0f fc; mem operand aligned)
+            ins.op, ins.a, ins.b = 'paddb', reg, rm
         elif 0xc8 <= op2 <= 0xcf:
             ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
         elif op2 == 0x0b:
@@ -830,6 +833,11 @@ class Machine:
             if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
                 raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
+        elif op == 'paddb':
+            if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault('misaligned paddb operand at %#x' % self.addr(ins.b, nxt))
+            src = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
+            self.x[ins.a] = bytes((x + y) & 0xff for x, y in zip(self.x[ins.a], src))
         elif op == 'ud2':
             raise Stop('ud2')
         elif op == 'nop':

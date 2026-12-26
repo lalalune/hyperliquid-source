@@ -293,14 +293,15 @@ def decode(image, va):
         else:
             v = sx(imm(2), 16) if opsize16 else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
-    elif not two and op in (0x05, 0x0d, 0x14, 0x15, 0x1c, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
-        if op in (0x14, 0x1c):
+    elif not two and op in (0x04, 0x05, 0x0c, 0x0d, 0x14, 0x15, 0x1c, 0x1d, 0x24, 0x25, 0x2c, 0x2d, 0x34, 0x35, 0x3c, 0x3d):
+        if op in (0x04, 0x0c, 0x14, 0x1c, 0x24, 0x2c, 0x34, 0x3c):
             kw['size'] = 1
             v = imm(1)
         else:
             v = sx(imm(2), 16) if opsize16 else sx(imm(4), 32)
-        names = {0x05: 'add', 0x0d: 'or', 0x14: 'adc', 0x15: 'adc', 0x1c: 'sbb', 0x1d: 'sbb',
-                 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
+        names = {0x04: 'add', 0x05: 'add', 0x0c: 'or', 0x0d: 'or', 0x14: 'adc', 0x15: 'adc',
+                 0x1c: 'sbb', 0x1d: 'sbb', 0x24: 'and', 0x25: 'and', 0x2c: 'sub', 0x2d: 'sub',
+                 0x34: 'xor', 0x35: 'xor', 0x3c: 'cmp', 0x3d: 'cmp'}
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
@@ -337,9 +338,9 @@ def decode(image, va):
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
-    elif two and op in (0x0f74, 0x0fdb) and opsize16:
+    elif two and op in (0x0f60, 0x0f74, 0x0fdb) and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f60: 'punpcklbw', 0x0f74: 'pcmpeqb', 0x0fdb: 'pand'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd7 and opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -574,6 +575,14 @@ class Machine:
                 self.xmm[ins.reg] = r
             elif op == 'pand':
                 self.xmm[ins.reg] &= self.xget(ins.rm)
+            elif op == 'punpcklbw':
+                # PUNPCKLBW xmm1, xmm2/m128 (66 0F 60): interleave the low
+                # eight bytes, destination byte k then source byte k into
+                # result bytes 2k/2k+1; high halves are dropped, flags kept.
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                self.xmm[ins.reg] = sum((((a >> (8 * k)) & 0xff) |
+                                         (((b >> (8 * k)) & 0xff) << 8)) << (16 * k)
+                                        for k in range(8))
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))

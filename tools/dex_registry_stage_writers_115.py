@@ -288,6 +288,12 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
                   a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
+    elif two and op == 0x0ffe:
+        if not p66 or rep:
+            raise Reject('paddd without a lone 66 prefix at 0x%x' % va)
+        reg, rm, _ = modrm()
+        kw.update(mn='paddd', size=16, a=('x', reg),
+                  b=('x', rm[1]) if rm[0] == 'r' else rm)
     elif two and op == 0x0f57:
         reg, rm, _ = modrm()
         if rm != ('r', reg):
@@ -533,6 +539,13 @@ class Machine:
                 self.put(ins.a, self.get(ins.b, 16), 16)
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
+            elif mn == 'paddd':
+                if ins.b[0] == 'm' and self.ea(ins.b) % 16:
+                    raise Reject('misaligned paddd at 0x%x' % pc)
+                a, b = self.xmm[ins.a[1]], self.get(ins.b, 16)
+                self.xmm[ins.a[1]] = sum(
+                    (((a >> (32 * i)) & 0xffffffff) + ((b >> (32 * i)) & 0xffffffff) & 0xffffffff) << (32 * i)
+                    for i in range(4))
             elif mn == 'push':
                 val = self.regs[ins.a[1]]
                 self.regs[4] = (self.regs[4] - size) & MASK

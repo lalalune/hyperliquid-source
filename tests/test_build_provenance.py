@@ -346,3 +346,33 @@ class ExactDynamicStringTest(unittest.TestCase):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 bp.dynamic_string(b'\0abc\0', offset, 'test')
         self.assertEqual(bp.dynamic_string(b'\0abc\0', 1, 'test'), 'abc')
+
+
+class VersionParsingTests(unittest.TestCase):
+    def test_hardening_imports_keep_underscore_stems_and_chk_fail(self):
+        dynstr = (b"\0__fgets_unlocked_chk\0__getlogin_r_chk\0__chk_fail\0"
+                  b"__memcpy_chk\0__stack_chk_fail\0__notchk\0")
+        facts = {i["key"]: i["value"]
+                 for i in derive(dynamic_elf([(0, 0)], dynstr=dynstr))}
+        self.assertEqual(
+            facts["dynamic.hardening_imports"],
+            ["__chk_fail", "__fgets_unlocked_chk", "__getlogin_r_chk",
+             "__memcpy_chk", "__stack_chk_fail"])
+
+    def test_registry_versions_must_be_canonical_semver(self):
+        rodata = (b"\0/home/u/.cargo/registry/src/index/tokio-01.44.2/src/lib.rs\0"
+                  b"/home/u/.cargo/registry/src/index/foo-1.0.0-alpha..1/src/lib.rs\0"
+                  b"/home/u/.cargo/registry/src/index/bar-1.0.0-alpha.1/src/lib.rs\0"
+                  b"/home/u/.cargo/registry/src/index/baz-1.0.0+build.01/src/lib.rs\0")
+        data, _offsets = elf(b"", rodata)
+        values = [i["value"] for i in derive(data) if i["key"] == "crate.registry"]
+        self.assertEqual(values, [{"name": "bar", "version": "1.0.0-alpha.1"},
+                                  {"name": "baz", "version": "1.0.0+build.01"}])
+
+    def test_z_vendor_version_must_be_canonical_semver(self):
+        rodata = (b"\0/home/u/hl/code_Mainnet/z_vendor/baz-01.2.3/src/lib.rs\0"
+                  b"/home/u/hl/code_Mainnet/z_vendor/ark-ff-0.5.0/src/lib.rs\0")
+        data, _offsets = elf(b"", rodata)
+        vendored = {i["value"]["dir"]: i["value"]["version_in_path"]
+                    for i in derive(data) if i["key"] == "crate.z_vendor_dir"}
+        self.assertEqual(vendored, {"baz-01.2.3": None, "ark-ff-0.5.0": "0.5.0"})

@@ -219,7 +219,7 @@ def decode(code, va):
 
     if 0x50 <= op <= 0x5f:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-    elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
+    elif op in (0xc3, 0x90, 0x98, 0x99, 0x0f0b, 0xcc):
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
@@ -554,6 +554,14 @@ class Machine:
                 self.set_reg(f["r"], 16, self.pop(2), f)
             else:
                 self.regs[f["r"]] = self.pop()
+        elif op == 0x98:  # cbw/cwde/cdqe: sign-extend accumulator from half width
+            src = size // 2
+            val = self.regs[0] & ((1 << src) - 1)
+            if val >> (src - 1):
+                val -= 1 << src
+            self.set_reg(0, size, val, f)
+        elif op == 0x99:  # cwd/cdq/cqo: sign-fill rdx from the accumulator sign bit
+            self.set_reg(2, size, -1 if self.regs[0] >> (size - 1) & 1 else 0, f)
         elif op == 0xc3:
             return self.pop()
         elif op == 0x90:
@@ -862,6 +870,19 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
+        elif op in (0x0f10, 0x0f11) and (f.get("f2") or f["rep"]):
+            # movsd/movss move 8/4 bytes: a load clears the rest of the
+            # destination, a register form keeps it, and a store touches
+            # only the scalar bytes (not the 16-byte movups form below).
+            rm, count = f["rm"], 8 if f.get("f2") else 4
+            low = (1 << (8 * count)) - 1
+            if rm[0] == "r":
+                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
+                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
+            elif op == 0x0f10:
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
+            else:
+                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             at = None if rm[0] == "r" else self.ea(rm, f, va)

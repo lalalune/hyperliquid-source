@@ -20,7 +20,7 @@
 - `pre_promotion.json` — exact pre-promotion metadata of all 83 windows.
 - `prior_exact_copy_inputs.json` — archived exact-copy inputs (empty; 0 exact-copy windows in this set).
 - `placed.bin` — concatenated 137,728 B placed bodies (`sha256`: `0a6b5b6ee5f48051cf6375bc23e51d15938c2ce28e80a28c70c30364bc7cc0af`).
-- `records.json` — per-window and per-relocation audit records (`sha256`: `cb16e6bd92f340c9de114804b0954fdac6be35068cc0a7da5f551bd49bbaa7e6`).
+- `records.json` — per-window and per-relocation audit records (`sha256`: `a7325b8c8d0142dadf9ec85b57c84055a2b6d03a2599eeac03f30a4579717554`).
 - `MANIFEST.sha256` — SHA-256 checksums for every file in this packet.
 
 ## Reproduce

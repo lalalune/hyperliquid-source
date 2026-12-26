@@ -7,6 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-001-i3925-p01-bridge2-drop-v3"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered
 
 
 class Bridge2DropV3(unittest.TestCase):
@@ -23,7 +25,9 @@ class Bridge2DropV3(unittest.TestCase):
     def test_registered_windows_are_the_packet_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/vaults-p01.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        # Wave 19 of #3906 replaced this row by a complete comparison and kept it as prior_candidate.
+        rows = as_registered(shard["windows"], PACKET.name)
+        mine = [w for w in rows if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
         self.assertTrue(all(w.get("comparison_mode") == "extent-mismatch" for w in mine))

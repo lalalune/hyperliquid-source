@@ -10,22 +10,41 @@
    "end": 94816492,
    "target_body_sha256": "023e1a2c64449434aaf19da227a9edb4c2c054e86804e096af4dc9bdec2ecf57",
    "source": {
-    "path": "research/work-items/RE-009-i3910-storage-dec25-engines/bodies.bin",
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/placed.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 2364,
-    "body_sha256": "c3b68d22024e13d0dc4510fa94510eb3014827f9939fdaa5721bc718fc0df897"
+    "body_sha256": "023e1a2c64449434aaf19da227a9edb4c2c054e86804e096af4dc9bdec2ecf57"
    },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins); recorded #115 relocations placed",
    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-009-i3910-storage-dec25-engines/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-i3910-storage-dec25-engines/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/comparison.json",
+   "prior_candidate": {
+    "id": "node115-nr-dec25-engines-5a6bfb0",
+    "label": "node: builds the fast ABCI engine on a copy of the state and the slow one on the state (0x5a6bfb0)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 94814128,
+    "end": 94816492,
+    "target_body_sha256": "023e1a2c64449434aaf19da227a9edb4c2c054e86804e096af4dc9bdec2ecf57",
+    "source": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-engines/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 2364,
+     "body_sha256": "c3b68d22024e13d0dc4510fa94510eb3014827f9939fdaa5721bc718fc0df897"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-009-i3910-storage-dec25-engines/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-engines/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   }
  ]

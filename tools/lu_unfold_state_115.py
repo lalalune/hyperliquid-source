@@ -342,8 +342,9 @@ def generate(binary=TARGET, output=PACKET):
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
     result = bind(binary.read_bytes())
-    output.mkdir(parents=True, exist_ok=True)
-    (output / 'evidence.json').write_bytes(render(result))
+    if output is not None:
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'evidence.json').write_bytes(render(result))
     return result
 
 
@@ -353,8 +354,12 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
     expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
-    result = generate(output=args.out)
-    if args.check and (args.out / 'evidence.json').read_bytes() != expected:
+    # --check must not rewrite the packet it is checking: with the
+    # default --out that is the committed evidence.json itself, so
+    # generating into it first would destroy the very bytes the
+    # comparison is meant to judge. Render in memory instead.
+    result = generate(output=None if args.check else args.out)
+    if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"interval={result['seed_builders']['seed_values']['+0xd0']} port={result['tick_action']['word_at_plus_0x26']}")
     return 0

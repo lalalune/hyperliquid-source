@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-001-node115-agy-vaults-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import TABLE, restore  # noqa: E402
+
+LATER = TABLE.with_name("agreed-vaults-moves.tsv")  # three of these windows left vaults after this packet
 
 
 class VaultsRelocationFieldsTest(unittest.TestCase):
@@ -43,7 +47,7 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
         for shard_rel, wanted in by_shard.items():
             data = json.loads((ROOT / shard_rel).read_text())
             ws = data["windows"] if isinstance(data, dict) else data
-            found = {w["id"]: w for w in ws if w.get("id") in wanted}
+            found = {w["id"]: w for w in restore(ws, LATER) if w.get("id") in wanted}
             self.assertEqual(set(found), set(wanted), shard_rel)
             for wid, r in wanted.items():
                 w = found[wid]

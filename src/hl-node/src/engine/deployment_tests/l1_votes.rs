@@ -389,6 +389,25 @@ fn a_vote_halts_a_market_of_the_main_dex() {
     assert_eq!(poll(&mut node, START + 10, &vote(Vote::D("BTC"))), [Applied, Applied, Applied]);
     assert_eq!(node.ledgers.perps.halted, [0].into());
     assert_eq!(market(&node), dexes);
+    // Deciding the same halt again (the tracker entry has expired) is a no-op
+    // even with a trigger order present: the market is already halted, so
+    // there is no fresh cleanup for the unnamed order to block.
+    node.ledgers.triggers.insert(TriggerOrder {
+        oid: 7,
+        user: OTHER,
+        side: Side::Bid,
+        limit_px: Px(10),
+        sz: Sz(1),
+        reduce_only: false,
+        is_position_tpsl: false,
+        trigger: TriggerCondition { is_market: false, trigger_px: Px(11), tpsl: Tpsl::Sl },
+        timestamp: 1,
+        cloid: None,
+        peer_oid: None,
+    });
+    node.ledgers.l1_votes = Some(L1Votes::new(0.0, true, BucketGuard::new(HOUR)));
+    assert_eq!(poll(&mut node, START + 20, &vote(Vote::D("BTC"))), [Applied, Applied, Applied]);
+    assert_eq!(node.ledgers.perps.halted, [0].into());
     let node = home.reopen(node);
     assert_eq!(node.ledgers.perps.halted, [0].into());
 }

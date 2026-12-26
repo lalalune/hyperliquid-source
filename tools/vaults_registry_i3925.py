@@ -290,9 +290,12 @@ def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", ev
         # before replacing anything, and confirm the shard itself is a
         # valid registry shard (a mistyped windows field would
         # otherwise surface only after the old windows were replaced).
-        _contained(shard, "upsert shard")
-        listed = {str(Path(s)) for s in idx.get("shards", [])}
-        if str(Path(shard)) not in listed:
+        # Identity is the resolved file, as in read_index: a respelled
+        # (``research/../research/...``) or symlinked spelling of a listed
+        # shard is that shard, not an unlisted one.
+        listed = {str(_contained(s, "registry shard"))
+                  for s in idx.get("shards", [])}
+        if str(_contained(shard, "upsert shard")) not in listed:
             raise ValueError(f"fresh windows would go to unlisted shard: {shard}")
         read_shard(shard)
     if old:

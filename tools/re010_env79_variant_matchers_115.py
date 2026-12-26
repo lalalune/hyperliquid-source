@@ -228,14 +228,15 @@ class Insn:
     __slots__ = ('va', 'size', 'op', 'a', 'b', 'w', 'raw')
 
 
-ALU = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x21: 'and', 0x23: 'and', 0x29: 'sub', 0x2b: 'sub',
+ALU = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x10: 'adc', 0x11: 'adc', 0x12: 'adc', 0x13: 'adc',
+       0x18: 'sbb', 0x19: 'sbb', 0x1a: 'sbb', 0x1b: 'sbb', 0x21: 'and', 0x23: 'and', 0x29: 'sub', 0x2b: 'sub',
        0x31: 'xor', 0x33: 'xor', 0x38: 'cmp', 0x39: 'cmp', 0x3a: 'cmp', 0x3b: 'cmp', 0x84: 'test', 0x85: 'test',
        0x88: 'mov', 0x89: 'mov', 0x8a: 'mov', 0x8b: 'mov'}
-ALU_RM_FIRST = (0x01, 0x09, 0x21, 0x29, 0x31, 0x38, 0x39, 0x84, 0x85, 0x88, 0x89)
-ALU_BYTE = (0x38, 0x3a, 0x84, 0x88, 0x8a)
-ACC = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp', 0xa9: 'test'}
-ACC8 = {0x04: 'add', 0x0c: 'or', 0x24: 'and', 0x2c: 'sub', 0x34: 'xor', 0x3c: 'cmp', 0xa8: 'test'}
-GROUP = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+ALU_RM_FIRST = (0x01, 0x09, 0x10, 0x11, 0x18, 0x19, 0x21, 0x29, 0x31, 0x38, 0x39, 0x84, 0x85, 0x88, 0x89)
+ALU_BYTE = (0x10, 0x12, 0x18, 0x1a, 0x38, 0x3a, 0x84, 0x88, 0x8a)
+ACC = {0x05: 'add', 0x0d: 'or', 0x15: 'adc', 0x1d: 'sbb', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp', 0xa9: 'test'}
+ACC8 = {0x04: 'add', 0x0c: 'or', 0x14: 'adc', 0x1c: 'sbb', 0x24: 'and', 0x2c: 'sub', 0x34: 'xor', 0x3c: 'cmp', 0xa8: 'test'}
+GROUP = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 
 def decode(img, va):
@@ -541,9 +542,19 @@ class Machine:
 
     def step(self, ins, nxt):
         op, w = ins.op, ins.w
-        if op in ('add', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
+        if op in ('add', 'adc', 'sbb', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
             a, b = self.get(ins.a, w, nxt), self.get(ins.b, w, nxt)
-            if op == 'add':
+            if op in ('adc', 'sbb'):
+                carry = self.flags['c']
+                if op == 'adc':
+                    r = self.setf(w, a + b + carry)
+                    self.flags['c'] = int(a + b + carry > (1 << w) - 1)
+                    self.flags['o'] = int(sx(a, w) + sx(b, w) + carry != sx(r, w))
+                else:
+                    r = self.setf(w, a - b - carry)
+                    self.flags['c'] = int(a < b + carry)
+                    self.flags['o'] = int(sx(a, w) - sx(b, w) - carry != sx(r, w))
+            elif op == 'add':
                 r = self.setf(w, a + b, a, b, 'add')
             elif op in ('sub', 'cmp'):
                 r = self.setf(w, a - b, a, b, 'sub')
@@ -597,6 +608,9 @@ class Machine:
         elif op == 'movd':
             self.x[ins.a] = self.get(ins.b, 32, nxt).to_bytes(4, 'little') + bytes(12)
         elif op in ('pcmpeqb', 'pand'):
+            # Legacy SSE m128 source must be 16-byte aligned (#GP).
+            if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault(f'unaligned {op} m128 at {ins.va:#x}')
             other = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
             mine = self.x[ins.a]
             if op == 'pcmpeqb':

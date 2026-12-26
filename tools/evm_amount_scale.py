@@ -241,7 +241,11 @@ class Machine:
           'a': lambda s: not (s.flag('cf') or s.flag('zf')), 'be': lambda s: s.flag('cf') or s.flag('zf'),
           's': lambda s: s.flag('sf'), 'ns': lambda s: not s.flag('sf'),
           'o': lambda s: s.flag('of'), 'no': lambda s: not s.flag('of'),
-          'p': lambda s: s.flag('pf'), 'np': lambda s: not s.flag('pf')}
+          'p': lambda s: s.flag('pf'), 'np': lambda s: not s.flag('pf'),
+          'l': lambda s: s.flag('sf') != s.flag('of'),
+          'ge': lambda s: s.flag('sf') == s.flag('of'),
+          'le': lambda s: s.flag('zf') or s.flag('sf') != s.flag('of'),
+          'g': lambda s: not s.flag('zf') and s.flag('sf') == s.flag('of')}
 
     def __init__(self, insns, img, slots):
         self.img = img
@@ -381,12 +385,30 @@ class Machine:
         self.wr(dst, src[2] if src[0] == 'a' else self.ea(src))
 
     def i_push(self, ops):
-        idx = ops[0][1]
-        rsp = self.regs[RSP] - 8
+        op = ops[0]
+        if op[0] == 'r' and op[2] == 8:
+            # Plain push r64: read the register before rsp moves, so
+            # push rsp stores the pre-decrement value, and record the
+            # known mask so pushing a not-yet-set register (push rbp
+            # at a body entry) stores unknown bytes.
+            idx = op[1]
+            value, known = self.regs[idx], self.known[idx]
+            rsp = self.regs[RSP] - 8
+            lo = rsp - RAM_BASE
+            if not (0 <= lo and lo + 8 <= RAM_SIZE):
+                raise Unmodelled(f'write outside RAM {rsp:#x} at {self.pc:#x}')
+            self.regs[RSP] = rsp
+            self.ram[lo:lo + 8] = value.to_bytes(8, 'little')
+            self.valid[lo:lo + 8] = bytes((known >> (8 * i)) & 1 for i in range(8))
+            return
+        # push imm / push r/m: the operand is read before rsp moves
+        # (push [rsp] reads through the old rsp) at the stack operand
+        # size the decoder recorded (2 with 66, else 8).
+        size = op[2] if op[0] == 'r' or op[0] == 'i' and len(op) > 2 else op[1] if op[0] in ('m', 'a') else 8
+        value = self.rd(op)
+        rsp = self.regs[RSP] - size
         self.regs[RSP] = rsp
-        lo = rsp - RAM_BASE
-        self.ram[lo:lo + 8] = self.regs[idx].to_bytes(8, 'little')
-        self.valid[lo:lo + 8] = bytes((self.known[idx] >> (8 * i)) & 1 for i in range(8))
+        self.store(rsp, size, value)
 
     def i_pop(self, ops):
         idx = ops[0][1]

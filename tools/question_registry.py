@@ -261,6 +261,7 @@ def unmet_prerequisites(row, by_id):
 
 def find_binary_overlaps(questions):
     overlaps = []
+    seen = set()
     for idx, left in enumerate(questions):
         left_ranges = left.get("binary_ranges", [])
         if not left_ranges:
@@ -276,6 +277,15 @@ def find_binary_overlaps(questions):
                     start = max(l_start, r_start)
                     end = min(l_end, r_end)
                     if start < end:
+                        # A range repeated within one question (the loader
+                        # accepts it) is the same shared range, not a
+                        # second overlap of the same two questions.
+                        key = (left["question_id"], right["question_id"],
+                               start, end, l_range["purpose"],
+                               r_range["purpose"])
+                        if key in seen:
+                            continue
+                        seen.add(key)
                         overlaps.append({
                             "questions": [left["question_id"], right["question_id"]],
                             "overlap_start": hex(start),

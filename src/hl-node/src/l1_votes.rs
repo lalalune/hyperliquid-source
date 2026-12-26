@@ -327,8 +327,10 @@ impl Targets<'_> {
             VoteKey::D(coin) => match deployment?.halt_by_vote(text(coin), self.perps, self.now)? {
                 Err(tag) => Ok(Err(tag)),
                 Ok(None) => Ok(Ok(())),
-                // #115 also cancels the TWAP and trigger orders of the market.
-                Ok(Some(_)) if self.unnamed_orders => {
+                // #115 also cancels the TWAP and trigger orders of the market, but
+                // only on a fresh insertion into the halted set (`0x2bee760`): a
+                // market that is already halted has nothing left to cancel.
+                Ok(Some(asset)) if self.unnamed_orders && !self.perps.halted.contains(&u64::from(asset)) => {
                     Err("a halt with TWAP or trigger orders, whose market is not stored, is not implemented".into())
                 }
                 Ok(Some(asset)) => self.venue.halt_market(asset, self.now).map(Ok),

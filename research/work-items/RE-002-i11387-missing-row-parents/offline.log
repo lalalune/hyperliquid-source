@@ -1,12 +1,11 @@
 rows.json reproduced: True
-{"absent_rows": 95, "without_function": [], "first_party_code_among_rows_with_a_known_parent": [22, 67, ["alloy-consensus", "alloy-eips", "alloy-primitives", "alloy-rlp", "alloy-sol-types", "alloy-trie", "axum-core", "form_urlencoded", "hashbrown-0.15.2", "http-0.2.12", "hyper", "indexmap", "jsonrpsee-types", "rayon", "rayon-core", "revm-bytecode", "revm-context", "revm-context-interface", "revm-handler", "revm-interpreter", "ruint", "subtle"]], "verdicts": {"first_party_code": 7, "first_party_via": 2, "known_crate": 6, "open": 5, "optional_only": 2, "private_fork": 6}}
+{"absent_rows": 82, "without_function": [], "first_party_code_among_rows_with_a_known_parent": [15, 55, ["alloy-sol-types", "axum-core", "form_urlencoded", "hashbrown-0.15.2", "http-0.2.12", "hyper", "jsonrpsee-types", "rayon", "rayon-core", "revm-bytecode", "revm-context", "revm-context-interface", "revm-handler", "revm-interpreter", "subtle"]], "verdicts": {"first_party_code": 7, "first_party_via": 1, "known_crate": 6, "open": 5, "optional_only": 2, "private_fork": 6}}
 alloy-evm            open              always=- possible=- first-party=-
 alloy-rpc-types-eth  first_party_code  always=- possible=alloy-evm first-party=evm_rpc
 ark-bn254            private_fork      always=fork:revm-precompile possible=- first-party=-
 aurora-engine-modexp private_fork      always=fork:revm-precompile possible=- first-party=-
 axum                 first_party_code  always=- possible=- first-party=evm_rpc,info_server
 axum-extra           open              always=- possible=- first-party=-
-base64-0.20.0        first_party_via   always=- possible=- first-party=-
 blake3               open              always=- possible=- first-party=-
 blst                 private_fork      always=fork:revm-precompile possible=- first-party=-
 bs58                 optional_only     always=- possible=serde_with first-party=-

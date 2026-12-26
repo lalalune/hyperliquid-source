@@ -1,0 +1,117 @@
+# builds: build.sh OUT HARNESS UNITS [FEATURES] [BIN...], rustc 1.95.0, offline; exit code, time, size of the objects
+writers-16 exit 0 235 s 87 MB
+readers-16 exit 0 150 s 42 MB
+readers-24 exit 0 146 s 43 MB
+readers-16 exit 0 12 s 9 MB
+readers-4 exit 0 140 s 49 MB
+profiles-4 exit 0 24 s 4 MB
+profiles-3 exit 0 13 s 4 MB
+profiles-16 exit 0 15 s 4 MB
+clones-16 exit 0 22 s 9 MB
+votes-16 exit 0 12 s 6 MB
+writers-6 exit 0 221 s 87 MB
+deploy-16 exit 0 16 s 8 MB
+deploy-2 exit 0 11 s 8 MB
+traits-16 exit 0 27 s 9 MB
+clones-local-2 exit 0 33 s 8 MB
+deploy-16 exit 0 42 s 25 MB
+deploy-2 exit 0 48 s 24 MB
+deploy-4 exit 0 45 s 24 MB
+writers-3 exit 0 221 s 81 MB
+
+# instances.py --capture BUILD: windows of this packet with a compiled function, functions kept
+clones-16.wave7_action_traits 278 408
+clones-local-2.wave7_action_traits 262 360
+deploy-16.pair 18 212
+deploy-16.vote_clones_probe 286 354
+deploy-2.pair 18 212
+deploy-2.vote_clones_probe 297 341
+deploy-4.pair 18 212
+deploy-4.vote_clones_probe 221 310
+profiles-16.alt_action_harness 49 240
+profiles-3.alt_action_harness 45 240
+profiles-4.alt_action_harness 51 243
+readers-16.abstraction 61 272
+readers-16.alt_action_harness 370 480
+readers-16.direct 309 1681
+readers-16.drops 237 289
+readers-24.alt_action_harness 341 514
+readers-24.direct 305 1693
+readers-4.abstraction 53 268
+readers-4.alt_action_harness 317 445
+readers-4.direct 306 1601
+readers-4.drops 182 273
+traits-16.wave7_action_traits 280 412
+votes-16.votes 23 218
+writers-16.alt_action_harness 116 284
+writers-16.cases 82 253
+writers-16.compact 42 227
+writers-16.extra_writers 102 283
+writers-16.indented 68 244
+writers-16.named 118 265
+writers-16.owned 64 235
+writers-16.pretty 42 227
+writers-16.settle 16 36
+writers-16.shared 67 269
+writers-16.vault_change 75 242
+writers-16.wide 121 295
+writers-3.alt_action_harness 75 263
+writers-3.cases 62 239
+writers-3.compact 44 228
+writers-3.extra_writers 57 235
+writers-3.indented 69 242
+writers-3.named 56 236
+writers-3.owned 42 224
+writers-3.pretty 47 229
+writers-3.settle 17 36
+writers-3.shared 86 267
+writers-3.trigger 34 229
+writers-3.vault_change 22 217
+writers-3.wide 102 277
+writers-6.alt_action_harness 68 262
+writers-6.cases 69 249
+writers-6.compact 43 227
+writers-6.extra_writers 59 247
+writers-6.indented 71 243
+writers-6.named 90 248
+writers-6.owned 45 229
+writers-6.pretty 43 227
+writers-6.settle 17 36
+writers-6.shared 69 263
+writers-6.trigger 50 235
+writers-6.vault_change 65 235
+writers-6.wide 165 305
+
+# python3 instances.py --check
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": 48,
+ "windows, source windows and witnesses with a compiled function here": 67,
+ "of these with an equal unwind record": 67,
+ "of these from a build of the kind": {
+  "plain": 67
+ },
+ "compiled operands": {
+  "equal": 647,
+  "name only": 99,
+  "other function body": 167,
+  "same file, line and column, other folder": 6
+ },
+ "operands equal, but with a difference somewhere below": 143,
+ "windows with an operand, at any depth reached, whose text, constant, table or Location #115 contradicts": 2,
+ "decisions": {
+  "right code, type of an argument open": 2,
+  "right type": 29,
+  "right type, body rebuilt without option": 8,
+  "wrong instance": 9
+ },
+ "replaced rows whose type the compiled body confirms": 6,
+ "replaced rows whose type is read from #115 only": [
+  "0x3d26a80",
+  "0x52066a0",
+  "0x5b5c100"
+ ]
+}
+8 witnesses for 17 replaced rows, 9391 bytes
+# python3 instances.py --self-test
+self-test: {"moved operand refused": 67, "old instance refused where the right one is equal": 6, "old instance, not decided by the compiled bodies: the compiled bodies do not decide: better at no place, worse at no place": 3, "changed instruction refused": 6, "changed callee noticed": 63, "two operands above one differing place both count": 626}

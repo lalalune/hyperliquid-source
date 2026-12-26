@@ -181,12 +181,111 @@ def spec_finish(oldcap, newcap, align, esize, flags=frozenset()):
     return (0, "fresh", size, call)
 
 
+_DECODE = core.decode
+
+
+def _decode_packuswb(read, va):
+    """Decode PACKUSWB 66 0F 67, which the shared decoder lacks.
+
+    Only the 66h (xmm) form is modelled; the unprefixed MMX form and
+    F2/F3-prefixed bytes are left to the shared decoder, which fails
+    closed on them.
+    """
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+        pos += 1
+    if window[pos] != 0x66:
+        return None
+    pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0x67:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base_reg = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base_reg = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return core.Insn(va, pos, "packuswb", ("x", reg), ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base_reg = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base_reg, index, scale, disp, False)
+    return core.Insn(va, pos, "packuswb", ("x", reg), src, 16)
+
+
+def decode_with_packuswb(read, va):
+    row = _decode_packuswb(read, va)
+    return row if row is not None else _DECODE(read, va)
+
+
+core.decode = decode_with_packuswb
+
+
+def _step_packuswb(machine, row):
+    # Pack the eight signed words of the destination into the low
+    # eight bytes and those of the source into the high eight,
+    # saturating each to an unsigned byte; EFLAGS is untouched and
+    # an m128 source must be 16-byte aligned or the real
+    # instruction faults (#GP).
+    if row.b[0] == "m" and machine.address(row.b) % 16:
+        raise Halt("unaligned packuswb memory operand at %#x" % row.va)
+    result = 0
+    for half, value in enumerate((machine.xmm[row.a[1]], machine.vector(row.b))):
+        for lane in range(8):
+            word = (value >> (16 * lane)) & 0xFFFF
+            if word & 0x8000:
+                word -= 0x10000
+            result |= min(255, max(0, word)) << (8 * (8 * half + lane))
+    machine.xmm[row.a[1]] = result
+    return row.next
+
+
+
+class AlertMachine(Machine):
+    """The shared evaluator plus PACKUSWB, which its decoder lacks."""
+
+    def step(self, row):
+        if row.op == "packuswb":
+            return _step_packuswb(self, row)
+        return super().step(row)
+
+
 # --- evaluator harness -----------------------------------------------------------------------------------------------------------
 
 class Harness:
     def __init__(self, image, patches=None, hooks=True):
         self.image = image
-        machine = Machine(image, patches)
+        machine = AlertMachine(image, patches)
         self.machine = machine
         machine.real = frozenset(address for address, _ in BODIES)
         statics = machine.memory.statics

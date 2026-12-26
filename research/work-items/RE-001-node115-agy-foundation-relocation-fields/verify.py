@@ -230,8 +230,16 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     p = start + off
     dest = p + disp - add
     sec = img.section_of(dest)
-    if sec == ".text" and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
+    if add == 0 and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
         dest = p + 4 + disp
+        sec = img.section_of(dest)
+    # Addend-0 records fold the -4 into disp, so a PC32 reference to the
+    # first .got slot decodes to slot-4 in .data.rel.ro; recognise the slot
+    # at p + 4 + disp (as the GOT-kind branch below already does) instead
+    # of recording slot-4 with no .rela.dyn check.
+    if kind == 2 and dest not in img.rela_dyn and add == 0 and (p + 4 + disp) in img.rela_dyn:
+        dest = p + 4 + disp
+        sec = img.section_of(dest)
 
     if enc in ("call_jmp", "pc32_call_jmp"):
         check(sec in (".text", ".plt"), f"{start:#x}+{off}: {enc} landed in {sec} ({dest:#x})")
@@ -258,8 +266,6 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
         if sec == ".text":
             check(dest in img.fde_starts, f"{start:#x}+{off}: PC32 .text target {dest:#x} not an FDE start")
         elif sec == ".got":
-            if dest not in img.rela_dyn and add == 0 and (p + 4 + disp) in img.rela_dyn:
-                dest = p + 4 + disp
             check(dest in img.rela_dyn, f"{start:#x}+{off}: PC32 .got slot {dest:#x} missing from .rela.dyn")
 
     out = dict(offset=off, kind=kind, addend=add, encoding=enc, section=sec, destination=f"{dest:#x}")

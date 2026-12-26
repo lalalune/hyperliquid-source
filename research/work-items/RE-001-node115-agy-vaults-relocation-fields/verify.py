@@ -10,7 +10,7 @@ Method (stated plainly):
   (PC32=2, PLT32=4, GOTPCREL*=9/41/42, or GOTTPOFF=22 IE->LE TLS relaxation), valid
   x86-64 instruction operand encoding in the rebuilt bytes, and valid decoded #115
   destination (FDE start in .eh_frame_hdr, .plt stub, .rela.dyn .got slot, .rodata,
-  .data.rel.ro, .data, .bss, or PT_TLS [-memsz, 0)). Only those recorded operand/relaxation
+  .data.rel.ro, .data, .bss, or PT_TLS [-tls_aligned_size, 0)). Only those recorded operand/relaxation
   fields are filled from #115 ("placed operands", matching RE-005-node115-serialization-relocation-fields
   and RE-009-node115-agy-storage-relocation-fields); zero non-relocation bytes are modified.
 
@@ -53,18 +53,19 @@ class NodeImage:
         self.raw = p.read_bytes()
         check(sha256_bytes(self.raw) == TARGET_SHA256, "target SHA-256 mismatch")
 
-        # Program headers -> PT_TLS memsz
+        # Program headers -> PT_TLS aligned size (Variant II tpoff range)
         e_phoff, = struct.unpack_from("<Q", self.raw, 32)
         e_phent, e_phnum = struct.unpack_from("<HH", self.raw, 54)
-        self.tls_memsz = 0
+        self.tls_size = 0
         for i in range(e_phnum):
-            p_type, _flags, _off, _va, _pa, _fsz, p_msz, _al = struct.unpack_from(
+            p_type, _flags, _off, _va, _pa, _fsz, p_msz, p_align = struct.unpack_from(
                 "<IIQQQQQQ", self.raw, e_phoff + i * e_phent
             )
             if p_type == PT_TLS:
-                self.tls_memsz = p_msz
+                a = p_align if p_align > 1 else 1
+                self.tls_size = ((p_msz + a - 1) // a) * a
                 break
-        check(self.tls_memsz > 0, "PT_TLS segment missing")
+        check(self.tls_size > 0, "PT_TLS segment missing")
 
         # Section headers
         e_shoff, = struct.unpack_from("<Q", self.raw, 40)
@@ -168,7 +169,7 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
         check(op == 0x8b and (modrm & 0xc7) == 0x05, f"{start:#x}+{off}: GOTTPOFF source lacks MOV RIP-rel")
         check(trex == exp_rex and top == 0xc7 and tmodrm == (0xc0 | reg),
               f"{start:#x}+{off}: GOTTPOFF target lacks valid IE->LE MOV imm32 relaxation")
-        check(-img.tls_memsz <= tpoff < 0, f"{start:#x}+{off}: TPOFF32 {tpoff:#x} outside [-{img.tls_memsz:#x}, 0)")
+        check(-img.tls_size <= tpoff < 0, f"{start:#x}+{off}: TPOFF32 {tpoff:#x} outside [-{img.tls_size:#x}, 0)")
         out = dict(
             offset=off,
             kind=kind,
@@ -185,20 +186,34 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     p = start + off
     disp, = struct.unpack_from("<i", tb, off)
 
+    # The recorded addend is part of the relocation: disp = S + addend - P,
+    # so the symbol is S = P + disp - addend (as in the foundation/l1-shared
+    # packets).  Decoding p + 4 + disp instead names the interior byte the
+    # instruction reaches for addend != -4, and guessing a trailing-immediate
+    # size from whichever candidate lands in a valid section can accept a
+    # symbol outside every valid section or reject an interior reference to
+    # an FDE start.  Records whose addend is 0 already fold the -4 into disp;
+    # those are recognised by the FDE/.got slot at p + 4 + disp.
+    dest = p + disp - add
+    sec = img.section_of(dest)
+    if add == 0 and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
+        dest = p + 4 + disp
+        sec = img.section_of(dest)
+    if (kind in GOT_KINDS or kind == 2) and dest not in img.rela_dyn and add == 0 \
+            and (p + 4 + disp) in img.rela_dyn:
+        dest = p + 4 + disp
+        sec = img.section_of(dest)
+
     if kind == 4:
         check(b1 in (0xe8, 0xe9) or (b2 == 0x0f and 0x80 <= b1 <= 0x8f),
               f"{start:#x}+{off}: PLT32 operand lacks E8/E9/0F 8x opcode ({b2:#x} {b1:#x})")
         enc = "call_jmp"
-        dest = p + 4 + disp
-        sec = img.section_of(dest)
         check(sec in (".text", ".plt"), f"{start:#x}+{off}: PLT32 landed in {sec} ({dest:#x})")
         if sec == ".text":
             check(dest in img.fde_starts, f"{start:#x}+{off}: .text target {dest:#x} not an FDE start")
     elif kind in GOT_KINDS:
         check((b1 & 0xc7) == 0x05, f"{start:#x}+{off}: kind {kind} lacks RIP-relative ModRM ({b1:#x})")
         enc = "modrm_rip"
-        dest = p + 4 + disp
-        sec = img.section_of(dest)
         check(sec == ".got", f"{start:#x}+{off}: GOTPCREL* landed in {sec} ({dest:#x})")
         check(dest in img.rela_dyn, f"{start:#x}+{off}: .got slot {dest:#x} missing from .rela.dyn")
         rtype, radd = img.rela_dyn[dest]
@@ -212,21 +227,12 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     else:  # kind == 2 (PC32)
         check((b1 & 0xc7) == 0x05, f"{start:#x}+{off}: PC32 lacks RIP-relative ModRM ({b1:#x})")
         enc = "modrm_rip"
-        dest = None
-        sec = "NONE"
-        for imm_sz in (0, 1, 2, 4):
-            cand = p + 4 + imm_sz + disp
-            csec = img.section_of(cand)
-            if csec in (".rodata", ".data.rel.ro", ".data", ".bss"):
-                dest, sec = cand, csec
-                break
-            if csec == ".text" and cand in img.fde_starts:
-                dest, sec = cand, csec
-                break
-            if csec == ".got" and cand in img.rela_dyn:
-                dest, sec = cand, csec
-                break
-        check(dest is not None, f"{start:#x}+{off}: PC32 landed in unexpected section {img.section_of(p + 4 + disp)} ({p + 4 + disp:#x})")
+        check(sec in (".rodata", ".data.rel.ro", ".data", ".bss", ".text", ".got"),
+              f"{start:#x}+{off}: PC32 landed in unexpected section {sec} ({dest:#x})")
+        if sec == ".text":
+            check(dest in img.fde_starts, f"{start:#x}+{off}: PC32 .text target {dest:#x} not an FDE start")
+        elif sec == ".got":
+            check(dest in img.rela_dyn, f"{start:#x}+{off}: PC32 .got slot {dest:#x} missing from .rela.dyn")
 
     out = dict(offset=off, kind=kind, addend=add, encoding=enc, section=sec, destination=f"{dest:#x}")
     if sec == ".got":

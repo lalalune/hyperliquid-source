@@ -88,8 +88,9 @@ def covered(key, parts):
     free = set(range(len(key)))
     for p in parts:
         if isinstance(p, tuple):
-            at = p[0] % len(key) if p[0] < len(key) else 0
-            free -= {at} if at and key[at] == p[1] else set()
+            at = len(key) - 1 if p[0] == -1 else p[0]
+            if 0 <= at < len(key) and key[at] == p[1]:
+                free.discard(at)
             continue
         at = key.find(p)
         while at >= 0:

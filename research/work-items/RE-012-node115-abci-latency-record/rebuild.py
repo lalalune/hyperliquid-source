@@ -100,10 +100,42 @@ def copies(compiled, document, rules, once, code=None):
     return found
 
 
+def bufwriter_drops(elf, registry):
+    """Identify the four BufWriter destructors by compiled evidence, not display labels."""
+    packet = 'research/work-items/RE-009-i3910-buf36/'
+    pins = registry['evidence_sha256']
+
+    def pinned(name):
+        path = packet + name
+        data = (ROOT / path).read_bytes()
+        LINK.require(LINK.sha(data) == pins.get(path), f'unpinned BufWriter input: {name}')
+        return data
+
+    report = json.loads(pinned('comparison.json'))
+    placed = pinned('placed.bin')
+    LINK.require(report['target_sha256'] == LINK.BASE.TARGET_SHA and
+                 report['placed_sha256'] == LINK.sha(placed), 'wrong BufWriter inputs')
+    ids = {r['id'] for r in report['records']}
+    rows = {w['id']: w for w in registry['windows'] if w['id'] in ids}
+    drops = set()
+    for record in report['records']:
+        start, end = record['start'], record['end']
+        offset = record['source_offset']
+        body = placed[offset:offset + end - start]
+        row = rows.get(record['id'])
+        LINK.require(row and row['target'] == 'node115' and (row['start'], row['end']) == (start, end)
+                     and row['target_body_sha256'] == record['target_sha256'] == LINK.sha(body)
+                     and body == elf.read(start, end - start)
+                     and 'bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop' in record['symbol'],
+                     f'{start:#x}: invalid BufWriter destructor')
+        drops.add(start)
+    return drops
+
+
 def rules_of(compiled, document):
     """What may differ between copies: the line writer of each type, and drop glue of each crate."""
     elf = LINK.Elf((ROOT / LINK.BASE.TARGET).read_bytes())
-    labels = {w['start']: w['label'] for w in LINK.BASE.load_registry(ROOT)['windows']}
+    destructors = bufwriter_drops(elf, LINK.BASE.load_registry(ROOT))
     extents = {f['start'] for f in elf.fdes}
     drops = {int(a, 16) for r in document['records'] if r['function'] == 'drop' and 'copy_of' not in r
              for a in r['equal_fdes']}
@@ -111,7 +143,7 @@ def rules_of(compiled, document):
     return {'write': {'LT$base..records..Liner$GT$': lambda a: a in drops, 'records3put': lambda a: a in extents},
             'drop': {'option..Option': lambda a: a in files,
                      'BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop':
-                         lambda a: 'BufWriter' in labels.get(a, '') and 'core..ops..drop..Drop' in labels[a]}}
+                         lambda a: a in destructors}}
 
 
 def build(compiled):

@@ -219,14 +219,32 @@ Model: harness/src/freezes.rs and Lock::compute_write_sampled in harness/src/loc
 - compute_write_sampled passes the (result, wait, held) tuple through finish_write and uses sampler::with_guard.
 - The operation 0x56186c0 is an inline(never) stand-in freezes::apply taking (Req, &mut Engine) by value.
 
-What compare.py shows (result.json): model 2261 bytes against 2248, 443 = 443 instructions, 355 aligned equal without
-register normalisation; 66 of 70 relocation fields bind and agree, 3 disagree because the cleanup pads (sample mutex
-unlock and panic_in_cleanup) are in a different order, 1 sits in an unaligned instruction. CFI differs (frame 0x158
-in the model, 0x1c8 in #115) and the exception table differs in 76 bytes.
-Residual: register and stack-slot assignment (the model hoists the samples-mutex address [r14+0x28] above the
-events drop loop and spills it, #115 computes it in the flush), the store order of the copied DateTime, and the
-cleanup pad order. Variant runs (at_freeze spellings, status field orders, flush inline) are not
-committed; only the committed model is evidence.
+The stored instruction alignment in `result.json` pairs 355 of 443 instructions.
+It reports 66 agreeing references, three wrong destinations and one unpaired
+operand. This is an alignment artifact. In particular the three cleanup
+calls occur in the same relative order in both functions.
+
+`test_freeze_references_in_instruction_order` decodes the complete functions
+separately, collects RIP-relative memory operands and direct calls, and
+pairs the 70 sites by ordinal before examining any destination. Each source
+field must be a declared relocation of the right form. Mnemonics and
+operand forms match at all 70 sites. Sixty resolve to their specified
+bindings and ten reference equal constant data. These are the four fields
+whose mapping differs from the stored instruction alignment (decimal byte
+offsets relative to each start):
+
+| Reference | Object | #115 | Resolved address |
+| --- | ---: | ---: | --- |
+| sampler MODE | 1474 | 1465 | 0x64f06c0 |
+| RawMutex::unlock_slow | 1966 | 1953 | 0x5bb5650 |
+| panic_in_cleanup | 1974 | 1961 | 0x1680cab |
+| RawRwLock::unlock_exclusive_slow | 2043 | 2030 | 0x5bb35f0 |
+
+This is an operand check for this pair only. It does not imply identical
+control flow or cleanup behavior. The model still spans 2,261 bytes against
+2,248. The stack frame is 0x158 versus 0x1c8 and the exception tables differ
+in 76 bytes. Register allocation, sample mutex address hoisting and the
+DateTime store order still differ. The original comparison stays intact.
 Owner: node-runtime (only caller 0x4f122c0 <- 0x5a6e1e0, the node replay/apply loop). Registered with comparison_mode
 extent-mismatch and no byte credit.
 
@@ -235,3 +253,20 @@ unchanged, and adding the two collection readers left the 0x4fc4e60 model bytes 
 
 Reproduce: python3 compare.py (replay against artifacts/node/115/hl-node), python3 compare.py --rebuild (needs rustc
 1.95.0 and the vendored crates; PROFILED_TARGET chooses the target directory). No captured code runs.
+
+### Offline rebuild and compiler-local names
+
+A fresh Linux x86-64 Rust 1.95.0 build reproduced all nine function bodies,
+CFI programs, augmentations and exception tables. Of 419 relocation entries,
+185 used a different symbol spelling. Six fields switched anonymous ordinal
+3 to 0, with both rules binding to 0x6411220. Offsets, relocation kinds,
+addends and recorded constant bytes were unchanged.
+
+`compare.py --rebuild` checks a one-to-one mapping over the full packet.
+Changed Rust spellings must demangle identically with GNU binutils
+`c++filt -s rust -i`. Changed relocation names must retain the same
+binding or identical recorded data. Anonymous labels are local to the
+build and constant-pool indices retain their entry number. The verifier
+then replays the original names for comparison with the published JSON.
+This preserves the existing partial results, including the 13-byte size
+difference at 0x4fcb590. No registry or gate changes.

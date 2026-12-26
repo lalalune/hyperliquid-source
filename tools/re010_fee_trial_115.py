@@ -1367,6 +1367,8 @@ def _validate_packet(files):
         'record_source_sites': len(tables['write-dataflow.tsv']),
         'context_state_copy_sites': len(tables['state-copy.tsv']),
         'imported_symbol_sites': len(tables['imports.tsv']),
+        'ordinal': int(summary['internal_tag'], 16)
+        - int(summary['execute_bias'], 16),
     }
     for key, value in expected.items():
         require(summary[key] == value,

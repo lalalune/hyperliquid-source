@@ -1,0 +1,176 @@
+{
+  "work_item": "RE-001-i3906-foundation-scheduled-observer-init-15d86b0",
+  "issue": "#3906",
+  "related_issues": [
+    "#3911"
+  ],
+  "component": "foundation",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x15d86b0",
+    "va_end": "0x15d8722",
+    "file_offset": "0x15d76b0",
+    "bytes": 114,
+    "body_sha256": "047f764eb7936f2e7b3dc7d2b390ac9346bf3fae11ac96f859e934813a3df394",
+    "fde_index": 3668,
+    "fde_va": "0xcbb170",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "lazylock_data_va": "0x64f0428",
+    "lazylock_got_va": "0x64e1850",
+    "direct_call_count": 0,
+    "tail_call_count": 0,
+    "static_got_ref_count": 4,
+    "static_got_refs": [
+      "0x15ed5fe",
+      "0x15ed77c",
+      "0x15ed793",
+      "0x15ed8e2"
+    ],
+    "consumer_fde": {
+      "fde_index": 4167,
+      "va_start": "0x15ed290",
+      "va_end": "0x15ed954",
+      "bytes": 1732
+    }
+  },
+  "rodata_witnesses": {
+    "name_va": "0x469bb4",
+    "name_ascii": "tokio_spawn_forever_scheduled",
+    "primary_threshold_va": "0x4593e0",
+    "primary_threshold_f64": 0.1,
+    "observer_ctor_got_va": "0x64e1020",
+    "observer_ctor_va": "0x1548bb0",
+    "memcpy_got_va": "0x64df508",
+    "memcpy_dynsym": "memcpy"
+  },
+  "external_witnesses": [
+    {
+      "offset": 16,
+      "insn_offset": 13,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x469bb4",
+      "role": ".rodata string 'tokio_spawn_forever_scheduled' (len 29 = 0x1d)"
+    },
+    {
+      "offset": 29,
+      "insn_offset": 25,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x4593e0",
+      "role": ".rodata f64 primary threshold 0.1 (0x3fb999999999999a)"
+    },
+    {
+      "offset": 48,
+      "insn_offset": 46,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e1020",
+      "role": ".got R_X86_64_RELATIVE -> 0x1548bb0 (Latency observer constructor)"
+    },
+    {
+      "offset": 96,
+      "insn_offset": 94,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df508",
+      "role": ".got R_X86_64_GLOB_DAT -> memcpy@GLIBC_2.14 (copy 0x260 B observer)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs",
+      "harness/obs/src/lib.rs"
+    ],
+    "main_sha256": "eb57284d04ef93a3ce74e07352b6fca24fa80dd1aed8a3619269b4d2489ceee7",
+    "obs_sha256": "a1b22777ea714d6b66ac527e292db8efcd8cb6fed0db41715866306337e74bb0",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "e6e5c22d244d1510d98305f841938679f6bab879f5256a421a140b7b22184c22",
+    "symbol": "_ZN10sched_init14init_scheduled17hHASH_REDACTED_E",
+    "bytes": 114,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 16,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.0875107836b5a5bc6b87cf6f60e3b6dd.0"
+      },
+      {
+        "offset": 29,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_0"
+      },
+      {
+        "offset": 48,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3obs12new_observer17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 96,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "memcpy"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 114,
+    "raw_equal_bytes": 98,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 98,
+    "equal_non_relocation_bytes": 98,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      16,
+      17,
+      18,
+      19,
+      29,
+      30,
+      31,
+      32,
+      48,
+      49,
+      50,
+      51,
+      96,
+      97,
+      98,
+      99
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 114/114 B extent and 98/98 non-relocation byte match (98/114 = 85.96% raw-equal, relocation_qualified=True) across all four 4-byte RIP-relative relocation slots (+0x10 -> .rodata 0x469bb4 'tokio_spawn_forever_scheduled'; +0x1d -> .rodata 0x4593e0 0.1f64; +0x30 -> .got 0x64e1020 [0x1548bb0]; +0x60 -> .got 0x64df508 [memcpy@GLIBC_2.14]). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}

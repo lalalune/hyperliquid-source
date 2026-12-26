@@ -19,6 +19,107 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
         cls.stored = json.loads((PACKET / "result.json").read_text())["results"]
         cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
 
+    def test_freeze_references_in_instruction_order(self):
+        # SequenceMatcher pairs three identical call spellings with the
+        # wrong cleanup sites. Pair operands without looking at destinations.
+        import struct
+        import capstone as cs
+        from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
+
+        def references(code):
+            decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
+            decoder.detail = True
+            end = 0
+            for ins in decoder.disasm(code, 0):
+                end += ins.size
+                if any(op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP for op in ins.operands):
+                    # With an operand-size prefix Capstone 5 can report a
+                    # two-byte displacement. Check the encoded span instead.
+                    self.assertEqual(ins.modrm & 0xC7, 5)
+                    self.assertEqual(ins.disp_offset, ins.modrm_offset + 1)
+                    self.assertEqual((ins.imm_offset or ins.size) - ins.disp_offset, 4)
+                    yield ins.address + ins.disp_offset, ins.mnemonic, "rip"
+                elif ins.mnemonic == "call" and ins.operands[0].type == X86_OP_IMM:
+                    self.assertEqual(ins.imm_size, 4)
+                    yield ins.address + ins.imm_offset, ins.mnemonic, "direct"
+            self.assertEqual(end, len(code))
+
+        va = 0x4FCB590
+        index, = (i for i, r in enumerate(self.stored) if int(r["address"], 16) == va)
+        model = self.models[index]
+        case = COMPARE.CASES["cases"][index]
+        node = COMPARE.pl02.Node()
+        target = node.func(va, len(bytes.fromhex(model["lsda"])))[0]
+        source = bytes.fromhex(model["body"])
+        self.assertEqual((len(source), len(target)), (2261, 2248))
+        src, dst = list(references(source)), list(references(target))
+        self.assertEqual((len(src), len(dst)), (70, 70))
+        corrections = {}
+        for a, b, r, prior in zip(src, dst, model["rel"], self.stored[index]["fields"], strict=True):
+            self.assertEqual((a[0], a[1:]), (r["offset"], b[1:]))
+            self.assertEqual(a[2], {2: "rip", 4: "direct", 9: "rip"}[r["kind"]])
+            displacement, = struct.unpack_from("<i", target, b[0])
+            addr = va + b[0] + displacement - r["addend"]
+            resolved = node.rel.get(addr, addr) if r["kind"] == 9 else addr
+            if "data" in r:
+                data = bytes.fromhex(r["data"])
+                self.assertEqual(node.read(addr, len(data)), data)
+            else:
+                self.assertIsInstance(resolved, int, hex(va + b[0]))
+                self.assertEqual(COMPARE.bindings(case, r["symbol"]), [hex(resolved)], hex(va + b[0]))
+            if b[0] != prior["node_offset"]:
+                corrections[a[0]] = (b[0], resolved)
+        self.assertEqual(corrections, {
+            1474: (1465, 0x64F06C0),  # sampler MODE
+            1966: (1953, 0x5BB5650),  # RawMutex::unlock_slow
+            1974: (1961, 0x1680CAB),  # panic_in_cleanup
+            2043: (2030, 0x5BB35F0),  # RawRwLock::unlock_exclusive_slow
+        })
+
+    def test_rebuild_checks_the_symbol_mapping_and_the_full_model(self):
+        import copy
+        original = self.models
+        fresh = copy.deepcopy(original)
+        old = next(r['symbol'] for m in fresh for r in m['rel']
+                   if 'RawRwLock19lock_exclusive_slow' in r['symbol'])
+        replacement = old[:-17] + '0123456789abcdefE'
+        sites = [r for m in fresh for r in m['rel'] if r['symbol'] == old]
+        self.assertGreater(len(sites), 1)
+        for r in sites:
+            r['symbol'] = replacement
+        self.assertEqual(COMPARE.check_rebuild(fresh, original), 1)
+        sites[-1]['symbol'] = old
+        with self.assertRaises(SystemExit):
+            COMPARE.check_rebuild(fresh, original)
+        sites[-1]['symbol'] = replacement
+        for key, bad in [('offset', sites[0]['offset'] + 1), ('kind', 0), ('addend', 0),
+                         ('symbol', replacement.replace('exclusive', 'different'))]:
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                changed = copy.deepcopy(original)
+                next(r for m in changed for r in m['rel'] if r['symbol'] == old)[key] = bad
+                COMPARE.check_rebuild(changed, original)
+        for key in ('body', 'lsda', 'cfi', 'augmentation'):
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                changed = copy.deepcopy(original)
+                changed[0][key] += '0'
+                COMPARE.check_rebuild(changed, original)
+
+    def test_rebuild_checks_pool_contents_and_anonymous_destinations(self):
+        import copy
+        for key in ('data', 'symbol'):
+            changed = copy.deepcopy(self.models)
+            field = next(r for m in changed for r in m['rel'] if r['symbol'].startswith('.LCPI'))
+            field[key] += '0'
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                COMPARE.check_rebuild(changed, self.models)
+        changed = copy.deepcopy(self.models)
+        for m in changed:
+            for r in m['rel']:
+                if r['symbol'].startswith('anon.') and '.3.llvm.' in r['symbol']:
+                    r['symbol'] = r['symbol'].replace('.3.llvm.', '.999.llvm.')
+        with self.assertRaises(SystemExit):
+            COMPARE.check_rebuild(changed, self.models)
+
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)

@@ -1,32 +1,51 @@
 {
-  "schema_version": 1,
-  "windows": [
-    {
-      "id": "node115-nr-dec25-w5-2a45950",
-      "label": "node/src/startup.rs:111: profiled read of the validator wallet (0x2a45950)",
-      "component": "node-runtime",
-      "target": "node115",
-      "start": 44325200,
-      "end": 44328828,
-      "target_body_sha256": "2ad778146d2faa7ee6bc881862373378ed48474ae8103e280ede3e55f00f7e27",
-      "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave5/bodies.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 3628,
-        "body_sha256": "f9b29a63aaac8c6e6bf7b2d400413804c6a74332a037b8b492a5059e84261895"
-      },
-      "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-wave5/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave5/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec25-w5-2a45950",
+   "label": "node/src/startup.rs:111: profiled read of the validator wallet (0x2a45950)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 44325200,
+   "end": 44328828,
+   "target_body_sha256": "2ad778146d2faa7ee6bc881862373378ed48474ae8103e280ede3e55f00f7e27",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/placed.bin",
+    "encoding": "binary",
+    "offset": 27746,
+    "length": 3628,
+    "body_sha256": "2ad778146d2faa7ee6bc881862373378ed48474ae8103e280ede3e55f00f7e27"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins); recorded #115 relocations placed",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/comparison.json",
+   "prior_candidate": {
+    "id": "node115-nr-dec25-w5-2a45950",
+    "label": "node/src/startup.rs:111: profiled read of the validator wallet (0x2a45950)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 44325200,
+    "end": 44328828,
+    "target_body_sha256": "2ad778146d2faa7ee6bc881862373378ed48474ae8103e280ede3e55f00f7e27",
+    "source": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave5/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 3628,
+     "body_sha256": "f9b29a63aaac8c6e6bf7b2d400413804c6a74332a037b8b492a5059e84261895"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-wave5/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave5/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
     }
-  ]
+   }
+  }
+ ]
 }

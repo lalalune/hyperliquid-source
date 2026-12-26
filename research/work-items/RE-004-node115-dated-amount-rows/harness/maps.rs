@@ -1,0 +1,105 @@
+//! Types of other crates: the ring-or-tree map, the token rows and amounts. Bodies marked "stand-in" are not node code.
+use std::collections::{BTreeMap, VecDeque};
+
+/// Sorted rows: a ring while small, a tree when large.
+pub enum Map<K, V> {
+    Ring(VecDeque<(K, V)>),
+    Tree(BTreeMap<K, V>),
+}
+enum Iter<'a, K, V> {
+    Ring(std::collections::vec_deque::Iter<'a, (K, V)>),
+    Tree(std::collections::btree_map::Iter<'a, K, V>),
+}
+impl<'a, K, V> Iterator for Iter<'a, K, V> {
+    type Item = (&'a K, &'a V);
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Ring(rows) => rows.next().map(|(key, value)| (key, value)),
+            Self::Tree(rows) => rows.next(),
+        }
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        match self {
+            Self::Ring(rows) => rows.size_hint(),
+            Self::Tree(rows) => rows.size_hint(),
+        }
+    }
+}
+/// The wrapper keeps the match out of the callers' own inlining.
+struct Rows<I>(I);
+impl<I: Iterator> Iterator for Rows<I> {
+    type Item = I::Item;
+    fn next(&mut self) -> Option<I::Item> {
+        self.0.next()
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+impl<K, V> Map<K, V> {
+    pub fn iter(&self) -> impl Iterator<Item = (&K, &V)> {
+        Rows(match self {
+            Self::Ring(rows) => Iter::Ring(rows.iter()),
+            Self::Tree(rows) => Iter::Tree(rows.iter()),
+        })
+    }
+}
+
+const fn powers() -> [f64; 256] {
+    let mut out = [1.0; 256];
+    let mut i = 1;
+    while i < 256 {
+        out[i] = out[i - 1] * 10.0;
+        i += 1;
+    }
+    out
+}
+static POWERS_OF_TEN: [f64; 256] = powers();
+
+/// One token: 0x158 bytes. Only the field that the collectors read is named.
+#[repr(C)]
+pub struct Token {
+    pub before: [u8; 0x49],
+    pub wei_decimals: u8,
+    pub after: [u8; 0x158 - 0x4a],
+}
+#[repr(C)]
+pub struct SpotMeta {
+    pub before: [u64; 3],
+    pub token_infos: Vec<Token>,
+    pub between: [u64; 3],
+    pub classes: [u64; 4],
+}
+
+impl SpotMeta {
+    pub fn to_f64(&self, token: u64, wei: u64) -> f64 {
+        wei as f64 / POWERS_OF_TEN[self.token_infos.get(token as usize).unwrap().wei_decimals as usize]
+    }
+}
+#[repr(C)]
+pub struct Exchange {
+    pub before: [u64; 18],
+    /// +0x90
+    pub spot: SpotMeta,
+}
+
+pub type Address = [u8; 20];
+/// Milliseconds since the epoch. Times before it count as zero.
+pub fn millis(time: &chrono::NaiveDateTime) -> u64 {
+    time.and_utc().timestamp_millis().max(0) as u64
+}
+#[derive(Clone, Copy)]
+pub struct DatedWei {
+    pub wei: u64,
+    pub date: chrono::NaiveDateTime,
+}
+pub struct DatedAmount {
+    pub amount: f64,
+    pub millis: u64,
+    pub user: Address,
+}
+impl DatedWei {
+    pub fn row(&self, user: Address, token: u64, exchange: &Exchange) -> DatedAmount {
+        DatedAmount { amount: exchange.spot.to_f64(token, self.wei), millis: millis(&self.date), user }
+    }
+}

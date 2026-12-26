@@ -8,7 +8,10 @@ and the breakage only surfaced in the full suite on main. The same held
 for a test that loads the changed module through another tool or helper
 (test_foundation_millis loads elf_index through foundation_millis, and
 test_decimal96 loads elf_index and fde_extents through decimal96), and
-for a change to the workflow or the Makefile itself, for a data file
+for a change to the workflow or the Makefile itself, for scripts/setup.sh
+or the fresh-clone doc whose tests pin them against the workflow, the
+Makefile and each other, for the devcontainer inputs whose test pins the
+Dockerfile against .nvmrc, package.json and config/rea.json, for a data file
 a tool loads (config/rea.json, the catalogue inputs, the artifacts
 manifest, the research/questions records), and for a change under
 src/<crate>/, whose source tests
@@ -44,7 +47,8 @@ class VerifyWorkflowSelection(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/verify.yml").read_text()
         self.assertIn(
             "git diff --name-only HEAD^1 HEAD -- "
-            ".github/workflows/verify.yml Makefile",
+            ".github/workflows/verify.yml Makefile scripts/setup.sh "
+            "docs/REVERSE-ENGINEERING.md",
             workflow,
         )
         self.assertIn(
@@ -52,6 +56,29 @@ class VerifyWorkflowSelection(unittest.TestCase):
             workflow,
         )
         self.assertIn("echo tests/test_run_tests.py >> changed.txt", workflow)
+        # The tests that pin setup.sh against this workflow and the
+        # Makefile, and the fresh-clone doc against setup.sh, run when any
+        # of those files change; a setup-only change selected nothing.
+        self.assertIn(
+            "echo tests/test_makefile_setup_python_deps.py >> changed.txt",
+            workflow,
+        )
+        self.assertIn(
+            "echo tests/test_docs_reverse_engineering_setup.py >> changed.txt",
+            workflow,
+        )
+
+    def test_devcontainer_inputs_select_their_test(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        self.assertIn(
+            "git diff --name-only HEAD^1 HEAD -- .devcontainer/Dockerfile "
+            ".nvmrc package.json config/rea.json",
+            workflow,
+        )
+        self.assertIn(
+            "echo tests/test_devcontainer_node_runtime.py >> changed.txt",
+            workflow,
+        )
 
     def test_data_file_changes_seed_the_loading_tool(self):
         workflow = (ROOT / ".github/workflows/verify.yml").read_text()
