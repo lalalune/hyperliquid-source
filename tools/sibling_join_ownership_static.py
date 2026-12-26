@@ -62,6 +62,13 @@ Answers, all static and re-derived by analyze() below:
       0x5cf422b / 0x5cf4c6b), so stored x5 handles are joined
       on some paths and abandoned on others.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import re
@@ -523,7 +530,7 @@ def check_pins(data):
         _, body = read(start, data, end - start)
         for va, expected in rows:
             got = body[va - start:va - start +
-                       len(bytes.fromhex(expected))]
+                       len(strict_fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
         records[role] = {hex(va): expected for va, expected in rows}
