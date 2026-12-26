@@ -733,13 +733,19 @@ def rela_census(data):
     """R_X86_64_RELATIVE entries of .rela.dyn: offset -> addend,
     plus the inverse map addend -> [offsets]."""
     relas = {}
+    seen = set()
     for section in sections(data):
         if section['name'] == '.rela.dyn':
+            if section['type'] != 4 or section['size'] % 24:
+                raise ValueError('invalid .rela.dyn section')
             blob = data[section['offset']:
                         section['offset'] + section['size']]
             for cursor in range(0, len(blob), 24):
                 offset, info, addend = struct.unpack_from(
                     '<QQq', blob, cursor)
+                if offset in seen:
+                    raise ValueError(f'duplicate relocation offset {offset:#x}')
+                seen.add(offset)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
                     relas[offset] = addend
     by_addend = {}
