@@ -23,6 +23,52 @@ reproduce the #2598 result exactly.  Every string or file offset
 resolves through the section table (.rodata identity-mapped,
 .text delta 0x1000, .data.rel.ro delta 0x2000).
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import bisect
 import hashlib
 import json
@@ -221,7 +267,7 @@ def analyze(data):
         total_sites += len(sites)
 
     for name, known in KNOWN_CALLERS.items():
-        got = {int(s, 16): n for s, n in
+        got = {strict_int(s, 16): n for s, n in
                censuses[name]['by_caller'].items()}
         if got != known:
             raise PacketError(
@@ -296,7 +342,7 @@ def analyze(data):
 def _all_ranges(records):
     out = []
     for body in records['bodies'].values():
-        out.append((int(body['start'], 16), int(body['end'], 16)))
+        out.append((strict_int(body['start'], 16), strict_int(body['end'], 16)))
     return sorted(set(out))
 
 
@@ -320,7 +366,7 @@ def generate(data, out_dir):
     for name, body in records['bodies'].items():
         if not body['exported']:
             continue
-        start, end = int(body['start'], 16), int(body['end'], 16)
+        start, end = strict_int(body['start'], 16), strict_int(body['end'], 16)
         fname = f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
         (out_dir / fname).write_text(_body_export(data, start, end))
     return records
