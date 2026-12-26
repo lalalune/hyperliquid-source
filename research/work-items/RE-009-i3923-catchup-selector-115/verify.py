@@ -403,6 +403,51 @@ def compare_sites(build, inline):
     return results
 
 
+def spawn_call(body, fields):
+    """Resolve the one selector call to std thread lifecycle, not any similar body in the build."""
+    (offset, kind, add, symbol), = [r for r in fields if "9lifecycle15spawn_unchecked17h" in r[3]]
+    pc = offset - 1
+    code = {i.address: i for i in decode(body, 0)}
+    require((kind, add) == (4, -4) and pc in code and code[pc].mnemonic == "call"
+            and code[pc].bytes == b"\xe8" + bytes(4), "spawn relocation")
+    return pc, symbol
+
+
+def spawn_controls(control, reference):
+    from thread_probe import MAINT, compile_thread
+
+    prior, = [r for r in json.loads((MAINT.parent / "compiled.json").read_bytes())["records"]
+              if r["start"] == 0x2D46820]
+    start = prior["start"]
+    expected = (MAINT.parent / "bodies.bin").read_bytes()[:1894]
+    target = uc.load_target()
+    call = target.body(VA + 0x1C4C, 5)
+    require(call[0] == 0xe8 and VA + 0x1C51 + struct.unpack_from("<i", call, 1)[0] == start,
+            "node spawn call")
+    require(target.fdes[start]["end"] == start + len(expected) and prior["source_offset"] == 0
+            and prior["source_length"] == 1894 and sha(expected) == prior["source_body_sha256"]
+            and sha(target.body(start, 1894)) == prior["target_body_sha256"], "spawn reference")
+    shape = [[r["offset"], r["kind"], r["addend"]] for r in prior["relocations"]]
+    _, fields = next(v for k, v in reference.items() if "8selector17h" in k)
+    trees = {s for _, _, _, s in fields if "btree..map..Iter" in s and "9next_back17h" in s}
+    require(len(trees) == 2, "thread build iterators")
+    results = {}
+    for bridge in (False, True):
+        functions = compile_thread(control, trees, bridge)
+        (body, fields), = [v for k, v in functions.items() if "8selector17h" in k]
+        pc, called = spawn_call(body, fields)
+        # Both builds must contain the reference. Only the launcher build should call it.
+        match, = [k for k, (data, _) in functions.items() if data == expected]
+        require((called == match) == bridge, "spawn specialization")
+        require([r[:3] for r in functions[match][1]] == shape, "spawn relocation shape")
+        callee, refs = functions[called]
+        results["launcher" if bridge else "direct"] = dict(
+            selector_sha256=sha(body), selector_size=len(body), call_offset=pc,
+            called=called, called_sha256=sha(callee), called_size=len(callee),
+            called_relocations=len(refs), reference_symbol=match)
+    return results
+
+
 def controls(build, reference):
     answer = {}
     for name, settings in [("bare", {"optional": False}), ("outlined", {"inline": False}), ("short", {"keep": 49}), ("swapped", {"raw": 4, "linked": 5})]:
@@ -427,6 +472,7 @@ def controls(build, reference):
         answer[name] = summary
     answer["inline_drop"] = inline_control(build, reference)
     answer["call_sites"] = compare_sites(build, answer["inline_drop"])
+    answer["thread"] = spawn_controls(answer["inline_drop"], reference)
     return answer
 
 

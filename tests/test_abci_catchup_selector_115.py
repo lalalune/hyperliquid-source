@@ -173,6 +173,35 @@ class CatchupSelector(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ambiguous call coverage"):
             sites.classify(code, rows + rows)
 
+    def test_spawn_specialization(self):
+        checks = json.loads((PACKET / "controls.json").read_bytes())["thread"]
+        direct, launch = checks["direct"], checks["launcher"]
+        self.assertEqual(direct["reference_symbol"], launch["reference_symbol"])
+        self.assertNotEqual(direct["called"], direct["reference_symbol"])
+        self.assertEqual(launch["called"], launch["reference_symbol"])
+        self.assertEqual((direct["called_size"], launch["called_size"]), (1797, 1894))
+        prior = PACKET.parent / "RE-009-node115-abci-maintenance-thread"
+        expected = (prior / "bodies.bin").read_bytes()[:1894]
+        self.assertEqual(v.sha(expected), launch["called_sha256"])
+        self.assertEqual(launch["called_relocations"], 43)
+        ins = v.decode(self.target.body(v.VA + 0x1c4c, 5), v.VA + 0x1c4c)
+        self.assertEqual((ins[0].mnemonic, ins[0].op_str), ("call", "0x2d46820"))
+
+    def test_spawn_relocation(self):
+        body, fields = self.functions[self.saved["compiler_symbol"]]
+        pc, symbol = v.spawn_call(body, fields)
+        for column, replacement in enumerate((pc, 2, 0)):
+            bad = copy.deepcopy(fields)
+            field, = [r for r in bad if r[3] == symbol]
+            field[column] = replacement
+            with self.assertRaisesRegex(ValueError, "spawn relocation"):
+                v.spawn_call(body, bad)
+        for i in range(pc, pc + 5):
+            changed = bytearray(body)
+            changed[i] ^= 1
+            with self.assertRaises(ValueError):
+                v.spawn_call(bytes(changed), fields)
+
     def test_registry(self):
         import byte_progress
         rows = [r for r in byte_progress.load_registry(ROOT)["windows"]

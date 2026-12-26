@@ -230,6 +230,41 @@ The experiment tests call families and table layout only. Reordered
 calls to the same symbol can pair differently and equal pad ranks
 do not establish equal cleanup code. No identity or gate change follows.
 
+## Which maintenance thread does the selector call?
+
+The node's direct call at 0x2d2726c reaches 0x2d46820. A compiler
+output can contain several specializations of the same std routine.
+Searching for the right bytes anywhere in that output misses which
+specialization the selector calls.
+
+[thread_probe.py](thread_probe.py) compiles the selector with the
+[maintenance probe](../RE-009-node115-abci-maintenance-thread/README.md).
+Both builds use its shared handle type, closure factory and supporting
+users of Option<String> and io::Error. They retain the two map-drop
+inlining requests and the observed std thread release attribute. They
+leave global inline and import limits at their defaults, requesting
+noinline only for the two tree iterators. The original maintenance
+engine compiles as an rlib with two codegen units.
+
+| Build | Selector bytes | Call offset | Called helper bytes | Reference also present |
+| --- | ---: | ---: | ---: | --- |
+| Spawn in selector crate | 8,195 | 0x1cb6 | 1,797 | Yes |
+| Inline launcher from maintenance crate | 8,085 | 0x1c71 | 1,894 | Yes |
+
+In the second build a small function in the engine crate takes the
+owned handle and flag, spawns the same task and returns the JoinHandle.
+LLVM receives an alwaysinline request for that function when building
+the engine rlib. The selector still drops the JoinHandle. This changes
+where Rust specializes the spawn routine.
+
+The rebuild resolves the selector's E8 relocation by symbol and checks
+the definition in the same build. Only the launcher selects the exact
+1,894-byte **unlinked** body from the maintenance packet. All 43
+relocation offsets, kinds and addends match that earlier object.
+The prior packet covers its comparison to the node. This experiment
+does not bind every outgoing relocation again, register a duplicate
+helper or transfer the result to the registered selector.
+
 ## Implementation and limits
 
 [build.py](build.py) stages the [compact selector](../RE-009-node115-abci-end-root/probe/end_root.rs),
