@@ -529,6 +529,15 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0xFA and not opsize and not rep and not repne:
+            # PSUBD mm, mm/m64 (bare 0F FA): the MMX form of the
+            # 66 0F FA XMM instruction in the vector map below. MM
+            # registers are the low 64 bits of the vector
+            # registers, so REX.R/REX.B do not extend either field.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("x", rm[1] & 7)
+            return finish("psubdmm", ("x", reg & 7), rm, 8)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1028,15 +1037,21 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
-        elif op in ("paddw", "psubw", "psubd"):
-            size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
-            left, right = self.xmm[row.a[1]], self.vector(row.b)
+        elif op in ("paddw", "psubw", "psubd", "psubdmm"):
+            size = {"paddw": 2, "psubw": 2, "psubd": 4, "psubdmm": 4}[op]
+            # width is 16 for the XMM forms and 8 for PSUBD MMX,
+            # whose memory source is exactly 8 bytes and whose
+            # result clears the upper half of the register.
+            mask = (1 << (8 * row.width)) - 1
+            left = self.xmm[row.a[1]] & mask
+            right = (self.memory.read(self.address(row.b), row.width)
+                     if row.b[0] == "m" else self.xmm[row.b[1]]) & mask
             if op == "paddw":
                 self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
-                                         for shift in range(0, 128, 8 * size))
+                                         for shift in range(0, 8 * row.width, 8 * size))
             else:
                 self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
-                                         for shift in range(0, 128, 8 * size))
+                                         for shift in range(0, 8 * row.width, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "movsx":
