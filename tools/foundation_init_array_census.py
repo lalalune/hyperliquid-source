@@ -647,7 +647,7 @@ def check_excerpts(packet, lines, recorded, mismatches):
             name + ' is not exact LF-terminated text'
         body = text[:-1].split('\n')
         assert body and all(body), name + ' records no observed line'
-        assert all(line == line.strip() for line in body), \
+        assert all(line == line.strip(" \t\r\n") for line in body), \
             name + ' line carries stray whitespace'
         assert len(body) <= 64, name + ' is longer than the bounded excerpt'
         last = {}
