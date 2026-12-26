@@ -342,7 +342,7 @@ def _decode(sections_, data, start, end):
     for line in out.splitlines():
         m = _LINE.match(line)
         if m:
-            rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip())
+            rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip(" \t\r\n"))
     return rows
 
 
