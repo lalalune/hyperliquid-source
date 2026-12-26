@@ -514,9 +514,9 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
-        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5F) and repne:
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
-            return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+            return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
@@ -1260,7 +1260,7 @@ class Machine:
                 self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
-        elif op in ("addsd", "subsd", "mulsd", "minsd", "maxsd"):
+        elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             if op == "addsd":
                 result = left + right
@@ -1268,6 +1268,8 @@ class Machine:
                 result = left - right
             elif op == "mulsd":
                 result = left * right
+            elif op == "divsd":
+                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
             elif op == "minsd":
                 result = left if left < right else right
             else:
