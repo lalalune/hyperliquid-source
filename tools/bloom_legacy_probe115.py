@@ -10,6 +10,52 @@ RE-021 admission tool extended by the few opcodes these bodies add (the binary i
 never executed), and compares every case with an independent pure-Python model.
 Negative controls show that wrong models and corrupted code bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -565,12 +611,12 @@ def evaluate(image, override=None, mut=(), counts=(1800, 3600, 2400, 2400), stop
                     got, steps = hn.run_single(data, probes, num_lines, log2_line, key)
                     exp = single_may_match(data, probes, num_lines, log2_line, key, mut)
                     res["true" if exp else "false"] += 1
-                    line = f"{probes}\t{num_lines}\t{log2_line}\t{hashlib.sha256(data).hexdigest()[:12]}\t{key.hex()}\t{int(exp)}\t{int(got)}\t{steps}"
+                    line = f"{probes}\t{num_lines}\t{log2_line}\t{hashlib.sha256(data).hexdigest()[:12]}\t{key.hex()}\t{strict_int(exp)}\t{strict_int(got)}\t{steps}"
                     ok = got == exp
                 elif kind == "multi":
                     data, probes, num_lines, log2_line, keys = case
                     got, steps = hn.run_multi(data, probes, num_lines, log2_line, keys)
-                    exp = [int(x) for x in multi_may_match(data, probes, num_lines, log2_line, keys, mut)]
+                    exp = [strict_int(x) for x in multi_may_match(data, probes, num_lines, log2_line, keys, mut)]
                     res["true"] += sum(exp)
                     res["false"] += len(exp) - sum(exp)
                     line = f"{probes}\t{num_lines}\t{log2_line}\t{len(keys)}\t{''.join(map(str, exp))}\t{''.join(map(str, got))}\t{steps}"
@@ -580,9 +626,9 @@ def evaluate(image, override=None, mut=(), counts=(1800, 3600, 2400, 2400), stop
                     got, grows, steps = hn.run_addkey(entries, cap, key)
                     exp, grew = add_key(entries, cap, key, mut)
                     res["grow_calls"] += grows
-                    res["dups"] += int(len(exp) == len(entries))
-                    line = f"{len(entries)}\t{cap}\t{key.hex()}\t{len(exp)}\t{len(got)}\t{grows}\t{int(grew)}\t{steps}"
-                    ok = got == exp and grows == int(grew)
+                    res["dups"] += strict_int(len(exp) == len(entries))
+                    line = f"{len(entries)}\t{cap}\t{key.hex()}\t{len(exp)}\t{len(got)}\t{grows}\t{strict_int(grew)}\t{steps}"
+                    ok = got == exp and grows == strict_int(grew)
             except (ToolError, base.Boundary, IndexError):
                 res["tool_errors"] += 1
                 res["cases"] += 1
