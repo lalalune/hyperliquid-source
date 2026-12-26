@@ -121,7 +121,7 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         mand, bad_prefix = _mandatory_prefix(insn, data)
-        if two in (0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
+        if two in (0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2f, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
             raise cpu.ToolError("lock/address-size prefix on SSE form at %#x" % here)
         if two in (0x59, 0x5c, 0x5d, 0x5f) and mand == 0xf2:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
@@ -159,10 +159,15 @@ class Machine(cpu.Machine):
             else:
                 self.store(self.address(operand), 8, value)
             return
-        if two == 0x2e and mand == 0x66:
+        if two in (0x2e, 0x2f) and mand == 0x66:
+            # 66 0F 2E UCOMISD / 66 0F 2F COMISD xmm1, xmm2/m64: the
+            # EFLAGS result is identical (CF/ZF/PF set on unordered,
+            # PF=1 iff unordered); they differ only in that COMISD
+            # signals #I on a QNaN operand where UCOMISD does not,
+            # which this evaluator does not model for either form.
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
             unordered = left != left or right != right
-            self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
+            self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]
             self.pf = unordered
             return
         if two == 0x2c and mand == 0xf2 and insn.rex & 8:

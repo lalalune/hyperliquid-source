@@ -110,7 +110,7 @@ class Machine(cpu.Machine):
         dest = self.xmm[reg] if insn.modrm is not None else None
         mand, bad_prefix = _mandatory_prefix(data, insn)
         if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x62, 0x15, 0x54,
-                   0x56, 0x6e, 0x7e, 0x2e, 0x2c, 0x57, 0x28) and bad_prefix:
+                   0x56, 0x6e, 0x7e, 0x2e, 0x2f, 0x2c, 0x57, 0x28) and bad_prefix:
             cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
         # Forms below are selected by the mandatory prefix, not by
         # whichever of 66/F2/F3 merely appears: 66 0f 58 is addpd (not
@@ -123,7 +123,7 @@ class Machine(cpu.Machine):
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 5c not modelled at {here:#x}")
         if two == 0x10 and mand in (0x66, 0xF3):
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 10 not modelled at {here:#x}")
-        if two in (0x62, 0x15, 0x54, 0x56, 0x6E, 0x7E, 0x2E) and mand != 0x66:
+        if two in (0x62, 0x15, 0x54, 0x56, 0x6E, 0x7E, 0x2E, 0x2F) and mand != 0x66:
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
         if two == 0x2C and mand != 0xF2:
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 2c not modelled at {here:#x}")
@@ -185,10 +185,15 @@ class Machine(cpu.Machine):
             else:
                 self.store(self.address(operand), 8, value)
             return
-        if two == 0x2E and mand == 0x66:
+        if two in (0x2E, 0x2F) and mand == 0x66:
+            # 66 0F 2E UCOMISD / 66 0F 2F COMISD xmm1, xmm2/m64: the
+            # EFLAGS result is identical (CF/ZF/PF set on unordered,
+            # PF=1 iff unordered); they differ only in that COMISD
+            # signals #I on a QNaN operand where UCOMISD does not,
+            # which this evaluator does not model for either form.
             left, right = struct.unpack("<d", dest[:8])[0], self.xd(self.operand(insn))
             unordered = left != left or right != right
-            self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
+            self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]
             return
         if two == 0x2C and mand == 0xF2 and insn.rex & 8:
             value = self.xd(self.operand(insn))
