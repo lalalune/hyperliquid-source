@@ -340,6 +340,10 @@ def decode(read, va):
     if byte in (0x9E, 0x9F):
         # SAHF/LAHF always move AH, with or without REX or 66.
         return finish("sahf" if byte == 0x9E else "lahf", w=1)
+    if byte == 0xD7:
+        # XLAT: AL = byte at [RBX + unsigned AL]; 66/F2/F3/REX are
+        # ignored prefixes for this opcode in 64-bit mode.
+        return finish("xlat", w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -1127,6 +1131,10 @@ class Machine:
             self.regs[RAX] = (self.regs[RAX] & MASK[2]) | (MASK[4] ^ MASK[2] if self.regs[RAX] & SIGN[2] else 0)
         elif op in ("clc", "stc", "cmc"):
             self.cf = (not self.cf) if op == "cmc" else op == "stc"
+        elif op == "xlat":
+            # Only AL changes; the rest of RAX and every flag survive.
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "cwd":
