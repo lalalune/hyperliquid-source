@@ -3984,7 +3984,7 @@ def generate(out, full=False, parallel=True):
     fams = {}
     for k, label in FAMILIES:
         part = json.loads((out / f"{k}-summary.json").read_text())
-        (out / f"{k}-summary.json").unlink()
+        (out / f"{k}-summary.json").unlink(missing_ok=True)
         cases = out / f"{k}-cases.tsv"
         text = cases.read_bytes()
         lines = text.decode().splitlines()
