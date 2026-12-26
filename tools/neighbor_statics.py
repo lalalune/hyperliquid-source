@@ -553,6 +553,8 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
     pat = re.compile(rb'(\x48|\x49|\x4c|\x4d)(' + RIP_OPS
                      + rb')(' + RIP_MODRM + rb')')
     for m in pat.finditer(raw):
+        if m.start() + 7 > len(raw):
+            continue
         disp = struct.unpack_from('<i', raw, m.start() + 3)[0]
         target = tb + m.start() + 7 + disp
         if lo <= target < hi:
@@ -563,6 +565,8 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
     pat2 = re.compile(rb'(' + RIP_OPS + rb')(' + RIP_MODRM + rb')')
     for m in pat2.finditer(raw):
         if m.start() > 0 and raw[m.start() - 1] in b'\x48\x49\x4c\x4d':
+            continue
+        if m.start() + 6 > len(raw):
             continue
         disp = struct.unpack_from('<i', raw, m.start() + 2)[0]
         target = tb + m.start() + 6 + disp
