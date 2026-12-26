@@ -366,6 +366,8 @@ def decode(read, va):
         # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
         # there is no 32-bit form and REX.W is redundant.
         return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
+    if byte in (0xF5, 0xF8, 0xF9):
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -1044,6 +1046,8 @@ class Machine:
         elif op in ("cwd", "cdq", "cqo"):
             src = {"cwd": 2, "cdq": 4, "cqo": 8}[op]
             self.put(("r", RDX), src, MASK[src] if self.regs[RAX] & SIGN[src] else 0)
+        elif op in ("clc", "stc", "cmc"):
+            self.cf = (not self.cf) if op == "cmc" else op == "stc"
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
