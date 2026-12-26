@@ -280,12 +280,26 @@ def decode(code, va):
         # and truncated the 64-bit form at four bytes.
         return done('mov', osz, ('r', (op - 0xb8) | (b << 3)), ('i', imm(osz)))
     if op == 0xe8:
+        # 66 E8 is the rel16 form (callw/jmpw): a 2-byte
+        # displacement, not rel32.  Reading 4 bytes swallowed the
+        # following instruction and computed a wild target; the
+        # rel16 form (RIP truncated to 16 bits) is outside the
+        # subset.  REX.W overrides 66 back to rel32 (osz == 8).
+        if osz == 2:
+            raise ValueError('rel16 branch form is outside the subset')
         d = sx(imm(4), 32)
         return done('call', 8, ('i', (va + p + d) & M64))
     if op == 0xeb:
         d = sx(imm(1), 8)
         return done('jmp', 8, ('i', (va + p + d) & M64))
     if op == 0xe9:
+        # 66 E9 is the rel16 form (callw/jmpw): a 2-byte
+        # displacement, not rel32.  Reading 4 bytes swallowed the
+        # following instruction and computed a wild target; the
+        # rel16 form (RIP truncated to 16 bits) is outside the
+        # subset.  REX.W overrides 66 back to rel32 (osz == 8).
+        if osz == 2:
+            raise ValueError('rel16 branch form is outside the subset')
         d = sx(imm(4), 32)
         return done('jmp', 8, ('i', (va + p + d) & M64))
     if 0x72 <= op <= 0x77:
@@ -338,6 +352,9 @@ def decode(code, va):
                 byte_check(rm)
             return done('movzx' if op2 < 0xb8 else 'movsx', osz, ('r', reg), rm, src)
         if 0x82 <= op2 <= 0x87:
+            # 66 0F 8x is Jcc rel16, not rel32 (see E8 note).
+            if osz == 2:
+                raise ValueError('rel16 branch form is outside the subset')
             d = sx(imm(4), 32)
             return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op2 - 0x82], 8, ('i', (va + p + d) & M64))
         if 0x92 <= op2 <= 0x97:

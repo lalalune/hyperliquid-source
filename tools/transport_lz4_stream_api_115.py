@@ -299,6 +299,13 @@ def decode_uncached(img, va):
             _, _, rm, p = modrm(img, p, rex)
             return done('nop')
         if 0x80 <= b2 <= 0x8f:
+            # 66 0F 8x is Jcc rel16 (2-byte displacement), not
+            # rel32: reading 4 bytes swallowed the following
+            # instruction and computed a wild target.  The rel16
+            # form (RIP truncated to 16 bits) is outside the
+            # subset; REX.W overrides 66 back to rel32.
+            if opsize16 and not rex & 8:
+                raise Fault('rel16 branch form is outside the subset')
             rel = struct.unpack('<i', img.window(p, 4))[0]
             p += 4
             return done('jcc', cc=CC[b2 - 0x80], imm=p + rel)
@@ -481,10 +488,18 @@ def decode_uncached(img, va):
         p += 1
         return done('jcc', cc=CC[b - 0x70], imm=p + rel)
     if b == 0xe8:
+        # 66 E8 is the rel16 form (callw/jmpw),
+        # not rel32; see the Jcc rel16 note above.
+        if opsize16 and not rex & 8:
+            raise Fault('rel16 branch form is outside the subset')
         rel = struct.unpack('<i', img.window(p, 4))[0]
         p += 4
         return done('call', imm=p + rel)
     if b == 0xe9:
+        # 66 E9 is the rel16 form (callw/jmpw),
+        # not rel32; see the Jcc rel16 note above.
+        if opsize16 and not rex & 8:
+            raise Fault('rel16 branch form is outside the subset')
         rel = struct.unpack('<i', img.window(p, 4))[0]
         p += 4
         return done('jmp', imm=p + rel)
