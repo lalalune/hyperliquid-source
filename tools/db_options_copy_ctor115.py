@@ -1756,7 +1756,7 @@ def _copy_map(data, secs):
         m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
         if not m:
             continue
-        insn = m.group(1).strip()
+        insn = m.group(1).strip(" \t\r\n")
         cm = re.match(r"call\s+([0-9a-f]+)", insn)
         if cm:
             calls[cm.group(1)] = calls.get(cm.group(1), 0) + 1
