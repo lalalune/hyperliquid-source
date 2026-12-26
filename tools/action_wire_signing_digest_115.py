@@ -379,6 +379,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x30:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmovzxbw", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x31:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmovzxbd", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x32:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmovzxbq", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x33:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmovzxwd", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x34:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmovzxwq", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x35:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmovzxdq", ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1493,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovzxbw", "vpmovzxbd", "vpmovzxbq", "vpmovzxwd", "vpmovzxwq", "vpmovzxdq"):
+            # AVX zero-extending move (Intel SDM): vpmovzxbw/bd/bq
+            # and vpmovzxwd/wq/dq (VEX.128.66.0F38.W0 30-35).
+            # The low source lanes (8/4/2 bytes, 4/2 words or
+            # 2 dwords in the low half of the source register, or
+            # the matching memory size) are zero-extended into
+            # the full 128-bit destination; the upper source
+            # bits are ignored.
+            src_bits, dst_bits = {"vpmovzxbw": (8, 16),
+                                   "vpmovzxbd": (8, 32),
+                                   "vpmovzxbq": (8, 64),
+                                   "vpmovzxwd": (16, 32),
+                                   "vpmovzxwq": (16, 64),
+                                   "vpmovzxdq": (32, 64)}[op]
+            lanes = 128 // dst_bits
+            if row.b[0] == "x":
+                src = self.xmm[row.b[1]] & MASK[8]
+            else:
+                src = self.memory.read(self.address(row.b),
+                                       lanes * src_bits // 8)
+            result = 0
+            for lane in range(lanes):
+                result |= ((src >> (src_bits * lane))
+                           & ((1 << src_bits) - 1)) << (dst_bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
