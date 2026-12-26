@@ -47,7 +47,25 @@ def units(directory):
     return funcs
 
 
+EXPECTED_CARGO_TOML_EXACT = ['[workspace]', '', '[package]', 'name = "registration-probe"', 'version = "0.1.0"', 'edition = "2024"', 'license = "MIT"', 'publish = false', '', '[[bin]]', 'name = "registration-probe"', 'path = "main.rs"', '', '[dependencies]', 'parking_lot = "=0.12.3"', 'tikv-jemallocator = "=0.6.0"', '', '[profile.release]', 'overflow-checks = true', 'lto = "thin"']
+
+def cargo_toml_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CARGO_TOML_EXACT else 'Cargo.toml'
+
+EXPECTED_MAIN_RS_EXACT = ['#![forbid(unsafe_code)]', 'use parking_lot::{Mutex, MutexGuard};', 'use std::collections::BTreeSet;', 'use std::hint::black_box;', 'include!("../../../src/node115-base/src/registration/token.rs");', '', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'static NAMES: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());', '#[inline(always)]', "fn names() -> MutexGuard<'static, BTreeSet<String>> {", '    NAMES.lock()', '}', '', 'fn main() {', '    // Retain guard cleanup for both a supplied lock and the global set.', '    fn require_name(lock: &Mutex<BTreeSet<String>>, name: &str) {', '        assert!(lock.lock().contains(name));', '    }', '    black_box(require_name as *const ());', '    black_box(Registration::strict as *const ());', '    black_box(Registration::with_fallback::<fn() -> u64> as *const ());', '    black_box(std::ptr::drop_in_place::<Registration> as *const ());', '    black_box(BTreeSet::<String>::insert as *const ());', '    black_box(BTreeSet::<String>::remove::<String> as *const ());', '}']
+
+def main_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MAIN_RS_EXACT else 'main.rs'
+
+
 def verify(image, funcs):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if cargo_toml_exact_mismatch(open(_exact_dir / 'Cargo.toml').read().splitlines()):
+        raise AssertionError('Cargo.toml exact mismatch')
+    if main_rs_exact_mismatch(open(_exact_dir / 'main.rs').read().splitlines()):
+        raise AssertionError('main.rs exact mismatch')
     def unique(fragment):
         name, = [n for n in funcs if fragment in n and "drop_in_place" not in n]
         return name
