@@ -926,7 +926,7 @@ def generate(out):
     m = Machine(image)
     rows = static_rows(image)
     total = bad = 0
-    with open(out / "cases.tsv", "w", newline="\n") as fh:
+    with open(out / "cases.tsv", "w", newline="\n", encoding="utf-8") as fh:
         fh.write("handler\ttables\topcode\tname\tindex\tstack_len\tresult\tlen_after\tdigest\n")
         for addr, size, slots, calls in rows:
             op = slots[0][1]
@@ -941,7 +941,7 @@ def generate(out):
                          f"{got['len']:#x}\t{digest(got)}\n")
     if bad:
         fail(f"{bad} of {total} cases differ from the reconstruction")
-    with open(out / "handlers.tsv", "w", newline="\n") as fh:
+    with open(out / "handlers.tsv", "w", newline="\n", encoding="utf-8") as fh:
         fh.write("handler\tsize\tcode_sha256_16\ttables_and_opcodes\tname\tindirect_call_targets\n")
         for addr, size, slots, calls in rows:
             tag = ",".join(f"{t}:{o:#04x}" for t, o in slots)
@@ -949,7 +949,7 @@ def generate(out):
             targets = ",".join(f"{c:#x}" for c in sorted(set(calls)))
             fh.write(f"{addr:#x}\t{size}\t{sha}\t{tag}\t{OPS[slots[0][1]]}\t{targets}\n")
     table = handler_table(image)
-    with open(out / "slots.tsv", "w", newline="\n") as fh:
+    with open(out / "slots.tsv", "w", newline="\n", encoding="utf-8") as fh:
         fh.write("opcode\tname\tB1_0x6485ef8\tB2_0x6486c60\tC_0x649eea0\n")
         for op in sorted(table):
             fh.write(f"{op:#04x}\t{OPS[op]}\t" + "\t".join(f"{table[op][n]:#x}" for n, _ in TABLES) + "\n")
@@ -958,19 +958,19 @@ def generate(out):
     equivalent = [r for r in ctl if r[5] == "equivalent"]
     if detected + len(equivalent) != len(ctl):
         fail("a negative control was neither detected nor an equivalent mutant")
-    with open(out / "controls.tsv", "w", newline="\n") as fh:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as fh:
         fh.write("control\tfamily\topcode\thandler\tcases_run\tdetected\n")
         for name, fam, op, addr, n, det in ctl:
             fh.write(f"{name}\t{fam}\t{op:#04x}\t{addr:#x}\t{n}\t{det}\n")
     if equivalent:
-        with open(out / "equivalent-mutants.tsv", "w", newline="\n") as fh:
+        with open(out / "equivalent-mutants.tsv", "w", newline="\n", encoding="utf-8") as fh:
             fh.write("mutant\thandler\treason\n")
             for name, fam, op, addr, n, det in equivalent:
                 fh.write(f"{name}\t{addr:#x}\tpush of a callee-saved register: every register holds the same filler value "
                          f"in the harness and the matching pop restores it, so the register number is unobservable\n")
     measure = {"cases": total, "negative_controls": len(ctl), "negative_detected": detected, "equivalent": len(equivalent),
                "mismatches": bad, "handlers": len(rows)}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
