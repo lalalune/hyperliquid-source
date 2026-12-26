@@ -436,7 +436,7 @@ def decode(read, va):
             return finish("shufpd", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
-            value = immediate(1) & 0xFF
+            value = immediate(1) & 7  # only imm8[2:0] is the predicate
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
@@ -578,7 +578,7 @@ def decode(read, va):
             return finish("sqrtps", ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
-            if immediate(1) != 0:
+            if immediate(1) & 7 != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0x2C and repne:
@@ -603,10 +603,10 @@ def decode(read, va):
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            return finish("pshufhw" if rep else "pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1295,7 +1295,10 @@ class Machine:
                 result = left if left < right else right
             else:
                 result = left if left > right else right
-            self.set_low(row.a[1], to_bits(result))
+            bits = to_bits(result)
+            if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                bits |= 1 << 51  # an SNaN second operand returns as a QNaN
+            self.set_low(row.a[1], bits)
         elif op in ("addss", "subss", "mulss", "divss", "minss", "maxss"):
             # Scalar single precision: only the low dword of the
             # destination changes; bits 127:32 are preserved.
@@ -1314,6 +1317,8 @@ class Machine:
                 # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
                 left, right = f32(left_bits), f32(src)
                 result_bits = left_bits if (left < right if op == "minss" else left > right) else src
+                if (result_bits >> 23) & 0xFF == 0xFF and result_bits & ((1 << 23) - 1):
+                    result_bits |= 1 << 22  # an SNaN second operand returns as a QNaN
             else:
                 left, right = f32(left_bits), f32(src)
                 if op == "addss":
@@ -1472,6 +1477,13 @@ class Machine:
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             self.xmm[row.a[1]] = int.from_bytes(bytes(byte for pair in zip(left[:8], right[:8]) for byte in pair), "little")
+        elif op == "pshufhw":
+            # F3 0F 70 shuffles the high four words and copies the low
+            # qword (F2 0F 70 pshuflw below is the mirror image).
+            source = self.vector(row.b)
+            words = [(source >> (64 + 16 * index)) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (64 + 16 * index) for index in range(4))
+            self.xmm[row.a[1]] = (source & MASK[8]) | high
         elif op == "pshuflw":
             source = self.vector(row.b)
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
@@ -1538,7 +1550,10 @@ class Machine:
             for shift in (0, 64):
                 one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
                 if op == "maxpd":
-                    lanes.append(to_bits(one if one > two else two))
+                    bits = to_bits(one if one > two else two)
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        bits |= 1 << 51  # an SNaN second operand returns as a QNaN
+                    lanes.append(bits)
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
