@@ -23,6 +23,13 @@ reproduce the #2598 result exactly.  Every string or file offset
 resolves through the section table (.rodata identity-mapped,
 .text delta 0x1000, .data.rel.ro delta 0x2000).
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import bisect
 import hashlib
 import json
@@ -195,7 +202,7 @@ def analyze(data):
             row = rows.get(va)
             if row is None or not row[0].startswith('e8'):
                 continue  # raw-pattern hit inside another instruction
-            disp = struct.unpack('<i', bytes.fromhex(row[0][2:10]))[0]
+            disp = struct.unpack('<i', strict_fromhex(row[0][2:10]))[0]
             if va + 5 + disp != start:
                 continue
             if FROZEN['site_pins'].get(_hx(va)) not in (None, list(row)):
