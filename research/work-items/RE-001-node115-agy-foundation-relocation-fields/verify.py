@@ -230,7 +230,16 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     p = start + off
     dest = p + disp - add
     sec = img.section_of(dest)
-    if add == 0 and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
+    # Direct branches and RIP-relative LEAs into code end at the disp32.
+    # A section-relative addend recovers the symbol base, not the function.
+    direct = enc in ("call_jmp", "pc32_call_jmp")
+    code_lea = sec == ".text" and (enc == "lea_rip" or (kind == 2 and b2 == 0x8d))
+    if direct or code_lea:
+        dest = p + 4 + disp
+        sec = img.section_of(dest)
+        if code_lea:
+            check(sec == ".text", f"{start:#x}+{off}: code LEA landed in {sec}")
+    elif add == 0 and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
         dest = p + 4 + disp
         sec = img.section_of(dest)
     # Addend-0 records fold the -4 into disp, so a PC32 reference to the
