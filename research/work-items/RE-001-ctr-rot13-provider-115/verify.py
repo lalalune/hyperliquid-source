@@ -25,6 +25,11 @@ DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CHECKS = []
 
 
+EXPECTED_RECORD_IDENTITY = {'factory_0x5ff6a00': {'address': '0x5ff6a00', 'fde': '0x5ff6a00..0x5ff6c70', 'registry_name': '1://test'}, 'holder_0x5ff6880': {'address': '0x5ff6880', 'fde': '0x5ff6880..0x5ff6978'}, 'destructor_0x5ff30b0': {'address': '0x5ff30b0', 'fde': '0x5ff30b0..0x5ff3153'}, 'factory_0x5ff6d60': {'address': '0x5ff6d60', 'fde': '0x5ff6d60..0x5ff70a7', 'registry_name': 'CTR'}, 'release_helper_0x5d350c0': {'address': '0x5d350c0', 'fde': '0x5d350c0..0x5d35145'}}
+def records_identity_mismatch(records):
+    got = {k: {f: records.get(k, {}).get(f) for f in v} for k, v in EXPECTED_RECORD_IDENTITY.items()}
+    return None if got == EXPECTED_RECORD_IDENTITY else "records.json identity"
+
 def check(name, ok, detail=""):
     CHECKS.append((name, bool(ok), detail))
     print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}")
@@ -161,6 +166,8 @@ def main() -> int:
     ok &= check("records semantic-only",
                 '"mnemonic"' not in blob and '"instructions"' not in blob
                 and '"opcodes"' not in blob)
+    ok &= check("records identity",
+                records_identity_mismatch(records) is None)
     ok &= check("records full digest",
                 records["artifact_sha256"] == DIGEST
                 and len(records["artifact_sha256"]) == 64)
