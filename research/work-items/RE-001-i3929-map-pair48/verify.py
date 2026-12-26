@@ -1,4 +1,16 @@
 """Check the 48-byte flat map pairs and tree cleanup."""
+
+EXPECTED_OFFLINE_EXACT = ['0x3d63000 56 48 [217]', 'registered 1 417 389 389']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
 import csv
 import os
 import re
