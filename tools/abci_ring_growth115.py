@@ -216,8 +216,9 @@ def checked_transfer(raw, va, kind, expected):
 
 def relocation_records(data, secs, slots):
     rela = unique_section(secs, '.rela.dyn')
-    if rela['type'] != 4 or rela['size'] % 24:
-        raise ValueError('malformed rela.dyn length')
+    if rela['type'] != 4 or rela['size'] % 24 or rela['offset'] < 0 \
+            or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('malformed rela.dyn length: truncated')
     wanted = {item[2] for item in slots}
     if len(wanted) != len(slots):
         raise ValueError('duplicate requested relocation')
@@ -245,8 +246,10 @@ def relocation_records(data, secs, slots):
         dynstr = secs[_sh_link]
     else:
         dynstr = unique_section(secs, '.dynstr')
-    if dynsym['type'] != 11 or dynstr['type'] != 3 or dynsym['size'] % 24:
-        raise ValueError('malformed dynamic symbol table')
+    if dynsym['type'] != 11 or dynstr['type'] != 3 or dynsym['size'] % 24 \
+            or dynsym['offset'] < 0 or dynsym['offset'] + dynsym['size'] > len(data) \
+            or dynstr['offset'] < 0 or dynstr['offset'] + dynstr['size'] > len(data):
+        raise ValueError('malformed dynamic symbol table: truncated')
     rows = []
     for label, scope, target, typ, expected_addend, expected_name in slots:
         off, found_type, symbol, addend = hits[target]
