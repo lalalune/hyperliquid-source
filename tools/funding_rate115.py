@@ -501,7 +501,7 @@ def decode(read, va):
             return finish("movx", rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
-                  (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
+                  (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpckhqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
@@ -515,7 +515,7 @@ def decode(read, va):
                            0x15: "unpckhps"}[two], ("x", reg), rm, 16)
         if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
             reg, rm = modrm(True)
-            return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+            return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpcklqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
@@ -544,10 +544,10 @@ def decode(read, va):
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            return finish("pshufhw" if repne else "pshuflw" if rep else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1463,6 +1463,13 @@ class Machine:
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
             low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
             self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufhw":
+            # F2 0F 70 shuffles the high four words and copies the low
+            # qword (F3 0F 70 pshuflw above is the mirror image).
+            source = self.vector(row.b)
+            words = [(source >> (64 + 16 * index)) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = (source & MASK[8]) | high << 64
         elif op == "pshufd":
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
