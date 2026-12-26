@@ -171,6 +171,8 @@ def gap_seconds(secs, nanos):
 def driver_scan(data):
     """Inside the closure: 0x1388 immediates and every [reg+0x10] counter access."""
     base, code = text(data)
+    if DRIVER[0] < base or DRIVER[1] - base > len(code):
+        raise ValueError('truncated driver extent outside .text')
     body = code[DRIVER[0] - base:DRIVER[1] - base]
     imm5000 = [hex(DRIVER[0] + m.start()) for m in re.finditer(rb'\x88\x13\x00\x00', body)]
     incdec = [hex(DRIVER[0] + m.start()) for m in re.finditer(rb'\xf0\x48\xff[\x41\x48]\x10', body)]
