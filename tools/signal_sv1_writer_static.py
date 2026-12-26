@@ -14,6 +14,52 @@ and section headers, the .eh_frame_hdr FDE table, .rela.dyn/.dynsym
 GOT resolutions, whole-.text RIP-relative and E8 censuses (numpy),
 and exact instruction byte pins.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import struct
@@ -251,7 +297,7 @@ def analyze(data):
         [REX] op (modrm&0xc7)==0x05, or 0f c1 (modrm&0xc7)==0x05."""
         out = []
         for i in np.nonzero(final == target)[0]:
-            i = int(i)
+            i = strict_int(i)
             start = None
             # 3-byte prefix: REX, opcode, ModRM at i-1
             if i >= 3 and 0x40 <= text[i - 3] <= 0x4f \
@@ -297,7 +343,7 @@ def analyze(data):
     def e8_callers(target):
         idx = np.nonzero(b[:-4] == 0xe8)[0].astype(np.int64)
         tg = tva + idx + 5 + disp[idx + 1].astype(np.int64)
-        return sorted(hex(tva + int(i)) for i in idx[tg == target])
+        return sorted(hex(tva + strict_int(i)) for i in idx[tg == target])
 
     rec['e8_callers'] = {
         'entry_init': e8_callers(BODY_ANCHORS['entry_init']),
@@ -315,7 +361,7 @@ def analyze(data):
     idx = np.nonzero((b[:-5] == 0xff) & (b[1:-4] == 0x15))[0].astype(np.int64)
     tg = tva + idx + 6 + disp[idx + 2].astype(np.int64)
     for i in idx[tg == GOT_SLOTS['send']]:
-        site = tva + int(i)
+        site = tva + strict_int(i)
         body = elf.body_of(site)
         ff15.append({'site': hex(site),
                      'body': hex(body[0]) if body else None})
