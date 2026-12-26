@@ -216,7 +216,7 @@ def main():
     rendered = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         PACKET.mkdir(parents=True, exist_ok=True)
-        (PACKET / 'records.json').write_text(rendered, encoding='utf-8')
+        (PACKET / 'records.json').write_text(rendered, encoding='utf-8', newline="\n")
         for name, (start, end) in FDE_SPECS.items():
             raw = subprocess.check_output([
                 'objdump', '-d', '-M', 'intel', f'--start-address={start:#x}',
