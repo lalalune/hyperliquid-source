@@ -296,12 +296,18 @@ def generate(binary=TARGET, output=PACKET):
         str(binary).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError("generate requires an exact binary path")
-    if not (type(output) is str or isinstance(output, Path)) or not str(output):
-        raise ValueError("generate requires an exact output path")
-    try:
-        str(output).encode("utf-8")
-    except UnicodeEncodeError:
-        raise ValueError("generate requires an exact output path")
+    if output is not None:
+        if not (type(output) is str or isinstance(output, Path)) or not str(output):
+            raise ValueError("generate requires an exact output path")
+        try:
+            str(output).encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("generate requires an exact output path")
+    # The str forms validation accepts must be usable below
+    # (read_bytes/mkdir are Path methods). None is the --check
+    # in-memory mode main() passes.
+    binary = Path(binary)
+    output = Path(output) if output is not None else None
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
