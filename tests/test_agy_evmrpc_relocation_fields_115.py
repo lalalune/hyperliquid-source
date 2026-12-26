@@ -24,6 +24,22 @@ class TestAgyEvmRpcRelocationFields115(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("SELF-TEST PASS: 177 windows (248836/248836 B raw-equal", r.stdout)
 
+    def test_direct_branches_use_the_end_of_the_displacement(self) -> None:
+        doc = json.loads((PKT / "records.json").read_text())
+        blob = (PKT / "placed.bin").read_bytes()
+        checked = 0
+        for rec in doc["records"]:
+            for field in rec["fields"]:
+                if field["encoding"] != "call_jmp":
+                    continue
+                off = field["offset"]
+                pos = rec["placed_offset"] + off
+                disp = int.from_bytes(blob[pos:pos + 4], "little", signed=True)
+                self.assertEqual(int(field["destination"], 16), rec["start"] + off + 4 + disp,
+                                 (rec["id"], off))
+                checked += 1
+        self.assertEqual(checked, 1869)
+
     def test_registry_subset_raw_equal_and_zero_overlaps(self) -> None:
         doc = json.loads((PKT / "records.json").read_text())
         promoted_ids = {rec["id"]: rec for rec in doc["records"]}
