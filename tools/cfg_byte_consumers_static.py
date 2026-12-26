@@ -713,9 +713,9 @@ def generate(target, outdir):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + '\n')
+        json.dumps(payload, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     (out / 'frames.txt').write_text(
-        '\n'.join(frames_for(target)) + '\n')
+        '\n'.join(frames_for(target)) + '\n', encoding="utf-8", newline="\n")
     for name, (a, b) in EXCERPTS.items():
         raw = subprocess.check_output(
             ['objdump', '-d', '--start-address=%#x' % a,
