@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x00 and opsize and not rep and not repne:
+                # SSSE3 PSHUFB (66 0F 38 00): each mask byte picks a byte
+                # of the destination; a mask byte with its high bit set
+                # forces a zero byte instead
+                reg, rm = modrm(True)
+                return finish("pshufb", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pshufb":
+            table = self.xmm[row.a[1]].to_bytes(16, "little")
+            mask = self.vector(row.b).to_bytes(16, "little")
+            self.xmm[row.a[1]] = int.from_bytes(
+                bytes(0 if byte & 0x80 else table[byte & 0x0F] for byte in mask), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
