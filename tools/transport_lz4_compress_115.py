@@ -555,6 +555,30 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x30:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmovzxbw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x31:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmovzxbd", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x32:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmovzxbq", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x33:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmovzxwd", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x34:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmovzxwq", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x35:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmovzxdq", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1452,6 +1476,19 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq"):
+            # SSE4.1 zero-extending moves (66 0F 38 30-35
+            # pmovzxbw/bd/bq/wd/wq/dq): the low lanes of the
+            # source are zero-extended to the wider lane size.
+            right = self.vector(row.b)
+            shapes = {"pmovzxbw": (8, 16, 8), "pmovzxbd": (8, 32, 4),
+                      "pmovzxbq": (8, 64, 2), "pmovzxwd": (16, 32, 4),
+                      "pmovzxwq": (16, 64, 2), "pmovzxdq": (32, 64, 2)}
+            src_size, dst_size, count = shapes[op]
+            src_mask = (1 << src_size) - 1
+            self.xmm[row.a[1]] = sum(
+                ((right >> (src_size * i)) & src_mask)
+                << (dst_size * i) for i in range(count))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
