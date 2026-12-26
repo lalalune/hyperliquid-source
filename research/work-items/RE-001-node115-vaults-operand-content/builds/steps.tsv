@@ -1,0 +1,94 @@
+readers	bash $P/readers.sh
+logic	bash $P/logic.sh
+jf-trading	bash $P/jfix.sh RE-010-alt-trading-state-json-decoders/harness -
+jf-state	bash $P/jfix.sh RE-001-node115-state-json-readers/harness -
+action-de-alt	bash $P/hb.sh RE-010-alt-action-deserializers/harness/Cargo.toml -
+jf-relationship	bash $P/jfix.sh RE-001-i3925-vaults-relationship-json/harness -
+jf-trackers	for f in "" "--features second"; do bash $P/jfix.sh RE-010-alt-trading-state-json-trackers-and-value/harness - $f; done
+jf-trackers-16	for f in "" "--features second"; do bash $P/jfix.sh RE-010-alt-trading-state-json-trackers-and-value/harness 16 $f; done
+jf-structs	for f in "" "--features second"; do bash $P/jfix.sh RE-002-node115-elf-json-struct-readers - $f; done
+vault-json	bash $P/vjson.sh
+json-second-band	bash $P/lt.sh RE-010-i3925-vaults-json-second-band:build.sh work/x
+seq-writers	mkdir -p $O; bash $P/lt.sh RE-002-node115-state-sequence-writers:build.sh work/x state 16
+subaccount-writers	bash $P/lt.sh RE-001-node115-l1-subaccount-writers
+p12-state	for u in 16 10 24; do bash $P/hb.sh RE-002-node115-trading-state-encoders/harness/Cargo.toml $u; done
+action-ser-alt	bash $P/hb.sh RE-010-alt-action-serializers/harness/Cargo.toml -
+serialize-wave2	bash $P/hb.sh RE-001-node115-first-party-serialize-wave2-census/harness/Cargo.toml -
+serialize-wave3	bash $P/hb.sh RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml -
+serialize-wave5	bash $P/hb.sh RE-001-node115-first-party-serialize-wave5-census/harness/Cargo.toml -
+abci-ptc	bash $P/hb.sh RE-009-node115-abci-atomic-ptc-rmp-serialize/probe/Cargo.toml -
+info-w1	bash $P/hb.sh RE-011-i3921-info-api-json-serializers-wave1-115/Cargo.toml -
+action-de-w2	bash $P/hb.sh RE-010-i3912-direct-action-decoders-wave2/harness/Cargo.toml -
+rmp-map-seqs	bash $P/hb.sh RE-002-i3929-rmp-map-seqs/harness/Cargo.toml -
+voutline	EDIT='cp -R $R/src/node-runtime/vendor/rmp-serde-1.3.0 rmps; chmod -R u+w rmps; perl -0pi -e "s/(    fn serialize_f64\(self, v: f64\))/    #[inline(never)]\n\$1/" rmps/src/encode.rs; printf "\n[patch.crates-io]\nrmp-serde = { path = \"../rmps\" }\n" >> harness/Cargo.toml; perl -0pi -e "s/(name = \"rmp-serde\"\nversion = \"1.3.0\"\n)source = [^\n]*\nchecksum = [^\n]*\n/\$1/" harness/Cargo.lock' bash $P/vser.sh ol RE-010-i3925-vaults-vec-time/time.patch RE-010-i3925-vaults-states/map.patch RE-010-i3925-vaults-records/bni.patch
+debug-wave1	mkdir -p $O; rustc --edition=2021 --crate-name fp_debug_w1 -Copt-level=3 -Coverflow-checks=yes -Clto=thin $W/RE-001-node115-first-party-debug-wave1-census/main.rs -o $O/x
+expecting	mkdir -p $O; rustc --edition=2021 --crate-name expecting -Copt-level=3 -Coverflow-checks=yes -Clto=thin $W/RE-001-node115-five-expecting-texts/expecting.rs -o $O/x
+file-age	mkdir -p $O; rustc --edition=2021 --crate-name file_age -Copt-level=3 -Coverflow-checks=yes -Clto=thin $W/RE-001-node115-foundation-file-age/main.rs -o $O/x
+rmp-w1	mkdir -p $O; rustc --edition=2021 --crate-type=lib --emit=obj -O -C opt-level=3 -C codegen-units=1 -C target-cpu=x86-64 -C panic=unwind $W/RE-001-i3925-vaults-rmp-serializers-wave1/vaults_rmp_serializers_wave1.rs --out-dir $O
+field-visitors	mkdir -p $O; rustc --edition=2021 --crate-type=lib -C opt-level=3 -C overflow-checks=on --emit=obj src/node115-vaults-field-visitors/src/lib.rs -o $O/v.o
+batch-1	bash $P/hb.sh RE-007-node115-vaults-identity-batch-1/harness/Cargo.toml -
+batch-2	bash $P/hb.sh RE-007-node115-vaults-identity-batch-2/harness/Cargo.toml -
+batch-3	bash $P/hb.sh RE-007-node115-vaults-identity-batch-3/harness/Cargo.toml -
+batch-4	bash $P/hb.sh RE-007-node115-vaults-identity-batch-4/harness/Cargo.toml -
+batch-5	bash $P/hb.sh RE-007-node115-vaults-identity-batch-5/harness/Cargo.toml -
+batch-6	bash $P/hb.sh RE-007-node115-vaults-identity-batch-6/harness/Cargo.toml -
+batch-9	bash $P/hb.sh RE-007-node115-vaults-identity-batch-9/harness/Cargo.toml -
+deposit-core	bash $P/hb.sh RE-001-i3925-vaults-deposit-core-match/harness/Cargo.toml -
+distribute	bash $P/hb.sh RE-001-i3925-vaults-distribute-match/harness/Cargo.toml -
+withdraw-gate	bash $P/hb.sh RE-001-i3925-p01-withdraw-gate/harness/Cargo.toml -
+share-split	bash $P/hb.sh RE-001-i3925-vaults-share-split-match/harness/Cargo.toml -
+holding-value	bash $P/hb.sh RE-001-i3925-vaults-holding-value/harness/Cargo.toml -
+create-vault	bash $P/hb.sh RE-001-i3925-vaults-create-vault/harness/Cargo.toml -
+create-address	bash $P/hb.sh RE-001-i3925-vaults-create-address-entry/harness/Cargo.toml -
+user-state-json	bash $P/hb.sh RE-001-i3925-vaults-user-state-json/harness/Cargo.toml -
+relationship-pretty	bash $P/hb.sh RE-001-i3925-p01-relationship-pretty-json/harness/Cargo.toml -
+add-deposit	bash $P/hlm.sh RE-001-node115-vaults-add-deposit
+create-row	bash $P/lt.sh RE-010-i3925-vaults-create-row:build.sh work/x
+rename-exits	bash $P/lt.sh RE-010-i3925-vaults-rename-exits:build.sh work/x
+vault-lookup	bash $P/hb.sh RE-007-node115-dex-registry-vault-lookup/probe/Cargo.toml -
+upper-vault	bash $P/hb.sh RE-007-i3920-dex-registry-upper-vault/probe/Cargo.toml -
+batch-8	bash $P/hb.sh RE-007-node115-vaults-identity-batch-8/harness/Cargo.toml 256
+action-ser	bash $P/hb.sh RE-001-i3925-vaults-action-and-subaccount-serialize/harness/Cargo.toml -
+vault-ser	bash $P/hb.sh RE-001-i3925-vaults-vault-rmp-serialize/harness/Cargo.toml -
+vtime	bash $P/vser.sh vtime RE-010-i3925-vaults-vec-time/time.patch
+vmap	bash $P/vser.sh vmap RE-010-i3925-vaults-vec-time/time.patch RE-010-i3925-vaults-states/map.patch
+vbn	bash $P/vser.sh bn RE-010-i3925-vaults-vec-time/time.patch RE-010-i3925-vaults-states/map.patch RE-010-i3925-vaults-records/bn.patch
+vbni	bash $P/vser.sh bni RE-010-i3925-vaults-vec-time/time.patch RE-010-i3925-vaults-states/map.patch RE-010-i3925-vaults-records/bni.patch
+vmulti	bash $P/vser.sh multi RE-010-i3925-vaults-vec-time/time.patch RE-010-i3925-vaults-states/map.patch RE-010-i3925-vaults-records/bni.patch RE-010-i3925-vaults-borrowed-parents/rates.patch
+json9b	BASE=$W/RE-007-node115-vaults-identity-batch-8/harness FLAGS="-C codegen-units=256" bash $P/vser.sh b RE-010-i3925-vaults-json-state/state.patch
+json9c	BASE=$W/RE-007-node115-vaults-identity-batch-8/harness FLAGS="-C codegen-units=256" EDIT='cp -R $R/src/node-runtime/vendor/serde_json-1.0.154 json; cp -R $R/src/node-runtime/vendor/serde_core-1.0.229 core; chmod -R u+w json core; /usr/bin/sed -i "" "s@$R/src/node-runtime/vendor/serde_core-1.0.229@../core@; s@$R/src/node-runtime/vendor/serde_json-1.0.154@../json@" harness/Cargo.toml; /usr/bin/sed -i "" "645s/inline/inline(always)/;1599s/inline/inline(never)/" json/src/ser.rs' bash $P/vser.sh c RE-010-i3925-vaults-json-state/state.patch
+rmp-messages	bash $W/RE-002-node115-elf-rmp-message-readers/build.sh $O
+rmp-actions	bash $W/RE-002-node115-elf-rmp-action-readers/build.sh $O
+json-structs	bash $W/RE-002-node115-elf-json-struct-readers/build.sh $O
+trackers-json-16	for f in "" "--features second"; do bash $P/hb.sh RE-010-alt-trading-state-json-trackers-and-value/harness/Cargo.toml 16 $f; done
+user-state-reader	bash $P/seqmap.sh
+vault-twin	bash $P/lt.sh RE-001-node115-l1-vault-twin
+vault-lockup	bash $P/lt.sh RE-001-node115-l1-vault-lockup
+byte-census	mkdir -p $O; for u in 1 16; do rustc --edition=2021 --crate-type=rlib --crate-name=node115_first_party_byte_census -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=$u --emit=obj src/node115-first-party-byte-census/src/lib.rs -o $O/c$u.o; done
+oracle-hip3	bash $P/hb.sh RE-008-alt-oracle-hip3-template/harness/Cargo.toml -
+family-b	bash $W/RE-002-node115-serde-family-b/build.sh $O
+relationship-json	bash $P/hb.sh RE-001-i3925-vaults-relationship-json/harness/Cargo.toml -
+state-json-readers	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-001-node115-state-json-readers/harness/Cargo.toml -
+global-votes	bash $P/hb.sh RE-008-alt-global-votes/harness/Cargo.toml -
+exchange-book	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-008-alt-exchange-book-records/harness/Cargo.toml -
+spot-evm-outcome	bash $P/hb.sh RE-008-alt-spot-evm-outcome/harness/Cargo.toml -
+trading-state-json	bash $P/hb.sh RE-010-alt-trading-state-json-decoders/harness/Cargo.toml -
+trackers-json	for f in "" "--features second"; do bash $P/hb.sh RE-010-alt-trading-state-json-trackers-and-value/harness/Cargo.toml - $f; done
+monomorph-w2-e0	bash $P/hb.sh RE-002-node115-serde-monomorph-wave2-census/w2_e0/Cargo.toml -
+monomorph-w2-e1	bash $P/hb.sh RE-002-node115-serde-monomorph-wave2-census/w2_e1/Cargo.toml -
+monomorph-w2-e2	bash $P/hb.sh RE-002-node115-serde-monomorph-wave2-census/w2_e2/Cargo.toml -
+monomorph	bash $P/hb.sh RE-002-node115-serde-monomorph-census/harness/Cargo.toml -
+serde-wave4	bash $P/hb.sh RE-001-node115-first-party-serde-wave4-census/harness/Cargo.toml -
+serde-thinlto	bash $P/hb.sh RE-001-node115-first-party-serde-thinlto-census/harness/Cargo.toml -
+tracker-bytes	bash $P/lt.sh RE-001-node115-l1-tracker-bytes
+vault-reader	bash $P/lt.sh RE-001-node115-l1-vault-reader
+user-sets	bash $P/lt.sh RE-001-foundation-user-sets:build.sh work/x
+visitor-defaults	bash $P/hb.sh RE-002-node115-serde-core-visitor-defaults-census/harness_main/Cargo.toml -
+subaccount-named	bash $P/hb.sh RE-001-node115-first-party-serialize-wave4-census/harness/Cargo.toml -
+state-enc-16	bash $P/hb.sh RE-002-node115-trading-state-encoders/harness/Cargo.toml 16
+typed-tracker	bash $P/lt.sh RE-010-i3925-vaults-typed-tracker
+tracker-entry	bash $P/lt.sh RE-010-i3925-vaults-tracker-entry; (cd $T/lt-tree && mkdir -p $OBJOUT && bash $W/RE-010-i3925-vaults-debug-tables/build.sh)
+sub-rmp	bash $P/lt.sh RE-010-i3925-vaults-sub-rmp:build.sh work/x
+stream-e2	mkdir -p $O; rustc --edition=2021 --crate-name stream_e2_dbg -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps $W/RE-007-node115-stream-e2-debug-byte-matches/main.rs -o $O/x
+risk-logic	mkdir -p $O; S=$W/RE-007-node115-risk-exchange-vaults-logic-byte-matches; rustc --edition=2021 --crate-type=rlib --crate-name stubs -Copt-level=3 -Coverflow-checks=yes -o $O/libstubs.rlib $S/stubs.rs; rustc --edition=2021 --crate-type=bin -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=1 --extern stubs=$O/libstubs.rlib --emit=obj -o $O/main.o $S/main.rs
+pvs-pretty	bash $P/pvs.sh

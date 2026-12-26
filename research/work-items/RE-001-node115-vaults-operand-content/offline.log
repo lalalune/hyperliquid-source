@@ -1,0 +1,132 @@
+$ python3 -B research/work-items/RE-001-node115-vaults-operand-content/content.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "registry_commit": "6f0264af00a6875ac125381e630b86dbef197458",
+ "windows": 272,
+ "operands": 7585,
+ "by_operand_kind": {
+  "call": {
+   "differs": 38,
+   "equal": 1541,
+   "equal body, below it differs": 224,
+   "equal body, below it open": 161,
+   "no build has this body": 738,
+   "only the build path": 282,
+   "own stand-in, another body": 166,
+   "same function by name": 233,
+   "same generic by name": 194
+  },
+  "data": {
+   "differs": 9,
+   "equal": 1765,
+   "no build has this body": 386,
+   "only the build path": 381,
+   "own stand-in, another body": 26,
+   "path or line differs": 88,
+   "std function, its ThinLTO form in another packet": 2
+  },
+  "got": {
+   "equal": 721,
+   "equal body, below it differs": 14,
+   "external symbol of the same name": 246,
+   "no build has this body": 244,
+   "only the build path": 18,
+   "own stand-in, another body": 87,
+   "same function by name": 20,
+   "same generic by name": 1
+  }
+ },
+ "operands_whose_registered_value_was_put_in_later": {
+  "differs": 41,
+  "equal": 3944,
+  "equal body, below it differs": 232,
+  "equal body, below it open": 160,
+  "external symbol of the same name": 242,
+  "no build has this body": 1355,
+  "only the build path": 667,
+  "own stand-in, another body": 273,
+  "path or line differs": 87,
+  "same function by name": 234,
+  "same generic by name": 190,
+  "std function, its ThinLTO form in another packet": 2
+ },
+ "windows_with_a_build": 231,
+ "windows_all_equal": 96,
+ "windows_all_equal_in_one_build": 94,
+ "windows_without_operands": [
+  "0x1828160",
+  "0x2fadfe0",
+  "0x4801510"
+ ],
+ "data_fields_by_class_in_the_operand_audit": {
+  "differs": {
+   "equal": 12,
+   "no build has this body": 3
+  },
+  "equal": {
+   "equal": 958,
+   "no build has this body": 39,
+   "only the build path": 153,
+   "own stand-in, another body": 11
+  },
+  "never compiled": {
+   "equal": 6
+  },
+  "not recorded in the evidence": {
+   "differs": 9,
+   "equal": 779,
+   "no build has this body": 332,
+   "only the build path": 227,
+   "own stand-in, another body": 15,
+   "path or line differs": 50,
+   "std function, its ThinLTO form in another packet": 2
+  },
+  "only a path or line difference": {
+   "only the build path": 1,
+   "path or line differs": 38
+  }
+ },
+ "windows_not_in_the_operand_audit": 28,
+ "windows_by_class": {
+  "differs": 28,
+  "equal": 228,
+  "equal body, below it differs": 58,
+  "equal body, below it open": 44,
+  "external symbol of the same name": 59,
+  "no build has this body": 41,
+  "only the build path": 128,
+  "own stand-in, another body": 54,
+  "path or line differs": 28,
+  "same function by name": 48,
+  "same generic by name": 62,
+  "std function, its ThinLTO form in another packet": 2
+ },
+ "controls": {
+  "address moved by one": {
+   "tried": 843,
+   "still equal": 0
+  },
+  "byte of a callee": {
+   "tried": 1608,
+   "still equal": 0
+  },
+  "byte of a text or constant": {
+   "tried": 1063,
+   "still equal": 0
+  },
+  "jump table entry": {
+   "tried": 126,
+   "still equal": 0
+  },
+  "line of a Location": {
+   "tried": 412,
+   "still equal": 0
+  },
+  "text behind a pointer": {
+   "tried": 272,
+   "still equal": 0
+  }
+ }
+}
+operands.tsv.gz and counts.json recompute
+exit 0
