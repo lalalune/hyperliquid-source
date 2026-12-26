@@ -893,7 +893,7 @@ def frame_lines(data):
                               check=True, capture_output=True,
                               text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     wanted = []
     for start, end, _ in OWNERS.values():
         needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
@@ -915,7 +915,7 @@ def objdump_text(data, role):
              '-M', 'intel', '--adjust-vma', str(start), name],
             check=True, capture_output=True, text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
 
 
 def exports(data, role):
@@ -1245,7 +1245,7 @@ def _synced_instructions(data, fstart, fend):
              '--stop-address', hex(fend), name],
             check=True, capture_output=True, text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     out = {}
     for ln in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\t(.*)$', ln)
