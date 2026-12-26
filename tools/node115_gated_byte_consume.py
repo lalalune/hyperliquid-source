@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Bind a #115 guarded byte-consumption leaf using only static ELF bytes."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -90,13 +136,13 @@ def decode_body(body):
         row = {'address': hex(START+p), 'bytes': raw.hex(), 'instruction': instruction}
         if raw[0] in (0x74, 0x75, 0x73):
             target = START + p + len(raw) + struct.unpack('<b', raw[1:])[0]
-            require(target == int(instruction.split()[-1], 16), 'branch target')
+            require(target == strict_int(instruction.split()[-1], 16), 'branch target')
             row['branch_target'] = hex(target)
         rows.append(row)
         p += len(raw)
     require(p == len(body) == END-START, 'body coverage')
-    boundaries = {int(row['address'], 16) for row in rows}
-    require(all(int(row['branch_target'], 16) in boundaries for row in rows if 'branch_target' in row), 'branch boundary')
+    boundaries = {strict_int(row['address'], 16) for row in rows}
+    require(all(strict_int(row['branch_target'], 16) in boundaries for row in rows if 'branch_target' in row), 'branch boundary')
     return rows
 
 
