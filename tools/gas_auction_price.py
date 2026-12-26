@@ -458,11 +458,20 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
-        if two == 0x50 and opsize:
+        if two == 0x50 and not rep and not repne:
+            # 66 0F 50 is MOVMSKPD, no prefix is MOVMSKPS; both take
+            # an xmm register source only.
             reg, rm = modrm(True)
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
-            return finish("movmskpd", ("r", reg), rm, 4)
+            return finish("movmskpd" if opsize else "movmskps", ("r", reg), rm, 4)
+        if two == 0xC5 and opsize and not rep and not repne:
+            # PEXTRW r32, xmm, imm8: extract one word lane (imm8 & 7).
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pextrw memory operand at %#x" % va)
+            value = immediate(1) & 7
+            return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 != 2:
@@ -1575,6 +1584,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(int(bool(value >> (32 * lane + 31) & 1)) << lane
+                                   for lane in range(4)))
+        elif op == "pextrw":
+            self.put(row.a, 4, (self.xmm[row.b[1]] >> (16 * row.target)) & 0xFFFF)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
