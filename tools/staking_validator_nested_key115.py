@@ -353,6 +353,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xAC:
+        pos += 1
+        reg, rm = modrm()
+        return finish("shrdimm", rm, ("r", reg), width,
+                      target=immediate(1) & 0xFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1063,6 +1068,19 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "shrdimm":
+            _count = row.target & (63 if width == 8 else 31)
+            if _count:
+                _bits = 8 * width
+                _dst = self.get(row.a, width)
+                _src = self.get(row.b, width)
+                _v = (_dst >> _count) | (_src << (_bits - _count))
+                self.put(row.a, width, _v)
+                self.cf = bool((_dst >> (_count - 1)) & 1)
+                _r = _v & ((1 << _bits) - 1)
+                self.zf = _r == 0
+                self.sf = bool(_r >> (_bits - 1))
+                self.pf = bin(_r & 0xFF).count("1") % 2 == 0
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
