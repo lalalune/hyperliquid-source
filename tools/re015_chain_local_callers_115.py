@@ -129,7 +129,7 @@ def main():
     args = parser.parse_args()
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     print(f"verified serializers={len(report['direct_callers'])} direct_calls={report['total_direct_calls']}")
 
 
