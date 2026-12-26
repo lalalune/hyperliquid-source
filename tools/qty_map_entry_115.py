@@ -536,6 +536,16 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x38 and opsize and not rep and not repne \
+                and window[pos] in (0x01, 0x02, 0x03):
+            # SSSE3 horizontal adds PHADDW/PHADDD/PHADDSW
+            # (66 0F38 01/02/03); other 0F38 opcodes and the
+            # bare/F2/F3 forms stay undecodable.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x01: "phaddw", 0x02: "phaddd",
+                           0x03: "phaddsw"}[third], ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -1525,6 +1535,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("phaddw", "phaddd", "phaddsw"):
+            # SSSE3 horizontal adds (66 0F38 01/02/03): adjacent
+            # signed lanes of the destination form the low half
+            # and of the source the high half; phaddw/phaddd wrap,
+            # phaddsw saturates to signed 16 bits; EFLAGS intact.
+            size = 4 if op == "phaddd" else 2
+            bits = 8 * size
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                for at in range(0, 128, 2 * bits):
+                    pair = []
+                    for shift in (at, at + bits):
+                        lane = (value >> shift) & MASK[size]
+                        if lane & SIGN[size]:
+                            lane -= 1 << bits
+                        pair.append(lane)
+                    total = pair[0] + pair[1]
+                    if op == "phaddsw":
+                        total = min(0x7FFF, max(-0x8000, total))
+                    lanes.append(total & MASK[size])
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index)
+                for index, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
