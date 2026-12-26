@@ -542,6 +542,13 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x17: "ptest", 0x28: "pmuldq", 0x29: "pcmpeqq", 0x2b: "packusdw", 0x38: "pminsb", 0x39: "pminsd", 0x3a: "pminuw", 0x3b: "pminud", 0x3c: "pmaxsb", 0x3d: "pmaxsd", 0x3e: "pmaxuw", 0x3f: "pmaxud", 0x40: "pmulld", 0x41: "phminposuw"}.get(three)
+            if name is not None:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1484,6 +1491,73 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("ptest", "pmuldq", "pcmpeqq", "packusdw", "pminsb", "pminsd", "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud", "pmulld", "phminposuw"):
+            # SSE4.1 integer forms (66 0F 38): ptest (17) sets ZF
+            # when dest & src is zero and CF when ~dest & src is
+            # zero, clearing OF/SF/AF/PF; pmuldq (28) multiplies
+            # the low signed dwords of each qword; pcmpeqq (29)
+            # compares qwords; packusdw (2B) packs signed dwords
+            # to unsigned words with saturation; pmin/pmax sb/sd/
+            # uw/ud (38-3F) are lane-wise signed/unsigned minima
+            # and maxima; pmulld (40) keeps the low dword of each
+            # signed dword product; phminposuw (41) finds the
+            # smallest unsigned word of the source and its index.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "ptest":
+                self.zf = (left_vec & right_vec) == 0
+                self.cf = (~left_vec & right_vec) & ((1 << 128) - 1) == 0
+                self.of = self.sf = self.af = self.pf = False
+            elif op == "phminposuw":
+                words = [(right_vec >> (16 * i)) & 0xFFFF for i in range(8)]
+                smallest = min(words)
+                self.xmm[row.a[1]] = smallest | (words.index(smallest) << 16)
+            elif op == "packusdw":
+                result = 0
+                for i in range(8):
+                    src = left_vec if i < 4 else right_vec
+                    lane = (src >> (32 * (i % 4))) & 0xFFFFFFFF
+                    lane -= 1 << 32 if lane >> 31 else 0
+                    result |= min(max(lane, 0), 0xFFFF) << (16 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pmuldq":
+                result = 0
+                for i in range(2):
+                    a = (left_vec >> (64 * i)) & 0xFFFFFFFF
+                    b = (right_vec >> (64 * i)) & 0xFFFFFFFF
+                    a -= 1 << 32 if a >> 31 else 0
+                    b -= 1 << 32 if b >> 31 else 0
+                    result |= ((a * b) & MASK[8]) << (64 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pcmpeqq":
+                result = 0
+                for i in range(2):
+                    if (left_vec >> (64 * i)) & MASK[8] == (right_vec >> (64 * i)) & MASK[8]:
+                        result |= MASK[8] << (64 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pmulld":
+                result = 0
+                for i in range(4):
+                    a = (left_vec >> (32 * i)) & 0xFFFFFFFF
+                    b = (right_vec >> (32 * i)) & 0xFFFFFFFF
+                    a -= 1 << 32 if a >> 31 else 0
+                    b -= 1 << 32 if b >> 31 else 0
+                    result |= ((a * b) & 0xFFFFFFFF) << (32 * i)
+                self.xmm[row.a[1]] = result
+            else:
+                lane_bits = 8 if op.endswith("sb") else 16 if op.endswith("uw") else 32
+                signed = op.endswith(("sb", "sd"))
+                want_min = op[1:4] == "min"
+                result = 0
+                for i in range(128 // lane_bits):
+                    mask = (1 << lane_bits) - 1
+                    a = (left_vec >> (lane_bits * i)) & mask
+                    b = (right_vec >> (lane_bits * i)) & mask
+                    av = a - (1 << lane_bits) if signed and a >> (lane_bits - 1) else a
+                    bv = b - (1 << lane_bits) if signed and b >> (lane_bits - 1) else b
+                    pick = a if (av <= bv) == want_min else b
+                    result |= pick << (lane_bits * i)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
