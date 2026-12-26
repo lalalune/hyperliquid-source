@@ -66,6 +66,13 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -417,7 +424,7 @@ def verify(binary_path):
     cases = generate_cases()
     for case in cases:
         if case["kind"] == "human_hex":
-            got = unique_id_to_human_string(bytes.fromhex(case["id_hex"]))
+            got = unique_id_to_human_string(strict_fromhex(case["id_hex"]))
             want = case["out"]
         else:
             words = (int(case["w0_hex"], 16), int(case["w1_hex"], 16),
@@ -492,7 +499,7 @@ def main():
         for case in cases:
             if case["kind"] == "human_hex":
                 good = (unique_id_to_human_string(
-                    bytes.fromhex(case["id_hex"])) == case["out"])
+                    strict_fromhex(case["id_hex"])) == case["out"])
             else:
                 words = (int(case["w0_hex"], 16),
                          int(case["w1_hex"], 16),
