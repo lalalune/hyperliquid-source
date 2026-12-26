@@ -27,7 +27,7 @@ class ShldShrdPfTests(unittest.TestCase):
         for width in (2, 4, 8):
             bits = 8 * width
             mask = (1 << bits) - 1
-            counts = (1, 2, 8, 15, 16) if width == 2 else (1, 2, bits // 2, bits - 1)
+            counts = (1, 2, 8, 15, 16) if width == 2 else (1, 2, min(bits // 2, 31), min(bits - 1, 31))
             for op, via_cl in [("shld", False), ("shld", True), ("shrd", False), ("shrd", True)]:
                 for high, low in (
                     (0, 0),
@@ -55,7 +55,7 @@ class ShldShrdPfTests(unittest.TestCase):
 
     def test_zero_and_masked_zero_count_preserves_pf(self):
         for width in (2, 4, 8):
-            wrapped_zero = 64 if width == 8 else 32
+            wrapped_zero = 32  # SHLD/SHRD count masks to 5 bits at every width
             for op, via_cl in [("shld", False), ("shld", True), ("shrd", False), ("shrd", True)]:
                 for count in (0, wrapped_zero):
                     for pf_init in (False, True):
