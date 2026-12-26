@@ -79,21 +79,33 @@ class Image:
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
         rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        if rela["type"] != 4:
+            raise ValueError(".rela.dyn section is not SHT_RELA")
+        if rela["size"] % 24:
+            raise ValueError("truncated .rela.dyn section")
         self.relative, self.imports = {}, {}
+        seen = set()
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
+            if where in seen:
+                raise ValueError("duplicate relocation offset %#x" % where)
+            seen.add(where)
             if info & 0xffffffff == 8:
                 self.relative[where] = addend & M64
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
         self.text = next(s for s in self.secs if s["name"] == ".text")
+        if self.text["type"] != 1:
+            raise ValueError(".text section is not SHT_PROGBITS")
 
     def import_name(self, slot):
         ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
         if ds_idx is None:
             raise ValueError("missing .dynsym section")
         dynsym = self.secs[ds_idx]
+        if dynsym["type"] != 11:
+            raise ValueError(".dynsym section is not SHT_DYNSYM")
         sym_idx = self.imports[slot]
         if sym_idx < 0 or (sym_idx + 1) * 24 > dynsym["size"]:
             raise ValueError(f"dynsym index {sym_idx} out of range")
@@ -120,10 +132,15 @@ class Image:
         return None, None
 
     def read(self, va, size):
-        name, off = self.section_of(va)
-        if name is None:
-            fail(f"read outside file-backed sections at {va:#x}")
-        return self.data[off:off + size]
+        if size < 0:
+            fail(f"negative read size at {va:#x}")
+        for addr, off, sec_size, _name in self.mapped:
+            if addr <= va < addr + sec_size:
+                if va + size > addr + sec_size:
+                    fail(f"read overruns section at {va:#x}")
+                start = va - addr + off
+                return self.data[start:start + size]
+        fail(f"read outside file-backed sections at {va:#x}")
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
