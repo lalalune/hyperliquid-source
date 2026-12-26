@@ -1625,58 +1625,23 @@
       "end": 31892841,
       "target_body_sha256": "5224d4e38544845c07ec51c6db2532d5c8bef60760dcb57ef9905a73d76a48ab",
       "source": {
-        "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/placed.bin",
         "encoding": "binary",
-        "offset": 23426,
+        "offset": 123539,
         "length": 3689,
-        "body_sha256": "3c8637606c7d2a816de402eb2c0e18b7ab929f92df153247cc81b2fa10569a61"
+        "body_sha256": "5224d4e38544845c07ec51c6db2532d5c8bef60760dcb57ef9905a73d76a48ab"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-        "pointer": [
-          "windows",
-          51,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-p05-json-1ec5fb0",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h67cb449915aaf81a (0x1ec5fb0)",
-      "component": "l1-shared",
-      "target": "node115",
-      "start": 32268208,
-      "end": 32271897,
-      "target_body_sha256": "c8312ee47a76655498f846fc41117945f124040412163be278f6713bd240b36b",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 33639,
-        "length": 3689,
-        "body_sha256": "28ece0dbebc68c9a9c10e6373e68db7636653d19d4e30e5878d27806d793ce6a"
-      },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          120,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json",
       "prior_candidate": {
-        "id": "node115-p05-json-1ec5fb0",
-        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h67cb449915aaf81a (0x1ec5fb0)",
+        "id": "node115-p05-json-1e69700",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h67cb449915aaf81a (0x1e69700)",
         "component": "l1-shared",
         "target": "node115",
-        "start": 32268208,
-        "end": 32271897,
-        "target_body_sha256": "c8312ee47a76655498f846fc41117945f124040412163be278f6713bd240b36b",
+        "start": 31889152,
+        "end": 31892841,
+        "target_body_sha256": "5224d4e38544845c07ec51c6db2532d5c8bef60760dcb57ef9905a73d76a48ab",
         "source": {
           "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
           "encoding": "binary",
@@ -1691,9 +1656,82 @@
           "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
           "pointer": [
             "windows",
-            52,
+            51,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-p05-json-1ec5fb0",
+      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h67cb449915aaf81a (0x1ec5fb0)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 32268208,
+      "end": 32271897,
+      "target_body_sha256": "c8312ee47a76655498f846fc41117945f124040412163be278f6713bd240b36b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/placed.bin",
+        "encoding": "binary",
+        "offset": 140702,
+        "length": 3689,
+        "body_sha256": "c8312ee47a76655498f846fc41117945f124040412163be278f6713bd240b36b"
+      },
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json",
+      "prior_candidate": {
+        "id": "node115-p05-json-1ec5fb0",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h67cb449915aaf81a (0x1ec5fb0)",
+        "component": "l1-shared",
+        "target": "node115",
+        "start": 32268208,
+        "end": 32271897,
+        "target_body_sha256": "c8312ee47a76655498f846fc41117945f124040412163be278f6713bd240b36b",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 33639,
+          "length": 3689,
+          "body_sha256": "28ece0dbebc68c9a9c10e6373e68db7636653d19d4e30e5878d27806d793ce6a"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            120,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p05-json-1ec5fb0",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h67cb449915aaf81a (0x1ec5fb0)",
+          "component": "l1-shared",
+          "target": "node115",
+          "start": 32268208,
+          "end": 32271897,
+          "target_body_sha256": "c8312ee47a76655498f846fc41117945f124040412163be278f6713bd240b36b",
+          "source": {
+            "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+            "encoding": "binary",
+            "offset": 23426,
+            "length": 3689,
+            "body_sha256": "3c8637606c7d2a816de402eb2c0e18b7ab929f92df153247cc81b2fa10569a61"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+            "pointer": [
+              "windows",
+              52,
+              "relocations"
+            ]
+          }
         }
       }
     },
