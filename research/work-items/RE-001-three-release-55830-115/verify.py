@@ -54,7 +54,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['site\ttarget\tcaller\tkind\targument', '0x5d5f3b0\t0x5d55830\t0x5d5ef80..0x5d5f414\tcall\tstack rsp+0x08', '0x5d7774a\t0x5d55830\t0x5d7761c..0x5d77761\tcall\tr14', '0x5d8169e\t0x5d55830\t0x5d80440..0x5d81813\tcall\trbx+0x08', '0x5d81fc7\t0x5d55830\t0x5d81820..0x5d8205c\tcall\tstack rsp+0x28', '0x5d84978\t0x5d55830\t0x5d8479c..0x5d85475\tcall\tstack rbp-0x358', '0x5d84c63\t0x5d55830\t0x5d8479c..0x5d85475\tcall\tstack rbp-0x378', '0x5d880e0\t0x5d55830\t0x5d878f0..0x5d887b0\tcall\trbx+0x570', '0x5fb1cb3\t0x5d55830\t0x5fb1c5c..0x5fb1e45\tcall\tstack rsp+0x68']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
