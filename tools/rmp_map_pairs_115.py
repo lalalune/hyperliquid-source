@@ -1904,11 +1904,11 @@ def generate(out, n=CASES, controls=True):
         fail(f"{len(misses)} cases differ from the reconstruction, first {misses[0]}")
     cov = coverage(image, ext, seen)
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / "bodies.tsv", "w", newline="\n") as f:
+    with open(out / "bodies.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("copy\trole\tstart\tend\tinstructions\tsha256\tcall_template\n")
         for r in rows:
             f.write(f"{r['copy']}\t{r['role']}\t{r['start']:#x}\t{r['end']:#x}\t{r['insns']}\t{r['sha256']}\t{r['calls']}\n")
-    with open(out / "coverage.tsv", "w", newline="\n") as f:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("copy\trole\tstart\tinstructions\treached\tunreached_runs\n")
         for copy, role, va, total, hit, runs in cov:
             text = " ".join(f"{a:#x}-{b:#x}" for a, b in runs) or "-"
@@ -1920,7 +1920,7 @@ def generate(out, n=CASES, controls=True):
         digest.update(row.encode() + b"\n")
         if c["k"] % SAMPLE_EVERY == 0:
             lines.append(row)
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": len(cases), "mismatches": 0, "all_case_rows_sha256": digest.hexdigest(),
                "sample_every": SAMPLE_EVERY, "modes": {m: sum(1 for c in cases if c["mode"] == m) for m in sorted(set(MODES))},
                "panics": {}, "faults_injected": sum(1 for c in cases if c["fault"] >= 0),
@@ -1933,7 +1933,7 @@ def generate(out, n=CASES, controls=True):
         crow = model_controls(cases, results)
         sites = byte_sites(image, ext)
         crow += byte_controls(image, cases, sites, seen)
-        with open(out / "controls.tsv", "w", newline="\n") as f:
+        with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as f:
             f.write("kind\tmutation\tfirst_detecting_case\treason\n")
             for kind, mut, hit in crow:
                 if hit is None:
@@ -1947,7 +1947,7 @@ def generate(out, n=CASES, controls=True):
             "byte_reached": [sum(1 for k, _, h in crow if k == "byte" and h not in (None, "unreached")),
                              sum(1 for k, _, h in crow if k == "byte" and h != "unreached")],
             "byte_unreached": sum(1 for k, _, h in crow if k == "byte" and h == "unreached")}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
