@@ -1,4 +1,11 @@
 """Qualified packed-word preparation and CAS retry. Captured code stays inert."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import hashlib
 import itertools
@@ -144,7 +151,7 @@ def native_record(data):
         if len(matches) != 1 or matches[0]['end'] != end:
             raise ValueError('Missing or ambiguous full native extent')
         for kind, frame in owner['frames'].items():
-            raw = bytes.fromhex(frame['bytes_hex'])
+            raw = strict_fromhex(frame['bytes_hex'])
             address = int(frame['va'], 16)
             if matches[0][kind] != address or native.read(data, address, len(raw))[1] != raw:
                 raise ValueError('Actual native frame differs')
