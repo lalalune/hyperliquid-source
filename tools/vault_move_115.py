@@ -20,6 +20,22 @@ per-address record (u64 total, i64 net, 12 aux bytes) and left the balance word 
 `model` is the reconstruction. A concrete x86-64 evaluator runs the real bytes of the body and of 0x421a3c0, 0x421a520,
 0x14ca350 and 0x45578e0; the other callees are recording contract stubs. The binary is never executed.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import argparse
 import hashlib
 import json
@@ -1384,7 +1400,7 @@ class Machine:
             # source is r/m32, or r/m64 with REX.W (size would be 16).
             w = 64 if f["rex"] & 8 else 32
             v = sext(self.get(rm, w, f, va), w)
-            self.xmm[dst] = (self.xmm[dst] & ~M64 & M128) | dbits(float(v))
+            self.xmm[dst] = (self.xmm[dst] & ~M64 & M128) | dbits(strict_float(v))
         elif op == 0x0f2c and f["f2"]:  # cvttsd2si r32/64, xmm/m64
             # As above, the destination is r32 (zero-extended), or r64
             # with REX.W; 66 does not make it r16.
@@ -1895,7 +1911,7 @@ def i64(v):
 def leader_share(lay, r12, weight, mut):
     """Leader-position value in USDC units: saturating cast of (vault value * weight) divided by 1e6."""
     k = lay.k
-    x = float(r12) * weight
+    x = strict_float(r12) * weight
     if dbits(x) & 0x7fffffffffffffff > 0x7fefffffffffffff:
         x1 = 0.0                                   # NaN or +-inf: pxor leaves 0
     elif k["lo"] > x or x > k["hi"]:
@@ -1915,7 +1931,7 @@ def leader_share(lay, r12, weight, mut):
         q = int(x1)
     if "cast-round" in mut:
         q = int(round(x1)) if abs(x1) < 2.0 ** 62 else q
-    return float(q) / k["scale"]
+    return strict_float(q) / k["scale"]
 
 
 def ratio_model(lay, num, den, mut=frozenset()):
@@ -2011,7 +2027,7 @@ def model(c, lay, mut=frozenset()):
                 s = M64
         if lay.k["floor"] > lead:
             return reject(2)
-        ok, ratio = ratio_model(lay, lead, float(s) / lay.k["scale"], mut)
+        ok, ratio = ratio_model(lay, lead, strict_float(s) / lay.k["scale"], mut)
         if not ok or lay.k["share"] > ratio:
             return reject(2)
     calls.append(("avail", "ctx", key))
@@ -2058,7 +2074,7 @@ def model(c, lay, mut=frozenset()):
         new[0x24:0x30] = c["aux"]
     state["recs"][key] = bytes(new)
     put(out, 0, 8, OK_HEAD)
-    put(out, 8, 8, dbits(float(amount) / (lay.k["scale"] if "scale-1e9" not in mut else 1e9)))
+    put(out, 8, 8, dbits(strict_float(amount) / (lay.k["scale"] if "scale-1e9" not in mut else 1e9)))
     out[0x10:0x24] = addr if "addr-16" not in mut else addr[:16] + bytes([FILL]) * 4
     return done()
 
