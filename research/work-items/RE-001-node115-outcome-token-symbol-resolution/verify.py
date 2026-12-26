@@ -282,7 +282,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_HISTORY_AUDIT_JSON_EXACT = {'base': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'paths': ['research', 'tools', 'tests', 'docs', 'src'], 'method': 'All unique reachable Git blob versions under selected contribution/evidence paths, via rev-list --objects and cat-file; lowercase exact address/literal substring search. Imported artifacts and reference trees excluded. Complements all-state PR patch audit.', 'blob_count': 27456, 'bytes': 648843620, 'hits': [{'blob': '6dc9c6b637054bb6b6421cf1869e2b3d0a0dffb3', 'path': 'research/imported/can1357-literal-classes.json', 'matches': ['liner_flush_period']}, {'blob': '813da85e2e5f2289b2b6278c9d0a4c2db331b755', 'path': 'research/imported/visor.strings.txt', 'matches': ['liner_flush_period']}, {'blob': '602a33d9591b1cc70d7cb7951c8f67b982223e46', 'path': 'research/work-items/RE-014-action-dispatch-drift/action-dispatch-drift.json', 'matches': ['0x54ccef0']}]}
+
+def history_audit_json_exact_mismatch(value):
+    return None if value == EXPECTED_HISTORY_AUDIT_JSON_EXACT else 'history-audit.json'
+
+EXPECTED_RELATIONS_JSON_EXACT = {'counterfactuals': [{'mutated': None, 'new_byte': 2, 'original': {'query': 0, 'result_field_offset': 56}, 'va': '0x46dbfb3'}, {'mutated': {'query': 0, 'result_field_offset': 88}, 'new_byte': 64, 'original': {'query': 0, 'result_field_offset': 56}, 'va': '0x46dbfbc'}, {'mutated': None, 'new_byte': 0, 'original': {'query': 0, 'result_field_offset': 24}, 'va': '0x46dc06c'}], 'examples': [{'result': {'query': 0, 'result_field_offset': 24}, 'suffix': '0'}, {'result': {'query': 0, 'result_field_offset': 56}, 'suffix': '1'}, {'result': None, 'suffix': '2'}, {'result': {'query': 1, 'result_field_offset': 24}, 'suffix': '10'}, {'result': {'query': 1, 'result_field_offset': 56}, 'suffix': '11'}, {'result': None, 'suffix': '12'}, {'result': {'query': 10, 'result_field_offset': 24}, 'suffix': '100'}, {'result': {'query': 10, 'result_field_offset': 56}, 'suffix': '101'}, {'result': {'query': 1844674407370955161, 'result_field_offset': 24}, 'suffix': '18446744073709551610'}], 'limits': 'Unqualified outcomeToken path only; qualified-name parsing is retained context. Metadata lookup supplied symbolically, no original type names or concrete token IDs inferred. Decimal formatting relation checked against the visible canonical byte comparison, not emulated.', 'native_operands': {'divisor_magic': 14757395258967641293, 'divisor_shift': 3, 'max_digit': 9, 'metadata_error': 1, 'other_side': 1, 'prefix': 'outcomeToken', 'result_offset': 24, 'side_stride': 32}, 'projection_cases': 4344, 'rejected_noncanonical_examples': 14}
+
+def relations_json_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_JSON_EXACT else 'relations.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if history_audit_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'history-audit.json'))):
+        raise AssertionError('history-audit.json exact mismatch')
+    if relations_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
