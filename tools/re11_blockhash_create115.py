@@ -58,6 +58,68 @@ RETURN_MARK = 0x7e00_dead_0000
 SENTINEL = 0xa5a5a5a5a5a5a5a5
 IMPORT_BASE = 0x7c00_0000_0000
 
+def _exact_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    Evidence packets must not silently rewrite what the analysis
+    produced: json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.  Only
+    exact JSON values are accepted here; anything else is refused
+    before any packet text is produced.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_json_value(item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact JSON "
+        "form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced first.
+
+    Well-formed packets render byte-for-byte as json.dumps rendered
+    them; fabricated values are refused with ValueError instead of
+    being written as invalid or lossy JSON.  A default= stringifier
+    is dropped: after exact validation it could only mask a value
+    that should have been refused.
+    """
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_json_value(value), **kwargs)
+
+
 class ToolError(Exception):
     pass
 
@@ -1712,11 +1774,11 @@ def bh_generate(out):
     ctl = bh_controls(image, cases)
     (out / "blockhash-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "blockhash-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "blockhash-constants.json").write_text(_exact_json_text(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "blockhash-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "blockhash-summary.json").write_text(_exact_json_text(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -2573,7 +2635,7 @@ def cr_generate(out):
                   "keep_one_part_min_spec_exclusive": CR_ALL_BUT_GATE, "host_spec_large_limit_min": CR_HOST_SPEC_BIG,
                   "default_initcode_limits": ["0xc000", "0x10000"], "old_action_none_tag": f"{CR_OLD_NONE:#x}"},
     }
-    (out / "create-frame-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    (out / "create-frame-constants.json").write_text(_exact_json_text(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
     (out / "create-frame-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
@@ -2584,7 +2646,7 @@ def cr_generate(out):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "create-frame-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "create-frame-summary.json").write_text(_exact_json_text(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -2669,7 +2731,7 @@ def generate(out, full=False, workers=2):
             summary["full_listings"][path.name] = pin
     summary.update({"cases": totals[0], "mismatches": totals[1],
                     "negative_controls": {"total": totals[2], "detected": totals[3]}})
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(_exact_json_text(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
