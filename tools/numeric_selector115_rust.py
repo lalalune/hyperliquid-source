@@ -146,7 +146,7 @@ def verify(rustc,output):
     rustc=Path(rustc).resolve();output=Path(output)
     captured={SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True, encoding="utf-8").stdout
     require(version.startswith('rustc 1.94.1 '),'Pinned direct Rust1.94.1 required')
     data=(ROOT/BINARY).read_bytes();p,table,original=native_record(data);cases=corpus()
     stream=('\n'.join(json.dumps(dict(input_hex=b.hex(),expected=native.numeric_projection(b,p,table)),sort_keys=True) for b in cases)+'\n').encode()
