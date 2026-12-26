@@ -302,8 +302,12 @@ def branch(image, va, expected_kind=None):
         kind = 'je' if raw[1] == 0x84 else 'jne'
         displacement = struct.unpack_from('<i', raw, 2)[0]
     require(expected_kind is None or kind == expected_kind, 'conditional branch inverted')
+    target = va + len(raw) + displacement
+    require(type(va) is int and 0 <= va and va + len(raw) <= (1 << 64)
+            and 0 <= target <= (1 << 64) - 1,
+            'conditional branch target outside address space')
     return {'va': va, 'file_offset': image.offset(va, len(raw)), 'bytes': raw.hex(),
-            'kind': kind, 'target': va + len(raw) + displacement, 'size': len(raw)}
+            'kind': kind, 'target': target, 'size': len(raw)}
 
 
 def decode_string_load(image, va):
