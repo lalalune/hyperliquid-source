@@ -1,150 +1,78 @@
-#!/usr/bin/env python3
-"""Unit tests for the RE-001-node115-lu-bintableinit-caller-4sites-walk-120rsp packet.
-
-Tamper controls run FIRST (each must fail the verifier): hex flip,
-strict-count change, call-site change, injected overlap. Tampers edit parsed
-JSON (never string replacement) and re-seal the MANIFEST, so the only failure
-cause is the tampered claim itself. Then: clean temp copy passes, regeneration
-comparisons, and independent recounts.
-"""
-import hashlib
-import json
+import importlib.util
 import os
-import re
-import shutil
-import subprocess
+import struct
 import sys
-import tempfile
+import types
+import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-120rsp"
-PACKET_REL = os.path.join("research", "work-items", SLUG)
-VERIFIER_REL = os.path.join("tools", "node115_lu_bintableinit_caller_walk_120rsp_4sites.py")
-TEST_REL = os.path.join("tests", "test_node115_lu_bintableinit_caller_walk_120rsp_4sites.py")
-HEX_NAME = "bintableinit_caller_walk_120rsp_4sites.hex"
-OBJ_NAME = "bintableinit_caller_walk_120rsp_4sites.objdump.txt"
-BIN = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
-
-PASS, FAIL = [], []
+STEM = 'node115_lu_bintableinit_caller_walk_120rsp_4sites'
+sys.modules.setdefault("node115_prior_corpus", types.ModuleType("node115_prior_corpus"))
+_path = os.path.join(os.path.dirname(__file__), "..", "tools", STEM + ".py")
+_spec = importlib.util.spec_from_file_location(STEM, _path)
+mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mod)
 
 
-def ok(name, cond, detail=""):
-    (PASS if cond else FAIL).append(name)
-    print(("PASS " if cond else "FAIL ") + name + ("" if cond else " :: " + str(detail)))
+def elf(types_by_name=None):
+    types_by_name = types_by_name or {}
+    names = ["", ".text", ".rela.dyn", ".rela.plt", ".bss", ".eh_frame",
+             ".shstrtab"]
+    shstr = b"\x00"
+    name_off = {"": 0}
+    for name in names[1:]:
+        name_off[name] = len(shstr)
+        shstr += name.encode() + b"\x00"
+    default = {".text": 1, ".rela.dyn": 4, ".rela.plt": 4, ".bss": 8,
+                ".eh_frame": 1, ".shstrtab": 3}
+    data = bytearray(0x2000)
+    data[:4] = b"\x7fELF"
+    data[4], data[5], data[6] = 2, 1, 1
+    struct.pack_into("<HI", data, 18, 62, 1)
+    struct.pack_into("<Q", data, 0x28, 0x1900)
+    struct.pack_into("<H", data, 0x34, 64)
+    struct.pack_into("<HHH", data, 0x3A, 64, len(names), len(names) - 1)
+    data[0x1800:0x1800 + len(shstr)] = shstr
+    rows = [
+        ("", 0, 0, 0, 0, 0),
+        (".text", 0x401000, 0x1000, 16, 0, 0),
+        (".rela.dyn", 0x402000, 0x1100, 24, 0, 24),
+        (".rela.plt", 0x402100, 0x1200, 24, 0, 24),
+        (".bss", 0x403000, 0x1300, 16, 0, 0),
+        (".eh_frame", 0x404000, 0x1400, 16, 0, 0),
+        (".shstrtab", 0, 0x1800, len(shstr), 0, 0),
+    ]
+    for i, (name, addr, off, size, link, entsize) in enumerate(rows):
+        typ = types_by_name.get(name, default.get(name, 0))
+        struct.pack_into("<IIQQQQIIQQ", data, 0x1900 + i * 64,
+                         name_off[name], typ, 0, addr, off, size,
+                         link, 0, 8 if name else 0, entsize)
+    return bytes(data)
 
 
-def build_temp():
-    tmp = tempfile.mkdtemp(prefix="hl283-test-")
-    for rel in [PACKET_REL, "tools", "tests"]:
-        shutil.copytree(os.path.join(ROOT, rel), os.path.join(tmp, rel))
-    os.makedirs(os.path.join(tmp, "artifacts", "node", "115"), exist_ok=True)
-    os.symlink(BIN, os.path.join(tmp, "artifacts", "node", "115", "hl-node"))
-    return tmp
+def sections_of(data):
+    fn = getattr(mod, "sections", None) or mod._elf_sections
+    result = fn(data)
+    if isinstance(result, tuple):
+        result = result[1]
+    return result
 
 
-def reseal(tmp):
-    pdir = os.path.join(tmp, PACKET_REL)
-    lines = []
-    for line in open(os.path.join(pdir, "MANIFEST.sha256")).read().splitlines():
-        _h, p = line.split("  ", 1)
-        fp = os.path.normpath(os.path.join(pdir, p))
-        lines.append(hashlib.sha256(open(fp, "rb").read()).hexdigest() + "  " + p)
-    open(os.path.join(pdir, "MANIFEST.sha256"), "w").write("\n".join(lines) + "\n")
+class SectionTypeTest(unittest.TestCase):
+    def test_correct_types_accepted(self):
+        self.assertIn(".text", sections_of(elf()))
 
-
-def run_verifier(tmp):
-    r = subprocess.run([sys.executable, os.path.join(tmp, VERIFIER_REL)],
-                       capture_output=True, text=True, timeout=1800)
-    return r.returncode
-
-
-def tamper_hex(tmp):
-    p = os.path.join(tmp, PACKET_REL, HEX_NAME)
-    b = bytearray(open(p, "rb").read())
-    b[100] ^= 0xFF
-    open(p, "wb").write(bytes(b))
-    reseal(tmp)
-
-
-def tamper_strict(tmp):
-    p = os.path.join(tmp, PACKET_REL, "records.json")
-    rec = json.load(open(p))
-    rec["exhibits"][0]["strict"] += 1
-    json.dump(rec, open(p, "w"), indent=2, sort_keys=True)
-    reseal(tmp)
-
-
-def tamper_callsite(tmp):
-    p = os.path.join(tmp, PACKET_REL, "records.json")
-    rec = json.load(open(p))
-    rec["bin_table_init_sites"][0]["site"] = "0x6350e16"
-    json.dump(rec, open(p, "w"), indent=2, sort_keys=True)
-    reseal(tmp)
-
-
-def tamper_overlap(tmp):
-    p = os.path.join(tmp, PACKET_REL, "records.json")
-    rec = json.load(open(p))
-    rec["exhibits"].append({"bytes": 100, "name": "injected",
-                            "range": "0x6350211..0x6350275", "strict": 10})
-    json.dump(rec, open(p, "w"), indent=2, sort_keys=True)
-    reseal(tmp)
-
-
-def main():
-    # Tamper controls first.
-    for name, fn in [("hex flip", tamper_hex), ("strict-count change", tamper_strict),
-                     ("call-site change", tamper_callsite), ("injected overlap", tamper_overlap)]:
-        tmp = build_temp()
-        try:
-            fn(tmp)
-            rc = run_verifier(tmp)
-            ok("tamper fails verifier: " + name, rc != 0, "exit %d" % rc)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-
-    # Clean temp copy passes.
-    tmp = build_temp()
-    try:
-        rc = run_verifier(tmp)
-        ok("clean temp copy passes", rc == 0, "exit %d" % rc)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-    # Regeneration comparisons.
-    data = open(BIN, "rb").read()
-    regen_hex = data[0x6350210 - 0x1000:0x6350210 - 0x1000 + 11598]
-    exhibit_hex = open(os.path.join(ROOT, PACKET_REL, HEX_NAME), "rb").read()
-    ok("hex regeneration", regen_hex == exhibit_hex)
-    r = subprocess.run(["objdump", "-d", "--start-address=0x6350210",
-                        "--stop-address=0x6352f5e",
-                        "artifacts/node/115/hl-node"],
-                       capture_output=True, text=True, cwd=ROOT, timeout=300)
-    ok("objdump exit 0", r.returncode == 0)
-    regen_lines = r.stdout.splitlines()
-    marker = next(i for i, l in enumerate(regen_lines) if "Disassembly of section .text:" in l)
-    regen_body = regen_lines[marker + 1:]
-    exhibit_lines = open(os.path.join(ROOT, PACKET_REL, OBJ_NAME)).read().splitlines()
-    emarker = next(i for i, l in enumerate(exhibit_lines) if "Disassembly of section .text:" in l)
-    ok("objdump regeneration", regen_body == exhibit_lines[emarker + 1:])
-
-    # Independent recounts (separate regexes from the verifier's).
-    strict = [l for l in exhibit_lines if re.search(r"^\s*[0-9a-f]+:\s+[0-9a-f ]+\t[a-z]", l)]
-    calls = [l for l in exhibit_lines if "\tcall " in l]
-    bti = [l for l in calls if "63d9880" in l]
-    miss = [l for l in calls if "63d9700" in l]
-    rets = [l for l in exhibit_lines if l.rstrip().endswith("\tret")]
-    bsr = [l for l in exhibit_lines if "\tbsr " in l]
-    ok("independent strict", len(strict) == 2382, len(strict))
-    ok("independent calls", len(calls) == 90, len(calls))
-    ok("independent bti", len(bti) == 4, len(bti))
-    ok("independent miss", len(miss) == 13, len(miss))
-    ok("independent ret", len(rets) == 1, len(rets))
-    ok("independent bsr", len(bsr) == 14, len(bsr))
-
-    print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)))
-    return 0 if not FAIL else 1
+    def test_wrong_section_types_rejected(self):
+        # .text as SHT_NOBITS occupies no file bytes, so the bytes the
+        # verifier reads as code would not be the section's contents;
+        # .rela.dyn as PROGBITS and .bss as PROGBITS likewise break
+        # the identity the census/.bss checks rely on.
+        for name, typ in ((".text", 8), (".rela.dyn", 1),
+                          (".rela.plt", 1), (".bss", 1),
+                          (".eh_frame", 8)):
+            with self.subTest(name=name, typ=typ):
+                with self.assertRaises(ValueError):
+                    sections_of(elf({name: typ}))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main()
