@@ -14,6 +14,7 @@ SPEC.loader.exec_module(compare)
 
 class BaseFuCpTouchTests(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'build.sh', 'compare.py', 'offline.log', 'results.json', 'overlay/fu_cp.rs', 'overlay/shell_run.rs'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
