@@ -5,6 +5,52 @@ The decoder is deliberately a rejecting subset, not a general x86 disassembler.
 The equations below model values, never execute captured code or advance a PC.
 New code is independently authored under the repository MIT license.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -415,7 +461,7 @@ def instruction_relation(physical, raw_head, length, sought):
             cursor += half
         span -= half
     key = physical[base + cursor]
-    return (0, bias + cursor) if key == sought else (1, bias + cursor + int(key < sought))
+    return (0, bias + cursor) if key == sought else (1, bias + cursor + strict_int(key < sought))
 
 
 def rule_model(physical, raw_head, length, sought):
