@@ -2239,31 +2239,31 @@ def generate(out, scale=1.0, with_controls=True):
         for v, f in insns:
             if v not in reached:
                 cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t{unreached_why(va, v)}")
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
-    (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
+    (out / "functions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "unreached.tsv").write_text("\n".join(cov) + "\n", encoding="utf-8", newline="\n")
 
     crow = ["function\tsite\tkind\ttarget\trole"]
     for va in CODE:
         for v, how, t, role in rows[va]["calls"]:
             crow.append(f"{va:#x}\t{v:#x}\t{how}\t{t:#x}\t{role}")
-    (out / "callees.tsv").write_text("\n".join(crow) + "\n")
+    (out / "callees.tsv").write_text("\n".join(crow) + "\n", encoding="utf-8", newline="\n")
 
     frow = ["index\tkey\tvalue_kind\trecord_offset\twritten_by"]
     for i, (name, kind, off, how) in enumerate(FIELDS):
         frow.append(f"{i}\t{name}\t{kind}\t{off:#x}\t{NAME[ENTRY[how]] if how in ENTRY else 'send_data_json'}")
-    (out / "fields.tsv").write_text("\n".join(frow) + "\n")
+    (out / "fields.tsv").write_text("\n".join(frow) + "\n", encoding="utf-8", newline="\n")
 
     rows_out = ["group\tcase\trecord_or_value\tfault\tstate/first\tcurrent_indent\tprefix_len\tcap\tfinal_len"
                 "\tfinal_cap\tresult\tappended\tcall_list"]
     for c, got, _ in results:
         if c["k"] % SAMPLE_STEP == 0:
             rows_out.append(case_line(c, got))
-    (out / "cases-sample.tsv").write_text("\n".join(rows_out) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(rows_out) + "\n", encoding="utf-8", newline="\n")
 
     crows = ["control\tdetected\twitness"]
     for r in ctl:
         crows.append(f"{r['control']}\t{'yes' if r['detected'] else 'no'}\t{r['witness']}")
-    (out / "controls.tsv").write_text("\n".join(crows) + "\n")
+    (out / "controls.tsv").write_text("\n".join(crows) + "\n", encoding="utf-8", newline="\n")
 
     by = {}
     digest = hashlib.sha256()
@@ -2292,7 +2292,7 @@ def generate(out, scale=1.0, with_controls=True):
         "all_cases_sha256": digest.hexdigest(),
         "per_group": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
