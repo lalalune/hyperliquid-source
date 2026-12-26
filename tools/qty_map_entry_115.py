@@ -2412,11 +2412,11 @@ def generate(out, search_cases=2500, entry_cases=4000, battery=220, debit_cases=
     files["equivalent-mutants.tsv"] = equivalent_lines
     files["digests.tsv"] = ["stream\tsha256"] + ["%s\t%s" % item for item in sorted(digests.items())]
     for name, lines in files.items():
-        (out / name).write_text("\n".join(lines) + "\n")
+        (out / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     measure = {"cases": total_cases, "negative_controls": len(controls), "negative_detected": sum(1 for c in controls if c[3]),
                "equivalent": len(equivalent_lines) - 1,
                "missed": ["%s %s %s" % c[:3] for c in missed]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
