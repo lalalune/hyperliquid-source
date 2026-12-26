@@ -188,19 +188,19 @@ def slot_call_census(data,fdes):
     ff15=[];index=body.find(b'\xff\x15')
     while index!=-1:
         va=base+index
-        if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_SELF:
+        if index+6<=len(body) and va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_SELF:
             ff15.append(va)
         index=body.find(b'\xff\x15',index+1)
     ff25=[];index=body.find(b'\xff\x25')
     while index!=-1:
         va=base+index
-        if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_SELF:
+        if index+6<=len(body) and va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_SELF:
             ff25.append(va)
         index=body.find(b'\xff\x25',index+1)
     direct=[];index=body.find(b'\xe8')
     while index!=-1:
         va=base+index
-        if va+5+struct.unpack_from('<i',body,index+1)[0]==CONSUMER:
+        if index+5<=len(body) and va+5+struct.unpack_from('<i',body,index+1)[0]==CONSUMER:
             direct.append(va)
         index=body.find(b'\xe8',index+1)
     def owner_of(va):
