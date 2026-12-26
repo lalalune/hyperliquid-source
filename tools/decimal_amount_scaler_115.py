@@ -47,6 +47,44 @@ class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] in (0x12, 0x13, 0x16, 0x17):
+            # movlps/movhps (0f 12/16 load, 0f 13/17 store) and the 66h
+            # movlpd/movhpd forms move one 64-bit half between xmm and m64,
+            # leaving the other half of the destination untouched; the bare
+            # register forms are movhlps (0f 12: dest low = src high) and
+            # movlhps (0f 16: dest high = src low).  The 66h register forms
+            # and the store register forms are #UD, and F2/F3 0f 12 are the
+            # different movddup/movsldup, so any rep prefix is rejected.
+            # The m64 operand needs no 16-byte alignment.
+            if insn.rep:
+                raise cpu.ToolError(f"prefixed movlps/movhps at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            low = key[1] in (0x12, 0x13)
+            if key[1] in (0x13, 0x17):
+                if operand[0] == "r":
+                    raise cpu.ToolError(f"movlps/movhps store to a register at {here:#x}")
+                src = self.xmm[reg]
+                self.store(self.address(operand), 8,
+                           None if src is None else int.from_bytes(
+                               src[:8] if low else src[8:], "little"))
+                return
+            if operand[0] == "r":
+                if insn.wide16:
+                    raise cpu.ToolError(f"movlpd/movhpd register form at {here:#x}")
+                src = self.xmm[operand[1]]
+                half = None if src is None else (src[8:] if low else src[:8])
+            else:
+                value = self.load(self.address(operand), 8)
+                half = None if value is None else value.to_bytes(8, "little")
+            dest = self.xmm[reg]
+            if dest is None or half is None:
+                # An unknown operand makes the destination unknown, as the
+                # shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            self.xmm[reg] = half + dest[8:] if low else dest[:8] + half
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
