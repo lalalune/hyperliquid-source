@@ -471,8 +471,8 @@ def check_tables(data, secs):
 
 def check_relocations(data, secs, specs=RELOC_SPECS):
     rel = section_named(secs, '.rela.dyn')
-    if rel['size'] % 24:
-        raise ValueError('invalid RELA size')
+    if rel['size'] % 24 or rel['offset'] < 0 or rel['offset'] + rel['size'] > len(data):
+        raise ValueError('invalid RELA size: truncated')
     wanted = {va: (name, value) for name, va, value in specs}
     if len(wanted) != len(specs):
         raise ValueError('duplicate requested relocation')
