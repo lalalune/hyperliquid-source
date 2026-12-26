@@ -56,7 +56,18 @@ def context(im,a):
                 call=call,caller=im.fde(call)[0],scope=scope,operation=action)
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'build a', 'Two lazy owners, both scopes return zero. Each 28-byte exception table matches its target.', 'Rejected 18 code changes and 33 redirects.', "admission {'bytes': 515, 'raw_equal_bytes': 434, 'relocation_bytes': 92, 'non_relocation_bytes': 423, 'equal_non_relocation_bytes': 423, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}", "rust-core {'bytes': 226, 'raw_equal_bytes': 196, 'relocation_bytes': 32, 'non_relocation_bytes': 194, 'equal_non_relocation_bytes': 194, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}", "Rechecked {'bytes': 749, 'raw_equal_bytes': 633, 'relocation_bytes': 126, 'non_relocation_bytes': 623, 'equal_non_relocation_bytes': 623, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}", 'Scope bodies 2854 and 2824 versus 537 each.', 'build b', 'Two lazy owners, both scopes return zero. Each 28-byte exception table matches its target.', 'Rejected 18 code changes and 33 redirects.', "admission {'bytes': 515, 'raw_equal_bytes': 434, 'relocation_bytes': 92, 'non_relocation_bytes': 423, 'equal_non_relocation_bytes': 423, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}", "rust-core {'bytes': 226, 'raw_equal_bytes': 196, 'relocation_bytes': 32, 'non_relocation_bytes': 194, 'equal_non_relocation_bytes': 194, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}", "Rechecked {'bytes': 749, 'raw_equal_bytes': 633, 'relocation_bytes': 126, 'non_relocation_bytes': 623, 'equal_non_relocation_bytes': 623, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}", 'Scope bodies 2854 and 2824 versus 537 each.']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     order['context'](im)
     index,_ = worker['release']['inputs'](directory)
     other,_ = worker["release"]["inputs"](directory/"cleanup")
