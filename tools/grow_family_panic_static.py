@@ -57,6 +57,13 @@ neighbouring 5,696-byte body at 0x4744b60 with its four pad shims
 makes no call to any family body or family slot -- it is a different
 map's business and stays outside.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import ctypes
 import hashlib
 import json
@@ -737,7 +744,7 @@ def analyze(data=None):
 
     # Byte pins.
     for site, want, _label in PINS:
-        _off, got = read(site, len(bytes.fromhex(want)))
+        _off, got = read(site, len(strict_fromhex(want)))
         require(got.hex() == want, f'pinned bytes changed at {site:#x}')
     for site, target, _label in DIRECT_CALL_PINS:
         _off, got = read(site, 5)
@@ -1014,7 +1021,7 @@ def behavioral(data=None):
         data_addr = ctypes.addressof(data_buf)
         streams = {'hash_a': [], 'sibling_hasher': [], 'hash_b': []}
         for seed_index, blob in cases:
-            seed = bytes.fromhex(BEHAVIOR_SEEDS[seed_index])
+            seed = strict_fromhex(BEHAVIOR_SEEDS[seed_index])
             ctypes.memmove(seed_buf, seed, 16)
             if blob:
                 ctypes.memmove(data_buf, blob, len(blob))
