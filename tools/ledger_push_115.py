@@ -239,10 +239,11 @@ def signed(val, bits):
 def decode_one(code, i, va):
     """Decode the instruction at code[i]; raise EvidenceError on any unlisted encoding."""
     start = i
-    p66 = rep = False
+    p66 = rep = lock = False
     mand = 0
-    while code[i] in (0x66, 0xf2, 0xf3, 0x2e):
+    while code[i] in (0x66, 0xf2, 0xf3, 0x2e, 0xf0):
         p66 |= code[i] == 0x66
+        lock |= code[i] == 0xf0
         rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
         if code[i] in (0x66, 0xf2, 0xf3):
             # The mandatory SSE prefix is the last F2/F3, or else 66:
@@ -299,6 +300,8 @@ def decode_one(code, i, va):
         return ('i', v)
 
     def done(op, ops, bits=None):
+        if lock and op != 'cmpxchg8b':
+            raise EvidenceError(f'{va:#x}: lock prefix on non-lockable form')
         ops = tuple(fix_rip(o, va + (i - start)) for o in ops)
         return Insn(va, i - start, op, ops, bits or width, bytes(code[start:i]))
 
@@ -404,6 +407,14 @@ def decode_one(code, i, va):
         if b2 in (0xb6, 0xb7):
             reg, rm = modrm(8 if b2 == 0xb6 else 16)
             return done('movzx', (gpr(reg | rr << 3, width), rm))
+        if b2 == 0xc7:
+            # CMPXCHG8B (0F C7 /1 m64), CMPXCHG16B with REX.W; the
+            # 66h form is refused rather than guessed at, matching
+            # the gas-auction sibling.  Memory operand only.
+            reg, rm = modrm(128 if w else 64)
+            if reg != 1 or rm[0] != 'm' or p66 or mand in (0xf2, 0xf3):
+                raise EvidenceError(f'{va:#x}: unsupported cmpxchg8b form')
+            return done('cmpxchg8b', (rm,), 128 if w else 64)
         raise EvidenceError(f'{va:#x}: unlisted opcode 0f {b2:02x}')
     if b < 0x40 and b & 7 <= 3:
         bits = 8 if not b & 1 else width
@@ -917,6 +928,27 @@ class Machine:
                 self.wr(('r', 0, 32), signed(self.regs[0] & 0xffff, 16) & 0xffffffff)
             elif op == 'cdqe':
                 self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
+            elif op == 'cmpxchg8b':
+                # Compare EDX:EAX (8B) or RDX:RAX (16B) with the
+                # memory operand: on equality store ECX:EBX /
+                # RCX:RBX and set ZF, else load the memory value
+                # into EDX:EAX / RDX:RAX and clear ZF.  The 16B
+                # form faults #GP on a non-16-byte-aligned address.
+                addr = self.ea(ops[0])
+                nbytes = ins.width // 8
+                if nbytes == 16 and addr % 16:
+                    raise Unmodelled(f'unaligned cmpxchg16b at {ins.va:#x}')
+                half = ins.width // 2
+                mask = (1 << half) - 1
+                current = self.load(addr, nbytes)
+                wanted = (self.regs[2] & mask) << half | (self.regs[0] & mask)
+                self.zf = current == wanted
+                if self.zf:
+                    self.store(addr, nbytes, (self.regs[1] & mask) << half
+                               | (self.regs[3] & mask))
+                else:
+                    self.regs[2] = current >> half
+                    self.regs[0] = current & mask
             elif op == 'ret':
                 self.regs[4] += 8
                 return
