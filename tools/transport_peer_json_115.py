@@ -372,6 +372,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not rep and not repne and window[pos] == 0xC6:
+        pos += 1
+        reg, rm = modrm(True)
+        return finish("shufpd" if opsize else "shufps", ("x", reg), rm, 16,
+                      target=immediate(1) & 0xFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1073,6 +1078,20 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("shufps", "shufpd"):
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _dst = self.xmm[row.a[1]]
+            if op == "shufps":
+                _lanes = [(_dst >> (32 * (row.target & 3))) & 0xFFFFFFFF,
+                          (_dst >> (32 * (row.target >> 2 & 3))) & 0xFFFFFFFF,
+                          (source >> (32 * (row.target >> 4 & 3))) & 0xFFFFFFFF,
+                          (source >> (32 * (row.target >> 6 & 3))) & 0xFFFFFFFF]
+                self.xmm[row.a[1]] = sum(_v << (32 * _i) for _i, _v in enumerate(_lanes))
+            else:
+                _lo = (_dst >> (64 * (row.target & 1))) & 0xFFFFFFFFFFFFFFFF
+                _hi = (source >> (64 * (row.target >> 1 & 1))) & 0xFFFFFFFFFFFFFFFF
+                self.xmm[row.a[1]] = _lo | _hi << 64
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
