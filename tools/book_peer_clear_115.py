@@ -383,6 +383,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if 0x91 <= byte <= 0x97:
+        # XCHG rAX, r (Intel SDM Vol. 2); REX.B extends the register.
+        return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
