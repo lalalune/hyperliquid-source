@@ -1,6 +1,22 @@
 #!/usr/bin/env python3
 """Static byte interpretation and independent model of one node #115 consensus timeout flow."""
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import bisect
 import argparse
 import collections
@@ -1349,7 +1365,7 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
@@ -1357,7 +1373,7 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             bits = 8 * row.width
-            self.set_low(row.a[1], to_bits(float(value - (1 << bits) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << bits) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -1832,7 +1848,7 @@ def independent_timeout(case):
     calls.append(("reset", TIMER_AT, result[0], result[1]))
     state[0xaa0] = 1
     elapsed = case["elapsed"]
-    elapsed_bits = 0 if elapsed is None else to_bits(float(elapsed[0]) + float(elapsed[1]) / 1_000_000_000.0)
+    elapsed_bits = 0 if elapsed is None else to_bits(strict_float(elapsed[0]) + strict_float(elapsed[1]) / 1_000_000_000.0)
     calls.extend((("clock",), ("difference",), ("observe", 11, elapsed_bits), ("observe", 18, elapsed_bits)))
     put_qword(state, 0x3c0, 0)
     put_qword(state, 0x3c8, 8)
