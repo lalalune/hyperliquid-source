@@ -563,6 +563,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xAE and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 0:
+            reg, rm = modrm()
+            return finish("rdfsbase", rm, w=8 if wide else 4)
+        if two == 0xAE and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 1:
+            reg, rm = modrm()
+            return finish("wrfsbase", rm, w=8 if wide else 4)
+        if two == 0xAE and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 2:
+            reg, rm = modrm()
+            return finish("rdgsbase", rm, w=8 if wide else 4)
+        if two == 0xAE and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 3:
+            reg, rm = modrm()
+            return finish("wrgsbase", rm, w=8 if wide else 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1434,6 +1446,17 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase"):
+            # FS/GS base access (F3 0F AE /0-/3): the segment
+            # bases are kept on the machine; the 32-bit forms
+            # zero-extend the value written, matching the
+            # architectural behaviour without REX.W.
+            attr = "fs_base" if "fs" in op else "gs_base"
+            if op.startswith("rd"):
+                self.put(row.a, row.width,
+                         getattr(self, attr, 0))
+            else:
+                setattr(self, attr, self.get(row.a, row.width))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
