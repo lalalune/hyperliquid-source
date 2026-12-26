@@ -14,6 +14,52 @@ for every case, flips every reached conditional jump and every compare/store imm
 bodies, and runs deliberately wrong reconstructions as negative controls. The target is read, never
 executed. Every number in the output comes from ELF bytes or from these runs.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import copy
 import hashlib
@@ -179,7 +225,7 @@ class Machine(cpu.Machine):
 
     def stub_D(self, a):
         self.log.append(("D", a[0], a[1]))
-        return int(self.case["exists"])
+        return strict_int(self.case["exists"])
 
     def stub_E(self, a):
         self.log.append(("E", a[1], a[2], self.load(a[0], 4), self.mem.get(a[0] + 4)))
@@ -268,8 +314,8 @@ def _abs(path, variant):
     if type(path) is not bytes or type(variant) not in (str, type(None)):
         raise ValueError('_abs requires exact bytes path and str/None variant')
     if variant == "abs_ignores_len":
-        return int(path[:1] == b"/" or not path)
-    return int(len(path) != 0 and path[0] == 0x2F)
+        return strict_int(path[:1] == b"/" or not path)
+    return strict_int(len(path) != 0 and path[0] == 0x2F)
 
 
 def normalise(case, path, log, variant):
