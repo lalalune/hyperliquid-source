@@ -25,7 +25,7 @@ class RouteReleaseMatch115Tests(unittest.TestCase):
     def test_manifest(self):
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         names = set(rel for _d, rel in entries)
-        self.assertTrue(set(["match.py", "match.json", "route-rebuilt.bin", "offline.log"]) <= names)
+        self.assertEqual(names, {'README.md', 'compare.py', 'match.py', 'match.json', 'route-rebuilt.bin', 'treemap.py', 'controls.py', 'offline.log', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/src/main.rs', 'harness/src/lib.rs'})
         for digest, rel in entries:
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
