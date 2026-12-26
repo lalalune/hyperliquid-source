@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Validate and render the bounded #115 checkpoint/replay question pilot."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 from collections import deque
 from datetime import datetime, timezone
@@ -196,7 +242,7 @@ def validate_ownership_snapshot(data):
         for number, entry in entries.items():
             if not isinstance(number, str) or not number.isascii() \
                     or not number.isdigit() \
-                    or str(int(number)) != number or int(number) < 1:
+                    or str(strict_int(number)) != number or strict_int(number) < 1:
                 raise ValueError(
                     f"ownership snapshot {section} key {number!r} is not a number")
             url = f"https://github.com/{REPO}/{kind}/{number}"
@@ -271,9 +317,9 @@ def find_binary_overlaps(questions):
             if not right_ranges:
                 continue
             for l_range in left_ranges:
-                l_start, l_end = int(l_range["start"], 16), int(l_range["end"], 16)
+                l_start, l_end = strict_int(l_range["start"], 16), strict_int(l_range["end"], 16)
                 for r_range in right_ranges:
-                    r_start, r_end = int(r_range["start"], 16), int(r_range["end"], 16)
+                    r_start, r_end = strict_int(r_range["start"], 16), strict_int(r_range["end"], 16)
                     start = max(l_start, r_start)
                     end = min(l_end, r_end)
                     if start < end:
@@ -431,7 +477,7 @@ def load_questions(root=ROOT):
                         or not isinstance(entry["end"], str) or not HEX_ADDR.fullmatch(entry["end"])
                         or not isinstance(entry["purpose"], str) or not entry["purpose"].strip()):
                     raise ValueError(f"{path.name}: invalid binary range entry")
-                if int(entry["start"], 16) >= int(entry["end"], 16):
+                if strict_int(entry["start"], 16) >= strict_int(entry["end"], 16):
                     raise ValueError(f"{path.name}: binary range start must be less than end")
         if "contradictions" in row:
             if not isinstance(row["contradictions"], list):
