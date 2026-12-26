@@ -374,6 +374,14 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xA0, 0xA1, 0xA2, 0xA3):
+        # MOV moffs (Intel SDM Vol. 2): AL/eAX <-> [imm64 absolute].
+        addr = immediate(8) & ((1 << 64) - 1)
+        mem = ("m", None, None, 1, addr, False)
+        w = 1 if byte in (0xA0, 0xA2) else width
+        if byte in (0xA0, 0xA1):
+            return finish("mov", ("r", RAX), mem, w)
+        return finish("mov", mem, ("r", RAX), w)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
