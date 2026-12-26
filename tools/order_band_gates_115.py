@@ -334,6 +334,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] in (0xF6,):
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        return finish({0xF6: "psadbw"}[two], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +844,11 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "psadbw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                sum(abs(((left >> (base + s)) & 0xFF) - ((right >> (base + s)) & 0xFF))
+                    for s in range(0, 64, 8)) << base for base in (0, 64))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
