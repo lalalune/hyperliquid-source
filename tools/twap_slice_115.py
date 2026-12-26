@@ -448,6 +448,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and 0x38 <= window[pos] <= 0x3F:
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x38: "pminsb", 0x39: "pminsd", 0x3A: "pminuw",
+                           0x3B: "pminud", 0x3C: "pmaxsb", 0x3D: "pmaxsd",
+                           0x3E: "pmaxuw", 0x3F: "pmaxud"}[three],
+                          ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1522,6 +1530,28 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            # SSE4.1 packed min/max (66 0F 38 38-3F): each
+            # byte/word/dword lane keeps the smaller (PMIN) or
+            # larger (PMAX) of the destination and source lanes,
+            # compared signed for SB/SD and unsigned for UW/UD.
+            size = {"pminsb": 1, "pmaxsb": 1, "pminuw": 2, "pmaxuw": 2}.get(op, 4)
+            bits = 8 * size
+            left_vec, right_vec, lanes = self.xmm[row.a[1]], self.vector(row.b), 0
+            for at in range(0, 128, bits):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                lk, rk = lv, rv
+                if op[4] == "s":
+                    if lv & SIGN[size]:
+                        lk = lv - (1 << bits)
+                    if rv & SIGN[size]:
+                        rk = rv - (1 << bits)
+                if (rk < lk) if op[1:4] == "min" else (rk > lk):
+                    lv = rv
+                lanes |= lv << at
+            self.xmm[row.a[1]] = lanes
         elif op in ("andpd", "andps"):
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op in ("andnpd", "andnps"):
