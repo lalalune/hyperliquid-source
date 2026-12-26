@@ -11,6 +11,7 @@ BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
 
 class TestFileUtils115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'Cargo.lock', 'Cargo.toml', 'README.md', 'app/Cargo.toml', 'app/src/main.rs', 'base/Cargo.toml', 'base/src/build_mode.rs', 'base/src/fu.rs', 'base/src/lib.rs', 'base/src/limited.rs', 'base/src/others.rs', 'base/src/reads.rs', 'base/src/shell.rs', 'base/src/static_config.rs', 'build.sh', 'controls.py', 'match.json', 'match.py', 'offline.log', 'rebuilt.bin'})
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
@@ -22,7 +23,10 @@ class TestFileUtils115(unittest.TestCase):
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn("match.json reproduces: True", res.stdout)
         log = (PACKET / "offline.log").read_text()
-        self.assertIn(res.stdout, log)
+        log_lines = log.splitlines()
+        out_lines = res.stdout.splitlines()
+        self.assertTrue(out_lines)
+        self.assertTrue(any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
 
     def test_log_records_fresh_object_and_controls(self) -> None:
         log = (PACKET / "offline.log").read_text()
