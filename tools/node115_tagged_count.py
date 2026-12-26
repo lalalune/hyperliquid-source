@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify the three target-bound count projections without target execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -25,7 +32,7 @@ def verify(data=None):
     record = json.loads((PACKET / 'records.json').read_text())
     if record['target_sha256'] != SHA:
         raise ValueError('Record target changed')
-    body = bytes.fromhex((PACKET / 'body.hex').read_text())
+    body = strict_fromhex((PACKET / 'body.hex').read_text())
     if len(body) != 69 or hashlib.sha256(body).hexdigest() != record['body_sha256']:
         raise ValueError('Body reference changed')
     _, fdes = eh_frame_records(data)
