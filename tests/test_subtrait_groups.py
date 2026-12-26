@@ -6,7 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from subtrait_groups import (FAMILY, IO_TYPE_ID, KEY_EXCEPTIONS,
-                             PACKET, SHA256, SIZE, TARGET, analyze)
+                             PACKET, SHA256, SIZE, TARGET, analyze,
+                             relocations)
 
 
 def payload(path):
@@ -148,6 +149,55 @@ class ReadExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
+
+
+
+class RelocationsSectionTests(unittest.TestCase):
+    def _elf(self, rela, sec_type=4):
+        import struct
+        shstr = b"\x00.rela.dyn\x00.shstrtab\x00"
+        rela_off = 64
+        shstr_off = rela_off + len(rela)
+        shoff = shstr_off + len(shstr)
+        ehdr = bytearray(64)
+        ehdr[:6] = b"\x7fELF\x02\x01"
+        struct.pack_into("<Q", ehdr, 40, shoff)
+        struct.pack_into("<HHH", ehdr, 58, 64, 3, 2)
+        def sh(name, typ, flags, addr, off, size):
+            return struct.pack("<IIQQQQIIQQ", name, typ, flags,
+                               addr, off, size, 0, 0, 8, 0)
+        return (bytes(ehdr) + rela + shstr
+                + sh(0, 0, 0, 0, 0, 0)
+                + sh(1, sec_type, 2, 0x1000, rela_off, len(rela))
+                + sh(11, 3, 0, 0, shstr_off, len(shstr)))
+
+    def test_well_formed_rela_read(self):
+        import struct
+        data = self._elf(struct.pack("<QQq", 0x2000, 8, 0x3000))
+        self.assertEqual(relocations(data),
+                         {0x2000: {"type": 8, "addend": 0x3000}})
+
+    def test_nobits_rela_dyn_refused(self):
+        # SHT_NOBITS occupies no file bytes: the bytes at its
+        # offset are not relocations and must not be read as any.
+        import struct
+        data = self._elf(struct.pack("<QQq", 0x2000, 8, 0x3000),
+                         sec_type=8)
+        with self.assertRaises(ValueError):
+            relocations(data)
+
+    def test_truncated_rela_entry_refused_cleanly(self):
+        import struct
+        data = self._elf(struct.pack("<QQq", 0x2000, 8, 0x3000) + b"\x00")
+        with self.assertRaises(ValueError):
+            relocations(data)
+
+    def test_duplicate_relocation_slot_refused(self):
+        import struct
+        data = self._elf(struct.pack("<QQq", 0x2000, 8, 0x3000)
+                         + struct.pack("<QQq", 0x2000, 8, 0x4000))
+        with self.assertRaises(ValueError):
+            relocations(data)
 
 
 if __name__ == '__main__':
