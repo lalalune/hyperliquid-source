@@ -126,6 +126,13 @@ sequences, with every constant verified against the binary by
 are checked against each other and against the binary's bytes.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -608,8 +615,8 @@ def verify(binary_path):
     cases = generate_cases()
     for case in cases:
         kind = case["kind"]
-        a = bytes.fromhex(case["a_hex"])
-        b = bytes.fromhex(case.get("b_hex", ""))
+        a = strict_fromhex(case["a_hex"])
+        b = strict_fromhex(case.get("b_hex", ""))
         if kind == "assemble":
             got = assemble_stream([a, b])
             want = assemble_stream_model([a, b])
@@ -635,13 +642,13 @@ def verify(binary_path):
         token = case["a_hex"]
         runs.setdefault(token, []).append(case)
     for token, run in runs.items():
-        fac = Factory(bytes.fromhex(token))
+        fac = Factory(strict_fromhex(token))
         for i, case in enumerate(run):
             inst, constructed = fac()
             want_constructed = (i == 0)
             if constructed != want_constructed:
                 mismatches += 1
-            if inst != bytes.fromhex(token):
+            if inst != strict_fromhex(token):
                 mismatches += 1
             if [v for _o, v in fac.layout()] != \
                     [v for _o, _s, v, _n in FACTORY_LAYOUT]:
@@ -652,7 +659,7 @@ def verify(binary_path):
         if case["kind"] != "name_cache":
             continue
         cache = NameCache()
-        for op in bytes.fromhex(case["a_hex"]):
+        for op in strict_fromhex(case["a_hex"]):
             if op == 0x4E:
                 got = cache.name()
             else:
