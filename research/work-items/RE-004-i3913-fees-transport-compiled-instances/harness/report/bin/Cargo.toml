@@ -1,0 +1,12 @@
+[package]
+name = "transport_report"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }

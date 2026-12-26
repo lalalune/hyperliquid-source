@@ -1,0 +1,33 @@
+# rustc 1.95.0 (build.sh), objects after thin LTO; instances.py --capture BUILD: windows of this packet with a compiled function, functions kept
+enc-16 16 codegen units 21 229
+enc-4 4 codegen units 18 228
+dec-16 16 codegen units 14 239
+
+# python3 instances.py --check
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": 23,
+ "with a compiled function here": 19,
+ "of these with an equal unwind record": 19,
+ "of these from a build of the kind": {
+  "plain": 19
+ },
+ "compiled operands": {
+  "equal": 109,
+  "other function body": 45
+ },
+ "decisions": {
+  "right type": 18,
+  "wrong instance": 3,
+  "wrong instance, not replaced yet": 2
+ },
+ "replaced rows whose type the compiled body confirms": 3,
+ "replaced rows whose type is read from #115 only": []
+}
+0 witnesses for 3 replaced rows, 450 bytes
+
+# python3 instances.py --self-test
+self-test: {"moved operand refused": 25, "old instance refused where the right one is equal": 3, "changed instruction refused": 6, "changed callee noticed": 21, "operands walked alone with the same result": 229, "differences below that belong to two operands": 60}
+
+# python3 fields46.py --check
+46 fields: 12 equal (RE-004-i3913-fees-more-names); 15 equal (RE-004-i3913-fees-transport-compiled-instances); 6 equal (RE-015-i3921-functions-r3d-115); 4 equal body (RE-015-i3921-functions-r3d-115); 5 name only (RE-015-i3921-functions-r3d-115); 4 open (open)
