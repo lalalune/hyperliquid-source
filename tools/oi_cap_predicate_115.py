@@ -792,6 +792,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -874,6 +876,8 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -1199,6 +1203,8 @@ class Machine:
             if row.a != row.b:
                 self.put(row.b, width, first)
         elif op == "lahf":
+            if self.pf is None:
+                raise Halt("parity flag read after an instruction that leaves PF undefined")
             # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
             # copy and reads as 0, like the other unmodelled flag bits.
             ah = (int(self.sf) << 7 | int(self.zf) << 6
