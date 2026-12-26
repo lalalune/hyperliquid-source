@@ -75,13 +75,13 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **100%** | 130 of 130 | 112 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **100%** | 238 of 238 | 149 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **98%** | 388 of 389 | 500 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,509 of 6,551 | 4,946 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 271 of 275 | 429 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 272 of 276 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,391 of 2,403 | 1,210 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 192 of 195 | 303 KB |
@@ -94,7 +94,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,679 of 1,743 | 2,672 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,176 of 1,345 | 3,416 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 749 of 781 | 623 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **53%** | 845 of 925 | 1,230 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 848 of 927 | 1,230 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -130,7 +130,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| Node runtime and gossip | 32% of known code, the lowest | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [848 of 885 counted functions match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [12 call targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |
@@ -149,9 +149,9 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
 | Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
 
-The bridge gate and the progress table use different function lists. The table also counts
-[the 12,480-byte block finalizer at `0x5486720`](research/work-items/RE-011-node115-bridge-mapped-inventory/inventory.tsv).
-It calls the event recorder. [ABCI and exchange ownership is still open](research/work-items/RE-009-node115-abci-call-target-closure/).
+The [bridge inventory](research/work-items/RE-011-node115-bridge-owned-inventory/) tracks
+the 12,480-byte block finalizer at `0x5486720` as a caller of the recorder.
+Its body is still unmatched, and [ownership between ABCI and exchange remains open](research/work-items/RE-009-node115-abci-call-target-closure/).
 The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
 [amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
 [quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds

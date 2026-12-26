@@ -44,7 +44,7 @@ objects and all 75 negative controls without rebuilding. Controls change
 each table byte, each of twelve RIP displacements and each of three
 append branches individually.
 
-Run `cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --test agent_tracker_emulation_115`.
+Run `cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --test agent_owner_table_115`.
 The test exercises fourth-agent admission for all 19 expanded-window
 keys and 60 one-byte changes to exempt keys. It checks both map sizes
 after admission or refusal. See [offline.log](offline.log).

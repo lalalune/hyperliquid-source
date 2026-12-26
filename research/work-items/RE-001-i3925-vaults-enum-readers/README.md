@@ -61,9 +61,9 @@ the slot destinations and FDE starts are checked, and callee semantics are outsi
 this comparison. The original build used serde_json
 1.0.154 with discard at read.rs line 597 column 9. The revised build below
 corrects this difference. Only the code reference is counted here.
-No independent link, full data or unwind identity, new registry credit or gate
-change is claimed here. The next step is to reconcile these rows with the owner
-and relocation evidence used for the current component denominator.
+No independent link, full data or unwind identity or gate
+change is claimed by the reader comparison. See the registry check below for the owner
+and relocation evidence used by the component audit.
 
 ## Seven record corrections
 
@@ -120,3 +120,19 @@ the three unplaced bodies in the record corrections table. These additional
 dependency comparisons. The shared position_of_index, syntax, ErrorCode drop
 and panic targets are checked for address and boundary only. Full operand
 content, unwind and registry reconciliation remain separate.
+
+## Registering the four reader windows
+
+[registry.py](registry.py) rebuilds the 1,104-byte placement from the unlinked
+Rust object bodies and the 27 fixed symbol bindings. It checks that each
+earlier body in the registry still hashes to the prior candidate and is
+identical to the unlinked reader section. It then verifies the placed body
+slice, target hash, owner and evidence pins in the live registry. Each prior
+candidate retains its original relocation table. The reader at 0x1df1b70
+moves from foundation/vendored-crates to vaults under R1 on the evidence
+of the complete variant table. The move is recorded in moved-windows.tsv.
+The three option readers already belong to vaults in agreed-vaults-moves.tsv.
+
+Run `python3 -B "$P/registry.py"` after the build checks above. Use
+`--emit` to regenerate placed.bin before registration. The equality applies
+only to these four code windows, subject to the placement assumptions above.

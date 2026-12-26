@@ -10,12 +10,20 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
-## Rerun of 2026-12-25 (#3929)
+## #3927 refresh on 2026-12-26
 
-On main `10aff042f7` the inventory counts 889 functions (866 in the previous run) with 2,392 distinct targets
-(2,343 before): 424 counted, 1,945 registered elsewhere or as library code, and **23 without a window**
-(84,065 B; 46 with 104,045 B before). GNU objdump agrees and both controls are detected. The tables and
-[offline.log](offline.log) are from this run. The numbers in the sections below are from the earlier run.
+The [updated inventory](../RE-012-node115-node-runtime-function-inventory/)
+counts 885 functions. Capstone and GNU objdump agree on 2,362 distinct
+targets across 8,508 call, jump and address-taking sites. Of these, 424
+are counted functions and 1,926 have other registered windows. The
+[12 remaining targets](targets.tsv) span 60,321 bytes. Nine are reachable
+from a caller with a registered window. Registration alone does not show
+that a callee matches. [Both corruption controls](offline.log) were detected.
+
+The old table used 889 callers and reported 2,392 targets. Removing
+callers reassigned by the ownership review changes the set of outgoing
+edges. The difference in target counts is not a count of new matches.
+The method and observations below describe the earlier inventory.
 
 ## Method
 

@@ -1,0 +1,75 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+reseq70
+    Finished `release` profile [optimized] target(s) in 46.81s
+reseq95
+    Finished `release` profile [optimized] target(s) in 40.40s
+seq131-b
+    Finished `release` profile [optimized] target(s) in 49.97s
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x413b390 FDE 1445 prior fields 21
+target 1445 0471c59a2cde8be76fb05a22996869b06f320eb72940f082b3f8c24b7c1dcfee
++198 jmp 0x105
++200 mov r15d, 0x80
++206 mov edi, 0x80
++211 call qword ptr [rip + 0x23a4017]
++217 test rax, rax
++220 je 0x53b
++226 mov qword ptr [rsp + 0x38], r12
++231 movzx edx, word ptr [rbx + 0xa]
++235 movzx ecx, byte ptr [rbx + 0xc]
++239 shl ecx, 0x10
++242 or ecx, edx
++244 movzx edx, word ptr [rbx + 8]
++248 and ecx, 0xff0101
++254 shl rcx, 0x10
++258 or rcx, rdx
++261 mov qword ptr [rsp + 0x40], r15
+cost-70 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
++199 jmp 0x10a
++201 mov qword ptr [rsp + 0x38], r15
++206 movzx r13d, word ptr [rbx + 8]
++211 movzx r15d, word ptr [rbx + 0xa]
++216 movzx ebp, byte ptr [rbx + 0xc]
++220 mov r12d, 0x80
++226 mov edi, 0x80
++231 call qword ptr [rip]
++237 test rax, rax
++240 je 0x545
++246 shl ebp, 0x10
++249 or r15d, ebp
++252 and r15d, 0xff0101
++259 shl r15, 0x10
++263 or r15, r13
+rejected by extent, identical unlinked suffix 139
+cost-95 1429 caff369cc30715b156082260c4d5dc6e211f6f4804c302fe57c109e1c8bc08e3
++198 jmp 0xf5
++200 mov r15d, 0x80
++206 mov edi, 0x80
++211 call qword ptr [rip]
++217 test rax, rax
++220 je 0x52b
++226 mov qword ptr [rsp + 0x38], r12
++231 mov edx, dword ptr [rbx + 8]
++234 movzx ecx, byte ptr [rbx + 0xc]
++238 shl rcx, 0x20
++242 or rcx, rdx
++245 mov qword ptr [rsp + 0x40], r15
++250 mov qword ptr [rsp + 0x48], rax
++255 mov qword ptr [rsp + 0x50], 0
++264 mov qword ptr [rsp + 0x58], rcx
+rejected by extent, identical unlinked suffix 1187
+reseq70 confirmed 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
+reseq95 confirmed 1429 caff369cc30715b156082260c4d5dc6e211f6f4804c302fe57c109e1c8bc08e3
+seq131-b confirmed 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
+seq131 confirmed 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
+seq2 confirmed 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
+seq4 confirmed 1429 caff369cc30715b156082260c4d5dc6e211f6f4804c302fe57c109e1c8bc08e3
+dep-55 confirmed 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
+dep-70 confirmed 1455 c42e96c8af4f4ebe825b089beba24d6bc6f905befb2700f24414553832424e4c
+dep-95 confirmed 1429 caff369cc30715b156082260c4d5dc6e211f6f4804c302fe57c109e1c8bc08e3
