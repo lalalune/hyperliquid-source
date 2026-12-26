@@ -73,11 +73,14 @@ def decode(image, va):
     raw = image.read(va, 16)
     i = 0
     p66 = rep = False
+    last_pfx = 0
     while raw[i] in (0x66, 0x2e, 0xf3):
         if raw[i] == 0x66:
             p66 = True
+            last_pfx = 0x66
         elif raw[i] == 0xf3:
             rep = True
+            last_pfx = 0xf3
         i += 1
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
@@ -289,12 +292,13 @@ def decode(image, va):
         kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
                   a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
     elif two and op in (0x0f6f, 0x0f7f):
-        # 66 0F 6F/7F is MOVDQA and F3 0F 6F/7F is MOVDQU (the F3
-        # prefix wins over 66 in either order); bare 0F 6F/7F is the
-        # MMX MOVQ form, which this XMM model does not cover.
-        if rep:
+        # 66 0F 6F/7F is MOVDQA and F3 0F 6F/7F is MOVDQU; when both
+        # prefixes appear the last one wins, as on hardware. Bare
+        # 0F 6F/7F is the MMX MOVQ form, which this XMM model does
+        # not cover.
+        if last_pfx == 0xf3:
             mn = 'movdqu'
-        elif p66:
+        elif last_pfx == 0x66:
             mn = 'movdqa'
         else:
             raise Reject('movq mm form not modelled at 0x%x' % va)

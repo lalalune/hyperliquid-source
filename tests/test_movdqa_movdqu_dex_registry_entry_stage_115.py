@@ -5,8 +5,9 @@ Both evaluators executed the aligned/unaligned packed-move siblings
 (%rcx),%xmm0) but rejected ``66 0f 6f c1`` (movdqa %xmm1,%xmm0),
 ``f3 0f 6f c1`` (movdqu %xmm1,%xmm0) and the 0F 7F store forms as
 unsupported opcode 0xf6f/0xf7f.  The fix decodes 0F 6F/7F with a
-ModRM: the F3 prefix selects MOVDQU (and wins over 66 in either
-order), a lone 66 selects MOVDQA, and the bare MMX MOVQ form stays
+ModRM: the F3 prefix selects MOVDQU, a lone 66 selects MOVDQA,
+when both appear the last prefix wins (as on hardware), and the
+bare MMX MOVQ form stays
 rejected.  MOVDQA memory operands must be 16-byte aligned, like
 MOVAPS; MOVDQU memory operands may be unaligned, like MOVUPS.
 Each tool runs in its own subprocess with stubbed shared imports.
@@ -36,12 +37,15 @@ CASES = [
      0x2233445566778899AABBCCDDEEFFFF00),               # movdqu store unaligned
     ("66440f6fc1", 0, VAL ^ 0xFF, VAL, VAL, VAL),       # movdqa %xmm1,%xmm8
     ("66450f6fc8", 0, VAL ^ 0xFF, VAL, 0, VAL),         # movdqa %xmm8,%xmm9
-    ("f3660f6fc1", 0, VAL, VAL, 0, VAL),                # f3+66: movdqu wins
-    ("66f30f6fc1", 0, VAL, VAL, 0, VAL),                # 66+f3: movdqu wins
+    ("f3660f6fc1", 0, VAL, VAL, 0, VAL),                # f3+66: last (66) movdqa
+    ("66f30f6fc1", 0, VAL, VAL, 0, VAL),                # 66+f3: last (f3) movdqu
+    ("66f30f6f01", 1, VAL >> 8, VAL, 0, VAL),           # 66+f3 unaligned load ok
 ]
 REJECTS = [
     ("660f6f01", 1),   # movdqa load misaligned
     ("660f7f01", 1),   # movdqa store misaligned
+    ("f3660f6f01", 1), # f3+66: last prefix 66 -> movdqa, misaligned
+    ("f3660f7f01", 1), # f3+66 store: movdqa, misaligned
     ("0f6fc1", 0),     # bare MMX movq %mm1,%mm0 stays rejected
     ("0f7fc1", 0),     # bare MMX movq %mm0,%mm1 stays rejected
 ]
