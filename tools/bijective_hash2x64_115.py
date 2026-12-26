@@ -450,7 +450,7 @@ def generate(data, dest):
     rows = run_cases(cases)
     aggregate = case_aggregate(rows)
 
-    with (dest / 'windows.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'windows.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('label\tstart\tend\tbytes\tsha256\n')
         for label, start, end in WINDOWS:
             handle.write(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
@@ -460,7 +460,7 @@ def generate(data, dest):
     # first seeds); the full 2400-case run is summarised in result.json
     # by its aggregate digest.
     sample = rows[:64]
-    with (dest / 'cases.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'cases.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('idx\ta\tb\tc\tout1\tout2\n')
         for idx, (a, b, c, out1, out2) in enumerate(sample):
             handle.write(f"{idx}\t{a:#018x}\t{b:#018x}\t{c:#018x}\t"
@@ -532,7 +532,7 @@ def generate(data, dest):
                   'aggregate_sha256': aggregate},
     }
     (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+                                      encoding='utf-8', newline="\n")
 
     records = {
         'target_digest': DIGEST,
@@ -570,7 +570,7 @@ def generate(data, dest):
         ],
     }
     (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+                                       encoding='utf-8', newline="\n")
     return checked
 
 
@@ -628,7 +628,7 @@ def main(argv=None):
             fname = ('bijective_hash2x64_115.objdump.txt'
                      if name == 'bijective_hash2x64' else
                      'seed0_adapter_115.objdump.txt')
-            (args.out / fname).write_text(text, encoding='utf-8')
+            (args.out / fname).write_text(text, encoding='utf-8', newline="\n")
         print(f"packet written to {args.out}")
         return 0
     parser.print_help()
