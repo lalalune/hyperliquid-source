@@ -415,6 +415,8 @@ def relative_relocations(data):
     for section in sections(data):
         if section['name'] == '.rela.dyn':
             blob = data[section['offset']:section['offset'] + section['size']]
+            if section['size'] % 24 or len(blob) != section['size']:
+                raise ValueError('.rela.dyn section is truncated')
             for cursor in range(0, len(blob), 24):
                 offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
@@ -428,10 +430,14 @@ def glob_dat_symbols(data):
     dynsym = section_map['.dynsym']
     dynstr = section_map['.dynstr']
     strings = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
+    if len(strings) != dynstr['size']:
+        raise ValueError('.dynstr section is truncated')
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
             blob = data[section['offset']:section['offset'] + section['size']]
+            if section['size'] % 24 or len(blob) != section['size']:
+                raise ValueError('.rela.dyn section is truncated')
             for cursor in range(0, len(blob), 24):
                 offset, info, _ = struct.unpack_from('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 6:  # R_X86_64_GLOB_DAT
