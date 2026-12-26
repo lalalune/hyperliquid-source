@@ -521,7 +521,11 @@ def decode(read, va):
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
-                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
+                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
+                  (0xD5, True): "pmullw",
+                  (0xE5, True): "pmulhw",
+                  (0xE4, True): "pmulhuw",
+                  (0xF5, True): "pmaddwd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1609,6 +1613,40 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op in ("pmullw", "pmulhuw", "pmulhw"):
+            lane = 0xFFFF
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 16):
+                lv, rv = (left >> at) & lane, (right >> at) & lane
+                product = lv * rv
+                if op == "pmullw":
+                    result = product & lane
+                elif op == "pmulhuw":
+                    result = product >> 16
+                else:
+                    if lv >> 15:
+                        lv -= 1 << 16
+                    if rv >> 15:
+                        rv -= 1 << 16
+                    result = (lv * rv) >> 16 & lane
+                lanes |= result << at
+            self.xmm[row.a[1]] = lanes
+        elif op == "pmaddwd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 32):
+                total = 0
+                for half in (0, 16):
+                    lv = (left >> (at + half)) & 0xFFFF
+                    rv = (right >> (at + half)) & 0xFFFF
+                    if lv >> 15:
+                        lv -= 1 << 16
+                    if rv >> 15:
+                        rv -= 1 << 16
+                    total += lv * rv
+                lanes |= (total & 0xFFFFFFFF) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
