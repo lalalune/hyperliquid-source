@@ -11,6 +11,22 @@ ring afterwards. Conditions are then flipped on the bytes to show that the compa
 text is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import bisect
 import fractions
@@ -1468,14 +1484,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
             # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
             # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
@@ -1675,7 +1691,7 @@ def duration_steps(duration):
 def round_half_away(value):
     if type(value) is not float:
         raise ValueError('round_half_away requires exact float value')
-    whole = float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
+    whole = strict_float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
     if abs(value) - whole >= 0.5:
         whole += 1.0
     return math.copysign(whole, value)
@@ -1685,7 +1701,7 @@ def fused(left, right, extra):
     if type(left) is not float or type(right) is not float or type(extra) is not float:
         raise ValueError('fused requires exact float operands')
     exact = fractions.Fraction(left) * fractions.Fraction(right) + fractions.Fraction(extra)
-    return float(exact) if exact else 0.0
+    return strict_float(exact) if exact else 0.0
 
 
 def five_figures(size):
@@ -2025,14 +2041,14 @@ def spec_advance(case, constants, default, variant=""):
         whole, part = span
         if whole < 0 and part > 0:
             whole, part = whole + 1, part - NANOS
-        behind = float(whole) + float(part) / constants["nanos_divisor"]
+        behind = strict_float(whole) + strict_float(part) / constants["nanos_divisor"]
         behind = behind if behind > 0.0 else 0.0
         quotient = 0.0 if behind == constants["zero_test"] else behind / constants["step"]
         events.append(("ceil", f64(quotient)))
         if variant == "floor_catchup":
-            rounded = float(math.floor(quotient))
+            rounded = strict_float(math.floor(quotient))
         else:
-            rounded = float(math.ceil(quotient)) if quotient == quotient and abs(quotient) != math.inf else quotient
+            rounded = strict_float(math.ceil(quotient)) if quotient == quotient and abs(quotient) != math.inf else quotient
         exponent_ok = (f64(quotient) >> 52) < 0x7FF
         seconds_f = rounded * constants["step"] if exponent_ok else 0.0
         events.append(("secs to duration", f64(seconds_f)))
@@ -2236,7 +2252,7 @@ class AdvanceHarness:
         bits = machine.xmm[0] & MASK[8]
         self.events.append(("ceil", bits))
         value = to_float(bits)
-        machine.xmm[0] = to_bits(float(math.ceil(value)) if value == value and abs(value) != math.inf else value)
+        machine.xmm[0] = to_bits(strict_float(math.ceil(value)) if value == value and abs(value) != math.inf else value)
         machine.keep_float = True
 
 
