@@ -24,7 +24,17 @@ MODE = (
     (599, 2, "de_depth"), (605, 9, "panic_const_add_overflow"),
     (623, 4, "drop_in_place"), (631, 4, "_Unwind_Resume"), (637, 9, "panic_in_cleanup"),
 )
-SPECS = {573: (PARENT, "ParentVaultState", "PrettyFormatter"),
+PEEK = (
+    (39, 4, "position_of_index"), (58, 9, "syntax"), (65, 2, "peek_add"),
+    (71, 9, "panic_const_add_overflow"), (84, 4, "ErrorCode"),
+    (92, 4, "_Unwind_Resume"), (98, 9, "panic_in_cleanup"),
+)
+ERROR = (
+    (23, 4, "position_of_index"), (42, 9, "syntax"), (53, 4, "ErrorCode"),
+    (61, 4, "_Unwind_Resume"), (67, 9, "panic_in_cleanup"),
+)
+SPECS = {102: (PEEK, "StrReadE10peek_error"), 71: (ERROR, "StrReadE5error"),
+         573: (PARENT, "ParentVaultState", "PrettyFormatter"),
          341: (VISIT, "VaultSpotMode", "visit_enum", "13VariantAccess", "ReadRefReader"),
          641: (MODE, "VaultSpotMode", "StrRead", "Deserialize11deserialize")}
 
@@ -39,7 +49,14 @@ def mode(peek, unit, variant, read_unit, error, read, depth, drop):
             0x64df848, depth, 0x64df520, drop, 0x63f0a50, 0x64df4c0)
 
 
+def helpers(drop):
+    return ((102, (0x5c56920, 0x64e0b08, 0x64c24e0, 0x64df520, drop, 0x63f0a50, 0x64df4c0)),
+            (71, (0x5c56920, 0x64e0b08, drop, 0x63f0a50, 0x64df4c0)))
+
+
 BINDINGS = {
+    0x1d75420: helpers(0x1daeb80)[0], 0x1d77b20: helpers(0x1daeb80)[1],
+    0x3ef1a90: helpers(0x3f3c090)[0], 0x3ef3450: helpers(0x3f3c090)[1],
     0x276ef80: (573, parent(0x258e660, 0x5f7198, 0x231e050, 0x643b6d0, 0x643b6a0)),
     0x36cb530: (573, parent(0x4649110, 0x79db76, 0x43bd910, 0x646a190, 0x646a160)),
     0x2861470: (341, (0x1a61b60, 0x644b120)),
@@ -51,16 +68,29 @@ BINDINGS = {
                           0x3ef3450, 0x648c940, 0x648de00, 0x44e1540)),
 }
 GOT = {0x64e0b08: 0x5c54800, 0x64df520: 0x1681da0, 0x64df848: 0x1681e40, 0x64df4c0: 0x1680cab}
-LOC = {"ser_add": ("ser", 2022, 9), "ser_sub": ("ser", 2032, 9),
+LOC = {"peek_add": ("read", 580, 59), "ser_add": ("ser", 2022, 9), "ser_sub": ("ser", 2032, 9),
        "read_add": ("read", 570, 9), "de_depth": ("de", 1882, 17)}
 
 
 def extract(directory):
     from elftools.elf.elffile import ELFFile
     out = {}
-    for path in (directory / "release/deps").glob("vault_readers-*.vault_readers*.rcgu.o"):
+    locations = {}
+    references = {}
+    deps = directory / "release/deps"
+    for path in [*deps.glob("vault_readers-*.vault_readers*.rcgu.o"),
+                 *deps.glob("vault_readers-*.serde_json-*.rcgu.o.rcgu.o")]:
         with path.open("rb") as f:
             elf = ELFFile(f)
+            for sym in elf.get_section_by_name(".symtab").iter_symbols():
+                index = sym["st_shndx"]
+                if not isinstance(index, int) or not index or sym["st_value"]:
+                    continue
+                sec = elf.get_section(index)
+                if sec.name.startswith(".data.rel.ro") and sec.data_size == 24:
+                    locations[sym.name or sec.name] = struct.unpack_from("<II", sec.data(), 16)
+            if ".serde_json-" in path.name:
+                continue
             for i, sec in enumerate(elf.iter_sections()):
                 n = sec.data_size
                 if n not in SPECS or not sec.name.startswith(".text."):
@@ -79,12 +109,16 @@ def extract(directory):
                         fields.append((r["r_offset"], r["r_info_type"], r["r_addend"], name))
                 for (off, kind, add, name), (pos, typ, label) in zip(sorted(fields), spec, strict=True):
                     require((off, kind, add) == (pos, typ, -4), (off, kind, add))
+                    if label in LOC:
+                        references[name] = LOC[label][1:]
                     if kind != 2:
                         require(label in name, (label, name))
                     if label in ("any_inner", "UnitVariantAccess", "13VariantAccess"):
                         require("VaultSpotMode" in name, name)
                 require(n not in out, "duplicate build section")
                 out[n] = sec.data()
+    for name, expected in references.items():
+        require(locations.get(name) == expected, (name, locations.get(name), expected))
     return b"".join(out[n] for n in SPECS)
 
 
@@ -142,7 +176,7 @@ def check(image, data):
             changed[i] = (*entry[:4], entry[4] + 1)
             require(place(obj, va, changed) != target, "binding")
         rows.append(dict(start=hex(va), end=hex(end), record=SPECS[n][1],
-                         previous="CStakingPtc" if n == 573 else "Side",
+                         previous={573: "CStakingPtc", 341: "Side", 641: "Side"}.get(n),
                          unplaced_equal=sum(x == y for x, y in zip(obj, target, strict=True)),
                          source_sha256=digest(obj), placed_sha256=digest(linked),
                          target_sha256=digest(target), placed_equal=n,
