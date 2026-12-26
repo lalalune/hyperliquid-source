@@ -129,6 +129,14 @@ root, run the following on the named base and then on this revision.
 python3 -B research/work-items/RE-004-node115-agy-fees-identity-closure/verify.py --self-test
 ```
 
+On base `1ba974d2219c021e4f5ce6207e12407b087d5fa0`, `make catalogue-check`
+then stopped while rendering the required progress table at
+`tools/catalogue.py:743` with `KeyError: 'label'`. The sole missing label was
+the second row at 0x173edc0. Its ID, extent and source hash match
+`records[1]` in [the original build](../RE-002-i11389-vendor-wave9/records.json).
+The registration uses that record's existing label. No byte range or
+source data changed in this step.
+
 ## Results and limitations
 
 No new gate requested. The [existing identity comparison](../RE-004-node115-agy-fees-identity-closure/)
