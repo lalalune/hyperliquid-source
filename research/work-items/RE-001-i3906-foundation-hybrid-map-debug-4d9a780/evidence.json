@@ -1,0 +1,257 @@
+{
+  "work_item": "RE-001-i3906-foundation-hybrid-map-debug-4d9a780",
+  "issue": "#3906",
+  "related_issues": [
+    "#3926",
+    "#11390",
+    "#3929"
+  ],
+  "component": "foundation",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x4d9a780",
+    "va_end": "0x4d9a8c5",
+    "file_offset": "0x4d99780",
+    "bytes": 325,
+    "body_sha256": "735e3e589b557c99765916df974ac35921045bbcafaa1dc7f3b46fa068e2f78d",
+    "fde_index": 94097,
+    "fde_va": "0xf20808",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 0,
+    "tail_call_count": 0,
+    "rela_dyn_ref_count": 1,
+    "rela_dyn_slots": [
+      "0x64b6ad8"
+    ],
+    "vtable_base_va": "0x64b6ac0",
+    "vtable_caller_fdes": [
+      {
+        "fde_index": 115166,
+        "va_start": "0x5966290",
+        "va_end": "0x5966390",
+        "bytes": 256,
+        "vtable_ref_site": "0x596631d",
+        "registered_window_id": "node115-fp-w4-5966290"
+      }
+    ]
+  },
+  "rodata_witnesses": [
+    {
+      "va": "0x46eadb",
+      "ascii": "{",
+      "len": 1
+    },
+    {
+      "va": "0x46e84c",
+      "ascii": "}",
+      "len": 1
+    },
+    {
+      "va": "0x46e84f",
+      "ascii": "attempted to finish a map with a partial entry",
+      "len": 46
+    }
+  ],
+  "location_witness": {
+    "va": "0x6407830",
+    "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+    "line": 1201,
+    "col": 13
+  },
+  "got_witnesses": [
+    {
+      "got_va": "0x64df6b8",
+      "target_va": "0x1680e80",
+      "registered_window_id": "node115-std-1680e80"
+    }
+  ],
+  "callee_witnesses": {
+    "debug_map_entries": {
+      "va_start": "0x50ed260",
+      "va_end": "0x50ed43a",
+      "bytes": 474,
+      "fde_index": 99807,
+      "registered_window_id": "node115-i11390-p03-50ed260"
+    },
+    "panic_fmt": {
+      "va_start": "0x1680e80",
+      "va_end": "0x1680eac",
+      "bytes": 44,
+      "fde_index": 5397,
+      "registered_window_id": "node115-std-1680e80"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 23,
+      "insn_offset": 20,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x46eadb",
+      "role": ".rodata 0x46eadb (\"{\", len 1)"
+    },
+    {
+      "offset": 246,
+      "insn_offset": 245,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x50ed260",
+      "role": "direct call 0x50ed260 (node115-i11390-p03-50ed260, DebugMap::entries)"
+    },
+    {
+      "offset": 280,
+      "insn_offset": 277,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x46e84c",
+      "role": ".rodata 0x46e84c (\"}\", len 1)"
+    },
+    {
+      "offset": 303,
+      "insn_offset": 300,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x46e84f",
+      "role": ".rodata 0x46e84f (\"attempted to finish a map with a partial entry\")"
+    },
+    {
+      "offset": 310,
+      "insn_offset": 307,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x6407830",
+      "role": ".data.rel.ro 0x6407830 (Location: library/core/src/fmt/builders.rs:1201:13)"
+    },
+    {
+      "offset": 321,
+      "insn_offset": 319,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df6b8",
+      "role": ".got 0x64df6b8 -> 0x1680e80 (node115-std-1680e80, panic_fmt)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/lib.rs",
+      "harness/src/main.rs"
+    ],
+    "lib_sha256": "6094c480ce16a3ac35ee2c583a030fa2769456712e67bffdefab9a9c1e32c7b0",
+    "main_sha256": "ab8ba7ebde916a55c20a6610c499b842bd7c829c9d8404dfa2c8ebc35a78b9e9",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "9803674cbc81e54d05e109bca9a0ca761b34df47cce4c438d45611a2773697a2",
+    "symbol": "_ZN35foundation_hybrid_map_debug_4d9a78018fmt_hybrid_map_ref17hHASH_REDACTED_E",
+    "bytes": 325,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--bin",
+      "foundation_hybrid_map_debug_4d9a780",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 23,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.HASH_REDACTED"
+      },
+      {
+        "offset": 246,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN4core3fmt8builders8DebugMap7entries17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 280,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.HASH_REDACTED"
+      },
+      {
+        "offset": 303,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.HASH_REDACTED"
+      },
+      {
+        "offset": 310,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.HASH_REDACTED"
+      },
+      {
+        "offset": 321,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 325,
+    "raw_equal_bytes": 302,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 301,
+    "equal_non_relocation_bytes": 301,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      23,
+      24,
+      25,
+      26,
+      246,
+      247,
+      248,
+      280,
+      281,
+      282,
+      283,
+      303,
+      304,
+      305,
+      306,
+      310,
+      311,
+      312,
+      313,
+      321,
+      322,
+      323,
+      324
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 325/325 B extent and 301/301 non-relocation byte match (302/325 raw-equal, relocation_qualified=True) across all six 4-byte RIP-relative relocation slots. Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
