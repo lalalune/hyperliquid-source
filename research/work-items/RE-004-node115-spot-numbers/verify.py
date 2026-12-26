@@ -527,10 +527,26 @@ def controls(node):
 
 
 def pick(built, c):
-    hits = {f['body']: f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l}
+    # Copies of one generic can share every body byte and differ only in
+    # their relocation symbols, so the body alone does not identify a copy.
+    hits = {}
+    for nm, l in built.items():
+        if re.search(c['symbol'], nm):
+            for f in l:
+                key = (f['body'], json.dumps(f['rel'], sort_keys=True, default=str), f['cfi'], f['lsda'], f['augmentation'])
+                hits[key] = f
     if len(hits) > 1:  # several compiled copies: the case is the one with the node's length
         want = int(c['bytes'])
-        hits = {b: f for b, f in hits.items() if len(b) == want}
+        hits = {b: f for b, f in hits.items() if len(b[0]) == want}
+    if len(hits) > 1:  # several instances of one generic have that length: the case is the one that equals the node
+        node = Node()
+
+        def fits(f):
+            try:
+                return not compare(node, c, f, loose=True)['open']
+            except SystemExit:
+                return False
+        hits = {b: f for b, f in hits.items() if fits(f)}
     need(len(hits) == 1, c['symbol'], len(hits), 'different bodies')
     return next(iter(hits.values()))
 
