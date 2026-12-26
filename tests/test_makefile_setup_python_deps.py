@@ -28,7 +28,7 @@ class SetupPythonDepsTests(unittest.TestCase):
     def test_packages_go_to_the_venv_make_uses(self):
         setup = (ROOT / 'scripts/setup.sh').read_text(encoding='utf-8')
         makefile = (ROOT / 'Makefile').read_text(encoding='utf-8')
-        self.assertIn('python3 -m venv .venv\n', setup)
+        self.assertIn('python3 -m venv --clear .venv\n', setup)
         self.assertIn('.venv/bin/python3 -m pip install ', setup)
         self.assertIn('$(wildcard .venv/bin/python3)', makefile)
 
