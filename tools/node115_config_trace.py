@@ -6,6 +6,52 @@ interpreter propagates constants and symbolic input-byte XOR expressions along
 straight-line comparison chains. Branch predicates become exact byte equality
 constraints, independently of the formatter's spelling pool.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -380,7 +426,7 @@ def parser(im):
     return {'table':hex(table),'minimum_length':low,'maximum_length':low+count-1,
             'failure_va':hex(failure),'failure_value':invalid,'rows':rows,'buckets':buckets,
             'instructions':[r for _,r in sorted(coverage.items())],
-            'reads':sorted({(r['site'],r['offset'],r['width']) for r in reads},key=lambda r:int(r[0],16))}
+            'reads':sorted({(r['site'],r['offset'],r['width']) for r in reads},key=lambda r:strict_int(r[0], 16))}
 
 def json_parser(im):
     start=JSON_PARSER; end=im.fdes[start]['end']; mode='json'
@@ -928,7 +974,7 @@ def collect(im):
         if table is not None:
             for site in table['sites']:
                 landing = site['landing_va']
-                require(landing is None or int(landing, 16) in index, 'landing pad is not a decoded instruction start')
+                require(landing is None or strict_int(landing, 16) in index, 'landing pad is not a decoded instruction start')
             exceptions.append(table)
 
     open_case = read_only_open_case(index)
@@ -1002,7 +1048,7 @@ def collect(im):
     # A second, independent structural decoder must partition both matchers at
     # the same instruction starts. This does not invoke a disassembler.
     for symbolic, role in ((plain, 'plain_name_matcher'), (quoted, 'quoted_name_matcher')):
-        a = [(int(x['va'], 16), x['bytes']) for x in symbolic['instructions']]
+        a = [(strict_int(x['va'], 16), x['bytes']) for x in symbolic['instructions']]
         b = [(x['va'], x['bytes']) for x in instructions[role]]
         require(a == b, 'independent instruction partitions disagree')
     require(len(plain['rows']) == len(quoted['rows']) == len(render['rows']), 'name count mismatch')
@@ -1081,7 +1127,7 @@ def collect(im):
                'length_buckets':len(plain['buckets']), 'name_paths_agree':len(names),
                'envelope_paths_agree':len(envelope),
                'plain_rejection_value':plain['failure_value'], 'config_default_tag':default_1,
-               'renderer_and_error_list_same_pointer':sum(int(n['renderer_text_va'], 16) == int(n['list_pointer_va'], 16) for n in names)}
+               'renderer_and_error_list_same_pointer':sum(strict_int(n['renderer_text_va'], 16) == strict_int(n['list_pointer_va'], 16) for n in names)}
     return {'target':'node #115', 'sha256':DIGEST,
             'coordinate_system':'linked ELF virtual addresses; offsets are file offsets',
             'functions':body_records, 'templates':entries, 'diagnostics':diagnostics, 'landmarks':landmarks,
