@@ -52,6 +52,31 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLER_ROWS = (
+    'site\tkind\tcaller_fde\trdi_source',
+    '0x5d60e40\tcall\t0x5d60df2..0x5d60f99\tlea -0x248(%rbp),%rdi',
+    '0x5d60f28\tcall\t0x5d60df2..0x5d60f99\tlea 0x8(%rbx),%rdi',
+    '0x5d616f9\tcall\t0x5d60fa0..0x5d623e0\tlea -0x248(%rbp),%rdi',
+    '0x5d78a28\tcall\t0x5d789ce..0x5d78b40\tlea -0x328(%rbp),%rdi',
+    '0x5d79991\tcall\t0x5d78b40..0x5d7a806\tlea -0x328(%rbp),%rdi',
+    '0x5e7039a\tcall\t0x5e702fc..0x5e704b9\tlea -0x288(%rbp),%rdi',
+    '0x5e7c9b7\tcall\t0x5e7c960..0x5e7ca7e\tlea -0x248(%rbp),%rdi',
+    '0x5e9dd5f\tcall\t0x5e9dd44..0x5e9de2b\tlea 0x260(%rbx),%rdi',
+    '0x5ecc4e8\tcall\t0x5ecc45e..0x5ecc625\tlea -0x2d8(%rbp),%rdi',
+    '0x5f1969f\tcall\t0x5f19680..0x5f19739\tlea 0xb0(%rbx),%rdi',
+)
+
+
+def callers_mismatch(text):
+    """None iff callers.tsv is exactly the recorded caller rows.
+
+    verify.py never opened callers.tsv at all: it substring-checked
+    caller_sites.txt and reproduced the census, so the retained
+    site/kind/caller-FDE/rdi-source rows could claim anything.
+    """
+    return None if tuple(text.splitlines()) == EXPECTED_CALLER_ROWS else "callers.tsv"
+
+
 def main():
     data = BIN.read_bytes()
     # 1. digest + provenance binding
@@ -123,6 +148,8 @@ def main():
     for line in (PACKET / "frames.txt").read_text().splitlines():
         if line not in frames:
             fail(f"FDE line missing from readelf output: {line}")
+    if callers_mismatch((PACKET / "callers.tsv").read_text()):
+        fail("callers.tsv rows mismatch")
     site_text = (PACKET / "caller_sites.txt").read_text()
     for va, _kind in EXPECTED_SITES[0x5D58F10]:
         if f"{va:x}:" not in site_text or "5d58f10" not in site_text:
