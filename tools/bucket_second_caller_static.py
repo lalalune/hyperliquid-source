@@ -395,10 +395,16 @@ def rela_entries(data):
     for section in sections(data):
         if section['name'] != '.rela.dyn':
             continue
+        if section['type'] != 4:
+            raise ValueError('.rela.dyn section is not SHT_RELA')
+        if section['size'] % 24:
+            raise ValueError('truncated .rela.dyn section')
         blob = data[section['offset']:
                     section['offset'] + section['size']]
-        for i in range(0, len(blob) - 23, 24):
+        for i in range(0, len(blob), 24):
             off, info, addend = struct.unpack_from('<QQq', blob, i)
+            if off in entries:
+                raise ValueError('duplicate relocation offset %#x' % off)
             entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
     return entries
 
