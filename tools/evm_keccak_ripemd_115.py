@@ -564,6 +564,26 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x03:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phaddsw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x0B:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmulhrsw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x1C:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pabsb", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x1D:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pabsw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x1E:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pabsd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1455,6 +1475,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("phaddsw", "pmulhrsw", "pabsb", "pabsw", "pabsd"):
+            # SSSE3 saturating horizontal add, rounding high
+            # multiply and packed absolute value (66 0F 38 03
+            # phaddsw, 0B pmulhrsw, 1C pabsb, 1D pabsw,
+            # 1E pabsd).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def _s16(value, i):
+                lane = (value >> (16 * i)) & 0xFFFF
+                return lane - 0x10000 if lane & 0x8000 else lane
+            def _sat16(value):
+                return max(-32768, min(32767, value))
+            if op == "pmulhrsw":
+                self.xmm[row.a[1]] = sum(
+                    (_sat16(((_s16(left, i) * _s16(right, i)
+                              >> 14) + 1) >> 1) & 0xFFFF)
+                    << (16 * i) for i in range(8))
+            elif op == "phaddsw":
+                out = []
+                for value in (left, right):
+                    for i in range(0, 8, 2):
+                        out.append(_sat16(_s16(value, i)
+                                          + _s16(value, i + 1)))
+                self.xmm[row.a[1]] = sum(
+                    (v & 0xFFFF) << (16 * i)
+                    for i, v in enumerate(out))
+            else:
+                size = {"pabsb": 8, "pabsw": 16, "pabsd": 32}[op]
+                mask = (1 << size) - 1
+                def _abs(value, i):
+                    lane = (value >> (size * i)) & mask
+                    if lane >> (size - 1):
+                        lane -= 1 << size
+                    return abs(lane) & mask
+                self.xmm[row.a[1]] = sum(
+                    _abs(right, i) << (size * i)
+                    for i in range(128 // size))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
