@@ -334,6 +334,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xCD:
+        # INT imm8 (Intel SDM Vol. 2): software interrupt vector.
+        value = immediate(1)
+        return finish("intimm", target=value & 0xFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +843,8 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "intimm":
+            raise Halt("int %#x at %#x" % (row.target, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
