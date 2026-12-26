@@ -8,6 +8,52 @@ iterator side effect. Deliberately wrong specifications, corrupted code bytes an
 objdump or readelf output is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import bisect
 import collections
@@ -897,7 +943,7 @@ class Machine:
             else:
                 self.put(row.a, width, value)
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -934,7 +980,7 @@ class Machine:
             return row.target
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
@@ -1019,7 +1065,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1066,7 +1112,7 @@ class Machine:
             elif op in ("rcl", "rcr"):
                 period = bits + 1
                 rotate = count % period
-                combined = value | (int(self.cf) << bits)
+                combined = value | (strict_int(self.cf) << bits)
                 if rotate:
                     if op == "rcl":
                         combined = (combined << rotate | combined >> (period - rotate)) & ((1 << period) - 1)
@@ -1201,8 +1247,8 @@ class Machine:
         elif op == "lahf":
             # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
             # copy and reads as 0, like the other unmodelled flag bits.
-            ah = (int(self.sf) << 7 | int(self.zf) << 6
-                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+            ah = (strict_int(self.sf) << 7 | strict_int(self.zf) << 6
+                  | strict_int(self.pf) << 2 | 1 << 1 | strict_int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
             # SF/ZF/PF/CF load from AH; OF is not affected.
@@ -1462,7 +1508,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1760,10 +1806,10 @@ def threshold(value, bug=None):
     if scaled != scaled:
         return 0
     if bug == "round_cap":
-        return min(int(round(scaled)), MAX_I64)
+        return min(strict_int(round(scaled)), MAX_I64)
     if bug == "ceil_cap":
-        return min(int(math.ceil(scaled)), MAX_I64)
-    return min(int(scaled), MAX_I64)
+        return min(strict_int(math.ceil(scaled)), MAX_I64)
+    return min(strict_int(scaled), MAX_I64)
 
 
 def lookup(table, key):
@@ -1823,7 +1869,7 @@ def spec_pred(w, bug=None):
     if w["mode_set"]:
         if bug == "set_always_false":
             return ("ret", 0)
-        return ("ret", int((asset + (1 if bug == "set_off_by_one" else 0)) in w["set"]))
+        return ("ret", strict_int((asset + (1 if bug == "set_off_by_one" else 0)) in w["set"]))
     cap = lookup(w["caps"], asset if bug != "cap_key_local" else asset % 10000)
     if bug == "cap_ignored":
         cap = None
@@ -1864,10 +1910,10 @@ def spec_pred(w, bug=None):
     limit = threshold(total, bug) if bug != "total_uses_cap" or cap is None else threshold(cap, bug)
     amount = signed(folded[2])
     if bug == "total_unsigned":
-        return ("ret", int(folded[2] > limit))
+        return ("ret", strict_int(folded[2] > limit))
     if bug == "total_at_least":
-        return ("ret", int(amount >= limit))
-    return ("ret", int(amount > limit))
+        return ("ret", strict_int(amount >= limit))
+    return ("ret", strict_int(amount > limit))
 
 
 SPEC_BUGS = (
@@ -2226,7 +2272,7 @@ def make_edge(rng):
     product = price * size
     w.update({"mode_set": False, "set": [], "dex": dex, "asset": asset, "filler": asset, "caps_kind": rng.pick(("tree", "flat")), "caps": {asset: cap},
               "sizes_kind": rng.pick(("tree", "flat")), "sizes": {asset: size}, "row_len": local + 1 + rng.below(2), "count": 0 if rng.below(2) else local + 1,
-              "total": max(0, int(product / 0.9) + rng.pick((-2, -1, 0, 1, 2)))})
+              "total": max(0, strict_int(product / 0.9) + rng.pick((-2, -1, 0, 1, 2)))})
     w["prices"] = PriceTable((index, price if index == local else 7) for index in range(w["row_len"]))
     if rng.below(3) == 0:
         w["caps"] = {}
