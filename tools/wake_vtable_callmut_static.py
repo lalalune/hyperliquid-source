@@ -285,22 +285,25 @@ def _raw_ff_census(elf):
     _tva, text = elf.text()
     b = np.frombuffer(text, dtype=np.uint8)
     n = len(b)
-    ff = b[:n - 7] == 0xFF
-    modrm = b[1:n - 6]
+    # Zero-pad so a pattern starting in the last bytes of .text is
+    # still counted; the padding bytes cannot complete a disp hit.
+    b = np.concatenate([b, np.zeros(7, dtype=np.uint8)])
+    ff = b[:n] == 0xFF
+    modrm = b[1:n + 1]
     mod = modrm >> 6
     reg = (modrm >> 3) & 7
     sib = (modrm & 7) == 4
     calljmp = (reg == 2) | (reg == 4)
     out = {}
     for d in (0x18, 0x20, 0x28):
-        hit = ff & calljmp & (mod == 1) & ~sib & (b[2:n - 5] == d)
-        hit |= ff & calljmp & (mod == 1) & sib & (b[3:n - 4] == d)
-        hit |= (ff & calljmp & (mod == 2) & ~sib & (b[2:n - 5] == d)
-                & (b[3:n - 4] == 0) & (b[4:n - 3] == 0)
-                & (b[5:n - 2] == 0))
-        hit |= (ff & calljmp & (mod == 2) & sib & (b[3:n - 4] == d)
-                & (b[4:n - 3] == 0) & (b[5:n - 2] == 0)
-                & (b[6:n - 1] == 0))
+        hit = ff & calljmp & (mod == 1) & ~sib & (b[2:n + 2] == d)
+        hit |= ff & calljmp & (mod == 1) & sib & (b[3:n + 3] == d)
+        hit |= (ff & calljmp & (mod == 2) & ~sib & (b[2:n + 2] == d)
+                & (b[3:n + 3] == 0) & (b[4:n + 4] == 0)
+                & (b[5:n + 5] == 0))
+        hit |= (ff & calljmp & (mod == 2) & sib & (b[3:n + 3] == d)
+                & (b[4:n + 4] == 0) & (b[5:n + 5] == 0)
+                & (b[6:n + 6] == 0))
         out[f'disp_{d:#x}'] = int(np.count_nonzero(hit))
     out['reg_form'] = int(np.count_nonzero(ff & calljmp & (mod == 3)))
     return out
@@ -366,6 +369,10 @@ def _decode_layer(elf, path):
                 dm = _DISP_RE.search(asm)
                 if dm:
                     disp.setdefault(dm.group(1), []).append(hex(site))
+                elif '(' in asm:
+                    # Disp-0 memory form, e.g. call *(%rax): vtable
+                    # slot +0x00. It belongs in the inventory.
+                    disp.setdefault('0x0', []).append(hex(site))
         inventory[name] = {'disp': disp, 'reg': sorted(reg),
                            'rip_indirect': rip}
     return genuine, phantom, inventory
