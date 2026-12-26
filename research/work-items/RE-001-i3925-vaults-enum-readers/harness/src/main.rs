@@ -29,5 +29,36 @@ pub fn mode(b: &[u8]) -> Result<Option<VaultSpotMode>, rmp_serde::decode::Error>
 }
 fn main() {
     let b = std::hint::black_box(&[1u8, 2][..]);
+    typed(b);
     let _ = std::hint::black_box((relationship(b), mode(b)));
 }
+use serde::Serialize;
+
+#[derive(Debug, Serialize)]
+pub struct ParentVaultState {
+    pub mptc: UsdcNtl,
+    pub ptc: UsdcNtl,
+}
+fn typed(b: &[u8]) {
+    let read: fn(_) -> _ =
+        std::hint::black_box(VaultSpotMode::deserialize::<&mut serde_json::Deserializer<_>>);
+    let _ = read(&mut serde_json::Deserializer::from_str(
+        std::str::from_utf8(b).unwrap(),
+    ));
+    let write: fn(_, _) -> _ = std::hint::black_box(
+        ParentVaultState::serialize::<&mut serde_json::Serializer<&mut Vec<u8>, _>>,
+    );
+    let mut out = Vec::new();
+    let _ = write(
+        &ParentVaultState {
+            mptc: UsdcNtl(0),
+            ptc: UsdcNtl(1),
+        },
+        &mut serde_json::Serializer::pretty(&mut out),
+    );
+    std::hint::black_box(out);
+}
+
+#[derive(Debug, Serialize)]
+#[serde(transparent)]
+pub struct UsdcNtl(pub u64);

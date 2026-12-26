@@ -1,4 +1,4 @@
-# RE-010 #3912 · The sixteen missing action-wire unwind records
+# RE-010 #3912 · The 24 action-wire unwind records in open.tsv
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -8,8 +8,8 @@ captured binary and the harness executables were never run.
 ## Result
 
 All 16 functions marked `none` in the [original snapshot](open.tsv) now have
-compiled records in [unwind.jsonl](unwind.jsonl). The original 166 records are
-unchanged. The new comparisons cover 2,004 bytes of .eh_frame FDEs and
+compiled records in [unwind.jsonl](unwind.jsonl). The first pass retained the 166 original records.
+The second pass preserved the seven superseded rows in [padding-before.jsonl](padding-before.jsonl). The new comparisons cover 2,004 bytes of .eh_frame FDEs and
 3,127 bytes of .gcc_except_table data. The compiled CIE, personality, frame
 program and exception table match for each function. Recomputing the FDE
 link fields also gives the stored target bytes in all 16 cases. The table
@@ -93,7 +93,43 @@ including its relocation list. It never fills a code field from the target.
 The offline replay checks every new record, then independently changes the
 FDE range, frame program, CIE and LSDA of each. All 64 changes are detected.
 
-The eight original padding-only rows are outside this result. Ownership moves,
-the remaining unmatched bodies and independent checks of callee and data
-identity still matter for #3912. Next compare the padding-only frame programs
-in other codegen units and remeasure against the reviewed owner list.
+## Second pass over the eight padded records
+
+Each earlier frame program had four trailing DW_CFA_nop bytes beyond
+the #115 program. Seven earlier records are available in full. The earlier
+envelope export at `0x38d91b0` in the [closing table](../RE-010-i3912-action-wire-closing-table/unwind-other.jsonl)
+contains only the frame program and exception table for this comparison.
+
+[rebuild-padding.sh](rebuild-padding.sh) places an additional Rust function
+that drops a String after a callback in each scratch build. The harness
+retains a reference to it with black_box. This changes which frames the
+compiler emits together. The functions under comparison are unedited.
+No object bytes are cropped. This experiment shows how the compiler can
+produce the observed alignment. The identity of the original neighboring
+functions is unknown.
+
+[The second log](padding.log) compares all eight previous frame programs
+and confirms unchanged exception tables. The new objects match 6,934 of
+7,571 code bytes before relocation and all 6,895 bytes outside 169 fields.
+All 648 FDE bytes after link field computation and all 353 exception table
+bytes agree. The same reply converter object serves three addresses.
+All 32 single-field changes are detected. These are existing code windows.
+
+A separate scratch build changed the Rust hash suffix of `msgs::describe`
+from `1cb4d5b1b5359dc6` to `fe8f12d90003a153`. For that function alone,
+the replay accepts a different 16-digit hash after verifying the FDE's
+initial location relocation names the exact rebuilt symbol. No code,
+exception data, relocation offsets, types or addends are masked by this rule.
+
+Run from the same checkout as above. The first command only needs the
+records. The second uses the signer dependencies from the first rebuild.
+
+```sh
+python3 -B "$p/followup.py" --padding
+(cd work/aw-replay && bash "$p/rebuild-padding.sh")
+python3 -B "$p/followup.py" --padding --objects work/aw-replay/work
+```
+
+This closes the original 24-row snapshot. A fresh measurement after the
+owner moves, the unmatched function bodies and independent comparisons of
+callees and data are still required for #3912.
