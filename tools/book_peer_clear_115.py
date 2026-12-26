@@ -274,6 +274,10 @@ def decode(read, va):
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
+        if size > 15:
+            # x86 instructions are at most 15 bytes; a longer encoding
+            # (e.g. redundant prefix padding) raises #GP natively.
+            raise EvidenceError("instruction length %d exceeds 15 bytes at %#x" % (size, va))
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
