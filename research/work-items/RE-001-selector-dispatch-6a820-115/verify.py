@@ -211,7 +211,25 @@ def check_differential():
     print("ok: differential (%s)" % line)
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocations for the selector dispatch windows (from .rela.dyn and', '.rela.plt):', '', 'dispatch 0x5f6a820: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', '', "The dispatch is reached only through the index selector 0x5f6c2a0's", 'tail jump at 0x5f6c2d7 (inside the selector window', '0x5f6c2a0..0x5f6c2f3 pinned by the RE-001 later-group predicate item);', 'it has no direct call site, no function-pointer slot and no other', 'tail-jump site.', '', 'thunk 0x5d48410 (the fast-route guard value): one whole-file stored', '  qword at file offset 0x15c5f8 (a comparator vtable slot in a data', '  section), and one R_X86_64_RELATIVE record whose offset is', '  0x64ecfb0 with addend 0x5d48410 -- the relocated global the find', "  arm's guard comparison loads (the file bytes at 0x64ecfb0 are zero;", '  the loader fills the slot from the addend). It is never called or', '  jumped to directly.', '', 'builder 0x5eaa060 and find 0x5f69d00: no R_X86_64_RELATIVE record', '  carries either as addend; no whole-file stored qword equals either.', '  The builder has 59 direct call sites file-wide and the find has 3', '  (all listed in records.json); neither is tail-jumped to.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+EXPECTED_FRAMES_TXT_EXACT = ['FDE records for the selector dispatch windows (from .eh_frame; the', 'builder, find and thunk FDEs use the CIE at the .eh_frame start, file', 'offset 0xca6ed8, augmentation "zR"; the dispatch FDE uses the CIE at', 'file offset 0x13d7108, augmentation "zPLR", so it carries an LSDA', 'pointer; FDE initial_location uses pcrel sdata4, range uses sdata4):', '', 'dispatch 0x5f6a820..0x5f6abac (908 bytes):  FDE file offset 0x13efb74,', '  total 80 bytes, length field 0x4c, LSDA at 0x416e43 (in', '  .gcc_except_table); the 4 bytes at 0x5f6abac..0x5f6abb0 are int3', '  padding to the next FDE at 0x5f6abb0, not instructions', 'builder 0x5eaa060..0x5eaa10b (171 bytes):  FDE file offset 0xffbf88,', '  total 52 bytes, length field 0x30, no LSDA field', 'find 0x5f69d00..0x5f69d31 (49 bytes):  FDE file offset 0x1004a3c,', '  total 28 bytes, length field 0x18, no LSDA field', 'thunk 0x5d48410..0x5d48428 (24 bytes):  FDE file offset 0xfef140,', '  total 20 bytes, length field 0x10, no LSDA field', '', 'LSDA for the dispatch (header: landing-pad base omitted, type table', 'omitted, call-site encoding uleb128, table length 17 bytes):', '', "  [0x5f6a8d4, +3)    no landing pad, action 0 -- the scan arm's first", '                    fast-route compare call; no string is alive', "  [0x5f6a982, +0x27) landing pad 0x5f6aba0, action 0 -- the find arm's", '                    builder and find calls, with the built std::string', '                    alive; the pad moves the exception pointer to rbx', '                    and jumps to the shared cleanup tail at 0x5f6a7f7', "                    (the preceding function's FDE), which disposes the", '                    string at [rsp+8], re-checks the stack canary and', '                    calls _Unwind_Resume', '  [0x5f6aa1a, +0x17c) no landing pad, action 0 -- all remaining compare', '                    calls; the string is already disposed on the find', '                    arm and never built on the scan arms']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
