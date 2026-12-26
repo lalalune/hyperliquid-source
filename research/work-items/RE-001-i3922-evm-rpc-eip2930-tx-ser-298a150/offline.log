@@ -1,0 +1,22 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3922-evm-rpc-eip2930-tx-ser-298a150/harness/Cargo.toml
+
+running 5 tests
+test tests::begin_map_result_uses_two_word_tagged_representation ... ok
+test tests::borrowed_tx_and_borrowed_signature_niche_paths_succeed ... ok
+test tests::owned_tx_and_owned_signature_paths_succeed ... ok
+test tests::rpc_signature_duplicates_parity_into_y_parity_and_v ... ok
+test tests::tx_and_envelope_layouts_match_observed_offsets ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B research/work-items/RE-001-i3922-evm-rpc-eip2930-tx-ser-298a150/verify.py --check --controls --rebuild
+OK: 0x298a150..0x298a369 (537 B) verified against a6e2897cd051... (raw_equal=457/537, non_reloc=457/457, relocation_qualified=True, 20/20 external witnesses [9 .rodata keys + 11 direct E8 calls], 1 direct caller 0x22da4e5 in FDE 17216)
+OK: 7/7 single-byte tamper controls rejected:
+  - prologue_sub_rsp_0x78: Byte mismatch in prologue and begin_map call opcode at +0x0..+0x10
+  - begin_map_call_disp: Witness disp at +0x10 (insn +0xf, direct call 0x260fbd0 (node115-harness-units-b-260fbd0, begin_map)) resolved to 0x260fbd1, expected 0x260fbd0
+  - cow_tx_cap_niche_offset_0x68: Byte mismatch in begin_map check, Cow<TxEip2930> niche at +0x68, chainId lea at +0x14..+0x48
+  - rodata_gasprice_disp: Witness disp at +0xa2 (insn +0x9f, .rodata JSON key 'gasPrice' (len 8)) resolved to 0x459ac9, expected 0x459ac8
+  - rodata_accesslist_disp: Witness disp at +0x140 (insn +0x13d, .rodata JSON key 'accessList' (len 10)) resolved to 0x601909, expected 0x601908
+  - hash_callee_disp: Witness disp at +0x20d (insn +0x20c, direct call 0x2595d80 (node115-i3922-server-macro-2595d80, 'hash')) resolved to 0x2595d7f, expected 0x2595d80
+  - compiled_sig_niche_tag_2: relocation_qualified dropped to False (equal_non_reloc=456/457)
