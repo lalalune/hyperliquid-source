@@ -396,10 +396,10 @@ class Machine:
 
     def ea(self, rm, form, va):
         _, base, index, scale, disp = rm
+        if form["fs"]:  # FS.base is added to every memory operand, RIP-relative ones included
+            fail(f"fs-relative operand at {va:#x}")
         if base == "rip":
             return (va + form["len"] + disp) & M64
-        if form["fs"]:
-            fail(f"fs-relative operand at {va:#x}")
         at = disp
         if base is not None:
             at += self.regs[base]
@@ -844,19 +844,6 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
-        elif op in (0x0f10, 0x0f11) and (f.get("f2") or f["rep"]):
-            # movsd/movss move 8/4 bytes: a load clears the rest of the
-            # destination, a register form keeps it, and a store touches
-            # only the scalar bytes (not the 16-byte movups form below).
-            rm, count = f["rm"], 8 if f.get("f2") else 4
-            low = (1 << (8 * count)) - 1
-            if rm[0] == "r":
-                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
-                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
-            elif op == 0x0f10:
-                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
-            else:
-                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             if op == 0x0f28 and (f["f2"] or f["rep"]):  # movaps/movapd: F2/F3 is #UD
                 fail(f"movaps/movapd with an F2/F3 prefix at {va:#x}")
