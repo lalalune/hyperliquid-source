@@ -317,11 +317,15 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD2, 0xD3):
+        # 0xD2 is the byte form of the shift-by-CL group (Intel SDM
+        # Vol. 2): same ModRM /digit encoding as 0xD3, operand width
+        # 1. Only 0xD3 was decoded, so 0xD2 was refused even though
+        # Machine.step already executes shifts width-aware.
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
