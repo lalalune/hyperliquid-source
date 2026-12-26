@@ -340,6 +340,18 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x8F and not opsize and not rep and not repne and window[pos] & 0x1F == 8 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 0 and window[pos + 2] in (0x95, 0x96, 0x97, 0x9E, 0x9F):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        name = {0x95: "vpmacsww", 0x96: "vpmacswd", 0x97: "vpmacsdql", 0x9F: "vpmacsdqh", 0x9E: "vpmacsdd"}[window[pos + 2]]
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if value & 0x0F:
+            raise EvidenceError("XOP is4 low nibble at %#x" % va)
+        return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value >> 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1456,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmacsww", "vpmacswd", "vpmacsdql", "vpmacsdqh", "vpmacsdd"):
+            # AMD XOP signed multiply-accumulate
+            # (map 8, pp 0, L=0, W=0; opcodes 95/96/97/9F/9E):
+            # dest, src1 (vvvv), src2 (xmm/memory) and the
+            # accumulator register in is4 bits 7:4 (row.target).
+            # Per AMD APM vol. 4 each destination lane is
+            # wrap(src1 * src2 + accumulator) in signed
+            # arithmetic: vpmacsww uses all 8 word lanes,
+            # vpmacswd the even (low) words into 4 doublewords,
+            # vpmacsdd all 4 doubleword lanes, vpmacsdql the
+            # even (low) doublewords into 2 quadwords and
+            # vpmacsdqh the odd (high) doublewords.
+            src_bits, dst_bits, indices = {
+                "vpmacsww": (16, 16, range(8)),
+                "vpmacswd": (16, 32, (0, 2, 4, 6)),
+                "vpmacsdd": (32, 32, range(4)),
+                "vpmacsdql": (32, 64, (0, 2)),
+                "vpmacsdqh": (32, 64, (1, 3))}[op]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            third = self.xmm[row.target & 15]
+            result = 0
+            for lane, index in enumerate(indices):
+                def signed(value, bits, at):
+                    value = (value >> (bits * at)) & ((1 << bits) - 1)
+                    return value - (1 << bits) if value >> (bits - 1) else value
+                value = (signed(first, src_bits, index)
+                         * signed(second, src_bits, index)
+                         + signed(third, dst_bits, lane))
+                result |= (value & ((1 << dst_bits) - 1)) << (dst_bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
