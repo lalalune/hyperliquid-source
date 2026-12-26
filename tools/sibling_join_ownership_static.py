@@ -62,6 +62,52 @@ Answers, all static and re-derived by analyze() below:
       0x5cf422b / 0x5cf4c6b), so stored x5 handles are joined
       on some paths and abandoned on others.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -661,7 +707,7 @@ def lea_census(data):
     check(set(out) == set(expect), 'lea census coverage mismatch')
     for entry, sites in out.items():
         check(len(sites) == 1, f'entry {entry} lea count != 1')
-        check(int(sites[0]['body'], 16) == expect[entry],
+        check(strict_int(sites[0]['body'], 16) == expect[entry],
               f'entry {entry} lea not in its spawn body')
     return out
 
@@ -690,7 +736,7 @@ def spawn_call_census(data):
     for role, sites in out.items():
         caller = CALLER_OF[role]
         check(len(sites) == 1, f'{role} call count != 1')
-        check(int(sites[0]['body'], 16) == OWNERS[caller][0],
+        check(strict_int(sites[0]['body'], 16) == OWNERS[caller][0],
               f'{role} caller is not {caller}')
     return out
 
@@ -783,7 +829,7 @@ def join_census(data):
     out = _e8_census(data, targets)
     ja = out['join_a']
     check(len(ja) == 1 and
-          int(ja[0]['body'], 16) == OWNERS['join_consumer_a'][0],
+          strict_int(ja[0]['body'], 16) == OWNERS['join_consumer_a'][0],
           'join_a call sites mismatch')
     jx = out['join_x5']
     check(len(jx) == 3, 'join_x5 call count != 3')
@@ -793,16 +839,16 @@ def join_census(data):
           'join_x5 caller bodies mismatch')
     jc = out['join_consumer_a']
     check(len(jc) == 1 and
-          int(jc[0]['body'], 16) == OWNERS['join_consumer_top'][0],
+          strict_int(jc[0]['body'], 16) == OWNERS['join_consumer_top'][0],
           'join_consumer_a call sites mismatch')
     check(len(out['join_consumer_top']) == 2,
           'join_consumer_top call count != 2')
     ins = out['insert_x5']
     check(len(ins) == 1 and
-          int(ins[0]['body'], 16) == OWNERS['caller_x5'][0],
+          strict_int(ins[0]['body'], 16) == OWNERS['caller_x5'][0],
           'insert_x5 call sites mismatch')
     hd = out['handle_drop_a']
-    check(any(int(r['body'], 16) == OWNERS['caller_v2'][0]
+    check(any(strict_int(r['body'], 16) == OWNERS['caller_v2'][0]
               for r in hd),
           'caller_v2 landing pads do not call handle_drop_a')
     rel = relative_map(data)
