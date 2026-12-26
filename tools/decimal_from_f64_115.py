@@ -38,7 +38,7 @@ SCALE_MAX = 28
 
 
 class Machine(cpu.Machine):
-    """Shared evaluator plus ror by an immediate and andps/orps."""
+    """Shared evaluator plus ror by an immediate and andps/orps/xorps."""
 
     def shift(self, kind, value, count, bits):
         if kind != 1:
@@ -53,12 +53,12 @@ class Machine(cpu.Machine):
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
-        if len(key) == 2 and key[1] in (0x54, 0x56):
-            # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
-            # prefix only selects the lane width, the operation is bitwise
+        if len(key) == 2 and key[1] in (0x54, 0x56, 0x57):
+            # andps/orps/xorps (0f 54/56/57) and andpd/orpd/xorpd (66 0f 54/56/57):
+            # the 66h prefix only selects the lane width, the operation is bitwise
             # over all 128 bits either way.  F2/F3 prefixes are #UD here.
             if insn.rep:
-                raise cpu.ToolError(f"prefixed andps/orps at {here:#x} is not modelled")
+                raise cpu.ToolError(f"prefixed andps/orps/xorps at {here:#x} is not modelled")
             reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
             operand = self.operand(insn)
             if operand[0] == "r":
@@ -71,6 +71,11 @@ class Machine(cpu.Machine):
                     raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if key[1] == 0x57 and operand == ("r", reg):
+                # xorps/xorpd of a register with itself is zero even when
+                # the register is unknown, as the shared evaluator had it.
+                self.xmm[reg] = bytes(16)
+                return
             if src is None or self.xmm[reg] is None:
                 # An unknown operand makes the destination unknown, as the
                 # shared evaluator's movups handling does.
@@ -78,6 +83,8 @@ class Machine(cpu.Machine):
                 return
             if key[1] == 0x54:
                 self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
+            elif key[1] == 0x57:
+                self.xmm[reg] = bytes(a ^ b for a, b in zip(self.xmm[reg], src))
             else:
                 self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src))
             return
