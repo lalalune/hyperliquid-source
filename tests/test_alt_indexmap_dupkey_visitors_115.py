@@ -12,7 +12,7 @@ class TestAltIndexMapDupkeyVisitors115(unittest.TestCase):
     def test_manifest_and_offline_lock(self):
         manifest = PKT / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 10)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'README.md', 'bodies.bin', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/allocator-api2/Cargo.toml', 'harness/allocator-api2/src/lib.rs', 'harness/crate_a/Cargo.toml', 'harness/crate_a/src/lib.rs', 'harness/crate_a/src/main.rs', 'harness/crate_a/src/vn.rs', 'harness/crate_b/Cargo.toml', 'harness/crate_b/src/lib.rs', 'harness/crate_b/src/main.rs', 'harness/crate_b/src/vn.rs', 'verify.py'})
         for line in lines:
             expected, rel = line.split("  ", 1)
             actual = hashlib.sha256((PKT / rel).read_bytes()).hexdigest()
