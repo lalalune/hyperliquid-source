@@ -19,7 +19,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 class ConsensusUnjailCooldown2dd3fb0Test(unittest.TestCase):
     def test_01_manifest_and_schema(self) -> None:
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
-        self.assertGreaterEqual(len(manifest), 9)
+        self.assertEqual({line.split("  ", 1)[1] for line in manifest if line.strip()}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/lib.rs', 'harness/b/src/main.rs', 'harness/ext/Cargo.toml', 'harness/ext/src/lib.rs', 'records.json', 'verify.py', '../../../tests/test_consensus_i3926_unjail_cooldown_2dd3fb0_115.py'})
         for line in manifest:
             if not line.strip():
                 continue
