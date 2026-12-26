@@ -590,6 +590,11 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+        if two == 0xF7 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("maskmovdqu memory operand at %#x" % va)
+            return finish("maskmovdqu", ("x", reg), rm, 16)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1451,6 +1456,15 @@ class Machine:
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             lanes = (b"\xff" * size if left[at:at + size] == right[at:at + size] else bytes(size) for at in range(0, 16, size))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
+        elif op == "maskmovdqu":
+            # MASKMOVDQU xmm1, xmm2 (66 0F F7): byte i of xmm1 is
+            # stored at DS:RDI+i only when the sign bit of mask
+            # byte i in xmm2 is set; other bytes are untouched.
+            data, mask = self.xmm[row.a[1]], self.xmm[row.b[1]]
+            for index in range(16):
+                if mask >> (8 * index + 7) & 1:
+                    self.memory.write((self.regs[RDI] + index) & MASK[8], 1,
+                                      data >> (8 * index) & 0xFF)
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
