@@ -547,6 +547,11 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x42:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("mpsadbw", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1454,6 +1459,21 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("mpsadbw"):
+            # SSE4.1 mpsadbw (66 0F 3A 42 imm8): eight word
+            # sums of absolute byte differences between the
+            # stationary source dword selected by imm8[1:0]
+            # and sliding 4-byte blocks of the destination
+            # starting at the dword selected by imm8[2].
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            imm = row.target & 0xFF
+            dest_off = ((imm >> 2) & 1) * 4
+            src_off = (imm & 3) * 4
+            self.xmm[row.a[1]] = sum(
+                sum(abs(((left >> (8 * (dest_off + i + j))) & 0xFF)
+                        - ((right >> (8 * (src_off + j))) & 0xFF))
+                    for j in range(4)) << (16 * i)
+                for i in range(8))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
