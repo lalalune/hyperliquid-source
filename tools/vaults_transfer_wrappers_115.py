@@ -1534,12 +1534,16 @@ class Machine:
                         return bits | (1 << 51)
                     if value < 0:
                         return 0xFFF8000000000000
+                    if value == 0:
+                        return bits  # sqrt(-0.0) is -0.0: preserve the sign
                     return to_bits(value ** 0.5)
                 value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
                 if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
                     return bits | (1 << 22)
                 if value < 0:
                     return 0xFFC00000
+                if value == 0:
+                    return bits & MASK[4]  # sqrt(-0.0) is -0.0: preserve the sign
                 return struct.unpack("<I", struct.pack("<f", value ** 0.5))[0]
             if op == "sqrtsd":
                 self.set_low(row.a[1], sqrt_lane(self.low(row.b), 8))
