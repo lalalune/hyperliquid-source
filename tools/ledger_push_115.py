@@ -473,6 +473,15 @@ def decode_one(code, i, va):
         return done('shl' if reg == 4 else 'shr', (rm, ('r', 1, 8)))
     if b == 0xc3:
         return done('ret', ())
+    if b == 0xc2:
+        # RET imm16: pop the return address, then release imm16 more
+        # stack bytes (callee cleanup). Stack slot size follows the
+        # push/pop convention: 16 with 66 and no REX.W, else 64.
+        v = imm(2)
+        return done('ret', (('i', v[1] & 0xffff),), 16 if (p66 and not w) else 64)
+    if b == 0xc9:
+        # LEAVE: RSP := RBP, then pop RBP (16-bit form with 66).
+        return done('leave', (), 16 if (p66 and not w) else 64)
     if b == 0xc6:
         reg, rm = modrm(8)
         if reg:
@@ -918,8 +927,23 @@ class Machine:
             elif op == 'cdqe':
                 self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
             elif op == 'ret':
-                self.regs[4] += 8
+                # Plain RET pops one 64-bit return address; RET imm16
+                # additionally releases imm16 stack bytes.
+                self.regs[4] = (self.regs[4] + (ins.width // 8 if ops else 8)
+                                + (ops[0][1] if ops else 0)) & U64
                 return
+            elif op == 'leave':
+                # RSP := RBP, then RBP := pop. The 16-bit form moves
+                # only SP/BP and preserves the upper bits of both.
+                if ins.width == 16:
+                    self.regs[4] = self.regs[4] & ~0xffff | self.regs[5] & 0xffff
+                    val = self.load(self.regs[4], 2)
+                    self.regs[4] = self.regs[4] & ~0xffff | (self.regs[4] + 2) & 0xffff
+                    self.wr(('r', 5, 16), val)
+                else:
+                    self.regs[4] = self.regs[5]
+                    self.regs[5] = self.load(self.regs[4], 8)
+                    self.regs[4] = (self.regs[4] + 8) & U64
             elif op == 'nop':
                 pass
             elif op == 'xchg':
