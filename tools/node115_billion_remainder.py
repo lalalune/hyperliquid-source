@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Statically bind one #115 leaf; never execute the captured ELF."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -51,7 +58,7 @@ def decode(body):
         ('c3', 'ret')]
     rows, pos = [], 0
     for spec in specs:
-        prefix, name = bytes.fromhex(spec[0]), spec[1]
+        prefix, name = strict_fromhex(spec[0]), spec[1]
         n = spec[2] if len(spec) == 3 else 0
         if body[pos:pos + len(prefix)] != prefix or pos + len(prefix) + n > len(body):
             raise ValueError('unrecognized instruction or truncated body')
