@@ -559,6 +559,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x17 and opsize and not rep and not repne:
+                # SSE4.1 PTEST (66 0F 38 17): ZF when the AND is zero, CF
+                # when every bit of the destination is also in the source
+                reg, rm = modrm(True)
+                return finish("ptest", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1796,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "ptest":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.zf = (left & right) == 0
+            self.cf = (left & ~right & ((1 << 128) - 1)) == 0
+            self.of = self.sf = self.af = self.pf = False
+            self.unsupported_flags.clear()
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
