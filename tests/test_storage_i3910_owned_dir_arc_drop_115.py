@@ -13,7 +13,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 class StorageOwnedDirArcDrop115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         lines = [ln for ln in (PKT / "MANIFEST.sha256").read_text().splitlines() if ln.strip()]
-        self.assertGreaterEqual(len(lines), 10)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/db/Cargo.toml', 'harness/db/src/lib.rs', 'lsda.bin', 'offline.log', 'placed.bin', 'records.json', 'verify.py'})
         for ln in lines:
             digest, rel = ln.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
