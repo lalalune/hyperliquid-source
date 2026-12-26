@@ -68,11 +68,23 @@ def table(rows: list) -> str:
     return "\n".join(lines) + "\n"
 
 
+def check_distinct_starts(rows: list) -> None:
+    """The 44 records must cover 44 distinct starts (23 counted + 21 dep).
+
+    verify() otherwise only checks the row count, so duplicating one record
+    (and its results.tsv row, which is derived from the same rows) while
+    dropping another start still passes as 44 verified records.
+    """
+    starts = [r["start"] for r in rows]
+    need(len(rows) == 44, f"expected 44 unwind records, got {len(rows)}")
+    need(len(set(starts)) == 44, f"unwind records cover {len(set(starts))} distinct starts, not 44")
+
+
 def verify(self_test: bool = False) -> None:
     doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     need(doc["target_sha256"] == TARGET_SHA256, "target_sha256 mismatch")
     rows = doc["records"]
-    need(len(rows) == 44, f"expected 44 unwind records, got {len(rows)}")
+    check_distinct_starts(rows)
     need((HERE / "results.tsv").read_text(encoding="utf-8") == table(rows), "results.tsv != records.json")
 
     image = unwind.load_target()
