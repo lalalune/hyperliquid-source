@@ -273,6 +273,14 @@ def decode(image, va):
             # touch the wrong register's low byte.
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
+    elif two and op == 0x0fb7:
+        # MOVZX r16/r32/r64, r/m16 (0F B7): the word sibling of
+        # the 0F B6 byte form above.  Only the low 16 bits of the
+        # source are read; a 32/64-bit destination is zero-filled
+        # above them, while the 66h r16 form leaves bits 63:16 of
+        # the destination untouched.  EFLAGS are not affected.
+        reg, rm, _ = modrm()
+        kw.update(op='movzx16', reg=reg, rm=rm)
     elif two and 0x0fc8 <= op <= 0x0fcf:
         # BSWAP r32/r64 (0F C8+rd): the 66h r16 form's result is
         # undefined (Intel SDM), so refuse it; REX.W overrides 66h
@@ -485,6 +493,8 @@ class Machine:
                 self.jumps.append((pc, nxt))
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+            elif op == 'movzx16':
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'shl':
                 count = ins.imm & 31
                 a = self.get(ins.rm, 1)

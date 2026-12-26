@@ -241,6 +241,14 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
+    elif two and op == 0x0fb7 and not rep_f2:
+        # MOVZX r16/r32/r64, r/m16 (0F B7): the word sibling of
+        # the 0F B6 byte form above.  Only the low 16 bits of the
+        # source are read; a 32/64-bit destination is zero-filled
+        # above them, while the 66h r16 form leaves bits 63:16 of
+        # the destination untouched.  EFLAGS are not affected.
+        reg, rm, _ = modrm()
+        kw.update(op='movzx16', reg=reg, rm=rm)
     elif two and op == 0x0f95:
         reg, rm, _ = modrm()  # the processor ignores the reg bits
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
@@ -468,6 +476,8 @@ class Machine:
                 self.jumps.append((pc, nxt))
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+            elif op == 'movzx16':
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'shl':
                 a, n = self.get(ins.rm, 1), ins.imm & 31
                 r = (a << n) & 0xff
