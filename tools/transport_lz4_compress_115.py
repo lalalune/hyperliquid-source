@@ -555,6 +555,21 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xF6 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psadbw", ("x", reg), rm, 16)
+        if two == 0xF4 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmuludq", ("x", reg), rm, 16)
+        if two == 0xF5 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmaddwd", ("x", reg), rm, 16)
+        if two == 0xE0 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pavgb", ("x", reg), rm, 16)
+        if two == 0xE3 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pavgw", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1452,6 +1467,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("psadbw", "pmuludq", "pmaddwd", "pavgb", "pavgw"):
+            # Packed multiply-add/average/sad (66 0F E0 pavgb,
+            # 66 0F E3 pavgw, 66 0F F4 pmuludq, 66 0F F5
+            # pmaddwd, 66 0F F6 psadbw).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op in ("pavgb", "pavgw"):
+                size = 8 if op == "pavgb" else 16
+                lanes = 128 // size
+                mask = (1 << size) - 1
+                self.xmm[row.a[1]] = sum(
+                    (((left >> (size * i)) & mask)
+                     + ((right >> (size * i)) & mask) + 1) // 2
+                    << (size * i) for i in range(lanes))
+            elif op == "pmuludq":
+                self.xmm[row.a[1]] = (
+                    (left & MASK[4]) * (right & MASK[4])
+                    | ((left >> 64) & MASK[4])
+                    * ((right >> 64) & MASK[4]) << 64)
+            elif op == "pmaddwd":
+                def _s16(value, i):
+                    lane = (value >> (16 * i)) & 0xFFFF
+                    return lane - 0x10000 if lane & 0x8000 else lane
+                self.xmm[row.a[1]] = sum(
+                    ((_s16(left, 2 * i) * _s16(right, 2 * i)
+                      + _s16(left, 2 * i + 1)
+                      * _s16(right, 2 * i + 1)) & MASK[4])
+                    << (32 * i) for i in range(4))
+            else:  # psadbw
+                def _sad(shift):
+                    return sum(
+                        abs(((left >> (shift + 8 * i)) & 0xFF)
+                            - ((right >> (shift + 8 * i)) & 0xFF))
+                        for i in range(8))
+                self.xmm[row.a[1]] = _sad(0) | _sad(64) << 64
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
