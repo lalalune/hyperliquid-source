@@ -25,6 +25,52 @@ the ELF file, runs the real machine code with the repository's concrete x86-64 e
 here with lock, por, movmskps, not, div and the signed condition codes), and compares every case
 with one pure-Python model.  The binary is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -227,7 +273,7 @@ def model(c, keccak_empty, mut=frozenset()):
                 out["tag"] = 2
                 return res
             st["gas"] = r15
-        warm_hint = int(spec >= (6 if "spec6" in mut else 7) and r15 < cost[0x80])
+        warm_hint = strict_int(spec >= (6 if "spec6" in mut else 7) and r15 < cost[0x80])
         ev.append(("load", c["target"], warm_hint))
         resp = c["resp"][0]
         s1 = resp["status"]
@@ -273,7 +319,7 @@ def model(c, keccak_empty, mut=frozenset()):
                 c80n = cost[0x80] + r13
                 if c80n >> 64:
                     raise Panic("cb19")
-                ev.append(("load", addr, int(r15 <= c80n if "le" in mut else r15 < c80n)))
+                ev.append(("load", addr, strict_int(r15 <= c80n if "le" in mut else r15 < c80n)))
                 resp2 = c["resp"][1]
                 if resp2["status"] == 2:
                     dec(held)
@@ -327,7 +373,7 @@ def model(c, keccak_empty, mut=frozenset()):
             if r8 >> 64:
                 r8 = r8 if "wrap" in mut else M64
         out["b0"], out["w8"], out["hash"] = held, r8 & M64, hash_
-        out["flag"] = int(rbx == 0) if "flagneg" in mut else int(rbx != 0)
+        out["flag"] = strict_int(rbx == 0) if "flagneg" in mut else strict_int(rbx != 0)
         return res
     except Panic as p:
         res["kind"] = "panic:" + {"cace": "64df570", "caf8": "64df520", "cb10": "64df520", "cb19": "64df520", "cb01": "64df878"}.get(str(p), str(p))
@@ -682,7 +728,7 @@ def generate(out_dir, n_cases=6400, pool=300):
             cor = Run(image, which, override={h["start"] + 0x14: 0x74})
             c0 = pool_cases[0]
             try:
-                caught = int(bool(compare(c0, cor.observe(c0), model(c0, keccak))))
+                caught = strict_int(bool(compare(c0, cor.observe(c0), model(c0, keccak))))
             except (ToolError, Boundary, KeyError, AssertionError):
                 caught = 1
             ctl_rows.append((which, "byte-corruption", caught))
