@@ -11,6 +11,13 @@ binary, a .got slot consumed by one indirect call inside FDE
 0x38d9c60, together with the tag-argument provenance at both sites,
 without executing the captured code.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -133,7 +140,7 @@ def _pin(body, base, va, hexbytes, what):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
         raise ValueError('_pin requires exact body/base/va/hexbytes/what')
-    want = bytes.fromhex(hexbytes)
+    want = strict_fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
@@ -262,7 +269,7 @@ def analyze(data):
     for role in ('caller_a', 'caller_b'):
         start = OWNERS[role][0]
         _pin(bodies[role], start, start, CALLER_PREFIX[role], f'{role} forwarding prefix')
-        site = start + len(bytes.fromhex(CALLER_PREFIX[role]))
+        site = start + len(strict_fromhex(CALLER_PREFIX[role]))
         if _call_target(bodies[role], start, site) != SERIALIZER[0]:
             raise ValueError(f'{role} call target mismatch')
     census_targets = {'serializer': SERIALIZER[0], 'caller_a': CALLER_A[0],
@@ -381,7 +388,7 @@ def analyze(data):
     if _branch_target(gbody, GRAND_B_CALLER[0], GBC_CALL_SITE, 6, 2) != GRAND_B_SLOT:
         raise ValueError('grand_b_caller indirect call does not target the grand_b slot')
     for pat in ('0fb6ae1d010000', '40886c240f', '0fb654240f'):
-        if gbody.count(bytes.fromhex(pat)) != 1:
+        if gbody.count(strict_fromhex(pat)) != 1:
             raise ValueError(f'grand_b_caller tag byte pattern {pat} is not unique')
     # Top_caller FDE (boundary): the container it passes to the top FDE
     # is assembled on its own stack immediately before the call. Its
