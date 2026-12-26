@@ -158,8 +158,14 @@ def relative_relocations(data):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    secs = [s for s in sections(data) if s['name'] == '.text']
+    if len(secs) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = secs[0]
+    code = data[sec['offset']:sec['offset'] + sec['size']]
+    if sec['offset'] < 0 or sec['size'] < 0 or len(code) != sec['size']:
+        raise ValueError('.text section is truncated')
+    return sec['address'], code
 
 
 def slot_calls(data, slot):
