@@ -1169,7 +1169,7 @@ def generate(out_dir, data=None):
                                 hex(c.lsda or 0), ','.join(hex(p) for p in pads)]
                                + [hex(c.by_role[r]) for r in ROLES]
                                + [','.join(f'{s:#x}={SLOTS[s][0]}->{c.slot_targets[s]:#x}' for s in sorted(c.slots))]))
-    (out / 'copies.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'copies.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
 
     # tables.tsv: marker tag -> arm (offset from function start), per copy ------
     lines = ['table\ttag\t' + '\t'.join(f'{c.label}_arm_off' for c in copies) + '\tsame']
@@ -1180,7 +1180,7 @@ def generate(out_dir, data=None):
         offs = [c.ext_arms[t] - c.start for c in copies]
         lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + '\t'.join(hex(o) for o in offs)
                      + f'\t{int(len(set(offs)) == 1)}')
-    (out / 'tables.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'tables.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     ud2 = [i.va - base.start for i in base.insns if i.op == 'ud2']
     arm_groups = {}
     for t in range(MARKER_TABLE_LEN):
@@ -1191,7 +1191,7 @@ def generate(out_dir, data=None):
     lines = ['off\tsize\tbytes\top']
     for ins in base.insns:
         lines.append(f'{ins.va - base.start:#05x}\t{ins.size}\t{ins.raw.hex()}\t{ins.op}')
-    (out / 'insns.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'insns.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
 
     # cases ---------------------------------------------------------------------
     cases = build_cases()
@@ -1209,7 +1209,7 @@ def generate(out_dir, data=None):
         lines.append('\t'.join([str(i), inp.hex() or '-', fmt(peek) if peek else '-', hex(depth), str(flag),
                                 fmt(knob), fmt(want[0]), fmt(want[1]) or '-', fmt(want[2])]
                                + ['ok' if g else 'MISMATCH' for g in got_all]))
-    (out / 'cases.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'cases.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
 
     # coverage --------------------------------------------------------------------
     lines = ['copy\toff\top\treason']
@@ -1228,7 +1228,7 @@ def generate(out_dir, data=None):
                 why = 'unexplained'
             residue[why] = residue.get(why, 0) + (c.label == 'C1')
             lines.append(f'{c.label}\t{ins.va - c.start:#05x}\t{ins.op}\t{why}')
-    (out / 'coverage.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'coverage.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     covered = {c.label: len([i for i in c.insns if i.va in cover[c.label]]) for c in copies}
 
     # negative controls --------------------------------------------------------------
@@ -1245,7 +1245,7 @@ def generate(out_dir, data=None):
         first = run_mutant(data, img, base, site, cases, rows)
         img_killed += first is not None
         lines.append(f'image\t{what} ^0x01\t{int(first is not None)}\t{first if first is not None else "-"}')
-    (out / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'mutants.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
 
     summary = {
         'binary_sha256': SHA256,
@@ -1271,7 +1271,7 @@ def generate(out_dir, data=None):
                        'visit_str/visit_bytes, drops) are not reconstructed here. Landing pads are not executed. '
                        'Role names are inferences from argument shapes and sibling packets.',
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return summary, bad
 
 
