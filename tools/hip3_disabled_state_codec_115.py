@@ -297,9 +297,11 @@ def decode(image, va):
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and op == 0xf7:
         reg, rm, sub = modrm()
-        if sub != 3:
+        if sub not in (2, 3):
             raise Reject('unsupported f7 form at 0x%x' % va)
-        kw.update(op='neg', rm=rm)
+        # F7 /2 NOT is the bitwise sibling of F7 /3 NEG: same
+        # operand widths and r/m forms, but EFLAGS untouched.
+        kw.update(op='not' if sub == 2 else 'neg', rm=rm)
     elif two and op == 0x0fa3:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -614,6 +616,8 @@ class Machine:
                 r = (-a) & m
                 self.setflags(r, size, a != 0, a == (1 << (8 * size - 1)))
                 self.put(ins.rm, r, size)
+            elif op == 'not':
+                self.put(ins.rm, (~self.get(ins.rm, size)) & m, size)
             elif op == 'bt':
                 bit = self.regs[ins.reg] & (8 * size - 1)
                 self.cf = bool((self.get(ins.rm, size) >> bit) & 1)
