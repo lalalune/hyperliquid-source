@@ -252,6 +252,12 @@ def decode(image, va):
         # unprefixed MMX form and F2/F3 forms stay refused.
         reg, rm, _ = modrm()
         kw.update(op='psubusb', reg=reg, rm=rm, size=16)
+    elif two and op == 0x0fef and opsize16:
+        # PXOR xmm, xmm/m128 (66 0F EF): packed bitwise XOR.  The
+        # 66h prefix is mandatory for the xmm form; the unprefixed
+        # MMX form (no mm register state here) stays refused.
+        reg, rm, _ = modrm()
+        kw.update(op='pxor', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -496,6 +502,15 @@ class Machine:
                     b = (src >> (8 * k)) & 0xff
                     out |= max(a - b, 0) << (8 * k)
                 self.xmm[ins.reg] = out
+            elif op == 'pxor':
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('misaligned pxor at 0x%x' % pc)
+                    src = self.load(addr, 16)
+                else:
+                    src = self.xmm[ins.rm[1]]
+                self.xmm[ins.reg] ^= src
             elif op == 'movsd_load':
                 self.xmm[ins.reg] = self.get(ins.rm, 8)
             elif op == 'movsd_store':
