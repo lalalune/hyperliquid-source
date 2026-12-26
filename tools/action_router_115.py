@@ -10,6 +10,52 @@ result copy and the callee-saved registers against the model.  Nothing from
 the binary is executed natively and no other program is invoked.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import hashlib
 import json
@@ -34,7 +80,7 @@ RECORD_FN = 0x5c84210
 M64 = (1 << 64) - 1
 
 # Handler entry per variant index (arm call targets, read from the arm bytes).
-HANDLERS = tuple(int(x, 16) for x in (
+HANDLERS = tuple(strict_int(x, 16) for x in (
     '2c11290 2c05c70 2c12050 2c0ede0 2c1fd40 2c03ed0 2c182b0 2c0da60 2c1c240 2c08ad0 '
     '2c18c40 2c1d070 2c09ff0 2c07730 2c168e0 2c0d190 2c06da0 2c0f350 2c06530 2c08600 '
     '2c1da50 2c13570 2c1df30 2c143d0 2c04e30 2c1aee0 2c1b320 2c0e9a0 2c12c10 2c09980 '
