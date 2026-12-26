@@ -5,6 +5,13 @@ This is a deliberately bounded extractor, not a disassembler or a node emulator.
 It never executes the target. Instruction sites were selected by static inspection;
 the file, FDE bodies, opcodes, transfers and selected constants are checked again.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -703,7 +710,7 @@ def build(data):
 
     constant_rows = []
     for label, site, prefix_hex, width, signed in CONSTANTS:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         whole = at(data, secs, site, len(prefix) + width)
         if not whole.startswith(prefix):
             raise ValueError('selected immediate opcode mismatch')
