@@ -202,6 +202,37 @@ def check_relocations():
             fail("unexpected relocation mentioning the routine: %s" % line)
 
 
+def callers_mismatch(rows):
+    """First problem with retained callers.tsv rows, else None. Per-row
+    checks plus a total count let a duplicated site replace an omitted
+    one, and the target column was never checked."""
+    if len(rows) != 28:
+        return "callers.tsv must hold 28 sites, got %d" % len(rows)
+    seen = []
+    for row in rows:
+        site, target, caller, kind = row.split("\t")
+        if target != "0x5d51010":
+            return "callers.tsv target mismatch: %s" % row
+        seen.append((int(site, 16), kind))
+        if kind == "call":
+            if int(site, 16) not in EXPECTED_CALLERS:
+                return "callers.tsv unknown call site: %s" % row
+            start, stop = EXPECTED_CALLERS[int(site, 16)]
+            if caller != "%#x..%#x" % (start, stop):
+                return "callers.tsv row mismatch: %s" % row
+        elif kind == "jump":
+            start, stop = EXPECTED_TAIL_CALLER
+            if int(site, 16) != 0x5D51AAA or caller != "%#x..%#x" % (start, stop):
+                return "callers.tsv tail row mismatch: %s" % row
+        else:
+            return "callers.tsv unknown kind: %s" % row
+    expected = [(site, "call") for site in EXPECTED_CALLERS]
+    expected.append((0x5D51AAA, "jump"))
+    if sorted(seen) != sorted(expected):
+        return "callers.tsv sites differ from the census"
+    return None
+
+
 def check_census():
     out = subprocess.run(
         [sys.executable, str(PACKET / "census.py")],
@@ -232,20 +263,9 @@ def check_census():
         if want not in out:
             fail("census caller mismatch, missing %r" % want)
     rows = (PACKET / "callers.tsv").read_text().splitlines()[1:]
-    if len(rows) != 28:
-        fail("callers.tsv must hold 28 sites, got %d" % len(rows))
-    for row in rows:
-        site, _target, caller, kind = row.split("\t")
-        if kind == "call":
-            start, stop = EXPECTED_CALLERS[int(site, 16)]
-            if caller != "%#x..%#x" % (start, stop):
-                fail("callers.tsv row mismatch: %s" % row)
-        elif kind == "jump":
-            start, stop = EXPECTED_TAIL_CALLER
-            if int(site, 16) != 0x5D51AAA or caller != "%#x..%#x" % (start, stop):
-                fail("callers.tsv tail row mismatch: %s" % row)
-        else:
-            fail("callers.tsv unknown kind: %s" % row)
+    bad = callers_mismatch(rows)
+    if bad is not None:
+        fail(bad)
 
 
 def check_records():
