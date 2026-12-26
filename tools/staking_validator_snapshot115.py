@@ -538,6 +538,31 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0F:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("palignr", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0E:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pblendw", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x40:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("dpps", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x41:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("dppd", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x21:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("insertps", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1492,6 +1517,63 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("palignr", "pblendw", "dpps", "dppd", "insertps"):
+            # SSSE3/SSE4.1 imm8 forms (66 0F 3A 0F palignr,
+            # 0E pblendw, 40 dpps, 41 dppd, 21 insertps).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            imm = row.target & 0xFF
+            if op == "palignr":
+                if imm >= 32:
+                    self.xmm[row.a[1]] = 0
+                else:
+                    joined = (left << 128) | right
+                    self.xmm[row.a[1]] = (
+                        (joined >> (8 * imm)) & ((1 << 128) - 1))
+            elif op == "pblendw":
+                self.xmm[row.a[1]] = sum(
+                    (((right if imm >> i & 1 else left)
+                      >> (16 * i)) & 0xFFFF) << (16 * i)
+                    for i in range(8))
+            elif op == "insertps":
+                count_s, count_d = (imm >> 6) & 3, (imm >> 4) & 3
+                if row.b[0] == "x":
+                    value = (right >> (32 * count_s)) & MASK[4]
+                else:
+                    value = self.get(row.b, 4)
+                result = ((left & ~(MASK[4] << (32 * count_d)))
+                          | value << (32 * count_d))
+                for i in range(4):
+                    if imm >> i & 1:
+                        result &= ~(MASK[4] << (32 * i))
+                self.xmm[row.a[1]] = result
+            elif op == "dpps":
+                total = 0.0
+                for i in range(4):
+                    if imm >> (4 + i) & 1:
+                        a = struct.unpack("<f", struct.pack(
+                            "<I", (left >> (32 * i)) & MASK[4]))[0]
+                        b = struct.unpack("<f", struct.pack(
+                            "<I", (right >> (32 * i)) & MASK[4]))[0]
+                        total += a * b
+                packed = struct.unpack(
+                    "<I", struct.pack("<f", total))[0]
+                self.xmm[row.a[1]] = sum(
+                    (packed if imm >> i & 1 else 0) << (32 * i)
+                    for i in range(4))
+            else:
+                total = 0.0
+                for i in range(2):
+                    if imm >> (4 + i) & 1:
+                        a = struct.unpack("<d", struct.pack(
+                            "<Q", (left >> (64 * i)) & MASK[8]))[0]
+                        b = struct.unpack("<d", struct.pack(
+                            "<Q", (right >> (64 * i)) & MASK[8]))[0]
+                        total += a * b
+                packed = struct.unpack(
+                    "<Q", struct.pack("<d", total))[0]
+                self.xmm[row.a[1]] = sum(
+                    (packed if imm >> i & 1 else 0) << (64 * i)
+                    for i in range(2))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
