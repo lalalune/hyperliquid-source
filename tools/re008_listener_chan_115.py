@@ -376,6 +376,72 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x54, 0x55):
+        # AVX512F/VL special-value fixup, 128-bit unmasked
+        # (EVEX.128.66.0F3A: 54 vfixupimmps/pd, 55
+        # vfixupimmss/sd, W=0 single / W=1 double, imm8):
+        # dest in ModRM reg is also the first source,
+        # classified source in EVEX.vvvv/V' (cc), table
+        # in r/m, imm8 in target.  Only aaa=0, z=0, b=0,
+        # L'L=00 (P2 exactly 0x08) accepted; registers
+        # above xmm15 raise EvidenceError (no k regs).
+        # Disp8 scaled by operand size: 16 packed, 4
+        # scalar single, 8 scalar double.
+        op = {(0x54, 0): "vfixupimmps", (0x54, 1): "vfixupimmpd",
+              (0x55, 0): "vfixupimmss", (0x55, 1): "vfixupimmsd"}[
+                  (window[pos + 3], window[pos + 1] >> 7)]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        disp_scale = 16 if window[pos + 3] == 0x54 else (8 if window[pos + 1] & 0x80 else 4)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vfixupimm register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vfixupimm register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16,
+                      cc=src, target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,6 +1499,82 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfixupimmps", "vfixupimmpd", "vfixupimmss", "vfixupimmsd"):
+            # AVX512F/VL special-value fixup, 128-bit
+            # unmasked (EVEX.128.66.0F3A 54/55 imm8):
+            # dest is also the first source, the vvvv
+            # source (row.cc) is classified per element
+            # (0 qNaN, 1 sNaN, 2 zero, 3 +1, 4 -inf,
+            # 5 +inf, 6 negative finite, 7 positive
+            # finite), and the matching nibble of the
+            # r/m table element selects the response:
+            # 0 keep dest, 1 pass classified source,
+            # 2 quiet it, 3 indefinite qNaN, 4 -inf,
+            # 5 +inf, 6 inf with its sign, 7 -0, 8 +0,
+            # 9 -1, 10 +1, 11 0.5, 12 90, 13 pi/2,
+            # 14 max finite, 15 -max finite.  Scalar
+            # forms fix the low element and take the
+            # upper bits from the vvvv source.  The
+            # imm8 (row.target) does not affect the
+            # result.  Native-verified on AVX512F/VL.
+            double = op in ("vfixupimmpd", "vfixupimmsd")
+            scalar = op in ("vfixupimmss", "vfixupimmsd")
+            bits = 64 if double else 32
+            mask = (1 << bits) - 1
+            sign_bit = 1 << (bits - 1)
+            exp_mask = ((1 << (11 if double else 8)) - 1) << (52 if double else 23)
+            mant_mask = (1 << (52 if double else 23)) - 1
+            quiet = 1 << (51 if double else 22)
+            one = 0x3FF0000000000000 if double else 0x3F800000
+            consts = {
+                3: 0xFFF8000000000000 if double else 0xFFC00000,
+                4: 0xFFF0000000000000 if double else 0xFF800000,
+                5: 0x7FF0000000000000 if double else 0x7F800000,
+                7: sign_bit, 8: 0,
+                9: 0xBFF0000000000000 if double else 0xBF800000,
+                10: one,
+                11: 0x3FE0000000000000 if double else 0x3F000000,
+                12: 0x4056800000000000 if double else 0x42B40000,
+                13: 0x3FF921FB54442D18 if double else 0x3FC90FDB,
+                14: 0x7FEFFFFFFFFFFFFF if double else 0x7F7FFFFF,
+                15: 0xFFEFFFFFFFFFFFFF if double else 0xFF7FFFFF}
+            count = 1 if scalar else 128 // bits
+            first = self.xmm[row.a[1]]
+            classified = self.xmm[row.cc]
+            table = self.vector(row.b)
+            result = classified & ~mask if scalar else 0
+            for lane in range(count):
+                shift = bits * lane
+                a_elem = (first >> shift) & mask
+                b_elem = (classified >> shift) & mask
+                c_elem = (table >> shift) & mask
+                exp = b_elem & exp_mask
+                mant = b_elem & mant_mask
+                if exp == exp_mask and mant:
+                    token = 0 if mant & quiet else 1
+                elif exp == exp_mask:
+                    token = 4 if b_elem & sign_bit else 5
+                elif not (exp or mant):
+                    token = 2
+                elif b_elem == one:
+                    token = 3
+                elif b_elem & sign_bit:
+                    token = 6
+                else:
+                    token = 7
+                code = (c_elem >> (4 * token)) & 15
+                if code == 0:
+                    value = a_elem
+                elif code == 1:
+                    value = b_elem
+                elif code == 2:
+                    value = (b_elem & sign_bit) | exp_mask | quiet | mant
+                elif code == 6:
+                    value = (b_elem & sign_bit) | exp_mask
+                else:
+                    value = consts[code]
+                result |= value << shift
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
