@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **76/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17411 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17418 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,15 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 78,713,665/83,719,936 | 94.02022% |
 | Target .text bytes raw-equal | 77,303,082/83,719,936 | 92.33533% |
 | Target .text bytes relocation-qualified | 78,665,482/83,719,936 | 93.96266% |
-| Non-.text file-backed bytes compared | 20,430,351/22,176,096 | 92.12781% |
-| Non-.text file-backed bytes raw-equal | 20,430,351/22,176,096 | 92.12781% |
-| Whole-ELF bytes compared | 99,144,016/105,896,032 | 93.62392% |
-| Whole-ELF bytes raw-equal | 97,733,433/105,896,032 | 92.29187% |
+| Non-.text file-backed bytes compared | 20,431,167/22,176,096 | 92.13149% |
+| Non-.text file-backed bytes raw-equal | 20,431,167/22,176,096 | 92.13149% |
+| Whole-ELF bytes compared | 99,144,832/105,896,032 | 93.62469% |
+| Whole-ELF bytes raw-equal | 97,734,249/105,896,032 | 92.29265% |
 | First-party .text bytes compared | 30,454,519/83,719,936 | 36.37666% |
 | Indexed unwind starts with a comparison window at the same address | 134,271/135,313 | 99.22993% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,309/17,411 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,316/17,418 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -121,7 +121,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 78,713,665/83,719,936 bytes (94.02022%). Raw-equal positions: 77,303,082/83,719,936 (92.33533%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,430,351/22,176,096 bytes (92.12781%). Raw-equal positions: 20,430,351/22,176,096 (92.12781%).
+Compared non-.text file-backed data: 20,431,167/22,176,096 bytes (92.13149%). Raw-equal positions: 20,431,167/22,176,096 (92.13149%).
 
 Of 135,313 node #115 unwind-index entries, 134,271 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -129190,7 +129190,7 @@ Of 135,313 node #115 unwind-index entries, 134,271 start at the address of a com
 | [serde_core Serializer::collect_seq (default body) into serde's buffered Content over L1Map<ReferenceOracleScalar, UnvalidatedReferenceOracleConfigChange>, the `s` map of VoteGlobalAction TT; keys written as the unit variants usdtUsdcPx / nativePx (0x5028680)](../research/work-items/RE-010-i3912-tt-scalar-map-writers-115/records.json) | `0x5028680..0x5028c23` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 1,325/1,443 (91.82%) |
 | [Exchange global vote: clear a passed round of a special action, second copy (0x53d6b30)](../research/work-items/RE-010-node115-exchange-vote-clear-53d6b30/census.json) | `0x53d6b30..0x53d6c4c` | Independent Rust 1.95.0 harness | 228/284 (80.28%) |
 | [serde_json Value::serialize into a Vec<u8> JSON serializer (0x159ce70)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x159ce70..0x159d51e` | published-crate rebuild (serde_json 1.0.154 with preserve_order, rustc 1.95.0 ThinLTO, codegen-units 6 for the harness crate) | 1,594/1,710 (93.22%) |
-| [serde_json Value::serialize into a Vec<u8> JSON serializer (0x173edc0)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x173edc0..0x173f53f` | rustc 1.95.0 ThinLTO vendored crate section | 1,805/1,919 (94.06%) |
+| [serde_json 1.0.154 Value::serialize<&mut Serializer<&mut Vec<u8>>> CGU variant 2 (0x173edc0, 1,919 B)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x173edc0..0x173f53f` | rustc 1.95.0 ThinLTO vendored crate section | 1,805/1,919 (94.06%) |
 | [Prune vote rounds below the cutoff and return removed rounds (0x28ad910)](../research/work-items/RE-001-i3914-round-prune-115/records.json) | `0x28ad910..0x28ae256` | Rust 1.95.0 round prune on 96-byte rows, 35 measured relocation placements | 2,374/2,374 (100.00%) |
 | [Digest vote insertion (0x28aeac0)](../research/work-items/RE-001-i3914-digest-vote-pair-115/traversal.json) | `0x28aeac0..0x28b02a9` | Rust 1.95.0 generic vote tracker, 48 measured #115 relocation placements, exact after placement | 6,121/6,121 (100.00%) |
 | [Digest vote insertion (0x28b2f10)](../research/work-items/RE-001-i3914-digest-vote-pair-115/traversal.json) | `0x28b2f10..0x28b46f9` | Rust 1.95.0 generic vote tracker, 48 measured #115 relocation placements, exact after placement | 6,121/6,121 (100.00%) |
@@ -134425,13 +134425,13 @@ Of 135,313 node #115 unwind-index entries, 134,271 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (217,294 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (217,300 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
-| `.eh_frame` | 54,721 | 7,661,416/7,661,416 (100.00%) | 0 |
+| `.eh_frame` | 54,723 | 7,661,788/7,661,788 (100.00%) | 0 |
 | `.rodata` | 39,551 | 7,638,861/7,638,861 (100.00%) | 0 |
-| `.gcc_except_table` | 39,621 | 2,474,569/2,474,569 (100.00%) | 0 |
+| `.gcc_except_table` | 39,625 | 2,475,013/2,475,013 (100.00%) | 0 |
 | `.eh_frame_hdr` | 51,186 | 1,071,772/1,071,772 (100.00%) | 0 |
 | `.data.rel.ro` | 25,277 | 890,416/890,416 (100.00%) | 370,096 |
 | `.rela.dyn` | 6,275 | 591,720/591,720 (100.00%) | 0 |
