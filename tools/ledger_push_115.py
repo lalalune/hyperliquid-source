@@ -16,6 +16,22 @@ writes evidence.json, instructions.tsv, vectors.tsv, controls.tsv and measure.js
 used: no objdump, readelf or other external program runs, so the results cannot depend on a binutils version.
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -742,7 +758,7 @@ class Machine:
             self.xmm[ops[0][1]] = [0, 0]
         elif op == 'cvtsi2sd':
             # No REX.W means a signed 32-bit source, sign-extended.
-            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
+            self.xmm[ops[0][1]][0] = f2b(strict_float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
