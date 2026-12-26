@@ -566,6 +566,38 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x38:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pminsb", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x39:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pminsd", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3A:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pminuw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3B:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pminud", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3C:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmaxsb", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3D:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmaxsd", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3E:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmaxuw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3F:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmaxud", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1463,6 +1495,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            # SSE4.1 packed min/max (66 0F 38 38 pminsb,
+            # 39 pminsd, 3A pminuw, 3B pminud, 3C pmaxsb,
+            # 3D pmaxsd, 3E pmaxuw, 3F pmaxud).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            shapes = {"pminsb": (8, True), "pminsd": (32, True),
+                      "pminuw": (16, False), "pminud": (32, False),
+                      "pmaxsb": (8, True), "pmaxsd": (32, True),
+                      "pmaxuw": (16, False), "pmaxud": (32, False)}
+            size, signed = shapes[op]
+            mask = (1 << size) - 1
+            def _lane(value, i):
+                lane = (value >> (size * i)) & mask
+                if signed and lane >> (size - 1):
+                    lane -= 1 << size
+                return lane
+            pick = min if op.startswith("pmin") else max
+            self.xmm[row.a[1]] = sum(
+                (pick(_lane(left, i), _lane(right, i)) & mask)
+                << (size * i) for i in range(128 // size))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
