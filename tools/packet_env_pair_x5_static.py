@@ -470,7 +470,7 @@ def build_records(data):
 
 
 def canonical(records):
-    return json.dumps(records, indent=1, sort_keys=True) + '\n'
+    return json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n'
 
 
 def load_records():
