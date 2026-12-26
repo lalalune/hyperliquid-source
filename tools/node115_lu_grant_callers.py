@@ -118,14 +118,18 @@ def census(data, by_name):
     got_calls = 0
     got_jmps = 0
     site_set = set()
-    for i in range(len(text) - 6):
+    # Every position: a 5-byte E8 ending at the .text end (i ==
+    # len(text) - 5) and a 6-byte FF 15/25 ending there (i ==
+    # len(text) - 6) are complete sites; range(len(text) - 6)
+    # stopped one short and missed both.
+    for i in range(len(text) - 4):
         b0 = text[i]
         b1 = text[i + 1]
-        if b0 == 0xE8:
+        if b0 == 0xE8 and i + 5 <= len(text):
             (rel,) = struct.unpack_from("<i", text, i + 1)
             if base + i + 5 + rel == GRANT_FDE:
                 e8 += 1
-        elif b0 == 0xFF and b1 in (0x15, 0x25):
+        elif b0 == 0xFF and b1 in (0x15, 0x25) and i + 6 <= len(text):
             (disp,) = struct.unpack_from("<i", text, i + 2)
             if base + i + 6 + disp == GRANT_SLOT:
                 got += 1
