@@ -280,6 +280,11 @@ def decode(image, va):
     elif two and op == 0x0fbc and rep:
         reg, rm, _ = modrm()
         kw.update(mn='tzcnt', a=('r', reg), b=rm)
+    elif two and op == 0x0fbd and rep:
+        # LZCNT is the F3-prefixed sibling of TZCNT (F3 0F BC); the
+        # unprefixed 0F BD is BSR and stays unmodelled.
+        reg, rm, _ = modrm()
+        kw.update(mn='lzcnt', a=('r', reg), b=rm)
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
     kw['length'] = i
@@ -590,6 +595,12 @@ class Machine:
             elif mn == 'tzcnt':
                 v = self.get(ins.b, size)
                 r = (v & -v).bit_length() - 1 if v else 8 * size
+                self.flags(r, size, v == 0, None)
+                self.pf = None
+                self.put(ins.a, r, size)
+            elif mn == 'lzcnt':
+                v = self.get(ins.b, size)
+                r = 8 * size - v.bit_length() if v else 8 * size
                 self.flags(r, size, v == 0, None)
                 self.pf = None
                 self.put(ins.a, r, size)
