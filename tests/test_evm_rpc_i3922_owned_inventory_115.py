@@ -11,6 +11,7 @@ PKT = ROOT / 'research/work-items/RE-011-i3922-evm-rpc-owned-inventory'
 
 class OwnedInventory115Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {'README.md', 'inventory.py', 'inventory.tsv', 'offline.log'})
         for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
