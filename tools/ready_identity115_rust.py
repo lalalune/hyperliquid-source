@@ -1,4 +1,50 @@
 """Node115 qualified ready-vector identity relation; captured artifacts stay inert."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 from pathlib import Path
 import hashlib,json,random,struct,subprocess
 import evm_amount_scale as engine
@@ -147,7 +193,7 @@ def verify(rustc,output):
   row=dict(rows=[dict(bytes_hex=x[0].hex(),word=x[1],token=x[2]) for x in records],key=dict(bytes_hex=key[0].hex(),word=key[1],token=key[2]));stream.append(row)
   for counter,enabled in ((0,1),((1<<63)-2,1),(engine.MASK,0),(engine.MASK,2)):
    expected=project(code,records,key,counter,enabled);require(expected['selected_path'],'Outside native cut')
-   words=[1,int(expected['value']),counter]
+   words=[1,strict_int(expected['value']),counter]
    for offset in range(8):require(evaluate(m,records,key,counter,enabled,offset)==words,'Own scan/state projection mismatch');evaluations+=1
  refusals=[]
  for counter in ((1<<63)-1,engine.MASK):
@@ -159,7 +205,7 @@ def verify(rustc,output):
  for name,before,after in changes:
   require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
   for records,key,counter,enabled in cases:
-   expected=project(code,records,key,counter,enabled);words=[1,int(expected['value']),counter] if expected['selected_path'] else [0];a=evaluate(cm,records,key,counter,enabled)
+   expected=project(code,records,key,counter,enabled);words=[1,strict_int(expected['value']),counter] if expected['selected_path'] else [0];a=evaluate(cm,records,key,counter,enabled)
    if a!=words:witness=dict(counter=counter,enabled=enabled,expected=words,changed=a);break
   require(witness is not None,'Compiled source corruption survived');controls.append(dict(name=name,rejected=True,own_code_sha256=hashlib.sha256(cb).hexdigest(),**witness))
  native_controls=[];image=engine.Image(data);expected=project(code,[k],k,7,1)
