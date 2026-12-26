@@ -40,7 +40,25 @@ def read_bytes(va, n):
     return data[off:off + n]
 
 
+EXPECTED_LITERALS_EXACT = ['address\tbytes\ttext\trole', '0x445245\t3d\t=\tname/value separator in the emission block', '0x4409b0\t3b20\t; \tdelimiter forced into the ConfigOptions copy by slot 9 when ConfigOptions+0x00 byte 0 == 0']
+
+def literals_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LITERALS_EXACT else 'literals.tsv'
+
+EXPECTED_FRAMES_EXACT = ['0x6097630..0x60984e8 map serializer (S0 writer)', '0x6098510..0x60985af delimiter pre-step', '0x60985e0..0x609865e reset-and-serialize wrapper', '0x609e510..0x609f073 host calling both wrappers (identity open)']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if literals_exact_mismatch(open(_exact_dir / 'literals.tsv').read().splitlines()):
+        raise AssertionError('literals.tsv exact mismatch')
+    if frames_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     data = BIN.read_bytes()
 
     # 1. Artifact digest.
