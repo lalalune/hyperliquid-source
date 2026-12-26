@@ -302,6 +302,10 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
+    if p > 15:
+        # x86 instructions are at most 15 bytes; a longer encoding
+        # (e.g. redundant prefix padding) raises #GP natively.
+        fail(f"instruction length {p} exceeds 15 bytes at {va:#x}")
     form["len"] = p
     form["bytes"] = bytes(code[:p])
     if "rel" in form:
