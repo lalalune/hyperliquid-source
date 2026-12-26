@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify the two node-115 ABCI task owner capture origins without running it."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -174,7 +181,7 @@ def analyze(data):
     }
     anchors = []
     for va, encoded in expected.items():
-        raw = bytes.fromhex(encoded)
+        raw = strict_fromhex(encoded)
         file_offset, actual = file_bytes(secs, data, va, len(raw))
         require(actual == raw, f'anchor bytes changed at {va:#x}')
         insn = decoded.get(va)
