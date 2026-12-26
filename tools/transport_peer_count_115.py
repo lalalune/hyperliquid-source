@@ -10,6 +10,52 @@ rule lists must all disagree. No objdump or readelf output is parsed and the bin
 
     python3 tools/transport_peer_count_115.py --out <dir>
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -515,17 +561,17 @@ class Machine:
         if op in ("add", "adc"):
             c = carry if op == "adc" else 0
             r = (a + b + c) & m
-            self.f["c"] = int(a + b + c > m)
-            self.f["o"] = int(bool(~(a ^ b) & (a ^ r) & s))
+            self.f["c"] = strict_int(a + b + c > m)
+            self.f["o"] = strict_int(bool(~(a ^ b) & (a ^ r) & s))
         elif op in ("sub", "cmp", "sbb"):
             c = carry if op == "sbb" else 0
             r = (a - b - c) & m
-            self.f["c"] = int(a < b + c)
-            self.f["o"] = int(bool((a ^ b) & (a ^ r) & s))
+            self.f["c"] = strict_int(a < b + c)
+            self.f["o"] = strict_int(bool((a ^ b) & (a ^ r) & s))
         else:
             r = {"and": a & b, "or": a | b, "xor": a ^ b, "test": a & b}[op] & m
             self.f["c"] = self.f["o"] = 0
-        self.f["z"], self.f["s"] = int(r == 0), int(bool(r & s))
+        self.f["z"], self.f["s"] = strict_int(r == 0), strict_int(bool(r & s))
         self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
         return r
 
@@ -617,8 +663,8 @@ class Machine:
             full = sv * i.cc
             r = full & mask
             sr = r - (1 << bits) if r & SIGN[w] else r
-            self.f["c"] = self.f["o"] = int(sr != full)
-            self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
+            self.f["c"] = self.f["o"] = strict_int(sr != full)
+            self.f["z"], self.f["s"] = strict_int(r == 0), strict_int(bool(r & SIGN[w]))
             self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
             self.put(i.a, r, w, i)
         elif op in ("add", "sub", "and", "or", "xor", "adc", "sbb", "cmp", "test"):
@@ -652,9 +698,9 @@ class Machine:
                     m = n % bits
                     r = ((v << m) | (v >> (bits - m))) & mask if name == "rol" and m else ((v >> m) | (v << (bits - m))) & mask if m else v
                     cf = (r & 1) if name == "rol" else (r >> (bits - 1)) & 1
-                    self.f["c"] = int(cf)
+                    self.f["c"] = strict_int(cf)
                     if n == 1:
-                        self.f["o"] = int(cf ^ ((r >> (bits - 1)) & 1)) if name == "rol" else int(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1)) if bits > 1 else 0
+                        self.f["o"] = strict_int(cf ^ ((r >> (bits - 1)) & 1)) if name == "rol" else strict_int(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1)) if bits > 1 else 0
                 elif name in ("rcl", "rcr"):
                     period = bits + 1
                     m = n % period
@@ -662,9 +708,9 @@ class Machine:
                     if m:
                         ext = ((ext << m) | (ext >> (period - m))) & ((1 << period) - 1) if name == "rcl" else ((ext >> m) | (ext << (period - m))) & ((1 << period) - 1)
                     r = ext & mask
-                    self.f["c"] = int(ext >> bits)
+                    self.f["c"] = strict_int(ext >> bits)
                     if n == 1:
-                        self.f["o"] = int(self.f["c"] ^ ((r >> (bits - 1)) & 1)) if name == "rcl" else int(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1)) if bits > 1 else 0
+                        self.f["o"] = strict_int(self.f["c"] ^ ((r >> (bits - 1)) & 1)) if name == "rcl" else strict_int(((r >> (bits - 1)) & 1) ^ ((r >> (bits - 2)) & 1)) if bits > 1 else 0
                 else:
                     if name == "shl":
                         r = (v << n) & mask
@@ -676,11 +722,11 @@ class Machine:
                         sv = v - (1 << bits) if v & SIGN[w] else v
                         r = (sv >> n) & mask
                         cf = (sv >> (n - 1)) & 1
-                    self.f["c"] = int(cf)
-                    self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
+                    self.f["c"] = strict_int(cf)
+                    self.f["z"], self.f["s"] = strict_int(r == 0), strict_int(bool(r & SIGN[w]))
                     self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
                     if n == 1:
-                        self.f["o"] = int(bool(r & SIGN[w]) != bool(cf)) if name == "shl" else int(bool(v & SIGN[w])) if name == "shr" else 0
+                        self.f["o"] = strict_int(bool(r & SIGN[w]) != bool(cf)) if name == "shl" else strict_int(bool(v & SIGN[w])) if name == "shr" else 0
                 self.put(i.a, r, w, i)
         elif op in ("not", "neg", "mul", "imul", "div", "idiv"):
             bits = 8 * w
@@ -705,9 +751,9 @@ class Machine:
                     self.put(("r", 0), full & mask, w, i)
                     self.put(("r", 2), (full >> bits) & mask, w, i)
                     cf = full != (sxv(full & mask, bits) if op == "imul" else full & mask)
-                self.f["c"] = self.f["o"] = int(cf)
+                self.f["c"] = self.f["o"] = strict_int(cf)
                 low = full & mask
-                self.f["z"], self.f["s"] = int(low == 0), int(bool(low & SIGN[w]))
+                self.f["z"], self.f["s"] = strict_int(low == 0), strict_int(bool(low & SIGN[w]))
                 self.f["p"] = 1 - bin(low & 0xFF).count("1") % 2
             else:
                 if v == 0:
@@ -753,7 +799,7 @@ class Machine:
         elif op == "bswap":
             self.put(i.a, int.from_bytes(self.get(i.a, w, i).to_bytes(w, "little"), "big"), w, i)
         elif op == "set":
-            self.put(i.a, int(bool(self.cond(i.cc))), 1, i)
+            self.put(i.a, strict_int(bool(self.cond(i.cc))), 1, i)
         elif op == "cmov":
             v = self.get(i.b, w, i)
             if self.cond(i.cc):
@@ -977,7 +1023,7 @@ def spec(case, flaw=None):
     elif flaw == "ignore-set":
         count = len(seen)
     elif flaw == "first-only":
-        count = int(bool(seen) and seen[0] not in members)
+        count = strict_int(bool(seen) and seen[0] not in members)
     elif flaw == "little-endian-members":
         flipped = {key[::-1] for key in members}
         count = sum(1 for key in seen if key not in flipped)
@@ -1221,7 +1267,7 @@ def render(image, result):
     rows += ["%d\t%s\t%#x\t%d\t%d\t%s\t%d\t%d\t%d" % r for r in result["sample"]]
     files["cases.tsv"] = "\n".join(rows) + "\n"
     rows = ["control\tdetected\tfirst_case"]
-    rows += ["%s\t%d\t%d" % (label, int(ok), first) for label, ok, first in result["controls"]]
+    rows += ["%s\t%d\t%d" % (label, strict_int(ok), first) for label, ok, first in result["controls"]]
     files["controls.tsv"] = "\n".join(rows) + "\n"
     detected = sum(1 for _, ok, _ in result["controls"] if ok)
     summary = dict(
