@@ -528,6 +528,8 @@ def census(data):
     calls = {name: [] for name in targets.values()}
     i = body.find(b'\xe8')
     while i != -1:
+        if i + 5 > size:
+            break
         va = base + i
         t = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if t in targets:
