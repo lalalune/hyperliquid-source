@@ -12,6 +12,7 @@ PACKET = ROOT / "research/work-items/RE-007-node115-serde-field-visitors"
 
 class SerdeFieldVisitors115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'leads.log', 'offline.log', 'records.json', 'register.py', 'verify.py', 'windows.json'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
