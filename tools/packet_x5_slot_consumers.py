@@ -88,6 +88,9 @@ def va_offset(segs, va):
 
 def relocations(data, secs):
     sec = next(s for s in secs if s['name'] == '.rela.dyn')
+    if sec['size'] % 24 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     out = []
     for p in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_off, r_info, r_add = struct.unpack_from('<QQq', data, p)
