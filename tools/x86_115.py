@@ -956,6 +956,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.df = False  # the ABI requires DF clear on callee return
         self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
 
     def run(self, entry, args, stack=()):
