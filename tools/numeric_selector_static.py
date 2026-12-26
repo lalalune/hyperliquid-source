@@ -40,6 +40,27 @@ FIELDS={
  'caller_payload_offset_a':(0x2c6fa6a,'B'),'caller_payload_offset_b':(0x2c6fe1a,'B')}
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def require(ok,message):
     if type(ok) is not bool:
         raise ValueError('requirement condition must be exact bool')
@@ -193,7 +214,7 @@ def extract(data):
                         if index:
                             o=struct.unpack_from('<I',data,dyn['offset']+24*index)[0];name=strings[o:strings.index(0,o)].decode()
                         bindings[str(target)]={'kind':info&0xffffffff,'symbol_index':index,'addend':value,'symbol':name}
-            matched=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l];require(len(matched)==1,'native FDE disagreement')
+            matched=[l for l in frames.splitlines() if _is_fde_row(l, a, b)];require(len(matched)==1,'native FDE disagreement')
             meta={k:f[k] for k in ['start','end','fde','cie']};meta.update(body_sha256=hashlib.sha256(body).hexdigest(),instructions=len(rows),direct_calls=calls,rip_bindings=rip)
             for kind in ['fde','cie']:
                 va=f[kind];n=int.from_bytes(read(va,4),'little')+4;meta[kind+'_bytes_hex']=read(va,n).hex()
