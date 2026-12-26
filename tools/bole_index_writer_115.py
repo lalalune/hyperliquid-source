@@ -356,6 +356,29 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 != 1 and window[pos + 2] in (0x50, 0x51):
+        # AVX-VNNI-INT8 byte dot-product forms, 128-bit
+        # (VEX.128.0F38 50/51 /r, W=0, L=0): pp selects the
+        # operand signedness, pp=00 vpdpbuud/vpdpbuuds,
+        # pp=10 (F3) vpdpbsud/vpdpbsuds, pp=11 (F2)
+        # vpdpbssd/vpdpbssds; opcode 51 is the saturating
+        # form.  pp=01 (66) at 50/51 is the classic AVX-VNNI
+        # vpdpbusd/vpdpbusds and is deliberately not claimed
+        # here.  SRC1 bytes are in VEX.vvvv (carried in cc,
+        # as for the other VEX forms), SRC2 is r/m and the
+        # destination register is also the dword accumulator.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        op = {(0, 0x50): "vpdpbuud", (0, 0x51): "vpdpbuuds",
+              (2, 0x50): "vpdpbsud", (2, 0x51): "vpdpbsuds",
+              (3, 0x50): "vpdpbssd",
+              (3, 0x51): "vpdpbssds"}[(window[pos + 1] & 3,
+                                       window[pos + 2])]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1466,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpdpbssd", "vpdpbssds", "vpdpbsud", "vpdpbsuds", "vpdpbuud", "vpdpbuuds"):
+            # AVX-VNNI-INT8 byte dot product, 128-bit
+            # (VEX.128.0F38 50/51): each destination dword
+            # lane accumulates the sum of the four byte
+            # products from SRC1 (VEX.vvvv, row.cc) and SRC2
+            # (r/m, row.b) onto the old destination dword.
+            # Signedness by mnemonic: vpdpbssd(s) signed x
+            # signed, vpdpbsud(s) signed SRC1 x unsigned
+            # SRC2, vpdpbuud(s) unsigned x unsigned.  The
+            # 51 forms saturate the final sum to the signed
+            # dword range; the 50 forms wrap modulo 2**32.
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            acc_vec = self.xmm[row.a[1]]
+            signed_first = op in ("vpdpbssd", "vpdpbssds",
+                                  "vpdpbsud", "vpdpbsuds")
+            signed_second = op in ("vpdpbssd", "vpdpbssds")
+            value = 0
+            for lane in range(4):
+                total = (acc_vec >> (32 * lane)) & 0xFFFFFFFF
+                if total & 0x80000000:
+                    total -= 1 << 32
+                for j in range(4):
+                    idx = lane * 4 + j
+                    a = (first >> (8 * idx)) & 0xFF
+                    b = (second >> (8 * idx)) & 0xFF
+                    if signed_first and a & 0x80:
+                        a -= 256
+                    if signed_second and b & 0x80:
+                        b -= 256
+                    total += a * b
+                if op.endswith("s"):
+                    total = min((1 << 31) - 1,
+                                max(-(1 << 31), total))
+                value |= (total & 0xFFFFFFFF) << (32 * lane)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
