@@ -1,0 +1,87 @@
+import pathlib
+import struct
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import re8_quorum_count115  # noqa: E402
+import ripemd160_precompile_115  # noqa: E402
+import risk_position_update115  # noqa: E402
+import staking_admission_gate115  # noqa: E402
+import staking_listed_set115  # noqa: E402
+
+MODS = (re8_quorum_count115, ripemd160_precompile_115, risk_position_update115, staking_admission_gate115, staking_listed_set115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    machine.step(dec(mod, raw))
+    return machine
+
+
+CASES = {'vpavgb': [196, 225, 113, 224, 194], 'vpavgw': [196, 225, 113, 227, 194]}
+
+
+def lanes(value, bits):
+    return [(value >> (bits * i)) & ((1 << bits) - 1)
+            for i in range(128 // bits)]
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for op, raw in CASES.items():
+            for mod in MODS:
+                with self.subTest(mod=mod.__name__, op=op):
+                    self.assertEqual(dec(mod, raw).op, op)
+
+    def test_execute(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                # (a+b+1)>>1: 0,0->0  1,2->2  255,255->255
+                # 10,11->11 (rounding up on odd sums)
+                m = run(mod, CASES["vpavgb"],
+                        {1: 0 | 1 << 8 | 255 << 16 | 10 << 24,
+                         2: 0 | 2 << 8 | 255 << 16 | 11 << 24})
+                self.assertEqual(lanes(m.xmm[0], 8)[:4],
+                                 [0, 2, 255, 11])
+                # 0,1->1  1,2->2  65535,65534->65535
+                # 1000,1001->1001
+                m = run(mod, CASES["vpavgw"],
+                        {1: 0 | 1 << 16 | 65535 << 32
+                         | 1000 << 48,
+                         2: 1 | 2 << 16 | 65534 << 32
+                         | 1001 << 48})
+                self.assertEqual(lanes(m.xmm[0], 16)[:4],
+                                 [1, 2, 65535, 1001])
+
+if __name__ == "__main__":
+    unittest.main()
