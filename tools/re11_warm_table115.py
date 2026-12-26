@@ -1657,9 +1657,9 @@ def generate(out):
             f"{c.get('additional', 0):#x}", str(c.get("infallible", 0)), oc,
             f"{got['rax']:#x}" if "rax" in got else "-", str(tb[1] + 1 if tb and tb[1] else 0) if tb else "-",
             str(tb[2]) if tb else "-", ev_text(got.get("events", [])), digest(got), "yes" if ok else "NO"]))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text("kind\toutcome\tcases\n" + "".join(
-        f"{k}\t{o}\t{v}\n" for (k, o), v in sorted(classes.items())))
+        f"{k}\t{o}\t{v}\n" for (k, o), v in sorted(classes.items())), encoding="utf-8", newline="\n")
     insn_rows = ["function\taddress\tlength\tbytes\texecuted"]
     covered = {}
     ends = {MAP_RESERVE: MAP_RESERVE_END, SET_RESERVE: SET_RESERVE_END, DROP_FN: DROP_END}
@@ -1673,15 +1673,15 @@ def generate(out):
             hit += ex
             insn_rows.append(f"{start:#x}\t{va:#x}\t{form['len']}\t{form['bytes'].hex()}\t{'yes' if ex else 'no'}")
         covered[f"{start:#x}"] = {"instructions": len(rows), "executed": hit}
-    (out / "decoded-instructions.tsv").write_text("\n".join(insn_rows) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(insn_rows) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image, cases, results)
-    (out / "negative-controls.tsv").write_text("class\tmutation\twhat\tresult\n" + "".join("\t".join(r) + "\n" for r in ctl))
+    (out / "negative-controls.tsv").write_text("class\tmutation\twhat\tresult\n" + "".join("\t".join(r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": len(results), "mismatches": len(mism),
                "cases_by_kind": {k: sum(1 for c in cases if c["kind"] == k) for k in ("map", "set", "drop")},
                "coverage": covered, "negative_controls": len(ctl),
                "negative_controls_detected": sum(1 for r in ctl if r[3] == "detected")}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "constants.json").write_text(json.dumps(static, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(static, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
