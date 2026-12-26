@@ -353,6 +353,10 @@ def decode(image, va):
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
+    if i > 15:
+        # x86 instructions are at most 15 bytes; a longer encoding
+        # (e.g. redundant prefix padding) raises #GP natively.
+        raise Reject('instruction length %d exceeds 15 bytes at 0x%x' % (i, va))
     kw['length'] = i
     kw['raw'] = bytes(raw[:i])
     if kw.get('rm') and kw['rm'][0] == 'mem' and kw['rm'][5]:
