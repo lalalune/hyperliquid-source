@@ -68,6 +68,13 @@ inside its containing FDE, and the R_X86_64_RELATIVE census
 is re-derived from .rela.dyn (neither clone has a slot).
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -410,7 +417,7 @@ def check_pins(name, spec, rows):
         require(raw is not None,
                 f'{name} pin is not an instruction start: '
                 f'{hx(address)}')
-        require(raw == bytes.fromhex(expected),
+        require(raw == strict_fromhex(expected),
                 f'{name} pin bytes changed at {hx(address)}: '
                 f'{raw.hex()} != {expected}')
     for address, target in spec.get('calls', {}).items():
@@ -576,7 +583,7 @@ def flag_tests(data, caller_decode):
         require(raw is not None,
                 f'Flag test is not an instruction start: '
                 f'{hx(test_va)}')
-        require(raw == bytes.fromhex(expected),
+        require(raw == strict_fromhex(expected),
                 f'Flag test bytes changed at {hx(test_va)}')
         checked[hx(site)] = hx(test_va)
     return checked
