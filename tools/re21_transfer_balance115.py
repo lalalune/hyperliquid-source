@@ -1935,11 +1935,11 @@ def generate(out):
             yield i, c, f"{inp}\t{res}", ok, trace_outcome(c, got)
     classes, tclasses = {}, {}
     head = "case\tmode\toutcome\tinput\tresult\tmatch\n"
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8") as fh:
         n1, bad1 = run_stream(fh, transfer_rows, digest, classes, head)
     transfer_digest = digest.hexdigest()
     digest = hashlib.sha256()
-    with open(out / "trace-cases.tsv", "w") as fh:
+    with open(out / "trace-cases.tsv", "w", encoding="utf-8") as fh:
         n2, bad2 = run_stream(fh, trace_rows, digest, tclasses, head)
     trace_digest = digest.hexdigest()
     (out / "outcome-classes.tsv").write_text(
