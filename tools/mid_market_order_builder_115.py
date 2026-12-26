@@ -569,6 +569,24 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # PINSRB (66 0F 3A 20 ib) and PINSRD/PINSRQ (66 0F 3A 22
+            # ib, REX.W selects the qword form): the SSE4.1 siblings
+            # of the pinsrw arm above. The source is r/m8, r/m32 or
+            # r/m64; other 0F 3A opcodes stay undecodable.
+            three = window[pos]
+            pos += 1
+            if three not in (0x20, 0x22):
+                raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            if three == 0x20 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("pinsrb" if three == 0x20 else
+                          ("pinsrq" if wide else "pinsrd"),
+                          ("x", reg), rm, 16, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1514,6 +1532,14 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op in ("pinsrb", "pinsrd", "pinsrq"):
+            # Insert one byte/dword/qword lane selected by imm8
+            # (masked to 4/2/1 bits), preserving every other lane
+            # of the destination; EFLAGS are untouched.
+            size = {"pinsrb": 1, "pinsrd": 4, "pinsrq": 8}[op]
+            shift = 8 * size * (row.target & (15 // size))
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(MASK[size] << shift)
+                                  | self.get(row.b, size) << shift)
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         elif op == "psrld":
