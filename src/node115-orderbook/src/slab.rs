@@ -59,6 +59,9 @@ pub enum SlabError {
     CorruptFreeIndex(usize),
     MissingNeighbour(SlabIndex),
     NegativePriceKey,
+    /// A priority order with this OID already occupies the level's
+    /// priority index; a second one would shadow the first entry.
+    DuplicatePriorityOrder(u64),
 }
 
 /// Per-price-level doubly-linked FIFO queue (`l1/src/book/level.rs`).

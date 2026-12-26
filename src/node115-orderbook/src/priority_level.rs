@@ -281,6 +281,14 @@ impl PriorityLevelQueue {
             return Ok((slot, None));
         };
         let key = PriorityKey { oid, priority };
+        if self.priority_orders.contains_key(&key) {
+            // The index maps each (oid, priority) key to one slot. Linking
+            // a second order under the same key would shadow the first
+            // entry while both orders rest and both ring entries remain,
+            // so expiry/removal could no longer name the first order.
+            // Reject before mutating slab, level, index, ring, or totals.
+            return Err(SlabError::DuplicatePriorityOrder(oid));
+        }
         let insert_before = self
             .priority_orders
             .range((Bound::Excluded(key), Bound::Unbounded))
