@@ -37,7 +37,7 @@ class HttpH2HyperTlsCensus115Tests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.target).hexdigest(), TARGET_SHA256)
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(entries), 10)
+        self.assertEqual({rel for _, rel in entries}, {'README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'offline.log', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/lib_h2/Cargo.toml', 'harness/lib_h2/src/lib.rs', 'harness/bin_h2/Cargo.toml', 'harness/bin_h2/src/main.rs'})
         for digest, rel in entries:
             p = PACKET / rel
             self.assertTrue(p.is_file(), rel)
