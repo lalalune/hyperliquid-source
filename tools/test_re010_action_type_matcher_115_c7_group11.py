@@ -7,7 +7,13 @@ class _BufImg:
         self.data = data.ljust(16, bytes([0x90]))
 
     def read(self, va, n):
-        return self.data[:n]
+        # The buffer is mapped at 0x1000 (the VA every decode call
+        # in this file passes); a read at any other address is a
+        # decoder bug this fixture must not paper over by always
+        # returning the first bytes.
+        if not 0x1000 <= va or va + n > 0x1000 + len(self.data):
+            raise ValueError(f"read outside fixture buffer: {va:#x}+{n}")
+        return self.data[va - 0x1000:va - 0x1000 + n]
 
 
 class TestGroup11C7RegExt(unittest.TestCase):
