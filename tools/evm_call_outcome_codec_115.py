@@ -266,6 +266,8 @@ def decode(image, va):
             raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
             kw['size'] = 1
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             v = imm(1)
         elif op == 0x83:
             v = sx(imm(1), 8)
@@ -278,7 +280,7 @@ def decode(image, va):
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and op == 0xc0:
         reg, rm, sub = modrm()
-        if sub != 4:
+        if sub != 4 or (not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7):
             raise Reject('unsupported c0 form at 0x%x' % va)
         kw.update(op='shl', rm=rm, imm=imm(1), size=1, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
@@ -294,6 +296,8 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
             n = 2 if (opsize16 and not w) else 4
@@ -303,6 +307,8 @@ def decode(image, va):
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op in (0x0fb6, 0x0fb7):
         reg, rm, _ = modrm()
+        if op == 0x0fb6 and not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
