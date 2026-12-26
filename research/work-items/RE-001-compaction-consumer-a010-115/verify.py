@@ -75,7 +75,25 @@ def vaddr_to_offset(loads, vaddr, size):
 INSTR_RE = re.compile(r"^\s+([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)")
 
 
+EXPECTED_NAME_GATE1_TXT_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '0000000005fc9eb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x281a80>:', ' 5fc9eb0:\tf3 0f 1e fa          \tendbr64', ' 5fc9eb4:\t83 ff 02             \tcmp    $0x2,%edi', ' 5fc9eb7:\t0f 96 c0             \tsetbe  %al', ' 5fc9eba:\tc3                   \tret']
+
+def name_gate1_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_NAME_GATE1_TXT_EXACT else 'name_gate1.txt'
+
+EXPECTED_NAME_GATE2_TXT_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '0000000005fc9ec0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x281a90>:', ' 5fc9ec0:\tf3 0f 1e fa          \tendbr64', ' 5fc9ec4:\t83 ff 04             \tcmp    $0x4,%edi', ' 5fc9ec7:\t0f 94 c0             \tsete   %al', ' 5fc9eca:\tc3                   \tret']
+
+def name_gate2_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_NAME_GATE2_TXT_EXACT else 'name_gate2.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if name_gate1_txt_exact_mismatch(open(_exact_dir / 'name_gate1.txt').read().splitlines()):
+        raise AssertionError('name_gate1.txt exact mismatch')
+    if name_gate2_txt_exact_mismatch(open(_exact_dir / 'name_gate2.txt').read().splitlines()):
+        raise AssertionError('name_gate2.txt exact mismatch')
     data = BIN.read_bytes()
     loads = load_segments(data)
 
