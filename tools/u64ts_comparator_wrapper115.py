@@ -112,6 +112,13 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -575,8 +582,8 @@ def verify(binary_path):
     cases = generate_cases()
     for case in cases:
         kind = case["kind"]
-        a = bytes.fromhex(case["a_hex"])
-        b = bytes.fromhex(case.get("b_hex", ""))
+        a = strict_fromhex(case["a_hex"])
+        b = strict_fromhex(case.get("b_hex", ""))
         if kind == "compare":
             got = compare(a, b)
             want = case["out"]
@@ -650,8 +657,8 @@ def main():
         mismatches = 0
         for case in cases:
             kind = case["kind"]
-            a = bytes.fromhex(case["a_hex"])
-            b = bytes.fromhex(case.get("b_hex", ""))
+            a = strict_fromhex(case["a_hex"])
+            b = strict_fromhex(case.get("b_hex", ""))
             if kind == "compare":
                 good = compare(a, b) == case["out"]
             elif kind == "compare_timestamp":
