@@ -559,6 +559,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x28, 0x40) and opsize and not rep and not repne:
+                # SSE4.1 multiplies: 66 0F 38 28 PMULDQ, 66 0F 38 40 PMULLD
+                reg, rm = modrm(True)
+                return finish("pmuldq" if three == 0x28 else "pmulld",
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1796,27 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pmulld":
+            # four 32-bit lanes, the low half of each product
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 32):
+                product = ((left >> at) & MASK[4]) * ((right >> at) & MASK[4])
+                lanes |= (product & MASK[4]) << at
+            self.xmm[row.a[1]] = lanes
+        elif op == "pmuldq":
+            # two signed dword lanes (the low half of each qword) widened
+            # into signed 64-bit products
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in (0, 64):
+                one, two = (left >> at) & MASK[4], (right >> at) & MASK[4]
+                if one & SIGN[4]:
+                    one -= 1 << 32
+                if two & SIGN[4]:
+                    two -= 1 << 32
+                lanes |= (one * two & MASK[8]) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
