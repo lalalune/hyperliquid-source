@@ -1096,7 +1096,7 @@ def caller_census(data):
     body = bytes(data[off:off + size])
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -1105,7 +1105,7 @@ def caller_census(data):
         i = body.find(b'\xe8', i + 1)
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -1154,9 +1154,9 @@ def rip_references(data, target):
                        text_sec['size'])
     body = bytes(data[off:off + size])
     refs = set()
-    for idx in range(size - 6):
+    for idx in range(size - 5):
         word = body[idx]
-        if word in (0x48, 0x4C, 0x49, 0x4D) \
+        if idx + 7 <= size and word in (0x48, 0x4C, 0x49, 0x4D) \
                 and body[idx + 1] in (0x8D, 0x8B, 0x89, 0x88, 0x39,
                                       0x3B, 0x03, 0x2B, 0x85, 0x63) \
                 and (body[idx + 2] & 0xC7) == 0x05:
@@ -1197,17 +1197,17 @@ def _window_raw_scan(data):
                        text_sec['size'])
     body = bytes(data[off:off + size])
     candidates = {}
-    for idx in range(size - 6):
+    for idx in range(size - 5):
         va = base + idx
         word = body[idx]
-        if word in (0x48, 0x4C, 0x49, 0x4D) \
+        if idx + 7 <= size and word in (0x48, 0x4C, 0x49, 0x4D) \
                 and body[idx + 1] in (0x8D, 0x8B, 0x89, 0x88, 0x39,
                                       0x3B, 0x03, 0x2B, 0x85, 0x63) \
                 and (body[idx + 2] & 0xC7) == 0x05:
             target = va + 7 + struct.unpack_from('<i', body, idx + 3)[0]
             if TABLE_BASE <= target < TABLE_END:
                 candidates[va] = ('rip-relative instruction', target)
-        elif word == 0xC7 and body[idx + 1] == 0x05:
+        elif idx + 11 <= size and word == 0xC7 and body[idx + 1] == 0x05:
             target = va + 11 + struct.unpack_from('<i', body, idx + 2)[0]
             if TABLE_BASE <= target < TABLE_END:
                 candidates[va] = ('rip-relative immediate store',
