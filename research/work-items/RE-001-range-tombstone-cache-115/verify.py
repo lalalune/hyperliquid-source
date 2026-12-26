@@ -121,6 +121,20 @@ def parse_instructions(text):
     return out
 
 
+def frames_mismatch(saved_lines, fresh_text, expected=259):
+    """First saved frames.txt line that is not a whole line of the fresh
+    dump, or a row-count mismatch, else None. Only the 11 FDE header
+    lines used to be checked; the DW_CFA lines were ignored."""
+    saved = [line.strip() for line in saved_lines if line.strip()]
+    if len(saved) != expected:
+        return "frames.txt holds %d rows, expected %d" % (len(saved), expected)
+    fresh = {line.strip() for line in fresh_text.splitlines()}
+    for line in saved:
+        if line not in fresh:
+            return line
+    return None
+
+
 def fail(msg):
     print("FAIL:", msg)
     sys.exit(1)
@@ -194,10 +208,9 @@ def main():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     frames_disk = open(os.path.join(HERE, "frames.txt")).read()
-    for line in frames_disk.splitlines():
-        if re.match(r"^[0-9a-f]{8} \S+ \S+ FDE ", line):
-            if line not in frames:
-                fail("FDE line missing from fresh frames dump: " + line)
+    bad = frames_mismatch(frames_disk.splitlines(), frames)
+    if bad is not None:
+        fail("frames.txt row missing from fresh frames dump: " + bad)
 
     # 6. Census reproduces records.json and callers.tsv; every site is
     #    a real call/jump in its containing FDE.
