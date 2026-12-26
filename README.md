@@ -140,7 +140,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
 | Vaults and subaccounts | 259 functions, mostly serializers; core vault routines only emulated | Vault and sub-account actions, with refusals for positioned vaults |
-| Bridge and withdrawals | 336 of 373 known functions | Deposit and withdrawal votes, `withdraw3` |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
 | DEX registry | 622 functions; 117 known functions not compared | Main DEX only; HIP-3 actions don't run |
@@ -148,6 +148,15 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Info API | 50% of known code | About 20 `/info` request types from local state |
 | EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
 | Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
+
+The bridge gate and the progress table use different function lists. The table also counts
+[the 12,480-byte block finalizer at `0x5486720`](research/work-items/RE-011-node115-bridge-mapped-inventory/inventory.tsv).
+It calls the event recorder. [ABCI and exchange ownership is still open](research/work-items/RE-009-node115-abci-call-target-closure/).
+The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
+[amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
+[quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
+document which helpers still differ. [Source and placement caveats](research/work-items/RE-011-i3917-bridge-identity-closure/)
+remain relevant to the gate.
 
 </details>
 
