@@ -26,6 +26,13 @@ machine code with a small concrete x86-64 evaluator (no external programs, the b
 .got target is a boundary).  Every case is compared with the pure-Python reconstruction of its family; negative
 controls show that wrong reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1481,7 +1488,7 @@ def ps_static_evidence(image):
                             "derived": d}
     checks = {}
     for va, hx, what in PS_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -1987,7 +1994,7 @@ def cf_static_evidence(image):
                             "calls": len(calls), "spec_gate": f"{CF_SPEC_GATE:#x}" if op in CF_IMMEDIATE_OPS else None}
     checks = {}
     for va, hx, what in CF_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
