@@ -2065,7 +2065,7 @@ def write_tsv(path, header, rows):
                 str(cell).encode("utf-8")
     except UnicodeEncodeError:
         raise EvidenceError("write_tsv requires exact header and rows")
-    with open(path, "w", newline="") as handle:
+    with open(path, "w", newline="", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(cell) for cell in row) + "\n")
