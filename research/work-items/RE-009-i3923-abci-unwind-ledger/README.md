@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,259 | 110,140 | 27,999 |
+| Equal | 2,272 | 111,088 | 28,341 |
 | Padding difference | 31 | 2,604 | 1,079 |
-| Open | 102 | 7,608 | 3,719 |
+| Open | 89 | 6,660 | 3,377 |
 
-The remaining 133 rows are selected by `--remaining`. A matching
+The remaining 120 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -52,6 +52,27 @@ Every selected extent must match a target FDE and the registered body digest.
    the target for each of `0x4000c30` and `0x40fd150`. Each parsed
    exception table spans 397 bytes. The trailing three alignment
    bytes are verified but excluded from the totals above.
+
+5. [copies.tsv](copies.tsv) links 13 additional starts to 11 independently
+   checked originals. Seven use the compiler supplement and six use the
+   shared importer. These are comparisons through a verified original,
+   not 13 new builds.
+
+### Checking a copy
+
+The [copy survey](../RE-001-node115-exact-copy-registration/README.md)
+records the original compiler slice for both strict copies and copies with
+different referents. The checker requires a direct link to the original,
+reads the unplaced body and verifies its SHA-256. That body must match both
+complete target extents outside the survey's relocation fields. A record
+with filled fields must point back to its compiler input.
+
+The original must already have an exact compiler comparison from the named
+source before any copies are considered. The checker compares all six
+parsed frame fields at both addresses, including the exception table and
+the referenced types. A padding-only match is insufficient. This establishes
+unwind equality by transitivity. It does not establish that the two functions
+call identical helpers or have equivalent behavior.
 
 ### Replaying additional compiler records
 

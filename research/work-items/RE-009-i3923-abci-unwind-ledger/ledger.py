@@ -220,6 +220,64 @@ def scope():
     return found
 
 
+COPIES = ITEMS / "RE-001-node115-exact-copy-registration"
+
+
+def copy_index():
+    result = {}
+    for name in ("strict.json", "differing.json"):
+        doc = bp.loads_evidence((COPIES / name).read_bytes())
+        require(doc["target_sha256"] == uc.SHA256, "copy target")
+        for entry in doc["records"]:
+            key = (name, entry["start"])
+            require(key not in result, "duplicate copy")
+            result[key] = entry
+    return result
+
+
+def check_copy(target, row, entry, anchors):
+    """Transfer an exact comparison through one documented copy, never through a chain."""
+    va, origin = int(row["start"], 16), int(row["origin"], 16)
+    require(va != origin and va == entry["start"] and origin == entry["twin_start"] == entry["origin_start"]
+            and entry["origin_reused"] is False, "copy provenance")
+    require((origin, row["evidence"]) in anchors, "no independent exact comparison")
+    original = target.frame(origin)
+    require(registry.frame_digest(original) == row["record"], "origin record")
+    length = entry["end"] - va
+    require(length == original["range"] == target.frame(va)["range"], "copy extent")
+    source = entry["compiled_source"] if "filled_fields" in entry else entry["source"]
+    path = (ROOT / source["path"]).resolve()
+    require(path.is_relative_to(ITEMS) and source["encoding"] == "binary", "compiler source path")
+    start = source["offset"]
+    require(start >= 0 and source["length"] == length, "compiler extent")
+    code = path.read_bytes()[start:start + length]
+    require(len(code) == length and hashlib.sha256(code).hexdigest() == source["body_sha256"]
+            == row["body_sha256"], "compiler body")
+    for address in (origin, va):
+        native = target.body(address, length)
+        if address == va:
+            require(hashlib.sha256(native).hexdigest() == entry["target_body_sha256"], "copy body")
+        result = bp.compare(code, native, entry["relocations"])
+        require(result["relocation_qualified"], "copy code mismatch")
+    # A code match is necessary but says nothing about cleanup or padding.
+    require(not uc.differences(original, target.frame(va)), "copy frame mismatch")
+
+
+def verified_copies(target, imported, choices):
+    anchors = {(va, record["evidence"].removeprefix("research/work-items/"))
+               for va, record in imported.items() if record["result"] == "equal"}
+    anchors.update((va, path) for va, candidates in choices.items()
+                   for verdict, path in candidates if verdict == "equal")
+    entries = copy_index()
+    seen = set()
+    for row in rows(HERE / "copies.tsv"):
+        va = int(row["start"], 16)
+        require(va not in seen, "duplicate copy row")
+        seen.add(va)
+        check_copy(target, row, entries[row["group"], va], anchors)
+        yield va, "copies.tsv#" + row["start"]
+
+
 def reconcile(target, windows, sources):
     imported = registry.import_ledgers(target)
     choices = {}
@@ -240,6 +298,8 @@ def reconcile(target, windows, sources):
         require(verdict == row["result"], "supplement changed: " + row["start"])
         pointer = row["packet"] + "#" + row["index"] + "/" + row["field"]
         choices.setdefault(va, []).append((verdict, pointer))
+    for va, pointer in verified_copies(target, imported, choices):
+        choices.setdefault(va, []).append(("equal", pointer))
     out = []
     for va, w in sorted(windows.items()):
         require(target.fdes[va]["end"] == w["end"], f"extent {va:#x}")

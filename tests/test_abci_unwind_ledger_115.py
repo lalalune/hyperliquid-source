@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-i3923-abci-unwind-ledger"
@@ -133,3 +134,35 @@ class AbciUnwindLedger(unittest.TestCase):
             frame = self.target.frame(row["start"])
             with self.assertRaisesRegex(ValueError, "missing or conflicting"):
                 ledger.model_result(packet, doc, dict(row, source_body_sha256="0" * 64), frame)
+
+    def test_copies_need_direct_independent_evidence(self):
+        rows = ledger.rows(PACKET / "copies.tsv")
+        self.assertEqual(len(rows), 13)
+        origins = {r["origin"] for r in rows}
+        self.assertEqual(len(origins), 11)
+        self.assertTrue(origins.isdisjoint(r["start"] for r in rows))
+        entries = ledger.copy_index()
+        for row in rows:
+            va, origin = int(row["start"], 16), int(row["origin"], 16)
+            entry = entries[row["group"], va]
+            anchor = {(origin, row["evidence"])}
+            with self.assertRaisesRegex(ValueError, "independent"):
+                ledger.check_copy(self.target, row, entry, set())
+            with self.assertRaisesRegex(ValueError, "provenance"):
+                ledger.check_copy(self.target, dict(row, origin=row["start"]), entry, anchor)
+            with self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_copy(self.target, dict(row, body_sha256="0" * 64), entry, anchor)
+
+    def test_same_code_does_not_establish_unwind_equality(self):
+        row = ledger.rows(PACKET / "copies.tsv")[0]
+        va, origin = int(row["start"], 16), int(row["origin"], 16)
+        entry = ledger.copy_index()[row["group"], va]
+        anchor = {(origin, row["evidence"])}
+        ledger.check_copy(self.target, row, entry, anchor)
+        fake = Mock(wraps=self.target)
+        original, copy = self.target.frame(origin), self.target.frame(va)
+        for field in ("cie", "cfa", "personality", "lsda", "types"):
+            changed = {**copy, field: b"altered"}
+            fake.frame.side_effect = lambda address: original if address == origin else changed
+            with self.assertRaisesRegex(ValueError, "copy frame mismatch"):
+                ledger.check_copy(fake, row, entry, anchor)
